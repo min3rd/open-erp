@@ -1,11 +1,10 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  OnDestroy,
+  OnInit,
   computed,
   effect,
   inject,
-  isDevMode,
   signal,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -13,52 +12,86 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { Observable } from 'rxjs';
 import {
   ApiErrorResponse,
-  ApiResponse,
   ContextMenuItem,
   DrawerComponent,
-  I18nService,
   IconComponent,
   IconName,
-  PagedData,
-  PLUGIN_PERMISSION_CHECKER,
+  I18nService,
   SelectOption,
   SharpButtonComponent,
-  SharpInputComponent,
-  SharpSelectComponent,
-  SkeletonComponent,
   TranslatePipe,
 } from '@shared';
 import {
   ApiQuery,
-  AuditEventDto,
-  BinDto,
   InventoryApiService,
-  PickingSuggestionDto,
-  StocktakeLineDto,
-  VoucherDto,
-  VoucherLineDto,
+  LotDto,
+  PeriodDto,
+  SerialDto,
+  StocktakeDto,
   WarehouseDto,
 } from '../core/inventory-api.service';
 import {
   INVENTORY_SCREEN_CONFIGS,
+  InventoryColumn,
   InventoryScreenConfig,
 } from '../core/inventory-screen-configs';
-import { InventoryDataViewComponent, InventoryFilterChange } from '../components/inventory-data-view.component';
-import { InventoryAuditDrawerComponent } from '../components/inventory-audit-drawer.component';
-import { InventoryStepDef, InventoryStepperComponent } from '../components/inventory-stepper.component';
-import { InventorySkuPickerComponent, SkuSelection } from '../components/inventory-sku-picker.component';
 import { InventoryListStateService } from '../core/inventory-list-state.service';
 import { InventoryRuntimeService } from '../core/inventory-runtime.service';
-import { formatDate, formatQty } from '../core/inventory-display.util';
-import { InventoryVoucherStatus, PickingStrategy } from '../core/inventory.enum';
+import { InventoryPermissionService } from '../core/inventory-permission.service';
+import { InventoryErrorMapper } from '../core/inventory-error.mapper';
+import { InventoryToastService } from '../core/inventory-toast.service';
+import {
+  dateRangeInvalid,
+  formatDate,
+  formatDateOnly,
+  formatQty,
+  formatMonth,
+  isUuid,
+  toInstantRange,
+  firstOfMonthIso,
+  todayIso,
+} from '../core/inventory-display.util';
+import {
+  InventoryDataViewComponent,
+  InventoryFilterChange,
+  RowPrimaryAction,
+} from '../components/inventory-data-view.component';
+import { InventoryAuditDrawerComponent } from '../components/inventory-audit-drawer.component';
+import { InventoryCreateDrawerComponent, CreateKind } from '../components/inventory-create-drawer.component';
+import { InventoryReceiptDrawerComponent } from '../components/inventory-receipt-drawer.component';
+import { InventoryIssueDrawerComponent } from '../components/inventory-issue-drawer.component';
+import { InventoryTransferDrawerComponent } from '../components/inventory-transfer-drawer.component';
+import { InventoryStocktakeDrawerComponent } from '../components/inventory-stocktake-drawer.component';
+import {
+  InventoryWarehouseDrawerComponent,
+  FreezeRequestEvent,
+  LocationRequest,
+} from '../components/inventory-warehouse-drawer.component';
+import { InventorySkuDrawerComponent } from '../components/inventory-sku-drawer.component';
+import { InventoryLotDrawerComponent } from '../components/inventory-lot-drawer.component';
+import { InventoryLocationDrawerComponent } from '../components/inventory-location-drawer.component';
+import { InventoryBinFreezeDrawerComponent } from '../components/inventory-bin-freeze-drawer.component';
+import { InventoryPeriodDrawerComponent } from '../components/inventory-period-drawer.component';
+import { InventoryReverseDrawerComponent } from '../components/inventory-reverse-drawer.component';
+import { InventoryToastStackComponent } from '../components/inventory-toast-stack.component';
 
-interface RowDetail {
-  id: string;
-  title: string;
-  value: string;
+const SIZES = [20, 50, 100, 200];
+const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+const WAREHOUSE_CONTEXT_SCREENS = new Set(['receipts', 'issues', 'transfers', 'stocktakes', 'stock']);
+const SKU_SCREENS = new Set(['stock', 'stock-card', 'reports', 'lots']);
+const LIST_QUERY_KEYS = [
+  'page', 'size', 'sort', 'direction', 'q', 'status', 'voucher_type', 'warehouse', 'warehouse_id',
+  'sku', 'sku_id', 'branch', 'tracking_mode', 'qc_status', 'serial_no', 'below_min', 'near_expiry',
+  'missing_bins', 'has_frozen_bins', 'parent', 'bo', 'report', 'from', 'to', 'bucket', 'tab', 'lot_id',
+];
+
+interface PageLike<T> {
+  items?: T[];
+  total_items?: number;
+  total_pages?: number;
 }
 
-/** One route-driven data screen, configured by route data (DES-UI 0.2). */
+/** DES-UI 0.2 §4 — one route-driven coordinator for the 11 data screens. */
 @Component({
   selector: 'app-inventory-list-screen',
   standalone: true,
@@ -66,1165 +99,1644 @@ interface RowDetail {
     CommonModule,
     InventoryDataViewComponent,
     InventoryAuditDrawerComponent,
-    InventoryStepperComponent,
-    InventorySkuPickerComponent,
+    InventoryCreateDrawerComponent,
+    InventoryReceiptDrawerComponent,
+    InventoryIssueDrawerComponent,
+    InventoryTransferDrawerComponent,
+    InventoryStocktakeDrawerComponent,
+    InventoryWarehouseDrawerComponent,
+    InventorySkuDrawerComponent,
+    InventoryLotDrawerComponent,
+    InventoryLocationDrawerComponent,
+    InventoryBinFreezeDrawerComponent,
+    InventoryPeriodDrawerComponent,
+    InventoryReverseDrawerComponent,
+    InventoryToastStackComponent,
     DrawerComponent,
-    SkeletonComponent,
     IconComponent,
     SharpButtonComponent,
-    SharpInputComponent,
-    SharpSelectComponent,
     TranslatePipe,
   ],
   providers: [InventoryListStateService],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './inventory-list-screen.component.html',
 })
-export class InventoryListScreenComponent implements OnDestroy {
+export class InventoryListScreenComponent implements OnInit {
   private api = inject(InventoryApiService);
   private i18n = inject(I18nService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
-  private state = inject(InventoryListStateService);
+  readonly state = inject(InventoryListStateService);
   private runtime = inject(InventoryRuntimeService);
-  private permission = inject(PLUGIN_PERMISSION_CHECKER);
+  private perms = inject(InventoryPermissionService);
+  private errors = inject(InventoryErrorMapper);
+  private toast = inject(InventoryToastService);
 
-  readonly config = signal<InventoryScreenConfig>(
-    INVENTORY_SCREEN_CONFIGS['stock'] ?? Object.values(INVENTORY_SCREEN_CONFIGS)[0],
-  );
+  readonly config = signal<InventoryScreenConfig>(INVENTORY_SCREEN_CONFIGS['stock']);
   readonly screenKey = computed(() => this.config().key);
   readonly idPrefix = computed(() => this.config().idPrefix);
-  readonly hostId = computed(() => `inventory-${this.idPrefix()}-screen`);
+  readonly hostId = computed(() => `inventory-${this.idPrefix()}`);
   readonly tableId = computed(() => `inventory-${this.idPrefix()}-list-table`);
   readonly readOnly = signal(false);
-  readonly readyToDispatchStatus = InventoryVoucherStatus.READY_TO_DISPATCH;
+  private readonly initialized = signal(false);
+
+  /* ------------------------------ permissions ------------------------------ */
+
+  readonly canRead = computed(() => this.perms.canReadScreen(this.screenKey()));
+  readonly canVoucherManage = computed(() => !this.readOnly() && this.perms.has('inventory:voucher:manage'));
+  readonly canVoucherPost = computed(() => !this.readOnly() && this.perms.has('inventory:voucher:post'));
+  readonly canApprove = computed(() => !this.readOnly() && this.perms.has('inventory:voucher:approve'));
+  readonly canStocktakeManage = computed(() => !this.readOnly() && this.perms.has('inventory:stocktake:manage'));
+  readonly canPeriodManage = computed(() => !this.readOnly() && this.perms.has('inventory:period:manage'));
+  readonly canAudit = computed(() => this.perms.has('inventory:audit:read'));
+  readonly canWarehouseManage = computed(() => !this.readOnly() && this.perms.has('inventory:warehouse:manage'));
+  readonly canSkuManage = computed(() => !this.readOnly() && this.perms.has('inventory:sku:manage'));
+  readonly canViewCost = computed(() => this.perms.has('inventory:cost:view'));
+  readonly canReadWarehouse = computed(() => this.perms.has('inventory:warehouse:read'));
+
+  /* ------------------------------ data/query state ------------------------------ */
 
   readonly rows = signal<any[]>([]);
   readonly loading = signal(false);
+  readonly errorText = signal('');
   readonly totalItems = signal(0);
   readonly totalPages = signal(0);
-  readonly page = signal(0);
-  readonly size = signal(20);
-  readonly sortField = signal<string | null>(null);
-  readonly sortDirection = signal<'asc' | 'desc'>('asc');
-  readonly successText = signal('');
-  readonly errorText = signal('');
+  readonly refreshTick = signal(0);
+  readonly exportError = signal('');
+  readonly exportBusy = signal(false);
+  readonly actionBusy = signal(false);
 
-  readonly columns = computed(() => {
+  readonly warehouses = signal<WarehouseDto[]>([]);
+  readonly warehousesReady = signal(false);
+  readonly branches = signal<Array<{ id: string; code: string; name: string }>>([]);
+  readonly branchesAvailable = signal(false);
+
+  readonly skuCache = signal<Record<string, string>>({});
+  readonly skuMisses = signal<Record<string, boolean>>({});
+
+  private lastListKey = '';
+  private reportDefaultsTried = false;
+  private readonly pendingSkuCodes = new Set<string>();
+
+  readonly listTab = computed<'lots' | 'serials'>(() =>
+    this.screenKey() === 'lots' && this.state.get('tab') === 'serials' ? 'serials' : 'lots',
+  );
+  readonly reportType = computed<'xnt' | 'aging'>(() =>
+    this.screenKey() === 'reports' && this.state.get('report') === 'aging' ? 'aging' : 'xnt',
+  );
+
+  readonly page = computed(() => {
+    const value = this.state.getNumber('page', 0);
+    return Number.isInteger(value) && value >= 0 ? value : 0;
+  });
+  readonly size = computed(() => {
+    const value = this.state.getNumber('size', 20);
+    return SIZES.includes(value) ? value : 20;
+  });
+  readonly sortField = computed(() => {
+    const raw = this.state.params()['sort'];
+    if (raw) {
+      return raw;
+    }
+    return this.config().defaultSort?.field ?? this.columnsForAlternate()[0]?.key ?? '';
+  });
+  readonly sortDirection = computed<'asc' | 'desc'>(() => {
+    const raw = this.state.params()['direction'];
+    if (raw === 'asc' || raw === 'desc') {
+      return raw;
+    }
+    return this.config().defaultSort?.direction ?? 'asc';
+  });
+  readonly fromDate = computed(() => {
+    const raw = (this.state.params()['from'] ?? '').trim();
+    return DATE_PATTERN.test(raw) ? raw : '';
+  });
+  readonly toDate = computed(() => {
+    const raw = (this.state.params()['to'] ?? '').trim();
+    return DATE_PATTERN.test(raw) ? raw : '';
+  });
+  readonly rangeInvalid = computed(() => dateRangeInvalid(this.fromDate(), this.toDate()));
+
+  readonly warehouseCode = computed(() =>
+    WAREHOUSE_CONTEXT_SCREENS.has(this.screenKey()) || this.screenKey() === 'reports' || this.screenKey() === 'stock-card'
+      ? (this.state.params()['warehouse'] ?? '')
+      : '',
+  );
+  readonly selectedWarehouse = computed(
+    () => this.warehouses().find((item) => item.code === this.warehouseCode()) ?? null,
+  );
+  readonly warehouseId = computed(() => this.selectedWarehouse()?.id ?? '');
+  readonly warehouseForbidden = computed(
+    () => Boolean(this.warehouseCode()) && this.warehousesReady() && !this.selectedWarehouse(),
+  );
+  readonly warehouseGate = computed(() => !this.warehouseCode() || this.warehousesReady());
+
+  readonly screenUsesSku = computed(() => SKU_SCREENS.has(this.screenKey()));
+  readonly skuCode = computed(() =>
+    this.screenUsesSku() ? (this.state.params()['sku'] ?? '').trim() : '',
+  );
+  readonly resolvedSkuId = computed(() => {
+    if (!this.screenUsesSku()) {
+      return '';
+    }
+    const code = this.skuCode();
+    if (code) {
+      return this.skuCache()[code] ?? '';
+    }
+    const legacy = (this.state.params()['sku_id'] ?? '').trim();
+    return isUuid(legacy) ? legacy : '';
+  });
+  readonly skuMissing = computed(() => {
+    const code = this.skuCode();
+    return Boolean(code) && this.skuMisses()[code] === true;
+  });
+  readonly skuPending = computed(() => {
+    const code = this.skuCode();
+    return Boolean(code) && this.skuCache()[code] === undefined && !this.skuMisses()[code];
+  });
+  readonly resolvedBranchId = computed(() => {
+    const code = this.state.params()['branch'] ?? '';
+    if (!code) {
+      return '';
+    }
+    return this.branches().find((branch) => branch.code === code)?.id ?? '';
+  });
+  readonly branchOptions = computed<SelectOption[]>(() => [
+    { value: '', labelKey: 'COMMON_ALL' },
+    ...this.branches().map((branch) => ({ value: branch.code, label: `${branch.code} - ${branch.name}` })),
+  ]);
+  readonly filterOptions = computed<Record<string, SelectOption[]>>(() => ({
+    branch: this.branchOptions(),
+  }));
+
+  /* ------------------------------ config/computed view ------------------------------ */
+
+  readonly effectiveConfig = computed<InventoryScreenConfig>(() => {
     const cfg = this.config();
-    // Some screens swap schemas in place (XNT vs. aging report); use the matching columns.
-    const columns = cfg.alternateColumns?.[this.state.get('report') ?? ''] ?? cfg.columns;
-    const order = this.state.columnOrder(columns.map((column) => column.key));
-    const hidden = new Set(this.state.hiddenColumns());
-    const byKey = new Map(columns.map((column) => [column.key, column]));
-    const visible = order
-      .filter((key) => byKey.has(key) && !hidden.has(key))
-      .map((key) => byKey.get(key)!);
-    // Newly added columns (not yet in a stored order) remain visible.
-    for (const column of columns) {
-      if (!order.includes(column.key) && !hidden.has(column.key)) {
-        visible.push(column);
+    let filters = cfg.filters;
+    let actions = cfg.actions;
+    if (cfg.key === 'warehouses' && !this.branchesAvailable()) {
+      filters = filters.filter((filter) => filter.key !== 'branch');
+    }
+    if (cfg.key === 'reports' && this.reportType() === 'aging') {
+      actions = actions.filter((action) => action.key !== 'export');
+    }
+    return { ...cfg, filters, actions };
+  });
+
+  readonly columnsForAlternate = computed<InventoryColumn[]>(() => {
+    const cfg = this.config();
+    const param = cfg.alternateColumnsParam;
+    if (!param || !cfg.alternateColumns) {
+      return cfg.columns;
+    }
+    const value = param === 'tab' ? this.listTab() : param === 'report' ? this.reportType() : this.state.get(param);
+    return cfg.alternateColumns[value] ?? cfg.columns;
+  });
+
+  readonly columns = computed<InventoryColumn[]>(() =>
+    this.columnsForAlternate().filter(
+      (column) => !column.requiresPermission || this.perms.has(column.requiresPermission),
+    ),
+  );
+  readonly defaultColumnKeys = computed(() => this.columns().map((column) => column.key));
+  readonly columnOrder = computed(() => this.state.columnOrder(this.defaultColumnKeys()));
+  readonly hiddenColumns = computed(() => this.state.hiddenColumns());
+  readonly activeTabView = computed(() => (this.screenKey() === 'lots' ? this.listTab() : ''));
+
+  readonly filterValues = computed<Record<string, string>>(() => {
+    const params = this.state.params();
+    const values: Record<string, string> = {};
+    for (const filter of this.config().filters) {
+      if (filter.key === 'from') {
+        values[filter.key] = this.fromDate();
+      } else if (filter.key === 'to') {
+        values[filter.key] = this.toDate();
+      } else if (filter.key === 'report') {
+        values[filter.key] = this.reportType();
+      } else {
+        values[filter.key] = params[filter.key] ?? '';
       }
     }
-    return visible;
+    values['tab'] = this.listTab();
+    values['report'] = this.reportType();
+    return values;
   });
 
-  readonly filterValues = computed(() => this.state.params());
-  readonly activeView = computed(() => this.state.get(this.config().tabParam ?? 'view'));
-  readonly columnOrder = computed(() => {
-    const cfg = this.config();
-    const columns = cfg.alternateColumns?.[this.state.get('report') ?? ''] ?? cfg.columns;
-    return this.state.columnOrder(columns.map((column) => column.key));
+  readonly sortedRows = computed(() =>
+    this.sortRows(this.rows(), this.sortField(), this.sortDirection()),
+  );
+
+  readonly emptyKey = computed(() => {
+    if (this.screenKey() === 'stock-card' && !this.resolvedSkuId()) {
+      return 'inventory.stock_card.pick_sku';
+    }
+    return 'COMMON_NO_DATA';
   });
-  readonly hiddenColumns = computed(() => this.state.hiddenColumns());
+
+  readonly showBackorderChip = computed(
+    () => this.screenKey() === 'receipts' && this.state.getBool('parent'),
+  );
+  readonly showMissingBinsChip = computed(
+    () => this.screenKey() === 'warehouses' && this.state.getBool('missing_bins'),
+  );
+  readonly showFrozenBinsChip = computed(
+    () => this.screenKey() === 'warehouses' && this.state.getBool('has_frozen_bins'),
+  );
+  readonly hasChips = computed(
+    () => this.showBackorderChip() || this.showMissingBinsChip() || this.showFrozenBinsChip(),
+  );
+  readonly warehouseContextVisible = computed(() => WAREHOUSE_CONTEXT_SCREENS.has(this.screenKey()));
+
+  readonly rangeErrorText = computed(() =>
+    this.rangeInvalid() ? this.i18n.t('inventory.error.INV_DATE_RANGE_INVALID') : '',
+  );
+  readonly showReportEmptyFilter = computed(
+    () =>
+      this.screenKey() === 'reports' &&
+      this.reportType() === 'xnt' &&
+      (!this.fromDate() || !this.toDate()) &&
+      !this.loading(),
+  );
+
+  /* ------------------------------ drawer state ------------------------------ */
 
   readonly drawer = computed(() => this.state.get('drawer'));
   readonly drawerId = computed(() => this.state.get('id'));
-  readonly drawerKind = computed(() => this.config().drawerKind ?? this.drawer());
-  readonly selectedRow = computed(() => {
+  readonly createKind = computed<CreateKind>(() => {
+    const raw = this.state.get('kind');
+    return raw === 'receipt' || raw === 'issue' || raw === 'transfer' || raw === 'stocktake' ? raw : 'receipt';
+  });
+  readonly canCreateByKind = computed(() =>
+    this.createKind() === 'stocktake' ? this.canStocktakeManage() : this.canVoucherManage(),
+  );
+  readonly reverseKind = computed<'receipt' | 'issue' | 'transfer'>(() => {
+    const raw = this.state.get('kind');
+    return raw === 'issue' || raw === 'transfer' ? raw : 'receipt';
+  });
+  readonly locationKind = computed<'zone' | 'rack' | 'bin'>(() => {
+    const raw = this.state.get('kind');
+    return raw === 'rack' || raw === 'bin' ? raw : 'zone';
+  });
+  readonly locationWarehouseId = computed(() => {
+    const wid = this.state.get('wid');
+    if (wid) {
+      return wid;
+    }
+    const warehouseParam = this.state.get('warehouse');
+    return warehouseParam && isUuid(warehouseParam) ? warehouseParam : '';
+  });
+  readonly auditTab = computed(() => this.state.get('auditTab') || 'approval');
+  readonly auditEntityType = computed(() => this.state.get('auditEntityType') || this.config().auditEntityType || '');
+  readonly auditEntityId = computed(() => (this.auditEntityType() ? this.drawerId() : ''));
+  readonly auditParent = computed(() => this.state.get('auditParent'));
+  readonly hideToolbarActions = computed(
+    () => this.drawer() === 'period-create' || this.drawer() === 'period',
+  );
+
+  readonly selectedRow = computed<any | null>(() => {
     const id = this.drawerId();
     if (!id) {
       return null;
     }
-    return this.rows().find((row) => String(row?.[this.config().rowIdKey]) === id) ?? null;
+    return this.rows().find((row) => this.rowIdentifier(row) === id) ?? null;
   });
-  /** Master-data drawers with `?id=` are read-only details, not create forms. */
-  readonly detailRecordMode = computed(() => {
-    const key = this.config().key;
-    return (key === 'warehouses' || key === 'skus') && Boolean(this.drawerId());
-  });
-  readonly periodCreateMode = computed(() =>
-    this.config().key === 'period-locks' && !this.drawerId(),
+  readonly stocktakeRow = computed<StocktakeDto | null>(() =>
+    this.drawer() === 'stocktake' ? (this.selectedRow() as StocktakeDto | null) : null,
   );
-  readonly periodUnlockMode = computed(() =>
-    this.config().key === 'period-locks' && this.isUuid(this.drawerId()),
+  readonly periodRow = computed<PeriodDto | null>(() =>
+    this.drawer() === 'period' ? (this.selectedRow() as PeriodDto | null) : null,
   );
-  readonly auditEntityType = computed(() => this.config().auditEntityType ?? '');
-  readonly auditEntityId = computed(() => {
+  readonly lotDrawerLot = computed<LotDto | null>(() => {
+    if (this.drawer() !== 'lot' && this.drawer() !== 'lot-hold') {
+      return null;
+    }
     const id = this.drawerId();
-    return this.auditEntityType() && id && this.isUuid(id) ? id : '';
+    if (!id) {
+      return null;
+    }
+    return (this.rows() as LotDto[]).find((row) => String(row.id) === id) ?? null;
   });
-  readonly detailOpen = computed(() => {
-    const drawer = this.drawer();
-    return Boolean(drawer) && drawer !== 'list' && drawer !== 'audit' && drawer !== 'doc-output';
+  readonly lotDrawerSerial = computed<SerialDto | null>(() => {
+    if (this.drawer() !== 'lot') {
+      return null;
+    }
+    const serialId = this.state.get('serial');
+    if (!serialId) {
+      return null;
+    }
+    return (this.rows() as SerialDto[]).find((row) => String(row.id) === serialId) ?? null;
   });
-  readonly auditOpen = computed(() => this.drawer() === 'audit');
-  readonly auditTab = computed(() => this.state.get('auditTab', 'approval'));
-  readonly blindMode = computed(() =>
-    Boolean(this.config().blindCapable) && this.state.getBool('blind'),
+  readonly stockDrawerRow = computed<any | null>(() =>
+    this.drawer() === 'stock' ? this.selectedRow() : null,
+  );
+  readonly entryDrawerRow = computed<any | null>(() =>
+    this.drawer() === 'entry' ? this.selectedRow() : null,
   );
 
-  readonly detailLoading = signal(false);
-  readonly detailVoucher = signal<VoucherDto | null>(null);
-  readonly detailLines = signal<VoucherLineDto[] | StocktakeLineDto[]>([]);
-  readonly detailBins = signal<BinDto[]>([]);
-  readonly suggestions = signal<PickingSuggestionDto[]>([]);
-  readonly actualQty = signal<Record<string, string>>({});
-  readonly countedQty = signal<Record<string, string>>({});
-  /** DES-UI §11.10.3: stocktake line page size is URL-derived so F5/Back/Forward
-   *  restore the same fetch contract; pageThrough still walks every page. */
-  readonly detailLineSize = computed(() => {
-    const raw = this.state.getNumber('lineSize', 20);
-    return Number.isFinite(raw) && raw >= 1 && raw <= 100 ? Math.floor(raw) : 20;
-  });
-  /** URL-derived (DES-UI 0.5 §11.7): ?strategy=FEFO|FIFO|SERIAL survives F5/Back/Forward. */
-  readonly pickingStrategy = computed<PickingStrategy>(() => {
-    const raw = this.state.get('strategy');
-    const values = Object.values(PickingStrategy) as string[];
-    if (values.includes(raw)) {
-      return raw as PickingStrategy;
-    }
-    if (raw && isDevMode()) {
-      console.warn('[inventory] unknown picking strategy in URL, falling back to FEFO:', raw);
-    }
-    return PickingStrategy.FEFO;
-  });
-  readonly formCode = signal('');
-  readonly formName = signal('');
-  readonly formType = signal('PHYSICAL');
-  readonly formTracking = signal('NONE');
-  readonly formBaseUom = signal('');
-  readonly formMonth = signal('');
-  readonly formClosedUntil = signal('');
-  readonly unlockReason = signal('');
-  readonly checkerUserId = signal('');
-  private readonly skuBaseUomId = signal(this.newUuid());
+  readonly contextMenuResolver = (row: any, _index: number): ContextMenuItem[] =>
+    this.buildContextMenu(row);
+  readonly rowPrimaryAction = (row: any): RowPrimaryAction | null => this.buildPrimaryAction(row);
 
-  readonly warehouseTypeOptions: SelectOption[] = [
-    { value: 'PHYSICAL', labelKey: 'enum.inventory.warehouse_type.PHYSICAL' },
-    { value: 'QUARANTINE', labelKey: 'enum.inventory.warehouse_type.QUARANTINE' },
-    { value: 'VIRTUAL_TRANSIT', labelKey: 'enum.inventory.warehouse_type.VIRTUAL_TRANSIT' },
-    { value: 'CONSIGNMENT', labelKey: 'enum.inventory.warehouse_type.CONSIGNMENT' },
-  ];
-
-  readonly trackingModeOptions: SelectOption[] = [
-    { value: 'NONE', labelKey: 'enum.inventory.tracking_mode.NONE' },
-    { value: 'LOT_EXPIRY', labelKey: 'enum.inventory.tracking_mode.LOT_EXPIRY' },
-    { value: 'SERIAL', labelKey: 'enum.inventory.tracking_mode.SERIAL' },
-  ];
-
-  readonly pickingStrategyOptions: SelectOption[] = [
-    { value: PickingStrategy.FEFO, labelKey: 'inventory.enum.strategy.FEFO' },
-    { value: PickingStrategy.FIFO, labelKey: 'inventory.enum.strategy.FIFO' },
-    { value: PickingStrategy.SERIAL, labelKey: 'enum.inventory.tracking_mode.SERIAL' },
-  ];
-
-  private initialized = false;
-  private lastParamKey = '';
-  private lastDetailKey = '';
-
-  readonly canManage = computed(() => !this.readOnly() && this.permission('inventory:voucher:manage'));
-
-  // DES-UI 0.6 §14.2 — warehouse context; `?warehouse=<code>` is the single truth.
-  readonly voucherScreen = computed(() =>
-    ['receipts', 'issues', 'transfers', 'stocktakes'].includes(this.screenKey()));
-  readonly warehouses = signal<WarehouseDto[]>([]);
-  readonly warehouseCode = computed(() => this.state.get('warehouse'));
-  readonly selectedWarehouse = computed(() =>
-    this.warehouses().find((w) => w.code === this.warehouseCode()) ?? null);
-  readonly warehouseContextText = computed(() => {
-    const wh = this.selectedWarehouse();
-    return wh ? `${wh.code} - ${wh.name}` : '';
-  });
-  /** Selected code not in the permitted/loaded list: never silently show all rows. */
-  readonly warehouseUnresolved = computed(() =>
-    Boolean(this.warehouseCode()) && this.warehouses().length > 0 && !this.selectedWarehouse());
-  readonly warehouseOptions = computed<SelectOption[]>(() => [
-    { value: '', labelKey: 'inventory.warehouse.picker.prompt' },
-    ...this.warehouses().map((w) => ({ value: w.code, label: `${w.code} - ${w.name}` })),
-  ]);
-
-  // DES-UI 0.6 §14.3.3 — stepper state lives in ?step=, clamped to 1..3.
-  readonly step = computed(() => {
-    const raw = this.state.getNumber('step', 1);
-    if (!Number.isInteger(raw) || raw < 1 || raw > 3) {
-      if (isDevMode() && raw !== 1) {
-        console.warn('[inventory] ?step= outside 1..3, falling back to 1:', raw);
-      }
-      return 1;
-    }
-    return raw;
-  });
-  readonly stepperSteps = computed<InventoryStepDef[]>(() =>
-    [1, 2, 3].map((n) => ({ n, labelKey: `inventory.step.${this.idPrefix()}.${n}` })));
-  readonly showStepper = computed(() =>
-    this.voucherScreen() && this.detailOpen() && !this.detailRecordMode());
-
-  // §14.6 — per-action gating with permissions that already exist in plugin.json.
-  readonly canApproveVoucher = computed(() => this.permission('inventory:voucher:approve'));
-  readonly canManageStocktake = computed(() => this.permission('inventory:stocktake:manage'));
-  readonly canManagePeriod = computed(() => this.permission('inventory:period:manage'));
-  readonly canReadAudit = computed(() => this.permission('inventory:audit:read'));
-  readonly canViewCost = computed(() => this.permission('inventory:cost:view'));
-  readonly canManageMaster = computed(() =>
-    this.permission('inventory:warehouse:manage') || this.permission('inventory:sku:manage'));
-
-  /** `code - name` from the loaded voucher/session DTO — never a UUID (AC-24). */
-  voucherWarehouseText(kind: string): string {
-    const source = this.detailVoucher() ?? (this.selectedRow() as Record<string, unknown> | null);
-    if (!source) {
-      return '';
-    }
-    const row = source as Record<string, unknown>;
-    const label = (codeKey: string, nameKey: string): string =>
-      [row[codeKey], row[nameKey]].filter((v) => v !== null && v !== undefined && v !== '')
-        .map(String).join(' - ');
-    if (kind === 'transfer') {
-      return label('from_warehouse_code', 'from_warehouse_name');
-    }
-    if (kind === 'receipt' || kind === 'issue') {
-      return label(kind === 'receipt' ? 'to_warehouse_code' : 'from_warehouse_code',
-        kind === 'receipt' ? 'to_warehouse_name' : 'from_warehouse_name')
-        || label('warehouse_code', 'warehouse_name');
-    }
-    return label('warehouse_code', 'warehouse_name');
-  }
-
-  readonly drawerWarehouseText = computed(() => this.voucherWarehouseText(this.drawerKind()));
-  readonly lineWarehouseText = computed(() => this.drawerWarehouseText());
-  readonly transferWarehouseFrom = computed(() => this.voucherWarehouseText('transfer'));
-  readonly transferWarehouseTo = computed(() => {
-    const source = this.detailVoucher() ?? (this.selectedRow() as Record<string, unknown> | null);
-    if (!source) {
-      return '';
-    }
-    const row = source as Record<string, unknown>;
-    return [row['to_warehouse_code'], row['to_warehouse_name']]
-      .filter((v) => v !== null && v !== undefined && v !== '').map(String).join(' - ');
-  });
-
-  /** Human-readable record identity for the drawer band (never the UUID). */
-  readonly drawerLabel = computed(() => {
-    const voucher = this.detailVoucher();
-    if (voucher?.voucher_no) {
-      return voucher.voucher_no;
-    }
-    const row = this.selectedRow() as Record<string, unknown> | null;
-    if (!row) {
-      return '';
-    }
-    return String(row['voucher_no'] ?? row['session_no'] ?? row['code'] ?? row['sku_code'] ?? '');
-  });
-
-  // DES-UI 0.6 §14.4 — plugin-owned toast state (fixed stack / inline drawer).
-  readonly warningText = signal('');
-  readonly toastTtlMs = { success: 3500, warning: 5000, error: 6000 } as const;
-  readonly toastInline = computed(() => this.detailOpen());
-  private readonly toastTimers = new Map<'success' | 'error' | 'warning', ReturnType<typeof setTimeout>>();
-
-  /** SKU chosen per line via the plugin-owned autocomplete (typed, never free text). */
-  readonly selectedSkus = signal<Record<string, SkuSelection>>({});
+  /* ------------------------------ lifecycle ------------------------------ */
 
   constructor() {
     effect(() => {
-      if (!this.initialized) {
+      if (!this.initialized()) {
         return;
       }
-      const params = this.state.params();
-      const key = JSON.stringify(params);
-      if (key === this.lastParamKey) {
+      if (!this.canRead()) {
         return;
       }
-      this.lastParamKey = key;
-      this.applyParams();
+      if (this.prepareReportDefaults()) {
+        return;
+      }
+      this.requestSkuResolutionIfNeeded();
+      const key = this.listKeyValue();
+      if (key === this.lastListKey) {
+        return;
+      }
+      this.lastListKey = key;
       this.load();
-    });
-    effect(() => {
-      const open = this.detailOpen();
-      const kind = this.drawerKind();
-      const id = this.drawerId();
-      const strategy = this.pickingStrategy();
-      const lineSize = kind === 'stocktake' ? String(this.detailLineSize()) : '';
-      const detailKey = `${open}|${kind}|${id}|${kind === 'issue' ? strategy : ''}|${lineSize}`;
-      if (detailKey === this.lastDetailKey) {
-        return;
-      }
-      this.lastDetailKey = detailKey;
-      if (open) {
-        this.loadDetail(kind, id);
-      } else {
-        this.resetDetail();
-      }
     });
   }
 
   ngOnInit(): void {
     const routeKey = String(this.route.snapshot.data['screenKey'] ?? '');
-    const runtimeKey = this.runtime.screenKey();
-    const key = routeKey || runtimeKey || 'stock';
-    this.config.set(INVENTORY_SCREEN_CONFIGS[key] ?? INVENTORY_SCREEN_CONFIGS['stock']);
+    const key = routeKey || this.runtime.screenKey() || 'stock';
+    const cfg = INVENTORY_SCREEN_CONFIGS[key] ?? INVENTORY_SCREEN_CONFIGS['stock'];
+    this.config.set(cfg);
     this.readOnly.set(this.runtime.readOnly());
-    this.state.bind(`inventory-${this.config().key}`);
-    this.initialized = true;
-    // The router may publish host route params after component creation.
-    this.applyParams();
-    // Warehouses are needed for the context picker AND for code -> id mapping on
-    // the existing warehouse_id API param (DES-API stays 0.4).
-    this.loadAllWarehouses();
-    if (!this.warehouseCode()) {
-      this.load();
-    }
+    this.state.bind(`inventory-${cfg.key}`);
+    this.loadWarehouses();
+    this.loadBranches(cfg.key);
+    this.initialized.set(true);
   }
 
-  ngOnDestroy(): void {
-    for (const timer of this.toastTimers.values()) {
-      clearTimeout(timer);
+  private loadWarehouses(): void {
+    if (!this.canReadWarehouse()) {
+      this.warehouses.set([]);
+      this.warehousesReady.set(true);
+      return;
     }
-    this.toastTimers.clear();
-  }
-
-  /** pageThrough the plugin's own warehouse catalog: no hard-coded size=100. */
-  private loadAllWarehouses(): void {
-    const size = 20;
     const collected: WarehouseDto[] = [];
-    const loadPage = (page: number): void => {
-      this.api.listWarehouses({ page, size }).subscribe({
+    const fetchPage = (page: number): void => {
+      this.api.listWarehouses({ page, size: 20 }).subscribe({
         next: (res) => {
           collected.push(...(res.data?.items ?? []));
           const totalPages = res.data?.total_pages ?? 0;
-          if (page + 1 < totalPages) {
-            loadPage(page + 1);
-            return;
-          }
-          this.warehouses.set(collected);
-          // Re-run the list so a deep-linked ?warehouse=<code> filters every row.
-          this.load();
-        },
-        error: (err: ApiErrorResponse) => this.showError(err),
-      });
-    };
-    loadPage(0);
-  }
-
-  changeWarehouse(code: string): void {
-    this.state.patch({ warehouse: code || null, page: 0 });
-  }
-
-  changeStep(step: number): void {
-    const clamped = Math.min(3, Math.max(1, Math.floor(step)));
-    this.state.patch({ step: clamped });
-  }
-
-  // ---------------------------------------------------------------------
-  // Route state <-> screen state
-  // ---------------------------------------------------------------------
-
-  private applyParams(): void {
-    const cfg = this.config();
-    this.page.set(Math.max(0, this.state.getNumber('page', 0)));
-    this.size.set(this.state.getNumber('size', 20));
-    const sort = this.state.get('sort', '');
-    if (sort) {
-      const [field, direction] = sort.split(',');
-      this.sortField.set(field || null);
-      this.sortDirection.set(direction === 'desc' ? 'desc' : 'asc');
-    } else {
-      this.sortField.set(cfg.defaultSort?.field ?? null);
-      this.sortDirection.set(cfg.defaultSort?.direction ?? 'asc');
-    }
-  }
-
-  private buildQuery(): ApiQuery {
-    const query: ApiQuery = { page: this.page(), size: this.size() };
-    for (const filter of this.config().filters) {
-      const value = this.state.get(filter.key);
-      if (value) {
-        query[filter.key] = value;
-      }
-    }
-    const q = this.state.get('q');
-    if (q) {
-      query.q = q;
-    }
-    // DES-UI 0.6 §14.2: map the human-readable ?warehouse=<code> to the existing
-    // `warehouse_id` UUID param (DES-API 0.4 unchanged). Never send a client tenant.
-    const warehouseCode = this.warehouseCode();
-    if (warehouseCode && !this.warehouseUnresolved()) {
-      const warehouse = this.selectedWarehouse();
-      if (warehouse) {
-        query['warehouse_id'] = warehouse.id;
-      }
-    }
-    const viewParam = this.config().tabParam;
-    if (viewParam) {
-      const view = this.state.get(viewParam);
-      if (view) {
-        query['view'] = view;
-      }
-    }
-    if (this.sortField()) {
-      query.sort = this.sortField()!;
-      query.direction = this.sortDirection();
-    }
-    return query;
-  }
-
-  private load(): void {
-    // A selected code that is not in the permitted catalog must not silently
-    // fall back to an unfiltered list (AC-24).
-    if (this.warehouseUnresolved()) {
-      this.rows.set([]);
-      this.totalItems.set(0);
-      this.totalPages.set(0);
-      this.notify('error', this.i18n.t('inventory.warehouse.forbidden'));
-      return;
-    }
-    const query = this.buildQuery();
-    this.loading.set(true);
-    this.clearToast('error');
-    // XNT requires a date range (DES-API §2.9); validate in UI so an empty
-    // screen does not fire an avoidable 400 request on first render.
-    if (this.config().key === 'reports' && query['report'] !== 'aging'
-      && (!query['from'] || !query['to'])) {
-      this.rows.set([]);
-      this.totalItems.set(0);
-      this.totalPages.set(0);
-      this.loading.set(false);
-      this.showErrorText(this.i18n.t('inventory.error.INV_VALIDATION_REQUIRED'));
-      return;
-    }
-    this.apiCall(query).subscribe({
-      next: (res) => {
-        this.rows.set(res.data?.items ?? []);
-        this.totalItems.set(res.data?.total_items ?? 0);
-        this.totalPages.set(res.data?.total_pages ?? 0);
-        this.loading.set(false);
-        // A deep-linked drawer restores its detail after the list is ready.
-        if (this.detailOpen() && !this.detailVoucher() && !this.detailLines().length) {
-          this.loadDetail(this.drawerKind(), this.drawerId());
-        }
-      },
-      error: (err: ApiErrorResponse) => {
-        this.rows.set([]);
-        this.totalItems.set(0);
-        this.totalPages.set(0);
-        this.loading.set(false);
-        this.showError(err);
-      },
-    });
-  }
-
-  private apiCall(query: ApiQuery): Observable<ApiResponse<PagedData<any>>> {
-    switch (this.config().key) {
-      case 'warehouses': return this.api.listWarehouses(query);
-      case 'skus': return this.api.listSkus(query);
-      case 'stock': return this.api.listStockBalances(query);
-      case 'receipts': return this.api.listReceipts(query);
-      case 'issues': return this.api.listIssues(query);
-      case 'transfers': return this.api.listTransfers(query);
-      case 'stocktakes': return this.api.listStocktakes(query);
-      case 'stock-card': return this.api.stockCard(query);
-      case 'reports': return query['report'] === 'aging' ? this.api.agingReport(query) : this.api.xntReport(query);
-      case 'period-locks': return this.api.listPeriods(query);
-      default: return this.api.listStockBalances(query);
-    }
-  }
-
-  refresh(): void {
-    this.load();
-  }
-
-  onFilterChange(change: InventoryFilterChange): void {
-    if (change.key === 'q') {
-      this.state.patch({ q: change.value || null }, true);
-      return;
-    }
-    this.state.patch({ [change.key]: change.value || null, page: 0 });
-  }
-
-  onSortChange(event: { field: string; direction: 'asc' | 'desc' }): void {
-    this.state.patch({ sort: `${event.field},${event.direction}`, page: 0 });
-  }
-
-  onPageChange(page: number): void {
-    this.state.patch({ page: page === 0 ? null : page });
-  }
-
-  onSizeChange(size: number): void {
-    this.state.patch({ size, page: null });
-  }
-
-  onViewChange(view: string): void {
-    this.state.patch({ [this.config().tabParam ?? 'view']: view || null, page: 0 });
-  }
-
-  onOrderChange(order: string[]): void {
-    this.state.setColumnOrder(order);
-  }
-
-  onHiddenChange(hidden: string[]): void {
-    this.state.setHiddenColumns(hidden);
-  }
-
-  onColumnsReset(): void {
-    // Reset to the active schema (XNT vs. aging), not the static config columns.
-    this.state.resetColumns(this.columns().map((column) => column.key));
-  }
-
-  // ---------------------------------------------------------------------
-  // Toolbar / row actions — everything writes to the URL (no modal)
-  // ---------------------------------------------------------------------
-
-  onToolbarAction(key: string): void {
-    switch (key) {
-      case 'create':
-        if (!this.canManageMaster()) {
-          this.notify('error', this.i18n.t('COMMON_PERMISSION_REQUIRED'));
-          return;
-        }
-        if (this.config().key === 'warehouses') {
-          this.formCode.set('');
-          this.formName.set('');
-          this.formType.set('PHYSICAL');
-        } else if (this.config().key === 'skus') {
-          this.formCode.set('');
-          this.formName.set('');
-          this.formBaseUom.set('');
-          this.formTracking.set('NONE');
-          this.skuBaseUomId.set(this.newUuid());
-        }
-        this.state.patch({ drawer: 'create', id: null });
-        break;
-      case 'audit':
-        if (!this.canReadAudit()) {
-          this.notify('error', this.i18n.t('COMMON_PERMISSION_REQUIRED'));
-          return;
-        }
-        this.state.patch({ drawer: 'audit', id: null, auditTab: 'approval' });
-        break;
-      case 'close':
-        if (!this.canManagePeriod()) {
-          this.notify('error', this.i18n.t('COMMON_PERMISSION_REQUIRED'));
-          return;
-        }
-        this.formMonth.set('');
-        this.formClosedUntil.set('');
-        this.unlockReason.set('');
-        this.checkerUserId.set('');
-        this.state.patch({ drawer: 'period-create', id: null });
-        break;
-      case 'unlock':
-        this.openFirstRowDetail();
-        break;
-      case 'export':
-        this.state.patch({ format: this.state.get('format') === 'csv' ? 'xlsx' : 'csv' });
-        this.notify('success', this.i18n.t('inventory.action.export'));
-        break;
-      default:
-        break;
-    }
-  }
-
-  onRowAction(event: { action: string; row: any }): void {
-    const row = event.row;
-    switch (event.action) {
-      case 'view_card':
-        // Route param name must match the stock-card screen filter (`sku_id`).
-        void this.router.navigate(['/stock-card'], { queryParams: { sku_id: row.sku_id ?? row.id } });
-        break;
-      case 'create_issue':
-        this.state.patch({ drawer: 'issue', id: row.sku_id ?? row.id });
-        break;
-      case 'hold_lot':
-      case 'print_label':
-        this.notify('success', this.i18n.t('inventory.action.not_implemented'));
-        break;
-      case 'filter_value': {
-        const value = row.sku_code ?? row.voucher_no ?? row.code ?? row.session_no ?? '';
-        this.state.patch({ q: value || null, page: 0 });
-        break;
-      }
-      case 'columns':
-        document.getElementById(`${this.hostId()}-columns-btn`)?.click();
-        break;
-      case 'edit':
-      case 'view_detail':
-      default:
-        this.openDetail(row);
-        break;
-    }
-  }
-
-  private openFirstRowDetail(): void {
-    const row = this.rows()[0];
-    if (row) {
-      this.openDetail(row);
-    } else {
-      this.notify('success', this.i18n.t('inventory.action.no_selection'));
-    }
-  }
-
-  private openDetail(row: any): void {
-    const id = String(row?.[this.config().rowIdKey] ?? row?.sku_id ?? '');
-    this.state.patch({ drawer: this.config().drawerKind ?? this.drawerKind(), id: id || null });
-  }
-
-  contextMenuItems = (row: any): ContextMenuItem[] =>
-    this.config().contextActions.map((action) => ({
-      id: `inventory-${this.idPrefix()}-context-menu-${action.idSuffix}`,
-      labelKey: action.labelKey,
-      disabled: action.unavailable,
-      disabledReasonKey: action.unavailable ? 'inventory.action.not_implemented' : undefined,
-      icon: action.key === 'columns'
-        ? IconName.COLUMNS
-        : action.key === 'view_card'
-          ? IconName.FILE_TEXT
-          : action.key === 'create_issue'
-            ? IconName.PLUS
-            : action.key === 'edit'
-              ? IconName.EDIT
-              : action.key === 'filter_value'
-                ? IconName.FILTER
-                : IconName.EYE,
-      action: () => this.onRowAction({ action: action.key, row }),
-    }));
-
-  // ---------------------------------------------------------------------
-  // Route-addressable detail drawer (stacked with Audit & Lineage)
-  // ---------------------------------------------------------------------
-
-  closeDrawer(): void {
-    this.state.patch({ drawer: null, id: null, auditTab: null });
-  }
-
-  changeAuditTab(tab: string): void {
-    this.state.patch({ auditTab: tab });
-  }
-
-  closeAudit(): void {
-    this.state.patch({ drawer: null, auditTab: null });
-  }
-
-  private resetDetail(): void {
-    this.detailVoucher.set(null);
-    this.detailLines.set([]);
-    this.detailBins.set([]);
-    this.suggestions.set([]);
-    this.actualQty.set({});
-    this.countedQty.set({});
-  }
-
-  private loadDetail(kind: string, id: string): void {
-    if (!id) {
-      this.resetDetail();
-      return;
-    }
-    this.detailLoading.set(true);
-    switch (kind) {
-      case 'receipt':
-        this.api.getReceipt(id).subscribe({
-          next: (res) => {
-            this.detailVoucher.set(res.data ?? null);
-            this.api.receiptLines(id).subscribe({
-              next: (lines) => {
-                this.detailLines.set(lines.data?.items ?? []);
-                this.detailLoading.set(false);
-              },
-              error: (err: ApiErrorResponse) => this.detailError(err),
-            });
-          },
-          error: (err: ApiErrorResponse) => this.detailError(err),
-        });
-        break;
-      case 'stocktake':
-        this.ensureStocktakeLineParams();
-        this.loadAllStocktakeLines(id, (lines) => {
-          this.detailLines.set(lines);
-          this.detailLoading.set(false);
-        });
-        break;
-      case 'issue':
-        this.api.getIssue(id).subscribe({
-          next: (res) => {
-            this.detailVoucher.set(res.data ?? null);
-            this.api.issueLines(id).subscribe({
-              next: (lines) => {
-                const items = lines.data?.items ?? [];
-                this.detailLines.set(items);
-                const prefilled: Record<string, string> = {};
-                for (const line of items) {
-                  if (line.actual_qty !== null && line.actual_qty !== undefined) {
-                    prefilled[line.id] = String(line.actual_qty);
-                  }
-                }
-                this.actualQty.set(prefilled);
-                this.detailLoading.set(false);
-                this.loadSuggestions(id);
-              },
-              error: (err: ApiErrorResponse) => this.detailError(err),
-            });
-          },
-          error: (err: ApiErrorResponse) => this.detailError(err),
-        });
-        break;
-      default:
-        this.detailLoading.set(false);
-        break;
-    }
-  }
-
-  /** DES-UI §11.10.3: persist the drawer's line fetch contract in the URL.
-   *  `linePage` is always 0 because the drawer deliberately walks all pages;
-   *  `lineSize` is the page size used by pageThrough. Both survive F5/back. */
-  private ensureStocktakeLineParams(): void {
-    const patch: Record<string, string | number | null> = {};
-    if (!this.state.get('lineSize')) {
-      patch['lineSize'] = this.detailLineSize();
-    }
-    if (!this.state.get('linePage')) {
-      patch['linePage'] = 0;
-    }
-    if (Object.keys(patch).length) {
-      this.state.patch(patch, true);
-    }
-  }
-
-  /** DES-UI §11.10.3: pageThrough `/stocktakes/{id}/lines` until total_pages is
-   *  exhausted — never a hard-coded size=100 that silently reads page 1 only.
-   *  Every fetched line gets an input and joins the counted_qty submit set. */
-  private loadAllStocktakeLines(id: string, done: (lines: StocktakeLineDto[]) => void): void {
-    const size = this.detailLineSize();
-    const accumulated: StocktakeLineDto[] = [];
-    const fetchPage = (page: number): void => {
-      this.api.stocktakeLines(id, { page, size }).subscribe({
-        next: (res) => {
-          const items = res.data?.items ?? [];
-          accumulated.push(...items);
-          const totalPages = res.data?.total_pages ?? 1;
-          const totalItems = res.data?.total_items ?? items.length;
-          if (page + 1 < totalPages && accumulated.length < totalItems) {
+          if (page + 1 < totalPages && page < 100) {
             fetchPage(page + 1);
             return;
           }
-          if (isDevMode() && accumulated.length !== totalItems) {
-            console.warn('[inventory] stocktake line pageThrough count mismatch:', accumulated.length, totalItems);
-          }
-          done(accumulated);
+          this.warehouses.set(collected);
+          this.warehousesReady.set(true);
         },
-        error: (err: ApiErrorResponse) => this.detailError(err),
+        error: () => {
+          this.warehouses.set(collected);
+          this.warehousesReady.set(true);
+        },
       });
     };
     fetchPage(0);
   }
 
-  private loadSuggestions(id: string, strategy: PickingStrategy = this.pickingStrategy()): void {
-    this.api.pickingSuggestions(id, strategy).subscribe({
-      next: (res) => this.suggestions.set(res.data?.items ?? []),
-      error: (err: ApiErrorResponse) => this.showError(err),
+  private loadBranches(screenKey: string): void {
+    if (screenKey !== 'warehouses' || !this.perms.has('inventory:warehouse:read')) {
+      this.branches.set([]);
+      this.branchesAvailable.set(false);
+      return;
+    }
+    this.api.getWorkspaceBranches().subscribe({
+      next: (res) => {
+        this.branches.set(res.data?.items ?? []);
+        this.branchesAvailable.set(Boolean(res.data?.available));
+      },
+      error: () => {
+        this.branches.set([]);
+        this.branchesAvailable.set(false);
+      },
     });
   }
 
-  /** Writes the query param only; the URL-derived signal reloads suggestions. */
-  changeStrategy(strategy: string): void {
-    if (!(Object.values(PickingStrategy) as string[]).includes(strategy)) {
+  private prepareReportDefaults(): boolean {
+    if (
+      this.screenKey() === 'reports' &&
+      this.reportType() === 'xnt' &&
+      !this.state.has('from') &&
+      !this.state.has('to') &&
+      !this.reportDefaultsTried
+    ) {
+      this.reportDefaultsTried = true;
+      this.loading.set(true);
+      this.state.patch({ from: firstOfMonthIso(), to: todayIso() }, true);
+      return true;
+    }
+    return false;
+  }
+
+  private requestSkuResolutionIfNeeded(): void {
+    if (!this.screenUsesSku()) {
       return;
     }
-    this.state.patch({ strategy });
+    const code = this.skuCode();
+    if (!code || this.skuCache()[code] !== undefined || this.skuMisses()[code] || this.pendingSkuCodes.has(code)) {
+      return;
+    }
+    this.pendingSkuCodes.add(code);
+    this.api.listSkus({ q: code, size: 20 }).subscribe({
+      next: (res) => {
+        this.pendingSkuCodes.delete(code);
+        const match = (res.data?.items ?? []).find((item) => String(item.sku_code ?? '').trim() === code);
+        if (match?.id) {
+          this.skuCache.set({ ...this.skuCache(), [code]: match.id });
+        } else {
+          this.skuMisses.set({ ...this.skuMisses(), [code]: true });
+        }
+      },
+      error: () => {
+        this.pendingSkuCodes.delete(code);
+        this.skuMisses.set({ ...this.skuMisses(), [code]: true });
+      },
+    });
   }
 
-  private detailError(err: ApiErrorResponse): void {
-    this.detailLoading.set(false);
-    this.showError(err);
+  private listParamKey(): string {
+    const params = this.state.params();
+    const picked: Record<string, string> = {};
+    for (const key of LIST_QUERY_KEYS) {
+      if (params[key] !== undefined) {
+        picked[key] = params[key];
+      }
+    }
+    return JSON.stringify(picked);
   }
 
-  actualQtyValue(lineId: string): string {
-    return this.actualQty()[lineId] ?? '';
+  private listKeyValue(): string {
+    return [
+      this.screenKey(),
+      this.listParamKey(),
+      this.warehouseGate() ? '1' : '0',
+      this.warehousesReady() ? '1' : '0',
+      this.warehouseId(),
+      this.warehouseForbidden() ? '1' : '0',
+      this.resolvedSkuId(),
+      this.skuMissing() ? '1' : '0',
+      this.skuPending() ? '1' : '0',
+      this.resolvedBranchId(),
+      this.refreshTick(),
+    ].join('|');
   }
 
-  setActualQty(lineId: string, value: string): void {
-    this.actualQty.set({ ...this.actualQty(), [lineId]: value });
+  /* ------------------------------ list loading ------------------------------ */
+
+  private load(): void {
+    this.exportError.set('');
+    if (!this.warehouseGate() || this.skuPending()) {
+      this.loading.set(true);
+      return;
+    }
+    if (this.skuMissing()) {
+      this.rows.set([]);
+      this.totalItems.set(0);
+      this.totalPages.set(0);
+      this.loading.set(false);
+      this.errorText.set(this.i18n.t('inventory.error.INV_SKU_NOT_FOUND'));
+      return;
+    }
+    if (this.warehouseForbidden()) {
+      this.rows.set([]);
+      this.totalItems.set(0);
+      this.totalPages.set(0);
+      this.loading.set(false);
+      return;
+    }
+    this.errorText.set('');
+
+    const key = this.screenKey();
+    const page = this.page();
+    const size = this.size();
+    const direction = this.sortDirection();
+    const params = this.state.params();
+    const q = (params['q'] ?? '').trim();
+    const onSuccess = (data: PageLike<any> | null | undefined, transform?: (items: any[]) => any[]): void => {
+      const items = data?.items ?? [];
+      this.rows.set(transform ? transform(items) : items);
+      this.totalItems.set(Number(data?.total_items ?? 0));
+      this.totalPages.set(Number(data?.total_pages ?? 0));
+      this.loading.set(false);
+    };
+    const onError = (err: ApiErrorResponse): void => {
+      this.loading.set(false);
+      this.rows.set([]);
+      this.totalItems.set(0);
+      this.totalPages.set(0);
+      this.errorText.set(this.errors.text(err));
+      this.toast.error(err);
+    };
+    const run = (request$: Observable<any>, transform?: (items: any[]) => any[]): void => {
+      this.loading.set(true);
+      request$.subscribe({
+        next: (res) => onSuccess(res.data as PageLike<any> | null | undefined, transform),
+        error: (err: ApiErrorResponse) => onError(err),
+      });
+    };
+
+    switch (key) {
+      case 'warehouses': {
+        const query: ApiQuery = {
+          page, size, sort: this.sortField(), direction,
+          q: q || undefined,
+          status: params['status'] || undefined,
+          branch_id: this.resolvedBranchId() || undefined,
+          missing_bins: this.state.getBool('missing_bins') ? true : undefined,
+          has_frozen_bins: this.state.getBool('has_frozen_bins') ? true : undefined,
+        };
+        run(this.api.listWarehouses(query));
+        return;
+      }
+      case 'skus': {
+        const query: ApiQuery = {
+          page, size, sort: this.sortField(), direction,
+          q: q || undefined,
+          tracking_mode: params['tracking_mode'] || undefined,
+          status: params['status'] || undefined,
+        };
+        run(this.api.listSkus(query));
+        return;
+      }
+      case 'lots': {
+        if (this.listTab() === 'serials') {
+          const query: ApiQuery = {
+            page, size, sort: this.sortField(), direction,
+            sku_id: this.resolvedSkuId() || undefined,
+            status: params['status'] || undefined,
+            serial_no: (params['serial_no'] ?? '').trim() || undefined,
+          };
+          run(this.api.listSerials(query));
+        } else {
+          const query: ApiQuery = {
+            page, size, sort: this.sortField(), direction,
+            q: q || undefined,
+            sku_id: this.resolvedSkuId() || undefined,
+            qc_status: params['qc_status'] || undefined,
+          };
+          run(this.api.listLots(query));
+        }
+        return;
+      }
+      case 'stock': {
+        const query: ApiQuery = {
+          page, size, sort: this.sortField(), direction,
+          q: q || undefined,
+          warehouse_id: this.warehouseId() || undefined,
+          sku_id: this.resolvedSkuId() || undefined,
+          below_min: this.state.getBool('below_min') ? true : undefined,
+          near_expiry: this.state.getBool('near_expiry') ? true : undefined,
+        };
+        run(this.api.listStockBalances(query));
+        return;
+      }
+      case 'receipts': {
+        const query: ApiQuery = {
+          page, size, sort: this.sortField(), direction,
+          status: params['status'] || undefined,
+          voucher_type: params['voucher_type'] || undefined,
+          warehouse_id: this.warehouseId() || undefined,
+          parent: this.state.getBool('parent') ? true : undefined,
+        };
+        run(this.api.listReceipts(query));
+        return;
+      }
+      case 'issues': {
+        const query: ApiQuery = {
+          page, size, sort: this.sortField(), direction,
+          status: params['status'] || undefined,
+          voucher_type: params['voucher_type'] || undefined,
+          warehouse_id: this.warehouseId() || undefined,
+        };
+        run(this.api.listIssues(query));
+        return;
+      }
+      case 'transfers': {
+        const query: ApiQuery = {
+          page, size, sort: this.sortField(), direction,
+          status: params['status'] || undefined,
+          warehouse_id: this.warehouseId() || undefined,
+        };
+        run(this.api.listTransfers(query));
+        return;
+      }
+      case 'stocktakes': {
+        const query: ApiQuery = {
+          page, size, sort: this.sortField(), direction,
+          status: params['status'] || undefined,
+          warehouse_id: this.warehouseId() || undefined,
+        };
+        run(this.api.listStocktakes(query), (items) =>
+          items.map((item: any) => ({
+            ...item,
+            warehouse_name: this.stocktakeWarehouseText(item),
+          })),
+        );
+        return;
+      }
+      case 'stock-card': {
+        if (!this.resolvedSkuId()) {
+          this.rows.set([]);
+          this.totalItems.set(0);
+          this.totalPages.set(0);
+          this.loading.set(false);
+          return;
+        }
+        if (this.rangeInvalid()) {
+          this.rows.set([]);
+          this.totalItems.set(0);
+          this.totalPages.set(0);
+          this.loading.set(false);
+          return;
+        }
+        const range = toInstantRange(this.fromDate(), this.toDate());
+        const query: ApiQuery = {
+          page, size, sort: this.sortField(), direction,
+          sku_id: this.resolvedSkuId(),
+          warehouse_id: this.warehouseId() || undefined,
+          lot_id: params['lot_id'] || undefined,
+          from: range.from,
+          to: range.to,
+        };
+        run(this.api.stockCard(query));
+        return;
+      }
+      case 'reports': {
+        if (this.reportType() === 'aging') {
+          const query: ApiQuery = {
+            page, size, sort: this.sortField(), direction,
+            warehouse_id: this.warehouseId() || undefined,
+            bucket: params['bucket'] || undefined,
+          };
+          run(this.api.agingReport(query));
+          return;
+        }
+        if (!this.fromDate() || !this.toDate() || this.rangeInvalid()) {
+          this.rows.set([]);
+          this.totalItems.set(0);
+          this.totalPages.set(0);
+          this.loading.set(false);
+          return;
+        }
+        const range = toInstantRange(this.fromDate(), this.toDate());
+        const query: ApiQuery = {
+          page, size, sort: this.sortField(), direction,
+          warehouse_id: this.warehouseId() || undefined,
+          sku_id: this.resolvedSkuId() || undefined,
+          from: range.from,
+          to: range.to,
+        };
+        run(this.api.xntReport(query));
+        return;
+      }
+      case 'period-locks': {
+        const query: ApiQuery = { page, size, sort: this.sortField(), direction };
+        run(this.api.listPeriods(query));
+        return;
+      }
+      default:
+        this.loading.set(false);
+        return;
+    }
   }
 
-  countedQtyValue(lineId: string): string {
-    return this.countedQty()[lineId] ?? '';
+  private stocktakeWarehouseText(item: any): string {
+    const code = String(item?.warehouse_code ?? '').trim();
+    const name = String(item?.warehouse_name ?? '').trim();
+    if (code && name) {
+      return `${code} - ${name}`;
+    }
+    return name || code;
   }
 
-  setCountedQty(lineId: string, value: string): void {
-    this.countedQty.set({ ...this.countedQty(), [lineId]: value });
+  private sortRows(rows: any[], field: string, direction: 'asc' | 'desc'): any[] {
+    if (!field) {
+      return rows;
+    }
+    const factor = direction === 'asc' ? 1 : -1;
+    const column = this.columnsForAlternate().find((item) => item.key === field);
+    const type = column?.cellType ?? 'text';
+    const list = [...rows];
+    list.sort((left, right) => {
+      const a = left?.[field];
+      const b = right?.[field];
+      const aEmpty = a === null || a === undefined || a === '';
+      const bEmpty = b === null || b === undefined || b === '';
+      if (aEmpty && bEmpty) {
+        return this.tieBreak(left, right);
+      }
+      if (aEmpty) {
+        return 1;
+      }
+      if (bEmpty) {
+        return -1;
+      }
+      let comparison: number;
+      if (type === 'number') {
+        comparison = Number(a) - Number(b);
+      } else if (type === 'date' || type === 'dateOnly') {
+        comparison = this.timeValue(a) - this.timeValue(b);
+      } else if (type === 'bool') {
+        comparison = (a === true || a === 'true' ? 1 : 0) - (b === true || b === 'true' ? 1 : 0);
+      } else if (type === 'enum' || type === 'badge') {
+        comparison = String(a).localeCompare(String(b), undefined, { sensitivity: 'base' });
+      } else {
+        comparison = String(a).localeCompare(String(b), undefined, { sensitivity: 'base', numeric: true });
+      }
+      if (comparison !== 0 && Number.isFinite(comparison)) {
+        return comparison * factor;
+      }
+      return this.tieBreak(left, right);
+    });
+    return list;
   }
 
-  qtyText(value: unknown): string {
+  private timeValue(value: unknown): number {
+    const parsed = new Date(String(value)).getTime();
+    return Number.isNaN(parsed) ? 0 : parsed;
+  }
+
+  private tieBreak(left: any, right: any): number {
+    return this.rowIdentifier(left).localeCompare(this.rowIdentifier(right));
+  }
+
+  private rowIdentifier(row: any): string {
+    const cfg = this.config();
+    const direct = row?.[cfg.rowIdKey];
+    if (direct !== null && direct !== undefined && String(direct).trim() !== '') {
+      return String(direct);
+    }
+    if (cfg.rowKeyFields?.length) {
+      return cfg.rowKeyFields
+        .map((field) => row?.[field])
+        .filter((part) => part !== null && part !== undefined && String(part).trim() !== '')
+        .map((part) => String(part))
+        .join('-');
+    }
+    return '';
+  }
+
+  retry(): void {
+    this.lastListKey = '';
+    this.refreshTick.update((value) => value + 1);
+  }
+
+  refreshList(): void {
+    this.refreshTick.update((value) => value + 1);
+  }
+
+  goHome(): void {
+    void this.router.navigate(['/home']);
+  }
+
+  /* ------------------------------ filters / table events ------------------------------ */
+
+  onFilterChange(change: InventoryFilterChange): void {
+    const key = change.key;
+    let value = change.value ?? '';
+    const patch: Record<string, string | number | null> = { page: null };
+    if (key === 'report') {
+      patch['report'] = value === 'aging' ? 'aging' : null;
+    } else if (key === 'from' || key === 'to') {
+      const raw = value.trim();
+      patch[key] = raw && DATE_PATTERN.test(raw) ? raw : null;
+    } else if (key === 'warehouse') {
+      patch['warehouse'] = value || null;
+      patch['warehouse_id'] = null;
+    } else if (key === 'sku') {
+      patch['sku'] = value || null;
+      patch['sku_id'] = null;
+    } else if (['missing_bins', 'has_frozen_bins', 'below_min', 'near_expiry'].includes(key)) {
+      patch[key] = value ? 'true' : null;
+    } else {
+      patch[key] = value || null;
+    }
+    this.state.patch(patch);
+  }
+
+  onSortChange(event: { field: string; direction: 'asc' | 'desc' }): void {
+    const direction = event.direction === 'asc' ? 'asc' : 'desc';
+    this.state.patch({
+      sort: event.field || null,
+      direction,
+      page: null,
+    });
+  }
+
+  onPageChange(page: number): void {
+    this.state.patch({ page: page > 0 ? page : null });
+  }
+
+  onSizeChange(size: number): void {
+    const next = SIZES.includes(size) ? size : 20;
+    this.state.patch({ size: next === 20 ? null : next, page: null });
+  }
+
+  onOrderChange(keys: string[]): void {
+    this.state.setColumnOrder(keys);
+  }
+
+  onHiddenChange(keys: string[]): void {
+    this.state.setHiddenColumns(keys);
+  }
+
+  onColumnsReset(): void {
+    this.state.resetColumns(this.defaultColumnKeys());
+  }
+
+  onRefresh(): void {
+    if (this.loading()) {
+      return;
+    }
+    this.lastListKey = '';
+    this.refreshTick.update((value) => value + 1);
+  }
+
+  onViewChange(view: string): void {
+    if (this.screenKey() !== 'lots') {
+      return;
+    }
+    this.state.patch({ tab: view === 'serials' ? 'serials' : null, page: null });
+  }
+
+  onAction(actionKey: string): void {
+    if (actionKey === 'create') {
+      this.openCreate();
+      return;
+    }
+    if (actionKey === 'close' && this.screenKey() === 'period-locks') {
+      this.state.patch({ drawer: 'period-create', id: null, confirm: null, unlock: null });
+      return;
+    }
+    if (actionKey === 'export' && this.screenKey() === 'reports') {
+      this.exportXnt();
+    }
+  }
+
+  private openCreate(): void {
+    const key = this.screenKey();
+    if (key === 'receipts' || key === 'issues' || key === 'transfers' || key === 'stocktakes') {
+      const kind = key === 'receipts' ? 'receipt' : key === 'issues' ? 'issue' : key === 'transfers' ? 'transfer' : 'stocktake';
+      this.state.patch({ drawer: 'create', kind, id: null, step: null, confirm: null });
+      return;
+    }
+    if (key === 'warehouses' || key === 'skus') {
+      this.state.patch({ drawer: 'create', kind: null, id: null, step: null, confirm: null, edit: null });
+    }
+  }
+
+  private exportXnt(): void {
+    if (this.screenKey() !== 'reports' || this.reportType() !== 'xnt' || this.exportBusy()) {
+      return;
+    }
+    this.exportError.set('');
+    const from = this.fromDate();
+    const to = this.toDate();
+    if (!from || !to || this.rangeInvalid()) {
+      this.exportError.set(this.i18n.t('inventory.error.INV_DATE_RANGE_INVALID'));
+      return;
+    }
+    const range = toInstantRange(from, to);
+    this.exportBusy.set(true);
+    this.api.exportXntCsv({
+      from: range.from,
+      to: range.to,
+      warehouse_id: this.warehouseId() || undefined,
+      sku_id: this.resolvedSkuId() || undefined,
+      format: 'csv',
+    }).subscribe({
+      next: (result) => {
+        this.exportBusy.set(false);
+        this.downloadBlob(result.blob, result.filename || 'inventory-xnt.csv');
+        this.toast.notify('success', 'inventory.report.export.success');
+      },
+      error: (err: ApiErrorResponse) => {
+        this.exportBusy.set(false);
+        const mapped = this.errors.map(err);
+        this.exportError.set(mapped.message);
+        this.toast.error(err);
+      },
+    });
+  }
+
+  private downloadBlob(blob: Blob, filename: string): void {
+    if (typeof document === 'undefined' || typeof URL === 'undefined') {
+      return;
+    }
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename || 'inventory-xnt.csv';
+    link.style.display = 'none';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  clearParam(key: string): void {
+    this.state.patch({ [key]: null, page: null });
+  }
+
+  onContextWarehouseChange(event: Event): void {
+    const code = (event.target as HTMLSelectElement).value;
+    this.state.patch({ warehouse: code || null, warehouse_id: null, page: null });
+  }
+
+  clearWarehouseContext(): void {
+    this.state.patch({ warehouse: null, warehouse_id: null, page: null });
+  }
+
+  selectedWarehouseText(): string {
+    const warehouse = this.selectedWarehouse();
+    return warehouse ? `${warehouse.code} - ${warehouse.name}` : '';
+  }
+
+  /* ------------------------------ row actions / context menu ------------------------------ */
+
+  private buildPrimaryAction(row: any): RowPrimaryAction | null {
+    const status = String(row?.status ?? '');
+    switch (this.screenKey()) {
+      case 'receipts':
+        if (status === 'READY_TO_RECEIVE' && this.canVoucherPost()) {
+          return { action: 'receive', labelKey: 'inventory.action.receive' };
+        }
+        if (status === 'IN_QC' && this.canVoucherPost()) {
+          return { action: 'qc', labelKey: 'inventory.action.qc' };
+        }
+        return null;
+      case 'issues':
+        if (status === 'DRAFT' && this.canVoucherPost()) {
+          return { action: 'pick', labelKey: 'inventory.action.pick' };
+        }
+        if (status === 'READY_TO_DISPATCH' && this.canVoucherPost()) {
+          return { action: 'post', labelKey: 'inventory.action.post' };
+        }
+        return null;
+      case 'transfers':
+        if (status === 'READY_TO_DISPATCH' && this.canVoucherPost()) {
+          return { action: 'dispatch', labelKey: 'inventory.action.dispatch' };
+        }
+        if (status === 'IN_TRANSIT' && this.canVoucherPost()) {
+          return { action: 'receive', labelKey: 'inventory.action.receive' };
+        }
+        if (status === 'RECEIVED_WITH_DISCREPANCY' && this.canApprove()) {
+          return { action: 'resolve', labelKey: 'inventory.action.resolve' };
+        }
+        return null;
+      case 'stocktakes':
+        if (status === 'DRAFT' && this.canStocktakeManage()) {
+          return { action: 'start', labelKey: 'inventory.action.start' };
+        }
+        if (status === 'COUNTING' && this.canStocktakeManage()) {
+          return { action: 'review', labelKey: 'inventory.action.review' };
+        }
+        if (status === 'REVIEWING' && this.canApprove()) {
+          return { action: 'approve', labelKey: 'inventory.action.approve' };
+        }
+        return null;
+      default:
+        return null;
+    }
+  }
+
+  onRowAction(payload: { action: string; row: any }): void {
+    const { action, row } = payload;
+    if (action === 'view_detail') {
+      this.openRowDetail(row);
+      return;
+    }
+    if (action === 'receive') {
+      if (this.screenKey() === 'receipts') {
+        this.openReceipt(row);
+      } else if (this.screenKey() === 'transfers') {
+        this.openTransfer(row);
+      }
+      return;
+    }
+    if (action === 'qc') {
+      this.openReceipt(row);
+      return;
+    }
+    if (action === 'pick' || action === 'post') {
+      this.openIssue(row);
+      return;
+    }
+    if (action === 'dispatch' || action === 'resolve') {
+      this.openTransfer(row);
+      return;
+    }
+    if (action === 'start' || action === 'review' || action === 'approve') {
+      this.openStocktake(row);
+    }
+  }
+
+  private openRowDetail(row: any): void {
+    const key = this.screenKey();
+    const id = String(row?.id ?? '');
+    switch (key) {
+      case 'warehouses':
+        this.state.patch({
+          drawer: 'warehouse', id, tab: 'info', edit: null, confirm: null, highlight: null,
+        });
+        return;
+      case 'skus':
+        this.state.patch({ drawer: 'sku', id, edit: null, confirm: null });
+        return;
+      case 'lots':
+        if (this.listTab() === 'serials') {
+          this.state.patch({ drawer: 'lot', serial: id, id: null, hold: null });
+        } else {
+          this.state.patch({ drawer: 'lot', id, serial: null, hold: null });
+        }
+        return;
+      case 'stock':
+        this.state.patch({ drawer: 'stock', id: this.rowIdentifier(row) });
+        return;
+      case 'stock-card':
+        this.state.patch({ drawer: 'entry', id: this.rowIdentifier(row) });
+        return;
+      case 'receipts':
+        this.openReceipt(row);
+        return;
+      case 'issues':
+        this.openIssue(row);
+        return;
+      case 'transfers':
+        this.openTransfer(row);
+        return;
+      case 'stocktakes':
+        this.openStocktake(row);
+        return;
+      case 'period-locks':
+        this.state.patch({ drawer: 'period', id, unlock: null, confirm: null });
+        return;
+      default:
+        return;
+    }
+  }
+
+  private openReceipt(row: any): void {
+    this.state.patch({ drawer: 'receipt', id: String(row?.id ?? ''), step: 1, confirm: null });
+  }
+
+  private openIssue(row: any): void {
+    const step = String(row?.status ?? '') === 'READY_TO_DISPATCH' ? 3 : 1;
+    this.state.patch({ drawer: 'issue', id: String(row?.id ?? ''), step, confirm: null });
+  }
+
+  private openTransfer(row: any): void {
+    const status = String(row?.status ?? '');
+    const step = status === 'RECEIVED_WITH_DISCREPANCY' || status === 'POSTED' ? 3 : 1;
+    this.state.patch({
+      drawer: 'transfer', id: String(row?.id ?? ''), step, confirm: null, resolveLine: null,
+    });
+  }
+
+  private openStocktake(row: any): void {
+    const status = String(row?.status ?? '');
+    const step = status === 'REVIEWING' ? 2 : status === 'POSTED' ? 3 : 1;
+    this.state.patch({ drawer: 'stocktake', id: String(row?.id ?? ''), step, confirm: null });
+  }
+
+  private openEdit(row: any): void {
+    const key = this.screenKey();
+    if (key === 'warehouses') {
+      this.state.patch({ drawer: 'warehouse', id: String(row?.id ?? ''), edit: '1', tab: 'info', confirm: null });
+      return;
+    }
+    if (key === 'skus') {
+      this.state.patch({ drawer: 'sku', id: String(row?.id ?? ''), edit: '1', confirm: null });
+    }
+  }
+
+  private openWarehouseStatus(row: any): void {
+    this.state.patch({
+      drawer: 'warehouse', id: String(row?.id ?? ''), confirm: 'status', edit: null, tab: 'info',
+    });
+  }
+
+  private applyFilterQ(value: string): void {
+    this.state.patch({ q: value || null, page: null });
+  }
+
+  private openLotHold(lotId: string, hold: boolean): void {
+    this.state.patch({
+      drawer: 'lot-hold', id: lotId, hold: hold ? '1' : '0', serial: null,
+    });
+  }
+
+  private openReverse(kind: 'receipt' | 'issue' | 'transfer', id: string): void {
+    this.state.patch({
+      drawer: 'reverse', id, kind, confirm: null, step: null, resolveLine: null,
+    });
+  }
+
+  private openAuditFor(entityType: string, entityId: string, parent: string): void {
+    this.state.patch({
+      drawer: 'audit',
+      id: entityId,
+      auditTab: 'approval',
+      auditEntityType: entityType || null,
+      auditParent: parent || null,
+      confirm: null,
+    });
+  }
+
+  private submitReceipt(row: any): void {
+    if (this.actionBusy() || !this.canVoucherManage()) {
+      return;
+    }
+    this.actionBusy.set(true);
+    this.errorText.set('');
+    this.api.submitReceipt(String(row.id)).subscribe({
+      next: () => {
+        this.actionBusy.set(false);
+        this.toast.notify('success', 'inventory.toast.receipt_submitted', {
+          voucher_no: row.voucher_no ?? '',
+        });
+        this.refreshList();
+      },
+      error: (err: ApiErrorResponse) => {
+        this.actionBusy.set(false);
+        this.errorText.set(this.errors.text(err));
+        this.toast.error(err);
+        if (err?.code === 'ERR_VOUCHER_INVALID_STATE') {
+          this.refreshList();
+        }
+      },
+    });
+  }
+
+  private goStockCard(skuCode: string, warehouseCode: string): void {
+    if (!skuCode) {
+      return;
+    }
+    const queryParams: Record<string, string> = { sku: skuCode };
+    if (warehouseCode) {
+      queryParams['warehouse'] = warehouseCode;
+    }
+    void this.router.navigate(['/stock-card'], { queryParams });
+  }
+
+  private clickColumns(): void {
+    if (typeof document === 'undefined') {
+      return;
+    }
+    const button = document.getElementById(`${this.hostId()}-columns-btn`) as HTMLButtonElement | null;
+    button?.click();
+  }
+
+  private buildContextMenu(row: any): ContextMenuItem[] {
+    const key = this.screenKey();
+    const status = String(row?.status ?? '');
+    const items: ContextMenuItem[] = [];
+    const add = (suffix: string, labelKey: string, icon: IconName, action: () => void): void => {
+      items.push({
+        id: `${this.hostId()}-context-menu-${suffix}`,
+        labelKey,
+        icon,
+        action,
+      });
+    };
+
+    if (key !== 'reports') {
+      add('view-detail', 'inventory.context.view_detail', IconName.LIST, () => this.openRowDetail(row));
+    }
+
+    switch (key) {
+      case 'warehouses':
+        if (this.canWarehouseManage()) {
+          add('edit', 'COMMON_EDIT', IconName.EDIT, () => this.openEdit(row));
+          add('toggle-status', 'inventory.context.status_toggle', IconName.CHECK_CIRCLE, () => this.openWarehouseStatus(row));
+        }
+        if (row?.code) {
+          add('filter-value', 'inventory.context.filter_value', IconName.FILTER, () => this.applyFilterQ(String(row.code)));
+        }
+        if (this.canAudit() && row?.id) {
+          add('audit', 'inventory.action.audit', IconName.CLOCK, () => this.openAuditFor('WAREHOUSE', String(row.id), 'warehouse'));
+        }
+        break;
+      case 'skus':
+        if (this.canSkuManage()) {
+          add('edit', 'COMMON_EDIT', IconName.EDIT, () => this.openEdit(row));
+          add('status-toggle', 'inventory.context.status_toggle', IconName.CHECK_CIRCLE, () => this.openSkuStatus(row));
+        }
+        if (row?.sku_code) {
+          add('filter-value', 'inventory.context.filter_value', IconName.FILTER, () => this.applyFilterQ(String(row.sku_code)));
+          add('view-card', 'inventory.context.view_card', IconName.TABLE, () => this.goStockCard(String(row.sku_code), ''));
+        }
+        if (this.canAudit() && row?.id) {
+          add('audit', 'inventory.action.audit', IconName.CLOCK, () => this.openAuditFor('SKU', String(row.id), 'sku'));
+        }
+        break;
+      case 'lots':
+        if (this.listTab() === 'serials') {
+          if (row?.serial_no) {
+            const serialNo = String(row.serial_no);
+            add('filter-value', 'inventory.context.filter_value', IconName.FILTER, () =>
+              this.state.patch({ tab: 'serials', serial_no: serialNo, page: null }),
+            );
+          }
+        } else {
+          if (this.canSkuManage() && row?.id) {
+            const blocked = row.qc_status === 'BLOCKED' || row.qc_status === 'FAIL';
+            if (!blocked) {
+              add('hold-lot', 'inventory.context.hold_lot', IconName.LOCK, () => this.openLotHold(String(row.id), true));
+            } else {
+              add('unhold-lot', 'inventory.context.unhold_lot', IconName.ROTATE_CCW, () => this.openLotHold(String(row.id), false));
+            }
+          }
+          if (row?.lot_no) {
+            add('filter-value', 'inventory.context.filter_value', IconName.FILTER, () => this.applyFilterQ(String(row.lot_no)));
+          }
+          if (this.canAudit() && row?.id) {
+            add('audit', 'inventory.action.audit', IconName.CLOCK, () => this.openAuditFor('LOT', String(row.id), 'lot'));
+          }
+        }
+        break;
+      case 'stock':
+        if (row?.sku_code) {
+          add('view-card', 'inventory.context.view_card', IconName.TABLE, () =>
+            this.goStockCard(String(row.sku_code), String(row.warehouse_code ?? '')),
+          );
+          if (this.canVoucherManage()) {
+            add('create-issue', 'inventory.context.create_issue', IconName.FILE_PLUS, () => {
+              const queryParams: Record<string, string> = {
+                drawer: 'create', kind: 'issue', sku: String(row.sku_code),
+              };
+              if (row.warehouse_code) {
+                queryParams['warehouse'] = String(row.warehouse_code);
+              }
+              void this.router.navigate(['/issues'], { queryParams });
+            });
+          }
+          if (this.canSkuManage() && row?.lot_id) {
+            add('hold-lot', 'inventory.context.hold_lot', IconName.LOCK, () => this.openLotHold(String(row.lot_id), true));
+          }
+          add('filter-value', 'inventory.context.filter_value', IconName.FILTER, () => this.applyFilterQ(String(row.sku_code)));
+        }
+        break;
+      case 'stock-card':
+        break;
+      case 'receipts':
+        if (status === 'DRAFT' && this.canVoucherManage()) {
+          add('submit', 'inventory.context.submit', IconName.SEND, () => this.submitReceipt(row));
+        }
+        if (status === 'READY_TO_RECEIVE' && this.canVoucherPost()) {
+          add('receive', 'inventory.action.receive', IconName.DOWNLOAD, () => this.openReceipt(row));
+        }
+        if (status === 'IN_QC' && this.canVoucherPost()) {
+          add('qc', 'inventory.action.qc', IconName.CHECK_SQUARE, () => this.openReceipt(row));
+        }
+        if (status === 'POSTED' && this.canApprove()) {
+          add('reverse', 'inventory.reverse.title', IconName.ROTATE_CCW, () => this.openReverse('receipt', String(row.id)));
+        }
+        if (this.canAudit() && row?.id) {
+          add('audit', 'inventory.action.audit', IconName.CLOCK, () => this.openAuditFor('VOUCHER', String(row.id), 'receipt'));
+        }
+        break;
+      case 'issues':
+        if (status === 'DRAFT' && this.canVoucherPost()) {
+          add('pick', 'inventory.action.pick', IconName.PACKAGE, () => this.openIssue(row));
+        }
+        if (status === 'READY_TO_DISPATCH' && this.canVoucherPost()) {
+          add('post', 'inventory.action.post', IconName.SEND, () => this.openIssue(row));
+        }
+        if (status === 'POSTED' && this.canApprove()) {
+          add('reverse', 'inventory.reverse.title', IconName.ROTATE_CCW, () => this.openReverse('issue', String(row.id)));
+        }
+        if (this.canAudit() && row?.id) {
+          add('audit', 'inventory.action.audit', IconName.CLOCK, () => this.openAuditFor('VOUCHER', String(row.id), 'issue'));
+        }
+        break;
+      case 'transfers':
+        if (status === 'READY_TO_DISPATCH' && this.canVoucherPost()) {
+          add('dispatch', 'inventory.action.dispatch', IconName.SEND, () => this.openTransfer(row));
+        }
+        if (status === 'IN_TRANSIT' && this.canVoucherPost()) {
+          add('receive', 'inventory.action.receive', IconName.DOWNLOAD, () => this.openTransfer(row));
+        }
+        if (status === 'RECEIVED_WITH_DISCREPANCY' && this.canApprove()) {
+          add('resolve', 'inventory.action.resolve', IconName.CHECK_CIRCLE, () => this.openTransfer(row));
+        }
+        if (status === 'POSTED' && this.canApprove()) {
+          add('reverse', 'inventory.reverse.title', IconName.ROTATE_CCW, () => this.openReverse('transfer', String(row.id)));
+        }
+        if (this.canAudit() && row?.id) {
+          add('audit', 'inventory.action.audit', IconName.CLOCK, () => this.openAuditFor('VOUCHER', String(row.id), 'transfer'));
+        }
+        break;
+      case 'stocktakes':
+        if (status === 'DRAFT' && this.canStocktakeManage()) {
+          add('start', 'inventory.action.start', IconName.CHECK_SQUARE, () => this.openStocktake(row));
+        }
+        if (status === 'COUNTING' && this.canStocktakeManage()) {
+          add('count', 'inventory.action.count', IconName.LIST, () => this.openStocktake(row));
+          add('review', 'inventory.action.review', IconName.SEND, () => this.openStocktake(row));
+        }
+        if (status === 'REVIEWING' && this.canApprove()) {
+          add('approve', 'inventory.action.approve', IconName.CHECK_CIRCLE, () => this.openStocktake(row));
+        }
+        if (this.canAudit() && row?.id) {
+          add('audit', 'inventory.action.audit', IconName.CLOCK, () => this.openAuditFor('STOCKTAKE_SESSION', String(row.id), 'stocktake'));
+        }
+        break;
+      case 'period-locks':
+        if (status === 'ACTIVE' && this.canPeriodManage()) {
+          add('unlock', 'inventory.action.unlock', IconName.KEY, () =>
+            this.state.patch({ drawer: 'period', id: String(row.id), unlock: '1', confirm: null }),
+          );
+        }
+        if (this.canAudit() && row?.id) {
+          add('audit', 'inventory.action.audit', IconName.CLOCK, () => this.openAuditFor('PERIOD_LOCK', String(row.id), 'period'));
+        }
+        break;
+      default:
+        break;
+    }
+
+    add('columns', 'COMMON_COLUMNS', IconName.COLUMNS, () => this.clickColumns());
+    return items;
+  }
+
+  /* ------------------------------ drawer events ------------------------------ */
+
+  onWarehouseCreated(id: string): void {
+    this.refreshList();
+    this.api.getWarehouse(id).subscribe({
+      next: (res) => {
+        const binMode = String(res.data?.bin_mode ?? 'NONE');
+        this.state.patch({
+          drawer: 'warehouse',
+          id,
+          tab: binMode !== 'NONE' ? 'locations' : 'info',
+          kind: null,
+          confirm: null,
+          edit: null,
+          wid: null,
+          zone: null,
+          rack: null,
+          binCode: null,
+          freeze: null,
+          highlight: null,
+        });
+      },
+      error: () => {
+        this.state.patch({ drawer: 'warehouse', id, tab: 'info', kind: null, confirm: null, edit: null });
+      },
+    });
+  }
+
+  onSkuCreated(id: string): void {
+    this.refreshList();
+    this.state.patch({ drawer: 'sku', id, edit: null, confirm: null, kind: null });
+  }
+
+  onOpenLocation(event: LocationRequest): void {
+    this.state.patch({
+      drawer: 'location',
+      kind: event.kind,
+      wid: this.drawerId() || null,
+      zone: event.zoneId ?? null,
+      rack: event.rackId ?? null,
+      confirm: null,
+      edit: null,
+    });
+  }
+
+  onOpenFreeze(event: FreezeRequestEvent): void {
+    const wid = this.drawerId();
+    this.state.patch({
+      drawer: 'bin-freeze',
+      id: event.binId,
+      wid: wid || null,
+      binCode: event.binCode,
+      freeze: event.freeze ? '1' : '0',
+      confirm: null,
+      edit: null,
+    });
+  }
+
+  onWarehouseAudit(entityId: string): void {
+    this.openAuditFor('WAREHOUSE', entityId, 'warehouse');
+  }
+
+  onDrawerAudit(parent: 'receipt' | 'issue' | 'transfer' | 'stocktake', entityId: string): void {
+    const entityType = parent === 'stocktake' ? 'STOCKTAKE_SESSION' : 'VOUCHER';
+    this.openAuditFor(entityType, entityId, parent);
+  }
+
+  onDrawerReverse(event: { kind: string; id: string }): void {
+    const kind = event.kind === 'issue' || event.kind === 'transfer' ? event.kind : 'receipt';
+    this.openReverse(kind, event.id);
+  }
+
+  onStocktakeVoucherOpen(event: { voucherType: string; id: string }): void {
+    const isLoss = event.voucherType.includes('LOSS');
+    const queryParams: Record<string, string> = {
+      drawer: isLoss ? 'issue' : 'receipt',
+      id: event.id,
+      step: '1',
+    };
+    if (this.warehouseCode()) {
+      queryParams['warehouse'] = this.warehouseCode();
+    }
+    void this.router.navigate([isLoss ? '/issues' : '/receipts'], { queryParams });
+  }
+
+  onLocationSaved(): void {
+    this.refreshList();
+  }
+
+  onLocationClosed(): void {
+    const warehouseId = this.state.get('id') || this.locationWarehouseId();
+    if (warehouseId && this.screenKey() === 'warehouses') {
+      this.state.patch({
+        drawer: 'warehouse',
+        id: warehouseId,
+        tab: 'locations',
+        kind: null,
+        wid: null,
+        zone: null,
+        rack: null,
+        confirm: null,
+        edit: null,
+      });
+    } else {
+      this.state.patch({
+        drawer: null, id: null, kind: null, wid: null, zone: null, rack: null, confirm: null,
+      });
+    }
+  }
+
+  onBinFreezeSaved(): void {
+    this.refreshList();
+  }
+
+  onBinFreezeClosed(): void {
+    const wid = this.state.get('wid');
+    if (wid) {
+      this.state.patch({
+        drawer: 'warehouse',
+        id: wid,
+        tab: 'locations',
+        wid: null,
+        binCode: null,
+        freeze: null,
+        confirm: null,
+      });
+    } else {
+      this.state.patch({
+        drawer: null, id: null, wid: null, binCode: null, freeze: null, confirm: null,
+      });
+    }
+  }
+
+  onLotSaved(): void {
+    this.refreshList();
+  }
+
+  onLotRequestHold(hold: boolean): void {
+    this.state.patch({ drawer: 'lot-hold', hold: hold ? '1' : '0' });
+  }
+
+  onLotClosed(): void {
+    if (this.state.get('drawer') === 'lot-hold') {
+      this.state.patch({ drawer: 'lot', hold: null });
+    } else {
+      this.state.patch({ drawer: null, id: null, serial: null, hold: null });
+    }
+  }
+
+  onPeriodSaved(): void {
+    this.refreshList();
+  }
+
+  onPeriodClosed(): void {
+    this.state.patch({ drawer: null, id: null, confirm: null, unlock: null });
+  }
+
+  onAuditClose(): void {
+    const parent = this.auditParent();
+    const id = this.drawerId();
+    if (!parent) {
+      this.state.patch({
+        drawer: null, id: null, auditTab: null, auditEntityType: null, auditParent: null, confirm: null,
+      });
+      return;
+    }
+    const row = this.rows().find((item) => this.rowIdentifier(item) === id);
+    const status = String(row?.status ?? '');
+    const step =
+      parent === 'stocktake'
+        ? status === 'REVIEWING' ? 2 : status === 'POSTED' ? 3 : 1
+        : parent === 'issue' && status === 'READY_TO_DISPATCH'
+          ? 3
+          : parent === 'transfer' && (status === 'RECEIVED_WITH_DISCREPANCY' || status === 'POSTED')
+            ? 3
+            : 1;
+    const patch: Record<string, string | number | null> = {
+      drawer: parent,
+      id,
+      auditTab: null,
+      auditEntityType: null,
+      auditParent: null,
+      confirm: null,
+      step,
+    };
+    if (parent === 'warehouse') {
+      patch['tab'] = 'info';
+      patch['edit'] = null;
+    }
+    this.state.patch(patch);
+  }
+
+  onAuditTabChange(tab: string): void {
+    this.state.patch({ auditTab: tab === 'approval' ? null : tab });
+  }
+
+  closeStockDrawer(): void {
+    this.state.patch({ drawer: null, id: null });
+  }
+
+  closeEntryDrawer(): void {
+    this.state.patch({ drawer: null, id: null });
+  }
+
+  stockCardFromStock(): void {
+    const row = this.stockDrawerRow();
+    if (!row) {
+      return;
+    }
+    const queryParams: Record<string, string> = {};
+    if (row.sku_code) {
+      queryParams['sku'] = String(row.sku_code);
+    }
+    if (row.warehouse_code) {
+      queryParams['warehouse'] = String(row.warehouse_code);
+    }
+    void this.router.navigate(['/stock-card'], { queryParams });
+  }
+
+  private openSkuStatus(row: any): void {
+    this.state.patch({
+      drawer: 'sku', id: String(row?.id ?? ''), confirm: 'status', edit: null,
+    });
+  }
+
+  /* ------------------------------ display helpers ------------------------------ */
+
+  qty(value: unknown): string {
     return formatQty(value);
   }
 
-  dateText(value: unknown): string {
+  date(value: unknown): string {
     return formatDate(value);
   }
 
-  suggestionKey(suggestion: PickingSuggestionDto): string {
-    const raw = String(suggestion.lot_id ?? suggestion.sku_id ?? '');
-    return raw.replace(/[^A-Za-z0-9_-]+/g, '-') || 'unknown';
+  dateOnly(value: unknown): string {
+    return formatDateOnly(value);
   }
 
-  detailFields(): RowDetail[] {
-    const row = this.rows().find((item) =>
-      String(item?.[this.config().rowIdKey]) === this.drawerId(),
-    );
-    if (!row) {
-      return [];
-    }
-    return this.config().columns
-      .filter((column) => column.cellType !== 'badge')
-      .map((column) => ({
-        id: column.key,
-        title: this.i18n.t(column.labelKey),
-        value: this.cellText(row, column),
-      }));
+  month(value: unknown): string {
+    return formatMonth(value);
   }
 
-  cellText(row: any, column: { key: string; cellType?: string; enumPrefix?: string; valueKey?: string }): string {
-    const raw = row?.[column.valueKey ?? column.key];
-    if (raw === null || raw === undefined || raw === '') {
-      return '';
-    }
-    if (column.enumPrefix) {
-      return this.i18n.t(`${column.enumPrefix}${String(raw)}`);
-    }
-    if (column.cellType === 'number') {
-      return formatQty(raw);
-    }
-    return String(raw);
-  }
-
-  // ---------------------------------------------------------------------
-  // Mutations — typed payloads matching DES-API request records
-  // ---------------------------------------------------------------------
-
-  createWarehouse(): void {
-    this.api.createWarehouse({
-      code: this.formCode().trim(),
-      name: (this.formName() || this.formCode()).trim(),
-      warehouse_type: this.formType(),
-      bin_mode: 'SIMPLE',
-    }).subscribe({
-      next: (res) => this.saved(res.code),
-      error: (err: ApiErrorResponse) => this.showError(err),
-    });
-  }
-
-  createSku(): void {
-    const baseUomId = this.skuBaseUomId();
-    const uomCode = (this.formBaseUom().trim() || 'BASE');
-    this.api.createSku({
-      sku_code: this.formCode().trim(),
-      name: (this.formName() || this.formCode()).trim(),
-      tracking_mode: this.formTracking(),
-      base_uom_id: baseUomId,
-      uoms: [
-        {
-          uom_id: baseUomId,
-          uom_code: uomCode,
-          conversion_factor: 1,
-          is_base: true,
-        },
-      ],
-    }).subscribe({
-      next: (res) => {
-        this.skuBaseUomId.set(this.newUuid());
-        this.saved(res.code);
-      },
-      error: (err: ApiErrorResponse) => this.showError(err),
-    });
-  }
-
-  closePeriod(): void {
-    this.api.closePeriod({
-      period_month: this.normalizeMonth(this.formMonth()),
-      closed_until: this.toInstant(this.formClosedUntil()),
-    }).subscribe({
-      next: (res) => this.saved(res.code),
-      error: (err: ApiErrorResponse) => this.showError(err),
-    });
-  }
-
-  unlockPeriod(): void {
-    const id = this.drawerId();
-    if (!id) {
-      return;
-    }
-    this.api.unlockPeriod(id, {
-      reason: this.unlockReason().trim(),
-      checker_user_id: this.checkerUserId().trim(),
-    }).subscribe({
-      next: (res) => {
-        this.unlockReason.set('');
-        this.checkerUserId.set('');
-        this.saved(res.code);
-      },
-      error: (err: ApiErrorResponse) => this.showError(err),
-    });
-  }
-
-  private saved(code: string): void {
-    void code;
-    this.notify('success', this.i18n.t('inventory.action.save_success'));
-    this.closeDrawer();
-    this.load();
-  }
-
-  submitReceipt(partial: 'BACKORDER' | 'COMPLETE_SHORT'): void {
-    const id = this.drawerId();
-    if (!id) {
-      return;
-    }
-    const lines = this.detailLines().map((line) => ({
-      line_id: String((line as any).id),
-      actual_qty: Number(this.actualQtyValue(String((line as any).id)) || 0),
-    }));
-    this.api.receive(id, {
-      lines,
-      partial_action: partial,
-      idempotency_key: this.newUuid(),
-    }).subscribe({
-      next: (res) => this.afterVoucher(res.code),
-      error: (err: ApiErrorResponse) => this.showError(err),
-    });
-  }
-
-  submitPick(): void {
-    const id = this.drawerId();
-    if (!id) {
-      return;
-    }
-    const lines = this.detailLines()
-      .map((line) => ({
-        line_id: String((line as any).id),
-        picked_qty: Number(this.actualQtyValue(String((line as any).id)) || 0),
-      }))
-      .filter((line) => line.line_id && line.picked_qty > 0);
-    if (!lines.length) {
-      this.showErrorText(this.i18n.t('inventory.error.INV_VALIDATION_REQUIRED'));
-      return;
-    }
-    this.api.pick(id, {
-      lines,
-      idempotency_key: this.newUuid(),
-    }).subscribe({
-      next: (res) => this.afterVoucher(res.code),
-      error: (err: ApiErrorResponse) => this.showError(err),
-    });
-  }
-
-  /** Pick allocates stock; posting is the explicit ledger-writing step (DES-API §2.5). */
-  postIssue(): void {
-    const id = this.drawerId();
-    if (!id) {
-      return;
-    }
-    this.api.postIssue(id).subscribe({
-      next: (res) => this.afterVoucher(res.code),
-      error: (err: ApiErrorResponse) => this.showError(err),
-    });
-  }
-
-  dispatchTransfer(): void {
-    const id = this.drawerId();
-    if (!id) {
-      return;
-    }
-    // AC-24: a transfer must have distinct source and destination warehouses.
-    const from = this.transferWarehouseFrom();
-    const to = this.transferWarehouseTo();
-    if (from && to && from === to) {
-      this.notify('warning', this.i18n.t('inventory.notification.warning'));
-      return;
-    }
-    this.api.dispatchTransfer(id, {
-      lines: [],
-      idempotency_key: this.newUuid(),
-    }).subscribe({
-      next: (res) => this.afterVoucher(res.code),
-      error: (err: ApiErrorResponse) => this.showError(err),
-    });
-  }
-
-  receiveTransfer(): void {
-    const id = this.drawerId();
-    if (!id) {
-      return;
-    }
-    this.api.receiveTransfer(id, {
-      lines: [],
-      idempotency_key: this.newUuid(),
-    }).subscribe({
-      next: (res) => this.afterVoucher(res.code),
-      error: (err: ApiErrorResponse) => this.showError(err),
-    });
-  }
-
-  startStocktake(): void {
-    const id = this.drawerId();
-    if (!id) return;
-    this.api.startStocktake(id).subscribe({
-      next: (res) => this.saved(res.code),
-      error: (err: ApiErrorResponse) => this.showError(err),
-    });
-  }
-
-  reviewStocktake(): void {
-    const id = this.drawerId();
-    if (!id) return;
-    this.api.reviewStocktake(id).subscribe({
-      next: (res) => {
-        void res;
-        this.notify('success', this.i18n.t('inventory.action.save_success'));
-        this.loadAllStocktakeLines(id, (lines) => this.detailLines.set(lines));
-      },
-      error: (err: ApiErrorResponse) => this.showError(err),
-    });
-  }
-
-  approveStocktake(): void {
-    const id = this.drawerId();
-    if (!id) return;
-    this.api.approveStocktake(id).subscribe({
-      next: (res) => this.saved(res.code),
-      error: (err: ApiErrorResponse) => this.showError(err),
-    });
-  }
-
-  submitCount(): void {
-    const id = this.drawerId();
-    if (!id) {
-      return;
-    }
-    const lines = this.detailLines().map((line) => ({
-      line_id: String((line as any).id),
-      counted_qty: Number(this.countedQtyValue(String((line as any).id)) || 0),
-    }));
-    this.api.saveCounts(id, {
-      lines,
-      idempotency_key: this.newUuid(),
-    }).subscribe({
-      next: (res) => this.afterVoucher(res.code),
-      error: (err: ApiErrorResponse) => this.showError(err),
-    });
-  }
-
-  private afterVoucher(code: string): void {
-    void code;
-    this.notify('success', this.i18n.t('inventory.action.save_success'));
-    this.closeDrawer();
-    this.load();
-  }
-
-  showError(err: ApiErrorResponse): void {
-    const code = err?.code ?? 'INTERNAL_SERVER_ERROR';
-    const key = `inventory.error.${code}`;
-    const translated = this.i18n.t(key, err?.params);
-    this.notify('error', translated === key
-      ? this.i18n.t('inventory.error.INTERNAL_SERVER_ERROR')
-      : translated);
-  }
-
-  /** One toast per type: stable IDs stay unique; TTL clears it automatically. */
-  private notify(type: 'success' | 'error' | 'warning', text: string): void {
-    const timer = this.toastTimers.get(type);
-    if (timer) {
-      clearTimeout(timer);
-      this.toastTimers.delete(type);
-    }
-    this.successText.set(type === 'success' ? text : '');
-    this.errorText.set(type === 'error' ? text : '');
-    this.warningText.set(type === 'warning' ? text : '');
-    if (text && this.toastTtlMs[type] > 0) {
-      this.toastTimers.set(type, setTimeout(() => this.clearToast(type), this.toastTtlMs[type]));
-    }
-  }
-
-  private clearToast(type: 'success' | 'error' | 'warning'): void {
-    const timer = this.toastTimers.get(type);
-    if (timer) {
-      clearTimeout(timer);
-      this.toastTimers.delete(type);
-    }
-    if (type === 'success') this.successText.set('');
-    if (type === 'error') this.errorText.set('');
-    if (type === 'warning') this.warningText.set('');
-  }
-
-  dismissToast(type: 'success' | 'error' | 'warning'): void {
-    this.clearToast(type);
-  }
-
-  dismissError(): void {
-    this.clearToast('error');
-  }
-
-  dismissSuccess(): void {
-    this.clearToast('success');
-  }
-
-  onSkuRejected(_raw: string): void {
-    this.notify('error', this.i18n.t('inventory.error.INV_SKU_NOT_FOUND'));
-  }
-
-  onSkuSelected(lineId: string, selection: SkuSelection): void {
-    this.selectedSkus.set({ ...this.selectedSkus(), [lineId]: selection });
-  }
-
-  /** Template-safe shortcut: P1 operations stay honest instead of faked. */
-  notImplemented(): void {
-    this.notify('success', this.i18n.t('inventory.action.not_implemented'));
-  }
-
-  showErrorText(text: string): void {
-    this.notify('error', text);
-  }
-
-  private normalizeMonth(value: string): string {
-    const raw = value.trim();
-    if (/^\d{4}-\d{2}$/.test(raw)) {
-      return `${raw}-01`;
-    }
-    return raw;
-  }
-
-  private toInstant(value: string): string {
-    const raw = value.trim();
+  movementTypeLabel(value: unknown): string {
+    const raw = String(value ?? '');
     if (!raw) {
       return '';
     }
-    if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
-      return new Date(`${raw}T23:59:59.999Z`).toISOString();
+    const key = `enum.inventory.movement_type.${raw}`;
+    const text = this.i18n.t(key);
+    return text === key ? raw : text;
+  }
+
+  voucherTypeLabel(value: unknown): string {
+    const raw = String(value ?? '');
+    if (!raw) {
+      return '';
     }
-    const parsed = new Date(raw);
-    return Number.isNaN(parsed.getTime()) ? raw : parsed.toISOString();
+    const key = `enum.inventory.voucher_type.${raw}`;
+    const text = this.i18n.t(key);
+    return text === key ? raw : text;
   }
 
-  private isUuid(value: string): boolean {
-    return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
-  }
-
-  private newUuid(): string {
-    if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-      return crypto.randomUUID();
+  voucherStatusLabel(value: unknown): string {
+    const raw = String(value ?? '');
+    if (!raw) {
+      return '';
     }
-    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (char) => {
-      const random = Math.floor(Math.random() * 16);
-      const value = char === 'x' ? random : (random & 0x3) | 0x8;
-      return value.toString(16);
-    });
+    const key = `enum.inventory.voucher_status.${raw}`;
+    const text = this.i18n.t(key);
+    return text === key ? raw : text;
   }
-
 }

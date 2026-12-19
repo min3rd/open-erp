@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / phạm vi | DEPLOY-INV-001 / Sprint 13 (cập nhật monolith Sprint 22 — 2026-12-17) |
-| Trạng thái / phiên bản / cập nhật | Final (monolith) — QA TR-S22-001 1.3 PASS; PM REV-S22-001 1.1 PASS / 0.3 / 2026-12-18 |
+| Trạng thái / phiên bản / cập nhật | Final (monolith) — QA TR-S22-001 1.3 PASS; PM REV-S22-001 1.1 PASS / **0.4** / 2026-12-19 (bổ sung mục 7 Rework 4 — QA `TR-S13-001` 7.0 Pass; giữ lịch sử 0.3) |
 | Owner / reviewer | `sdlc-pm` / Reviewer độc lập `Pending` |
 | Đầu vào | `DES-DB-S13-001` 0.1 (7 migration) · `DES-ARCH-S13-001` 0.1 · `TR-S13-001` 1.1 (browser Blocked) · [ADR-S22-001…005](../sprints/sprint_22_modular_monolith/05_solutions/02_ADR-S22-001_supersede_plugin_microservice_to_modular_monolith.md) 1.0 · [DES-DB-S22-001](../sprints/sprint_22_modular_monolith/06_designs/db/01_DES-DB-S22-001_unified_schema_rls_legacy_migration.md) · [DES-ARCH-S22-001](../sprints/sprint_22_modular_monolith/06_designs/architecture/01_DES-ARCH-S22-001_modular_monolith_runtime.md) 1.0 |
 
@@ -101,3 +101,14 @@ Kiểm tra runtime (monolith): backend `/q/health/ready`, route `/apps/inventory
 - Khôi phục snapshotPG của từng schema tenant từ bản `pg_dump` trước migration.
 - Chạy các file `.down.sql` theo thứ tự ngược nếu phải tháo migration mà không dùng snapshot.
 - Sau rollback, đối chiếu lại sổ cái và tồn kho; không bỏ qua bước này.
+
+---
+
+## 7. Cập nhật Rework 4 (2026-12-19 — QA `TR-S13-001` 7.0 Pass)
+
+- **Hạ tầng không đổi:** vẫn 4 container mặc định SME (`postgres-primary`, `redis`, `backend`, `web`); **không migration mới** — Flyway giữ `V12.12.0` (79 migration); `inventory` là module in-process `ModuleKey=inventory`, schema `public` + `tenant_id` + RLS fail-closed, role runtime `openerp_app`; không cần Kafka/MongoDB/MinIO/Vault/registry/ClamAV.
+- **UI Rework 4:** build lại web bằng `npm run inventory:ui:build` + `npm run web:build` (hoặc pipeline `scripts/build-web-sme.mjs`) để cập nhật `/modules/inventory/main.js`; kiểm tra md5 serve == dist; i18n 6 file parity 996 key (chạy `node scripts/sync-inventory-i18n.mjs` nếu sửa bản gốc web); route `/apps/inventory` / `/settings/apps/inventory/{home,warehouses,skus,stock,receipts,issues,transfers,stocktakes,stock-card,reports,period-locks,policy,audit,lots}`; module phải ACTIVE cho tenant (`tenant_modules`), khi tắt module web ẩn và API trả `403 MODULE_DISABLED_FOR_TENANT` (dữ liệu giữ nguyên khi bật lại).
+- **Cấu hình chính sách kho Rework 4:** lưu trên Redis (không nằm trong `pg_dump`); `npm run sme:backup` chỉ backup DB — cần lưu/khôi phục Redis hoặc ghi lại chính sách mặc định khi khôi phục sang môi trường khác (rủi ro đã ghi nhận, không chặn triển khai SME).
+- **Quyền & seed:** 15 permission hiệu lực (`inventory:warehouse:manage`, `sku:manage`, `stock:read`, `stocktake:manage`, `voucher:read`, `voucher:manage`, `voucher:post`, `voucher:approve`, `period:manage`, `reservation:manage`, `config:manage`, `audit:read`, `cost:view`, `export:run`, …); `inventory:stock:write` là legacy không hiệu lực; vai V1–V4 + NEG được QA tạo qua IAM REST (không SQL nghiêng quyền); production cấp quyền theo ma trận `CONF-S13-004` §1.4.
+- **Kiểm chứng triển khai:** backend build/package và web build lại; container healthy; `/q/health/ready` 200; `/` 200; `/modules/inventory/main.js` + `/i18n-inventory/{vi,en}.json` 200; backend test 39/0/0/0 trên PostgreSQL/Redis thật; QA full-flow Dual-Mode `TR-S13-001` 7.0 (20/20 AC P0 Pass, 0 Critical/High mở); chi tiết [TR-S13-001](../sprints/sprint_13_plugin_inventory/08_testing/01_TR-S13-001_inventory_acceptance.md) §15, [user guide 2.0](../06_user_guides/sprint_13_inventory_user_guide.md), [REV-S13-005](../sprints/sprint_13_plugin_inventory/09_review/05_REV-S13-005_inventory_rework4_gate.md) 1.0 (Owner-directed; khách hàng/reviewer độc lập Pending).
+- **Ghi chú vận hành:** các mục 1–6 phía trên giữ lịch sử Sprint 22/monolith; thay thế thuật ngữ plugin/container riêng bằng module in-process; không dùng migration `.down.sql` của plugin cũ — rollback theo backup + Flyway chuẩn; P1 Rework 4 (reservation UI, notification, workflow mở rộng, XLSX/camera/Ionic/offline) `Not Run` khung theo `CONF-S13-004` §4.3.

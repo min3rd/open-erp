@@ -57,7 +57,7 @@ public class InventoryStocktakeResource {
     @RequirePermission("inventory:stocktake:manage")
     public Response start(@PathParam("id") UUID id) {
         return Response.ok(ApiResponse.success(InventoryErrorCode.INV_STOCKTAKE_STARTED,
-            "Stocktake started successfully.", service.start(guard.tenantId(), id))).build();
+            "Stocktake started successfully.", service.start(guard.tenantId(), guard.actorId(), id))).build();
     }
 
     @GET
@@ -86,7 +86,7 @@ public class InventoryStocktakeResource {
     @RequirePermission("inventory:stocktake:manage")
     public Response review(@PathParam("id") UUID id) {
         return Response.ok(ApiResponse.success(InventoryErrorCode.INV_STOCKTAKE_REVIEWED,
-            "Stocktake reviewed successfully.", service.review(guard.tenantId(), id))).build();
+            "Stocktake reviewed successfully.", service.review(guard.tenantId(), guard.actorId(), id))).build();
     }
 
     @POST

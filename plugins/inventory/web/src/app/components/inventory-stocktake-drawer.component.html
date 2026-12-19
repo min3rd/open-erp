@@ -1,0 +1,304 @@
+<app-drawer
+  [isOpen]="true"
+  panelId="inventory-stocktake-drawer-panel"
+  [title]="'inventory.stocktake.title' | translate"
+  width="w-screen max-w-2xl"
+  [zIndex]="50"
+  (close)="requestClose()"
+>
+  <div class="space-y-1.5 p-2">
+    <app-inventory-toast-stack inlinePrefix="inventory-stocktake" />
+
+    <div id="inventory-stocktake-drawer-band" class="flex flex-wrap items-center justify-between gap-1.5 border-b border-default pb-1 text-xs">
+      <span class="min-w-0">
+        <span class="text-[11px] uppercase text-muted">{{ 'inventory.common.detail_section' | translate }}</span>
+        <span class="ms-1.5 font-mono text-ink">{{ sessionState()?.session_no || '' }}</span>
+      </span>
+      @if (sessionState(); as s) {
+        <span class="min-w-0 truncate text-ink">
+          {{ s.warehouse_code || '' }}{{ (s.warehouse_code || s.warehouse_name) ? ' - ' + (s.warehouse_name || '') : '' }}
+        </span>
+        <span class="text-[11px] text-muted">{{ ('enum.inventory.stocktake_status.' + s.status) | translate }}</span>
+      }
+      @if (canAudit() && sessionState()) {
+        <app-sharp-button buttonId="inventory-stocktake-btn-audit" size="sm" shape="sharp" variant="outline" (clicked)="audit()">
+          {{ 'inventory.action.audit' | translate }}
+        </app-sharp-button>
+      }
+    </div>
+
+    @if (blind()) {
+      <p id="inventory-stocktake-drawer-blind-notice" class="border border-default bg-surface-muted px-2 py-1 text-[11px] text-muted">
+        {{ 'inventory.stocktake.blind.notice' | translate }}
+      </p>
+    }
+
+    @if (bannerError()) {
+      <p id="inventory-stocktake-banner-error" role="alert" class="border border-danger/40 px-2 py-1 text-xs text-danger">{{ bannerError() }}</p>
+    }
+
+    @if (loading()) {
+      <app-skeleton skeletonId="inventory-stocktake-skeleton" variant="block" />
+    } @else if (errorText()) {
+      <div id="inventory-stocktake-error" role="alert" class="flex flex-wrap items-center gap-2 border border-danger/40 px-2 py-1 text-xs text-danger">
+        <span>{{ errorText() }}</span>
+        <app-sharp-button buttonId="inventory-stocktake-btn-retry" size="sm" shape="sharp" variant="outline" (clicked)="reload()">
+          {{ 'COMMON_RETRY' | translate }}
+        </app-sharp-button>
+      </div>
+    } @else if (sessionState(); as s) {
+      @if (s.status !== 'DRAFT') {
+        <app-inventory-stepper
+          hostId="inventory-stocktake-stepper"
+          [steps]="steps"
+          [step]="step()"
+        />
+      }
+
+      @if (status() === 'DRAFT') {
+        <div id="inventory-stocktake-detail-form" class="space-y-1.5 border border-default p-1.5 text-xs">
+          <div class="grid grid-cols-1 gap-0.5 sm:grid-cols-2">
+            <div><span class="text-muted">{{ 'inventory.col.warehouse' | translate }}:</span> <span class="text-ink">{{ s.warehouse_code || '' }} - {{ s.warehouse_name || '' }}</span></div>
+            <div><span class="text-muted">{{ 'inventory.stocktake.field.scope' | translate }}:</span> <span class="text-ink">{{ scopeLabel() | translate }}</span></div>
+            <div><span class="text-muted">{{ 'inventory.stocktake.field.blind' | translate }}:</span> <span class="text-ink">{{ (s.blind_count ? 'COMMON_YES' : 'COMMON_NO') | translate }}</span></div>
+            <div><span class="text-muted">{{ 'inventory.stocktake.field.snapshot_at' | translate }}:</span> <span class="font-mono text-ink">{{ dateText(s.snapshot_at) }}</span></div>
+          </div>
+          <p class="text-[11px] text-muted">{{ 'inventory.stocktake.draft.hint' | translate }}</p>
+          <div class="flex flex-wrap items-center gap-1.5">
+            @if (canManage()) {
+              <app-sharp-button
+                buttonId="inventory-stocktake-btn-start"
+                size="sm"
+                shape="sharp"
+                variant="primary"
+                [disabled]="busy()"
+                (clicked)="start()"
+              >
+                {{ 'inventory.stocktake.btn.start' | translate }}
+              </app-sharp-button>
+            }
+          </div>
+        </div>
+      } @else if (status() === 'COUNTING') {
+        <div id="inventory-stocktake-count-form" class="space-y-1.5">
+          @if (!lines().length) {
+            <p id="inventory-stocktake-lines-empty" class="text-[11px] text-muted">{{ 'inventory.stocktake.lines.empty' | translate }}</p>
+          } @else {
+            @for (line of lines(); track line.id) {
+              <div [id]="'inventory-stocktake-line-row-' + line.id" class="space-y-1 border border-default p-1.5 text-xs">
+                <div class="flex flex-wrap items-center justify-between gap-1">
+                  <span class="min-w-0 font-mono text-ink">{{ line.sku_code || line.sku_id }} - {{ line.sku_name || ('inventory.sku.unavailable' | translate) }}</span>
+                  <span class="text-[11px] text-muted">{{ (line.uom_code || '') }}</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-muted">
+                  <span>{{ 'inventory.col.lot' | translate }}: {{ line.lot_no || ('inventory.lot.no_lot' | translate) }}</span>
+                  <span>{{ 'inventory.col.bin' | translate }}: {{ line.bin_code || ('inventory.bin.unassigned' | translate) }}</span>
+                  @if (!isBlindCounting()) {
+                    @if (line.system_qty !== null && line.system_qty !== undefined) {
+                      <span>{{ 'inventory.stocktake.col.system_qty' | translate }}: {{ qtyText(line.system_qty) }}</span>
+                    }
+                    @if (line.variance_qty !== null && line.variance_qty !== undefined) {
+                      <span>{{ 'inventory.stocktake.col.variance_qty' | translate }}: {{ signedQty(line.variance_qty) }}</span>
+                    }
+                  }
+                </div>
+                <div class="max-w-xs">
+                  <app-sharp-input
+                    [inputId]="'inventory-stocktake-count-input-' + line.id"
+                    type="number"
+                    [label]="'inventory.stocktake.col.counted_qty' | translate"
+                    [value]="countValue(line.id)"
+                    (valueChange)="setCount(line.id, $event)"
+                  />
+                  <app-inventory-field-error
+                    [errorId]="'inventory-stocktake-count-input-' + line.id + '-error'"
+                    [message]="rowError(line.id)"
+                    field="counted_qty"
+                  />
+                </div>
+              </div>
+            }
+          }
+
+          @if (countError()) {
+            <p id="inventory-stocktake-count-error" role="alert" class="border border-danger/40 px-2 py-1 text-xs text-danger">{{ countError() }}</p>
+          }
+
+          <div class="flex flex-wrap items-center gap-1.5">
+            <app-sharp-button
+              buttonId="inventory-stocktake-btn-save-count"
+              size="sm"
+              shape="sharp"
+              variant="primary"
+              [disabled]="busy() || !canManage()"
+              [title]="!canManage() ? ('COMMON_PERMISSION_REQUIRED' | translate) : ''"
+              (clicked)="saveCounts()"
+            >
+              {{ 'inventory.stocktake.btn.save_count' | translate }}
+            </app-sharp-button>
+            <app-sharp-button
+              buttonId="inventory-stocktake-btn-review"
+              size="sm"
+              shape="sharp"
+              variant="outline"
+              [disabled]="busy() || !canManage()"
+              [title]="!canManage() ? ('COMMON_PERMISSION_REQUIRED' | translate) : ''"
+              (clicked)="openReviewConfirm()"
+            >
+              {{ 'inventory.stocktake.btn.review' | translate }}
+            </app-sharp-button>
+          </div>
+
+          @if (confirmParam() === 'review') {
+            <app-inventory-confirm-summary
+              summaryId="inventory-stocktake-confirm-review"
+              titleKey="inventory.stocktake.confirm.review_title"
+              hintKey="inventory.stocktake.confirm.review_hint"
+              [lines]="reviewSummaryLines()"
+              confirmButtonId="inventory-stocktake-btn-confirm-review"
+              confirmLabelKey="inventory.stocktake.btn.review"
+              cancelButtonId="inventory-stocktake-btn-cancel-confirm"
+              [busy]="busy()"
+              [error]="confirmError()"
+              (confirm)="confirmReview()"
+              (cancel)="cancelConfirm()"
+            />
+            @if (confirmError()) {
+              <p id="inventory-stocktake-confirm-error" role="alert" class="text-[11px] text-danger">{{ confirmError() }}</p>
+            }
+          }
+        </div>
+      } @else if (status() === 'REVIEWING') {
+        @if (step() <= 2) {
+          <div id="inventory-stocktake-review-section" class="space-y-1.5">
+            <div class="flex flex-wrap items-center gap-1.5 border border-default p-1.5 text-xs">
+              <app-sharp-toggle
+                buttonId="inventory-stocktake-toggle-threshold-check"
+                [checked]="thresholdCheck()"
+                [ariaLabel]="'inventory.stocktake.threshold.label' | translate"
+                [title]="'inventory.stocktake.threshold.hint' | translate"
+                size="touch"
+                (checkedChange)="setThresholdCheck($event)"
+              />
+              <span class="text-ink">{{ 'inventory.stocktake.threshold.label' | translate }}</span>
+              <span class="text-[11px] text-muted">{{ 'inventory.stocktake.threshold.hint' | translate }}</span>
+            </div>
+
+            @if (!lines().length) {
+              <p id="inventory-stocktake-review-empty" class="text-[11px] text-muted">{{ 'inventory.stocktake.review.empty' | translate }}</p>
+            } @else {
+              <div id="inventory-stocktake-review-table" class="space-y-0.5 border border-default p-1 text-xs">
+                @for (line of lines(); track line.id) {
+                  <div [id]="'inventory-stocktake-review-row-' + line.id" class="grid grid-cols-1 gap-0.5 border-b border-default py-1 sm:grid-cols-7">
+                    <span class="font-mono text-ink">{{ line.sku_code || line.sku_id }}</span>
+                    <span class="truncate">{{ line.sku_name || ('inventory.sku.unavailable' | translate) }}</span>
+                    <span class="text-muted">{{ line.lot_no || ('inventory.lot.no_lot' | translate) }}</span>
+                    <span class="text-muted">{{ line.bin_code || ('inventory.bin.unassigned' | translate) }}</span>
+                    <span>{{ 'inventory.stocktake.col.system_qty' | translate }}: {{ qtyText(line.system_qty) }}</span>
+                    <span>{{ 'inventory.stocktake.col.counted_qty' | translate }}: {{ qtyText(line.counted_qty) }}</span>
+                    <span [class.text-danger]="varianceIsDanger(signedVariance(line))" class="font-mono">
+                      {{ 'inventory.stocktake.col.variance_qty' | translate }}: {{ signedQty(signedVariance(line)) }}
+                    </span>
+                    @if (rowError(line.id); as rowErr) {
+                      <p [id]="'inventory-stocktake-review-row-error-' + line.id" role="alert" class="text-[11px] text-danger sm:col-span-7">{{ rowErr }}</p>
+                    }
+                  </div>
+                }
+              </div>
+            }
+
+            <div class="flex flex-wrap items-center gap-1.5">
+              @if (canApprove()) {
+                <app-sharp-button
+                  buttonId="inventory-stocktake-btn-approve"
+                  size="sm"
+                  shape="sharp"
+                  variant="primary"
+                  [disabled]="busy()"
+                  (clicked)="openApproveConfirm()"
+                >
+                  {{ 'inventory.stocktake.btn.approve' | translate }}
+                </app-sharp-button>
+              }
+            </div>
+
+            @if (confirmParam() === 'approve') {
+              <app-inventory-confirm-summary
+                summaryId="inventory-stocktake-confirm-approve"
+                titleKey="inventory.stocktake.confirm.approve_title"
+                hintKey="inventory.stocktake.confirm.approve_hint"
+                [lines]="approveSummaryLines()"
+                confirmButtonId="inventory-stocktake-btn-confirm-approve"
+                confirmLabelKey="inventory.stocktake.btn.approve"
+                cancelButtonId="inventory-stocktake-btn-cancel-confirm"
+                [busy]="busy()"
+                [error]="confirmError()"
+                (confirm)="confirmApprove()"
+                (cancel)="cancelConfirm()"
+              />
+            }
+            @if (confirmError()) {
+              <p id="inventory-stocktake-confirm-error" role="alert" class="border border-danger/40 px-2 py-1 text-xs text-danger">{{ confirmError() }}</p>
+            }
+          </div>
+        } @else {
+          <div id="inventory-stocktake-step-3-summary" class="space-y-1 text-xs">
+            <p class="text-muted">{{ 'inventory.stocktake.step_3.hint' | translate }}</p>
+          </div>
+        }
+      } @else if (status() === 'POSTED') {
+        <div id="inventory-stocktake-step-3-summary" class="space-y-1.5 text-xs">
+          <div class="grid grid-cols-1 gap-0.5 border border-default p-1.5 sm:grid-cols-2">
+            <div><span class="text-muted">{{ 'inventory.col.session_no' | translate }}:</span> <span class="font-mono text-ink">{{ s.session_no }}</span></div>
+            <div><span class="text-muted">{{ 'inventory.col.status' | translate }}:</span> <span class="text-ink">{{ ('enum.inventory.stocktake_status.' + s.status) | translate }}</span></div>
+            <div><span class="text-muted">{{ 'inventory.col.warehouse' | translate }}:</span> <span class="text-ink">{{ s.warehouse_code || '' }} - {{ s.warehouse_name || '' }}</span></div>
+            <div><span class="text-muted">{{ 'inventory.stocktake.field.scope' | translate }}:</span> <span class="text-ink">{{ scopeLabel() | translate }}</span></div>
+          </div>
+
+          <div class="space-y-1">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-muted">{{ 'inventory.stocktake.vouchers.title' | translate }}</div>
+            @if (vouchersLoading()) {
+              <p class="text-[11px] text-muted">{{ 'COMMON_LOADING' | translate }}</p>
+            } @else if (!vouchers().length) {
+              <p id="inventory-stocktake-vouchers-empty" class="text-[11px] text-muted">{{ 'inventory.stocktake.vouchers.empty' | translate }}</p>
+            } @else {
+              <div id="inventory-stocktake-vouchers-list" class="space-y-0.5 border border-default p-1">
+                @for (voucher of vouchers(); track voucher.id) {
+                  <div [id]="'inventory-stocktake-voucher-row-' + voucher.id" class="flex flex-wrap items-center justify-between gap-1.5 border-b border-default py-1 text-xs">
+                    <span class="font-mono text-ink">{{ voucher.voucher_no }}</span>
+                    <span class="text-muted">{{ voucherTypeLabel(voucher.voucher_type) }}</span>
+                    <span class="text-muted">{{ voucherStatusLabel(voucher.status) }}</span>
+                    <app-sharp-button
+                      [buttonId]="'inventory-stocktake-voucher-open-' + voucher.id"
+                      size="sm"
+                      shape="sharp"
+                      variant="outline"
+                      (clicked)="openVoucher(voucher)"
+                    >
+                      {{ 'inventory.stocktake.vouchers.btn.open' | translate }}
+                    </app-sharp-button>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        </div>
+      } @else {
+        <div id="inventory-stocktake-detail-form" class="space-y-1 border border-default p-1.5 text-xs">
+          <div class="grid grid-cols-1 gap-0.5 sm:grid-cols-2">
+            <div><span class="text-muted">{{ 'inventory.col.session_no' | translate }}:</span> <span class="font-mono text-ink">{{ s.session_no }}</span></div>
+            <div><span class="text-muted">{{ 'inventory.col.status' | translate }}:</span> <span class="text-ink">{{ ('enum.inventory.stocktake_status.' + s.status) | translate }}</span></div>
+            <div><span class="text-muted">{{ 'inventory.col.warehouse' | translate }}:</span> <span class="text-ink">{{ s.warehouse_code || '' }} - {{ s.warehouse_name || '' }}</span></div>
+            <div><span class="text-muted">{{ 'inventory.stocktake.field.scope' | translate }}:</span> <span class="text-ink">{{ scopeLabel() | translate }}</span></div>
+          </div>
+        </div>
+      }
+    }
+  </div>
+
+  <div drawer-footer class="flex flex-wrap items-center gap-2">
+    <app-sharp-button buttonId="inventory-stocktake-drawer-close" size="sm" shape="sharp" variant="outline" (clicked)="requestClose()">
+      {{ 'COMMON_CLOSE' | translate }}
+    </app-sharp-button>
+  </div>
+</app-drawer>

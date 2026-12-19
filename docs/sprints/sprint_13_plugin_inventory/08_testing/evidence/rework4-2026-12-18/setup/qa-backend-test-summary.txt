@@ -1,0 +1,113 @@
+QA Rework 4 — Backend test summary (Lượt 1, 2026-12-18)
+{
+  "command": "mvn -f plugins/pom.xml -pl inventory test",
+  "workingDir": "D:/Projects/open-erp",
+  "runAtLocalFileMtime": "2026-12-18T11:05:09.738Z",
+  "exitCode": 0,
+  "buildSuccess": true,
+  "testsRun": 35,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "testClasses": [
+    {
+      "cls": "InventoryConfigExportAuditRework4Test",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeSec": 89.26
+    },
+    {
+      "cls": "InventoryHarnessSmokeTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeSec": 0.067
+    },
+    {
+      "cls": "InventoryIssueRework4Test",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeSec": 6.401
+    },
+    {
+      "cls": "InventoryMasterDataRework4Test",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeSec": 5.102
+    },
+    {
+      "cls": "InventoryPermissionRework4Test",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeSec": 1.465
+    },
+    {
+      "cls": "InventoryReceiptRework4Test",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeSec": 5.711
+    },
+    {
+      "cls": "InventoryReversalPeriodRework4Test",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeSec": 3.331
+    },
+    {
+      "cls": "InventoryScanAndBranchesTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeSec": 3.67
+    },
+    {
+      "cls": "InventoryStocktakeRework4Test",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeSec": 5.434
+    },
+    {
+      "cls": "InventoryTransferRework4Test",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeSec": 3.534
+    },
+    {
+      "cls": "InventoryWorkspaceOverviewTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeSec": 3.868
+    },
+    {
+      "cls": "InventoryContractTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeSec": 0.242
+    }
+  ],
+  "database": "dedicated openerp_test_s13_r4 (recreated+migrated by InventoryTestEnv from existing backend Flyway migrations; openerp untouched)",
+  "redis": "real localhost:6379 DB index 1",
+  "logLocal": ".tmp/s13-qa-rework4-backend-test.log"
+}

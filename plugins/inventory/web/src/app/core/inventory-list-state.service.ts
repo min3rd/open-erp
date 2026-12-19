@@ -4,8 +4,19 @@ import { ActivatedRoute, Router } from '@angular/router';
 
 export type StatePatchValue = string | number | boolean | null | undefined;
 
+/** Legacy/alias URL params accepted on read (normalized to the canonical key). */
+const PARAM_ALIASES: Record<string, string> = {
+  bo: 'parent',
+  line_size: 'lineSize',
+  line_page: 'linePage',
+  'line-size': 'lineSize',
+  'line-page': 'linePage',
+  lineSize: 'lineSize',
+  linePage: 'linePage',
+};
+
 /**
- * Route-driven list state for every inventory data view.
+ * Route-driven list state for every inventory screen.
  *
  * Filter/sort/page/drawer and column preferences are read from query params on
  * F5/deep-link/Back-Forward and written back through the Router (two-way sync).
@@ -38,12 +49,30 @@ export class InventoryListStateService {
             next[key] = value;
           }
         }
+        // Normalize aliases without dropping the canonical value.
+        for (const [alias, canonical] of Object.entries(PARAM_ALIASES)) {
+          if (alias === canonical) {
+            continue;
+          }
+          if (next[alias] !== undefined && next[canonical] === undefined) {
+            next[canonical] = next[alias];
+          }
+        }
         this.params.set(next);
       });
   }
 
   get(key: string, fallback = ''): string {
-    return this.params()[key] ?? fallback;
+    const params = this.params();
+    if (params[key] !== undefined) {
+      return params[key];
+    }
+    for (const [alias, canonical] of Object.entries(PARAM_ALIASES)) {
+      if (canonical === key && params[alias] !== undefined) {
+        return params[alias];
+      }
+    }
+    return fallback;
   }
 
   getNumber(key: string, fallback: number): number {
@@ -56,7 +85,11 @@ export class InventoryListStateService {
   }
 
   getBool(key: string): boolean {
-    return this.get(key) === 'true';
+    return this.get(key) === 'true' || this.get(key) === '1';
+  }
+
+  has(key: string): boolean {
+    return this.get(key) !== '';
   }
 
   /** Merge a patch into the URL (null/empty removes the param). */
@@ -68,6 +101,9 @@ export class InventoryListStateService {
       } else {
         queryParams[key] = String(value);
       }
+    }
+    if (!Object.keys(queryParams).length) {
+      return;
     }
     void this.router.navigate([], {
       relativeTo: this.route,

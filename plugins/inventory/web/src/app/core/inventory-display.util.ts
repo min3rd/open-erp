@@ -12,22 +12,138 @@ export function formatQty(value: unknown): string {
   return new Intl.NumberFormat(undefined, { maximumFractionDigits: 6 }).format(n);
 }
 
+function pad(n: number): string {
+  return String(n).padStart(2, '0');
+}
+
+function parseDate(value: unknown): Date | null {
+  if (value === null || value === undefined || value === '') {
+    return null;
+  }
+  // Date-only values stay local (avoid UTC midnight shifting the day).
+  const text = String(value);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(text)) {
+    const [y, m, d] = text.split('-').map(Number);
+    const date = new Date(y, m - 1, d);
+    return Number.isNaN(date.getTime()) ? null : date;
+  }
+  const date = new Date(text);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
 /**
- * DES-UI 0.6 §14.3.2 — one deterministic format for BOTH vi and en:
- * `dd/MM/yyyy HH:mm` (24h). No Intl default (which produced ISO/AM-PM variants),
- * no raw ISO fallback: invalid or empty input renders an empty cell.
+ * One deterministic format for BOTH vi and en: `dd/MM/yyyy HH:mm` (24h).
+ * Invalid or empty input renders an empty cell (never raw ISO).
  */
 export function formatDate(value: unknown, _lang?: string): string {
+  const date = parseDate(value);
+  if (!date) {
+    return '';
+  }
+  return `${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${date.getFullYear()} `
+    + `${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+/** Date-only display `dd/MM/yyyy` (date values never show a fake time). */
+export function formatDateOnly(value: unknown): string {
   if (value === null || value === undefined || value === '') {
     return '';
   }
-  const date = new Date(String(value));
-  if (Number.isNaN(date.getTime())) {
+  const text = String(value);
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(text);
+  if (match) {
+    return `${match[3]}/${match[2]}/${match[1]}`;
+  }
+  const date = parseDate(value);
+  return date ? `${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${date.getFullYear()}` : '';
+}
+
+/** `yyyy-MM`/`yyyy-MM-01` → `MM/yyyy`. */
+export function formatMonth(value: unknown): string {
+  if (value === null || value === undefined || value === '') {
     return '';
   }
-  const pad = (n: number): string => String(n).padStart(2, '0');
-  return `${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${date.getFullYear()} `
-    + `${pad(date.getHours())}:${pad(date.getMinutes())}`;
+  const match = /^(\d{4})-(\d{2})/.exec(String(value));
+  return match ? `${match[2]}/${match[1]}` : formatDateOnly(value);
+}
+
+/** Local date as `yyyy-MM-dd` (date inputs / URL state). */
+export function todayIso(): string {
+  const now = new Date();
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+
+export function firstOfMonthIso(): string {
+  const now = new Date();
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-01`;
+}
+
+/** `yyyy-MM-dd` → ISO instant at 00:00:00Z (start of day) or 23:59:59Z (end of day). */
+export function toStartOfDayInstant(date: string): string {
+  const raw = (date ?? '').trim();
+  if (!raw) {
+    return '';
+  }
+  if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
+    return new Date(`${raw}T00:00:00Z`).toISOString();
+  }
+  const parsed = new Date(raw);
+  return Number.isNaN(parsed.getTime()) ? '' : parsed.toISOString();
+}
+
+export function toEndOfDayInstant(date: string): string {
+  const raw = (date ?? '').trim();
+  if (!raw) {
+    return '';
+  }
+  if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
+    return new Date(`${raw}T23:59:59.999Z`).toISOString();
+  }
+  if (/^\d{4}-\d{2}$/.test(raw)) {
+    return new Date(`${raw}-01T23:59:59.999Z`).toISOString();
+  }
+  const parsed = new Date(raw);
+  return Number.isNaN(parsed.getTime()) ? '' : parsed.toISOString();
+}
+
+export function toInstantRange(from: string, to: string): { from?: string; to?: string } {
+  const out: { from?: string; to?: string } = {};
+  if (from?.trim()) {
+    out.from = toStartOfDayInstant(from.trim());
+  }
+  if (to?.trim()) {
+    out.to = toEndOfDayInstant(to.trim());
+  }
+  return out;
+}
+
+/** `yyyy-MM` → `yyyy-MM-01` (PeriodLockRequest.period_month is LocalDate). */
+export function toPeriodMonthDate(month: string): string {
+  const raw = (month ?? '').trim();
+  if (/^\d{4}-\d{2}$/.test(raw)) {
+    return `${raw}-01`;
+  }
+  return raw;
+}
+
+export function isUuid(value: unknown): boolean {
+  return typeof value === 'string'
+    && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value.trim());
+}
+
+export function hasUuid(value: unknown): boolean {
+  return typeof value === 'string'
+    && /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i.test(value);
+}
+
+/** ASCII kebab-safe slug for stable DOM ids (business key only). */
+export function slugKey(value: unknown): string {
+  const raw = value === null || value === undefined ? '' : String(value);
+  return raw.replace(/[^A-Za-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '') || 'unknown';
+}
+
+export function dateRangeInvalid(from: string, to: string): boolean {
+  return Boolean(from) && Boolean(to) && from > to;
 }
 
 export function enumKey(prefix: string, value: unknown): string {
@@ -51,4 +167,9 @@ export function statusVariant(value: unknown): ColorVariant {
   if (WARNING.has(key)) return ColorVariant.WARNING;
   if (DANGER.has(key)) return ColorVariant.DANGER;
   return ColorVariant.DEFAULT;
+}
+
+export function errorMessageKey(code: string | null | undefined, fallback = 'inventory.error.INTERNAL_SERVER_ERROR'): string {
+  const clean = (code ?? '').trim();
+  return clean ? `inventory.error.${clean}` : fallback;
 }

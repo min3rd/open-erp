@@ -138,6 +138,34 @@ export enum PickingStrategy {
   SERIAL = 'SERIAL',
 }
 
+/** DES-API-S13-003 0.3 §4.1 — 1-1 with Java `InventoryScanMatchType`. */
+export enum InventoryScanMatchType {
+  SKU_CODE = 'SKU_CODE',
+  BARCODE = 'BARCODE',
+  LOT_NO = 'LOT_NO',
+  SERIAL_NO = 'SERIAL_NO',
+  BIN_CODE = 'BIN_CODE',
+}
+
+/** DES-API §5.3 resolve-discrepancy accepted values (non-OPEN). */
+export enum InventoryTransferResolution {
+  DISPOSED = 'DISPOSED',
+  COMPENSATED = 'COMPENSATED',
+  CLEARED = 'CLEARED',
+}
+
+/** DES-API §5.1 receive partial behaviour. */
+export enum InventoryPartialAction {
+  COMPLETE_SHORT = 'COMPLETE_SHORT',
+  BACKORDER = 'BACKORDER',
+}
+
+/** DES-API §5.4 stocktake scope. */
+export enum InventoryStocktakeScopeType {
+  FULL = 'FULL',
+  CYCLE = 'CYCLE',
+}
+
 /** DES-API 0.3 enums (1-1 with Java InventoryActiveStatus / InventoryPeriodStatus). */
 export enum InventoryActiveStatus {
   ACTIVE = 'ACTIVE',

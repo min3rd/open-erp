@@ -1,0 +1,290 @@
+{
+  "runAt": "2026-12-18T11:10:52.160Z",
+  "baseline": {
+    "branch": "develop",
+    "head": "4b4bdda62dd1d89e7f59faa368e457eb61962b5a",
+    "statusEntries": 162
+  },
+  "checks": [
+    {
+      "id": "git.baseline",
+      "expected": "branch develop, HEAD 4b4bdda6",
+      "actual": "develop 4b4bdda62dd1d89e7f59faa368e457eb61962b5a",
+      "verdict": "Pass"
+    },
+    {
+      "id": "git.status.count",
+      "expected": "record full git status --short -uall",
+      "actual": "162 entries (109 untracked, 53 modified)",
+      "verdict": "Pass"
+    },
+    {
+      "id": "static.zeroSpecTs",
+      "expected": "0 new/changed .spec.ts, 0 tracked .spec.ts, 0 .spec.ts files on disk in plugins/inventory + frontend",
+      "actual": "changed=0 tracked=0 fs=0",
+      "verdict": "Pass"
+    },
+    {
+      "id": "static.forbiddenPaths",
+      "expected": "0 changes: src/backend/**, db/migration/**, plugins/inventory/migrations/**, plugin.json, src/frontend/shared/**, src/frontend/mobile/**, web outside public/i18n-inventory, other plugins/**, .agents/**",
+      "actual": "backendSrc=0 migrationsBackend=0 pluginMigrations=0 pluginJson=0 frontendShared=0 frontendOther=0 otherModules=0 agentsDir=0 rootConfig=0",
+      "verdict": "Pass",
+      "detail": {
+        "backendSrc": {
+          "count": 0,
+          "paths": []
+        },
+        "migrationsBackend": {
+          "count": 0,
+          "paths": []
+        },
+        "pluginMigrations": {
+          "count": 0,
+          "paths": []
+        },
+        "pluginJson": {
+          "count": 0,
+          "paths": []
+        },
+        "frontendShared": {
+          "count": 0,
+          "paths": []
+        },
+        "frontendOther": {
+          "count": 0,
+          "paths": []
+        },
+        "otherModules": {
+          "count": 0,
+          "paths": []
+        },
+        "agentsDir": {
+          "count": 0,
+          "paths": []
+        },
+        "rootConfig": {
+          "count": 0,
+          "paths": []
+        }
+      }
+    },
+    {
+      "id": "i18n.keyCount996",
+      "expected": "4 plugin i18n files each 996 keys",
+      "actual": "plugins/inventory/src/main/resources/META-INF/resources/i18n/vi.json=996; plugins/inventory/src/main/resources/META-INF/resources/i18n/en.json=996; plugins/inventory/web/src/i18n/vi.json=996; plugins/inventory/web/src/i18n/en.json=996",
+      "verdict": "Pass"
+    },
+    {
+      "id": "i18n.parity4",
+      "expected": "4 plugin files have identical key sets (parity)",
+      "actual": "equal=true counts=996/996/996/996",
+      "verdict": "Pass"
+    },
+    {
+      "id": "i18n.zeroEmoji",
+      "expected": "0 emoji Unicode in 4 plugin i18n files (+2 web public copies)",
+      "actual": "matches=0 details=[]",
+      "verdict": "Pass"
+    },
+    {
+      "id": "i18n.webPublicMirror",
+      "expected": "src/frontend/web/public/i18n-inventory/{vi,en}.json mirror plugin keys (996 each)",
+      "actual": "src/frontend/web/public/i18n-inventory/vi.json=996; src/frontend/web/public/i18n-inventory/en.json=996 equalPlugin=true",
+      "verdict": "Pass"
+    },
+    {
+      "id": "static.noStockWriteGuard",
+      "expected": "@RequirePermission never uses inventory:stock:write (0 hits)",
+      "actual": "guardHits=0 uniqueGuardCodes=14 codes=inventory:audit:read,inventory:config:manage,inventory:period:manage,inventory:reservation:manage,inventory:sku:manage,inventory:sku:read,inventory:stock:read,inventory:stocktake:manage,inventory:voucher:approve,inventory:voucher:manage,inventory:voucher:post,inventory:voucher:read,inventory:warehouse:manage,inventory:warehouse:read",
+      "verdict": "Pass",
+      "detail": {
+        "stockWriteAnywhere": []
+      }
+    },
+    {
+      "id": "static.guardsWithin15",
+      "expected": "all @RequirePermission codes are in the 15 effective inventory permissions",
+      "actual": "outside=none unusedEffective=inventory:cost:view",
+      "verdict": "Pass",
+      "detail": {
+        "usedCodes": [
+          "inventory:audit:read",
+          "inventory:config:manage",
+          "inventory:period:manage",
+          "inventory:reservation:manage",
+          "inventory:sku:manage",
+          "inventory:sku:read",
+          "inventory:stock:read",
+          "inventory:stocktake:manage",
+          "inventory:voucher:approve",
+          "inventory:voucher:manage",
+          "inventory:voucher:post",
+          "inventory:voucher:read",
+          "inventory:warehouse:manage",
+          "inventory:warehouse:read"
+        ],
+        "stockWriteAnywhere": []
+      }
+    },
+    {
+      "id": "migration.noNew",
+      "expected": "no new/changed migration; latest file V12.12.0; count 79; DB flyway latest 12.12.0",
+      "actual": "files=79 latestFile=V12.12.0__tenant_modules_backfill.sql changed=0 dbLatest=12.12.0 dbRows=79",
+      "verdict": "Pass",
+      "detail": {
+        "latestFile": "V12.12.0__tenant_modules_backfill.sql",
+        "changed": [],
+        "dbFlyway": "12.12.0|79"
+      }
+    },
+    {
+      "id": "static.allowedScope",
+      "expected": "changed paths only in plugins/inventory/**, web public/i18n-inventory/**, docs/sprints/sprint_13_plugin_inventory/** (+ pre-existing docs/project_management baseline)",
+      "actual": "{\"pluginsInventory\":118,\"frontendWebI18nPublic\":2,\"docsSprint13\":39,\"docsProjectManagement\":3,\"other\":0}",
+      "verdict": "Pass",
+      "detail": {
+        "docsProjectManagement": [
+          "docs/project_management/changelog.md",
+          "docs/project_management/task_board.md",
+          "docs/project_management/work_log.md"
+        ],
+        "other": []
+      }
+    },
+    {
+      "id": "web.i18nServed",
+      "expected": "web :8080 serves /i18n-inventory/{vi,en}.json with 996 keys each",
+      "actual": "{\"vi\":{\"status\":200,\"keys\":996},\"en\":{\"status\":200,\"keys\":996}}",
+      "verdict": "Pass"
+    }
+  ],
+  "summary": {
+    "total": 13,
+    "pass": 13,
+    "fail": 0
+  },
+  "i18n": {
+    "pluginFiles": [
+      {
+        "file": "plugins/inventory/src/main/resources/META-INF/resources/i18n/vi.json",
+        "keys": 996,
+        "emojis": 0
+      },
+      {
+        "file": "plugins/inventory/src/main/resources/META-INF/resources/i18n/en.json",
+        "keys": 996,
+        "emojis": 0
+      },
+      {
+        "file": "plugins/inventory/web/src/i18n/vi.json",
+        "keys": 996,
+        "emojis": 0
+      },
+      {
+        "file": "plugins/inventory/web/src/i18n/en.json",
+        "keys": 996,
+        "emojis": 0
+      }
+    ],
+    "auxFiles": [
+      {
+        "file": "src/frontend/web/public/i18n-inventory/vi.json",
+        "keys": 996,
+        "emojis": 0
+      },
+      {
+        "file": "src/frontend/web/public/i18n-inventory/en.json",
+        "keys": 996,
+        "emojis": 0
+      }
+    ],
+    "parity4": true,
+    "webServed": {
+      "vi": {
+        "status": 200,
+        "keys": 996
+      },
+      "en": {
+        "status": 200,
+        "keys": 996
+      }
+    }
+  },
+  "permissions": {
+    "uniqueGuardCodes": [
+      "inventory:audit:read",
+      "inventory:config:manage",
+      "inventory:period:manage",
+      "inventory:reservation:manage",
+      "inventory:sku:manage",
+      "inventory:sku:read",
+      "inventory:stock:read",
+      "inventory:stocktake:manage",
+      "inventory:voucher:approve",
+      "inventory:voucher:manage",
+      "inventory:voucher:post",
+      "inventory:voucher:read",
+      "inventory:warehouse:manage",
+      "inventory:warehouse:read"
+    ],
+    "guardHits": 76,
+    "stockWriteGuards": 0,
+    "stockWriteOccurrences": [],
+    "outside15": []
+  },
+  "migrations": {
+    "files": 79,
+    "latestFile": "V12.12.0__tenant_modules_backfill.sql",
+    "changed": [],
+    "dbFlyway": "12.12.0|79"
+  },
+  "forbiddenPaths": {
+    "backendSrc": {
+      "count": 0,
+      "paths": []
+    },
+    "migrationsBackend": {
+      "count": 0,
+      "paths": []
+    },
+    "pluginMigrations": {
+      "count": 0,
+      "paths": []
+    },
+    "pluginJson": {
+      "count": 0,
+      "paths": []
+    },
+    "frontendShared": {
+      "count": 0,
+      "paths": []
+    },
+    "frontendOther": {
+      "count": 0,
+      "paths": []
+    },
+    "otherModules": {
+      "count": 0,
+      "paths": []
+    },
+    "agentsDir": {
+      "count": 0,
+      "paths": []
+    },
+    "rootConfig": {
+      "count": 0,
+      "paths": []
+    }
+  },
+  "changedCategories": {
+    "pluginsInventory": 118,
+    "frontendWebI18nPublic": 2,
+    "docsSprint13": 39,
+    "docsProjectManagement": [
+      "docs/project_management/changelog.md",
+      "docs/project_management/task_board.md",
+      "docs/project_management/work_log.md"
+    ],
+    "other": []
+  }
+}

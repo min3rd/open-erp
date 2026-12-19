@@ -1,0 +1,110 @@
+<nav
+  id="inventory-navbar"
+  class="inventory-nav-scroll shrink-0 border-b border-default bg-surface"
+  [attr.aria-label]="'inventory.nav.aria' | translate"
+>
+  @if (!isMobile()) {
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1 px-2 py-1">
+      @for (group of groups(); track group.key) {
+        <div [id]="'inventory-nav-group-' + group.key" class="flex items-center gap-1">
+          <span class="inventory-nav-group-label text-[10px] uppercase tracking-wider text-muted">{{ group.labelKey | translate }}</span>
+          @for (item of group.items; track item.screenKey) {
+            <app-sharp-button
+              [buttonId]="'inventory-navbar-tab-' + item.screenKey"
+              size="sm"
+              shape="sharp"
+              [variant]="activeScreen() === item.screenKey ? 'primary' : 'ghost'"
+              [title]="item.labelKey | translate"
+              (clicked)="select(item.screenKey)"
+            >
+              <app-icon [name]="item.icon" [decorative]="true" class="me-1" />
+              <span>{{ item.labelKey | translate }}</span>
+            </app-sharp-button>
+          }
+        </div>
+      }
+    </div>
+  } @else {
+    <div class="flex items-center gap-1 px-2 py-1">
+      <app-sharp-button
+        buttonId="inventory-navbar-btn-mobile-menu"
+        size="sm"
+        shape="sharp"
+        variant="outline"
+        [ariaLabel]="'inventory.nav.menu' | translate"
+        [title]="'inventory.nav.menu' | translate"
+        (clicked)="openMobileNav()"
+      >
+        <app-icon name="menu" [decorative]="true" class="me-1" />
+        <span>{{ 'inventory.nav.menu' | translate }}</span>
+      </app-sharp-button>
+    </div>
+  }
+</nav>
+
+@if (isMobile() && navOpen()) {
+  <div
+    id="inventory-navbar-mobile-backdrop"
+    class="inventory-nav-backdrop fixed inset-0 z-40 bg-black/50"
+    aria-hidden="true"
+    (click)="closeMobileNav()"
+  ></div>
+  <aside
+    id="inventory-navbar-mobile-panel"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-label]="'inventory.nav.menu' | translate"
+    class="inventory-nav-mobile-panel fixed inset-y-0 start-0 z-50 flex w-[min(20rem,85vw)] flex-col border-e border-default bg-surface"
+  >
+    <div class="flex items-center justify-between gap-1 border-b border-default p-2">
+      <span class="text-xs font-semibold text-ink">{{ 'inventory.nav.menu' | translate }}</span>
+      <app-sharp-button
+        buttonId="inventory-navbar-mobile-close"
+        size="sm"
+        shape="sharp"
+        variant="outline"
+        [ariaLabel]="'COMMON_CLOSE' | translate"
+        [title]="'COMMON_CLOSE' | translate"
+        (clicked)="closeMobileNav()"
+      >
+        <app-icon name="x" [decorative]="true" />
+      </app-sharp-button>
+    </div>
+    <p id="inventory-navbar-mobile-hint" class="border-b border-default px-2 py-1 text-[11px] text-muted">
+      {{ 'inventory.nav.mobile_hint' | translate }}
+    </p>
+    <div class="min-h-0 flex-1 space-y-1.5 overflow-y-auto p-2">
+      @for (group of groups(); track group.key) {
+        <section [id]="'inventory-navbar-mobile-group-' + group.key" class="border border-default">
+          <button
+            type="button"
+            class="flex min-h-10 w-full items-center justify-between gap-1 bg-surface-muted px-2 py-1 text-start text-[11px] font-semibold uppercase tracking-wider text-muted"
+            [attr.aria-expanded]="!isCollapsed(group.key)"
+            (click)="toggleGroup(group.key)"
+          >
+            <span>{{ group.labelKey | translate }}</span>
+            <app-icon [name]="isCollapsed(group.key) ? 'chevron-right' : 'chevron-down'" [decorative]="true" />
+          </button>
+          @if (!isCollapsed(group.key)) {
+            <div [id]="'inventory-nav-group-' + group.key" class="flex flex-col gap-0.5 p-1">
+              @for (item of group.items; track item.screenKey) {
+                <app-sharp-button
+                  [buttonId]="'inventory-navbar-tab-' + item.screenKey"
+                  size="sm"
+                  shape="sharp"
+                  [variant]="activeScreen() === item.screenKey ? 'primary' : 'outline'"
+                  [fullWidth]="true"
+                  [title]="item.labelKey | translate"
+                  (clicked)="select(item.screenKey)"
+                >
+                  <app-icon [name]="item.icon" [decorative]="true" class="me-1" />
+                  <span>{{ item.labelKey | translate }}</span>
+                </app-sharp-button>
+              }
+            </div>
+          }
+        </section>
+      }
+    </div>
+  </aside>
+}

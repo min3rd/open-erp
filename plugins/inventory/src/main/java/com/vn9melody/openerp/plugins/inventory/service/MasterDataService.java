@@ -1,10 +1,9 @@
 package com.vn9melody.openerp.plugins.inventory.service;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import com.vn9melody.openerp.plugin.sdk.api.ApiException;
-import com.vn9melody.openerp.plugins.inventory.api.InventoryBinMode;
-import com.vn9melody.openerp.plugins.inventory.api.InventoryCostStatus;
+import com.vn9melody.openerp.plugin.sdk.port.OrganizationDirectoryPort;
 import com.vn9melody.openerp.plugins.inventory.api.InventoryAuditEvent;
+import com.vn9melody.openerp.plugins.inventory.api.InventoryBinMode;
 import com.vn9melody.openerp.plugins.inventory.api.InventoryErrorCode;
 import com.vn9melody.openerp.plugins.inventory.api.InventoryLotQcStatus;
 import com.vn9melody.openerp.plugins.inventory.api.InventoryResponseKey;
@@ -51,11 +50,17 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
-/** AC-01/AC-03 — warehouse topology, SKU/UoM, lot and serial master data. */
+/** AC-01/AC-03/AC-05/AC-06 — warehouse topology, SKU/UoM, lot and serial master data. */
 @ApplicationScoped
 public class MasterDataService {
 
@@ -91,25 +96,66 @@ public class MasterDataService {
     @PersistenceUnit("pu-inventory")
     StockBalanceRepository balances;
 
+    // ---------------------------------------------------------------------
+    // Warehouses (AC-05)
+    // ---------------------------------------------------------------------
+
     public List<WarehouseDto> listWarehouses(UUID tenantId, String q, Boolean active,
-                                              UUID branchId, int page, int size) {
-        return tx.run(tenantId, () -> warehouses.find(
-                "tenantId = ?1 and (?2 is null or upper(code) like ?3) "
-                + "and (?4 is null or isActive = ?4) and (?5 is null or branchId = ?5)",
-                tenantId, q, q == null ? null : "%" + q.toUpperCase() + "%", active, branchId)
-            .page(InventorySupport.page(page), InventorySupport.size(size)).list().stream()
-            .map(enricher::warehouseDto).toList());
+                                             UUID branchId, Boolean missingBins, Boolean hasFrozenBins,
+                                             int page, int size) {
+        return tx.run(tenantId, () -> {
+            List<Warehouse> filtered = filteredWarehouses(tenantId, q, active, branchId,
+                missingBins, hasFrozenBins);
+            int p = InventorySupport.page(page);
+            int s = InventorySupport.size(size);
+            int from = Math.min(p * s, filtered.size());
+            List<Warehouse> pageRows = filtered.subList(from, Math.min(from + s, filtered.size()));
+            return enricher.warehouseDtos(tenantId, pageRows);
+        });
     }
 
-    public long countWarehouses(UUID tenantId, String q, Boolean active, UUID branchId) {
-        return tx.run(tenantId, () -> warehouses.count(
-            "tenantId = ?1 and (?2 is null or upper(code) like ?3) "
-            + "and (?4 is null or isActive = ?4) and (?5 is null or branchId = ?5)",
-            tenantId, q, q == null ? null : "%" + q.toUpperCase() + "%", active, branchId));
+    public long countWarehouses(UUID tenantId, String q, Boolean active, UUID branchId,
+                                Boolean missingBins, Boolean hasFrozenBins) {
+        return tx.run(tenantId, () -> (long) filteredWarehouses(tenantId, q, active, branchId,
+            missingBins, hasFrozenBins).size());
+    }
+
+    private List<Warehouse> filteredWarehouses(UUID tenantId, String q, Boolean active, UUID branchId,
+                                               Boolean missingBins, Boolean hasFrozenBins) {
+        String needle = q == null || q.isBlank() ? null : q.trim().toLowerCase(Locale.ROOT);
+        List<Warehouse> all = warehouses.find("tenantId = ?1 order by code", tenantId).list();
+        List<Warehouse> out = new ArrayList<>();
+        for (Warehouse w : all) {
+            if (active != null && w.isActive != active) {
+                continue;
+            }
+            if (branchId != null && !branchId.equals(w.branchId)) {
+                continue;
+            }
+            if (needle != null && !(contains(needle, w.code) || contains(needle, w.name))) {
+                continue;
+            }
+            if (Boolean.TRUE.equals(missingBins)) {
+                if (w.binMode == null || w.binMode == InventoryBinMode.NONE) {
+                    continue;
+                }
+                if (bins.count("tenantId = ?1 and warehouseId = ?2", tenantId, w.id) > 0) {
+                    continue;
+                }
+            }
+            if (Boolean.TRUE.equals(hasFrozenBins)) {
+                if (bins.count("tenantId = ?1 and warehouseId = ?2 and isFrozen = true",
+                    tenantId, w.id) == 0) {
+                    continue;
+                }
+            }
+            out.add(w);
+        }
+        return out;
     }
 
     public WarehouseDto getWarehouse(UUID tenantId, UUID id) {
-        return tx.run(tenantId, () -> enricher.warehouseDto(guard.requireWarehouse(tenantId, id)));
+        return tx.run(tenantId, () -> enricher.warehouseDto(tenantId, guard.requireWarehouse(tenantId, id)));
     }
 
     public WarehouseDto createWarehouse(UUID tenantId, UUID actorId, CreateWarehouseRequest req) {
@@ -119,6 +165,7 @@ public class MasterDataService {
                 throw InventorySupport.conflict(InventoryErrorCode.INV_WAREHOUSE_CODE_EXISTS,
                     Map.of(InventoryResponseKey.CODE.getKey(), code));
             }
+            validateBranch(req.branchId());
             Warehouse wh = new Warehouse();
             wh.id = UUID.randomUUID();
             wh.tenantId = tenantId;
@@ -146,14 +193,27 @@ public class MasterDataService {
             if (wh.binMode == InventoryBinMode.NONE) {
                 createDefaultBin(tenantId, wh);
             }
-            return enricher.warehouseDto(wh);
+            Map<String, Object> after = new LinkedHashMap<>();
+            after.put(InventoryResponseKey.CODE.getKey(), wh.code);
+            after.put(InventoryResponseKey.NAME.getKey(), wh.name);
+            after.put(InventoryResponseKey.BRANCH_ID.getKey(), wh.branchId == null ? null : wh.branchId.toString());
+            after.put(InventoryResponseKey.WAREHOUSE_TYPE.getKey(), wh.warehouseType.name());
+            after.put(InventoryResponseKey.BIN_MODE.getKey(), wh.binMode.name());
+            after.put(InventoryResponseKey.REQUIRE_QC_NAME.getKey(), wh.requireQc);
+            after.put(InventoryResponseKey.ALLOW_NEGATIVE_STOCK_NAME.getKey(), wh.allowNegativeStock);
+            audit.record(tenantId, actorId, "WAREHOUSE", wh.id, InventoryAuditEvent.CREATE,
+                null, after, null);
+            return enricher.warehouseDto(tenantId, wh);
         });
     }
 
     public WarehouseDto updateWarehouse(UUID tenantId, UUID id, UpdateWarehouseRequest req) {
         return tx.run(tenantId, () -> {
             Warehouse wh = guard.requireWarehouse(tenantId, id);
-            String before = wh.name + "|" + wh.branchId + "|" + wh.requireQc + "|" + wh.allowNegativeStock;
+            if (req.branchId() != null) {
+                validateBranch(req.branchId());
+            }
+            Map<String, Object> before = warehouseAuditMap(wh);
             if (req.name() != null) wh.name = req.name();
             if (req.nameEn() != null) wh.nameEn = req.nameEn();
             if (req.branchId() != null) wh.branchId = req.branchId();
@@ -163,10 +223,20 @@ public class MasterDataService {
             if (req.formVersion() != null) wh.formVersion = req.formVersion();
             wh.updatedAt = Instant.now();
             audit.record(tenantId, guard.actorId(), "WAREHOUSE", id, InventoryAuditEvent.UPDATE,
-                before, wh.name + "|" + wh.branchId + "|" + wh.requireQc + "|" + wh.allowNegativeStock,
-                req.formVersion());
-            return enricher.warehouseDto(wh);
+                before, warehouseAuditMap(wh), req.formVersion());
+            return enricher.warehouseDto(tenantId, wh);
         });
+    }
+
+    private static Map<String, Object> warehouseAuditMap(Warehouse wh) {
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put(InventoryResponseKey.NAME.getKey(), wh.name);
+        out.put(InventoryResponseKey.NAME_EN.getKey(), wh.nameEn);
+        out.put(InventoryResponseKey.BRANCH_ID.getKey(), wh.branchId == null ? null : wh.branchId.toString());
+        out.put(InventoryResponseKey.REQUIRE_QC_NAME.getKey(), wh.requireQc);
+        out.put(InventoryResponseKey.ALLOW_NEGATIVE_STOCK_NAME.getKey(), wh.allowNegativeStock);
+        out.put(InventoryResponseKey.FORM_VERSION.getKey(), wh.formVersion);
+        return out;
     }
 
     public WarehouseDto setWarehouseStatus(UUID tenantId, UUID id, boolean active) {
@@ -181,22 +251,50 @@ public class MasterDataService {
                         Map.of(InventoryResponseKey.WAREHOUSE_ID.getKey(), id.toString()));
                 }
             }
-            audit.record(tenantId, guard.actorId(), "WAREHOUSE", id, InventoryAuditEvent.STATUS_CHANGE,
-                String.valueOf(!active), String.valueOf(active), "warehouse status change");
+            boolean before = wh.isActive;
             wh.isActive = active;
             wh.updatedAt = Instant.now();
-            return enricher.warehouseDto(wh);
+            audit.record(tenantId, guard.actorId(), "WAREHOUSE", id, InventoryAuditEvent.STATUS_CHANGE,
+                Map.of(InventoryResponseKey.IS_ACTIVE.getKey(), before),
+                Map.of(InventoryResponseKey.IS_ACTIVE.getKey(), active),
+                "warehouse status change");
+            return enricher.warehouseDto(tenantId, wh);
         });
     }
 
+    private void validateBranch(UUID branchId) {
+        if (branchId == null) {
+            return;
+        }
+        List<OrganizationDirectoryPort.BranchView> rows = enricher.branchRows();
+        if (rows == null) {
+            // Port unavailable: documented fallback, keep the client-supplied branch_id.
+            return;
+        }
+        boolean found = rows.stream().anyMatch(b -> b != null && branchId.equals(b.id())
+            && (b.status() == null || "ACTIVE".equalsIgnoreCase(b.status())));
+        if (!found) {
+            throw InventorySupport.fieldError(400, InventoryErrorCode.INV_BRANCH_NOT_FOUND,
+                "Branch does not exist or is inactive", InventoryResponseKey.BRANCH_ID.getKey(),
+                Map.of(InventoryResponseKey.BRANCH_ID.getKey(), branchId.toString()));
+        }
+    }
+
+    // ---------------------------------------------------------------------
+    // Zones / Racks / Bins (AC-05)
+    // ---------------------------------------------------------------------
+
     public List<ZoneDto> listZones(UUID tenantId, UUID warehouseId) {
-        return tx.run(tenantId, () -> zones.find("tenantId = ?1 and warehouseId = ?2", tenantId, warehouseId)
-            .list().stream().map(MasterDataService::zoneDto).toList());
+        return tx.run(tenantId, () -> {
+            guard.requireWarehouse(tenantId, warehouseId);
+            return zones.find("tenantId = ?1 and warehouseId = ?2 order by sortOrder, code",
+                    tenantId, warehouseId).list().stream().map(MasterDataService::zoneDto).toList();
+        });
     }
 
     public ZoneDto createZone(UUID tenantId, String code, String name, Integer sortOrder, UUID warehouseId) {
         return tx.run(tenantId, () -> {
-            guard.requireWarehouse(tenantId, warehouseId);
+            Warehouse wh = guard.requireWarehouse(tenantId, warehouseId);
             String value = InventorySupport.requireText(code, "code");
             if (zones.count("tenantId = ?1 and warehouseId = ?2 and code = ?3", tenantId, warehouseId, value) > 0) {
                 throw InventorySupport.conflict(InventoryErrorCode.INV_ZONE_CODE_EXISTS, Map.of(InventoryResponseKey.CODE.getKey(), value));
@@ -210,6 +308,14 @@ public class MasterDataService {
             zone.sortOrder = sortOrder == null ? 0 : sortOrder;
             zone.createdAt = Instant.now();
             zones.persist(zone);
+            Map<String, Object> after = new LinkedHashMap<>();
+            after.put(InventoryResponseKey.CODE.getKey(), zone.code);
+            after.put(InventoryResponseKey.NAME.getKey(), zone.name);
+            after.put(InventoryResponseKey.WAREHOUSE_ID.getKey(), wh.id.toString());
+            after.put(InventoryResponseKey.ZONE_ID_NAME.getKey(), zone.id.toString());
+            after.put(InventoryResponseKey.RACK_ID.getKey(), null);
+            audit.record(tenantId, guard.actorId(), "WAREHOUSE_ZONE", zone.id,
+                InventoryAuditEvent.CREATE, null, after, null);
             return zoneDto(zone);
         });
     }
@@ -218,7 +324,8 @@ public class MasterDataService {
         return tx.run(tenantId, () -> {
             WarehouseZone zone = zones.findById(zoneId);
             if (zone == null || !tenantId.equals(zone.tenantId)) {
-                throw InventorySupport.notFound(InventoryErrorCode.INV_ZONE_NOT_FOUND, Map.of("zone_id", String.valueOf(zoneId)));
+                throw InventorySupport.notFound(InventoryErrorCode.INV_ZONE_NOT_FOUND,
+                    Map.of(InventoryResponseKey.ZONE_ID_NAME.getKey(), String.valueOf(zoneId)));
             }
             String code = InventorySupport.requireText(req.code(), "code");
             if (racks.count("tenantId = ?1 and zoneId = ?2 and code = ?3", tenantId, zoneId, code) > 0) {
@@ -231,33 +338,91 @@ public class MasterDataService {
             rack.zoneId = zoneId;
             rack.code = code;
             rack.name = req.name();
-            rack.sortOrder = 0;
+            rack.sortOrder = req.sortOrder() == null ? 0 : req.sortOrder();
             rack.createdAt = Instant.now();
             racks.persist(rack);
+            Map<String, Object> after = new LinkedHashMap<>();
+            after.put(InventoryResponseKey.CODE.getKey(), rack.code);
+            after.put(InventoryResponseKey.NAME.getKey(), rack.name);
+            after.put(InventoryResponseKey.WAREHOUSE_ID.getKey(), rack.warehouseId.toString());
+            after.put(InventoryResponseKey.ZONE_ID_NAME.getKey(), rack.zoneId.toString());
+            after.put(InventoryResponseKey.RACK_ID.getKey(), rack.id.toString());
+            audit.record(tenantId, guard.actorId(), "WAREHOUSE_RACK", rack.id,
+                InventoryAuditEvent.CREATE, null, after, null);
             return rackDto(rack);
+        });
+    }
+
+    public List<RackDto> listRacks(UUID tenantId, UUID warehouseId, UUID zoneId) {
+        return tx.run(tenantId, () -> {
+            guard.requireWarehouse(tenantId, warehouseId);
+            return racks.find(
+                    "tenantId = ?1 and warehouseId = ?2 and (?3 is null or zoneId = ?3) order by code",
+                    tenantId, warehouseId, zoneId).list().stream()
+                .map(MasterDataService::rackDto).toList();
         });
     }
 
     public List<BinDto> listBins(UUID tenantId, UUID warehouseId, UUID zoneId, UUID rackId, Boolean frozen,
                                  int page, int size) {
-        return tx.run(tenantId, () -> bins.find(
-                "tenantId = ?1 and warehouseId = ?2 and (?3 is null or zoneId = ?3) "
-                + "and (?4 is null or rackId = ?4) and (?5 is null or isFrozen = ?5)",
-                tenantId, warehouseId, zoneId, rackId, frozen)
-            .page(InventorySupport.page(page), InventorySupport.size(size)).list().stream()
-            .map(enricher::binDto).toList());
+        return tx.run(tenantId, () -> {
+            guard.requireWarehouse(tenantId, warehouseId);
+            List<WarehouseBin> pageRows = bins.find(
+                    "tenantId = ?1 and warehouseId = ?2 and (?3 is null or zoneId = ?3) "
+                    + "and (?4 is null or rackId = ?4) and (?5 is null or isFrozen = ?5) order by code",
+                    tenantId, warehouseId, zoneId, rackId, frozen)
+                .page(InventorySupport.page(page), InventorySupport.size(size)).list();
+            return enricher.binDtos(tenantId, pageRows);
+        });
     }
 
     public long countBins(UUID tenantId, UUID warehouseId, UUID zoneId, UUID rackId, Boolean frozen) {
-        return tx.run(tenantId, () -> bins.count(
-            "tenantId = ?1 and warehouseId = ?2 and (?3 is null or zoneId = ?3) "
-            + "and (?4 is null or rackId = ?4) and (?5 is null or isFrozen = ?5)",
-            tenantId, warehouseId, zoneId, rackId, frozen));
+        return tx.run(tenantId, () -> {
+            guard.requireWarehouse(tenantId, warehouseId);
+            return bins.count(
+                "tenantId = ?1 and warehouseId = ?2 and (?3 is null or zoneId = ?3) "
+                + "and (?4 is null or rackId = ?4) and (?5 is null or isFrozen = ?5)",
+                tenantId, warehouseId, zoneId, rackId, frozen);
+        });
     }
 
     public BinDto createBin(UUID tenantId, UUID warehouseId, CreateBinRequest req) {
         return tx.run(tenantId, () -> {
-            guard.requireWarehouse(tenantId, warehouseId);
+            Warehouse wh = guard.requireWarehouse(tenantId, warehouseId);
+            WarehouseZone zone = null;
+            if (req.zoneId() != null) {
+                zone = zones.findById(req.zoneId());
+                if (zone == null || !tenantId.equals(zone.tenantId)) {
+                    throw InventorySupport.notFound(InventoryErrorCode.INV_ZONE_NOT_FOUND,
+                        Map.of(InventoryResponseKey.ZONE_ID_NAME.getKey(), req.zoneId().toString()));
+                }
+                if (!warehouseId.equals(zone.warehouseId)) {
+                    throw InventorySupport.fieldError(400, InventoryErrorCode.INV_ZONE_WAREHOUSE_MISMATCH,
+                        "Zone does not belong to the warehouse", InventoryResponseKey.ZONE_ID_NAME.getKey(),
+                        Map.of(InventoryResponseKey.ZONE_ID_NAME.getKey(), zone.id.toString(),
+                            InventoryResponseKey.WAREHOUSE_ID.getKey(), warehouseId.toString()));
+                }
+            }
+            WarehouseRack rack = null;
+            if (req.rackId() != null) {
+                rack = racks.findById(req.rackId());
+                if (rack == null || !tenantId.equals(rack.tenantId)) {
+                    throw InventorySupport.notFound(InventoryErrorCode.INV_BIN_NOT_FOUND,
+                        Map.of(InventoryResponseKey.RACK_ID.getKey(), req.rackId().toString()));
+                }
+                if (!warehouseId.equals(rack.warehouseId)) {
+                    throw InventorySupport.fieldError(400, InventoryErrorCode.INV_RACK_WAREHOUSE_MISMATCH,
+                        "Rack does not belong to the warehouse", InventoryResponseKey.RACK_ID.getKey(),
+                        Map.of(InventoryResponseKey.RACK_ID.getKey(), rack.id.toString(),
+                            InventoryResponseKey.WAREHOUSE_ID.getKey(), warehouseId.toString()));
+                }
+                if (req.zoneId() != null && !req.zoneId().equals(rack.zoneId)) {
+                    throw InventorySupport.fieldError(400, InventoryErrorCode.INV_RACK_ZONE_MISMATCH,
+                        "Rack does not belong to the zone", InventoryResponseKey.RACK_ID.getKey(),
+                        Map.of(InventoryResponseKey.ZONE_ID_NAME.getKey(), req.zoneId().toString(),
+                            "actual_zone_id", rack.zoneId.toString()));
+                }
+            }
             String code = InventorySupport.requireText(req.code(), "code");
             if (bins.count("tenantId = ?1 and warehouseId = ?2 and code = ?3", tenantId, warehouseId, code) > 0) {
                 throw InventorySupport.conflict(InventoryErrorCode.INV_BIN_CODE_EXISTS, Map.of(InventoryResponseKey.CODE.getKey(), code));
@@ -266,7 +431,7 @@ public class MasterDataService {
             bin.id = UUID.randomUUID();
             bin.tenantId = tenantId;
             bin.warehouseId = warehouseId;
-            bin.zoneId = req.zoneId();
+            bin.zoneId = req.zoneId() != null ? req.zoneId() : (rack != null ? rack.zoneId : null);
             bin.rackId = req.rackId();
             bin.code = code;
             bin.name = req.name();
@@ -275,43 +440,122 @@ public class MasterDataService {
             bin.isDefault = false;
             bin.createdAt = Instant.now();
             bins.persist(bin);
-            return enricher.binDto(bin);
+            Map<String, Object> after = new LinkedHashMap<>();
+            after.put(InventoryResponseKey.CODE.getKey(), bin.code);
+            after.put(InventoryResponseKey.NAME.getKey(), bin.name);
+            after.put(InventoryResponseKey.WAREHOUSE_ID.getKey(), wh.id.toString());
+            after.put(InventoryResponseKey.ZONE_ID_NAME.getKey(), bin.zoneId == null ? null : bin.zoneId.toString());
+            after.put(InventoryResponseKey.RACK_ID.getKey(), bin.rackId == null ? null : bin.rackId.toString());
+            audit.record(tenantId, guard.actorId(), "WAREHOUSE_BIN", bin.id,
+                InventoryAuditEvent.CREATE, null, after, null);
+            return enricher.binDto(tenantId, bin);
         });
     }
 
     public BinDto freezeBin(UUID tenantId, UUID binId, boolean frozen, String reason) {
         return tx.run(tenantId, () -> {
-            WarehouseBin bin = bins.findById(binId);
-            if (bin == null || !tenantId.equals(bin.tenantId)) {
-                throw InventorySupport.notFound(InventoryErrorCode.INV_BIN_NOT_FOUND,
-                    Map.of(InventoryResponseKey.BIN_ID.getKey(), String.valueOf(binId)));
+            WarehouseBin bin = guard.requireBin(tenantId, binId);
+            if (reason == null || reason.isBlank()) {
+                throw InventorySupport.validation(InventoryResponseKey.REASON.getKey(),
+                    InventoryErrorCode.INV_VALIDATION_REQUIRED, Map.of());
             }
+            boolean before = bin.isFrozen;
             bin.isFrozen = frozen;
-            return enricher.binDto(bin);
+            Map<String, Object> beforeMap = new LinkedHashMap<>();
+            beforeMap.put(InventoryResponseKey.IS_FROZEN.getKey(), before);
+            Map<String, Object> afterMap = new LinkedHashMap<>();
+            afterMap.put(InventoryResponseKey.IS_FROZEN.getKey(), frozen);
+            audit.record(tenantId, guard.actorId(), "WAREHOUSE_BIN", bin.id,
+                InventoryAuditEvent.STATUS_CHANGE, beforeMap, afterMap, reason.trim());
+            return enricher.binDto(tenantId, bin);
         });
     }
 
-    public List<SkuDto> listSkus(UUID tenantId, UUID categoryId, String trackingMode, String q,
-                                 int page, int size) {
+    public BinDto setDefaultBin(UUID tenantId, UUID binId) {
         return tx.run(tenantId, () -> {
-            var rows = skus.find(
-                "tenantId = ?1 and (?2 is null or categoryId = ?2) "
-                + "and (?3 is null or trackingMode = ?3) and (?4 is null or upper(skuCode) like ?4)",
-                tenantId, categoryId,
-                trackingMode == null ? null : InventoryTrackingMode.valueOf(trackingMode.toUpperCase()),
-                q == null ? null : "%" + q.toUpperCase() + "%")
-                .page(InventorySupport.page(page), InventorySupport.size(size)).list();
-            return enricher.skuDtos(tenantId, rows);
+            WarehouseBin bin = guard.requireBin(tenantId, binId);
+            guard.requireWarehouse(tenantId, bin.warehouseId);
+            boolean before = bin.isDefault;
+            for (WarehouseBin other : bins.find(
+                    "tenantId = ?1 and warehouseId = ?2 and id <> ?3 and isDefault = true",
+                    tenantId, bin.warehouseId, bin.id).list()) {
+                other.isDefault = false;
+            }
+            bin.isDefault = true;
+            Map<String, Object> beforeMap = new LinkedHashMap<>();
+            beforeMap.put(InventoryResponseKey.IS_DEFAULT.getKey(), before);
+            Map<String, Object> afterMap = new LinkedHashMap<>();
+            afterMap.put(InventoryResponseKey.IS_DEFAULT.getKey(), true);
+            afterMap.put(InventoryResponseKey.WAREHOUSE_ID.getKey(), bin.warehouseId.toString());
+            audit.record(tenantId, guard.actorId(), "WAREHOUSE_BIN", bin.id,
+                InventoryAuditEvent.STATUS_CHANGE, beforeMap, afterMap, "set default bin");
+            return enricher.binDto(tenantId, bin);
         });
     }
 
-    public long countSkus(UUID tenantId, UUID categoryId, String trackingMode, String q) {
-        return tx.run(tenantId, () -> skus.count(
-            "tenantId = ?1 and (?2 is null or categoryId = ?2) "
-            + "and (?3 is null or trackingMode = ?3) and (?4 is null or upper(skuCode) like ?4)",
-            tenantId, categoryId,
-            trackingMode == null ? null : InventoryTrackingMode.valueOf(trackingMode.toUpperCase()),
-            q == null ? null : "%" + q.toUpperCase() + "%"));
+    // ---------------------------------------------------------------------
+    // SKU / UoM (AC-06)
+    // ---------------------------------------------------------------------
+
+    public List<SkuDto> listSkus(UUID tenantId, UUID categoryId, String trackingMode, String status,
+                                 String q, int page, int size) {
+        return tx.run(tenantId, () -> {
+            List<Sku> filtered = filteredSkus(tenantId, categoryId, trackingMode, status, q);
+            int p = InventorySupport.page(page);
+            int s = InventorySupport.size(size);
+            int from = Math.min(p * s, filtered.size());
+            List<Sku> pageRows = filtered.subList(from, Math.min(from + s, filtered.size()));
+            return enricher.skuDtos(tenantId, pageRows);
+        });
+    }
+
+    public long countSkus(UUID tenantId, UUID categoryId, String trackingMode, String status, String q) {
+        return tx.run(tenantId, () -> (long) filteredSkus(tenantId, categoryId, trackingMode, status, q).size());
+    }
+
+    private List<Sku> filteredSkus(UUID tenantId, UUID categoryId, String trackingMode, String status,
+                                   String q) {
+        InventoryTrackingMode modeValue = null;
+        if (trackingMode != null && !trackingMode.isBlank()) {
+            try {
+                modeValue = InventoryTrackingMode.valueOf(trackingMode.trim().toUpperCase(Locale.ROOT));
+            } catch (IllegalArgumentException e) {
+                throw InventorySupport.validation("tracking_mode",
+                    InventoryErrorCode.INV_VALIDATION_REQUIRED, Map.of());
+            }
+        }
+        Boolean active = null;
+        if (status != null && !status.isBlank()) {
+            String normalized = status.trim().toUpperCase(Locale.ROOT);
+            if ("ACTIVE".equals(normalized)) {
+                active = true;
+            } else if ("INACTIVE".equals(normalized)) {
+                active = false;
+            } else {
+                throw InventorySupport.validation("status",
+                    InventoryErrorCode.INV_VALIDATION_REQUIRED, Map.of());
+            }
+        }
+        String needle = q == null || q.isBlank() ? null : q.trim().toLowerCase(Locale.ROOT);
+        List<Sku> all = skus.find("tenantId = ?1 order by skuCode", tenantId).list();
+        List<Sku> out = new ArrayList<>();
+        for (Sku s : all) {
+            if (categoryId != null && !categoryId.equals(s.categoryId)) {
+                continue;
+            }
+            if (modeValue != null && s.trackingMode != modeValue) {
+                continue;
+            }
+            if (active != null && s.isActive != active) {
+                continue;
+            }
+            if (needle != null && !(contains(needle, s.skuCode) || contains(needle, s.barcode)
+                || contains(needle, s.name))) {
+                continue;
+            }
+            out.add(s);
+        }
+        return out;
     }
 
     public SkuDto getSku(UUID tenantId, UUID id) {
@@ -325,27 +569,48 @@ public class MasterDataService {
                 throw InventorySupport.conflict(InventoryErrorCode.INV_SKU_CODE_EXISTS,
                     Map.of(InventoryResponseKey.SKU_CODE.getKey(), code));
             }
-            UUID baseUom = InventorySupport.requireUuid(req.baseUomId(), "base_uom_id");
-            boolean hasBase = req.uoms() != null && req.uoms().stream()
-                .anyMatch(u -> Boolean.TRUE.equals(u.isBase()) && baseUom.equals(u.uomId()));
-            if (!hasBase) {
-                throw InventorySupport.unprocessable(InventoryErrorCode.INV_UOM_CONVERSION_MISSING,
-                    Map.of(InventoryResponseKey.BASE_UOM_ID.getKey(), baseUom.toString()));
+            String name = InventorySupport.requireText(req.name(), "name");
+            InventoryTrackingMode tracking = InventorySupport.parseEnum(InventoryTrackingMode.class,
+                req.trackingMode(), "tracking_mode", InventoryTrackingMode.NONE);
+            BigDecimal minQty = req.minQty() == null ? BigDecimal.ZERO : req.minQty();
+            if (minQty.signum() < 0) {
+                throw InventorySupport.validation(InventoryResponseKey.MIN_QTY.getKey(),
+                    InventoryErrorCode.INV_VALIDATION_REQUIRED, Map.of());
+            }
+            BigDecimal safetyStock = req.safetyStock() == null ? BigDecimal.ZERO : req.safetyStock();
+            if (safetyStock.signum() < 0) {
+                throw InventorySupport.validation(InventoryResponseKey.SAFETY_STOCK.getKey(),
+                    InventoryErrorCode.INV_VALIDATION_REQUIRED, Map.of());
+            }
+            BigDecimal maxQty = req.maxQty();
+            if (maxQty != null && maxQty.signum() < 0) {
+                throw InventorySupport.validation(InventoryResponseKey.MAX_QTY.getKey(),
+                    InventoryErrorCode.INV_VALIDATION_REQUIRED, Map.of());
+            }
+            if (maxQty != null && maxQty.compareTo(minQty) < 0) {
+                throw InventorySupport.validation(InventoryResponseKey.MAX_QTY.getKey(),
+                    InventoryErrorCode.INV_VALIDATION_REQUIRED, Map.of());
+            }
+            List<UomRow> uomRows = validateCreateUoms(tenantId, req);
+            UomRow baseRow = uomRows.stream().filter(r -> r.isBase).findFirst().orElseThrow();
+            if (req.baseUomId() != null && !req.baseUomId().equals(baseRow.uomId)) {
+                throw InventorySupport.fieldError(409, InventoryErrorCode.INV_BASE_UOM_CONFLICT,
+                    "Base UoM does not match the is_base row", InventoryResponseKey.BASE_UOM_ID.getKey(),
+                    Map.of(InventoryResponseKey.BASE_UOM_ID.getKey(), req.baseUomId().toString()));
             }
             Sku sku = new Sku();
             sku.id = UUID.randomUUID();
             sku.tenantId = tenantId;
             sku.skuCode = code;
             sku.barcode = req.barcode();
-            sku.name = InventorySupport.requireText(req.name(), "name");
+            sku.name = name;
             sku.nameEn = req.nameEn();
             sku.categoryId = req.categoryId();
-            sku.trackingMode = InventorySupport.parseEnum(InventoryTrackingMode.class,
-                req.trackingMode(), "tracking_mode", InventoryTrackingMode.NONE);
-            sku.baseUomId = baseUom;
-            sku.minQty = req.minQty() == null ? BigDecimal.ZERO : req.minQty();
-            sku.maxQty = req.maxQty();
-            sku.safetyStock = req.safetyStock() == null ? BigDecimal.ZERO : req.safetyStock();
+            sku.trackingMode = tracking;
+            sku.baseUomId = baseRow.uomId;
+            sku.minQty = minQty;
+            sku.maxQty = maxQty;
+            sku.safetyStock = safetyStock;
             sku.isActive = true;
             sku.customFieldsData = req.customFieldsData();
             sku.formVersion = req.formVersion();
@@ -353,31 +618,118 @@ public class MasterDataService {
             sku.createdAt = Instant.now();
             sku.updatedAt = sku.createdAt;
             skus.persist(sku);
-            for (SkuUomRequest u : req.uoms()) {
-                persistUom(tenantId, sku, u);
+            for (UomRow row : uomRows) {
+                persistUom(tenantId, sku, row);
             }
+            Map<String, Object> after = skuAuditMap(sku);
+            audit.record(tenantId, actorId, "SKU", sku.id, InventoryAuditEvent.CREATE,
+                null, after, null);
             return enricher.skuDto(tenantId, sku);
         });
+    }
+
+    private record UomRow(UUID uomId, String uomCode, BigDecimal conversionFactor, boolean isBase,
+                          String barcode) {}
+
+    private List<UomRow> validateCreateUoms(UUID tenantId, CreateSkuRequest req) {
+        List<SkuUomRequest> list = req.uoms();
+        if (list == null || list.isEmpty()) {
+            throw InventorySupport.fieldError(422, InventoryErrorCode.INV_UOM_CONVERSION_MISSING,
+                "At least one UoM row with is_base=true is required", "uoms", Map.of());
+        }
+        List<UomRow> rows = new ArrayList<>();
+        Set<UUID> usedIds = new HashSet<>();
+        int baseCount = 0;
+        for (int i = 0; i < list.size(); i++) {
+            SkuUomRequest u = list.get(i);
+            if (u == null) {
+                throw InventorySupport.validation("uoms[" + i + "]", InventoryErrorCode.INV_VALIDATION_REQUIRED, Map.of());
+            }
+            if (u.uomCode() == null || u.uomCode().isBlank()) {
+                throw InventorySupport.validation("uoms[" + i + "].uom_code",
+                    InventoryErrorCode.INV_VALIDATION_REQUIRED, Map.of());
+            }
+            if (u.conversionFactor() == null || u.conversionFactor().signum() <= 0) {
+                throw InventorySupport.validation("uoms[" + i + "].conversion_factor",
+                    InventoryErrorCode.INV_UOM_CONVERSION_MISSING, Map.of());
+            }
+            boolean base = Boolean.TRUE.equals(u.isBase());
+            UUID uomId = u.uomId() == null ? UUID.randomUUID() : u.uomId();
+            if (u.uomId() != null && !usedIds.add(uomId)) {
+                throw InventorySupport.fieldError(409, InventoryErrorCode.INV_UOM_DUPLICATE,
+                    "Duplicate UoM id", "uoms[" + i + "].uom_id",
+                    Map.of(InventoryResponseKey.UOM_ID.getKey(), uomId.toString()));
+            }
+            if (base) {
+                baseCount++;
+                if (u.conversionFactor().compareTo(BigDecimal.ONE) != 0) {
+                    throw InventorySupport.fieldError(409, InventoryErrorCode.INV_BASE_UOM_CONFLICT,
+                        "Base UoM conversion factor must be 1", "uoms[" + i + "].conversion_factor",
+                        Map.of(InventoryResponseKey.CONVERSION_FACTOR.getKey(),
+                            u.conversionFactor().toPlainString()));
+                }
+            }
+            rows.add(new UomRow(uomId, u.uomCode().trim(), u.conversionFactor(), base, u.barcode()));
+        }
+        if (baseCount == 0) {
+            throw InventorySupport.fieldError(422, InventoryErrorCode.INV_UOM_CONVERSION_MISSING,
+                "At least one UoM row with is_base=true is required", "uoms", Map.of());
+        }
+        if (baseCount > 1) {
+            throw InventorySupport.fieldError(409, InventoryErrorCode.INV_BASE_UOM_CONFLICT,
+                "Exactly one UoM row may be the base UoM", "uoms", Map.of());
+        }
+        return rows;
     }
 
     public SkuDto updateSku(UUID tenantId, UUID id, UpdateSkuRequest req) {
         return tx.run(tenantId, () -> {
             Sku sku = requireSku(tenantId, id);
-            String before = sku.name + "|" + sku.minQty + "|" + sku.maxQty + "|" + sku.safetyStock;
+            if (req.minQty() != null && req.minQty().signum() < 0) {
+                throw InventorySupport.validation(InventoryResponseKey.MIN_QTY.getKey(),
+                    InventoryErrorCode.INV_VALIDATION_REQUIRED, Map.of());
+            }
+            if (req.safetyStock() != null && req.safetyStock().signum() < 0) {
+                throw InventorySupport.validation(InventoryResponseKey.SAFETY_STOCK.getKey(),
+                    InventoryErrorCode.INV_VALIDATION_REQUIRED, Map.of());
+            }
+            if (req.maxQty() != null && req.maxQty().signum() < 0) {
+                throw InventorySupport.validation(InventoryResponseKey.MAX_QTY.getKey(),
+                    InventoryErrorCode.INV_VALIDATION_REQUIRED, Map.of());
+            }
+            BigDecimal nextMin = req.minQty() != null ? req.minQty() : sku.minQty;
+            BigDecimal nextMax = req.maxQty() != null ? req.maxQty() : sku.maxQty;
+            if (nextMax != null && nextMin != null && nextMax.compareTo(nextMin) < 0) {
+                throw InventorySupport.validation(InventoryResponseKey.MAX_QTY.getKey(),
+                    InventoryErrorCode.INV_VALIDATION_REQUIRED, Map.of());
+            }
+            Map<String, Object> before = skuAuditMap(sku);
             if (req.name() != null) sku.name = req.name();
             if (req.nameEn() != null) sku.nameEn = req.nameEn();
             if (req.categoryId() != null) sku.categoryId = req.categoryId();
             if (req.minQty() != null) sku.minQty = req.minQty();
             if (req.maxQty() != null) sku.maxQty = req.maxQty();
             if (req.safetyStock() != null) sku.safetyStock = req.safetyStock();
+            if (req.barcode() != null) sku.barcode = req.barcode();
             if (req.customFieldsData() != null) sku.customFieldsData = req.customFieldsData();
             if (req.formVersion() != null) sku.formVersion = req.formVersion();
             sku.updatedAt = Instant.now();
             audit.record(tenantId, guard.actorId(), "SKU", id, InventoryAuditEvent.UPDATE,
-                before, sku.name + "|" + sku.minQty + "|" + sku.maxQty + "|" + sku.safetyStock,
-                req.formVersion());
+                before, skuAuditMap(sku), req.formVersion());
             return enricher.skuDto(tenantId, sku);
         });
+    }
+
+    private static Map<String, Object> skuAuditMap(Sku sku) {
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put(InventoryResponseKey.SKU_CODE.getKey(), sku.skuCode);
+        out.put(InventoryResponseKey.NAME.getKey(), sku.name);
+        out.put(InventoryResponseKey.BARCODE.getKey(), sku.barcode);
+        out.put(InventoryResponseKey.MIN_QTY.getKey(), sku.minQty == null ? null : sku.minQty.toPlainString());
+        out.put(InventoryResponseKey.MAX_QTY.getKey(), sku.maxQty == null ? null : sku.maxQty.toPlainString());
+        out.put(InventoryResponseKey.SAFETY_STOCK.getKey(), sku.safetyStock == null ? null : sku.safetyStock.toPlainString());
+        out.put(InventoryResponseKey.CATEGORY_ID.getKey(), sku.categoryId == null ? null : sku.categoryId.toString());
+        return out;
     }
 
     public SkuDto setSkuStatus(UUID tenantId, UUID id, boolean active) {
@@ -390,54 +742,127 @@ public class MasterDataService {
             boolean before = sku.isActive;
             sku.isActive = active;
             sku.updatedAt = Instant.now();
-            // DEF-RW-08: a policy change is an auditable event, not just an UPDATE.
             audit.record(tenantId, guard.actorId(), "SKU", id,
-                com.vn9melody.openerp.plugins.inventory.api.InventoryAuditEvent.STATUS_CHANGE,
-                java.util.Map.of("status", before ? "ACTIVE" : "INACTIVE"),
-                java.util.Map.of("status", active ? "ACTIVE" : "INACTIVE"),
+                InventoryAuditEvent.STATUS_CHANGE,
+                Map.of(InventoryResponseKey.STATUS.getKey(), before ? "ACTIVE" : "INACTIVE"),
+                Map.of(InventoryResponseKey.STATUS.getKey(), active ? "ACTIVE" : "INACTIVE"),
                 "SKU status change");
             return enricher.skuDto(tenantId, sku);
         });
     }
 
     public List<SkuUomDto> listUoms(UUID tenantId, UUID skuId) {
-        return tx.run(tenantId, () -> skuUoms.find("tenantId = ?1 and skuId = ?2", tenantId, skuId)
-            .list().stream().map(MasterDataService::uomDto).toList());
+        return tx.run(tenantId, () -> {
+            requireSku(tenantId, skuId);
+            return skuUoms.find("tenantId = ?1 and skuId = ?2 order by isBase desc, id", tenantId, skuId)
+                .list().stream().map(MasterDataService::uomDto).toList();
+        });
     }
 
     public SkuUomDto createUom(UUID tenantId, UUID skuId, SkuUomRequest req) {
         return tx.run(tenantId, () -> {
             Sku sku = requireSku(tenantId, skuId);
-            if (Boolean.TRUE.equals(req.isBase())) {
-                if (!sku.baseUomId.equals(req.uomId())) {
-                    throw InventorySupport.conflict(InventoryErrorCode.INV_BASE_UOM_CONFLICT,
+            if (req == null) {
+                throw InventorySupport.validation("uom_code", InventoryErrorCode.INV_VALIDATION_REQUIRED, Map.of());
+            }
+            if (req.uomCode() == null || req.uomCode().isBlank()) {
+                throw InventorySupport.validation(InventoryResponseKey.UOM_CODE.getKey(),
+                    InventoryErrorCode.INV_VALIDATION_REQUIRED, Map.of());
+            }
+            if (req.conversionFactor() == null || req.conversionFactor().signum() <= 0) {
+                throw InventorySupport.validation(InventoryResponseKey.CONVERSION_FACTOR.getKey(),
+                    InventoryErrorCode.INV_UOM_CONVERSION_MISSING, Map.of());
+            }
+            boolean isBase = Boolean.TRUE.equals(req.isBase());
+            UUID resolvedUomId = req.uomId() != null ? req.uomId()
+                : (isBase ? sku.baseUomId : UUID.randomUUID());
+            if (resolvedUomId == null) {
+                resolvedUomId = UUID.randomUUID();
+            }
+            if (isBase) {
+                if (req.uomId() != null && !req.uomId().equals(sku.baseUomId)) {
+                    throw InventorySupport.fieldError(409, InventoryErrorCode.INV_BASE_UOM_CONFLICT,
+                        "Base UoM must match the SKU base UoM", InventoryResponseKey.BASE_UOM_ID.getKey(),
                         Map.of(InventoryResponseKey.BASE_UOM_ID.getKey(), sku.baseUomId.toString()));
                 }
                 if (skuUoms.count("tenantId = ?1 and skuId = ?2 and isBase = true", tenantId, skuId) > 0) {
-                    throw InventorySupport.conflict(InventoryErrorCode.INV_BASE_UOM_CONFLICT,
+                    throw InventorySupport.fieldError(409, InventoryErrorCode.INV_BASE_UOM_CONFLICT,
+                        "SKU already declares a base UoM", InventoryResponseKey.BASE_UOM_ID.getKey(),
                         Map.of(InventoryResponseKey.BASE_UOM_ID.getKey(), sku.baseUomId.toString()));
                 }
+                if (req.conversionFactor().compareTo(BigDecimal.ONE) != 0) {
+                    throw InventorySupport.fieldError(409, InventoryErrorCode.INV_BASE_UOM_CONFLICT,
+                        "Base UoM conversion factor must be 1", InventoryResponseKey.CONVERSION_FACTOR.getKey(),
+                        Map.of(InventoryResponseKey.CONVERSION_FACTOR.getKey(),
+                            req.conversionFactor().toPlainString()));
+                }
             }
-            if (skuUoms.count("tenantId = ?1 and skuId = ?2 and uomId = ?3", tenantId, skuId, req.uomId()) > 0) {
+            if (skuUoms.count("tenantId = ?1 and skuId = ?2 and uomId = ?3", tenantId, skuId, resolvedUomId) > 0) {
                 throw InventorySupport.conflict(InventoryErrorCode.INV_UOM_DUPLICATE,
-                    Map.of(InventoryResponseKey.UOM_ID.getKey(), req.uomId().toString()));
+                    Map.of(InventoryResponseKey.UOM_ID.getKey(), resolvedUomId.toString()));
             }
-            return uomDto(persistUom(tenantId, sku, req));
+            SkuUom uom = persistUom(tenantId, sku,
+                new UomRow(resolvedUomId, req.uomCode().trim(), req.conversionFactor(), isBase, req.barcode()));
+            return uomDto(uom);
         });
     }
 
-    public List<LotDto> listLots(UUID tenantId, UUID skuId, String qcStatus, int page, int size) {
-        return tx.run(tenantId, () -> lots.find(
-                "tenantId = ?1 and (?2 is null or skuId = ?2) and (?3 is null or qcStatus = ?3)",
-                tenantId, skuId, qcStatus == null ? null : InventoryLotQcStatus.valueOf(qcStatus.toUpperCase()))
-            .page(InventorySupport.page(page), InventorySupport.size(size)).list().stream()
-            .map(MasterDataService::lotDto).toList());
+    public List<LotDto> listLots(UUID tenantId, UUID skuId, String qcStatus, String q, int page, int size) {
+        return tx.run(tenantId, () -> {
+            InventoryLotQcStatus qc = parseQcStatus(qcStatus);
+            String needle = q == null || q.isBlank() ? null : q.trim().toLowerCase(Locale.ROOT);
+            List<Lot> filtered = new ArrayList<>();
+            for (Lot lot : lots.find("tenantId = ?1 order by lotNo", tenantId).list()) {
+                if (skuId != null && !skuId.equals(lot.skuId)) {
+                    continue;
+                }
+                if (qc != null && lot.qcStatus != qc) {
+                    continue;
+                }
+                if (needle != null && !contains(needle, lot.lotNo)) {
+                    continue;
+                }
+                filtered.add(lot);
+            }
+            int p = InventorySupport.page(page);
+            int s = InventorySupport.size(size);
+            int from = Math.min(p * s, filtered.size());
+            List<Lot> pageRows = filtered.subList(from, Math.min(from + s, filtered.size()));
+            return enricher.lotDtos(tenantId, pageRows);
+        });
     }
 
-    public long countLots(UUID tenantId, UUID skuId, String qcStatus) {
-        return tx.run(tenantId, () -> lots.count(
-            "tenantId = ?1 and (?2 is null or skuId = ?2) and (?3 is null or qcStatus = ?3)",
-            tenantId, skuId, qcStatus == null ? null : InventoryLotQcStatus.valueOf(qcStatus.toUpperCase())));
+    public long countLots(UUID tenantId, UUID skuId, String qcStatus, String q) {
+        return tx.run(tenantId, () -> {
+            InventoryLotQcStatus qc = parseQcStatus(qcStatus);
+            String needle = q == null || q.isBlank() ? null : q.trim().toLowerCase(Locale.ROOT);
+            long count = 0;
+            for (Lot lot : lots.find("tenantId = ?1", tenantId).list()) {
+                if (skuId != null && !skuId.equals(lot.skuId)) {
+                    continue;
+                }
+                if (qc != null && lot.qcStatus != qc) {
+                    continue;
+                }
+                if (needle != null && !contains(needle, lot.lotNo)) {
+                    continue;
+                }
+                count++;
+            }
+            return count;
+        });
+    }
+
+    private static InventoryLotQcStatus parseQcStatus(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return null;
+        }
+        try {
+            return InventoryLotQcStatus.valueOf(raw.trim().toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException e) {
+            throw InventorySupport.validation("qc_status",
+                InventoryErrorCode.INV_VALIDATION_REQUIRED, Map.of());
+        }
     }
 
     public LotDto qcHoldLot(UUID tenantId, UUID lotId, LotQcHoldRequest req) {
@@ -451,48 +876,90 @@ public class MasterDataService {
             lot.qcStatus = Boolean.TRUE.equals(req.hold())
                 ? InventoryLotQcStatus.BLOCKED : InventoryLotQcStatus.PASS;
             audit.record(tenantId, guard.actorId(), "LOT", lotId, InventoryAuditEvent.QC,
-                String.valueOf(beforeQc), String.valueOf(lot.qcStatus), req.reason());
-            return lotDto(lot);
+                Map.of(InventoryResponseKey.QC_STATUS.getKey(), String.valueOf(beforeQc)),
+                Map.of(InventoryResponseKey.QC_STATUS.getKey(), String.valueOf(lot.qcStatus)),
+                req.reason());
+            return enricher.lotDtos(tenantId, List.of(lot)).get(0);
         });
     }
 
     public List<SerialDto> listSerials(UUID tenantId, UUID skuId, String status, String serialNo,
                                        int page, int size) {
-        return tx.run(tenantId, () -> serials.find(
-                "tenantId = ?1 and (?2 is null or skuId = ?2) and (?3 is null or status = ?3) "
-                + "and (?4 is null or serialNo = ?4)",
-                tenantId, skuId,
-                status == null ? null : InventorySerialStatus.valueOf(status.toUpperCase()), serialNo)
-            .page(InventorySupport.page(page), InventorySupport.size(size)).list().stream()
-            .map(MasterDataService::serialDto).toList());
+        return tx.run(tenantId, () -> {
+            InventorySerialStatus statusValue = parseSerialStatus(status);
+            List<Serial> filtered = new ArrayList<>();
+            for (Serial serial : serials.find("tenantId = ?1 order by serialNo", tenantId).list()) {
+                if (skuId != null && !skuId.equals(serial.skuId)) {
+                    continue;
+                }
+                if (statusValue != null && serial.status != statusValue) {
+                    continue;
+                }
+                if (serialNo != null && !serialNo.isBlank()
+                    && !serialNo.equals(serial.serialNo)) {
+                    continue;
+                }
+                filtered.add(serial);
+            }
+            int p = InventorySupport.page(page);
+            int s = InventorySupport.size(size);
+            int from = Math.min(p * s, filtered.size());
+            List<Serial> pageRows = filtered.subList(from, Math.min(from + s, filtered.size()));
+            return enricher.serialDtos(tenantId, pageRows);
+        });
     }
 
     public long countSerials(UUID tenantId, UUID skuId, String status, String serialNo) {
-        return tx.run(tenantId, () -> serials.count(
-            "tenantId = ?1 and (?2 is null or skuId = ?2) and (?3 is null or status = ?3) "
-            + "and (?4 is null or serialNo = ?4)",
-            tenantId, skuId,
-            status == null ? null : InventorySerialStatus.valueOf(status.toUpperCase()), serialNo));
+        return tx.run(tenantId, () -> {
+            InventorySerialStatus statusValue = parseSerialStatus(status);
+            long count = 0;
+            for (Serial serial : serials.find("tenantId = ?1", tenantId).list()) {
+                if (skuId != null && !skuId.equals(serial.skuId)) {
+                    continue;
+                }
+                if (statusValue != null && serial.status != statusValue) {
+                    continue;
+                }
+                if (serialNo != null && !serialNo.isBlank()
+                    && !serialNo.equals(serial.serialNo)) {
+                    continue;
+                }
+                count++;
+            }
+            return count;
+        });
+    }
+
+    private static InventorySerialStatus parseSerialStatus(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return null;
+        }
+        try {
+            return InventorySerialStatus.valueOf(raw.trim().toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException e) {
+            throw InventorySupport.validation("status",
+                InventoryErrorCode.INV_VALIDATION_REQUIRED, Map.of());
+        }
     }
 
     public Sku requireSkuEntity(UUID tenantId, UUID skuId) {
         return requireSku(tenantId, skuId);
     }
 
-    private SkuUom persistUom(UUID tenantId, Sku sku, SkuUomRequest req) {
-        if (req.conversionFactor() == null || req.conversionFactor().signum() <= 0) {
-            throw InventorySupport.validation(InventoryResponseKey.CONVERSION_FACTOR.getKey(),
-                InventoryErrorCode.INV_UOM_CONVERSION_MISSING, Map.of());
-        }
+    // ---------------------------------------------------------------------
+    // Helpers
+    // ---------------------------------------------------------------------
+
+    private SkuUom persistUom(UUID tenantId, Sku sku, UomRow row) {
         SkuUom uom = new SkuUom();
         uom.id = UUID.randomUUID();
         uom.tenantId = tenantId;
         uom.skuId = sku.id;
-        uom.uomId = req.uomId();
-        uom.uomCode = req.uomCode() == null ? req.uomId().toString() : req.uomCode();
-        uom.conversionFactor = req.conversionFactor();
-        uom.barcode = req.barcode();
-        uom.isBase = Boolean.TRUE.equals(req.isBase());
+        uom.uomId = row.uomId;
+        uom.uomCode = row.uomCode;
+        uom.conversionFactor = row.conversionFactor;
+        uom.barcode = row.barcode;
+        uom.isBase = row.isBase;
         skuUoms.persist(uom);
         return uom;
     }
@@ -520,6 +987,10 @@ public class MasterDataService {
         bins.persist(bin);
     }
 
+    private static boolean contains(String needle, String value) {
+        return value != null && value.toLowerCase(Locale.ROOT).contains(needle);
+    }
+
     static ZoneDto zoneDto(WarehouseZone z) {
         return new ZoneDto(z.id, z.code, z.name, z.sortOrder);
     }
@@ -530,13 +1001,5 @@ public class MasterDataService {
 
     static SkuUomDto uomDto(SkuUom u) {
         return new SkuUomDto(u.id, u.uomId, u.uomCode, u.conversionFactor, u.isBase);
-    }
-
-    static LotDto lotDto(Lot lot) {
-        return new LotDto(lot.id, lot.skuId, lot.lotNo, lot.expiryDate, lot.qcStatus, lot.unitCost);
-    }
-
-    static SerialDto serialDto(Serial serial) {
-        return new SerialDto(serial.id, serial.skuId, serial.serialNo, serial.status, serial.currentWarehouseId);
     }
 }

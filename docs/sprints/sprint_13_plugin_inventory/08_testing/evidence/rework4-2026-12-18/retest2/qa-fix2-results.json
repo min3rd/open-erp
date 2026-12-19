@@ -1,0 +1,1137 @@
+{
+ "runAt": "2026-12-18T18:04:11.012Z",
+ "task": "TASK-770 QA retest FIX2 — BUG-744 + BUG-745 + focus spot-check + canonical ID regression (TR-S13-001 7.0)",
+ "script": ".tmp/s13-qa-rework4-retest2-fix2.mjs",
+ "baseline": {
+  "head": "4b4bdda62dd1d89e7f59faa368e457eb61962b5a",
+  "branch": "develop",
+  "web": "http://localhost:8080",
+  "api": "http://localhost:8088",
+  "tenant": "qa-s22-demo",
+  "evidenceDir": "evidence/rework4-2026-12-18/retest2",
+  "modes": [
+   "desktop 1440x1000",
+   "mobile 390x844 isMobile+hasTouch"
+  ]
+ },
+ "flows": [
+  {
+   "id": "BUG-744",
+   "bug": "BUG-744",
+   "title": "Aging report duplicate row #id fixed: unique row/cell/row-menu IDs on duplicate-content rows, bucket, sort, F5/Back/Forward, context menu/row click; canonical ID regression (Desktop + Mobile)",
+   "ac": [
+    "AC-S13-004-19",
+    "AC-S13-004-20",
+    "AC-S13-004-17"
+   ],
+   "actor": "V2",
+   "startedAt": "2026-12-18T18:04:11.050Z",
+   "steps": [
+    {
+     "n": 1,
+     "mode": "desktop",
+     "ui": "UI+API",
+     "action": "V2 /settings/apps/inventory/reports?report=aging: doi chieu bang Aging mac dinh voi API page 0 size 20; dem row/cell/row-menu ID trung; cac dong QA4-SKU-NONE/NO_EXPIRY/ton 3 tren trang co ID duy nhat",
+     "expected": "rowCount == uniqueRowIds == API rows (20); dupRows/dupCells/dupMenus/dupAll rong; noneRows khop API; moi dong QA4-SKU-NONE ton 3 tren trang co ID khac nhau dang 2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY[...] (khong trung); 0 console.error",
+     "actual": "apiRows=20 apiTotal=41; rowCount=20 unique=20; dupRows=[]; dupCells=0; dupMenus=0; dupAll=[]; noneRows=4 apiNone=4; qty3Rows=2; qty3Keys=[\"2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY\",\"2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-1hwss5g\"]; allQty3UnderBase=true; noneKeys=[\"2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY\",\"2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-1qyhd4u\",\"2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-1hwss5g\",\"2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-svouor\"]",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/bug-744-01-aging-default-unique-row-ids.png"
+      ]
+     },
+     "data": {
+      "apiRows": 20,
+      "apiTotal": 41,
+      "st0": {
+       "rowCount": 20,
+       "unique": 20,
+       "dupRows": [],
+       "dupCells": 0,
+       "dupMenus": 0
+      },
+      "qty3Keys": [
+       "2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY",
+       "2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-1hwss5g"
+      ],
+      "noneRows": [
+       {
+        "key": "2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY",
+        "qty": "3"
+       },
+       {
+        "key": "2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-1qyhd4u",
+        "qty": "49"
+       },
+       {
+        "key": "2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-1hwss5g",
+        "qty": "3"
+       },
+       {
+        "key": "2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-svouor",
+        "qty": "20"
+       }
+      ]
+     }
+    },
+    {
+     "n": 2,
+     "mode": "desktop",
+     "ui": "UI+API",
+     "action": "Loc bucket=NO_EXPIRY tren Aging (URL bucket=NO_EXPIRY); doi chieu API bucket NO_EXPIRY page 0 size 20",
+     "expected": "URL bucket=NO_EXPIRY; rowCount khop API bucket; 0 ID trung (row/cell/row-menu/toan trang); nhom dong QA4-SKU-NONE/ton 3 trung noi dung gom >= 4 dong voi ID khac nhau, co du [\"2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY\",\"2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-1hwss5g\",\"2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-1hwss5g-2\",\"2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-1hwss5g-3\"]; so dong ton 3 khop API",
+     "actual": "url=/settings/apps/inventory/reports?report=aging&bucket=NO_EXPIRY; apiBucketRows=10 apiBQty3=5; rowCount=10 unique=10; dupRows=[]; dupCells=0; dupMenus=0; dupAll=[]; qty3Count=5; qty3Keys=[\"2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY\",\"2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-1hwss5g\",\"2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-1hwss5g-2\",\"2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-1hwss5g-3\",\"2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-1hwss5g-4\"]; requiredPresent=[\"2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY\",\"2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-1hwss5g\",\"2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-1hwss5g-2\",\"2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-1hwss5g-3\"]; keys=[\"2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY\",\"2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-1hwss5g\",\"2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-1hwss5g-2\",\"2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-1hwss5g-3\",\"2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-1hwss5g-4\",\"2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-1qyhd4u\",\"2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-5kqnfe\",\"2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-5kqnfe-2\",\"2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-5kqnfe-3\",\"2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-svouor\"]",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/bug-744-02-aging-bucket-no-expiry-unique-row-ids.png"
+      ]
+     },
+     "data": {
+      "apiBucketRows": 10,
+      "apiBQty3": 5,
+      "rowCount": 10,
+      "keys": [
+       "2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY",
+       "2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-1hwss5g",
+       "2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-1hwss5g-2",
+       "2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-1hwss5g-3",
+       "2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-1hwss5g-4",
+       "2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-1qyhd4u",
+       "2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-5kqnfe",
+       "2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-5kqnfe-2",
+       "2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-5kqnfe-3",
+       "2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-svouor"
+      ],
+      "qty3": [
+       "2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY",
+       "2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-1hwss5g",
+       "2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-1hwss5g-2",
+       "2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-1hwss5g-3",
+       "2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-1hwss5g-4"
+      ],
+      "requiredPresent": [
+       "2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY",
+       "2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-1hwss5g",
+       "2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-1hwss5g-2",
+       "2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-1hwss5g-3"
+      ]
+     }
+    },
+    {
+     "n": 3,
+     "mode": "desktop",
+     "ui": "UI+API",
+     "action": "Loc bucket=OVER_90 roi bo loc (tat ca) tren Aging",
+     "expected": "URL bucket=OVER_90 -> rowCount khop API bucket; bo loc -> ve day du; 0 ID trung o ca hai trang thai",
+     "actual": "overUrl=/settings/apps/inventory/reports?report=aging&bucket=OVER_90; apiOver=20; overRows=20 unique=20 dupAll=0; clearedUrl=/settings/apps/inventory/reports?report=aging; allRows=20 unique=20 dupAll=0",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/bug-744-03-aging-bucket-over-90-unique-row-ids.png"
+      ]
+     },
+     "data": {
+      "overApi": 20,
+      "overRows": 20,
+      "clearedRows": 20
+     }
+    },
+    {
+     "n": 4,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "Sort cot on_hand_qty asc -> desc -> F5 -> Back -> Forward tren Aging",
+     "expected": "Click header: URL sort=on_hand_qty&direction=asc/desc + aria-sort ascending/descending + thu tu gia tri dung; F5 giu sort/ID; Back ve asc, Forward ve desc; 0 ID trung moi trang thai; tap ID on dinh qua F5",
+     "actual": "defRows=20 unique=20; ascUrl=/settings/apps/inventory/reports?report=aging&sort=on_hand_qty&direction=asc aria=ascending rows=20 unique=20 ordered=true; descUrl=/settings/apps/inventory/reports?report=aging&sort=on_hand_qty&direction=desc aria=descending rows=20 unique=20 ordered=true; f5Url=/settings/apps/inventory/reports?report=aging&sort=on_hand_qty&direction=desc aria=descending sameIds=true dupAll=0; backUrl=/settings/apps/inventory/reports?report=aging&sort=on_hand_qty&direction=asc ariaBack=ascending sameIdsBack=true dupAll=0; fwdUrl=/settings/apps/inventory/reports?report=aging&sort=on_hand_qty&direction=desc ariaFwd=descending sameIdsFwd=true dupAll=0",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/bug-744-04-aging-sort-on-hand-asc.png",
+       "desktop/bug-744-05-aging-sort-on-hand-desc.png",
+       "desktop/bug-744-06-aging-sort-desc-f5.png"
+      ]
+     },
+     "data": {
+      "ascUrl": "/settings/apps/inventory/reports?report=aging&sort=on_hand_qty&direction=asc",
+      "descUrl": "/settings/apps/inventory/reports?report=aging&sort=on_hand_qty&direction=desc",
+      "ascKeys": [
+       "7195ddf1-a6d1-422a-a91d-3df03d29dc55-e85b16be-9c29-4998-8efb-ebbc5cc00cb6-OVER_90",
+       "7195ddf1-a6d1-422a-a91d-3df03d29dc55-1b78f48e-b293-4222-be39-db745a6db7bb-OVER_90",
+       "7195ddf1-a6d1-422a-a91d-3df03d29dc55-5111b123-0b82-4e58-b2b5-934262909ea1-OVER_90",
+       "7195ddf1-a6d1-422a-a91d-3df03d29dc55-5b012760-9054-47fc-8b6a-a166c28436bc-OVER_90",
+       "7195ddf1-a6d1-422a-a91d-3df03d29dc55-27a26c45-a1da-4350-9d56-921156ddcf2c-OVER_90",
+       "2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY",
+       "2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-1hwss5g",
+       "7195ddf1-a6d1-422a-a91d-3df03d29dc55-0a90f237-e440-4d6e-ae50-96aa71bc04e7-OVER_90",
+       "7195ddf1-a6d1-422a-a91d-3df03d29dc55-9ab4cd91-0ed0-441b-861c-e8473afb6973-0_30",
+       "7195ddf1-a6d1-422a-a91d-3df03d29dc55-44f84f8d-4b6b-4841-b3c5-e02d4be8befd-OVER_90",
+       "7195ddf1-a6d1-422a-a91d-3df03d29dc55-ad6ed919-e202-4d80-ace0-0128b220fd86-OVER_90",
+       "7195ddf1-a6d1-422a-a91d-3df03d29dc55-3e156a50-78de-4283-b789-dcbfc372df74-OVER_90",
+       "7195ddf1-a6d1-422a-a91d-3df03d29dc55-662add6d-e765-400e-93bb-3944d9adc161-0_30",
+       "7195ddf1-a6d1-422a-a91d-3df03d29dc55-0ed63100-7ed3-45bb-bee1-692fac97ff19-OVER_90",
+       "7195ddf1-a6d1-422a-a91d-3df03d29dc55-742daabb-456a-4428-a1b2-79fa94f0a8fb-OVER_90",
+       "7195ddf1-a6d1-422a-a91d-3df03d29dc55-f584f12c-25c2-463e-aa5e-e104444ff0c4-OVER_90",
+       "7195ddf1-a6d1-422a-a91d-3df03d29dc55-c62d9d9a-e567-417e-b8b1-04700f153fb1-OVER_90",
+       "2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-svouor",
+       "7195ddf1-a6d1-422a-a91d-3df03d29dc55-8ab489d1-fe27-466f-924a-3b15bb8eec52-OVER_90",
+       "2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-1qyhd4u"
+      ],
+      "descKeys": [
+       "2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-1qyhd4u",
+       "7195ddf1-a6d1-422a-a91d-3df03d29dc55-8ab489d1-fe27-466f-924a-3b15bb8eec52-OVER_90",
+       "2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-svouor",
+       "7195ddf1-a6d1-422a-a91d-3df03d29dc55-c62d9d9a-e567-417e-b8b1-04700f153fb1-OVER_90",
+       "7195ddf1-a6d1-422a-a91d-3df03d29dc55-f584f12c-25c2-463e-aa5e-e104444ff0c4-OVER_90",
+       "7195ddf1-a6d1-422a-a91d-3df03d29dc55-0ed63100-7ed3-45bb-bee1-692fac97ff19-OVER_90",
+       "7195ddf1-a6d1-422a-a91d-3df03d29dc55-742daabb-456a-4428-a1b2-79fa94f0a8fb-OVER_90",
+       "7195ddf1-a6d1-422a-a91d-3df03d29dc55-9ab4cd91-0ed0-441b-861c-e8473afb6973-0_30",
+       "7195ddf1-a6d1-422a-a91d-3df03d29dc55-44f84f8d-4b6b-4841-b3c5-e02d4be8befd-OVER_90",
+       "7195ddf1-a6d1-422a-a91d-3df03d29dc55-ad6ed919-e202-4d80-ace0-0128b220fd86-OVER_90",
+       "7195ddf1-a6d1-422a-a91d-3df03d29dc55-3e156a50-78de-4283-b789-dcbfc372df74-OVER_90",
+       "7195ddf1-a6d1-422a-a91d-3df03d29dc55-662add6d-e765-400e-93bb-3944d9adc161-0_30",
+       "7195ddf1-a6d1-422a-a91d-3df03d29dc55-0a90f237-e440-4d6e-ae50-96aa71bc04e7-OVER_90",
+       "2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY",
+       "2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-1hwss5g",
+       "7195ddf1-a6d1-422a-a91d-3df03d29dc55-e85b16be-9c29-4998-8efb-ebbc5cc00cb6-OVER_90",
+       "7195ddf1-a6d1-422a-a91d-3df03d29dc55-1b78f48e-b293-4222-be39-db745a6db7bb-OVER_90",
+       "7195ddf1-a6d1-422a-a91d-3df03d29dc55-5111b123-0b82-4e58-b2b5-934262909ea1-OVER_90",
+       "7195ddf1-a6d1-422a-a91d-3df03d29dc55-5b012760-9054-47fc-8b6a-a166c28436bc-OVER_90",
+       "7195ddf1-a6d1-422a-a91d-3df03d29dc55-27a26c45-a1da-4350-9d56-921156ddcf2c-OVER_90"
+      ],
+      "f5Same": true,
+      "backSame": true
+     }
+    },
+    {
+     "n": 5,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "Tac dong 2 dong trung noi dung khac nhau bang #id trong bucket NO_EXPIRY: keyA=2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY / keyB=2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-1hwss5g; row-menu + chuot phai + click dong",
+     "expected": "Hai dong ton 3 trung noi dung co ID khac nhau; row-menu mo context menu dung dong (#inventory-context-menu + #inventory-report-context-menu-columns); Esc dong menu; chuot phai dong thu 2 mo menu; click tung dong giu man bao cao (URL bucket=NO_EXPIRY), 0 loi; 0 app console.error",
+     "actual": "ctxQty3=[\"2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY\",\"2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-1hwss5g\",\"2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-1hwss5g-2\",\"2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-1hwss5g-3\",\"2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-1hwss5g-4\"]; hasA=true hasB=true; hasMenuA=true hasMenuB=true; ctxOnA=true itemsA=[\"inventory-report-context-menu-columns\"] closedA=true; ctxOnB=true itemsB=[\"inventory-report-context-menu-columns\"] closedB=true; urlAfterA=/settings/apps/inventory/reports?report=aging&bucket=NO_EXPIRY; urlAfterB=/settings/apps/inventory/reports?report=aging&bucket=NO_EXPIRY; toastErrA=false toastErrB=false; appConsoleErrors=0; pageErrors=0; dupIds=[]",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/bug-744-07-aging-dup-rows-context-menu-second-row.png"
+      ]
+     },
+     "data": {
+      "rowA": "inventory-report-list-table-row-2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY",
+      "rowB": "inventory-report-list-table-row-2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-1hwss5g",
+      "menuA": "inventory-report-row-menu-2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY",
+      "menuB": "inventory-report-row-menu-2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-1hwss5g",
+      "ctxItemsA": [
+       "inventory-report-context-menu-columns"
+      ],
+      "ctxItemsB": [
+       "inventory-report-context-menu-columns"
+      ]
+     }
+    },
+    {
+     "n": 6,
+     "mode": "desktop",
+     "ui": "UI+API",
+     "action": "Regression canonical ID: XNT (<sku_id>), warehouses (<id>), stock (composite warehouse_id-bin_id-sku_id-lot_id), receipts (<id>); click dong stock mo drawer dung dong",
+     "expected": "XNT row ID == <sku_id>; warehouses/receipts row ID == <id> API khong hau to; stock row ID == composite canonical tu API khong hau to; click dong stock mo drawer dung ban ghi (id = balance id cua row, text chua sku_code); 0 trung ID; 0 app console.error",
+     "actual": "xnt={\"dom\":[\"15d4f840-507e-424b-a1a8-1123251298bd\",\"2231d362-041e-4e4c-9a56-1b75305f86dc\",\"60975053-b77a-438f-a9d2-99e8a348af94\",\"7195ddf1-a6d1-422a-a91d-3df03d29dc55\",\"741ab8d9-a1eb-4856-aadc-efa036ae6e75\",\"c52777c2-d08b-4b22-86c7-325397de5253\",\"ced4c437-9120-4747-bba7-17c56c7e9c31\",\"dec5cc23-f8df-4fab; warehouses={\"dom\":[\"03a2f684-f8b4-40c9-b35f-533d324d2413\",\"0391b4a7-31ad-456c-a1f8-200914af60b1\",\"71270261-c414-4522-8966-da75fbeafdfd\",\"151f8039-6330-448a-b705-3d3f2782a73b\",\"868ea5a1-a59e-4be2-9ef7-190007daa3d4\",\"ee14fa84-2f79-4229-9c49-3ddfbbfa38a0\",\"ae56f510-28b6-4895-8c44-cf69ec94cd69\",\"0423bdef-1c7b-45b9; stock={\"dom\":[\"5adefac1-616e-446a-a1c1-b241165a9f0a-2231d362-041e-4e4c-9a56-1b75305f86dc\",\"5adefac1-616e-446a-a1c1-b241165a9f0a-7195ddf1-a6d1-422a-a91d-3df03d29dc55\",\"5adefac1-616e-446a-a1c1-b241165a9f0a-7195ddf1-a6d1-422a-a91d-3df03d29dc55-0ed63100-7ed3-45bb-bee1-692fac97ff19\",\"5adefac1-616e-446a-a1c1-b241165a9f0a-7195ddf1-a6d1-422a-a91d-3df03d29dc55-5111b123-0b82-4e58-b2b5-934262909ea1\",\"5adefac1-616e; receipts={\"dom\":[\"121553d3-c072-43b4-ab6e-89bf5ec151d2\",\"1eac6b18-df3a-44a0-9e3e-d00d1afe645b\",\"509f7316-493c-49c5-a96e-67b27f195dd2\",\"a4305f3c-7e90-4a3c-9d79-e207164ddc84\",\"0f11dc6a-f6fe-488f-8e8b-b8deafb23211\",\"28266ab2-8613-47cf-bb07-b723c3051ddc\",\"186c6dd3-7c05-4ed6-992c-63a95b82502a\",\"ca520fc4-33b7-4f18; stockDrawer={\"opened\":true,\"firstKey\":\"fdaf3ae7-691a-4153-8440-3d1439243190-3333bf34-1156-40ff-a9bb-a139fd2e3aeb-7195ddf1-a6d1-422a-a91d-3df03d29dc55-184d36e6-ad69-48ae-8306-0b1c23f72d73\",\"expectedBalanceId\":\"0dc18f1f-0ddb-41ef-a1af-120d3987049e\",\"drawerId\":\"0dc18f1f-0ddb-41ef-a1af-120d3987049e\",\"urlMatches\":tr; appConsoleErrors=0; pageErrors=0",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/bug-744-08-regression-xnt-canonical-sku-id.png",
+       "desktop/bug-744-09-regression-warehouses-canonical-id.png",
+       "desktop/bug-744-10-regression-stock-canonical-composite-id.png",
+       "desktop/bug-744-11-regression-receipts-canonical-id.png",
+       "desktop/bug-744-12-regression-stock-row-drawer-matches-key.png"
+      ]
+     },
+     "data": {
+      "reg": {
+       "xnt": {
+        "dom": [
+         "15d4f840-507e-424b-a1a8-1123251298bd",
+         "2231d362-041e-4e4c-9a56-1b75305f86dc",
+         "60975053-b77a-438f-a9d2-99e8a348af94",
+         "7195ddf1-a6d1-422a-a91d-3df03d29dc55",
+         "741ab8d9-a1eb-4856-aadc-efa036ae6e75",
+         "c52777c2-d08b-4b22-86c7-325397de5253",
+         "ced4c437-9120-4747-bba7-17c56c7e9c31",
+         "dec5cc23-f8df-4fab-ac0f-70612cd642fc",
+         "e50b0351-ffc5-4edc-9e04-9542b925a440"
+        ],
+        "api": [
+         "15d4f840-507e-424b-a1a8-1123251298bd",
+         "2231d362-041e-4e4c-9a56-1b75305f86dc",
+         "60975053-b77a-438f-a9d2-99e8a348af94",
+         "7195ddf1-a6d1-422a-a91d-3df03d29dc55",
+         "741ab8d9-a1eb-4856-aadc-efa036ae6e75",
+         "c52777c2-d08b-4b22-86c7-325397de5253",
+         "ced4c437-9120-4747-bba7-17c56c7e9c31",
+         "dec5cc23-f8df-4fab-ac0f-70612cd642fc",
+         "e50b0351-ffc5-4edc-9e04-9542b925a440"
+        ],
+        "equal": true,
+        "unique": true,
+        "rowCount": 9
+       },
+       "warehouses": {
+        "dom": [
+         "03a2f684-f8b4-40c9-b35f-533d324d2413",
+         "0391b4a7-31ad-456c-a1f8-200914af60b1",
+         "71270261-c414-4522-8966-da75fbeafdfd",
+         "151f8039-6330-448a-b705-3d3f2782a73b",
+         "868ea5a1-a59e-4be2-9ef7-190007daa3d4",
+         "ee14fa84-2f79-4229-9c49-3ddfbbfa38a0",
+         "ae56f510-28b6-4895-8c44-cf69ec94cd69",
+         "0423bdef-1c7b-45b9-b4a8-37a1713ba0fa",
+         "e68d7d7e-3931-4988-86df-c7c8b96f30c7",
+         "006625b5-92b9-49cf-adfc-949d164a55d8",
+         "d268bec5-f4aa-4eb1-8ef9-0bcae2d539b0",
+         "7857bce8-cc6f-4a6b-b569-80947f06c7e3",
+         "64d04c92-b48e-4252-b5f1-20bfa32b9dc8",
+         "0cc5cf36-dfb1-4b00-9aef-b02e4365c22e",
+         "5adefac1-616e-446a-a1c1-b241165a9f0a",
+         "fdaf3ae7-691a-4153-8440-3d1439243190",
+         "a202aa5a-5257-4461-a640-c4928e9c437c",
+         "eddd6089-8151-474c-ba23-a1afd6214622",
+         "bb0bbc0d-d659-4d46-8f58-277c30c28f99",
+         "ef1cdaa2-7dca-4ac7-a9c7-be459d4684d7"
+        ],
+        "allInApi": true,
+        "noSuffix": true,
+        "unique": true,
+        "rowCount": 20
+       },
+       "stock": {
+        "dom": [
+         "5adefac1-616e-446a-a1c1-b241165a9f0a-2231d362-041e-4e4c-9a56-1b75305f86dc",
+         "5adefac1-616e-446a-a1c1-b241165a9f0a-7195ddf1-a6d1-422a-a91d-3df03d29dc55",
+         "5adefac1-616e-446a-a1c1-b241165a9f0a-7195ddf1-a6d1-422a-a91d-3df03d29dc55-0ed63100-7ed3-45bb-bee1-692fac97ff19",
+         "5adefac1-616e-446a-a1c1-b241165a9f0a-7195ddf1-a6d1-422a-a91d-3df03d29dc55-5111b123-0b82-4e58-b2b5-934262909ea1",
+         "5adefac1-616e-446a-a1c1-b241165a9f0a-7195ddf1-a6d1-422a-a91d-3df03d29dc55-742daabb-456a-4428-a1b2-79fa94f0a8fb",
+         "5adefac1-616e-446a-a1c1-b241165a9f0a-7195ddf1-a6d1-422a-a91d-3df03d29dc55-8ab489d1-fe27-466f-924a-3b15bb8eec52",
+         "5adefac1-616e-446a-a1c1-b241165a9f0a-7195ddf1-a6d1-422a-a91d-3df03d29dc55-c62d9d9a-e567-417e-b8b1-04700f153fb1",
+         "5adefac1-616e-446a-a1c1-b241165a9f0a-7195ddf1-a6d1-422a-a91d-3df03d29dc55-f584f12c-25c2-463e-aa5e-e104444ff0c4",
+         "ee14fa84-2f79-4229-9c49-3ddfbbfa38a0-34c22032-4b3a-4bec-a9ec-f2efdb07787d-2231d362-041e-4e4c-9a56-1b75305f86dc",
+         "fdaf3ae7-691a-4153-8440-3d1439243190-2231d362-041e-4e4c-9a56-1b75305f86dc",
+         "fdaf3ae7-691a-4153-8440-3d1439243190-3333bf34-1156-40ff-a9bb-a139fd2e3aeb-7195ddf1-a6d1-422a-a91d-3df03d29dc55-184d36e6-ad69-48ae-8306-0b1c23f72d73",
+         "fdaf3ae7-691a-4153-8440-3d1439243190-3333bf34-1156-40ff-a9bb-a139fd2e3aeb-7195ddf1-a6d1-422a-a91d-3df03d29dc55-1b78f48e-b293-4222-be39-db745a6db7bb",
+         "fdaf3ae7-691a-4153-8440-3d1439243190-3333bf34-1156-40ff-a9bb-a139fd2e3aeb-7195ddf1-a6d1-422a-a91d-3df03d29dc55-44f84f8d-4b6b-4841-b3c5-e02d4be8befd",
+         "fdaf3ae7-691a-4153-8440-3d1439243190-3333bf34-1156-40ff-a9bb-a139fd2e3aeb-7195ddf1-a6d1-422a-a91d-3df03d29dc55-5b012760-9054-47fc-8b6a-a166c28436bc",
+         "fdaf3ae7-691a-4153-8440-3d1439243190-3333bf34-1156-40ff-a9bb-a139fd2e3aeb-7195ddf1-a6d1-422a-a91d-3df03d29dc55-7b04c35f-fdf9-46e8-875f-74d235dac043",
+         "fdaf3ae7-691a-4153-8440-3d1439243190-3333bf34-1156-40ff-a9bb-a139fd2e3aeb-7195ddf1-a6d1-422a-a91d-3df03d29dc55-8257153a-20df-4486-8389-884029f83f53",
+         "fdaf3ae7-691a-4153-8440-3d1439243190-3333bf34-1156-40ff-a9bb-a139fd2e3aeb-7195ddf1-a6d1-422a-a91d-3df03d29dc55-977ce5b8-6766-4360-a6cd-7715aa1da491",
+         "fdaf3ae7-691a-4153-8440-3d1439243190-3333bf34-1156-40ff-a9bb-a139fd2e3aeb-7195ddf1-a6d1-422a-a91d-3df03d29dc55-9ab4cd91-0ed0-441b-861c-e8473afb6973",
+         "fdaf3ae7-691a-4153-8440-3d1439243190-3333bf34-1156-40ff-a9bb-a139fd2e3aeb-7195ddf1-a6d1-422a-a91d-3df03d29dc55-ad6ed919-e202-4d80-ace0-0128b220fd86",
+         "fdaf3ae7-691a-4153-8440-3d1439243190-3333bf34-1156-40ff-a9bb-a139fd2e3aeb-7195ddf1-a6d1-422a-a91d-3df03d29dc55-e85b16be-9c29-4998-8efb-ebbc5cc00cb6"
+        ],
+        "api": [
+         "5adefac1-616e-446a-a1c1-b241165a9f0a-2231d362-041e-4e4c-9a56-1b75305f86dc",
+         "5adefac1-616e-446a-a1c1-b241165a9f0a-7195ddf1-a6d1-422a-a91d-3df03d29dc55",
+         "5adefac1-616e-446a-a1c1-b241165a9f0a-7195ddf1-a6d1-422a-a91d-3df03d29dc55-0ed63100-7ed3-45bb-bee1-692fac97ff19",
+         "5adefac1-616e-446a-a1c1-b241165a9f0a-7195ddf1-a6d1-422a-a91d-3df03d29dc55-5111b123-0b82-4e58-b2b5-934262909ea1",
+         "5adefac1-616e-446a-a1c1-b241165a9f0a-7195ddf1-a6d1-422a-a91d-3df03d29dc55-742daabb-456a-4428-a1b2-79fa94f0a8fb",
+         "5adefac1-616e-446a-a1c1-b241165a9f0a-7195ddf1-a6d1-422a-a91d-3df03d29dc55-8ab489d1-fe27-466f-924a-3b15bb8eec52",
+         "5adefac1-616e-446a-a1c1-b241165a9f0a-7195ddf1-a6d1-422a-a91d-3df03d29dc55-c62d9d9a-e567-417e-b8b1-04700f153fb1",
+         "5adefac1-616e-446a-a1c1-b241165a9f0a-7195ddf1-a6d1-422a-a91d-3df03d29dc55-f584f12c-25c2-463e-aa5e-e104444ff0c4",
+         "ee14fa84-2f79-4229-9c49-3ddfbbfa38a0-34c22032-4b3a-4bec-a9ec-f2efdb07787d-2231d362-041e-4e4c-9a56-1b75305f86dc",
+         "fdaf3ae7-691a-4153-8440-3d1439243190-2231d362-041e-4e4c-9a56-1b75305f86dc",
+         "fdaf3ae7-691a-4153-8440-3d1439243190-3333bf34-1156-40ff-a9bb-a139fd2e3aeb-7195ddf1-a6d1-422a-a91d-3df03d29dc55-184d36e6-ad69-48ae-8306-0b1c23f72d73",
+         "fdaf3ae7-691a-4153-8440-3d1439243190-3333bf34-1156-40ff-a9bb-a139fd2e3aeb-7195ddf1-a6d1-422a-a91d-3df03d29dc55-1b78f48e-b293-4222-be39-db745a6db7bb",
+         "fdaf3ae7-691a-4153-8440-3d1439243190-3333bf34-1156-40ff-a9bb-a139fd2e3aeb-7195ddf1-a6d1-422a-a91d-3df03d29dc55-44f84f8d-4b6b-4841-b3c5-e02d4be8befd",
+         "fdaf3ae7-691a-4153-8440-3d1439243190-3333bf34-1156-40ff-a9bb-a139fd2e3aeb-7195ddf1-a6d1-422a-a91d-3df03d29dc55-5b012760-9054-47fc-8b6a-a166c28436bc",
+         "fdaf3ae7-691a-4153-8440-3d1439243190-3333bf34-1156-40ff-a9bb-a139fd2e3aeb-7195ddf1-a6d1-422a-a91d-3df03d29dc55-7b04c35f-fdf9-46e8-875f-74d235dac043",
+         "fdaf3ae7-691a-4153-8440-3d1439243190-3333bf34-1156-40ff-a9bb-a139fd2e3aeb-7195ddf1-a6d1-422a-a91d-3df03d29dc55-8257153a-20df-4486-8389-884029f83f53",
+         "fdaf3ae7-691a-4153-8440-3d1439243190-3333bf34-1156-40ff-a9bb-a139fd2e3aeb-7195ddf1-a6d1-422a-a91d-3df03d29dc55-977ce5b8-6766-4360-a6cd-7715aa1da491",
+         "fdaf3ae7-691a-4153-8440-3d1439243190-3333bf34-1156-40ff-a9bb-a139fd2e3aeb-7195ddf1-a6d1-422a-a91d-3df03d29dc55-9ab4cd91-0ed0-441b-861c-e8473afb6973",
+         "fdaf3ae7-691a-4153-8440-3d1439243190-3333bf34-1156-40ff-a9bb-a139fd2e3aeb-7195ddf1-a6d1-422a-a91d-3df03d29dc55-ad6ed919-e202-4d80-ace0-0128b220fd86",
+         "fdaf3ae7-691a-4153-8440-3d1439243190-3333bf34-1156-40ff-a9bb-a139fd2e3aeb-7195ddf1-a6d1-422a-a91d-3df03d29dc55-e85b16be-9c29-4998-8efb-ebbc5cc00cb6"
+        ],
+        "equal": true,
+        "unique": true,
+        "rowCount": 20,
+        "firstText": "QA4-SKU-LOT Hàng QA4 theo lô/HSD QA4-W2 QA4-B1 RT1-B736-LOTB-320644 0 0 0 0 0"
+       },
+       "receipts": {
+        "dom": [
+         "121553d3-c072-43b4-ab6e-89bf5ec151d2",
+         "1eac6b18-df3a-44a0-9e3e-d00d1afe645b",
+         "509f7316-493c-49c5-a96e-67b27f195dd2",
+         "a4305f3c-7e90-4a3c-9d79-e207164ddc84",
+         "0f11dc6a-f6fe-488f-8e8b-b8deafb23211",
+         "28266ab2-8613-47cf-bb07-b723c3051ddc",
+         "186c6dd3-7c05-4ed6-992c-63a95b82502a",
+         "ca520fc4-33b7-4f18-9662-c05a9220d79c",
+         "8e1afe49-0e2e-48a0-8faa-c0d221df7482",
+         "d750ddd3-2437-46db-b87f-54e2c608b0a1",
+         "4d85c214-0259-4fce-9b85-eb847e45b22a",
+         "b53a03b7-933c-46c2-8583-9d05c9f6187f",
+         "835e1945-4ab5-4717-b4fa-5f7d2b74f7d2",
+         "ce45e0a1-bfd0-4b7f-b63f-614d0bb6b6dc",
+         "0b4add06-bdc8-432f-a1fd-73d5c2532bfa",
+         "ed82a4fe-a625-4adb-9832-94c62a3584f0",
+         "c792b975-94e1-45eb-b159-8735af198ad4",
+         "882dcac0-624f-4ceb-b6e9-7175c965084f",
+         "5497af1f-9e55-4485-a6c9-7b4fde8c9d4d",
+         "f704e901-c1e6-4242-bbfd-5321a5e07c83"
+        ],
+        "apiCount": 20,
+        "allInApi": true,
+        "unique": true,
+        "rowCount": 20
+       }
+      },
+      "stockDrawer": {
+       "opened": true,
+       "firstKey": "fdaf3ae7-691a-4153-8440-3d1439243190-3333bf34-1156-40ff-a9bb-a139fd2e3aeb-7195ddf1-a6d1-422a-a91d-3df03d29dc55-184d36e6-ad69-48ae-8306-0b1c23f72d73",
+       "expectedBalanceId": "0dc18f1f-0ddb-41ef-a1af-120d3987049e",
+       "drawerId": "0dc18f1f-0ddb-41ef-a1af-120d3987049e",
+       "urlMatches": true,
+       "textMatched": true,
+       "url": "/settings/apps/inventory/stock?drawer=stock&id=0dc18f1f-0ddb-41ef-a1af-120d3987049e",
+       "shot": "desktop/bug-744-12-regression-stock-row-drawer-matches-key.png"
+      }
+     }
+    },
+    {
+     "n": 7,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "Metrics BUG-744 desktop",
+     "expected": "0 app console.error; 0 pageerror; overflow 0; 0 raw key/UUID/ISO/emoji/dupId/footerBad",
+     "actual": "appConsoleErrors=0; pageErrors=0; overflowMax=0; rawKeys=[]; uuids=[]; isoDates=[]; emojis=[]; dupIds=[]; footerBad=[]",
+     "status": "Pass",
+     "evidence": {
+      "snapshots": [
+       "bug-744-01-aging-default-unique-row-ids.png",
+       "bug-744-02-aging-bucket-no-expiry-unique-row-ids.png",
+       "bug-744-03-aging-bucket-over-90-unique-row-ids.png",
+       "bug-744-04-aging-sort-on-hand-asc.png",
+       "bug-744-05-aging-sort-on-hand-desc.png",
+       "bug-744-06-aging-sort-desc-f5.png",
+       "bug-744-07-aging-dup-rows-context-menu-second-row.png",
+       "bug-744-08-regression-xnt-canonical-sku-id.png",
+       "bug-744-09-regression-warehouses-canonical-id.png",
+       "bug-744-10-regression-stock-canonical-composite-id.png",
+       "bug-744-11-regression-receipts-canonical-id.png",
+       "bug-744-12-regression-stock-row-drawer-matches-key.png"
+      ]
+     }
+    },
+    {
+     "n": 8,
+     "mode": "mobile",
+     "ui": "UI",
+     "action": "V2 mobile 390x844 /reports?report=aging: mac dinh, bucket NO_EXPIRY, F5, nut 3 cham dong trung noi dung, sort",
+     "expected": "rowCount == uniqueRowIds; 0 ID trung (row/cell/row-menu/toan trang) o mac dinh/bucket/F5/sort; mac dinh co dong QA4-SKU-NONE ton 3 ID duy nhat; bucket NO_EXPIRY co cung nhom dong ton 3 trung noi dung nhu desktop (>= 4 dong, gom [\"2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY\",\"2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-1hwss5g\",\"2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-1hwss5g-2\",\"2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-1hwss5g-3\"]); nut 3 cham >=40x40 mo context menu (#inventory-report-context-menu-columns), Esc dong; sort ghi URL/aria; overflow 0; touch plugin-owned <40 = 0; 0 app console.error",
+     "actual": "default: rows=20 unique=20 dupAll=0 qty3=[\"2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY\",\"2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-1hwss5g\"]; bucket: url=/settings/apps/inventory/reports?report=aging&bucket=NO_EXPIRY rows=10 unique=10 dupAll=0 qty3=[\"2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY\",\"2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-1hwss5g\",\"2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-1hwss5g-2\",\"2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-1hwss5g-3\",\"2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-1hwss5g-4\"] sameAsDesktop=true; f5: url=/settings/apps/inventory/reports?report=aging&bucket=NO_EXPIRY rows=10 unique=10 same=true dupAll=0; menuKey=2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-1hwss5g menuRect={\"x\":685,\"y\":1003,\"w\":40,\"h\":40,\"vw\":390,\"vh\":844} ctx=true items=[\"inventory-report-context-menu-columns\"] closed=true; sortUrl=/settings/apps/inventory/reports?report=aging&bucket=NO_EXPIRY&sort=on_hand_qty&direction=asc aria=ascending rows=10 unique=10 dupAll=0; overflowMax=0; touchUnder40=0 []; appConsoleErrors=0; pageErrors=0",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "mobile/bug-744-01-aging-mobile-default-unique-row-ids.png",
+       "mobile/bug-744-02-aging-mobile-bucket-no-expiry.png",
+       "mobile/bug-744-03-aging-mobile-bucket-f5.png",
+       "mobile/bug-744-04-aging-mobile-row-menu-context-menu-duplicate-row.png",
+       "mobile/bug-744-05-aging-mobile-sort-on-hand-asc.png"
+      ]
+     },
+     "data": {
+      "mNone": [
+       "2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY",
+       "2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-1hwss5g"
+      ],
+      "mQty3": [
+       "2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY",
+       "2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-1hwss5g",
+       "2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-1hwss5g-2",
+       "2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-1hwss5g-3",
+       "2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-1hwss5g-4"
+      ],
+      "mMenuRect": {
+       "x": 685,
+       "y": 1003,
+       "w": 40,
+       "h": 40,
+       "vw": 390,
+       "vh": 844
+      },
+      "mCtx": true,
+      "mCtxItems": [
+       "inventory-report-context-menu-columns"
+      ],
+      "sortUrl": "/settings/apps/inventory/reports?report=aging&bucket=NO_EXPIRY&sort=on_hand_qty&direction=asc",
+      "aria": "ascending"
+     }
+    }
+   ],
+   "metrics": {
+    "desktop": {
+     "consoleErrors": [],
+     "pageErrors": [],
+     "failedRequests": [],
+     "badResponses": [],
+     "maxOverflowPx": 0,
+     "touchUnder40": [],
+     "dupIds": [],
+     "rawKeys": [],
+     "isoDates": [],
+     "uuids": [],
+     "emojis": [],
+     "retired": [],
+     "footerBad": [],
+     "snapshots": [
+      {
+       "file": "bug-744-01-aging-default-unique-row-ids.png",
+       "path": "/settings/apps/inventory/reports?report=aging",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-744-02-aging-bucket-no-expiry-unique-row-ids.png",
+       "path": "/settings/apps/inventory/reports?report=aging&bucket=NO_EXPIRY",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-744-03-aging-bucket-over-90-unique-row-ids.png",
+       "path": "/settings/apps/inventory/reports?report=aging&bucket=OVER_90",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-744-04-aging-sort-on-hand-asc.png",
+       "path": "/settings/apps/inventory/reports?report=aging&sort=on_hand_qty&direction=asc",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-744-05-aging-sort-on-hand-desc.png",
+       "path": "/settings/apps/inventory/reports?report=aging&sort=on_hand_qty&direction=desc",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-744-06-aging-sort-desc-f5.png",
+       "path": "/settings/apps/inventory/reports?report=aging&sort=on_hand_qty&direction=desc",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-744-07-aging-dup-rows-context-menu-second-row.png",
+       "path": "/settings/apps/inventory/reports?report=aging&bucket=NO_EXPIRY",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-744-08-regression-xnt-canonical-sku-id.png",
+       "path": "/settings/apps/inventory/reports?report=xnt&from=2026-12-01&to=2026-12-18",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-744-09-regression-warehouses-canonical-id.png",
+       "path": "/settings/apps/inventory/warehouses",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-744-10-regression-stock-canonical-composite-id.png",
+       "path": "/settings/apps/inventory/stock",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-744-11-regression-receipts-canonical-id.png",
+       "path": "/settings/apps/inventory/receipts",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-744-12-regression-stock-row-drawer-matches-key.png",
+       "path": "/settings/apps/inventory/stock?drawer=stock&id=0dc18f1f-0ddb-41ef-a1af-120d3987049e",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      }
+     ],
+     "appConsoleErrors": [],
+     "browserNetwork40349": [],
+     "postResponses": [],
+     "requests": []
+    },
+    "mobile": {
+     "consoleErrors": [],
+     "pageErrors": [],
+     "failedRequests": [],
+     "badResponses": [],
+     "maxOverflowPx": 0,
+     "touchUnder40": [],
+     "dupIds": [],
+     "rawKeys": [],
+     "isoDates": [],
+     "uuids": [],
+     "emojis": [],
+     "retired": [],
+     "footerBad": [],
+     "snapshots": [
+      {
+       "file": "bug-744-01-aging-mobile-default-unique-row-ids.png",
+       "path": "/settings/apps/inventory/reports?report=aging",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-744-02-aging-mobile-bucket-no-expiry.png",
+       "path": "/settings/apps/inventory/reports?report=aging&bucket=NO_EXPIRY",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-744-03-aging-mobile-bucket-f5.png",
+       "path": "/settings/apps/inventory/reports?report=aging&bucket=NO_EXPIRY",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-744-04-aging-mobile-row-menu-context-menu-duplicate-row.png",
+       "path": "/settings/apps/inventory/reports?report=aging&bucket=NO_EXPIRY",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-744-05-aging-mobile-sort-on-hand-asc.png",
+       "path": "/settings/apps/inventory/reports?report=aging&bucket=NO_EXPIRY&sort=on_hand_qty&direction=asc",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      }
+     ],
+     "appConsoleErrors": [],
+     "browserNetwork40349": [],
+     "postResponses": [],
+     "requests": []
+    }
+   },
+   "status": "Pass",
+   "endedAt": "2026-12-18T18:05:06.712Z"
+  },
+  {
+   "id": "BUG-745",
+   "bug": "BUG-745",
+   "title": "Warehouse create/update drawer focus moves to first invalid field, inline errors, data kept, 0 request; valid create succeeds; other forms focus-first-error spot-check (Desktop + Mobile)",
+   "ac": [
+    "AC-S13-004-18",
+    "AC-S13-004-05"
+   ],
+   "actor": "V2 (+V4 create voucher spot-check)",
+   "startedAt": "2026-12-18T18:02:28.093Z",
+   "steps": [
+    {
+     "n": 1,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "V2 /warehouses?drawer=create -> Save rong: kiem tra activeElement, loi inline code/name, giu drawer, 0 request, drawer-footer sach",
+     "expected": "document.activeElement.id == inventory-warehouse-drawer-input-code; loi inline code + name; khong gui request non-GET; drawer mo; [drawer-footer] khong bg-*/border-t",
+     "actual": "codeError=\"Trường bắt buộc\"; nameError=\"Trường bắt buộc\"; activeElement=\"inventory-warehouse-drawer-input-code\"; nonGetRequests=0; drawerOpen=true; footerBad=0",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/bug-745-01-warehouse-drawer-empty-focus-code.png"
+      ]
+     }
+    },
+    {
+     "n": 2,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "Nhap code -> Save thieu name: kiem tra activeElement, loi inline, giu code, 0 request",
+     "expected": "activeElement == inventory-warehouse-drawer-input-name; loi code da xoa; loi name hien; code giu nguyen; 0 request non-GET",
+     "actual": "activeElement=\"inventory-warehouse-drawer-input-name\"; codeError=\"\"; nameError=\"Trường bắt buộc\"; codeKept=\"QA4-RT2-WHD-PU9Q\"; nonGetRequests=0",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/bug-745-02-warehouse-drawer-missing-name-focus-name.png"
+      ]
+     }
+    },
+    {
+     "n": 3,
+     "mode": "desktop",
+     "ui": "UI+API",
+     "action": "Nhap name hop le -> Save: tao kho that qua UI; kiem tra POST count/response, URL detail, API DTO, hien thi code",
+     "expected": "Dung 1 POST /api/v1/inventory/warehouses thanh cong; URL drawer=warehouse&id=<id>&tab=info; API tra code khop; detail hien code; 0 app console.error",
+     "actual": "createdId=7857bce8-cc6f-4a6b-b569-80947f06c7e3; code=QA4-RT2-WHD-PU9Q; exactPosts=1; postStatuses=[201]; url=/settings/apps/inventory/warehouses?drawer=warehouse&id=7857bce8-cc6f-4a6b-b569-80947f06c7e3&tab=info; detailHasCode=true; appConsoleErrors=0",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/bug-745-03-warehouse-drawer-created-detail-info.png"
+      ]
+     },
+     "data": {
+      "createdId": "7857bce8-cc6f-4a6b-b569-80947f06c7e3",
+      "code": "QA4-RT2-WHD-PU9Q",
+      "posts": 1,
+      "postStatuses": [
+       201
+      ],
+      "url": "/settings/apps/inventory/warehouses?drawer=warehouse&id=7857bce8-cc6f-4a6b-b569-80947f06c7e3&tab=info"
+     }
+    },
+    {
+     "n": 4,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "Mo edit kho vua tao (?edit=1) -> xoa name -> Save: kiem tra focus loi dau, loi inline, 0 PUT",
+     "expected": "activeElement == inventory-warehouse-drawer-input-name; loi inline name; 0 request PUT/PATCH",
+     "actual": "activeElement=\"inventory-warehouse-drawer-input-name\"; nameError=\"Trường bắt buộc\"; putRequests=0->0",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/bug-745-04-warehouse-edit-empty-name-focus-name.png"
+      ]
+     }
+    },
+    {
+     "n": 5,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "Rà nhanh focus-first-error các form khác (policy range sai, period create rong, location add-zone rong)",
+     "expected": "policy -> activeElement near_expiry_days, loi inline 2 truong, khong confirm/PUT; period -> month, loi inline, 0 POST; location -> code, loi inline, 0 POST; 0 app console.error",
+     "actual": "{\"policy\":{\"active\":\"inventory-policy-input-near-expiry-days\",\"errNear\":\"Ngưỡng cận hạn phải là số nguyên từ 0 đến 365\",\"errStale\":\"Ngưỡng chuyển treo phải là số nguyên từ 1 đến 365\",\"confirm\":false,\"put\":0},\"period\":{\"active\":\"inventory-period-input-month\",\"errMonth\":\"Trường bắt buộc\",\"errClosed\":\"Trường bắt buộc\",\"post\":0},\"location\":{\"whCode\":\"QA4-RT1-STK\",\"active\":\"inventory-location-input-code\",\"errCode\":\"Trường bắt buộc\",\"errName\":\"Trường bắt buộc\",\"post\":0,\"shot\":\"desktop/bug-745-07-spot-location-focus-code.png\"}}",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/bug-745-05-spot-policy-focus-near-expiry.png",
+       "desktop/bug-745-06-spot-period-focus-month.png",
+       "desktop/bug-745-07-spot-location-focus-code.png"
+      ]
+     },
+     "data": {
+      "policy": {
+       "active": "inventory-policy-input-near-expiry-days",
+       "errNear": "Ngưỡng cận hạn phải là số nguyên từ 0 đến 365",
+       "errStale": "Ngưỡng chuyển treo phải là số nguyên từ 1 đến 365",
+       "confirm": false,
+       "put": 0
+      },
+      "period": {
+       "active": "inventory-period-input-month",
+       "errMonth": "Trường bắt buộc",
+       "errClosed": "Trường bắt buộc",
+       "post": 0
+      },
+      "location": {
+       "whCode": "QA4-RT1-STK",
+       "active": "inventory-location-input-code",
+       "errCode": "Trường bắt buộc",
+       "errName": "Trường bắt buộc",
+       "post": 0,
+       "shot": "desktop/bug-745-07-spot-location-focus-code.png"
+      }
+     }
+    },
+    {
+     "n": 6,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "Metrics BUG-745 desktop",
+     "expected": "0 app console.error; 0 pageerror; overflow 0; 0 raw key/UUID/ISO/emoji/dupId/footerBad",
+     "actual": "appConsoleErrors=0; pageErrors=0; overflowMax=0; rawKeys=[]; uuids=[]; isoDates=[]; dupIds=[]; footerBad=[]",
+     "status": "Pass",
+     "evidence": {
+      "snapshots": [
+       "bug-745-01-warehouse-drawer-empty-focus-code.png",
+       "bug-745-02-warehouse-drawer-missing-name-focus-name.png",
+       "bug-745-03-warehouse-drawer-created-detail-info.png",
+       "bug-745-04-warehouse-edit-empty-name-focus-name.png",
+       "bug-745-05-spot-policy-focus-near-expiry.png",
+       "bug-745-06-spot-period-focus-month.png",
+       "bug-745-07-spot-location-focus-code.png"
+      ]
+     }
+    },
+    {
+     "n": 7,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "V4 quick action tao phieu nhap -> Save khi rong: kiem tra focus-first-error header warehouse",
+     "expected": "activeElement == inventory-create-input-warehouse; loi inline/warehouse + form error; 0 POST /receipts",
+     "actual": "activeElement=\"inventory-create-input-warehouse\"; warehouseError=\"Trường bắt buộc\"; formError=\"Cần ít nhất một dòng hàng\"; receiptPosts=0->0",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/bug-745-08-spot-create-voucher-focus-warehouse.png"
+      ]
+     }
+    },
+    {
+     "n": 8,
+     "mode": "mobile",
+     "ui": "UI",
+     "action": "V2 mobile 390x844 /warehouses?drawer=create: Save rong -> dien code -> Save -> dien hop le -> tao kho that",
+     "expected": "Save rong: activeElement code, loi inline code/name, 0 request; thieu name: activeElement name, code giu, 0 request; hop le: 1 POST thanh cong, URL drawer=warehouse&id&tab=info, detail hien code; drawer full-width; overflow 0; touch plugin-owned <40 = 0; 0 app console.error/pageerror",
+     "actual": "panelRect={\"x\":0,\"y\":0,\"w\":390,\"h\":844,\"vw\":390,\"vh\":844}; empty: focus=\"inventory-warehouse-drawer-input-code\" codeErr=\"Trường bắt buộc\" nameErr=\"Trường bắt buộc\" reqs=0; missingName: focus=\"inventory-warehouse-drawer-input-name\" nameErr=\"Trường bắt buộc\" codeKept=\"QA4-RT2-WHM-PU9Q\" reqs=0; created: id=0cc5cf36-dfb1-4b00-9aef-b02e4365c22e code=QA4-RT2-WHM-PU9Q posts=1 statuses=[201] url=/settings/apps/inventory/warehouses?drawer=warehouse&id=0cc5cf36-dfb1-4b00-9aef-b02e4365c22e&tab=info detailHasCode=true; overflowMax=0; touchUnder40=0 []; appConsoleErrors=0; pageErrors=0",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "mobile/bug-745-01-warehouse-drawer-mobile-empty-focus-code.png",
+       "mobile/bug-745-02-warehouse-drawer-mobile-missing-name-focus-name.png",
+       "mobile/bug-745-03-warehouse-drawer-mobile-created-detail-info.png"
+      ]
+     },
+     "data": {
+      "panelRect": {
+       "x": 0,
+       "y": 0,
+       "w": 390,
+       "h": 844,
+       "vw": 390,
+       "vh": 844
+      },
+      "mFocus0": "inventory-warehouse-drawer-input-code",
+      "mFocus1": "inventory-warehouse-drawer-input-name",
+      "mCodeKept": "QA4-RT2-WHM-PU9Q",
+      "mCreatedId": "0cc5cf36-dfb1-4b00-9aef-b02e4365c22e",
+      "mPosts": 1,
+      "mPostRes": [
+       201
+      ],
+      "mCreatedUrl": "/settings/apps/inventory/warehouses?drawer=warehouse&id=0cc5cf36-dfb1-4b00-9aef-b02e4365c22e&tab=info"
+     }
+    }
+   ],
+   "metrics": {
+    "desktop": {
+     "consoleErrors": [],
+     "pageErrors": [],
+     "failedRequests": [],
+     "badResponses": [],
+     "maxOverflowPx": 0,
+     "touchUnder40": [],
+     "dupIds": [],
+     "rawKeys": [],
+     "isoDates": [],
+     "uuids": [],
+     "emojis": [],
+     "retired": [],
+     "footerBad": [],
+     "snapshots": [
+      {
+       "file": "bug-745-01-warehouse-drawer-empty-focus-code.png",
+       "path": "/settings/apps/inventory/warehouses?drawer=create",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-745-02-warehouse-drawer-missing-name-focus-name.png",
+       "path": "/settings/apps/inventory/warehouses?drawer=create",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-745-03-warehouse-drawer-created-detail-info.png",
+       "path": "/settings/apps/inventory/warehouses?drawer=warehouse&id=7857bce8-cc6f-4a6b-b569-80947f06c7e3&tab=info",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-745-04-warehouse-edit-empty-name-focus-name.png",
+       "path": "/settings/apps/inventory/warehouses?drawer=warehouse&id=7857bce8-cc6f-4a6b-b569-80947f06c7e3&tab=info&edit=1",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-745-05-spot-policy-focus-near-expiry.png",
+       "path": "/settings/apps/inventory/policy",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-745-06-spot-period-focus-month.png",
+       "path": "/settings/apps/inventory/period-locks?drawer=period-create",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-745-07-spot-location-focus-code.png",
+       "path": "/settings/apps/inventory/warehouses?drawer=warehouse&id=71270261-c414-4522-8966-da75fbeafdfd&tab=locations",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-745-08-spot-create-voucher-focus-warehouse.png",
+       "path": "/settings/apps/inventory/receipts?drawer=create&kind=receipt",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      }
+     ],
+     "appConsoleErrors": [],
+     "browserNetwork40349": [],
+     "postResponses": [],
+     "requests": [
+      {
+       "m": "POST",
+       "path": "/api/v1/inventory/warehouses",
+       "body": "{\"code\":\"QA4-RT2-WHD-PU9Q\",\"name\":\"Kho QA4 RT2 FIX2 Desktop\",\"name_en\":\"QA4 RT2 FIX2 Desktop warehouse\",\"branch_id\":\"47b1feed-53d6-4847-9643-6f1bf654d38a\",\"warehouse_type\":\"PHYSICAL\",\"bin_mode\":\"NONE\",\"allow_negative_stock\":false,\"require_qc\":false}"
+      }
+     ]
+    },
+    "mobile": {
+     "consoleErrors": [],
+     "pageErrors": [],
+     "failedRequests": [],
+     "badResponses": [],
+     "maxOverflowPx": 0,
+     "touchUnder40": [],
+     "dupIds": [],
+     "rawKeys": [],
+     "isoDates": [],
+     "uuids": [],
+     "emojis": [],
+     "retired": [],
+     "footerBad": [],
+     "snapshots": [
+      {
+       "file": "bug-745-01-warehouse-drawer-mobile-empty-focus-code.png",
+       "path": "/settings/apps/inventory/warehouses?drawer=create",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-745-02-warehouse-drawer-mobile-missing-name-focus-name.png",
+       "path": "/settings/apps/inventory/warehouses?drawer=create",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-745-03-warehouse-drawer-mobile-created-detail-info.png",
+       "path": "/settings/apps/inventory/warehouses?drawer=warehouse&id=0cc5cf36-dfb1-4b00-9aef-b02e4365c22e&tab=info",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      }
+     ],
+     "appConsoleErrors": [],
+     "browserNetwork40349": [],
+     "postResponses": [],
+     "requests": [
+      {
+       "m": "POST",
+       "path": "/api/v1/inventory/warehouses",
+       "body": "{\"code\":\"QA4-RT2-WHM-PU9Q\",\"name\":\"Kho QA4 RT2 FIX2 Mobile\",\"name_en\":\"QA4 RT2 FIX2 Mobile warehouse\",\"branch_id\":\"47b1feed-53d6-4847-9643-6f1bf654d38a\",\"warehouse_type\":\"PHYSICAL\",\"bin_mode\":\"NONE\",\"allow_negative_stock\":false,\"require_qc\":false}"
+      }
+     ]
+    }
+   },
+   "status": "Pass",
+   "endedAt": "2026-12-18T18:03:08.281Z"
+  }
+ ],
+ "created": {
+  "BUG744_desktop": {
+   "baseKey": "2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY",
+   "requiredDupKeys": [
+    "2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY",
+    "2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-1hwss5g",
+    "2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-1hwss5g-2",
+    "2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-1hwss5g-3"
+   ],
+   "qty3Default": [
+    "2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY",
+    "2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-1hwss5g"
+   ],
+   "qty3Bucket": [
+    "2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY",
+    "2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-1hwss5g",
+    "2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-1hwss5g-2",
+    "2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-1hwss5g-3",
+    "2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-1hwss5g-4"
+   ],
+   "bucketKeys": [
+    "2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY",
+    "2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-1hwss5g",
+    "2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-1hwss5g-2",
+    "2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-1hwss5g-3",
+    "2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-1hwss5g-4",
+    "2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-1qyhd4u",
+    "2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-5kqnfe",
+    "2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-5kqnfe-2",
+    "2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-5kqnfe-3",
+    "2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-svouor"
+   ],
+   "apiBQty3": 5,
+   "apiTotal": 41,
+   "ctxQty3": [
+    "2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY",
+    "2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-1hwss5g",
+    "2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-1hwss5g-2",
+    "2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-1hwss5g-3",
+    "2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-1hwss5g-4"
+   ],
+   "keyA": "2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY",
+   "keyB": "2231d362-041e-4e4c-9a56-1b75305f86dc-NO_EXPIRY-1hwss5g"
+  },
+  "BUG745_whDesktop": {
+   "id": "7857bce8-cc6f-4a6b-b569-80947f06c7e3",
+   "code": "QA4-RT2-WHD-PU9Q"
+  },
+  "BUG745_whMobile": {
+   "id": "0cc5cf36-dfb1-4b00-9aef-b02e4365c22e",
+   "code": "QA4-RT2-WHM-PU9Q"
+  }
+ },
+ "notes": [],
+ "updatedAt": "2026-12-18T18:05:06.726Z",
+ "summary": {
+  "flows": 2,
+  "pass": 2,
+  "fail": 0,
+  "partial": 0,
+  "blocked": 0,
+  "steps": 16,
+  "stepsPass": 16,
+  "stepsFail": 0,
+  "images": 28,
+  "appConsoleErrors": 0,
+  "overflowMax": 0,
+  "touchUnder40": 0
+ }
+}

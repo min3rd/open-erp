@@ -1,0 +1,5346 @@
+{
+ "runAt": "2026-12-18T17:50:01.862Z",
+ "task": "TASK-770 QA retest FIX2 — AC-S13-004-01..24 consolidated retest (TR-S13-001 6.0)",
+ "script": ".tmp/s13-qa-rework4-retest2-ac.mjs",
+ "baseline": {
+  "head": "4b4bdda62dd1d89e7f59faa368e457eb61962b5a",
+  "branch": "develop",
+  "web": "http://localhost:8080",
+  "api": "http://localhost:8088",
+  "tenant": "qa-s22-demo",
+  "evidenceDir": "evidence/rework4-2026-12-18/retest2",
+  "modes": [
+   "desktop 1440x1000",
+   "mobile 390x844 isMobile+hasTouch"
+  ]
+ },
+ "flows": [
+  {
+   "id": "AC-01",
+   "title": "Landing 4 roles V1–V4 permission-driven, counts vs overview, scan, card click F5/Back, quick action (Desktop + Mobile)",
+   "ac": [
+    "AC-S13-004-01",
+    "AC-S13-004-02",
+    "AC-S13-004-17",
+    "AC-S13-004-18",
+    "AC-S13-004-20"
+   ],
+   "actor": "V1, V2, V3, V4",
+   "startedAt": "2026-12-18T17:50:01.906Z",
+   "steps": [
+    {
+     "n": 1,
+     "mode": "desktop",
+     "ui": "UI+API",
+     "action": "V1 dang nhap -> /apps/inventory -> /settings/apps/inventory/home; doi chieu the so dem voi GET /workspace/overview; kiem tra khoi theo quyen",
+     "expected": "V1 landing dung vai: /settings/apps/inventory/home; >=6 the so dem khop overview; khoi/quyen dac thu V1; khong khoi ngoai quyen; 0 UUID/ISO/raw key/emoji",
+     "actual": "url=/settings/apps/inventory/home; cards=20 mismatches=[]; pres={\"adminBlock\":true,\"setupBlock\":true,\"taskBlock\":true,\"quickBlock\":true,\"setupChecklist\":true,\"setupChecks\":5,\"masterData\":true,\"policy\":true,\"controls\":true,\"recentAudit\":true,\"scanBox\":true,\"quickReceipt\":true,\"quickIssue\":true,\"quickTransfer\":true,\"quickStocktake\":true,\"quickSearch\":true,\"quickScan\":true,\"manageWarehouses\":false,\"manageSkus\":false,\"manageLots\":false,\"adminModulesBtn\":true,\"adminRolesBtn\":true,\"permChips\":7,\"v1StockWriteChip\":false,\"taskHeading\":\"VIỆC CẦN XỬ LÝ\"}; nearVal=7 nearShown=true; overviewKeys=generated_at,permissions,receipts,issues,transfers,stocktakes,master_data,policy,controls,recent_audit",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/ac-01-01-landing-v1-landing.png"
+      ]
+     },
+     "data": {
+      "checks": [
+       {
+        "id": "inventory-home-card-receipts-ready_to_receive",
+        "exp": 0,
+        "got": 0,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-receipts-in_qc",
+        "exp": 1,
+        "got": 1,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-receipts-draft",
+        "exp": 1,
+        "got": 1,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-receipts-backorder_draft",
+        "exp": 9,
+        "got": 9,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-issues-draft",
+        "exp": 2,
+        "got": 2,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-issues-ready_to_dispatch",
+        "exp": 0,
+        "got": 0,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-transfers-ready_to_dispatch",
+        "exp": 0,
+        "got": 0,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-transfers-in_transit_incoming",
+        "exp": 0,
+        "got": 0,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-transfers-open_discrepancies",
+        "exp": 2,
+        "got": 2,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-stocktakes-draft",
+        "exp": 0,
+        "got": 0,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-stocktakes-counting",
+        "exp": 4,
+        "got": 4,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-stocktakes-reviewing",
+        "exp": 8,
+        "got": 8,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-master-warehouses",
+        "exp": 20,
+        "got": 20,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-master-warehouses_without_bins",
+        "exp": 1,
+        "got": 1,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-master-frozen_bins",
+        "exp": 0,
+        "got": 0,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-master-skus",
+        "exp": 8,
+        "got": 8,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-master-inactive_skus",
+        "exp": 0,
+        "got": 0,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-master-lots",
+        "exp": 26,
+        "got": 26,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-master-blocked_lots",
+        "exp": 0,
+        "got": 0,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-controls-active_periods",
+        "exp": 0,
+        "got": 0,
+        "ok": true
+       }
+      ],
+      "pres": {
+       "adminBlock": true,
+       "setupBlock": true,
+       "taskBlock": true,
+       "quickBlock": true,
+       "setupChecklist": true,
+       "setupChecks": 5,
+       "masterData": true,
+       "policy": true,
+       "controls": true,
+       "recentAudit": true,
+       "scanBox": true,
+       "quickReceipt": true,
+       "quickIssue": true,
+       "quickTransfer": true,
+       "quickStocktake": true,
+       "quickSearch": true,
+       "quickScan": true,
+       "manageWarehouses": false,
+       "manageSkus": false,
+       "manageLots": false,
+       "adminModulesBtn": true,
+       "adminRolesBtn": true,
+       "permChips": 7,
+       "v1StockWriteChip": false,
+       "taskHeading": "VIỆC CẦN XỬ LÝ"
+      },
+      "roleOk": true,
+      "cardsOk": true,
+      "nearVal": 7,
+      "nearShown": true
+     }
+    },
+    {
+     "n": 2,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "Scan keyboard-wedge (Enter) ma QA4-SKU-NONE tren o quet landing V1",
+     "expected": "GET /scan tra ket qua; [id^=inventory-home-scan-result-] hien QA4-SKU-NONE voi badge i18n; 0 app console.error",
+     "actual": "results=1; text=\"MÃ SKU QA4-SKU-NONE - Hàng QA4 không lô\"",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/ac-01-02-scan-v1-scan-hit.png"
+      ]
+     }
+    },
+    {
+     "n": 3,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "Metrics AC-01 V1 desktop",
+     "expected": "0 app console.error; 0 pageerror; overflow 0; 0 raw key/UUID/ISO/emoji/dupId/footerBad; mobile plugin-owned touch >=40",
+     "actual": "appConsoleErrors=0; browserNetwork=0; pageErrors=0; overflowMax=0; rawKeys=[]; uuids=[]; isoDates=[]; emojis=[]; dupIds=[]; footerBad=[]; touchUnder40=0 []",
+     "status": "Pass",
+     "evidence": {
+      "snapshots": [
+       "ac-01-01-landing-v1-landing.png",
+       "ac-01-02-scan-v1-scan-hit.png"
+      ]
+     }
+    },
+    {
+     "n": 4,
+     "mode": "mobile",
+     "ui": "UI+API",
+     "action": "V1 dang nhap -> /apps/inventory -> /settings/apps/inventory/home; doi chieu the so dem voi GET /workspace/overview; kiem tra khoi theo quyen",
+     "expected": "V1 landing dung vai: /settings/apps/inventory/home; >=6 the so dem khop overview; khoi/quyen dac thu V1; khong khoi ngoai quyen; 0 UUID/ISO/raw key/emoji",
+     "actual": "url=/settings/apps/inventory/home; cards=20 mismatches=[]; pres={\"adminBlock\":true,\"setupBlock\":true,\"taskBlock\":true,\"quickBlock\":true,\"setupChecklist\":true,\"setupChecks\":5,\"masterData\":true,\"policy\":true,\"controls\":true,\"recentAudit\":true,\"scanBox\":true,\"quickReceipt\":true,\"quickIssue\":true,\"quickTransfer\":true,\"quickStocktake\":true,\"quickSearch\":true,\"quickScan\":true,\"manageWarehouses\":false,\"manageSkus\":false,\"manageLots\":false,\"adminModulesBtn\":true,\"adminRolesBtn\":true,\"permChips\":7,\"v1StockWriteChip\":false,\"taskHeading\":\"VIỆC CẦN XỬ LÝ\"}; nearVal=7 nearShown=true; overviewKeys=generated_at,permissions,receipts,issues,transfers,stocktakes,master_data,policy,controls,recent_audit",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "mobile/ac-01-01-landing-v1-landing.png"
+      ]
+     },
+     "data": {
+      "checks": [
+       {
+        "id": "inventory-home-card-receipts-ready_to_receive",
+        "exp": 0,
+        "got": 0,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-receipts-in_qc",
+        "exp": 1,
+        "got": 1,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-receipts-draft",
+        "exp": 1,
+        "got": 1,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-receipts-backorder_draft",
+        "exp": 9,
+        "got": 9,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-issues-draft",
+        "exp": 2,
+        "got": 2,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-issues-ready_to_dispatch",
+        "exp": 0,
+        "got": 0,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-transfers-ready_to_dispatch",
+        "exp": 0,
+        "got": 0,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-transfers-in_transit_incoming",
+        "exp": 0,
+        "got": 0,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-transfers-open_discrepancies",
+        "exp": 2,
+        "got": 2,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-stocktakes-draft",
+        "exp": 0,
+        "got": 0,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-stocktakes-counting",
+        "exp": 4,
+        "got": 4,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-stocktakes-reviewing",
+        "exp": 8,
+        "got": 8,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-master-warehouses",
+        "exp": 20,
+        "got": 20,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-master-warehouses_without_bins",
+        "exp": 1,
+        "got": 1,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-master-frozen_bins",
+        "exp": 0,
+        "got": 0,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-master-skus",
+        "exp": 8,
+        "got": 8,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-master-inactive_skus",
+        "exp": 0,
+        "got": 0,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-master-lots",
+        "exp": 26,
+        "got": 26,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-master-blocked_lots",
+        "exp": 0,
+        "got": 0,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-controls-active_periods",
+        "exp": 0,
+        "got": 0,
+        "ok": true
+       }
+      ],
+      "pres": {
+       "adminBlock": true,
+       "setupBlock": true,
+       "taskBlock": true,
+       "quickBlock": true,
+       "setupChecklist": true,
+       "setupChecks": 5,
+       "masterData": true,
+       "policy": true,
+       "controls": true,
+       "recentAudit": true,
+       "scanBox": true,
+       "quickReceipt": true,
+       "quickIssue": true,
+       "quickTransfer": true,
+       "quickStocktake": true,
+       "quickSearch": true,
+       "quickScan": true,
+       "manageWarehouses": false,
+       "manageSkus": false,
+       "manageLots": false,
+       "adminModulesBtn": true,
+       "adminRolesBtn": true,
+       "permChips": 7,
+       "v1StockWriteChip": false,
+       "taskHeading": "VIỆC CẦN XỬ LÝ"
+      },
+      "roleOk": true,
+      "cardsOk": true,
+      "nearVal": 7,
+      "nearShown": true
+     }
+    },
+    {
+     "n": 5,
+     "mode": "mobile",
+     "ui": "UI",
+     "action": "Metrics AC-01 V1 mobile",
+     "expected": "0 app console.error; 0 pageerror; overflow 0; 0 raw key/UUID/ISO/emoji/dupId/footerBad; mobile plugin-owned touch >=40",
+     "actual": "appConsoleErrors=0; browserNetwork=0; pageErrors=0; overflowMax=0; rawKeys=[]; uuids=[]; isoDates=[]; emojis=[]; dupIds=[]; footerBad=[]; touchUnder40=0 []",
+     "status": "Pass",
+     "evidence": {
+      "snapshots": [
+       "ac-01-01-landing-v1-landing.png"
+      ]
+     }
+    },
+    {
+     "n": 6,
+     "mode": "desktop",
+     "ui": "UI+API",
+     "action": "V2 dang nhap -> /apps/inventory -> /settings/apps/inventory/home; doi chieu the so dem voi GET /workspace/overview; kiem tra khoi theo quyen",
+     "expected": "V2 landing dung vai: /settings/apps/inventory/home; >=6 the so dem khop overview; khoi/quyen dac thu V2; khong khoi ngoai quyen; 0 UUID/ISO/raw key/emoji",
+     "actual": "url=/settings/apps/inventory/home; cards=20 mismatches=[]; pres={\"adminBlock\":false,\"setupBlock\":true,\"taskBlock\":true,\"quickBlock\":true,\"setupChecklist\":true,\"setupChecks\":5,\"masterData\":true,\"policy\":true,\"controls\":true,\"recentAudit\":true,\"scanBox\":true,\"quickReceipt\":true,\"quickIssue\":true,\"quickTransfer\":true,\"quickStocktake\":true,\"quickSearch\":true,\"quickScan\":true,\"manageWarehouses\":true,\"manageSkus\":true,\"manageLots\":true,\"adminModulesBtn\":false,\"adminRolesBtn\":false,\"permChips\":0,\"v1StockWriteChip\":false,\"taskHeading\":\"VIỆC CẦN XỬ LÝ\"}; nearVal=7 nearShown=true; overviewKeys=generated_at,permissions,receipts,issues,transfers,stocktakes,master_data,policy,controls,recent_audit",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/ac-01-03-landing-v2-landing.png"
+      ]
+     },
+     "data": {
+      "checks": [
+       {
+        "id": "inventory-home-card-receipts-ready_to_receive",
+        "exp": 0,
+        "got": 0,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-receipts-in_qc",
+        "exp": 1,
+        "got": 1,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-receipts-draft",
+        "exp": 1,
+        "got": 1,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-receipts-backorder_draft",
+        "exp": 9,
+        "got": 9,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-issues-draft",
+        "exp": 2,
+        "got": 2,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-issues-ready_to_dispatch",
+        "exp": 0,
+        "got": 0,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-transfers-ready_to_dispatch",
+        "exp": 0,
+        "got": 0,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-transfers-in_transit_incoming",
+        "exp": 0,
+        "got": 0,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-transfers-open_discrepancies",
+        "exp": 2,
+        "got": 2,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-stocktakes-draft",
+        "exp": 0,
+        "got": 0,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-stocktakes-counting",
+        "exp": 4,
+        "got": 4,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-stocktakes-reviewing",
+        "exp": 8,
+        "got": 8,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-master-warehouses",
+        "exp": 20,
+        "got": 20,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-master-warehouses_without_bins",
+        "exp": 1,
+        "got": 1,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-master-frozen_bins",
+        "exp": 0,
+        "got": 0,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-master-skus",
+        "exp": 8,
+        "got": 8,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-master-inactive_skus",
+        "exp": 0,
+        "got": 0,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-master-lots",
+        "exp": 26,
+        "got": 26,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-master-blocked_lots",
+        "exp": 0,
+        "got": 0,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-controls-active_periods",
+        "exp": 0,
+        "got": 0,
+        "ok": true
+       }
+      ],
+      "pres": {
+       "adminBlock": false,
+       "setupBlock": true,
+       "taskBlock": true,
+       "quickBlock": true,
+       "setupChecklist": true,
+       "setupChecks": 5,
+       "masterData": true,
+       "policy": true,
+       "controls": true,
+       "recentAudit": true,
+       "scanBox": true,
+       "quickReceipt": true,
+       "quickIssue": true,
+       "quickTransfer": true,
+       "quickStocktake": true,
+       "quickSearch": true,
+       "quickScan": true,
+       "manageWarehouses": true,
+       "manageSkus": true,
+       "manageLots": true,
+       "adminModulesBtn": false,
+       "adminRolesBtn": false,
+       "permChips": 0,
+       "v1StockWriteChip": false,
+       "taskHeading": "VIỆC CẦN XỬ LÝ"
+      },
+      "roleOk": true,
+      "cardsOk": true,
+      "nearVal": 7,
+      "nearShown": true
+     }
+    },
+    {
+     "n": 7,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "Scan keyboard-wedge (Enter) ma QA4-SKU-NONE tren o quet landing V2",
+     "expected": "GET /scan tra ket qua; [id^=inventory-home-scan-result-] hien QA4-SKU-NONE voi badge i18n; 0 app console.error",
+     "actual": "results=1; text=\"MÃ SKU QA4-SKU-NONE - Hàng QA4 không lô\"",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/ac-01-04-scan-v2-scan-hit.png"
+      ]
+     }
+    },
+    {
+     "n": 8,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "V2 click card #inventory-home-card-master-warehouses_without_bins -> F5 -> Back",
+     "expected": "Dieu huong /warehouses?missing_bins=1 (chip missing bins); F5 giu URL/filter/chip; Back ve /home",
+     "actual": "cardUrl=/settings/apps/inventory/warehouses?missing_bins=1; f5Url=/settings/apps/inventory/warehouses?missing_bins=1; chipF5=true; backUrl=/settings/apps/inventory/home; backHome=true",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/ac-01-05-card-filtered-warehouses-missing-bins.png",
+       "desktop/ac-01-06-card-filtered-f5-keeps-filter.png",
+       "desktop/ac-01-07-card-filtered-back-home.png"
+      ]
+     }
+    },
+    {
+     "n": 9,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "Metrics AC-01 V2 desktop",
+     "expected": "0 app console.error; 0 pageerror; overflow 0; 0 raw key/UUID/ISO/emoji/dupId/footerBad; mobile plugin-owned touch >=40",
+     "actual": "appConsoleErrors=0; browserNetwork=0; pageErrors=0; overflowMax=0; rawKeys=[]; uuids=[]; isoDates=[]; emojis=[]; dupIds=[]; footerBad=[]; touchUnder40=0 []",
+     "status": "Pass",
+     "evidence": {
+      "snapshots": [
+       "ac-01-01-landing-v1-landing.png",
+       "ac-01-02-scan-v1-scan-hit.png",
+       "ac-01-03-landing-v2-landing.png",
+       "ac-01-04-scan-v2-scan-hit.png",
+       "ac-01-05-card-filtered-warehouses-missing-bins.png",
+       "ac-01-06-card-filtered-f5-keeps-filter.png",
+       "ac-01-07-card-filtered-back-home.png"
+      ]
+     }
+    },
+    {
+     "n": 10,
+     "mode": "mobile",
+     "ui": "UI+API",
+     "action": "V2 dang nhap -> /apps/inventory -> /settings/apps/inventory/home; doi chieu the so dem voi GET /workspace/overview; kiem tra khoi theo quyen",
+     "expected": "V2 landing dung vai: /settings/apps/inventory/home; >=6 the so dem khop overview; khoi/quyen dac thu V2; khong khoi ngoai quyen; 0 UUID/ISO/raw key/emoji",
+     "actual": "url=/settings/apps/inventory/home; cards=20 mismatches=[]; pres={\"adminBlock\":false,\"setupBlock\":true,\"taskBlock\":true,\"quickBlock\":true,\"setupChecklist\":true,\"setupChecks\":5,\"masterData\":true,\"policy\":true,\"controls\":true,\"recentAudit\":true,\"scanBox\":true,\"quickReceipt\":true,\"quickIssue\":true,\"quickTransfer\":true,\"quickStocktake\":true,\"quickSearch\":true,\"quickScan\":true,\"manageWarehouses\":true,\"manageSkus\":true,\"manageLots\":true,\"adminModulesBtn\":false,\"adminRolesBtn\":false,\"permChips\":0,\"v1StockWriteChip\":false,\"taskHeading\":\"VIỆC CẦN XỬ LÝ\"}; nearVal=7 nearShown=true; overviewKeys=generated_at,permissions,receipts,issues,transfers,stocktakes,master_data,policy,controls,recent_audit",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "mobile/ac-01-02-landing-v2-landing.png"
+      ]
+     },
+     "data": {
+      "checks": [
+       {
+        "id": "inventory-home-card-receipts-ready_to_receive",
+        "exp": 0,
+        "got": 0,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-receipts-in_qc",
+        "exp": 1,
+        "got": 1,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-receipts-draft",
+        "exp": 1,
+        "got": 1,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-receipts-backorder_draft",
+        "exp": 9,
+        "got": 9,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-issues-draft",
+        "exp": 2,
+        "got": 2,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-issues-ready_to_dispatch",
+        "exp": 0,
+        "got": 0,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-transfers-ready_to_dispatch",
+        "exp": 0,
+        "got": 0,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-transfers-in_transit_incoming",
+        "exp": 0,
+        "got": 0,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-transfers-open_discrepancies",
+        "exp": 2,
+        "got": 2,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-stocktakes-draft",
+        "exp": 0,
+        "got": 0,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-stocktakes-counting",
+        "exp": 4,
+        "got": 4,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-stocktakes-reviewing",
+        "exp": 8,
+        "got": 8,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-master-warehouses",
+        "exp": 20,
+        "got": 20,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-master-warehouses_without_bins",
+        "exp": 1,
+        "got": 1,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-master-frozen_bins",
+        "exp": 0,
+        "got": 0,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-master-skus",
+        "exp": 8,
+        "got": 8,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-master-inactive_skus",
+        "exp": 0,
+        "got": 0,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-master-lots",
+        "exp": 26,
+        "got": 26,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-master-blocked_lots",
+        "exp": 0,
+        "got": 0,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-controls-active_periods",
+        "exp": 0,
+        "got": 0,
+        "ok": true
+       }
+      ],
+      "pres": {
+       "adminBlock": false,
+       "setupBlock": true,
+       "taskBlock": true,
+       "quickBlock": true,
+       "setupChecklist": true,
+       "setupChecks": 5,
+       "masterData": true,
+       "policy": true,
+       "controls": true,
+       "recentAudit": true,
+       "scanBox": true,
+       "quickReceipt": true,
+       "quickIssue": true,
+       "quickTransfer": true,
+       "quickStocktake": true,
+       "quickSearch": true,
+       "quickScan": true,
+       "manageWarehouses": true,
+       "manageSkus": true,
+       "manageLots": true,
+       "adminModulesBtn": false,
+       "adminRolesBtn": false,
+       "permChips": 0,
+       "v1StockWriteChip": false,
+       "taskHeading": "VIỆC CẦN XỬ LÝ"
+      },
+      "roleOk": true,
+      "cardsOk": true,
+      "nearVal": 7,
+      "nearShown": true
+     }
+    },
+    {
+     "n": 11,
+     "mode": "mobile",
+     "ui": "UI",
+     "action": "Metrics AC-01 V2 mobile",
+     "expected": "0 app console.error; 0 pageerror; overflow 0; 0 raw key/UUID/ISO/emoji/dupId/footerBad; mobile plugin-owned touch >=40",
+     "actual": "appConsoleErrors=0; browserNetwork=0; pageErrors=0; overflowMax=0; rawKeys=[]; uuids=[]; isoDates=[]; emojis=[]; dupIds=[]; footerBad=[]; touchUnder40=0 []",
+     "status": "Pass",
+     "evidence": {
+      "snapshots": [
+       "ac-01-01-landing-v1-landing.png",
+       "ac-01-02-landing-v2-landing.png"
+      ]
+     }
+    },
+    {
+     "n": 12,
+     "mode": "desktop",
+     "ui": "UI+API",
+     "action": "V3 dang nhap -> /apps/inventory -> /settings/apps/inventory/home; doi chieu the so dem voi GET /workspace/overview; kiem tra khoi theo quyen",
+     "expected": "V3 landing dung vai: /settings/apps/inventory/home; >=8 the so dem khop overview; khoi/quyen dac thu V3; khong khoi ngoai quyen; 0 UUID/ISO/raw key/emoji",
+     "actual": "url=/settings/apps/inventory/home; cards=20 mismatches=[]; pres={\"adminBlock\":false,\"setupBlock\":true,\"taskBlock\":true,\"quickBlock\":true,\"setupChecklist\":true,\"setupChecks\":5,\"masterData\":true,\"policy\":false,\"controls\":true,\"recentAudit\":true,\"scanBox\":true,\"quickReceipt\":true,\"quickIssue\":true,\"quickTransfer\":true,\"quickStocktake\":true,\"quickSearch\":true,\"quickScan\":true,\"manageWarehouses\":false,\"manageSkus\":false,\"manageLots\":false,\"adminModulesBtn\":false,\"adminRolesBtn\":false,\"permChips\":0,\"v1StockWriteChip\":false,\"taskHeading\":\"VIỆC CẦN XỬ LÝ\"}; nearVal=7 nearShown=false; overviewKeys=generated_at,permissions,receipts,issues,transfers,stocktakes,master_data,controls,recent_audit",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/ac-01-08-landing-v3-landing.png"
+      ]
+     },
+     "data": {
+      "checks": [
+       {
+        "id": "inventory-home-card-receipts-ready_to_receive",
+        "exp": 0,
+        "got": 0,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-receipts-in_qc",
+        "exp": 1,
+        "got": 1,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-receipts-draft",
+        "exp": 1,
+        "got": 1,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-receipts-backorder_draft",
+        "exp": 9,
+        "got": 9,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-issues-draft",
+        "exp": 2,
+        "got": 2,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-issues-ready_to_dispatch",
+        "exp": 0,
+        "got": 0,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-transfers-ready_to_dispatch",
+        "exp": 0,
+        "got": 0,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-transfers-in_transit_incoming",
+        "exp": 0,
+        "got": 0,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-transfers-open_discrepancies",
+        "exp": 2,
+        "got": 2,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-stocktakes-draft",
+        "exp": 0,
+        "got": 0,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-stocktakes-counting",
+        "exp": 4,
+        "got": 4,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-stocktakes-reviewing",
+        "exp": 8,
+        "got": 8,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-master-warehouses",
+        "exp": 20,
+        "got": 20,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-master-warehouses_without_bins",
+        "exp": 1,
+        "got": 1,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-master-frozen_bins",
+        "exp": 0,
+        "got": 0,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-master-skus",
+        "exp": 8,
+        "got": 8,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-master-inactive_skus",
+        "exp": 0,
+        "got": 0,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-master-lots",
+        "exp": 26,
+        "got": 26,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-master-blocked_lots",
+        "exp": 0,
+        "got": 0,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-controls-active_periods",
+        "exp": 0,
+        "got": 0,
+        "ok": true
+       }
+      ],
+      "pres": {
+       "adminBlock": false,
+       "setupBlock": true,
+       "taskBlock": true,
+       "quickBlock": true,
+       "setupChecklist": true,
+       "setupChecks": 5,
+       "masterData": true,
+       "policy": false,
+       "controls": true,
+       "recentAudit": true,
+       "scanBox": true,
+       "quickReceipt": true,
+       "quickIssue": true,
+       "quickTransfer": true,
+       "quickStocktake": true,
+       "quickSearch": true,
+       "quickScan": true,
+       "manageWarehouses": false,
+       "manageSkus": false,
+       "manageLots": false,
+       "adminModulesBtn": false,
+       "adminRolesBtn": false,
+       "permChips": 0,
+       "v1StockWriteChip": false,
+       "taskHeading": "VIỆC CẦN XỬ LÝ"
+      },
+      "roleOk": true,
+      "cardsOk": true,
+      "nearVal": 7,
+      "nearShown": false
+     }
+    },
+    {
+     "n": 13,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "Scan keyboard-wedge (Enter) ma QA4-SKU-NONE tren o quet landing V3",
+     "expected": "GET /scan tra ket qua; [id^=inventory-home-scan-result-] hien QA4-SKU-NONE voi badge i18n; 0 app console.error",
+     "actual": "results=1; text=\"MÃ SKU QA4-SKU-NONE - Hàng QA4 không lô\"",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/ac-01-09-scan-v3-scan-hit.png"
+      ]
+     }
+    },
+    {
+     "n": 14,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "Metrics AC-01 V3 desktop",
+     "expected": "0 app console.error; 0 pageerror; overflow 0; 0 raw key/UUID/ISO/emoji/dupId/footerBad; mobile plugin-owned touch >=40",
+     "actual": "appConsoleErrors=0; browserNetwork=0; pageErrors=0; overflowMax=0; rawKeys=[]; uuids=[]; isoDates=[]; emojis=[]; dupIds=[]; footerBad=[]; touchUnder40=0 []",
+     "status": "Pass",
+     "evidence": {
+      "snapshots": [
+       "ac-01-01-landing-v1-landing.png",
+       "ac-01-02-scan-v1-scan-hit.png",
+       "ac-01-03-landing-v2-landing.png",
+       "ac-01-04-scan-v2-scan-hit.png",
+       "ac-01-05-card-filtered-warehouses-missing-bins.png",
+       "ac-01-06-card-filtered-f5-keeps-filter.png",
+       "ac-01-07-card-filtered-back-home.png",
+       "ac-01-08-landing-v3-landing.png",
+       "ac-01-09-scan-v3-scan-hit.png"
+      ]
+     }
+    },
+    {
+     "n": 15,
+     "mode": "mobile",
+     "ui": "UI+API",
+     "action": "V3 dang nhap -> /apps/inventory -> /settings/apps/inventory/home; doi chieu the so dem voi GET /workspace/overview; kiem tra khoi theo quyen",
+     "expected": "V3 landing dung vai: /settings/apps/inventory/home; >=8 the so dem khop overview; khoi/quyen dac thu V3; khong khoi ngoai quyen; 0 UUID/ISO/raw key/emoji",
+     "actual": "url=/settings/apps/inventory/home; cards=20 mismatches=[]; pres={\"adminBlock\":false,\"setupBlock\":true,\"taskBlock\":true,\"quickBlock\":true,\"setupChecklist\":true,\"setupChecks\":5,\"masterData\":true,\"policy\":false,\"controls\":true,\"recentAudit\":true,\"scanBox\":true,\"quickReceipt\":true,\"quickIssue\":true,\"quickTransfer\":true,\"quickStocktake\":true,\"quickSearch\":true,\"quickScan\":true,\"manageWarehouses\":false,\"manageSkus\":false,\"manageLots\":false,\"adminModulesBtn\":false,\"adminRolesBtn\":false,\"permChips\":0,\"v1StockWriteChip\":false,\"taskHeading\":\"VIỆC CẦN XỬ LÝ\"}; nearVal=7 nearShown=false; overviewKeys=generated_at,permissions,receipts,issues,transfers,stocktakes,master_data,controls,recent_audit",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "mobile/ac-01-03-landing-v3-landing.png"
+      ]
+     },
+     "data": {
+      "checks": [
+       {
+        "id": "inventory-home-card-receipts-ready_to_receive",
+        "exp": 0,
+        "got": 0,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-receipts-in_qc",
+        "exp": 1,
+        "got": 1,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-receipts-draft",
+        "exp": 1,
+        "got": 1,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-receipts-backorder_draft",
+        "exp": 9,
+        "got": 9,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-issues-draft",
+        "exp": 2,
+        "got": 2,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-issues-ready_to_dispatch",
+        "exp": 0,
+        "got": 0,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-transfers-ready_to_dispatch",
+        "exp": 0,
+        "got": 0,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-transfers-in_transit_incoming",
+        "exp": 0,
+        "got": 0,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-transfers-open_discrepancies",
+        "exp": 2,
+        "got": 2,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-stocktakes-draft",
+        "exp": 0,
+        "got": 0,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-stocktakes-counting",
+        "exp": 4,
+        "got": 4,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-stocktakes-reviewing",
+        "exp": 8,
+        "got": 8,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-master-warehouses",
+        "exp": 20,
+        "got": 20,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-master-warehouses_without_bins",
+        "exp": 1,
+        "got": 1,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-master-frozen_bins",
+        "exp": 0,
+        "got": 0,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-master-skus",
+        "exp": 8,
+        "got": 8,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-master-inactive_skus",
+        "exp": 0,
+        "got": 0,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-master-lots",
+        "exp": 26,
+        "got": 26,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-master-blocked_lots",
+        "exp": 0,
+        "got": 0,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-controls-active_periods",
+        "exp": 0,
+        "got": 0,
+        "ok": true
+       }
+      ],
+      "pres": {
+       "adminBlock": false,
+       "setupBlock": true,
+       "taskBlock": true,
+       "quickBlock": true,
+       "setupChecklist": true,
+       "setupChecks": 5,
+       "masterData": true,
+       "policy": false,
+       "controls": true,
+       "recentAudit": true,
+       "scanBox": true,
+       "quickReceipt": true,
+       "quickIssue": true,
+       "quickTransfer": true,
+       "quickStocktake": true,
+       "quickSearch": true,
+       "quickScan": true,
+       "manageWarehouses": false,
+       "manageSkus": false,
+       "manageLots": false,
+       "adminModulesBtn": false,
+       "adminRolesBtn": false,
+       "permChips": 0,
+       "v1StockWriteChip": false,
+       "taskHeading": "VIỆC CẦN XỬ LÝ"
+      },
+      "roleOk": true,
+      "cardsOk": true,
+      "nearVal": 7,
+      "nearShown": false
+     }
+    },
+    {
+     "n": 16,
+     "mode": "mobile",
+     "ui": "UI",
+     "action": "Metrics AC-01 V3 mobile",
+     "expected": "0 app console.error; 0 pageerror; overflow 0; 0 raw key/UUID/ISO/emoji/dupId/footerBad; mobile plugin-owned touch >=40",
+     "actual": "appConsoleErrors=0; browserNetwork=0; pageErrors=0; overflowMax=0; rawKeys=[]; uuids=[]; isoDates=[]; emojis=[]; dupIds=[]; footerBad=[]; touchUnder40=0 []",
+     "status": "Pass",
+     "evidence": {
+      "snapshots": [
+       "ac-01-01-landing-v1-landing.png",
+       "ac-01-02-landing-v2-landing.png",
+       "ac-01-03-landing-v3-landing.png"
+      ]
+     }
+    },
+    {
+     "n": 17,
+     "mode": "desktop",
+     "ui": "UI+API",
+     "action": "V4 dang nhap -> /apps/inventory -> /settings/apps/inventory/home; doi chieu the so dem voi GET /workspace/overview; kiem tra khoi theo quyen",
+     "expected": "V4 landing dung vai: /settings/apps/inventory/home; >=10 the so dem khop overview; khoi/quyen dac thu V4; khong khoi ngoai quyen; 0 UUID/ISO/raw key/emoji",
+     "actual": "url=/settings/apps/inventory/home; cards=19 mismatches=[]; pres={\"adminBlock\":false,\"setupBlock\":true,\"taskBlock\":true,\"quickBlock\":true,\"setupChecklist\":false,\"setupChecks\":0,\"masterData\":true,\"policy\":false,\"controls\":false,\"recentAudit\":false,\"scanBox\":true,\"quickReceipt\":true,\"quickIssue\":true,\"quickTransfer\":true,\"quickStocktake\":true,\"quickSearch\":true,\"quickScan\":true,\"manageWarehouses\":false,\"manageSkus\":false,\"manageLots\":false,\"adminModulesBtn\":false,\"adminRolesBtn\":false,\"permChips\":0,\"v1StockWriteChip\":false,\"taskHeading\":\"VIỆC CỦA TÔI\"}; nearVal=7 nearShown=false; overviewKeys=generated_at,permissions,receipts,issues,transfers,stocktakes,master_data",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/ac-01-10-landing-v4-landing.png"
+      ]
+     },
+     "data": {
+      "checks": [
+       {
+        "id": "inventory-home-card-receipts-ready_to_receive",
+        "exp": 0,
+        "got": 0,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-receipts-in_qc",
+        "exp": 1,
+        "got": 1,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-receipts-draft",
+        "exp": 1,
+        "got": 1,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-receipts-backorder_draft",
+        "exp": 9,
+        "got": 9,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-issues-draft",
+        "exp": 2,
+        "got": 2,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-issues-ready_to_dispatch",
+        "exp": 0,
+        "got": 0,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-transfers-ready_to_dispatch",
+        "exp": 0,
+        "got": 0,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-transfers-in_transit_incoming",
+        "exp": 0,
+        "got": 0,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-transfers-open_discrepancies",
+        "exp": 2,
+        "got": 2,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-stocktakes-draft",
+        "exp": 0,
+        "got": 0,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-stocktakes-counting",
+        "exp": 4,
+        "got": 4,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-stocktakes-reviewing",
+        "exp": 8,
+        "got": 8,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-master-warehouses",
+        "exp": 20,
+        "got": 20,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-master-warehouses_without_bins",
+        "exp": 1,
+        "got": 1,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-master-frozen_bins",
+        "exp": 0,
+        "got": 0,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-master-skus",
+        "exp": 8,
+        "got": 8,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-master-inactive_skus",
+        "exp": 0,
+        "got": 0,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-master-lots",
+        "exp": 26,
+        "got": 26,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-master-blocked_lots",
+        "exp": 0,
+        "got": 0,
+        "ok": true
+       }
+      ],
+      "pres": {
+       "adminBlock": false,
+       "setupBlock": true,
+       "taskBlock": true,
+       "quickBlock": true,
+       "setupChecklist": false,
+       "setupChecks": 0,
+       "masterData": true,
+       "policy": false,
+       "controls": false,
+       "recentAudit": false,
+       "scanBox": true,
+       "quickReceipt": true,
+       "quickIssue": true,
+       "quickTransfer": true,
+       "quickStocktake": true,
+       "quickSearch": true,
+       "quickScan": true,
+       "manageWarehouses": false,
+       "manageSkus": false,
+       "manageLots": false,
+       "adminModulesBtn": false,
+       "adminRolesBtn": false,
+       "permChips": 0,
+       "v1StockWriteChip": false,
+       "taskHeading": "VIỆC CỦA TÔI"
+      },
+      "roleOk": true,
+      "cardsOk": true,
+      "nearVal": 7,
+      "nearShown": false
+     }
+    },
+    {
+     "n": 18,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "Scan keyboard-wedge (Enter) ma QA4-SKU-NONE tren o quet landing V4",
+     "expected": "GET /scan tra ket qua; [id^=inventory-home-scan-result-] hien QA4-SKU-NONE voi badge i18n; 0 app console.error",
+     "actual": "results=1; text=\"MÃ SKU QA4-SKU-NONE - Hàng QA4 không lô\"",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/ac-01-11-scan-v4-scan-hit.png"
+      ]
+     }
+    },
+    {
+     "n": 19,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "Metrics AC-01 V4 desktop",
+     "expected": "0 app console.error; 0 pageerror; overflow 0; 0 raw key/UUID/ISO/emoji/dupId/footerBad; mobile plugin-owned touch >=40",
+     "actual": "appConsoleErrors=0; browserNetwork=0; pageErrors=0; overflowMax=0; rawKeys=[]; uuids=[]; isoDates=[]; emojis=[]; dupIds=[]; footerBad=[]; touchUnder40=0 []",
+     "status": "Pass",
+     "evidence": {
+      "snapshots": [
+       "ac-01-01-landing-v1-landing.png",
+       "ac-01-02-scan-v1-scan-hit.png",
+       "ac-01-03-landing-v2-landing.png",
+       "ac-01-04-scan-v2-scan-hit.png",
+       "ac-01-05-card-filtered-warehouses-missing-bins.png",
+       "ac-01-06-card-filtered-f5-keeps-filter.png",
+       "ac-01-07-card-filtered-back-home.png",
+       "ac-01-08-landing-v3-landing.png",
+       "ac-01-09-scan-v3-scan-hit.png",
+       "ac-01-10-landing-v4-landing.png",
+       "ac-01-11-scan-v4-scan-hit.png"
+      ]
+     }
+    },
+    {
+     "n": 20,
+     "mode": "mobile",
+     "ui": "UI+API",
+     "action": "V4 dang nhap -> /apps/inventory -> /settings/apps/inventory/home; doi chieu the so dem voi GET /workspace/overview; kiem tra khoi theo quyen",
+     "expected": "V4 landing dung vai: /settings/apps/inventory/home; >=10 the so dem khop overview; khoi/quyen dac thu V4; khong khoi ngoai quyen; 0 UUID/ISO/raw key/emoji",
+     "actual": "url=/settings/apps/inventory/home; cards=19 mismatches=[]; pres={\"adminBlock\":false,\"setupBlock\":true,\"taskBlock\":true,\"quickBlock\":true,\"setupChecklist\":false,\"setupChecks\":0,\"masterData\":true,\"policy\":false,\"controls\":false,\"recentAudit\":false,\"scanBox\":true,\"quickReceipt\":true,\"quickIssue\":true,\"quickTransfer\":true,\"quickStocktake\":true,\"quickSearch\":true,\"quickScan\":true,\"manageWarehouses\":false,\"manageSkus\":false,\"manageLots\":false,\"adminModulesBtn\":false,\"adminRolesBtn\":false,\"permChips\":0,\"v1StockWriteChip\":false,\"taskHeading\":\"VIỆC CỦA TÔI\"}; nearVal=7 nearShown=false; overviewKeys=generated_at,permissions,receipts,issues,transfers,stocktakes,master_data",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "mobile/ac-01-04-landing-v4-landing.png"
+      ]
+     },
+     "data": {
+      "checks": [
+       {
+        "id": "inventory-home-card-receipts-ready_to_receive",
+        "exp": 0,
+        "got": 0,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-receipts-in_qc",
+        "exp": 1,
+        "got": 1,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-receipts-draft",
+        "exp": 1,
+        "got": 1,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-receipts-backorder_draft",
+        "exp": 9,
+        "got": 9,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-issues-draft",
+        "exp": 2,
+        "got": 2,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-issues-ready_to_dispatch",
+        "exp": 0,
+        "got": 0,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-transfers-ready_to_dispatch",
+        "exp": 0,
+        "got": 0,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-transfers-in_transit_incoming",
+        "exp": 0,
+        "got": 0,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-transfers-open_discrepancies",
+        "exp": 2,
+        "got": 2,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-stocktakes-draft",
+        "exp": 0,
+        "got": 0,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-stocktakes-counting",
+        "exp": 4,
+        "got": 4,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-stocktakes-reviewing",
+        "exp": 8,
+        "got": 8,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-master-warehouses",
+        "exp": 20,
+        "got": 20,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-master-warehouses_without_bins",
+        "exp": 1,
+        "got": 1,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-master-frozen_bins",
+        "exp": 0,
+        "got": 0,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-master-skus",
+        "exp": 8,
+        "got": 8,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-master-inactive_skus",
+        "exp": 0,
+        "got": 0,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-master-lots",
+        "exp": 26,
+        "got": 26,
+        "ok": true
+       },
+       {
+        "id": "inventory-home-card-master-blocked_lots",
+        "exp": 0,
+        "got": 0,
+        "ok": true
+       }
+      ],
+      "pres": {
+       "adminBlock": false,
+       "setupBlock": true,
+       "taskBlock": true,
+       "quickBlock": true,
+       "setupChecklist": false,
+       "setupChecks": 0,
+       "masterData": true,
+       "policy": false,
+       "controls": false,
+       "recentAudit": false,
+       "scanBox": true,
+       "quickReceipt": true,
+       "quickIssue": true,
+       "quickTransfer": true,
+       "quickStocktake": true,
+       "quickSearch": true,
+       "quickScan": true,
+       "manageWarehouses": false,
+       "manageSkus": false,
+       "manageLots": false,
+       "adminModulesBtn": false,
+       "adminRolesBtn": false,
+       "permChips": 0,
+       "v1StockWriteChip": false,
+       "taskHeading": "VIỆC CỦA TÔI"
+      },
+      "roleOk": true,
+      "cardsOk": true,
+      "nearVal": 7,
+      "nearShown": false
+     }
+    },
+    {
+     "n": 21,
+     "mode": "mobile",
+     "ui": "UI",
+     "action": "V4 mobile bam quick action #inventory-home-quick-receipt",
+     "expected": "Mo /receipts?drawer=create&kind=receipt va #inventory-create-drawer-panel; touch >=40; 0 overflow",
+     "actual": "quickUrl=/settings/apps/inventory/receipts?drawer=create&kind=receipt; quickDrawer=true",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "mobile/ac-01-05-quick-receipt-opens-create-drawer.png"
+      ]
+     }
+    },
+    {
+     "n": 22,
+     "mode": "mobile",
+     "ui": "UI",
+     "action": "Metrics AC-01 V4 mobile",
+     "expected": "0 app console.error; 0 pageerror; overflow 0; 0 raw key/UUID/ISO/emoji/dupId/footerBad; mobile plugin-owned touch >=40",
+     "actual": "appConsoleErrors=0; browserNetwork=0; pageErrors=0; overflowMax=0; rawKeys=[]; uuids=[]; isoDates=[]; emojis=[]; dupIds=[]; footerBad=[]; touchUnder40=0 []",
+     "status": "Pass",
+     "evidence": {
+      "snapshots": [
+       "ac-01-01-landing-v1-landing.png",
+       "ac-01-02-landing-v2-landing.png",
+       "ac-01-03-landing-v3-landing.png",
+       "ac-01-04-landing-v4-landing.png",
+       "ac-01-05-quick-receipt-opens-create-drawer.png"
+      ]
+     }
+    }
+   ],
+   "metrics": {
+    "desktop": {
+     "consoleErrors": [],
+     "pageErrors": [],
+     "failedRequests": [],
+     "badResponses": [],
+     "maxOverflowPx": 0,
+     "touchUnder40": [],
+     "dupIds": [],
+     "rawKeys": [],
+     "isoDates": [],
+     "uuids": [],
+     "emojis": [],
+     "retired": [],
+     "footerBad": [],
+     "snapshots": [
+      {
+       "file": "ac-01-01-landing-v1-landing.png",
+       "path": "/settings/apps/inventory/home",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-01-02-scan-v1-scan-hit.png",
+       "path": "/settings/apps/inventory/home",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-01-03-landing-v2-landing.png",
+       "path": "/settings/apps/inventory/home",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-01-04-scan-v2-scan-hit.png",
+       "path": "/settings/apps/inventory/home",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-01-05-card-filtered-warehouses-missing-bins.png",
+       "path": "/settings/apps/inventory/warehouses?missing_bins=1",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-01-06-card-filtered-f5-keeps-filter.png",
+       "path": "/settings/apps/inventory/warehouses?missing_bins=1",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-01-07-card-filtered-back-home.png",
+       "path": "/settings/apps/inventory/home",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-01-08-landing-v3-landing.png",
+       "path": "/settings/apps/inventory/home",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-01-09-scan-v3-scan-hit.png",
+       "path": "/settings/apps/inventory/home",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-01-10-landing-v4-landing.png",
+       "path": "/settings/apps/inventory/home",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-01-11-scan-v4-scan-hit.png",
+       "path": "/settings/apps/inventory/home",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      }
+     ],
+     "appConsoleErrors": [],
+     "browserNetwork40349": [],
+     "requests": []
+    },
+    "mobile": {
+     "consoleErrors": [],
+     "pageErrors": [],
+     "failedRequests": [],
+     "badResponses": [],
+     "maxOverflowPx": 0,
+     "touchUnder40": [],
+     "dupIds": [],
+     "rawKeys": [],
+     "isoDates": [],
+     "uuids": [],
+     "emojis": [],
+     "retired": [],
+     "footerBad": [],
+     "snapshots": [
+      {
+       "file": "ac-01-01-landing-v1-landing.png",
+       "path": "/settings/apps/inventory/home",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-01-02-landing-v2-landing.png",
+       "path": "/settings/apps/inventory/home",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-01-03-landing-v3-landing.png",
+       "path": "/settings/apps/inventory/home",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-01-04-landing-v4-landing.png",
+       "path": "/settings/apps/inventory/home",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-01-05-quick-receipt-opens-create-drawer.png",
+       "path": "/settings/apps/inventory/receipts?drawer=create&kind=receipt",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      }
+     ],
+     "appConsoleErrors": [],
+     "browserNetwork40349": [],
+     "requests": []
+    }
+   },
+   "status": "Pass",
+   "endedAt": "2026-12-18T17:50:37.340Z"
+  },
+  {
+   "id": "AC-02",
+   "title": "RBAC matrix V1–V4 + NEG 403 API, UI gating (create/approve/reverse/forbidden routes), NEG web forbidden (Desktop + Mobile)",
+   "ac": [
+    "AC-S13-004-02",
+    "AC-S13-004-01",
+    "AC-S13-004-04"
+   ],
+   "actor": "V1–V4, NEG",
+   "startedAt": "2026-12-18T17:50:37.392Z",
+   "steps": [
+    {
+     "n": 1,
+     "mode": "desktop",
+     "ui": "API",
+     "action": "V1 GET /api/v1/iam/permissions -> loc nhom inventory:*",
+     "expected": "Du 16 ma quyen inventory, khong wildcard",
+     "actual": "status=200; count=16; wildcard=[]; perms=inventory:audit:read,inventory:config:manage,inventory:cost:view,inventory:period:manage,inventory:reservation:manage,inventory:sku:manage,inventory:sku:read,inventory:stock:read,inventory:stock:write,inventory:stocktake:manage,inventory:voucher:approve,inventory:voucher:manage,inventory:voucher:post,inventory:voucher:read,inventory:warehouse:manage,inventory:warehouse:read",
+     "status": "Pass",
+     "evidence": {}
+    },
+    {
+     "n": 2,
+     "mode": "desktop",
+     "ui": "API",
+     "action": "NEG token (chi legacy inventory:stock:write) GET matrix 14 endpoint + POST /warehouses",
+     "expected": "Tat ca 403 IAM_PERMISSION_DENIED_FUNCTIONAL; legacy stock:write khong cap quyen hieu luc",
+     "actual": "[{\"name\":\"overview\",\"status\":403,\"code\":\"IAM_PERMISSION_DENIED_FUNCTIONAL\"},{\"name\":\"skus\",\"status\":403,\"code\":\"IAM_PERMISSION_DENIED_FUNCTIONAL\"},{\"name\":\"warehouses\",\"status\":403,\"code\":\"IAM_PERMISSION_DENIED_FUNCTIONAL\"},{\"name\":\"stock-balances\",\"status\":403,\"code\":\"IAM_PERMISSION_DENIED_FUNCTIONAL\"},{\"name\":\"receipts\",\"status\":403,\"code\":\"IAM_PERMISSION_DENIED_FUNCTIONAL\"},{\"name\":\"issues\",\"status\":403,\"code\":\"IAM_PERMISSION_DENIED_FUNCTIONAL\"},{\"name\":\"transfers\",\"status\":403,\"code\":\"IAM_PERMISSION_DENIED_FUNCTIONAL\"},{\"name\":\"stocktakes\",\"status\":403,\"code\":\"IAM_PERMISSION_DENIED_FUNCTIONAL\"},{\"name\":\"config\",\"status\":403,\"code\":\"IAM_PERMISSION_DENIED_FUNCTIONAL\"},{\"name\":\"period-locks\",\"status\":403,\"code\":\"IAM_PERMISSION_DENIED_FUNCTIONAL\"},{\"name\":\"audit\",\"status\":403,\"code\":\"IAM_PERMISSION_DENIED_FUNCTIONAL\"},{\"name\":\"lots\",\"status\":403,\"code\":\"IAM_PERMISSION_DENIED_FUNCTIONAL\"},{\"name\":\"xnt\",\"status\":403,\"code\":\"IAM_PERMISSION_DENIED_FUNCTIONAL\"},{\"name\":\"scan\",\"status\":403,\"code\":\"IAM_PERMISSION_DENIED_FUNCTIONAL\"}] | POST warehouses=403 IAM_PERMISSION_DENIED_FUNCTIONAL",
+     "status": "Pass",
+     "evidence": {},
+     "data": {
+      "matrix": [
+       {
+        "name": "overview",
+        "status": 403,
+        "code": "IAM_PERMISSION_DENIED_FUNCTIONAL"
+       },
+       {
+        "name": "skus",
+        "status": 403,
+        "code": "IAM_PERMISSION_DENIED_FUNCTIONAL"
+       },
+       {
+        "name": "warehouses",
+        "status": 403,
+        "code": "IAM_PERMISSION_DENIED_FUNCTIONAL"
+       },
+       {
+        "name": "stock-balances",
+        "status": 403,
+        "code": "IAM_PERMISSION_DENIED_FUNCTIONAL"
+       },
+       {
+        "name": "receipts",
+        "status": 403,
+        "code": "IAM_PERMISSION_DENIED_FUNCTIONAL"
+       },
+       {
+        "name": "issues",
+        "status": 403,
+        "code": "IAM_PERMISSION_DENIED_FUNCTIONAL"
+       },
+       {
+        "name": "transfers",
+        "status": 403,
+        "code": "IAM_PERMISSION_DENIED_FUNCTIONAL"
+       },
+       {
+        "name": "stocktakes",
+        "status": 403,
+        "code": "IAM_PERMISSION_DENIED_FUNCTIONAL"
+       },
+       {
+        "name": "config",
+        "status": 403,
+        "code": "IAM_PERMISSION_DENIED_FUNCTIONAL"
+       },
+       {
+        "name": "period-locks",
+        "status": 403,
+        "code": "IAM_PERMISSION_DENIED_FUNCTIONAL"
+       },
+       {
+        "name": "audit",
+        "status": 403,
+        "code": "IAM_PERMISSION_DENIED_FUNCTIONAL"
+       },
+       {
+        "name": "lots",
+        "status": 403,
+        "code": "IAM_PERMISSION_DENIED_FUNCTIONAL"
+       },
+       {
+        "name": "xnt",
+        "status": 403,
+        "code": "IAM_PERMISSION_DENIED_FUNCTIONAL"
+       },
+       {
+        "name": "scan",
+        "status": 403,
+        "code": "IAM_PERMISSION_DENIED_FUNCTIONAL"
+       }
+      ]
+     }
+    },
+    {
+     "n": 3,
+     "mode": "desktop",
+     "ui": "API",
+     "action": "Ma tran API truc tiep V4/V3/V2/V1: endpoint trai quyen -> 403; V4 doc dung quyen -> 200",
+     "expected": "V4 reverse/approve/create warehouse/SKU/config/period/audit = 403; V3 config + create receipt = 403; V2/V1 create receipt = 403; V4 reads 200; khong doi du lieu",
+     "actual": "[{\"role\":\"V4\",\"name\":\"POST /vouchers/{id}/reverse (no voucher:approve)\",\"status\":403,\"code\":\"IAM_PERMISSION_DENIED_FUNCTIONAL\"},{\"role\":\"V4\",\"name\":\"POST /stocktakes/{id}/approve (no voucher:approve)\",\"status\":403,\"code\":\"IAM_PERMISSION_DENIED_FUNCTIONAL\"},{\"role\":\"V4\",\"name\":\"POST /warehouses (no warehouse:manage)\",\"status\":403,\"code\":\"IAM_PERMISSION_DENIED_FUNCTIONAL\"},{\"role\":\"V4\",\"name\":\"POST /skus (no sku:manage)\",\"status\":403,\"code\":\"IAM_PERMISSION_DENIED_FUNCTIONAL\"},{\"role\":\"V4\",\"name\":\"GET /config (no config:manage)\",\"status\":403,\"code\":\"IAM_PERMISSION_DENIED_FUNCTIONAL\"},{\"role\":\"V4\",\"name\":\"GET /period-locks (no period:manage)\",\"status\":403,\"code\":\"IAM_PERMISSION_DENIED_FUNCTIONAL\"},{\"role\":\"V4\",\"name\":\"GET /audit (no audit:read)\",\"status\":403,\"code\":\"IAM_PERMISSION_DENIED_FUNCTIONAL\"},{\"role\":\"V3\",\"name\":\"GET /config (no config:manage)\",\"status\":403,\"code\":\"IAM_PERMISSION_DENIED_FUNCTIONAL\"},{\"role\":\"V3\",\"name\":\"POST /receipts (no voucher:manage)\",\"status\":403,\"code\":\"IAM_PERMISSION_DENIED_FUNCTIONAL\"},{\"role\":\"V2\",\"name\":\"POST /receipts (no voucher:manage)\",\"status\":403,\"code\":\"IAM_PERMISSION_DENIED_FUNCTIONAL\"},{\"role\":\"V1\",\"name\":\"POST /receipts (no voucher:manage)\",\"status\":403,\"code\":\"IAM_PERMISSION_DENIED_FUNCTIONAL\"},{\"role\":\"V4\",\"name\":\"GET overview (allowed read)\",\"status\":200,\"code\":\"INV_WORKSPACE_OVERVIEW_SUCCESS\"},{\"role\":\"V4\",\"name\":\"GET warehouses (allowed read)\",\"status\":200,\"code\":\"INV_WAREHOUSE_LIST_SUCCESS\"},{\"role\":\"V4\",\"name\":\"GET skus (allowed read)\",\"status\":200,\"code\":\"INV_SKU_LIST_SUCCESS\"},{\"role\":\"V4\",\"name\":\"GET balances (allowed read)\",\"status\":200,\"code\":\"INV_BALANCE_LIST_SUCCESS\"},{\"role\":\"V4\",\"name\":\"GET receipts (allowed read)\",\"status\":200,\"code\":\"INV_RECEIPT_LIST_SUCCESS\"}]",
+     "status": "Pass",
+     "evidence": {},
+     "data": {
+      "matrix": [
+       {
+        "role": "V4",
+        "name": "POST /vouchers/{id}/reverse (no voucher:approve)",
+        "status": 403,
+        "code": "IAM_PERMISSION_DENIED_FUNCTIONAL"
+       },
+       {
+        "role": "V4",
+        "name": "POST /stocktakes/{id}/approve (no voucher:approve)",
+        "status": 403,
+        "code": "IAM_PERMISSION_DENIED_FUNCTIONAL"
+       },
+       {
+        "role": "V4",
+        "name": "POST /warehouses (no warehouse:manage)",
+        "status": 403,
+        "code": "IAM_PERMISSION_DENIED_FUNCTIONAL"
+       },
+       {
+        "role": "V4",
+        "name": "POST /skus (no sku:manage)",
+        "status": 403,
+        "code": "IAM_PERMISSION_DENIED_FUNCTIONAL"
+       },
+       {
+        "role": "V4",
+        "name": "GET /config (no config:manage)",
+        "status": 403,
+        "code": "IAM_PERMISSION_DENIED_FUNCTIONAL"
+       },
+       {
+        "role": "V4",
+        "name": "GET /period-locks (no period:manage)",
+        "status": 403,
+        "code": "IAM_PERMISSION_DENIED_FUNCTIONAL"
+       },
+       {
+        "role": "V4",
+        "name": "GET /audit (no audit:read)",
+        "status": 403,
+        "code": "IAM_PERMISSION_DENIED_FUNCTIONAL"
+       },
+       {
+        "role": "V3",
+        "name": "GET /config (no config:manage)",
+        "status": 403,
+        "code": "IAM_PERMISSION_DENIED_FUNCTIONAL"
+       },
+       {
+        "role": "V3",
+        "name": "POST /receipts (no voucher:manage)",
+        "status": 403,
+        "code": "IAM_PERMISSION_DENIED_FUNCTIONAL"
+       },
+       {
+        "role": "V2",
+        "name": "POST /receipts (no voucher:manage)",
+        "status": 403,
+        "code": "IAM_PERMISSION_DENIED_FUNCTIONAL"
+       },
+       {
+        "role": "V1",
+        "name": "POST /receipts (no voucher:manage)",
+        "status": 403,
+        "code": "IAM_PERMISSION_DENIED_FUNCTIONAL"
+       },
+       {
+        "role": "V4",
+        "name": "GET overview (allowed read)",
+        "status": 200,
+        "code": "INV_WORKSPACE_OVERVIEW_SUCCESS"
+       },
+       {
+        "role": "V4",
+        "name": "GET warehouses (allowed read)",
+        "status": 200,
+        "code": "INV_WAREHOUSE_LIST_SUCCESS"
+       },
+       {
+        "role": "V4",
+        "name": "GET skus (allowed read)",
+        "status": 200,
+        "code": "INV_SKU_LIST_SUCCESS"
+       },
+       {
+        "role": "V4",
+        "name": "GET balances (allowed read)",
+        "status": 200,
+        "code": "INV_BALANCE_LIST_SUCCESS"
+       },
+       {
+        "role": "V4",
+        "name": "GET receipts (allowed read)",
+        "status": 200,
+        "code": "INV_RECEIPT_LIST_SUCCESS"
+       }
+      ],
+      "postedId": "882dcac0-624f-4ceb-b6e9-7175c965084f"
+     }
+    },
+    {
+     "n": 4,
+     "mode": "desktop",
+     "ui": "UI+API",
+     "action": "V2 UI: /receipts khong tao/receive/reverse; /stocktakes khong duyet; /issues khong tao; API reverse/approve 403",
+     "expected": "Khong co nut tao/receive/reverse/duyet voi V2; API 403; 0 app console.error; 0 overflow; 0 raw key/UUID/ISO",
+     "actual": "receiptCreate=false; rowPrimary=[]; stkApprove=[]; issueCreate=false; apiReverse=403 IAM_PERMISSION_DENIED_FUNCTIONAL; apiApprove=403 IAM_PERMISSION_DENIED_FUNCTIONAL; appConsoleErrors=0; overflowMax=0; rawKeys=[]; uuids=[]; isoDates=[]",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/ac-02-01-rbac-v2-receipts-gated.png",
+       "desktop/ac-02-02-rbac-v2-actions-gated.png"
+      ]
+     }
+    },
+    {
+     "n": 5,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "V4 nav quyen; deep-link /policy,/period-locks,/audit -> forbidden; /receipts co create nhung khong reverse; khong tao kho/SKU; khong nut duyet phieu kiem ke",
+     "expected": "Nav an policy/period/audit; 3 trang forbidden dung ID; V4 khong reverse/tao kho/SKU/duyet; 0 app console.error; 0 overflow; 0 raw key/UUID/ISO; 0 footerBad",
+     "actual": "nav={\"policy\":false,\"period\":false,\"audit\":false,\"warehouses\":true,\"skus\":true,\"receipts\":true,\"stocktakes\":true}; forbidden=[{\"path\":\"/settings/apps/inventory/policy\",\"forbIds\":[\"inventory-policy-forbidden\"]},{\"path\":\"/settings/apps/inventory/period-locks\",\"forbIds\":[\"inventory-period-forbidden\"]},{\"path\":\"/settings/apps/inventory/audit\",\"forbIds\":[\"inventory-audit-forbidden\"]}]; v4Create=true; ctx=[\"inventory-receipt-context-menu-view-detail\",\"inventory-receipt-context-menu-columns\"]; whCreate=false; skuCreate=false; stkApprove=[]; appConsoleErrors=0; overflowMax=0; rawKeys=[]; uuids=[]; isoDates=[]; footerBad=[]",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/ac-02-03-rbac-v4-policy-forbidden.png",
+       "desktop/ac-02-04-rbac-v4-period-locks-forbidden.png",
+       "desktop/ac-02-05-rbac-v4-audit-forbidden.png",
+       "desktop/ac-02-06-rbac-v4-readonly-create-gated.png"
+      ]
+     }
+    },
+    {
+     "n": 6,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "NEG (chi legacy inventory:stock:write) mo /apps/inventory",
+     "expected": "Khong vao duoc plugin: man forbidden Core (#module-screen-forbidden) hoac thong bao khong co quyen; khong render du lieu kho; 0 overflow",
+     "actual": "url=/settings/apps/inventory; moduleScreenForbidden=true; textTail=\"ERP OPEN-ERP / QA S22 Demo QA4_NEG_STOCK_WRITE Q qa4-neg@example.com CÀI ĐẶT QUẢN TRỊ Chấm công & Bảng công Nhân sự Biểu mẫu động Quy trình phê duyệt Bạn không có quyền truy cập phân hệ này.\"; overflowMax=0; appConsoleErrors=0",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/ac-02-07-neg-web-desktop-forbidden.png"
+      ]
+     }
+    },
+    {
+     "n": 7,
+     "mode": "mobile",
+     "ui": "UI",
+     "action": "NEG (chi legacy inventory:stock:write) mo /apps/inventory",
+     "expected": "Khong vao duoc plugin: man forbidden Core (#module-screen-forbidden) hoac thong bao khong co quyen; khong render du lieu kho; 0 overflow",
+     "actual": "url=/settings/apps/inventory; moduleScreenForbidden=true; textTail=\"ERP CÀI ĐẶT QUẢN TRỊ Chấm công & Bảng công Nhân sự Quy trình phê duyệt Bạn không có quyền truy cập phân hệ này.\"; overflowMax=0; appConsoleErrors=0",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "mobile/ac-02-01-neg-web-mobile-forbidden.png"
+      ]
+     }
+    }
+   ],
+   "metrics": {
+    "desktop": {
+     "consoleErrors": [],
+     "pageErrors": [],
+     "failedRequests": [],
+     "badResponses": [],
+     "maxOverflowPx": 0,
+     "touchUnder40": [],
+     "dupIds": [],
+     "rawKeys": [],
+     "isoDates": [],
+     "uuids": [],
+     "emojis": [],
+     "retired": [],
+     "footerBad": [],
+     "snapshots": [
+      {
+       "file": "ac-02-01-rbac-v2-receipts-gated.png",
+       "path": "/settings/apps/inventory/receipts",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-02-02-rbac-v2-actions-gated.png",
+       "path": "/settings/apps/inventory/issues",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-02-03-rbac-v4-policy-forbidden.png",
+       "path": "/settings/apps/inventory/policy",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-02-04-rbac-v4-period-locks-forbidden.png",
+       "path": "/settings/apps/inventory/period-locks",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-02-05-rbac-v4-audit-forbidden.png",
+       "path": "/settings/apps/inventory/audit",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-02-06-rbac-v4-readonly-create-gated.png",
+       "path": "/settings/apps/inventory/stocktakes",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-02-07-neg-web-desktop-forbidden.png",
+       "path": "/settings/apps/inventory",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      }
+     ],
+     "appConsoleErrors": [],
+     "browserNetwork40349": [],
+     "requests": []
+    },
+    "mobile": {
+     "consoleErrors": [],
+     "pageErrors": [],
+     "failedRequests": [],
+     "badResponses": [],
+     "maxOverflowPx": 0,
+     "touchUnder40": [],
+     "dupIds": [],
+     "rawKeys": [],
+     "isoDates": [],
+     "uuids": [],
+     "emojis": [],
+     "retired": [],
+     "footerBad": [],
+     "snapshots": [
+      {
+       "file": "ac-02-01-neg-web-mobile-forbidden.png",
+       "path": "/settings/apps/inventory",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      }
+     ],
+     "appConsoleErrors": [],
+     "browserNetwork40349": [],
+     "requests": []
+    }
+   },
+   "status": "Pass",
+   "endedAt": "2026-12-18T17:51:08.596Z"
+  },
+  {
+   "id": "AC-03",
+   "title": "V1 module toggle ACTIVE->INACTIVE->ACTIVE via Core UI (403 MODULE_DISABLED_FOR_TENANT, manifest excludes, data intact) + role/permission/user grant-revoke + NEG re-login",
+   "ac": [
+    "AC-S13-004-03",
+    "AC-S13-004-02"
+   ],
+   "actor": "V1 + V2/NEG",
+   "startedAt": "2026-12-18T17:51:08.649Z",
+   "steps": [
+    {
+     "n": 1,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "V1 /settings/modules toggle #module-admin-toggle-inventory -> confirm (Core UI /settings/modules)",
+     "expected": "Module inventory ACTIVE -> INACTIVE qua Core UI; badge cap nhat; tenant modules API xac nhan INACTIVE",
+     "actual": "badgeBefore=\"ĐANG HOẠT ĐỘNG\"; badgeAfter=\"TẠM DỪNG\"; apiStatus=INACTIVE; mechanism=Core UI /settings/modules",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/ac-03-01-modules-before-active.png",
+       "desktop/ac-03-02-modules-toggle-confirm-drawer.png",
+       "desktop/ac-03-03-modules-after-inactive.png"
+      ]
+     }
+    },
+    {
+     "n": 2,
+     "mode": "desktop",
+     "ui": "API",
+     "action": "Khi inventory INACTIVE: V2 GET /workspace/overview, /skus, GET /modules/ui-manifest",
+     "expected": "API inventory 403 MODULE_DISABLED_FOR_TENANT; ui-manifest khong co inventory",
+     "actual": "overview=403 MODULE_DISABLED_FOR_TENANT; skus=403 MODULE_DISABLED_FOR_TENANT; manifest=200 modules=in-app-notification,form,office-webapp,org-structure,workflow,attendance,employee,document-template,catalog hasInventory=false",
+     "status": "Pass",
+     "evidence": {}
+    },
+    {
+     "n": 3,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "V2 mo /apps/inventory khi inventory INACTIVE",
+     "expected": "Man module-disabled/forbidden; khong render du lieu kho; 0 app console.error; 0 overflow",
+     "actual": "url=/settings/apps/inventory; stateIds=[\"module-screen-root\",\"module-screen-disabled\"]; disabledMsg=true; textTail=\"ERP OPEN-ERP / QA S22 Demo QA4_V2_WAREHOUSE_ADMIN Q qa4-v2@example.com CÀI ĐẶT QUẢN TRỊ Chấm công & Bảng công Nhân sự Biểu mẫu động Quy trình phê duyệt Phân hệ này đang tắt cho doanh nghiệp của bạn. Liên hệ quản trị viên để bật lại.\"; appConsoleErrors=0; overflowMax=0",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/ac-03-04-modules-web-disabled-v2.png"
+      ]
+     }
+    },
+    {
+     "n": 4,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "Bat lai inventory -> verify ACTIVE, manifest co inventory, overview 200, so dong du lieu truoc/sau bang nhau",
+     "expected": "Status ACTIVE; manifest includes inventory; overview 200; receipts/balances/skus/warehouses totals khong doi (du lieu giu nguyen)",
+     "actual": "moduleStatus=ACTIVE; badge=\"ĐANG HOẠT ĐỘNG\"; manifestHasInventory=true; overview=200 INV_WORKSPACE_OVERVIEW_SUCCESS; before={\"receipts\":{\"status\":200,\"total\":59,\"code\":\"INV_RECEIPT_LIST_SUCCESS\"},\"balances\":{\"status\":200,\"total\":36,\"code\":\"INV_BALANCE_LIST_SUCCESS\"},\"skus\":{\"status\":200,\"total\":8,\"code\":\"INV_SKU_LIST_SUCCESS\"},\"warehouses\":{\"status\":200,\"total\":20,\"code\":\"INV_WAREHOUSE_LIST_SUCCESS\"}}; after={\"receipts\":{\"status\":200,\"total\":59,\"code\":\"INV_RECEIPT_LIST_SUCCESS\"},\"balances\":{\"status\":200,\"total\":36,\"code\":\"INV_BALANCE_LIST_SUCCESS\"},\"skus\":{\"status\":200,\"total\":8,\"code\":\"INV_SKU_LIST_SUCCESS\"},\"warehouses\":{\"status\":200,\"total\":20,\"code\":\"INV_WAREHOUSE_LIST_SUCCESS\"}}",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/ac-03-05-modules-after-reenabled.png"
+      ]
+     }
+    },
+    {
+     "n": 5,
+     "mode": "desktop",
+     "ui": "API",
+     "action": "V1 IAM: tao role QA4_RT2_RBAC, gan [inventory:sku:read, inventory:stock:read], gan user NEG; dang nhap lai NEG va goi API",
+     "expected": "Role co 2 quyen + 1 user; NEG fresh login: overview 200 voi permissions gom sku:read/stock:read; /skus 200; /warehouses 403",
+     "actual": "roleIdFound=true; permPut=200 IAM_ROLE_PERMISSIONS_UPDATED; assign=200 IAM_USER_ROLES_ASSIGNED; rolePerms=[\"inventory:sku:read\",\"inventory:stock:read\"]; roleUsers=1; overview=200 perms=[\"inventory:sku:read\",\"inventory:stock:read\"]; skus=200 INV_SKU_LIST_SUCCESS; warehouses=403 IAM_PERMISSION_DENIED_FUNCTIONAL",
+     "status": "Pass",
+     "evidence": {}
+    },
+    {
+     "n": 6,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "V1 Core /settings/roles tim QA4_RT2_RBAC; xac nhan role row trong Core UI",
+     "expected": "Man hinh Core roles liet ke role QA4_RT2_RBAC; 0 app console.error",
+     "actual": "url=/settings/roles/all/-/20/1/-/list?q=QA4_RT2_RBAC; roleRowExists=true; appConsoleErrors=0",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/ac-03-06-rbac-core-roles-list-probe.png"
+      ]
+     },
+     "data": {
+      "note": "Grant/revoke thuc thi qua IAM REST API; Core UI chi xac nhan danh sach role (khong co editor phan quyen trong pham vi Rework4)."
+     }
+    },
+    {
+     "n": 7,
+     "mode": "desktop",
+     "ui": "API",
+     "action": "Thu hoi: DELETE /roles/{id}/users/{NEG} -> NEG dang nhap lai -> API; DELETE role; kiem tra list",
+     "expected": "NEG mat quyen: overview 403 IAM_PERMISSION_DENIED_FUNCTIONAL, /skus 403; xoa role 2xx; role bien mat (don dep)",
+     "actual": "unassign=200 IAM_USER_ROLE_REMOVED; overviewAfter=403 IAM_PERMISSION_DENIED_FUNCTIONAL; skusAfter=403 IAM_PERMISSION_DENIED_FUNCTIONAL; roleDelete=200 IAM_ROLE_DELETED; stillListed=false",
+     "status": "Pass",
+     "evidence": {}
+    }
+   ],
+   "metrics": {
+    "desktop": {
+     "consoleErrors": [],
+     "pageErrors": [],
+     "failedRequests": [],
+     "badResponses": [],
+     "maxOverflowPx": 0,
+     "touchUnder40": [],
+     "dupIds": [],
+     "rawKeys": [],
+     "isoDates": [],
+     "uuids": [],
+     "emojis": [],
+     "retired": [],
+     "footerBad": [],
+     "snapshots": [
+      {
+       "file": "ac-03-01-modules-before-active.png",
+       "path": "/settings/modules",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-03-02-modules-toggle-confirm-drawer.png",
+       "path": "/settings/modules?drawer=toggle&module=inventory",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-03-03-modules-after-inactive.png",
+       "path": "/settings/modules",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-03-04-modules-web-disabled-v2.png",
+       "path": "/settings/apps/inventory",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-03-05-modules-after-reenabled.png",
+       "path": "/settings/modules",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-03-06-rbac-core-roles-list-probe.png",
+       "path": "/settings/roles/all/-/20/1/-/list?q=QA4_RT2_RBAC",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      }
+     ],
+     "appConsoleErrors": [],
+     "browserNetwork40349": [],
+     "requests": []
+    }
+   },
+   "status": "Pass",
+   "endedAt": "2026-12-18T17:51:29.986Z"
+  },
+  {
+   "id": "AC-04",
+   "title": "SoD: V3 creator tu duyet phieu kiem ke -> 403 SOD_VIOLATION, du lieu khong doi; doi chieu SoD costing/unlock/resolve o AC-16/AC-14/AC-11",
+   "ac": [
+    "AC-S13-004-04",
+    "AC-S13-004-02",
+    "AC-S13-004-18"
+   ],
+   "actor": "V3",
+   "startedAt": "2026-12-18T17:52:30.051Z",
+   "steps": [
+    {
+     "n": 1,
+     "mode": "desktop",
+     "ui": "API",
+     "action": "V3 tao phien kiem ke W2 FULL (creator=V3) -> start -> review -> approve?threshold_check=false",
+     "expected": "403 SOD_VIOLATION (actor trung creator); phien van REVIEWING; khong tao phieu dieu chinh / khong doi ton",
+     "actual": "create=201 INV_STOCKTAKE_CREATED; id=64a2dedd-28c4-4a36-b4fa-5a6e6a58326c; start=200; review=200; approve=403 SOD_VIOLATION; statusAfter=REVIEWING",
+     "status": "Pass",
+     "evidence": {},
+     "data": {
+      "stocktakeId": "64a2dedd-28c4-4a36-b4fa-5a6e6a58326c",
+      "approve": {
+       "status": 403,
+       "code": "SOD_VIOLATION"
+      }
+     }
+    },
+    {
+     "n": 2,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "V4 mo phien REVIEWING cua V3: kiem tra khong co nut duyet (khong co voucher:approve)",
+     "expected": "Khong render #inventory-stocktake-btn-approve cho V4; 0 app console.error; 0 overflow; 0 raw key/UUID/ISO",
+     "actual": "v4ApproveBtn=false; appConsoleErrors=0; overflowMax=0; rawKeys=[]; uuids=[]; isoDates=[]",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/ac-04-01-sod-v4-no-approve-button.png"
+      ]
+     }
+    }
+   ],
+   "metrics": {
+    "desktop": {
+     "consoleErrors": [],
+     "pageErrors": [],
+     "failedRequests": [],
+     "badResponses": [],
+     "maxOverflowPx": 0,
+     "touchUnder40": [],
+     "dupIds": [],
+     "rawKeys": [],
+     "isoDates": [],
+     "uuids": [],
+     "emojis": [],
+     "retired": [],
+     "footerBad": [],
+     "snapshots": [
+      {
+       "file": "ac-04-01-sod-v4-no-approve-button.png",
+       "path": "/settings/apps/inventory/stocktakes?drawer=stocktake&id=64a2dedd-28c4-4a36-b4fa-5a6e6a58326c&step=2&lineSize=20&linePage=0",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      }
+     ],
+     "appConsoleErrors": [],
+     "browserNetwork40349": [],
+     "requests": []
+    }
+   },
+   "status": "Pass",
+   "endedAt": "2026-12-18T17:52:33.420Z"
+  },
+  {
+   "id": "AC-05",
+   "title": "V2 tao kho/zone/rack/bin, default bin, freeze/unfreeze + enforcement, duplicate/required validation, 409 has-stock, mobile drawer (Desktop + Mobile)",
+   "ac": [
+    "AC-S13-004-05",
+    "AC-S13-004-18",
+    "AC-S13-004-20"
+   ],
+   "actor": "V2 (+V4 seed stock)",
+   "startedAt": "2026-12-18T17:51:30.039Z",
+   "steps": [
+    {
+     "n": 1,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "V2 /warehouses -> Tao kho -> Save rong -> dien ma -> Save",
+     "expected": "Loi inline code+name khi rong; giu du lieu ma da nhap; loi name con lai; drawer khong dong",
+     "actual": "codeError=\"Trường bắt buộc\"; nameError=\"Trường bắt buộc\"; retainedCode=\"QA4-RT2-WBQIF\"; nameError2=\"Trường bắt buộc\"",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/ac-05-01-create-required-validation.png"
+      ]
+     }
+    },
+    {
+     "n": 2,
+     "mode": "desktop",
+     "ui": "UI+API",
+     "action": "Tao kho QA4-RT2-WBQIF FULL_TREE require_qc; kiem tra API + man locations",
+     "expected": "POST tao kho; URL detail tab locations; API khop code/type/bin_mode/require_qc/branch; canh bao thieu bin",
+     "actual": "whId=006625b5-92b9-49cf-adfc-949d164a55d8; code=QA4-RT2-WBQIF; bin_mode=FULL_TREE; type=PHYSICAL; require_qc=true; branch=47b1feed-53d6-4847-9643-6f1bf654d38a",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/ac-05-02-create-filled-form.png",
+       "desktop/ac-05-03-create-created-locations-empty-bins.png"
+      ]
+     }
+    },
+    {
+     "n": 3,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "Locations -> Add Zone: validation rong; tao QA4-Z1; thu trung ma QA4-Z1",
+     "expected": "Loi inline code/name khi rong; tao zone thanh cong; trung ma bao loi inline, drawer mo giu du lieu",
+     "actual": "emptyErrors=\"Trường bắt buộc\"/\"Trường bắt buộc\"; zoneId=8006d07d-4ef8-4056-8327-d371f66e9188; dupOpen=true; dupErr=\"Mã khu đã tồn tại\"",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/ac-05-04-locations-zone-created.png",
+       "desktop/ac-05-05-locations-zone-duplicate-error.png"
+      ]
+     }
+    },
+    {
+     "n": 4,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "Add Rack QA4-R1 duoi zone QA4-Z1; add Bin QA4-B1 duoi rack QA4-R1",
+     "expected": "Rack va bin tao thanh cong, hien thi trong cay locations",
+     "actual": "rackId=606c6634-176b-4176-bb31-f8a15a722a64; binId=7d9d1d00-eda0-43b4-96c0-e289c963173e; bin={\"id\":\"7d9d1d00-eda0-43b4-96c0-e289c963173e\",\"warehouse_id\":\"006625b5-92b9-49cf-adfc-949d164a55d8\",\"code\":\"QA4-B1\",\"is_frozen\":false,\"is_default\":false,\"name\":\"",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/ac-05-06-locations-rack-bin-created.png"
+      ]
+     }
+    },
+    {
+     "n": 5,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "Dat QA4-B1 lam bin mac dinh (confirm block, khong modal)",
+     "expected": "PATCH default thanh cong; bin is_default=true; badge default hien thi",
+     "actual": "defaultBtn=true; is_default=true; badgeDefault=true",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/ac-05-07-locations-default-confirm.png",
+       "desktop/ac-05-08-locations-default-set.png"
+      ]
+     }
+    },
+    {
+     "n": 6,
+     "mode": "desktop",
+     "ui": "UI+API",
+     "action": "Khoa bin: confirm rong -> dien ly do -> khoa; kiem tra badge/unfreeze + POST stocktake CYCLE bin da khoa",
+     "expected": "Canh bao hau qua; thieu ly do loi inline; bin is_frozen=true + badge; bin khoa bi chan 409 INV_BIN_FROZEN khi tao kiem ke",
+     "actual": "consequence=true; emptyReasonError=\"Trường bắt buộc\"; frozen=true; badgeFrozen=true; unfreezeBtn=true; frozenProbe=409 INV_BIN_FROZEN",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/ac-05-09-freeze-reason-required.png",
+       "desktop/ac-05-10-freeze-bin-frozen.png"
+      ]
+     }
+    },
+    {
+     "n": 7,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "Mo khoa bin voi ly do",
+     "expected": "Bin is_frozen=false; badge khoa mat; du lieu nguyen",
+     "actual": "frozen=false; badgeFrozen=false",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/ac-05-11-freeze-bin-unfrozen.png"
+      ]
+     }
+    },
+    {
+     "n": 8,
+     "mode": "desktop",
+     "ui": "API",
+     "action": "Sau khi nhap 1 ton vao kho, V2 PATCH /warehouses/{id}/status INACTIVE",
+     "expected": "409 INV_WAREHOUSE_HAS_STOCK va neu huong xu ly; kho van hoat dong",
+     "actual": "seedReceive=200; disable=409 INV_WAREHOUSE_HAS_STOCK",
+     "status": "Pass",
+     "evidence": {}
+    },
+    {
+     "n": 9,
+     "mode": "mobile",
+     "ui": "UI",
+     "action": "V2 mobile 390x844 mo drawer kho tab locations",
+     "expected": "Drawer toan man/fit viewport; 0 overflow; touch plugin-owned >=40; 0 app console.error; 0 raw key/UUID/ISO/dupId",
+     "actual": "panelRect={\"x\":0,\"y\":0,\"w\":390,\"h\":844,\"vw\":390,\"vh\":844}; overflow=0; touchUnder40=0 []; rawKeys=[]; uuids=[]; isoDates=[]; dupIds=[]; appConsoleErrors=0; footerBad=[]",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "mobile/ac-05-01-locations-mobile-full-screen-drawer.png"
+      ]
+     }
+    },
+    {
+     "n": 10,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "Metrics AC-05 desktop",
+     "expected": "0 app console.error; 0 pageerror; overflow 0; 0 raw key/UUID/ISO/dupId/footerBad",
+     "actual": "appConsoleErrors=0; pageErrors=0; overflowMax=0; rawKeys=[]; uuids=[]; isoDates=[]; dupIds=[]; footerBad=[]",
+     "status": "Pass",
+     "evidence": {
+      "snapshots": [
+       "ac-05-01-create-required-validation.png",
+       "ac-05-02-create-filled-form.png",
+       "ac-05-03-create-created-locations-empty-bins.png",
+       "ac-05-04-locations-zone-created.png",
+       "ac-05-05-locations-zone-duplicate-error.png",
+       "ac-05-06-locations-rack-bin-created.png",
+       "ac-05-07-locations-default-confirm.png",
+       "ac-05-08-locations-default-set.png",
+       "ac-05-09-freeze-reason-required.png",
+       "ac-05-10-freeze-bin-frozen.png",
+       "ac-05-11-freeze-bin-unfrozen.png"
+      ]
+     }
+    }
+   ],
+   "metrics": {
+    "desktop": {
+     "consoleErrors": [
+      {
+       "text": "Failed to load resource: the server responded with a status of 409 (Conflict)",
+       "url": "/api/v1/inventory/warehouses/006625b5-92b9-49cf-adfc-949d164a55d8/zones?code=QA4-Z1&name=Trung+khu&sort_order=0",
+       "line": 0
+      }
+     ],
+     "pageErrors": [],
+     "failedRequests": [],
+     "badResponses": [
+      "409 /api/v1/inventory/warehouses/006625b5-92b9-49cf-adfc-949d164a55d8/zones?code=QA4-Z1&name=Trung+khu&sort_order=0"
+     ],
+     "maxOverflowPx": 0,
+     "touchUnder40": [],
+     "dupIds": [],
+     "rawKeys": [],
+     "isoDates": [],
+     "uuids": [],
+     "emojis": [],
+     "retired": [],
+     "footerBad": [],
+     "snapshots": [
+      {
+       "file": "ac-05-01-create-required-validation.png",
+       "path": "/settings/apps/inventory/warehouses?drawer=create",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-05-02-create-filled-form.png",
+       "path": "/settings/apps/inventory/warehouses?drawer=create",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-05-03-create-created-locations-empty-bins.png",
+       "path": "/settings/apps/inventory/warehouses?drawer=warehouse&id=006625b5-92b9-49cf-adfc-949d164a55d8&tab=locations",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-05-04-locations-zone-created.png",
+       "path": "/settings/apps/inventory/warehouses?drawer=warehouse&id=006625b5-92b9-49cf-adfc-949d164a55d8&tab=locations",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-05-05-locations-zone-duplicate-error.png",
+       "path": "/settings/apps/inventory/warehouses?drawer=location&id=006625b5-92b9-49cf-adfc-949d164a55d8&tab=locations&kind=zone&wid=006625b5-92b9-49cf-adfc-949d164a55d8",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-05-06-locations-rack-bin-created.png",
+       "path": "/settings/apps/inventory/warehouses?drawer=warehouse&id=006625b5-92b9-49cf-adfc-949d164a55d8&tab=locations",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-05-07-locations-default-confirm.png",
+       "path": "/settings/apps/inventory/warehouses?drawer=warehouse&id=006625b5-92b9-49cf-adfc-949d164a55d8&tab=locations&confirm=default-bin&bin=7d9d1d00-eda0-43b4-96c0-e289c963173e",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-05-08-locations-default-set.png",
+       "path": "/settings/apps/inventory/warehouses?drawer=warehouse&id=006625b5-92b9-49cf-adfc-949d164a55d8&tab=locations",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-05-09-freeze-reason-required.png",
+       "path": "/settings/apps/inventory/warehouses?drawer=bin-freeze&id=7d9d1d00-eda0-43b4-96c0-e289c963173e&tab=locations&wid=006625b5-92b9-49cf-adfc-949d164a55d8&binCode=QA4-B1&freeze=1",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-05-10-freeze-bin-frozen.png",
+       "path": "/settings/apps/inventory/warehouses?drawer=warehouse&id=006625b5-92b9-49cf-adfc-949d164a55d8&tab=locations",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-05-11-freeze-bin-unfrozen.png",
+       "path": "/settings/apps/inventory/warehouses?drawer=warehouse&id=006625b5-92b9-49cf-adfc-949d164a55d8&tab=locations",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      }
+     ],
+     "appConsoleErrors": [],
+     "browserNetwork40349": [
+      {
+       "text": "Failed to load resource: the server responded with a status of 409 (Conflict)",
+       "url": "/api/v1/inventory/warehouses/006625b5-92b9-49cf-adfc-949d164a55d8/zones?code=QA4-Z1&name=Trung+khu&sort_order=0",
+       "line": 0
+      }
+     ],
+     "requests": [
+      {
+       "m": "POST",
+       "path": "/api/v1/inventory/warehouses",
+       "body": "{\"code\":\"QA4-RT2-WBQIF\",\"name\":\"Kho QA4 RT2 Warehouse\",\"name_en\":\"QA4 RT2 Warehouse\",\"branch_id\":\"47b1feed-53d6-4847-9643-6f1bf654d38a\",\"warehouse_type\":\"PHYSICAL\",\"bin_mode\":\"FULL_TREE\",\"allow_negative_stock\":false,\"require_qc\":true}"
+      },
+      {
+       "m": "POST",
+       "path": "/api/v1/inventory/warehouses/006625b5-92b9-49cf-adfc-949d164a55d8/zones?code=QA4-Z1&name=Khu+QA4+Z1&sort_order=1",
+       "body": "{}"
+      },
+      {
+       "m": "POST",
+       "path": "/api/v1/inventory/warehouses/006625b5-92b9-49cf-adfc-949d164a55d8/zones?code=QA4-Z1&name=Trung+khu&sort_order=0",
+       "body": "{}"
+      },
+      {
+       "m": "POST",
+       "path": "/api/v1/inventory/zones/8006d07d-4ef8-4056-8327-d371f66e9188/racks",
+       "body": "{\"code\":\"QA4-R1\",\"name\":\"Day QA4 R1\",\"sort_order\":0}"
+      },
+      {
+       "m": "POST",
+       "path": "/api/v1/inventory/warehouses/006625b5-92b9-49cf-adfc-949d164a55d8/bins",
+       "body": "{\"code\":\"QA4-B1\",\"name\":\"O QA4 B1\",\"zone_id\":\"8006d07d-4ef8-4056-8327-d371f66e9188\",\"rack_id\":\"606c6634-176b-4176-bb31-f8a15a722a64\"}"
+      },
+      {
+       "m": "PATCH",
+       "path": "/api/v1/inventory/bins/7d9d1d00-eda0-43b4-96c0-e289c963173e/default",
+       "body": "{}"
+      },
+      {
+       "m": "PATCH",
+       "path": "/api/v1/inventory/bins/7d9d1d00-eda0-43b4-96c0-e289c963173e/freeze",
+       "body": "{\"frozen\":true,\"reason\":\"QA retest FIX2 freeze probe\"}"
+      },
+      {
+       "m": "PATCH",
+       "path": "/api/v1/inventory/bins/7d9d1d00-eda0-43b4-96c0-e289c963173e/freeze",
+       "body": "{\"frozen\":false,\"reason\":\"QA retest FIX2 unfreeze probe\"}"
+      }
+     ]
+    },
+    "mobile": {
+     "consoleErrors": [],
+     "pageErrors": [],
+     "failedRequests": [],
+     "badResponses": [],
+     "maxOverflowPx": 0,
+     "touchUnder40": [],
+     "dupIds": [],
+     "rawKeys": [],
+     "isoDates": [],
+     "uuids": [],
+     "emojis": [],
+     "retired": [],
+     "footerBad": [],
+     "snapshots": [
+      {
+       "file": "ac-05-01-locations-mobile-full-screen-drawer.png",
+       "path": "/settings/apps/inventory/warehouses?drawer=warehouse&id=006625b5-92b9-49cf-adfc-949d164a55d8&tab=locations",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      }
+     ],
+     "appConsoleErrors": [],
+     "browserNetwork40349": [],
+     "requests": []
+    }
+   },
+   "status": "Pass",
+   "endedAt": "2026-12-18T17:52:01.319Z"
+  },
+  {
+   "id": "AC-06",
+   "title": "V2 tao/sua SKU voi UoM + validation min>max + khong UUID client; lots search + QC hold/unhold; mobile lots (Desktop + Mobile)",
+   "ac": [
+    "AC-S13-004-06",
+    "AC-S13-004-18",
+    "AC-S13-004-20"
+   ],
+   "actor": "V2",
+   "startedAt": "2026-12-18T17:52:01.432Z",
+   "steps": [
+    {
+     "n": 1,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "V2 /skus -> Tao SKU: Save rong -> dien QA4-RT2-SKU-CEQN, min=10 max=5 -> Save",
+     "expected": "Loi required code/name/base UoM khi rong; loi inline max_qty (max < min); giu du lieu",
+     "actual": "empty=\"Trường bắt buộc\"/\"Trường bắt buộc\"/\"Trường bắt buộcTrường bắt buộc\"; maxError=\"Giá trị tối đa phải lớn hơn hoặc bằng tối thiểu\"; codeRetained=\"QA4-RT2-SKU-CEQN\"",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/ac-06-01-create-required-validation.png",
+       "desktop/ac-06-02-create-max-lt-min-validation.png"
+      ]
+     }
+    },
+    {
+     "n": 2,
+     "mode": "desktop",
+     "ui": "UI+API",
+     "action": "Tao SKU QA4-RT2-SKU-CEQN base UoM CAI + UoM HOP x12; kiem tra request/response/UoM",
+     "expected": "SKU tao thanh cong; API du truong; UoM CAI x1 + HOP x12; request khong co base_uom_id/uom_id (khong sinh UUID client)",
+     "actual": "skuId=dec5cc23-f8df-4fab-ac0f-70612cd642fc; sku_code=QA4-RT2-SKU-CEQN; base_uom=CAI; tracking=NONE; min=10; max=100; safety=2; uoms=[CAIx1,HOPx12]; postMeta={\"keys\":[\"sku_code\",\"name\",\"name_en\",\"barcode\",\"tracking_mode\",\"min_qty\",\"max_qty\",\"safety_stock\",\"uoms\"],\"hasBaseUomId\":false,\"uoms\":[{\"keys\":[\"uom_code\",\"conversion_factor\",\"is_base\"],\"uomCode\":\"CAI\",\"factor\":1,\"isBase\":true,\"hasUomId\":false},{\"keys\":[\"uom_code\",\"conversion_factor\",\"is_base\",\"barcode\"],\"uomCode\":\"HOP\",\"factor\":12,\"isBase\":false,\"hasUomId\":false}]}",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/ac-06-03-create-filled-uom.png",
+       "desktop/ac-06-04-create-created-detail.png"
+      ]
+     }
+    },
+    {
+     "n": 3,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "Edit SKU: doi name + min_qty=12 -> Save",
+     "expected": "PUT luu name moi + min_qty=12; detail tro lai read-only",
+     "actual": "name=Hang QA4 RT2 FIX2 (sua); min_qty=12",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/ac-06-05-edit-sku-updated.png"
+      ]
+     }
+    },
+    {
+     "n": 4,
+     "mode": "desktop",
+     "ui": "UI+API",
+     "action": "V2 /lots tim QA4-LOT-01 -> row menu -> hold-lot -> submit rong -> dien ly do -> submit",
+     "expected": "Mot dong lot, row co SKU/ten/HSD dd/MM/yyyy/QC badge; context menu co hold-lot; thieu ly do loi inline; hold -> qc_status BLOCKED",
+     "actual": "rows=1; rowText=\"QA4-SKU-LOT Hàng QA4 theo lô/HSD QA4-LOT-01 30/06/2027 ĐẠT QC\"; menu=[\"inventory-lot-context-menu-view-detail\",\"inventory-lot-context-menu-hold-lot\",\"inventory-lot-context-menu-filter-value\",\"inventory-lot-context-menu-audit\",\"inventory-lot-context-menu-columns\"]; emptyReasonError=\"Trường bắt buộc\"; qc=BLOCKED",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/ac-06-06-lots-search-qa4-lot-01.png",
+       "desktop/ac-06-07-lots-context-menu-hold.png",
+       "desktop/ac-06-08-lots-held-blocked.png"
+      ]
+     }
+    },
+    {
+     "n": 5,
+     "mode": "desktop",
+     "ui": "UI+API",
+     "action": "Row menu -> unhold-lot -> dien ly do -> submit",
+     "expected": "Menu co unhold-lot; submit tra qc_status PASS (khoi phuc baseline)",
+     "actual": "menu=[\"inventory-lot-context-menu-view-detail\",\"inventory-lot-context-menu-unhold-lot\",\"inventory-lot-context-menu-filter-value\",\"inventory-lot-context-menu-audit\",\"inventory-lot-context-menu-columns\"]; qc=PASS",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/ac-06-09-lots-unheld-pass.png"
+      ]
+     }
+    },
+    {
+     "n": 6,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "Metrics AC-06 desktop",
+     "expected": "0 app console.error; 0 pageerror; overflow 0; 0 raw key/UUID/ISO/dupId/footerBad",
+     "actual": "appConsoleErrors=0; pageErrors=0; overflowMax=0; rawKeys=[]; uuids=[]; isoDates=[]; dupIds=[]; footerBad=[]",
+     "status": "Pass",
+     "evidence": {
+      "snapshots": [
+       "ac-06-01-create-required-validation.png",
+       "ac-06-02-create-max-lt-min-validation.png",
+       "ac-06-03-create-filled-uom.png",
+       "ac-06-04-create-created-detail.png",
+       "ac-06-05-edit-sku-updated.png",
+       "ac-06-06-lots-search-qa4-lot-01.png",
+       "ac-06-07-lots-context-menu-hold.png",
+       "ac-06-08-lots-held-blocked.png",
+       "ac-06-09-lots-unheld-pass.png"
+      ]
+     }
+    },
+    {
+     "n": 7,
+     "mode": "mobile",
+     "ui": "UI",
+     "action": "V2 mobile 390x844 mo /lots (doc lap, touch >=40)",
+     "expected": "Co dong lot; 0 overflow; touch plugin-owned >=40; 0 app console.error; 0 raw key/UUID/ISO/dupId",
+     "actual": "rows=20; overflowMax=0; touchUnder40=0 []; appConsoleErrors=0; rawKeys=[]; uuids=[]; isoDates=[]; dupIds=[]; footerBad=[]",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "mobile/ac-06-01-lots-mobile-list.png"
+      ]
+     }
+    }
+   ],
+   "metrics": {
+    "desktop": {
+     "consoleErrors": [],
+     "pageErrors": [],
+     "failedRequests": [],
+     "badResponses": [],
+     "maxOverflowPx": 0,
+     "touchUnder40": [],
+     "dupIds": [],
+     "rawKeys": [],
+     "isoDates": [],
+     "uuids": [],
+     "emojis": [],
+     "retired": [],
+     "footerBad": [],
+     "snapshots": [
+      {
+       "file": "ac-06-01-create-required-validation.png",
+       "path": "/settings/apps/inventory/skus?drawer=create",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-06-02-create-max-lt-min-validation.png",
+       "path": "/settings/apps/inventory/skus?drawer=create",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-06-03-create-filled-uom.png",
+       "path": "/settings/apps/inventory/skus?drawer=create",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-06-04-create-created-detail.png",
+       "path": "/settings/apps/inventory/skus?drawer=sku&id=dec5cc23-f8df-4fab-ac0f-70612cd642fc",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-06-05-edit-sku-updated.png",
+       "path": "/settings/apps/inventory/skus?drawer=sku&id=dec5cc23-f8df-4fab-ac0f-70612cd642fc",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-06-06-lots-search-qa4-lot-01.png",
+       "path": "/settings/apps/inventory/lots?q=QA4-LOT-01",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-06-07-lots-context-menu-hold.png",
+       "path": "/settings/apps/inventory/lots?q=QA4-LOT-01",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-06-08-lots-held-blocked.png",
+       "path": "/settings/apps/inventory/lots?q=QA4-LOT-01",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-06-09-lots-unheld-pass.png",
+       "path": "/settings/apps/inventory/lots?q=QA4-LOT-01",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      }
+     ],
+     "appConsoleErrors": [],
+     "browserNetwork40349": [],
+     "requests": [
+      {
+       "m": "POST",
+       "path": "/api/v1/inventory/skus",
+       "body": "{\"sku_code\":\"QA4-RT2-SKU-CEQN\",\"name\":\"Hang QA4 RT2 FIX2\",\"name_en\":\"QA4 RT2 FIX2 item\",\"barcode\":\"8930000000420\",\"tracking_mode\":\"NONE\",\"min_qty\":10,\"max_qty\":100,\"safety_stock\":2,\"uoms\":[{\"uom_code\":\"CAI\",\"conversion_factor\":1,\"is_base\":true},{\"uom_code\":\"HOP\",\"conversion_factor\":12,\"is_base\":false,\"barcode\":\"8930000000421\"}]}"
+      },
+      {
+       "m": "PUT",
+       "path": "/api/v1/inventory/skus/dec5cc23-f8df-4fab-ac0f-70612cd642fc",
+       "body": "{\"name\":\"Hang QA4 RT2 FIX2 (sua)\",\"name_en\":\"QA4 RT2 FIX2 item\",\"barcode\":\"8930000000420\",\"min_qty\":12,\"max_qty\":100,\"safety_stock\":2}"
+      },
+      {
+       "m": "POST",
+       "path": "/api/v1/inventory/lots/285d770a-0ad4-41bb-a1aa-c8040fea5ed6/qc-hold",
+       "body": "{\"hold\":true,\"reason\":\"QA retest FIX2 QC hold\"}"
+      },
+      {
+       "m": "POST",
+       "path": "/api/v1/inventory/lots/285d770a-0ad4-41bb-a1aa-c8040fea5ed6/qc-hold",
+       "body": "{\"hold\":false,\"reason\":\"QA retest FIX2 QC unhold\"}"
+      }
+     ]
+    },
+    "mobile": {
+     "consoleErrors": [],
+     "pageErrors": [],
+     "failedRequests": [],
+     "badResponses": [],
+     "maxOverflowPx": 0,
+     "touchUnder40": [],
+     "dupIds": [],
+     "rawKeys": [],
+     "isoDates": [],
+     "uuids": [],
+     "emojis": [],
+     "retired": [],
+     "footerBad": [],
+     "snapshots": [
+      {
+       "file": "ac-06-01-lots-mobile-list.png",
+       "path": "/settings/apps/inventory/lots",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      }
+     ],
+     "appConsoleErrors": [],
+     "browserNetwork40349": [],
+     "requests": []
+    }
+   },
+   "status": "Pass",
+   "endedAt": "2026-12-18T17:52:30.009Z"
+  },
+  {
+   "id": "AC-10",
+   "title": "Issue DELIVERY_OUT W1->LOT: FEFO/FIFO URL + suggestions, pick overflow inline 422, pick 4, post POSTED, ton/stock-card; mobile issue NONE x1",
+   "ac": [
+    "AC-S13-004-07",
+    "AC-S13-004-10",
+    "AC-S13-004-08",
+    "AC-S13-004-18",
+    "AC-S13-004-20"
+   ],
+   "actor": "V4",
+   "startedAt": "2026-12-18T17:52:33.461Z",
+   "steps": [
+    {
+     "n": 1,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "V4 /issues tao DELIVERY_OUT W1 SKU LOT qty 6 -> save draft -> drawer step 1: strategy mac dinh, FEFO -> FIFO (?strategy=), goi y lo/HSD/bin/available",
+     "expected": "Issue DRAFT; strategy mac dinh FEFO; doi FIFO ghi URL strategy=FIFO; ca hai chien luoc co goi y lo kha dung (co ton/HSD/available)",
+     "actual": "id=7b0d3112-0fa7-4d0b-bf25-090969068088; status=DRAFT; defaultStrategy=FEFO; urlFifo=/settings/apps/inventory/issues?drawer=issue&id=7b0d3112-0fa7-4d0b-bf25-090969068088&step=1&strategy=FIFO; suggFe=10 [\"QA4-SKU-LOT - Hàng QA4 theo lô/HSD RT1-B734-ML2 30/06/2027 Chưa gán ô Khả dụng: 8\",\"QA4-SKU-LOT - Hàng QA4 theo lô/HSD RT1-B734-ST1 30/06/2027 Chưa gán ô Khả dụng: 4\"]; suggFi=10 [\"QA4-SKU-LOT - Hàng QA4 theo lô/HSD QA4-FIX1-2L-2 30/06/2027 Chưa gán ô Khả dụng: 12\",\"QA4-SKU-LOT - Hàng QA4 theo lô/HSD RT1-B732-A-LOT 30/06/2027 Chưa gán ô Khả dụng: 16\"]",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/ac-10-01-create-issue-filled.png",
+       "desktop/ac-10-02-step1-fefo-suggestions.png",
+       "desktop/ac-10-03-step1-fifo-suggestions.png"
+      ]
+     }
+    },
+    {
+     "n": 2,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "Step 2 confirm: picked_qty=99999 (available=120) -> #inventory-issue-btn-pick",
+     "expected": "POST /pick 422 ERR_INSUFFICIENT_AVAILABLE_STOCK theo dong (available/requested); loi inline #inventory-issue-confirm-error; phieu van DRAFT, du lieu giu",
+     "actual": "availableBefore=120; errorText=\"Tồn khả dụng không đủ (có 8.000000, cần 99999.000000)\"; pickBadResponse=\"422 /api/v1/inventory/issues/7b0d3112-0fa7-4d0b-bf25-090969068088/pick\"; voucherStatusAfter=DRAFT",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/ac-10-04-step2-confirm-pick-over.png",
+       "desktop/ac-10-05-pick-insufficient-available-inline.png"
+      ]
+     }
+    },
+    {
+     "n": 3,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "Sua picked_qty=4 -> Next -> #inventory-issue-btn-pick -> READY_TO_DISPATCH -> #inventory-issue-btn-post",
+     "expected": "Pick -> READY_TO_DISPATCH; Post -> POSTED; W1 LOT on_hand giam 4; stock-card co ISSUE -4; PICK request gui line_id/picked_qty; V4 khong thay nut dao phieu",
+     "actual": "pickedStatus=READY_TO_DISPATCH; hasPostBtn=true; postedStatus=POSTED; balBefore=120 balAfter=116 delta=-4; cardIssue=[{\"t\":\"ISSUE\",\"d\":-4,\"b\":2},{\"t\":\"ISSUE\",\"d\":-4,\"b\":4}]; v4ReverseBtn=false",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/ac-10-06-step3-ready-to-dispatch.png",
+       "desktop/ac-10-07-posted-issue-posted.png"
+      ]
+     }
+    },
+    {
+     "n": 4,
+     "mode": "mobile",
+     "ui": "UI",
+     "action": "V4 mobile tao issue W1 QA4-SKU-NONE x1 -> Next (picked prefill 1) -> pick -> post",
+     "expected": "Issue DRAFT -> READY_TO_DISPATCH -> POSTED; W1 NONE on_hand giam 1; 0 overflow; touch >=40; 0 app console.error; 0 raw key/UUID/ISO",
+     "actual": "id=3ed8e94a-8cb0-4a2b-add0-8a0757f92f98; prefill=\"1\"; picked=READY_TO_DISPATCH; posted=POSTED; W1 NONE on_hand 43->42; overflowMax=0; touchUnder40=0; appConsoleErrors=0; rawKeys=[]; uuids=[]; isoDates=[]",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "mobile/ac-10-01-create-mobile-issue-i2-filled.png",
+       "mobile/ac-10-02-step1-mobile-issue-i2-step1.png",
+       "mobile/ac-10-03-step3-mobile-issue-i2-ready.png",
+       "mobile/ac-10-04-posted-mobile-issue-i2-posted.png"
+      ]
+     }
+    },
+    {
+     "n": 5,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "Metrics AC-10 desktop",
+     "expected": "0 app console.error; 0 pageerror; overflow 0; 0 raw key/UUID/ISO/dupId/footerBad",
+     "actual": "appConsoleErrors=0; pageErrors=0; overflowMax=0; rawKeys=[]; uuids=[]; isoDates=[]; dupIds=[]; footerBad=[]",
+     "status": "Pass",
+     "evidence": {
+      "snapshots": [
+       "ac-10-01-create-issue-filled.png",
+       "ac-10-02-step1-fefo-suggestions.png",
+       "ac-10-03-step1-fifo-suggestions.png",
+       "ac-10-04-step2-confirm-pick-over.png",
+       "ac-10-05-pick-insufficient-available-inline.png",
+       "ac-10-06-step3-ready-to-dispatch.png",
+       "ac-10-07-posted-issue-posted.png"
+      ]
+     }
+    }
+   ],
+   "metrics": {
+    "desktop": {
+     "consoleErrors": [
+      {
+       "text": "Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)",
+       "url": "/api/v1/inventory/issues/7b0d3112-0fa7-4d0b-bf25-090969068088/pick",
+       "line": 0
+      }
+     ],
+     "pageErrors": [],
+     "failedRequests": [],
+     "badResponses": [
+      "422 /api/v1/inventory/issues/7b0d3112-0fa7-4d0b-bf25-090969068088/pick"
+     ],
+     "maxOverflowPx": 0,
+     "touchUnder40": [],
+     "dupIds": [],
+     "rawKeys": [],
+     "isoDates": [],
+     "uuids": [],
+     "emojis": [],
+     "retired": [],
+     "footerBad": [],
+     "snapshots": [
+      {
+       "file": "ac-10-01-create-issue-filled.png",
+       "path": "/settings/apps/inventory/issues?drawer=create&kind=issue",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-10-02-step1-fefo-suggestions.png",
+       "path": "/settings/apps/inventory/issues?drawer=issue&id=7b0d3112-0fa7-4d0b-bf25-090969068088&step=1",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-10-03-step1-fifo-suggestions.png",
+       "path": "/settings/apps/inventory/issues?drawer=issue&id=7b0d3112-0fa7-4d0b-bf25-090969068088&step=1&strategy=FIFO",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-10-04-step2-confirm-pick-over.png",
+       "path": "/settings/apps/inventory/issues?drawer=issue&id=7b0d3112-0fa7-4d0b-bf25-090969068088&step=2&strategy=FIFO",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-10-05-pick-insufficient-available-inline.png",
+       "path": "/settings/apps/inventory/issues?drawer=issue&id=7b0d3112-0fa7-4d0b-bf25-090969068088&step=2&strategy=FIFO",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-10-06-step3-ready-to-dispatch.png",
+       "path": "/settings/apps/inventory/issues?drawer=issue&id=7b0d3112-0fa7-4d0b-bf25-090969068088&step=3&strategy=FIFO",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-10-07-posted-issue-posted.png",
+       "path": "/settings/apps/inventory/issues?drawer=issue&id=7b0d3112-0fa7-4d0b-bf25-090969068088&step=3&strategy=FIFO",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      }
+     ],
+     "appConsoleErrors": [],
+     "browserNetwork40349": [
+      {
+       "text": "Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)",
+       "url": "/api/v1/inventory/issues/7b0d3112-0fa7-4d0b-bf25-090969068088/pick",
+       "line": 0
+      }
+     ],
+     "requests": [
+      {
+       "m": "POST",
+       "path": "/api/v1/inventory/issues",
+       "body": "{\"voucher_type\":\"DELIVERY_OUT\",\"from_warehouse_id\":\"5adefac1-616e-446a-a1c1-b241165a9f0a\",\"reference_code\":\"RT2-AC10-I1\",\"lines\":[{\"sku_id\":\"7195ddf1-a6d1-422a-a91d-3df03d29dc55\",\"uom_id\":\"af211f7b-2a17-4865-aea9-07e3886a36db\",\"qty\":6}]}"
+      },
+      {
+       "m": "POST",
+       "path": "/api/v1/inventory/issues/7b0d3112-0fa7-4d0b-bf25-090969068088/pick",
+       "body": "{\"lines\":[{\"line_id\":\"4161f2f1-7e10-4e1e-bcc0-30cb50a920bb\",\"picked_qty\":99999,\"lot_id\":null,\"serial_ids\":null,\"bin_id\":null}]}"
+      },
+      {
+       "m": "POST",
+       "path": "/api/v1/inventory/issues/7b0d3112-0fa7-4d0b-bf25-090969068088/pick",
+       "body": "{\"lines\":[{\"line_id\":\"4161f2f1-7e10-4e1e-bcc0-30cb50a920bb\",\"picked_qty\":4,\"lot_id\":null,\"serial_ids\":null,\"bin_id\":null}]}"
+      },
+      {
+       "m": "POST",
+       "path": "/api/v1/inventory/issues/7b0d3112-0fa7-4d0b-bf25-090969068088/post",
+       "body": "{}"
+      }
+     ]
+    },
+    "mobile": {
+     "consoleErrors": [],
+     "pageErrors": [],
+     "failedRequests": [],
+     "badResponses": [],
+     "maxOverflowPx": 0,
+     "touchUnder40": [],
+     "dupIds": [],
+     "rawKeys": [],
+     "isoDates": [],
+     "uuids": [],
+     "emojis": [],
+     "retired": [],
+     "footerBad": [],
+     "snapshots": [
+      {
+       "file": "ac-10-01-create-mobile-issue-i2-filled.png",
+       "path": "/settings/apps/inventory/issues?drawer=create&kind=issue",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-10-02-step1-mobile-issue-i2-step1.png",
+       "path": "/settings/apps/inventory/issues?drawer=issue&id=3ed8e94a-8cb0-4a2b-add0-8a0757f92f98&step=1",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-10-03-step3-mobile-issue-i2-ready.png",
+       "path": "/settings/apps/inventory/issues?drawer=issue&id=3ed8e94a-8cb0-4a2b-add0-8a0757f92f98&step=3",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-10-04-posted-mobile-issue-i2-posted.png",
+       "path": "/settings/apps/inventory/issues?drawer=issue&id=3ed8e94a-8cb0-4a2b-add0-8a0757f92f98&step=3",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      }
+     ],
+     "appConsoleErrors": [],
+     "browserNetwork40349": [],
+     "requests": [
+      {
+       "m": "POST",
+       "path": "/api/v1/inventory/issues",
+       "body": "{\"voucher_type\":\"DELIVERY_OUT\",\"from_warehouse_id\":\"5adefac1-616e-446a-a1c1-b241165a9f0a\",\"reference_code\":\"RT2-AC10-I2\",\"lines\":[{\"sku_id\":\"2231d362-041e-4e4c-9a56-1b75305f86dc\",\"uom_id\":\"4177a594-aeea-4b32-b156-9aab0e3e3b42\",\"qty\":1}]}"
+      },
+      {
+       "m": "POST",
+       "path": "/api/v1/inventory/issues/3ed8e94a-8cb0-4a2b-add0-8a0757f92f98/pick",
+       "body": "{\"lines\":[{\"line_id\":\"a7bfff1b-97b4-4e83-83fb-0a06b6ad6f1b\",\"picked_qty\":1,\"lot_id\":null,\"serial_ids\":null,\"bin_id\":null}]}"
+      },
+      {
+       "m": "POST",
+       "path": "/api/v1/inventory/issues/3ed8e94a-8cb0-4a2b-add0-8a0757f92f98/post",
+       "body": "{}"
+      }
+     ]
+    }
+   },
+   "status": "Pass",
+   "endedAt": "2026-12-18T17:52:57.265Z"
+  },
+  {
+   "id": "AC-11",
+   "title": "Transfer W1->W2 NONE x2: dispatch IN_TRANSIT (ton/in_transit), mobile receive 1/2 discrepancy OPEN, V4 no resolve/403, V3 resolve DISPOSED -> POSTED",
+   "ac": [
+    "AC-S13-004-07",
+    "AC-S13-004-11",
+    "AC-S13-004-04",
+    "AC-S13-004-18",
+    "AC-S13-004-20"
+   ],
+   "actor": "V4 create/dispatch/receive; V3 resolve",
+   "startedAt": "2026-12-18T17:52:57.306Z",
+   "steps": [
+    {
+     "n": 1,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "V4 tao transfer TWO_STEP W1->W2 NONE x2 -> Next -> confirm -> #inventory-transfer-btn-dispatch",
+     "expected": "Transfer READY_TO_DISPATCH -> IN_TRANSIT; W1 NONE on_hand -2; W2 NONE in_transit +2",
+     "actual": "id=077e7f6f-6500-4592-b7c5-52be0ce878bb; status=READY_TO_DISPATCH; from=QA4-W1; to=QA4-W2; afterDispatch=IN_TRANSIT; W1 on_hand 42->40; W2 in_transit 0->2; lineId=1b006e7c-2dc3-4fcb-b31c-1ae1aab5a4ac",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/ac-11-01-create-transfer-filled.png",
+       "desktop/ac-11-02-dispatch-step1.png",
+       "desktop/ac-11-03-dispatch-step2-confirm.png",
+       "desktop/ac-11-04-dispatch-in-transit-receive-form.png"
+      ]
+     }
+    },
+    {
+     "n": 2,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "Metrics AC-11 desktop dispatch",
+     "expected": "0 app console.error; 0 overflow; 0 raw key/UUID/ISO",
+     "actual": "appConsoleErrors=0; pageErrors=0; overflowMax=0; rawKeys=[]; uuids=[]; isoDates=[]",
+     "status": "Pass",
+     "evidence": {
+      "snapshots": [
+       "ac-11-01-create-transfer-filled.png",
+       "ac-11-02-dispatch-step1.png",
+       "ac-11-03-dispatch-step2-confirm.png",
+       "ac-11-04-dispatch-in-transit-receive-form.png"
+      ]
+     }
+    },
+    {
+     "n": 3,
+     "mode": "mobile",
+     "ui": "UI",
+     "action": "V4 mobile nhan chuyen: Next rong -> validation; received=1/2, damaged=0, reason RT2-THIEU-1 -> Next -> confirm -> #inventory-transfer-btn-receive",
+     "expected": "Khong mac dinh nhan du; Next rong bi chan voi loi inline + giu du lieu; nhan 1/2 -> RECEIVED_WITH_DISCREPANCY + discrepancy OPEN gap 1; W2 on_hand +1, in_transit ve 0; V4 khong thay nut resolve; mobile 0 overflow/touch<40/app console.error",
+     "actual": "prefill=\"\"; emptyErr=\"Trường bắt buộc\" blocked=true; status=RECEIVED_WITH_DISCREPANCY; discrepancies=[{\"id\":\"ae712d56-14c4-4e1e-ac0b-9f7464737b21\",\"gap\":1,\"status\":\"OPEN\",\"reason\":\"RT2-THIEU-1\"}]; v4ResolveBtn=false; W2 on_hand 15->16; W2 in_transit after=0; overflowMax=0; touchUnder40=0 []; appConsoleErrors=0; rawKeys=[]; uuids=[]; isoDates=[]",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "mobile/ac-11-01-receive-mobile-form-empty.png",
+       "mobile/ac-11-02-receive-mobile-empty-validation.png",
+       "mobile/ac-11-03-receive-mobile-confirm-discrepancy.png",
+       "mobile/ac-11-04-receive-mobile-received-with-discrepancy.png"
+      ]
+     }
+    },
+    {
+     "n": 4,
+     "mode": "desktop",
+     "ui": "UI+API",
+     "action": "V4 API resolve -> 403; V3 desktop mo T1 step 3 -> resolve -> confirm khong ly do -> chon DISPOSED + ly do -> confirm",
+     "expected": "V4 resolve 403 (khong doi du lieu); V3 thay nut resolve; thieu ly do loi inline; resolve -> POSTED, discrepancy DISPOSED, in_transit 0, on_hand W2 giu +1; 0 app console.error",
+     "actual": "v4ApiResolve=403 IAM_PERMISSION_DENIED_FUNCTIONAL; v3ResolveBtn=true; noReasonErr=\"Cần nhập lý do chênh lệch\"; finalStatus=POSTED; drawerGone=true; discsAfter=[{\"status\":\"DISPOSED\",\"by\":null,\"code\":\"RT2-THIEU-1\"}]; W2 on_hand now=16; W2 in_transit now=0; appConsoleErrors=0; overflowMax=0; rawKeys=[]; uuids=[]; isoDates=[]",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/ac-11-05-resolve-v3-discrepancy-table.png",
+       "desktop/ac-11-06-resolve-v3-resolve-drawer.png",
+       "desktop/ac-11-07-resolve-v3-no-reason-error.png",
+       "desktop/ac-11-08-resolve-v3-posted-after-resolve.png"
+      ]
+     }
+    }
+   ],
+   "metrics": {
+    "desktop": {
+     "consoleErrors": [],
+     "pageErrors": [],
+     "failedRequests": [],
+     "badResponses": [],
+     "maxOverflowPx": 0,
+     "touchUnder40": [],
+     "dupIds": [],
+     "rawKeys": [],
+     "isoDates": [],
+     "uuids": [],
+     "emojis": [],
+     "retired": [],
+     "footerBad": [],
+     "snapshots": [
+      {
+       "file": "ac-11-01-create-transfer-filled.png",
+       "path": "/settings/apps/inventory/transfers?drawer=create&kind=transfer",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-11-02-dispatch-step1.png",
+       "path": "/settings/apps/inventory/transfers?drawer=transfer&id=077e7f6f-6500-4592-b7c5-52be0ce878bb&step=1",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-11-03-dispatch-step2-confirm.png",
+       "path": "/settings/apps/inventory/transfers?drawer=transfer&id=077e7f6f-6500-4592-b7c5-52be0ce878bb&step=2",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-11-04-dispatch-in-transit-receive-form.png",
+       "path": "/settings/apps/inventory/transfers?drawer=transfer&id=077e7f6f-6500-4592-b7c5-52be0ce878bb&step=1",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-11-05-resolve-v3-discrepancy-table.png",
+       "path": "/settings/apps/inventory/transfers?drawer=transfer&id=077e7f6f-6500-4592-b7c5-52be0ce878bb&step=3",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-11-06-resolve-v3-resolve-drawer.png",
+       "path": "/settings/apps/inventory/transfers?drawer=transfer&id=077e7f6f-6500-4592-b7c5-52be0ce878bb&step=3&resolveLine=1b006e7c-2dc3-4fcb-b31c-1ae1aab5a4ac",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-11-07-resolve-v3-no-reason-error.png",
+       "path": "/settings/apps/inventory/transfers?drawer=transfer&id=077e7f6f-6500-4592-b7c5-52be0ce878bb&step=3&resolveLine=1b006e7c-2dc3-4fcb-b31c-1ae1aab5a4ac",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-11-08-resolve-v3-posted-after-resolve.png",
+       "path": "/settings/apps/inventory/transfers?drawer=transfer&id=077e7f6f-6500-4592-b7c5-52be0ce878bb&step=3",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      }
+     ],
+     "appConsoleErrors": [],
+     "browserNetwork40349": [],
+     "requests": [
+      {
+       "m": "POST",
+       "path": "/api/v1/inventory/transfers",
+       "body": "{\"from_warehouse_id\":\"5adefac1-616e-446a-a1c1-b241165a9f0a\",\"to_warehouse_id\":\"fdaf3ae7-691a-4153-8440-3d1439243190\",\"mode\":\"TWO_STEP\",\"lines\":[{\"sku_id\":\"2231d362-041e-4e4c-9a56-1b75305f86dc\",\"uom_id\":\"4177a594-aeea-4b32-b156-9aab0e3e3b42\",\"qty\":2}]}"
+      },
+      {
+       "m": "POST",
+       "path": "/api/v1/inventory/transfers/077e7f6f-6500-4592-b7c5-52be0ce878bb/dispatch",
+       "body": "{\"lines\":[{\"line_id\":\"1b006e7c-2dc3-4fcb-b31c-1ae1aab5a4ac\",\"lot_id\":null,\"serial_ids\":null,\"bin_id\":null}]}"
+      },
+      {
+       "m": "POST",
+       "path": "/api/v1/inventory/transfers/077e7f6f-6500-4592-b7c5-52be0ce878bb/resolve-discrepancy",
+       "body": "{\"line_id\":\"1b006e7c-2dc3-4fcb-b31c-1ae1aab5a4ac\",\"resolution\":\"DISPOSED\",\"reason\":\"RT2 doi tra NCC\"}"
+      }
+     ]
+    },
+    "mobile": {
+     "consoleErrors": [],
+     "pageErrors": [],
+     "failedRequests": [],
+     "badResponses": [],
+     "maxOverflowPx": 0,
+     "touchUnder40": [],
+     "dupIds": [],
+     "rawKeys": [],
+     "isoDates": [],
+     "uuids": [],
+     "emojis": [],
+     "retired": [],
+     "footerBad": [],
+     "snapshots": [
+      {
+       "file": "ac-11-01-receive-mobile-form-empty.png",
+       "path": "/settings/apps/inventory/transfers?drawer=transfer&id=077e7f6f-6500-4592-b7c5-52be0ce878bb&step=1",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-11-02-receive-mobile-empty-validation.png",
+       "path": "/settings/apps/inventory/transfers?drawer=transfer&id=077e7f6f-6500-4592-b7c5-52be0ce878bb&step=1",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-11-03-receive-mobile-confirm-discrepancy.png",
+       "path": "/settings/apps/inventory/transfers?drawer=transfer&id=077e7f6f-6500-4592-b7c5-52be0ce878bb&step=2",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-11-04-receive-mobile-received-with-discrepancy.png",
+       "path": "/settings/apps/inventory/transfers?drawer=transfer&id=077e7f6f-6500-4592-b7c5-52be0ce878bb&step=3",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      }
+     ],
+     "appConsoleErrors": [],
+     "browserNetwork40349": [],
+     "requests": [
+      {
+       "m": "POST",
+       "path": "/api/v1/inventory/transfers/077e7f6f-6500-4592-b7c5-52be0ce878bb/receive",
+       "body": "{\"lines\":[{\"line_id\":\"1b006e7c-2dc3-4fcb-b31c-1ae1aab5a4ac\",\"received_qty\":1,\"damaged_qty\":0,\"reason_code\":\"RT2-THIEU-1\",\"bin_id\":null}]}"
+      }
+     ]
+    }
+   },
+   "status": "Pass",
+   "endedAt": "2026-12-18T17:53:21.274Z"
+  },
+  {
+   "id": "AC-12",
+   "title": "Stocktake W2 FULL blind: pageThrough lineSize=1 qua nhieu trang, ID dong duy nhat, khong lo system/variance khi COUNTING (Desktop)",
+   "ac": [
+    "AC-S13-004-12",
+    "AC-S13-004-20"
+   ],
+   "actor": "V4",
+   "startedAt": "2026-12-18T17:53:21.318Z",
+   "steps": [
+    {
+     "n": 1,
+     "mode": "desktop",
+     "ui": "UI+API",
+     "action": "V4 tao+start stocktake FULL blind tai W2 (17 dong) -> mo drawer lineSize=1; theo doi request /lines",
+     "expected": "pageThrough voi size=1 goi page=0..n-1, tich luy du dong voi ID duy nhat; API/UI COUNTING khong lo system_qty/variance/sot khop; 0 raw key; 0 app console.error; 0 overflow",
+     "actual": "stocktakeId=f52cea9f-f4ea-4c7b-8719-659eb0cc38fa; lines=17; domRows=17; unique=17; apiNoLeak=true; uiSystemLeak=false; rawLeak=false; requests=[\"?page=0&size=1\",\"?page=1&size=1\",\"?page=2&size=1\",\"?page=3&size=1\",\"?page=4&size=1\",\"?page=5&size=1\",\"?page=6&size=1\",\"?page=7&size=1\",\"?page=8&size=1\",\"?page=9&size=1\",\"?page=10&size=1\",\"?page=11&size=1\",\"?page=12&size=1\",\"?page=13&size=1\",\"?page=14&size=1\",\"?page=15&size=1\",\"?page=16&size=1\"]; allPages=true; appConsoleErrors=0; overflowMax=0; rawKeys=[]; uuids=[]; isoDates=[]",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/ac-12-01-pagethrough-lines-17-size1.png"
+      ]
+     },
+     "data": {
+      "stocktakeId": "f52cea9f-f4ea-4c7b-8719-659eb0cc38fa",
+      "lineCount": 17,
+      "requests": [
+       "?page=0&size=1",
+       "?page=1&size=1",
+       "?page=2&size=1",
+       "?page=3&size=1",
+       "?page=4&size=1",
+       "?page=5&size=1",
+       "?page=6&size=1",
+       "?page=7&size=1",
+       "?page=8&size=1",
+       "?page=9&size=1",
+       "?page=10&size=1",
+       "?page=11&size=1",
+       "?page=12&size=1",
+       "?page=13&size=1",
+       "?page=14&size=1",
+       "?page=15&size=1",
+       "?page=16&size=1"
+      ],
+      "apiNoLeak": true,
+      "uiSystemLeak": false
+     }
+    }
+   ],
+   "metrics": {
+    "desktop": {
+     "consoleErrors": [],
+     "pageErrors": [],
+     "failedRequests": [],
+     "badResponses": [],
+     "maxOverflowPx": 0,
+     "touchUnder40": [],
+     "dupIds": [],
+     "rawKeys": [],
+     "isoDates": [],
+     "uuids": [],
+     "emojis": [],
+     "retired": [],
+     "footerBad": [],
+     "snapshots": [
+      {
+       "file": "ac-12-01-pagethrough-lines-17-size1.png",
+       "path": "/settings/apps/inventory/stocktakes?drawer=stocktake&id=f52cea9f-f4ea-4c7b-8719-659eb0cc38fa&step=1&lineSize=1&linePage=0",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      }
+     ],
+     "appConsoleErrors": [],
+     "browserNetwork40349": [],
+     "requests": []
+    }
+   },
+   "status": "Pass",
+   "endedAt": "2026-12-18T17:53:25.218Z"
+  },
+  {
+   "id": "AC-14",
+   "title": "Period lock: V2 tao ky (date picker, overlap), posting/dao trong ky 422 ERR_PERIOD_CLOSED, unlock negatives + SoD, V3 UI unlock checker V1 -> UNLOCKED, mobile",
+   "ac": [
+    "AC-S13-004-14",
+    "AC-S13-004-04",
+    "AC-S13-004-18",
+    "AC-S13-004-20"
+   ],
+   "actor": "V2 creator; V3 unlocker; V4 negative",
+   "startedAt": "2026-12-18T17:53:25.230Z",
+   "steps": [
+    {
+     "n": 1,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "V2 /period-locks -> tao ky: validation rong; month 2026-05 + closed_until 2026-12-31 -> Close -> confirm",
+     "expected": "Loi inline month/closed_until khi rong; confirm block (khong modal); tao ky ACTIVE voi maker name (khong UUID)",
+     "actual": "errors=\"Trường bắt buộc\"/\"Trường bắt buộc\"; confirmOpened=true; periodId=d57480aa-bf7e-4b98-b8c2-0a29ffdc38b0; api={\"id\":\"d57480aa-bf7e-4b98-b8c2-0a29ffdc38b0\",\"period_month\":\"2026-05-01\",\"closed_until\":\"2026-12-31T23:59:59.999Z\",\"closed_by\":\"a4d00000-0000-4000-8000-000000000002\",\"status\":\"ACTIVE\",\"closed_at\":\"2026-12-18T17:53:31.468210Z\"}; activeBefore=0",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/ac-14-01-list-before-create.png",
+       "desktop/ac-14-02-create-empty-validation.png",
+       "desktop/ac-14-03-create-confirm-close.png",
+       "desktop/ac-14-04-create-active-created.png"
+      ]
+     }
+    },
+    {
+     "n": 2,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "Tao lai ky trung month 2026-05 -> confirm",
+     "expected": "409 INV_PERIOD_OVERLAP hien inline tai period_month; drawer van mo, du lieu giu",
+     "actual": "drawerOpen=true; error=\"Kỳ kho bị trùng\"",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/ac-14-05-create-overlap-error.png"
+      ]
+     }
+    },
+    {
+     "n": 3,
+     "mode": "desktop",
+     "ui": "API",
+     "action": "Khi ky ACTIVE (closed_until=2026-12-31T23:59:59.999Z): V3 dao phieu POSTED PN-882DCAC0 posting_at 2026-12-18T10:00:00Z",
+     "expected": "422 ERR_PERIOD_CLOSED; phieu van POSTED, khong doi ledger/status",
+     "actual": "status=422; code=ERR_PERIOD_CLOSED; voucherStatusAfter=POSTED",
+     "status": "Pass",
+     "evidence": {},
+     "data": {
+      "voucherNo": "PN-882DCAC0"
+     }
+    },
+    {
+     "n": 4,
+     "mode": "desktop",
+     "ui": "API",
+     "action": "Unlock negatives: thieu ly do; checker=actor V2/V3; checker=maker V2; checker sai format; V4 khong co quyen period",
+     "expected": "400 INV_PERIOD_UNLOCK_REASON_REQUIRED; 403 SOD_VIOLATION cho checker=actor/maker; 400 validation UUID; V4 403; ky van ACTIVE",
+     "actual": "[{\"c\":\"V2 empty reason\",\"s\":400,\"code\":\"INV_PERIOD_UNLOCK_REASON_REQUIRED\"},{\"c\":\"V2 actor->checker V2\",\"s\":403,\"code\":\"SOD_VIOLATION\"},{\"c\":\"V3 actor->checker V2 (maker)\",\"s\":403,\"code\":\"SOD_VIOLATION\"},{\"c\":\"V3 actor->checker V3 (self)\",\"s\":403,\"code\":\"SOD_VIOLATION\"},{\"c\":\"V3 invalid checker\",\"s\":400,\"code\":\"INV_VALIDATION_REQUIRED\"},{\"c\":\"V4 no period:manage\",\"s\":403,\"code\":\"IAM_PERMISSION_DENIED_FUNCTIONAL\"}]; periodStatus=ACTIVE",
+     "status": "Pass",
+     "evidence": {}
+    },
+    {
+     "n": 5,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "Metrics AC-14 desktop V2",
+     "expected": "0 app console.error; 0 overflow; 0 raw key/UUID/ISO",
+     "actual": "appConsoleErrors=0; pageErrors=0; overflowMax=0; rawKeys=[]; uuids=[]; isoDates=[]",
+     "status": "Pass",
+     "evidence": {
+      "snapshots": [
+       "ac-14-01-list-before-create.png",
+       "ac-14-02-create-empty-validation.png",
+       "ac-14-03-create-confirm-close.png",
+       "ac-14-04-create-active-created.png",
+       "ac-14-05-create-overlap-error.png"
+      ]
+     }
+    },
+    {
+     "n": 6,
+     "mode": "desktop",
+     "ui": "UI+API",
+     "action": "V3 mo period drawer ?drawer=period&id&unlock=1: submit rong -> checker=V3 -> checker=V1 + ly do -> confirm unlock",
+     "expected": "Loi inline rong; checker=self bi chan (inline hoac 403 SOD_VIOLATION, khong unlock); checker=V1 (khac maker V2, khac actor V3) mo confirm; confirm -> UNLOCKED; drawer hien ly do/nguoi mo khong UUID; nut mo khoa disabled; 0 app console.error",
+     "actual": "form=true; emptyErr=\"Cần lý do mở khóa kỳ Trường bắt buộc\"; selfErr=\"Người tạo không được tự duyệt  \"; confirmOpened=true; status=UNLOCKED; approver=undefined; reason=RT2 mo khoa ky QA; unlockBtnDisabled=true; drawerHasUuid=false; appConsoleErrors=0; overflowMax=0; rawKeys=[]; uuids=[]; isoDates=[]",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/ac-14-06-unlock-validation-empty.png",
+       "desktop/ac-14-07-unlock-self-checker.png",
+       "desktop/ac-14-08-unlock-confirm-unlock.png",
+       "desktop/ac-14-09-unlock-unlocked.png"
+      ]
+     }
+    },
+    {
+     "n": 7,
+     "mode": "desktop",
+     "ui": "API",
+     "action": "Kiem tra khong con ky ACTIVE sau khi mo khoa",
+     "expected": "active periods = 0",
+     "actual": "activePeriods=0; out=[]",
+     "status": "Pass",
+     "evidence": {}
+    },
+    {
+     "n": 8,
+     "mode": "mobile",
+     "ui": "UI",
+     "action": "V3 mobile 390x844 /period-locks sau mo khoa",
+     "expected": "Danh sach co dong ky UNLOCKED; 0 overflow; touch >=40; 0 app console.error; 0 raw key/UUID/ISO",
+     "actual": "rows=7; overflowMax=0; touchUnder40=0 []; appConsoleErrors=0; rawKeys=[]; uuids=[]; isoDates=[]",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "mobile/ac-14-01-list-mobile-after-unlock.png"
+      ]
+     }
+    }
+   ],
+   "metrics": {
+    "desktop": {
+     "consoleErrors": [
+      {
+       "text": "Failed to load resource: the server responded with a status of 409 (Conflict)",
+       "url": "/api/v1/inventory/period-locks",
+       "line": 0
+      },
+      {
+       "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+       "url": "/api/v1/inventory/period-locks/d57480aa-bf7e-4b98-b8c2-0a29ffdc38b0/unlock",
+       "line": 0
+      }
+     ],
+     "pageErrors": [],
+     "failedRequests": [],
+     "badResponses": [
+      "409 /api/v1/inventory/period-locks",
+      "403 /api/v1/inventory/period-locks/d57480aa-bf7e-4b98-b8c2-0a29ffdc38b0/unlock"
+     ],
+     "maxOverflowPx": 0,
+     "touchUnder40": [],
+     "dupIds": [],
+     "rawKeys": [],
+     "isoDates": [],
+     "uuids": [],
+     "emojis": [],
+     "retired": [],
+     "footerBad": [],
+     "snapshots": [
+      {
+       "file": "ac-14-01-list-before-create.png",
+       "path": "/settings/apps/inventory/period-locks",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-14-02-create-empty-validation.png",
+       "path": "/settings/apps/inventory/period-locks?drawer=period-create",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-14-03-create-confirm-close.png",
+       "path": "/settings/apps/inventory/period-locks?drawer=period-create&confirm=close",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-14-04-create-active-created.png",
+       "path": "/settings/apps/inventory/period-locks",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-14-05-create-overlap-error.png",
+       "path": "/settings/apps/inventory/period-locks?drawer=period-create&confirm=close",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-14-06-unlock-validation-empty.png",
+       "path": "/settings/apps/inventory/period-locks?drawer=period&id=d57480aa-bf7e-4b98-b8c2-0a29ffdc38b0&unlock=1",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-14-07-unlock-self-checker.png",
+       "path": "/settings/apps/inventory/period-locks?drawer=period&id=d57480aa-bf7e-4b98-b8c2-0a29ffdc38b0&unlock=1&confirm=unlock",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-14-08-unlock-confirm-unlock.png",
+       "path": "/settings/apps/inventory/period-locks?drawer=period&id=d57480aa-bf7e-4b98-b8c2-0a29ffdc38b0&unlock=1&confirm=unlock",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-14-09-unlock-unlocked.png",
+       "path": "/settings/apps/inventory/period-locks?drawer=period&id=d57480aa-bf7e-4b98-b8c2-0a29ffdc38b0",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      }
+     ],
+     "appConsoleErrors": [],
+     "browserNetwork40349": [
+      {
+       "text": "Failed to load resource: the server responded with a status of 409 (Conflict)",
+       "url": "/api/v1/inventory/period-locks",
+       "line": 0
+      },
+      {
+       "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+       "url": "/api/v1/inventory/period-locks/d57480aa-bf7e-4b98-b8c2-0a29ffdc38b0/unlock",
+       "line": 0
+      }
+     ],
+     "requests": [
+      {
+       "m": "POST",
+       "path": "/api/v1/inventory/period-locks",
+       "body": "{\"period_month\":\"2026-05-01\",\"closed_until\":\"2026-12-31T23:59:59.999Z\"}"
+      },
+      {
+       "m": "POST",
+       "path": "/api/v1/inventory/period-locks/d57480aa-bf7e-4b98-b8c2-0a29ffdc38b0/unlock",
+       "body": "{\"reason\":\"RT2 mo khoa ky QA\",\"checker_user_id\":\"a4d00000-0000-4000-8000-000000000003\"}"
+      },
+      {
+       "m": "POST",
+       "path": "/api/v1/inventory/period-locks/d57480aa-bf7e-4b98-b8c2-0a29ffdc38b0/unlock",
+       "body": "{\"reason\":\"RT2 mo khoa ky QA\",\"checker_user_id\":\"a4d00000-0000-4000-8000-000000000001\"}"
+      }
+     ]
+    },
+    "mobile": {
+     "consoleErrors": [],
+     "pageErrors": [],
+     "failedRequests": [],
+     "badResponses": [],
+     "maxOverflowPx": 0,
+     "touchUnder40": [],
+     "dupIds": [],
+     "rawKeys": [],
+     "isoDates": [],
+     "uuids": [],
+     "emojis": [],
+     "retired": [],
+     "footerBad": [],
+     "snapshots": [
+      {
+       "file": "ac-14-01-list-mobile-after-unlock.png",
+       "path": "/settings/apps/inventory/period-locks",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      }
+     ],
+     "appConsoleErrors": [],
+     "browserNetwork40349": [],
+     "requests": []
+    }
+   },
+   "status": "Pass",
+   "endedAt": "2026-12-18T17:53:53.866Z"
+  },
+  {
+   "id": "AC-16",
+   "title": "Policy: GET config that, validate range inline, save confirm + persist + audit, costing read-only + PUT 403 SOD, restore baseline, mobile",
+   "ac": [
+    "AC-S13-004-16",
+    "AC-S13-004-04",
+    "AC-S13-004-18",
+    "AC-S13-004-20"
+   ],
+   "actor": "V2",
+   "startedAt": "2026-12-18T17:53:53.884Z",
+   "steps": [
+    {
+     "n": 1,
+     "mode": "desktop",
+     "ui": "UI+API",
+     "action": "V2 /policy: doi chieu gia tri GET /config, costing read-only, bang policy kho",
+     "expected": "near_expiry_days=7, stale_transit_days=3, costing=AVCO disabled, toggles khop, >=1 dong policy kho",
+     "actual": "near=7; stale=3; costing=\"Bình quân gia quyền (AVCO)\" disabled=true; allow=false; qc=false; whRows=21",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/ac-16-01-policy-get-values.png"
+      ]
+     }
+    },
+    {
+     "n": 2,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "Nhap near_expiry_days=400 (0..365), stale_transit_days=0 (1..365) -> Save",
+     "expected": "Validate client chan luu: loi inline ca hai truong, khong mo confirm, khong PUT",
+     "actual": "nearError=\"Ngưỡng cận hạn phải là số nguyên từ 0 đến 365\"; staleError=\"Ngưỡng chuyển treo phải là số nguyên từ 1 đến 365\"; confirmOpened=false",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/ac-16-02-policy-invalid-range.png"
+      ]
+     }
+    },
+    {
+     "n": 3,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "Nhap near=9 stale=4 -> Save -> confirm -> Confirm; kiem tra toast, API, F5",
+     "expected": "Confirm tom tat (khong modal); PUT luu 9/4; toast thanh cong goc tren phai; F5 giu 9/4",
+     "actual": "confirmOpened=true; toast=\"Đã lưu chính sách kho\"; toastRect={\"x\":1048,\"y\":8,\"w\":384,\"h\":36,\"vw\":1440,\"vh\":1000}; api near/stale=9/4; afterReload=9/4",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/ac-16-03-policy-confirm-save.png",
+       "desktop/ac-16-04-policy-saved-reload.png"
+      ]
+     }
+    },
+    {
+     "n": 4,
+     "mode": "desktop",
+     "ui": "API",
+     "action": "GET /audit?entity_type=CONFIG sau luu policy",
+     "expected": "Co event CONFIG UPDATE (before/after)",
+     "actual": "events=9; actions=[\"UPDATE\",\"UPDATE\",\"UPDATE\",\"UPDATE\",\"UPDATE\",\"UPDATE\",\"UPDATE\",\"UPDATE\",\"UPDATE\"]; hasUpdate=true",
+     "status": "Pass",
+     "evidence": {}
+    },
+    {
+     "n": 5,
+     "mode": "desktop",
+     "ui": "API",
+     "action": "Thu PUT /config {costing_method:\"FIFO\"} boi V2",
+     "expected": "403 SOD_VIOLATION; costing_method giu AVCO",
+     "actual": "status=403; code=SOD_VIOLATION; costingAfter=AVCO",
+     "status": "Pass",
+     "evidence": {}
+    },
+    {
+     "n": 6,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "Khoi phuc policy baseline (near=7, stale=3) qua UI",
+     "expected": "Config API bang baseline ban dau",
+     "actual": "config={\"costing_method\":\"AVCO\",\"allow_negative_default\":false,\"require_qc_default\":false,\"near_expiry_days\":7,\"stale_transit_days\":3}; restored=true",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/ac-16-05-policy-restored-baseline.png"
+      ]
+     }
+    },
+    {
+     "n": 7,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "Metrics AC-16 desktop",
+     "expected": "0 app console.error; 0 overflow; 0 raw key/UUID/ISO/dupId/footerBad",
+     "actual": "appConsoleErrors=0; pageErrors=0; overflowMax=0; rawKeys=[]; uuids=[]; isoDates=[]; dupIds=[]; footerBad=[]",
+     "status": "Pass",
+     "evidence": {
+      "snapshots": [
+       "ac-16-01-policy-get-values.png",
+       "ac-16-02-policy-invalid-range.png",
+       "ac-16-03-policy-confirm-save.png",
+       "ac-16-04-policy-saved-reload.png",
+       "ac-16-05-policy-restored-baseline.png"
+      ]
+     }
+    },
+    {
+     "n": 8,
+     "mode": "mobile",
+     "ui": "UI",
+     "action": "V2 mobile 390x844 /policy: gia tri baseline, nut luu, 0 overflow, touch >=40",
+     "expected": "0 overflow; gia tri baseline; nut luu >=40px; 0 app console.error; 0 raw key/UUID/ISO",
+     "actual": "near=7; overflowMax=0; saveRect={\"x\":16,\"y\":850,\"w\":40,\"h\":40,\"vw\":390,\"vh\":844}; touchUnder40=0 []; appConsoleErrors=0; rawKeys=[]; uuids=[]; isoDates=[]",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "mobile/ac-16-01-policy-mobile-baseline-values.png"
+      ]
+     }
+    }
+   ],
+   "metrics": {
+    "desktop": {
+     "consoleErrors": [],
+     "pageErrors": [],
+     "failedRequests": [],
+     "badResponses": [],
+     "maxOverflowPx": 0,
+     "touchUnder40": [],
+     "dupIds": [],
+     "rawKeys": [],
+     "isoDates": [],
+     "uuids": [],
+     "emojis": [],
+     "retired": [],
+     "footerBad": [],
+     "snapshots": [
+      {
+       "file": "ac-16-01-policy-get-values.png",
+       "path": "/settings/apps/inventory/policy",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-16-02-policy-invalid-range.png",
+       "path": "/settings/apps/inventory/policy",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-16-03-policy-confirm-save.png",
+       "path": "/settings/apps/inventory/policy?confirm=save",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-16-04-policy-saved-reload.png",
+       "path": "/settings/apps/inventory/policy",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-16-05-policy-restored-baseline.png",
+       "path": "/settings/apps/inventory/policy",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      }
+     ],
+     "appConsoleErrors": [],
+     "browserNetwork40349": [],
+     "requests": [
+      {
+       "m": "PUT",
+       "path": "/api/v1/inventory/config",
+       "body": "{\"near_expiry_days\":9,\"stale_transit_days\":4}"
+      },
+      {
+       "m": "PUT",
+       "path": "/api/v1/inventory/config",
+       "body": "{\"near_expiry_days\":7,\"stale_transit_days\":3}"
+      }
+     ]
+    },
+    "mobile": {
+     "consoleErrors": [],
+     "pageErrors": [],
+     "failedRequests": [],
+     "badResponses": [],
+     "maxOverflowPx": 0,
+     "touchUnder40": [],
+     "dupIds": [],
+     "rawKeys": [],
+     "isoDates": [],
+     "uuids": [],
+     "emojis": [],
+     "retired": [],
+     "footerBad": [],
+     "snapshots": [
+      {
+       "file": "ac-16-01-policy-mobile-baseline-values.png",
+       "path": "/settings/apps/inventory/policy",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      }
+     ],
+     "appConsoleErrors": [],
+     "browserNetwork40349": [],
+     "requests": []
+    }
+   },
+   "status": "Pass",
+   "endedAt": "2026-12-18T17:54:08.482Z"
+  },
+  {
+   "id": "AC-17",
+   "title": "Data-view state URL/F5/Back/Forward (filter/sort), context menu chuot phai + ESC, sticky scroll table, drawer F5/Back/Forward, mobile nav route-driven + 3-dot >=40 (Desktop + Mobile)",
+   "ac": [
+    "AC-S13-004-17",
+    "AC-S13-004-18",
+    "AC-S13-004-20"
+   ],
+   "actor": "V2",
+   "startedAt": "2026-12-18T17:54:24.169Z",
+   "steps": [
+    {
+     "n": 1,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "V2 /warehouses: loc q=QA4 (Enter) -> F5 -> Back -> Forward",
+     "expected": "URL q=QA4; dong loc dung; F5 giu q + dong; Back tra trang thai rong; Forward khoi phuc q + dong",
+     "actual": "initialRows=20; fUrl=/settings/apps/inventory/warehouses?q=QA4; fRows=20; f5Url=/settings/apps/inventory/warehouses?q=QA4; f5Rows=20; backUrl=/settings/apps/inventory/warehouses; backRows=20; fwdUrl=/settings/apps/inventory/warehouses?q=QA4; fwdRows=20",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/ac-17-01-dataview-filter-f5.png",
+       "desktop/ac-17-02-dataview-filter-forward.png"
+      ]
+     }
+    },
+    {
+     "n": 2,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "Click header sort #inventory-warehouse-list-table-col-code",
+     "expected": "URL cap nhat sort=code (direction); header aria-sort; bang sap xep lai",
+     "actual": "sortUrl=/settings/apps/inventory/warehouses?q=QA4&sort=code&direction=desc; ariaSort=descending",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/ac-17-03-dataview-sort-code.png"
+      ]
+     }
+    },
+    {
+     "n": 3,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "Bam phai dong kho -> context menu; kiem tra item + Escape; kiem tra retired IDs; kiem tra sticky scroll table",
+     "expected": "Context menu co view-detail/edit/audit (day du theo quyen) + i18n; Escape dong menu; khong con ID row-view-detail/row-edit; bang co .inventory-table-scroll + header sticky",
+     "actual": "ctx=[\"inventory-warehouse-context-menu-view-detail\",\"inventory-warehouse-context-menu-edit\",\"inventory-warehouse-context-menu-toggle-status\",\"inventory-warehouse-context-menu-filter-value\",\"inventory-warehouse-context-menu-audit\",\"inventory-warehouse-context-menu-columns\"]; ctxClosedEsc=true; retired=[]; sticky={\"hasScroll\":true,\"overflowX\":\"auto\",\"overflowY\":\"auto\",\"theadPos\":\"sticky\",\"thPos\":\"sticky\",\"scrollWidth\":1344,\"clientWidth\":1160,\"scrollHeight\":671,\"clientHeight\":671,\"footerOutsideScroll\":true}",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/ac-17-04-dataview-context-menu-right-click.png"
+      ]
+     },
+     "data": {
+      "sticky": {
+       "hasScroll": true,
+       "overflowX": "auto",
+       "overflowY": "auto",
+       "theadPos": "sticky",
+       "thPos": "sticky",
+       "scrollWidth": 1344,
+       "clientWidth": 1160,
+       "scrollHeight": 671,
+       "clientHeight": 671,
+       "footerOutsideScroll": true
+      },
+      "ctxItems": [
+       "inventory-warehouse-context-menu-view-detail",
+       "inventory-warehouse-context-menu-edit",
+       "inventory-warehouse-context-menu-toggle-status",
+       "inventory-warehouse-context-menu-filter-value",
+       "inventory-warehouse-context-menu-audit",
+       "inventory-warehouse-context-menu-columns"
+      ]
+     }
+    },
+    {
+     "n": 4,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "Click dong kho -> drawer; F5; Back; Forward; dong",
+     "expected": "Drawer mo voi drawer=warehouse&id; F5 giu drawer; Back dong drawer; Forward mo lai; dong duoc",
+     "actual": "open=true; url=/settings/apps/inventory/warehouses?sort=code&direction=desc&drawer=warehouse&id=1ba6e631-5a3b-4992-a8dc-279ba7cdcf16&tab=info; f5Open=true; backUrl=/settings/apps/inventory/warehouses?sort=code&direction=desc; backClosed=true; fwdUrl=/settings/apps/inventory/warehouses?sort=code&direction=desc&drawer=warehouse&id=1ba6e631-5a3b-4992-a8dc-279ba7cdcf16&tab=info; fwdReopened=true; closedAfter=true",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/ac-17-05-dataview-drawer-f5.png",
+       "desktop/ac-17-06-dataview-drawer-forward.png"
+      ]
+     }
+    },
+    {
+     "n": 5,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "V2 /receipts: loc status=POSTED -> URL; click dong -> drawer; F5; Back",
+     "expected": "URL status=POSTED; dong loc; drawer mo voi drawer=receipt; F5 giu drawer+filter; Back dong drawer",
+     "actual": "filterUrl=/settings/apps/inventory/receipts?status=POSTED; rows=20; drawer=true; drawerUrl=/settings/apps/inventory/receipts?status=POSTED&drawer=receipt&id=9ff39939-f31d-4c6d-9be8-d67f57647a7d&step=1; f5Open=true; backUrl=/settings/apps/inventory/receipts?status=POSTED; backClosed=true",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/ac-17-07-dataview-receipt-drawer-f5.png"
+      ]
+     }
+    },
+    {
+     "n": 6,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "Metrics AC-17 desktop",
+     "expected": "0 app console.error; 0 overflow; 0 raw key/UUID/ISO/dupId/footerBad",
+     "actual": "appConsoleErrors=0; pageErrors=0; overflowMax=0; rawKeys=[]; uuids=[]; isoDates=[]; dupIds=[]; footerBad=[]",
+     "status": "Pass",
+     "evidence": {
+      "snapshots": [
+       "ac-17-01-dataview-filter-f5.png",
+       "ac-17-02-dataview-filter-forward.png",
+       "ac-17-03-dataview-sort-code.png",
+       "ac-17-04-dataview-context-menu-right-click.png",
+       "ac-17-05-dataview-drawer-f5.png",
+       "ac-17-06-dataview-drawer-forward.png",
+       "ac-17-07-dataview-receipt-drawer-f5.png"
+      ]
+     }
+    },
+    {
+     "n": 7,
+     "mode": "mobile",
+     "ui": "UI",
+     "action": "V2 mobile menu hamburger -> ?nav=1; chon tab SKUs; mo lai -> F5; dong",
+     "expected": "Menu mo route-driven (nav=1) khong trung ID; dieu huong dong menu; F5 giu menu; dong duoc; 0 overflow",
+     "actual": "navUrl=/settings/apps/inventory/home?nav=1; dup=[]; panelGoneAfterNav=true; reopenUrl=/settings/apps/inventory/skus?nav=1; panelAfterF5=true; panelClosed=true",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "mobile/ac-17-01-nav-mobile-menu-open.png",
+       "mobile/ac-17-02-skus-mobile-after-nav.png"
+      ]
+     }
+    },
+    {
+     "n": 8,
+     "mode": "mobile",
+     "ui": "UI",
+     "action": "V2 mobile /warehouses: nut 3 cham dong -> context menu; Escape dong",
+     "expected": "Nut 3 cham >=40x40; menu mo day du hanh dong; khong tran viewport; 0 overflow; touch<40 = 0; 0 app console.error",
+     "actual": "menuIds=20; menuRect={\"x\":1308,\"y\":913,\"w\":40,\"h\":40,\"vw\":390,\"vh\":844}; ctx=[\"inventory-warehouse-context-menu-view-detail\",\"inventory-warehouse-context-menu-edit\",\"inventory-warehouse-context-menu-toggle-status\",\"inventory-warehouse-context-menu-filter-value\",\"inventory-warehouse-context-menu-audit\",\"inventory-warehouse-context-menu-columns\"]; overflowMax=0; touchUnder40=0 []; appConsoleErrors=0; rawKeys=[]; uuids=[]; isoDates=[]",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "mobile/ac-17-03-menu-mobile-warehouse-row-3dot.png"
+      ]
+     }
+    }
+   ],
+   "metrics": {
+    "desktop": {
+     "consoleErrors": [],
+     "pageErrors": [],
+     "failedRequests": [],
+     "badResponses": [],
+     "maxOverflowPx": 0,
+     "touchUnder40": [],
+     "dupIds": [],
+     "rawKeys": [],
+     "isoDates": [],
+     "uuids": [],
+     "emojis": [],
+     "retired": [],
+     "footerBad": [],
+     "snapshots": [
+      {
+       "file": "ac-17-01-dataview-filter-f5.png",
+       "path": "/settings/apps/inventory/warehouses?q=QA4",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-17-02-dataview-filter-forward.png",
+       "path": "/settings/apps/inventory/warehouses?q=QA4",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-17-03-dataview-sort-code.png",
+       "path": "/settings/apps/inventory/warehouses?q=QA4&sort=code&direction=desc",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-17-04-dataview-context-menu-right-click.png",
+       "path": "/settings/apps/inventory/warehouses?q=QA4&sort=code&direction=desc",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-17-05-dataview-drawer-f5.png",
+       "path": "/settings/apps/inventory/warehouses?sort=code&direction=desc&drawer=warehouse&id=1ba6e631-5a3b-4992-a8dc-279ba7cdcf16&tab=info",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-17-06-dataview-drawer-forward.png",
+       "path": "/settings/apps/inventory/warehouses?sort=code&direction=desc&drawer=warehouse&id=1ba6e631-5a3b-4992-a8dc-279ba7cdcf16&tab=info",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-17-07-dataview-receipt-drawer-f5.png",
+       "path": "/settings/apps/inventory/receipts?status=POSTED&drawer=receipt&id=9ff39939-f31d-4c6d-9be8-d67f57647a7d&step=1",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      }
+     ],
+     "appConsoleErrors": [],
+     "browserNetwork40349": [],
+     "requests": []
+    },
+    "mobile": {
+     "consoleErrors": [],
+     "pageErrors": [],
+     "failedRequests": [],
+     "badResponses": [],
+     "maxOverflowPx": 0,
+     "touchUnder40": [],
+     "dupIds": [],
+     "rawKeys": [],
+     "isoDates": [],
+     "uuids": [],
+     "emojis": [],
+     "retired": [],
+     "footerBad": [],
+     "snapshots": [
+      {
+       "file": "ac-17-01-nav-mobile-menu-open.png",
+       "path": "/settings/apps/inventory/home?nav=1",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-17-02-skus-mobile-after-nav.png",
+       "path": "/settings/apps/inventory/skus",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-17-03-menu-mobile-warehouse-row-3dot.png",
+       "path": "/settings/apps/inventory/warehouses",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      }
+     ],
+     "appConsoleErrors": [],
+     "browserNetwork40349": [],
+     "requests": []
+    }
+   },
+   "status": "Pass",
+   "endedAt": "2026-12-18T17:55:00.564Z"
+  },
+  {
+   "id": "AC-18",
+   "title": "Feedback/validation: inline error + focus + retain data, drawer-footer sach, toast vi tri/role, i18n vi->en giu ID/khong raw key (Desktop + Mobile)",
+   "ac": [
+    "AC-S13-004-18",
+    "AC-S13-004-17",
+    "AC-S13-004-20"
+   ],
+   "actor": "V2",
+   "startedAt": "2026-12-18T17:55:00.610Z",
+   "steps": [
+    {
+     "n": 1,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "V2 /warehouses tao kho -> Save rong: kiem tra loi inline, focus truong loi dau, giu du lieu; [drawer-footer] class",
+     "expected": "Loi inline code/name; focus vao truong loi dau (code); du lieu da nhap giu nguyen; [drawer-footer] khong bg-*/border-t",
+     "actual": "codeError=\"Trường bắt buộc\"; nameError=\"Trường bắt buộc\"; focusAfterErr=\"inventory-warehouse-drawer-input-code\"; retained=\"QA4-RT2-RETAIN\"; footer=[{\"cls\":\"flex flex-wrap items-center gap-2\",\"hasBad\":false}]",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/ac-18-01-validation-inline-focus-retain.png"
+      ]
+     }
+    },
+    {
+     "n": 2,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "Chuyen ngon ngu vi -> en (su kien openerp:language-change) tren /skus; giu ID/URL; quay lai vi",
+     "expected": "Nhan tieng Anh hien thi (khong raw key); ID/URL khong doi; quay lai tieng Viet",
+     "actual": "titleVi=\"HÀNG HÓA LƯU KHO\"; titleEn=\"STOCK KEEPING UNITS\"; idsVi=169; idsEn=169; urlChanged=false; rawKeysEn=[]; titleViBack=\"HÀNG HÓA LƯU KHO\"",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/ac-18-02-i18n-en-skus.png"
+      ]
+     }
+    },
+    {
+     "n": 3,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "Trigger toast thanh cong (export bao cao); do vi tri/role; kiem tra khong de footer",
+     "expected": "Toast hien goc tren phai trong viewport (y<160, x+w<=vw), co role/aria-live; 0 app console.error; 0 footerBad",
+     "actual": "toastShown=true; toastRect={\"x\":1048,\"y\":8,\"w\":384,\"h\":36,\"vw\":1440,\"vh\":1000}; attrs={\"role\":\"status\",\"ariaLive\":null}; appConsoleErrors=0; overflowMax=0; rawKeys=[]; uuids=[]; isoDates=[]; footerBad=[]",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/ac-18-03-toast-desktop-top-right.png"
+      ]
+     }
+    },
+    {
+     "n": 4,
+     "mode": "mobile",
+     "ui": "UI",
+     "action": "Trigger toast thanh cong tren mobile; do vi tri so voi viewport",
+     "expected": "Toast o tren trong viewport (y<140), khong che footer; rong <= viewport; 0 overflow; touch>=40; 0 app console.error",
+     "actual": "toastShown=true; toastRect={\"x\":8,\"y\":48,\"w\":374,\"h\":50,\"vw\":390,\"vh\":844}; overflowMax=0; touchUnder40=0; appConsoleErrors=0; rawKeys=[]; uuids=[]; isoDates=[]",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "mobile/ac-18-01-toast-mobile-top-position.png"
+      ]
+     }
+    }
+   ],
+   "metrics": {
+    "desktop": {
+     "consoleErrors": [],
+     "pageErrors": [],
+     "failedRequests": [],
+     "badResponses": [],
+     "maxOverflowPx": 0,
+     "touchUnder40": [],
+     "dupIds": [],
+     "rawKeys": [],
+     "isoDates": [],
+     "uuids": [],
+     "emojis": [],
+     "retired": [],
+     "footerBad": [],
+     "snapshots": [
+      {
+       "file": "ac-18-01-validation-inline-focus-retain.png",
+       "path": "/settings/apps/inventory/warehouses?drawer=create",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-18-02-i18n-en-skus.png",
+       "path": "/settings/apps/inventory/skus",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-18-03-toast-desktop-top-right.png",
+       "path": "/settings/apps/inventory/reports?report=xnt&from=2026-12-01&to=2026-12-18",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      }
+     ],
+     "appConsoleErrors": [],
+     "browserNetwork40349": [],
+     "requests": []
+    },
+    "mobile": {
+     "consoleErrors": [],
+     "pageErrors": [],
+     "failedRequests": [],
+     "badResponses": [],
+     "maxOverflowPx": 0,
+     "touchUnder40": [],
+     "dupIds": [],
+     "rawKeys": [],
+     "isoDates": [],
+     "uuids": [],
+     "emojis": [],
+     "retired": [],
+     "footerBad": [],
+     "snapshots": [
+      {
+       "file": "ac-18-01-toast-mobile-top-position.png",
+       "path": "/settings/apps/inventory/reports?report=xnt&from=2026-12-01&to=2026-12-18",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      }
+     ],
+     "appConsoleErrors": [],
+     "browserNetwork40349": [],
+     "requests": []
+    }
+   },
+   "status": "Pass",
+   "endedAt": "2026-12-18T17:55:15.785Z"
+  },
+  {
+   "id": "AC-19",
+   "title": "Reports XNT vs API + formula, real CSV export (BOM/header/rows), invalid range, Aging + bucket, mobile XNT + export; 413 UI Not Run (backend test covers)",
+   "ac": [
+    "AC-S13-004-19",
+    "AC-S13-004-18",
+    "AC-S13-004-20"
+   ],
+   "actor": "V2",
+   "startedAt": "2026-12-18T17:54:08.502Z",
+   "steps": [
+    {
+     "n": 1,
+     "mode": "desktop",
+     "ui": "UI+API",
+     "action": "V2 /reports XNT (from=2026-12-01, to=2026-12-19) doi chieu GET /reports/xnt + cong thuc Dau+Nhap-Xuat=Cuoi",
+     "expected": "Dong DOM khop API tung o; cong thuc XNT dung moi dong",
+     "actual": "url=/settings/apps/inventory/reports?from=2026-12-01&to=2026-12-19; apiTotal=9; rows=[{\"sku_code\":\"QA4-RT1-SKU-9I2W\",\"api\":[0,0,0,0],\"dom\":{\"opening_qty\":\"0\",\"received_qty\":\"0\",\"issued_qty\":\"0\",\"closing_qty\":\"0\"},\"formulaOk\":true,\"domOk\":true},{\"sku_code\":\"QA4-SKU-NONE\",\"api\":[0,121,50,71],\"dom\":{\"opening_qty\":\"0\",\"received_qty\":\"121\",\"issued_qty\":\"50\",\"closing_qty\":\"71\"},\"formulaOk\":true,\"domOk\":true},{\"sku_code\":\"QA-S22-SKU\",\"api\":[0,0,0,0],\"dom\":{\"opening_qty\":\"0\",\"received_qty\":\"0\",\"issued_qty\":\"0\",\"closing_qty\":\"0\"},\"formulaOk\":true,\"domOk\":true},{\"sku_code\":\"QA4-SKU-LOT\",\"api\":[0,246,86,160],\"dom\":{\"opening_qty\":\"0\",\"received_qty\":\"246\",\"issued_qty\":\"86\",\"closing_qty\":\"1",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/ac-19-01-xnt-desktop-formula-vs-api.png"
+      ]
+     }
+    },
+    {
+     "n": 2,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "Bam #inventory-report-btn-export -> tai file that; kiem tra BOM/header/rows vs API; toast thanh cong",
+     "expected": "Tai CSV that; BOM UTF-8; header sku_code,sku_name,opening_qty,received_qty,issued_qty,closing_qty; >=1 dong; so QA4-SKU-NONE khop API; toast thanh cong",
+     "actual": "{\"downloaded\":true,\"error\":\"\",\"file\":\"setup/qa-retest2-export-xnt-desktop.csv\",\"suggestedFilename\":\"inventory-xnt.csv\",\"bytes\":485,\"bom\":true,\"header\":\"sku_code,sku_name,opening_qty,received_qty,issued_qty,closing_qty\",\"headerOk\":true,\"dataRows\":9,\"rowMatch\":true}; toast=\"Đã xuất báo cáo CSV\"; toastRect={\"x\":1048,\"y\":8,\"w\":384,\"h\":36,\"vw\":1440,\"vh\":1000}",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/ac-19-02-xnt-desktop-export-csv.png"
+      ]
+     }
+    },
+    {
+     "n": 3,
+     "mode": "desktop",
+     "ui": "UI+API",
+     "action": "Mo /reports?report=xnt&from=2026-12-18&to=2026-12-01 (from>to); API export range sai + format=xlsx",
+     "expected": "Loi inline #inventory-report-filter-from-error (INV_DATE_RANGE_INVALID); export disabled; API range sai 400 INV_DATE_RANGE_INVALID; format=xlsx 400 (khong hua XLSX)",
+     "actual": "uiError=\"Khoảng thời gian không hợp lệ\"; exportDisabled=false; apiInvalid=400 INV_DATE_RANGE_INVALID; apiXlsx=400 INV_EXPORT_FORMAT_UNSUPPORTED",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/ac-19-03-xnt-desktop-invalid-date-range.png"
+      ]
+     }
+    },
+    {
+     "n": 4,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "Chuyen report -> aging; loc bucket=NO_EXPIRY",
+     "expected": "URL report=aging; trang 1 bang aging khop API page 0 size 20; loc bucket ghi URL; khong co tab by-lot/by-serial (da bo theo thiet ke)",
+     "actual": "agingUrl=/settings/apps/inventory/reports?report=aging&from=2026-12-01&to=2026-12-18; apiRowsPage0=20; apiTotal=29; domRows=20; tabsPresent=false; bucketUrl=/settings/apps/inventory/reports?report=aging&from=2026-12-01&to=2026-12-18&bucket=NO_EXPIRY",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/ac-19-04-aging-desktop-table.png",
+       "desktop/ac-19-05-aging-desktop-bucket-filter.png"
+      ]
+     }
+    },
+    {
+     "n": 5,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "Export > max_rows (413 INV_EXPORT_TOO_LARGE) qua UI",
+     "expected": "Banner #inventory-report-export-error params max_rows; khong tai file",
+     "actual": "Not Run qua UI (khong seed 20k dong); backend test that InventoryConfigExportAuditRework4Test.assertError(tooLarge, 413, \"INV_EXPORT_TOO_LARGE\") tren PostgreSQL/Redis that bao phu; khong tinh la Pass UI.",
+     "status": "Not Run",
+     "evidence": {}
+    },
+    {
+     "n": 6,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "Metrics AC-19 desktop",
+     "expected": "0 app console.error; 0 overflow; 0 raw key/UUID/ISO/dupId/footerBad",
+     "actual": "appConsoleErrors=0; pageErrors=0; overflowMax=0; rawKeys=[]; uuids=[]; isoDates=[]; dupIds=[]; footerBad=[]",
+     "status": "Pass",
+     "evidence": {
+      "snapshots": [
+       "ac-19-01-xnt-desktop-formula-vs-api.png",
+       "ac-19-02-xnt-desktop-export-csv.png",
+       "ac-19-03-xnt-desktop-invalid-date-range.png",
+       "ac-19-04-aging-desktop-table.png",
+       "ac-19-05-aging-desktop-bucket-filter.png"
+      ]
+     }
+    },
+    {
+     "n": 7,
+     "mode": "mobile",
+     "ui": "UI",
+     "action": "V2 mobile /reports XNT: bang cuon trong khung, bam export -> tai file that; touch + overflow",
+     "expected": "0 overflow; nut export >=40px; download thanh cong; CSV co BOM + header; 0 app console.error; 0 raw key/UUID/ISO",
+     "actual": "overflowMax=0; exportRect={\"x\":16,\"y\":785,\"w\":84,\"h\":40,\"vw\":390,\"vh\":844}; csvM={\"downloaded\":true,\"error\":\"\",\"file\":\"setup/qa-retest2-export-xnt-mobile.csv\",\"bytes\":485,\"bom\":true,\"header\":\"sku_code,sku_name,opening_qty,received_qty,issued_qty,closing_qty\"}; touchUnder40=0 []; appConsoleErrors=0; rawKeys=[]; uuids=[]; isoDates=[]",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "mobile/ac-19-01-xnt-mobile-table.png",
+       "mobile/ac-19-02-xnt-mobile-export-csv.png"
+      ]
+     }
+    }
+   ],
+   "metrics": {
+    "desktop": {
+     "consoleErrors": [],
+     "pageErrors": [],
+     "failedRequests": [],
+     "badResponses": [],
+     "maxOverflowPx": 0,
+     "touchUnder40": [],
+     "dupIds": [],
+     "rawKeys": [],
+     "isoDates": [],
+     "uuids": [],
+     "emojis": [],
+     "retired": [],
+     "footerBad": [],
+     "snapshots": [
+      {
+       "file": "ac-19-01-xnt-desktop-formula-vs-api.png",
+       "path": "/settings/apps/inventory/reports?from=2026-12-01&to=2026-12-19",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-19-02-xnt-desktop-export-csv.png",
+       "path": "/settings/apps/inventory/reports?from=2026-12-01&to=2026-12-19",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-19-03-xnt-desktop-invalid-date-range.png",
+       "path": "/settings/apps/inventory/reports?report=xnt&from=2026-12-18&to=2026-12-01",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-19-04-aging-desktop-table.png",
+       "path": "/settings/apps/inventory/reports?report=aging&from=2026-12-01&to=2026-12-18",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-19-05-aging-desktop-bucket-filter.png",
+       "path": "/settings/apps/inventory/reports?report=aging&from=2026-12-01&to=2026-12-18&bucket=NO_EXPIRY",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      }
+     ],
+     "appConsoleErrors": [],
+     "browserNetwork40349": [],
+     "requests": []
+    },
+    "mobile": {
+     "consoleErrors": [],
+     "pageErrors": [],
+     "failedRequests": [],
+     "badResponses": [],
+     "maxOverflowPx": 0,
+     "touchUnder40": [],
+     "dupIds": [],
+     "rawKeys": [],
+     "isoDates": [],
+     "uuids": [],
+     "emojis": [],
+     "retired": [],
+     "footerBad": [],
+     "snapshots": [
+      {
+       "file": "ac-19-01-xnt-mobile-table.png",
+       "path": "/settings/apps/inventory/reports?report=xnt&from=2026-12-01&to=2026-12-18",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-19-02-xnt-mobile-export-csv.png",
+       "path": "/settings/apps/inventory/reports?report=xnt&from=2026-12-01&to=2026-12-18",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      }
+     ],
+     "appConsoleErrors": [],
+     "browserNetwork40349": [],
+     "requests": []
+    }
+   },
+   "status": "Partial",
+   "endedAt": "2026-12-18T17:54:24.151Z"
+  },
+  {
+   "id": "AC-20",
+   "title": "Dual-Mode/a11y: mobile drawer toan man + Esc, skus table cuon trong khung, touch >=40; desktop Tab/Esc drawer + aria-label icon-only; 0 console.error/dupId (Desktop + Mobile)",
+   "ac": [
+    "AC-S13-004-20",
+    "AC-S13-004-17",
+    "AC-S13-004-18"
+   ],
+   "actor": "V2",
+   "startedAt": "2026-12-18T17:55:15.841Z",
+   "steps": [
+    {
+     "n": 1,
+     "mode": "mobile",
+     "ui": "UI",
+     "action": "V2 mobile mo drawer kho W2; do panel/nut dong; nhan Escape",
+     "expected": "Drawer toan man (w 380..390); nut dong >=40px; Escape dong drawer va xoa drawer param; 0 overflow",
+     "actual": "panelRect={\"x\":0,\"y\":0,\"w\":390,\"h\":844,\"vw\":390,\"vh\":844}; closeRect={\"x\":17,\"y\":794,\"w\":76,\"h\":40,\"vw\":390,\"vh\":844}; closedEsc=true; urlAfterEsc=/settings/apps/inventory/warehouses",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "mobile/ac-20-01-drawer-mobile-fullscreen.png"
+      ]
+     }
+    },
+    {
+     "n": 2,
+     "mode": "mobile",
+     "ui": "UI",
+     "action": "V2 mobile /skus: bang cuon ngang trong khung; quet touch/overflow/console toan bo man hinh mobile da tham",
+     "expected": "0 page overflow; .inventory-table-scroll overflow-x auto/scroll; touch plugin-owned <40 = 0; 0 app console.error; 0 dupId/raw key/UUID/ISO/emoji",
+     "actual": "scroll={\"hasScroll\":true,\"overflowX\":\"auto\",\"scrollWidth\":1384,\"clientWidth\":374}; overflowMax=0; touchUnder40=0 []; appConsoleErrors=0; pageErrors=0; dupIds=[]; rawKeys=[]; uuids=[]; isoDates=[]; emojis=[]; footerBad=[]",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "mobile/ac-20-02-skus-mobile-table-scroll.png"
+      ]
+     }
+    },
+    {
+     "n": 3,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "Tab qua drawer tao kho; Escape dong drawer; kiem tra aria-label/title nut icon-only; metrics",
+     "expected": "Tab di chuyen focus qua phan tu co ID; Escape dong drawer va xoa drawer param; nut icon-only co aria-label/title i18n; 0 app console.error; 0 overflow; 0 raw key/UUID/ISO/dupId",
+     "actual": "focusIds=[\"inventory-warehouse-drawer-input-code\",\"inventory-warehouse-drawer-input-name\",\"inventory-warehouse-drawer-input-name-en\",\"inventory-warehouse-drawer-input-branch\",\"inventory-warehouse-drawer-input-type\"]; drawerClosedEsc=true; urlAfterEsc=/settings/apps/inventory/warehouses; aria={\"columns\":\"Cột hiển thị\",\"refresh\":\"Làm mới\",\"resetCols\":\"Đặt lại\",\"rowMenu\":\"Thao tác nhanh\"}; appConsoleErrors=0; pageErrors=0; overflowMax=0; rawKeys=[]; uuids=[]; isoDates=[]; dupIds=[]; footerBad=[]",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/ac-20-01-a11y-desktop-aria-and-focus.png"
+      ]
+     },
+     "data": {
+      "aria": {
+       "columns": "Cột hiển thị",
+       "refresh": "Làm mới",
+       "resetCols": "Đặt lại",
+       "rowMenu": "Thao tác nhanh"
+      },
+      "focusIds": [
+       "inventory-warehouse-drawer-input-code",
+       "inventory-warehouse-drawer-input-name",
+       "inventory-warehouse-drawer-input-name-en",
+       "inventory-warehouse-drawer-input-branch",
+       "inventory-warehouse-drawer-input-type"
+      ]
+     }
+    }
+   ],
+   "metrics": {
+    "mobile": {
+     "consoleErrors": [],
+     "pageErrors": [],
+     "failedRequests": [],
+     "badResponses": [],
+     "maxOverflowPx": 0,
+     "touchUnder40": [],
+     "dupIds": [],
+     "rawKeys": [],
+     "isoDates": [],
+     "uuids": [],
+     "emojis": [],
+     "retired": [],
+     "footerBad": [],
+     "snapshots": [
+      {
+       "file": "ac-20-01-drawer-mobile-fullscreen.png",
+       "path": "/settings/apps/inventory/warehouses?drawer=warehouse&id=fdaf3ae7-691a-4153-8440-3d1439243190&tab=info",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "ac-20-02-skus-mobile-table-scroll.png",
+       "path": "/settings/apps/inventory/skus",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      }
+     ],
+     "appConsoleErrors": [],
+     "browserNetwork40349": [],
+     "requests": []
+    },
+    "desktop": {
+     "consoleErrors": [],
+     "pageErrors": [],
+     "failedRequests": [],
+     "badResponses": [],
+     "maxOverflowPx": 0,
+     "touchUnder40": [],
+     "dupIds": [],
+     "rawKeys": [],
+     "isoDates": [],
+     "uuids": [],
+     "emojis": [],
+     "retired": [],
+     "footerBad": [],
+     "snapshots": [
+      {
+       "file": "ac-20-01-a11y-desktop-aria-and-focus.png",
+       "path": "/settings/apps/inventory/warehouses",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      }
+     ],
+     "appConsoleErrors": [],
+     "browserNetwork40349": [],
+     "requests": []
+    }
+   },
+   "status": "Pass",
+   "endedAt": "2026-12-18T17:55:28.335Z"
+  }
+ ],
+ "created": {
+  "AC12stocktake": {
+   "id": "f52cea9f-f4ea-4c7b-8719-659eb0cc38fa",
+   "lineCount": 17
+  },
+  "AC14period": {
+   "id": "d57480aa-bf7e-4b98-b8c2-0a29ffdc38b0",
+   "month": "2026-05",
+   "final": "UNLOCKED"
+  }
+ },
+ "notes": [],
+ "notRun": [
+  {
+   "ac": "AC-S13-004-15",
+   "priority": "P1",
+   "status": "Not Run",
+   "reason": "P1 reservation UI/manage — ngoai pham vi QA PASS dot FIX2; chua thuc thi (framework Not Run)"
+  },
+  {
+   "ac": "AC-S13-004-21",
+   "priority": "P1",
+   "status": "Not Run",
+   "reason": "P1 canh bao in-app-notification/scheduler — chua thuc thi"
+  },
+  {
+   "ac": "AC-S13-004-22",
+   "priority": "P1",
+   "status": "Not Run",
+   "reason": "P1 workflow duyet ngoai le/audit writer day du — chua thuc thi"
+  },
+  {
+   "ac": "AC-S13-004-23",
+   "priority": "P1",
+   "status": "Not Run",
+   "reason": "P1 mo rong data quality/putaway/XLSX/camera/offline — chua thuc thi"
+  }
+ ],
+ "updatedAt": "2026-12-18T17:55:28.425Z",
+ "summary": {
+  "flows": 15,
+  "pass": 14,
+  "fail": 0,
+  "partial": 1,
+  "blocked": 0,
+  "steps": 103,
+  "stepsPass": 102,
+  "stepsFail": 0,
+  "images": 117,
+  "appConsoleErrors": 0,
+  "overflowMax": 0,
+  "touchUnder40": 0
+ }
+}

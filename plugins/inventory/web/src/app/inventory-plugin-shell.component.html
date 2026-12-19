@@ -1,16 +1,5 @@
 <div id="inventory-shell" class="inventory-embed flex h-full min-h-0 flex-col bg-surface text-ink">
-  <nav
-    class="inventory-nav-scroll shrink-0 overflow-x-auto border-b border-default bg-surface"
-    [attr.aria-label]="'PLUGIN_INVENTORY_TITLE' | translate"
-  >
-    <app-tab-strip
-      hostId="inventory-navbar"
-      tabIdPrefix="inventory-navbar"
-      [tabs]="navTabs"
-      [activeId]="activeScreen()"
-      (activeChange)="onScreenChange($event)"
-    />
-  </nav>
+  <app-inventory-nav [activeScreen]="activeScreen()" (navigate)="onScreenChange($event)" />
   <div class="min-h-0 flex-1 overflow-hidden">
     <router-outlet />
   </div>

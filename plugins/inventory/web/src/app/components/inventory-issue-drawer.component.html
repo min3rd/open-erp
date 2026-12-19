@@ -1,0 +1,309 @@
+<app-drawer
+  [isOpen]="true"
+  panelId="inventory-issue-drawer-panel"
+  [title]="'inventory.issue.title' | translate"
+  width="w-screen max-w-2xl"
+  [zIndex]="50"
+  (close)="requestClose()"
+>
+  <div class="space-y-1.5 p-2">
+    <app-inventory-toast-stack inlinePrefix="inventory-issue" />
+
+    <div id="inventory-issue-drawer-band" class="flex flex-wrap items-center justify-between gap-1.5 border-b border-default pb-1 text-xs">
+      <span class="min-w-0">
+        <span class="text-[11px] uppercase text-muted">{{ 'inventory.common.detail_section' | translate }}</span>
+        <span class="ms-1.5 font-mono text-ink">{{ voucher()?.voucher_no || '' }}</span>
+      </span>
+      @if (voucher(); as v) {
+        <span class="min-w-0 truncate text-ink">{{ v.from_warehouse_code || '' }}{{ v.from_warehouse_name ? ' - ' + v.from_warehouse_name : '' }}</span>
+        <span class="text-[11px] text-muted">{{ ('enum.inventory.voucher_status.' + v.status) | translate }}</span>
+      }
+    </div>
+
+    @if (loading()) {
+      <app-skeleton skeletonId="inventory-issue-skeleton" variant="block" />
+    } @else if (errorText() && !voucher()) {
+      <div id="inventory-issue-error" role="alert" class="flex flex-wrap items-center gap-2 border border-danger/40 px-2 py-1 text-xs text-danger">
+        <span>{{ errorText() }}</span>
+        <app-sharp-button buttonId="inventory-issue-btn-retry" size="sm" shape="sharp" variant="outline" (clicked)="reload()">
+          {{ 'COMMON_RETRY' | translate }}
+        </app-sharp-button>
+      </div>
+    } @else if (voucher(); as v) {
+      @if (status() === 'DRAFT') {
+        <app-inventory-stepper
+          hostId="inventory-issue-stepper"
+          [steps]="steps"
+          [step]="step()"
+          (stepChange)="onStepChange($event)"
+        />
+      } @else if (status() === 'READY_TO_DISPATCH') {
+        <app-inventory-stepper
+          hostId="inventory-issue-stepper"
+          [steps]="steps"
+          [step]="step()"
+          (stepChange)="onStepChange($event)"
+        />
+      }
+
+      @if (status() === 'DRAFT' && step() === 1) {
+        <div id="inventory-issue-detail-form" class="space-y-1.5">
+          <app-sharp-select
+            inputId="inventory-issue-filter-strategy"
+            [label]="'inventory.issue.picking.strategy' | translate"
+            [options]="strategyOptions"
+            [value]="pickingStrategy()"
+            (valueChange)="changeStrategy($event)"
+          />
+
+          <div class="space-y-1 border border-default p-1.5">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-muted">{{ 'inventory.issue.suggestions.title' | translate }}</span>
+              <span class="text-[11px] text-muted">{{ ('inventory.enum.strategy.' + pickingStrategy()) | translate }}</span>
+            </div>
+            @if (suggestionsLoading()) {
+              <span class="text-[11px] text-muted">{{ 'COMMON_LOADING' | translate }}</span>
+            } @else if (!suggestions().length) {
+              <div id="inventory-issue-suggestions-empty" class="text-[11px] text-muted">{{ 'inventory.issue.suggestions.empty' | translate }}</div>
+            } @else {
+              <div id="inventory-issue-suggestions" class="space-y-0.5">
+                @for (suggestion of suggestions(); track suggestion.lot_id ?? suggestion.sku_id) {
+                  <button
+                    type="button"
+                    [id]="'inventory-issue-suggestion-row-' + suggestionKey(suggestion)"
+                    class="flex w-full flex-wrap items-center gap-1.5 border border-default bg-surface px-1.5 py-1 text-start text-[11px] text-ink hover:bg-surface-muted"
+                    [title]="'inventory.issue.suggestion.apply_hint' | translate"
+                    (click)="applySuggestion(suggestion)"
+                  >
+                    <span class="font-mono">{{ suggestionSkuText(suggestion) }}</span>
+                    <span>{{ suggestion.lot_no || ('inventory.lot.no_lot' | translate) }}</span>
+                    <span>{{ expiryText(suggestion.expiry_date) }}</span>
+                    <span>{{ suggestion.bin_code || ('inventory.bin.unassigned' | translate) }}</span>
+                    <span class="text-muted">{{ 'inventory.issue.suggestion.available' | translate }}: {{ qtyText(suggestion.suggested_qty) }}</span>
+                  </button>
+                }
+              </div>
+            }
+          </div>
+
+          @for (line of lines(); track line.id) {
+            <div [id]="'inventory-issue-picking-row-' + line.id" class="space-y-1 border border-default p-1.5 text-xs">
+              <div class="flex flex-wrap items-center justify-between gap-1">
+                <span class="font-mono text-ink">{{ line.sku_code || '' }} - {{ line.sku_name || ('inventory.sku.unavailable' | translate) }}</span>
+                <span class="text-muted">{{ 'inventory.col.qty' | translate }}: {{ qtyText(line.qty ?? line.base_qty) }} {{ line.uom_code || '' }}</span>
+              </div>
+              <div [id]="'inventory-issue-line-warehouse-' + line.id" class="text-[11px] text-muted">{{ lineWarehouseText(line) }}</div>
+              <div class="grid grid-cols-1 items-end gap-1.5 sm:grid-cols-2 lg:grid-cols-4">
+                <div>
+                  <app-sharp-input
+                    [inputId]="'inventory-issue-input-picked-qty-' + line.id"
+                    type="number"
+                    [label]="'inventory.col.picked_qty' | translate"
+                    [value]="pickedQty()[line.id] || ''"
+                    (valueChange)="setPicked(line.id, $event)"
+                  />
+                  <app-inventory-field-error
+                    [errorId]="'inventory-issue-input-picked-qty-' + line.id + '-error'"
+                    [message]="lineError(line.id, 'picked_qty')"
+                    field="picked_qty"
+                  />
+                </div>
+                @if (isLotTracking(line)) {
+                  <div>
+                    <app-inventory-lot-picker
+                      [inputId]="'inventory-issue-input-lot-' + line.id"
+                      [skuId]="line.sku_id"
+                      [value]="lotIds()[line.id] || line.lot_id || ''"
+                      placeholderKey="inventory.issue.field.lot_auto_hint"
+                      (valueChange)="setLotId(line.id, $event.lotId)"
+                    />
+                    <app-inventory-field-error
+                      [errorId]="'inventory-issue-input-lot-' + line.id + '-error'"
+                      [message]="lineError(line.id, 'lot_id')"
+                      field="lot_id"
+                    />
+                  </div>
+                }
+                @if (isSerialTracking(line)) {
+                  <div>
+                    <app-inventory-serial-input
+                      [inputId]="'inventory-issue-input-serial-' + line.id"
+                      [skuId]="line.sku_id"
+                      (valueChange)="setSerialIds(line.id, $event)"
+                    />
+                    <app-inventory-field-error
+                      [errorId]="'inventory-issue-input-serial-' + line.id + '-error'"
+                      [message]="lineError(line.id, 'serial_ids')"
+                      field="serial_ids"
+                    />
+                  </div>
+                }
+                @if (showBinPicker()) {
+                  <div>
+                    <app-inventory-bin-picker
+                      [inputId]="'inventory-issue-input-bin-' + line.id"
+                      [warehouseId]="v.from_warehouse_id || ''"
+                      [value]="binIds()[line.id] || ''"
+                      (valueChange)="setBinId(line.id, $event.binId)"
+                    />
+                    <app-inventory-field-error
+                      [errorId]="'inventory-issue-input-bin-' + line.id + '-error'"
+                      [message]="lineError(line.id, 'bin_id')"
+                      field="bin_id"
+                    />
+                  </div>
+                }
+              </div>
+            </div>
+          }
+
+          @if (confirmError()) {
+            <p id="inventory-issue-confirm-error" role="alert" class="border border-danger/40 px-2 py-1 text-xs text-danger">{{ confirmError() }}</p>
+          }
+        </div>
+      } @else if (status() === 'DRAFT' && step() === 2) {
+        <div id="inventory-issue-confirm-pick" class="space-y-1.5 border border-default bg-surface-muted p-2 text-xs">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-muted">{{ 'inventory.issue.confirm.pick_title' | translate }}</div>
+          @for (line of lines(); track line.id) {
+            <div class="border-b border-default py-0.5 text-xs">
+              <span class="font-mono">{{ line.sku_code || '' }}</span> - {{ line.sku_name || '' }}
+              · {{ 'inventory.col.picked_qty' | translate }}: {{ qtyText(pickedQty()[line.id]) }}
+              @if (lotIds()[line.id]) { · {{ 'inventory.col.lot' | translate }}: {{ lotIds()[line.id] }} }
+            </div>
+          }
+          @if (confirmError()) {
+            <p id="inventory-issue-confirm-error" role="alert" class="text-[11px] text-danger">{{ confirmError() }}</p>
+          }
+          <app-sharp-button
+            buttonId="inventory-issue-btn-pick"
+            size="sm"
+            shape="sharp"
+            variant="primary"
+            [disabled]="busy() || !canPick()"
+            [title]="!canPick() ? ('COMMON_PERMISSION_REQUIRED' | translate) : ''"
+            (clicked)="pick()"
+          >
+            {{ 'inventory.action.pick' | translate }}
+          </app-sharp-button>
+        </div>
+      } @else if (status() === 'DRAFT' && step() === 3) {
+        <div id="inventory-issue-step-3-summary" class="space-y-1 text-xs">
+          <p class="text-muted">{{ 'inventory.issue.confirm.need_pick_first' | translate }}</p>
+        </div>
+      } @else if (status() === 'READY_TO_DISPATCH') {
+        @if (step() === 1 || step() === 2) {
+          <div id="inventory-issue-confirm-pick" class="space-y-1.5 border border-default bg-surface-muted p-2 text-xs">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-muted">{{ 'inventory.issue.confirm.pick_title' | translate }}</div>
+            @for (line of lines(); track line.id) {
+              <div class="border-b border-default py-0.5">
+                <span class="font-mono">{{ line.sku_code || '' }}</span> - {{ line.sku_name || '' }}
+                · {{ 'inventory.col.picked_qty' | translate }}: {{ qtyText(line.actual_qty ?? line.qty) }}
+              </div>
+            }
+            <p class="text-[11px] text-muted">{{ 'inventory.issue.picked_readonly_hint' | translate }}</p>
+          </div>
+        } @else {
+          <div id="inventory-issue-step-3-summary" class="space-y-1.5 text-xs">
+            <div class="grid grid-cols-1 gap-0.5 sm:grid-cols-2">
+              <div><span class="text-muted">{{ 'inventory.col.voucher_no' | translate }}:</span> <span class="font-mono text-ink">{{ v.voucher_no }}</span></div>
+              <div><span class="text-muted">{{ 'inventory.col.warehouse' | translate }}:</span> <span class="text-ink">{{ v.from_warehouse_code || '' }} - {{ v.from_warehouse_name || '' }}</span></div>
+            </div>
+            @for (line of lines(); track line.id) {
+              <div [id]="'inventory-issue-picking-row-' + line.id" class="grid grid-cols-1 gap-0.5 border-b border-default py-0.5 sm:grid-cols-4">
+                <span class="font-mono">{{ line.sku_code || '' }}</span>
+                <span>{{ line.sku_name || '' }}</span>
+                <span>{{ 'inventory.col.picked_qty' | translate }}: {{ qtyText(line.actual_qty ?? line.qty) }}</span>
+                <span>{{ 'inventory.col.lot' | translate }}: {{ line.lot_no || ('inventory.lot.no_lot' | translate) }}</span>
+              </div>
+            }
+            @if (confirmError()) {
+              <p id="inventory-issue-confirm-error" role="alert" class="border border-danger/40 px-2 py-1 text-xs text-danger">{{ confirmError() }}</p>
+            }
+            <div class="flex flex-wrap items-center gap-1.5">
+              @if (canPost()) {
+                <app-sharp-button
+                  buttonId="inventory-issue-btn-post"
+                  size="sm"
+                  shape="sharp"
+                  variant="primary"
+                  [disabled]="busy()"
+                  (clicked)="post()"
+                >
+                  {{ 'inventory.action.post' | translate }}
+                </app-sharp-button>
+              }
+              @if (canApprove()) {
+                <app-sharp-button buttonId="inventory-issue-action-reverse" size="sm" shape="sharp" variant="outline" (clicked)="goToReverse()">
+                  {{ 'inventory.reverse.title' | translate }}
+                </app-sharp-button>
+              }
+              @if (v.reversal_voucher_id) {
+                <app-sharp-button buttonId="inventory-issue-action-open-reversal" size="sm" shape="sharp" variant="outline" (clicked)="openLinkedVoucher(v.reversal_voucher_id)">
+                  {{ 'inventory.reverse.btn.open_reversal' | translate }}
+                </app-sharp-button>
+              }
+              @if (v.reversal_of_id) {
+                <app-sharp-button buttonId="inventory-issue-btn-open-original" size="sm" shape="sharp" variant="outline" (clicked)="openLinkedVoucher(v.reversal_of_id)">
+                  {{ 'inventory.reverse.btn.open_original' | translate }}
+                </app-sharp-button>
+              }
+              @if (canAudit()) {
+                <app-sharp-button buttonId="inventory-issue-btn-audit" size="sm" shape="sharp" variant="outline" (clicked)="audit()">
+                  {{ 'inventory.action.audit' | translate }}
+                </app-sharp-button>
+              }
+            </div>
+          </div>
+        }
+      } @else {
+        <div id="inventory-issue-step-3-summary" class="space-y-1.5 text-xs">
+          <div class="grid grid-cols-1 gap-0.5 sm:grid-cols-2">
+            <div><span class="text-muted">{{ 'inventory.col.voucher_no' | translate }}:</span> <span class="font-mono text-ink">{{ v.voucher_no }}</span></div>
+            <div><span class="text-muted">{{ 'inventory.col.status' | translate }}:</span> <span class="text-ink">{{ ('enum.inventory.voucher_status.' + v.status) | translate }}</span></div>
+            <div><span class="text-muted">{{ 'inventory.col.posting_at' | translate }}:</span> <span class="font-mono text-ink">{{ dateText(v.posting_at) }}</span></div>
+            <div><span class="text-muted">{{ 'inventory.col.warehouse' | translate }}:</span> <span class="text-ink">{{ v.from_warehouse_code || '' }} - {{ v.from_warehouse_name || '' }}</span></div>
+          </div>
+          @for (line of lines(); track line.id) {
+            <div [id]="'inventory-issue-picking-row-' + line.id" class="grid grid-cols-1 gap-0.5 border-b border-default py-0.5 sm:grid-cols-4">
+              <span class="font-mono">{{ line.sku_code || '' }}</span>
+              <span>{{ line.sku_name || '' }}</span>
+              <span>{{ 'inventory.col.picked_qty' | translate }}: {{ qtyText(line.actual_qty) }}</span>
+              <span>{{ 'inventory.col.lot' | translate }}: {{ line.lot_no || ('inventory.lot.no_lot' | translate) }}</span>
+            </div>
+          }
+          @if (confirmError()) {
+            <p id="inventory-issue-confirm-error" role="alert" class="border border-danger/40 px-2 py-1 text-xs text-danger">{{ confirmError() }}</p>
+          }
+          <div class="flex flex-wrap items-center gap-1.5">
+            @if (status() === 'POSTED' && canApprove()) {
+              <app-sharp-button buttonId="inventory-issue-action-reverse" size="sm" shape="sharp" variant="outline" (clicked)="goToReverse()">
+                {{ 'inventory.reverse.title' | translate }}
+              </app-sharp-button>
+            }
+            @if (v.reversal_voucher_id) {
+              <app-sharp-button buttonId="inventory-issue-action-open-reversal" size="sm" shape="sharp" variant="outline" (clicked)="openLinkedVoucher(v.reversal_voucher_id)">
+                {{ 'inventory.reverse.btn.open_reversal' | translate }}
+              </app-sharp-button>
+            }
+            @if (v.reversal_of_id) {
+              <app-sharp-button buttonId="inventory-issue-btn-open-original" size="sm" shape="sharp" variant="outline" (clicked)="openLinkedVoucher(v.reversal_of_id)">
+                {{ 'inventory.reverse.btn.open_original' | translate }}
+              </app-sharp-button>
+            }
+            @if (canAudit()) {
+              <app-sharp-button buttonId="inventory-issue-btn-audit" size="sm" shape="sharp" variant="outline" (clicked)="audit()">
+                {{ 'inventory.action.audit' | translate }}
+              </app-sharp-button>
+            }
+          </div>
+        </div>
+      }
+    }
+  </div>
+
+  <div drawer-footer class="flex flex-wrap items-center gap-2">
+    <app-sharp-button buttonId="inventory-issue-drawer-close" size="sm" shape="sharp" variant="outline" (clicked)="requestClose()">
+      {{ 'COMMON_CLOSE' | translate }}
+    </app-sharp-button>
+  </div>
+</app-drawer>

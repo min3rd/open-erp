@@ -172,7 +172,79 @@ public enum InventoryResponseKey {
     TO_WAREHOUSE_NAME("to_warehouse_name"),
     FROM_WAREHOUSE_NAME("from_warehouse_name"),
     BIN_CODE("bin_code"),
-    UNLOCK_APPROVER_NAME("unlock_approver_name");
+    UNLOCK_APPROVER_NAME("unlock_approver_name"),
+    // DES-API-S13-003 0.3 §7 + §14 A1–A8 additive keys (no duplicates)
+    PERMISSIONS("permissions"),
+    GENERATED_AT("generated_at"),
+    WAREHOUSE("warehouse"),
+    RECEIPTS("receipts"),
+    ISSUES("issues"),
+    TRANSFERS("transfers"),
+    STOCKTAKES("stocktakes"),
+    MASTER_DATA("master_data"),
+    POLICY("policy"),
+    CONTROLS("controls"),
+    RECENT_AUDIT("recent_audit"),
+    READY_TO_RECEIVE("ready_to_receive"),
+    IN_QC("in_qc"),
+    DRAFT("draft"),
+    BACKORDER_DRAFT("backorder_draft"),
+    READY_TO_DISPATCH("ready_to_dispatch"),
+    IN_TRANSIT_INCOMING("in_transit_incoming"),
+    OPEN_DISCREPANCIES("open_discrepancies"),
+    COUNTING("counting"),
+    REVIEWING("reviewing"),
+    WAREHOUSES("warehouses"),
+    WAREHOUSES_WITHOUT_BINS("warehouses_without_bins"),
+    BINS("bins"),
+    FROZEN_BINS("frozen_bins"),
+    SKUS("skus"),
+    INACTIVE_SKUS("inactive_skus"),
+    LOTS("lots"),
+    BLOCKED_LOTS("blocked_lots"),
+    ACTIVE_PERIODS("active_periods"),
+    NEAREST_CLOSED_UNTIL("nearest_closed_until"),
+    CONFIGURED("configured"),
+    BRANCH_CODE("branch_code"),
+    QUERY("query"),
+    MATCH_TYPE("match_type"),
+    SERIAL_ID("serial_id"),
+    FREEZE_REASON("freeze_reason"),
+    FROZEN_AT("frozen_at"),
+    ZONE_CODE("zone_code"),
+    RACK_CODE("rack_code"),
+    NAME_EN("name_en"),
+    REASON_CODE("reason_code"),
+    DISPATCHED_QTY("dispatched_qty"),
+    RESOLUTION_STATUS("resolution_status"),
+    RESOLVED_AT("resolved_at"),
+    RESOLVED_BY_NAME("resolved_by_name"),
+    CLOSED_AT("closed_at"),
+    UNLOCK_REASON("unlock_reason"),
+    CLOSED_BY_NAME("closed_by_name"),
+    SCOPE_TYPE("scope_type"),
+    PARENT_VOUCHER_ID("parent_voucher_id"),
+    REVERSAL_VOUCHER_ID("reversal_voucher_id"),
+    BACKORDER_VOUCHER_ID("backorder_voucher_id"),
+    CURRENT_WAREHOUSE_CODE("current_warehouse_code"),
+    CATEGORY_ID("category_id"),
+    POSTED_BY("posted_by"),
+    RESOLVED_BY("resolved_by"),
+    REVERSAL_ID("reversal_id"),
+    LINES("lines"),
+    // Request validation / params keys (snake_case)
+    CURRENT_STATUS("current_status"),
+    EXPECTED_STATUS("expected_status"),
+    EXPECTED_WAREHOUSE_ID("expected_warehouse_id"),
+    ACTUAL_WAREHOUSE_ID("actual_warehouse_id"),
+    INSPECTED_QTY("inspected_qty"),
+    MIN("min"),
+    MAX("max"),
+    MISSING("missing"),
+    UNEXPECTED("unexpected"),
+    DUPLICATE("duplicate"),
+    FIRST_NEGATIVE_AT("first_negative_at"),
+    RESOLUTION("resolution");
 
     /** Compile-time constants for @JsonProperty (annotation requires constants). */
     public interface Json {
@@ -345,6 +417,78 @@ public enum InventoryResponseKey {
         String FROM_WAREHOUSE_NAME = "from_warehouse_name";
         String BIN_CODE = "bin_code";
         String UNLOCK_APPROVER_NAME = "unlock_approver_name";
+        // DES-API-S13-003 0.3 §7 + §14 A1–A8 additive keys
+        String PERMISSIONS = "permissions";
+        String GENERATED_AT = "generated_at";
+        String WAREHOUSE = "warehouse";
+        String RECEIPTS = "receipts";
+        String ISSUES = "issues";
+        String TRANSFERS = "transfers";
+        String STOCKTAKES = "stocktakes";
+        String MASTER_DATA = "master_data";
+        String POLICY = "policy";
+        String CONTROLS = "controls";
+        String RECENT_AUDIT = "recent_audit";
+        String READY_TO_RECEIVE = "ready_to_receive";
+        String IN_QC = "in_qc";
+        String DRAFT = "draft";
+        String BACKORDER_DRAFT = "backorder_draft";
+        String READY_TO_DISPATCH = "ready_to_dispatch";
+        String IN_TRANSIT_INCOMING = "in_transit_incoming";
+        String OPEN_DISCREPANCIES = "open_discrepancies";
+        String COUNTING = "counting";
+        String REVIEWING = "reviewing";
+        String WAREHOUSES = "warehouses";
+        String WAREHOUSES_WITHOUT_BINS = "warehouses_without_bins";
+        String BINS = "bins";
+        String FROZEN_BINS = "frozen_bins";
+        String SKUS = "skus";
+        String INACTIVE_SKUS = "inactive_skus";
+        String LOTS = "lots";
+        String BLOCKED_LOTS = "blocked_lots";
+        String ACTIVE_PERIODS = "active_periods";
+        String NEAREST_CLOSED_UNTIL = "nearest_closed_until";
+        String CONFIGURED = "configured";
+        String BRANCH_CODE = "branch_code";
+        String QUERY = "query";
+        String MATCH_TYPE = "match_type";
+        String SERIAL_ID = "serial_id";
+        String FREEZE_REASON = "freeze_reason";
+        String FROZEN_AT = "frozen_at";
+        String ZONE_CODE = "zone_code";
+        String RACK_CODE = "rack_code";
+        String NAME_EN = "name_en";
+        String REASON_CODE = "reason_code";
+        String DISPATCHED_QTY = "dispatched_qty";
+        String RESOLUTION_STATUS = "resolution_status";
+        String RESOLVED_AT = "resolved_at";
+        String RESOLVED_BY_NAME = "resolved_by_name";
+        String CLOSED_AT = "closed_at";
+        String UNLOCK_REASON = "unlock_reason";
+        String CLOSED_BY_NAME = "closed_by_name";
+        String SCOPE_TYPE = "scope_type";
+        String PARENT_VOUCHER_ID = "parent_voucher_id";
+        String REVERSAL_VOUCHER_ID = "reversal_voucher_id";
+        String BACKORDER_VOUCHER_ID = "backorder_voucher_id";
+        String CURRENT_WAREHOUSE_CODE = "current_warehouse_code";
+        String CATEGORY_ID = "category_id";
+        String POSTED_BY = "posted_by";
+        String RESOLVED_BY = "resolved_by";
+        String REVERSAL_ID = "reversal_id";
+        String LINES = "lines";
+        // Request validation / params keys (snake_case)
+        String CURRENT_STATUS = "current_status";
+        String EXPECTED_STATUS = "expected_status";
+        String EXPECTED_WAREHOUSE_ID = "expected_warehouse_id";
+        String ACTUAL_WAREHOUSE_ID = "actual_warehouse_id";
+        String INSPECTED_QTY = "inspected_qty";
+        String MIN = "min";
+        String MAX = "max";
+        String MISSING = "missing";
+        String UNEXPECTED = "unexpected";
+        String DUPLICATE = "duplicate";
+        String FIRST_NEGATIVE_AT = "first_negative_at";
+        String RESOLUTION = "resolution";
     }
 
     private final String key;

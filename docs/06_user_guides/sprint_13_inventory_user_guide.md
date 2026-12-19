@@ -1,234 +1,424 @@
 | Trường | Giá trị |
 | :--- | :--- |
-| ID / phạm vi / template | UG-S13-INV-001 / Sprint 13 (`sprint_13_plugin_inventory`) / theo [TEMPLATE](TEMPLATE.md) 1.2 |
-| Trạng thái / phiên bản / cập nhật | Draft — đối soát TR **4.7**; reviewer độc lập **Pending** / **1.2** / 2026-12-16 |
-| Lịch sử | 1.0 (57 ảnh TR 4.4, UI cũ) → 1.1 (thêm 11 ảnh cải tiến TR 4.5, ma trận vai chỉ là chữ) → **1.2** (thay toàn bộ ảnh §3 bằng ảnh chụp lại trên UI mới, có bằng chứng ba vai thật). Bản cũ không xóa, ghi tại đây |
+| ID / phạm vi / template | UG-S13-INV-001 / Sprint 13 — Rework 4 (`sprint_13_plugin_inventory`) / theo [TEMPLATE](TEMPLATE.md) 1.3 |
+| Trạng thái / phiên bản / cập nhật | Draft — đối soát `TR-S13-001` **7.0** (QA Pass); gate Owner-directed; reviewer/khách hàng độc lập **Pending** / **2.0** / 2026-12-19 |
+| Lịch sử | 1.0 (57 ảnh TR 4.4, role cũ) → 1.1 (11 ảnh TR 4.5) → 1.2 (ảnh UI mới TR 4.7, 3 role tenant cũ) → **2.0** (viết lại theo Rework 4: 4 vai nhân sự V1–V4 + vai phủ định, luồng `AC-S13-004`, ảnh `TR-S13-001` 7.0 / `retest2/`, giữ ảnh bản cũ tại `assets/sprint_13_inventory/v2/`). Bản cũ không xóa, ghi tại đây |
 | Owner / reviewer | `sdlc-pm` / **Self-reviewed** (không giả lập review độc lập, không ký thay khách hàng) |
-| Đầu vào | [TR-S13-001](../sprints/sprint_13_plugin_inventory/08_testing/01_TR-S13-001_inventory_acceptance.md) **4.7** (§10 scope delta, §11 full-flow, §11.9 Aging fix) · [CONF-S13-002](../sprints/sprint_13_plugin_inventory/04_confirmation/02_CONF-S13-002_inventory_scope_delta_2026-12-16.md) 1.0 · [DES-UI-S13-001](../sprints/sprint_13_plugin_inventory/06_designs/ui/01_DES-UI-S13-001_inventory_ui.md) 0.6 §14 |
-| Đọc trước / đọc tiếp | [TEMPLATE.md](TEMPLATE.md) · [Sprint 13 reading guide](../sprints/sprint_13_plugin_inventory/00_READING_GUIDE.md) §9/§9.1 |
+| Đầu vào | [TR-S13-001](../sprints/sprint_13_plugin_inventory/08_testing/01_TR-S13-001_inventory_acceptance.md) **7.0 §15** (QA Pass, 243 PNG mới `retest2/`) · [CONF-S13-004](../sprints/sprint_13_plugin_inventory/04_confirmation/04_CONF-S13-004_inventory_rework4_scope_and_ac.md) 0.1 (20 AC P0 + 4 AC P1) · [ANL-S13-002..006](../sprints/sprint_13_plugin_inventory/02_analysis/) 0.1 · [DES-UI-S13-002](../sprints/sprint_13_plugin_inventory/06_designs/ui/02_DES-UI-S13-002_inventory_rework4_ux_ui.md) 0.2 · [TRACE-S13-001](../sprints/sprint_13_plugin_inventory/06_designs/01_TRACE-S13-001_ac_traceability.md) 0.2 · [REV-S13-005](../sprints/sprint_13_plugin_inventory/09_review/05_REV-S13-005_inventory_rework4_gate.md) 1.0 |
+| Đọc trước / đọc tiếp | [TEMPLATE.md](TEMPLATE.md) 1.3 · [Sprint 13 reading guide](../sprints/sprint_13_plugin_inventory/00_READING_GUIDE.md) §10 · [Developer guide](../08_developer_guides/inventory_developer_guide.md) · [Deployment guide](../07_deployment_guides/inventory_deployment_guide.md) |
 
-# Hướng dẫn sử dụng Plugin Quản lý Kho (`plugins/inventory`) — Sprint 13
+# Hướng dẫn sử dụng Phân hệ Quản lý Kho (`inventory`) — Sprint 13 Rework 4
 
-Hướng dẫn gồm 10 luồng nghiệp vụ chạy lại **toàn bộ trên UI đã sửa** (ngữ cảnh kho, stepper, toast góc trên, SKU picker), với ảnh thật có khung đỏ đúng vùng thao tác. Mỗi luồng ghi rõ **vai người thực hiện** và ảnh chụp bằng user có quyền thật của vai đó (topbar hiển thị role/email). Không dùng ảnh UI cũ làm hướng dẫn; ảnh before chỉ dùng để đối chiếu tại mục 4A.
+Hướng dẫn đi theo **công việc thực tế của 4 vai nhân sự** (Quản trị hệ thống, Quản trị kho, Quản lý vận hành kho, Nhân sự vận hành kho) cùng vai phủ định để kiểm chứng phân quyền. Mỗi luồng chạy end-to-end trên giao diện mới của Rework 4, ảnh thật từ `TR-S13-001` bản **7.0** (`retest2/`), có khung đỏ đúng vùng thao tác; ảnh trong guide được copy và chú thích đỏ tại `assets/sprint_13_inventory/r4/`, bản gốc trong evidence không đổi.
 
 ## 1. Thông tin cơ bản
 
 | Trường | Giá trị |
 | :--- | :--- |
-| Phiên bản | Guide 1.2 / 2026-12-16; verdict sản phẩm lấy từ TR 4.7 (QA xác nhận, PM/khách hàng chưa ký) |
-| Đối tượng / vai trò | Quản trị kho (`TENANT_ADMIN`), Thủ kho (`INV_WAREHOUSE_STAFF`), Checker (`INV_CHECKER`), Kế toán (`INV_ACCOUNTANT`) — chi tiết [§2.1](#21-vai-người-thực-hiện-bằng-chứng-thật) |
-| Prerequisite | Đăng nhập tenant có plugin `inventory` ACTIVE; route `/settings/apps/inventory/apps/inventory/<màn>`; permission `inventory:*` đúng vai |
-| Tenant / CSDL | Ảnh lấy từ tenant QA `42b58388-17a7-4258-8f57-e36d98477c09`, PostgreSQL thật `openerp_qa_s13`, Redis thật; không H2/mock. Dùng thực tế thay tenant/domain của đơn vị bạn |
-| Tài khoản mẫu | `qa-s13-inventory@example.com` (Quản trị kho), `qa-s13-warehouse@example.com` (Thủ kho), `qa-s13-checker-role@example.com` (Checker), `qa-s13-accountant@example.com` (Kế toán). **Không** ghi mật khẩu/token |
-| Nền tảng | Desktop `1440×1000` (`>= 1280px`) là luồng chính; Mobile emulation `390×844` ở mục 4 |
-| Nguồn ảnh | Một TR canonical: `08_testing/evidence/full-flow-ui-v2-2026-12-16/` (54 ảnh after) + `aging-fix-2026-12-16/` (16 ảnh sau sửa lỗi ID) + `scope-delta-2026-12-16/` (đối chiếu before/after). Guide copy bản có chú thích đỏ vào `assets/sprint_13_inventory/v2/`; bản gốc không đổi |
+| Phiên bản | Guide **2.0** / 2026-12-19; đối soát `TR-S13-001` **7.0** (QA verdict Pass; PM gate `REV-S13-005` Owner-directed; khách hàng/reviewer độc lập Pending) |
+| Đối tượng / vai trò | **V1 Quản trị hệ thống**, **V2 Quản trị kho**, **V3 Quản lý vận hành kho**, **V4 Nhân sự vận hành kho**; vai phủ định **NEG** (chỉ có permission legacy `inventory:stock:write`, không hiệu lực) — chi tiết [§2.1](#21-vai-người-thực-hiện-và-phạm-vi-quyền) |
+| Prerequisite | Module `inventory` đang ACTIVE cho tenant; tài khoản có permission theo vai; route `/settings/apps/inventory/<màn>` (ví dụ `/home`, `/warehouses`, `/skus`, `/stock`, `/reports`) |
+| Tenant / CSDL | Ảnh chụp từ tenant QA `qa-s22-demo` (`28482da4-16b0-4c2f-8f3f-f0f2cc9a8c78`) trên PostgreSQL thật + Redis thật; không H2/mock. Đơn vị dùng thực tế thay tenant/kho/dữ liệu của mình |
+| Tài khoản mẫu | V1 `qa4-v1@example.com` (`QA4_V1_SYSADMIN`), V2 `qa4-v2@example.com` (`QA4_V2_WAREHOUSE_ADMIN`), V3 `qa4-v3@example.com` (`QA4_V3_OPS_MANAGER`), V4 `qa4-v4@example.com` (`QA4_V4_OPS_STAFF`), NEG `qa4-neg@example.com` (`QA4_NEG_STOCK_WRITE`). **Không ghi mật khẩu/token** |
+| Nền tảng | Desktop `1440×1000` (`>= 1280px`) là luồng chính; Mobile emulation `390×844` tại [§4](#4-hướng-dẫn-dual-mode-mobile-390844) |
+| Nguồn ảnh | Một TR canonical `TR-S13-001` 7.0, evidence `08_testing/evidence/rework4-2026-12-18/retest2/` (243 PNG); guide dùng 81 ảnh đã copy + khung đỏ tại `assets/sprint_13_inventory/r4/` |
 
 ## 2. Danh sách luồng nghiệp vụ
 
-| STT | Luồng nghiệp vụ | Vai thực hiện | Bằng chứng TR 4.7 | Mục |
+| STT | Luồng nghiệp vụ | Vai thực hiện | Bằng chứng TR 7.0 | Mục |
 | :-- | :--- | :--- | :--- | :--- |
-| 1 | Tạo kho và hàng hóa lưu kho | Quản trị kho | AC-03/18/19 Pass | [3.1](#31-luồng-1--tạo-kho-và-hàng-hóa-lưu-kho) |
-| 2 | Theo dõi tồn kho năm chỉ số | Thủ kho | AC-04/18 Pass | [3.2](#32-luồng-2--theo-dõi-tồn-kho-năm-chỉ-số) |
-| 3 | Nhập kho thực nhận một phần | Thủ kho | AC-05/24/26 Pass | [3.3](#33-luồng-3--nhập-kho-thực-nhận-một-phần) |
-| 4 | Xuất kho FEFO/FIFO và ghi sổ | Thủ kho | AC-08 Pass | [3.4](#34-luồng-4--xuất-kho-fefofifo-và-ghi-sổ) |
-| 5 | Chuyển kho hai bước | Thủ kho | AC-10/24 Pass | [3.5](#35-luồng-5--chuyển-kho-hai-bước) |
-| 6 | Kiểm kê mù: Thủ kho đếm, Checker duyệt | Thủ kho + Checker (SoD) | AC-11/21/25 Pass | [3.6](#36-luồng-6--kiểm-kê-mù-thủ-kho-đếm-checker-duyệt) |
-| 7 | Khóa kỳ: Quản trị kho tạo, Checker mở | Quản trị kho + Checker | AC-13/21 Pass | [3.7](#37-luồng-7--khóa-kỳ-quản-trị-kho-tạo-checker-mở) |
-| 8 | Tra cứu thẻ kho | Kế toán | AC-15 Pass | [3.8](#38-tra-cứu-thẻ-kho) |
-| 9 | Báo cáo XNT/Aging, 70 dòng 70 ID | Kế toán | AC-14/15/18 Pass (sau BUG-383) | [3.9](#39-báo-cáo-xntaging-70-dòng-70-id) |
-| 10 | Lịch sử duyệt và truy vết | Kế toán | AC-21 Pass | [3.10](#310-lịch-sử-duyệt-và-truy-vết) |
+| 1 | Bật/tắt module theo tenant và kiểm tra phạm vi quyền | V1 Quản trị hệ thống | AC-03, AC-02 Pass | [3.1](#31-luồng-1--bậttắt-module-theo-tenant-và-kiểm-tra-phạm-vi-quyền) |
+| 2 | Bảng điều phối việc cần làm, quét nhanh và chặn vai phủ định | V1 Quản trị hệ thống | AC-01, AC-02, AC-17 Pass | [3.2](#32-luồng-2--bảng-điều-phối-việc-cần-làm-quét-nhanh-và-chặn-vai-phủ-định) |
+| 3 | Tạo kho, vị trí lưu trữ, đóng băng bin và kiểm lỗi inline | V2 Quản trị kho | AC-05, AC-18 Pass | [3.3](#33-luồng-3--tạo-kho-vị-trí-lưu-trữ-đóng-băng-bin-và-kiểm-lỗi-inline) |
+| 4 | Tạo SKU, lô/hạn dùng và giữ lô không cho xuất | V2 Quản trị kho | AC-06 Pass | [3.4](#34-luồng-4--tạo-sku-lôhạn-dùng-và-giữ-lô-không-cho-xuất) |
+| 5 | Cấu hình chính sách kho, khóa/mở kỳ và báo cáo XNT/Aging | V2 Quản trị kho | AC-14, AC-16, AC-19, AC-20 Pass | [3.5](#35-luồng-5--cấu-hình-chính-sách-kho-khóamở-kỳ-và-báo-cáo-xntaging) |
+| 6 | Điều chuyển kho hai bước và xử lý chênh lệch | V3 Quản lý vận hành kho | AC-11 Pass | [3.6](#36-luồng-6--điều-chuyển-kho-hai-bước-và-xử-lý-chênh-lệch) |
+| 7 | Kiểm kê mù và duyệt theo SoD | V3 Quản lý vận hành kho | AC-12 Pass | [3.7](#37-luồng-7--kiểm-kê-mù-và-duyệt-theo-sod) |
+| 8 | Tạo phiếu xuất FEFO/FIFO, ghi sổ và đảo chứng từ | V4 Nhân sự vận hành kho | AC-10 Pass | [3.8](#38-luồng-8--tạo-phiếu-xuất-fefofifo-ghi-sổ-và-đảo-chứng-từ) |
+| 9 | Nhập kho một phần, QC nhiều dòng, backorder và lỗi inline | V4 Nhân sự vận hành kho | AC-08, AC-18 Pass | [3.9](#39-luồng-9--nhập-kho-một-phần-qc-nhiều-dòng-backorder-và-lỗi-inline) |
+| 10 | Tra cứu tồn, lọc/sort/F5, context menu, toast và tiếng Anh | V4 Nhân sự vận hành kho | AC-04, AC-17, AC-18, AC-19 Pass | [3.10](#310-luồng-10--tra-cứu-tồn-lọcsortf5-context-menu-toast-và-tiếng-anh) |
 
-## 2.1. Vai người thực hiện (bằng chứng thật)
+## 2.1. Vai người thực hiện và phạm vi quyền
 
-Ba role tenant-scoped được tạo qua IAM REST API có tài liệu (`POST /iam/roles`, `PUT /roles/{id}/permissions`, `POST /roles/{id}/users`) và fixture user QA; **không** SQL nghiêng quyền, không wildcard, không JWT giả (script `scripts/qa/inventory-iam-roles-seed.mjs`, 49 Pass/0 Fail).
+Bốn vai và vai phủ định được tạo bằng IAM REST API và fixture user QA (không SQL nghiêng quyền, không wildcard), theo ma trận 15 permission hiệu lực tại [CONF-S13-004](../sprints/sprint_13_plugin_inventory/04_confirmation/04_CONF-S13-004_inventory_rework4_scope_and_ac.md) §1.4; `inventory:stock:write` là legacy không hiệu lực.
 
-| Vai / user QA | Permission `inventory:*` | Bằng chứng | SoD được kiểm chứng |
+| Vai / user QA | Phạm vi `inventory:*` (tóm tắt) | Bằng chứng chính | SoD / phủ định đã kiểm |
 | :--- | :--- | :--- | :--- |
-| Quản trị kho — `qa-s13-inventory@example.com` | `TENANT_ADMIN` (đầy đủ) | Ảnh luồng 1, 7 (tạo kỳ) | — |
-| Thủ kho — `qa-s13-warehouse@example.com` | 9: warehouse:read, sku:read, stock:read/write, voucher:read/manage/post, stocktake:manage, reservation:manage | Ảnh luồng 2–6; topbar `INV_WAREHOUSE_STAFF` | Tạo phiếu 201; approve/mở kỳ **403** |
-| Checker — `qa-s13-checker-role@example.com` | 7: warehouse:read, voucher:read/approve, stocktake:manage, period:manage, audit:read, stock:read | Ảnh luồng 6 (duyệt), 7 (mở kỳ); topbar `INV_CHECKER` | Tạo phiếu **403**; duyệt phiên do người khác tạo 200 |
-| Kế toán — `qa-s13-accountant@example.com` | 6: warehouse:read, stock:read, voucher:read, cost:view, audit:read, period:manage | Ảnh luồng 8–10; topbar `INV_ACCOUNTANT` | Tạo phiếu **403**; thấy `unit_cost`, Thủ kho không thấy |
+| V1 Quản trị hệ thống — `qa4-v1@example.com` | 7 permission inventory + 6 core: quản trị module, vai trò, chính sách, audit, xem kho | Ảnh luồng 1–2 | Bật/tắt module có hiệu lực ngay với V2/V4; truy cập trang quản trị theo quyền |
+| V2 Quản trị kho — `qa4-v2@example.com` | 10 permission: quản trị kho/vị trí/SKU/lô, chính sách, khóa kỳ, chứng từ, báo cáo | Ảnh luồng 3–5 | Tạo/sửa danh mục, chính sách; không duyệt phiếu ngoài quyền |
+| V3 Quản lý vận hành kho — `qa4-v3@example.com` | 11 permission: chuyển kho, kiểm kê, duyệt/ghi sổ, xử lý chênh lệch, báo cáo | Ảnh luồng 6–7 | Duyệt/ghi sổ theo SoD; ra soát chênh lệch; không tự duyệt việc do chính mình tạo |
+| V4 Nhân sự vận hành kho — `qa4-v4@example.com` | 8 permission: xem kho/SKU/lô/tồn, nhặt hàng, nhập kho, đếm kiểm kê, không quản trị danh mục/khóa kỳ | Ảnh luồng 8–10, ảnh mobile | Không thấy nút tạo ngoài quyền; không thấy nút duyệt; chỉ thấy tab được phép |
+| NEG — `qa4-neg@example.com` | 1 permission legacy `inventory:stock:write` (không hiệu lực) | Ảnh luồng 2 bước 6 | Vào ứng dụng bị chặn `403`; API từ chối |
 
-AC-25 đã chuyển **Blocked (4.5) → Pass (4.6/4.7)**. Không ảnh nào chụp bằng admin để giả vai khác.
+## 3. Chi tiết từng luồng (Desktop 1440×1000, UI Rework 4)
 
-## 3. Chi tiết từng luồng (UI mới, Desktop 1440×1000)
+### 3.1. Luồng 1 — Bật/tắt module theo tenant và kiểm tra phạm vi quyền
+- **Vai người thực hiện:** V1 Quản trị hệ thống — quyền quản trị module/vai trò.
+- **Mục đích:** Bật/tắt `inventory` cho tenant; khi tắt thì web ẩn module, khi bật lại thì người dùng vào được ngay.
+- **Điều kiện trước:** Tenant có 10 module ACTIVE (trong đó có `inventory`); đăng nhập V1.
+- **Bằng chứng:** `TR-S13-001` 7.0 §15.10, flow AC-03 (6 bước Pass), AC-02.
 
-### 3.1. Luồng 1 — Tạo kho và hàng hóa lưu kho
-Vai: Quản trị kho. Điều kiện: có quyền `warehouse:manage`/`sku:manage`.
+1. **Mở danh sách module của tenant tại trang quản trị module.**
+   ![V1 luồng 1 bước 1 — danh sách module trước khi tắt](assets/sprint_13_inventory/r4/annot-v1-fl01-step01-danh-sach-module-truoc-khi-tat-desktop.png)
+   *Kết quả:* danh sách module hiện trạng thái, `inventory` đang ACTIVE. Khung đỏ khoanh vùng danh sách module.
+2. **Bấm tắt `inventory` và xác nhận trong drawer xác nhận.**
+   ![V1 luồng 1 bước 2 — xác nhận tắt module](assets/sprint_13_inventory/r4/annot-v1-fl01-step02-xac-nhan-tat-module-desktop.png)
+   *Kết quả:* drawer xác nhận nêu rõ hệ quả, nút xác nhận thực hiện tắt; dữ liệu tenant được giữ lại.
+3. **Kiểm tra danh sách module sau khi tắt.**
+   ![V1 luồng 1 bước 3 — module đã tắt](assets/sprint_13_inventory/r4/annot-v1-fl01-step03-module-da-tat-desktop.png)
+   *Kết quả:* `inventory` chuyển INACTIVE; các module khác không đổi.
+4. **Đăng nhập V2 mở web để xác nhận module bị ẩn khi tắt.**
+   ![V1 luồng 1 bước 4 — web ẩn module khi tắt](assets/sprint_13_inventory/r4/annot-v1-fl01-step04-web-an-khi-module-tat-desktop.png)
+   *Kết quả:* menu/route `inventory` không còn khả dụng; API trả `403 MODULE_DISABLED_FOR_TENANT`.
+5. **Bật lại `inventory` và xem danh sách sau khi bật.**
+   ![V1 luồng 1 bước 5 — module bật lại](assets/sprint_13_inventory/r4/annot-v1-fl01-step05-module-bat-lai-desktop.png)
+   *Kết quả:* `inventory` ACTIVE trở lại, người dùng vào được bình thường; dữ liệu cũ vẫn còn.
+6. **Đăng nhập V2 mở danh sách phiếu nhập để kiểm tra thao tác bị ẩn theo quyền.**
+   ![V1 luồng 1 bước 6 — phân quyền V2 ẩn thao tác](assets/sprint_13_inventory/r4/annot-v1-fl01-step06-phan-quyen-v2-an-thao-tac-desktop.png)
+   *Kết quả:* V2 chỉ thấy nút được phép, nút quản trị danh mục/duyệt phiếu không xuất hiện; URL/route giữ trạng thái. ID: `#inventory-navbar-tab-receipts`, `#inventory-receipt-list-table`.
 
-1. **Mở Danh mục kho từ thanh tab của plugin.**
-   ![Luồng 1 bước 1 — mở Danh mục kho](assets/sprint_13_inventory/v2/annot-FL-01-AC-03-s01-mo-danh-muc-kho-admin-desktop-1440x1000-20261216T115209.png)
-   *Kết quả:* bảng kho hiện dữ liệu, badge tiếng Việt có dấu. ID: `#inventory-navbar-tab-warehouses`.
-2. **Lọc, sắp xếp và tùy biến cột trên bảng kho.**
-   ![Luồng 1 bước 2 — lọc/sort/cột](assets/sprint_13_inventory/v2/annot-FL-01-AC-18-s02-loc-sort-columns-admin-desktop-1440x1000-20261216T115210.png)
-   *Kết quả:* filter/sort/ẩn-hiện cột đồng bộ URL. ID: `#inventory-warehouse-columns-btn`.
-3. **Mở drawer chi tiết kho và giữ trạng thái sau F5.**
-   ![Luồng 1 bước 3 — drawer chi tiết + F5](assets/sprint_13_inventory/v2/annot-FL-01-AC-19-s03-drawer-chi-tiet-f5-admin-desktop-1440x1000-20261216T115213.png)
-   *Kết quả:* drawer khôi phục đúng sau reload, không dùng Modal. ID: `#inventory-warehouse-detail-form`.
-4. **Mở Hàng hóa lưu kho để tra cứu SKU.**
-   ![Luồng 1 bước 4 — danh mục SKU](assets/sprint_13_inventory/v2/annot-FL-01-AC-03-s04-danh-muc-sku-admin-desktop-1440x1000-20261216T115215.png)
-   *Kết quả:* bảng SKU hiện mã/tên, UoM, chế độ truy xuất đã dịch. ID: `#inventory-navbar-tab-skus`.
+### 3.2. Luồng 2 — Bảng điều phối việc cần làm, quét nhanh và chặn vai phủ định
+- **Vai người thực hiện:** V1 Quản trị hệ thống (bước 1–2), V3 (bước 3), V4 (bước 4–5), NEG (bước 6).
+- **Mục đích:** Mỗi vai vào thẳng việc cần làm, quét nhanh mã SKU/lô/vị trí; vai không có quyền bị chặn rõ ràng.
+- **Điều kiện trước:** Có dữ liệu phiếu/kiểm kê theo vai; đăng nhập lần lượt từng tài khoản.
+- **Bằng chứng:** `TR-S13-001` 7.0 §15.10, flow AC-01, AC-02, AC-17.
 
-### 3.2. Luồng 2 — Theo dõi tồn kho năm chỉ số
-Vai: Thủ kho. Điều kiện: có receipt POSTED.
+1. **Đăng nhập V1 mở bảng điều phối việc cần làm.**
+   ![V1 luồng 2 bước 1 — bảng điều phối V1](assets/sprint_13_inventory/r4/annot-v1-fl02-step01-bang-dieu-phoi-v1-desktop.png)
+   *Kết quả:* thẻ việc cần xử lý hiện theo quyền V1; ngày cập nhật `dd/MM/yyyy HH:mm`, không UUID thô. ID: `#inventory-home`, `#inventory-home-section-task`.
+2. **Nhập mã vào ô quét nhanh để tìm SKU/lô/vị trí.**
+   ![V1 luồng 2 bước 2 — quét nhanh V1](assets/sprint_13_inventory/r4/annot-v1-fl02-step02-quet-nhanh-v1-desktop.png)
+   *Kết quả:* hệ thống điều hướng tới kết quả khớp; lỗi/không khớp có thông báo rõ. ID: `#inventory-home-quick-scan`.
+3. **Đăng nhập V3 mở bảng điều phối để xem việc chờ duyệt/chênh lệch.**
+   ![V1 luồng 2 bước 3 — bảng điều phối V3](assets/sprint_13_inventory/r4/annot-v1-fl02-step03-bang-dieu-phoi-v3-desktop.png)
+   *Kết quả:* V3 thấy thẻ việc chờ duyệt/chênh lệch đúng quyền; không có thẻ quản trị danh mục. ID: `#inventory-home-section-transfers`.
+4. **Đăng nhập V4 mở bảng điều phối việc vận hành.**
+   ![V1 luồng 2 bước 4 — bảng điều phối V4](assets/sprint_13_inventory/r4/annot-v1-fl02-step04-bang-dieu-phoi-v4-desktop.png)
+   *Kết quả:* V4 thấy việc nhập/xuất/kiểm kê được phép; thao tác nhanh hiện theo quyền. ID: `#inventory-home-section-quick`.
+5. **Kiểm tra V4 không thấy nút tạo danh mục/khóa kỳ ngoài quyền.**
+   ![V1 luồng 2 bước 5 — V4 ẩn nút tạo ngoài quyền](assets/sprint_13_inventory/r4/annot-v1-fl02-step05-v4-an-nut-tao-desktop.png)
+   *Kết quả:* nút tạo bị ẩn, chỉ còn hành động V4 được phép; không lỗi console. ID: `#inventory-navbar-tab-receipts`.
+6. **Đăng nhập vai phủ định NEG mở ứng dụng.**
+   ![V1 luồng 2 bước 6 — vai phủ định bị chặn](assets/sprint_13_inventory/r4/annot-v1-fl02-step06-vai-phu-dinh-bi-chan-desktop.png)
+   *Kết quả:* màn hình báo không có quyền truy cập; API từ chối bằng mã chuẩn; permission legacy `inventory:stock:write` không mở được chức năng.
 
-5. **Mở Tồn kho và đối chiếu năm thẻ chỉ số.**
-   ![Luồng 2 bước 1 — tồn năm chỉ số](assets/sprint_13_inventory/v2/annot-FL-02-AC-04-s01-bang-ton-5-chi-so-staff-desktop-1440x1000-20261216T115225.png)
-   *Kết quả:* Tồn thực tế/Đang giữ/Khả dụng/Đang đi đường/Chờ về có số thật; ngày `dd/MM/yyyy HH:mm`. ID: `#inventory-stock-stats`.
-6. **Đổi tab/lọc tồn theo mã SKU.**
-   ![Luồng 2 bước 2 — tab và lọc q](assets/sprint_13_inventory/v2/annot-FL-02-AC-18-s02-tab-loc-q-staff-desktop-1440x1000-20261216T115226.png)
-   *Kết quả:* URL giữ tab/filter, F5/Back không mất. ID: `#inventory-stock-filter-q`.
+### 3.3. Luồng 3 — Tạo kho, vị trí lưu trữ, đóng băng bin và kiểm lỗi inline
+- **Vai người thực hiện:** V2 Quản trị kho — quyền quản trị kho/vị trí/bin.
+- **Mục đích:** Tạo kho, thêm Zone/Rack/Bin, đóng băng bin; form kiểm lỗi inline và chuyển focus về trường lỗi đầu.
+- **Điều kiện trước:** Có chi nhánh; đăng nhập V2.
+- **Bằng chứng:** `TR-S13-001` 7.0 §15.4/§15.10, flow AC-05, AC-18, BUG-745.
 
-### 3.3. Luồng 3 — Nhập kho thực nhận một phần
-Vai: Thủ kho. Điều kiện: phiếu ở trạng thái sẵn sàng nhận.
+1. **Mở drawer tạo kho và bấm Lưu khi để trống để xem kiểm lỗi.**
+   ![V2 luồng 3 bước 1 — tạo kho thiếu trường](assets/sprint_13_inventory/r4/annot-v2-fl03-step01-tao-kho-thieu-truong-desktop.png)
+   *Kết quả:* lỗi inline đỏ tại các trường bắt buộc; không gửi request; dữ liệu không bị mất. ID: `#inventory-warehouse-drawer-panel`.
+2. **Quan sát focus tự động về trường lỗi đầu tiên (Mã kho).**
+   ![V2 luồng 3 bước 2 — focus trường lỗi đầu](assets/sprint_13_inventory/r4/annot-v2-fl03-step02-focus-truong-loi-dau-desktop.png)
+   *Kết quả:* con trỏ nằm đúng ô `Mã kho`, lỗi inline hiện dưới trường. ID: `#inventory-warehouse-drawer-input-code`.
+3. **Nhập Mã kho nhưng thiếu Tên rồi bấm Lưu lần nữa.**
+   ![V2 luồng 3 bước 3 — focus trường Tên khi thiếu](assets/sprint_13_inventory/r4/annot-v2-fl03-step03-focus-ten-khi-thieu-name-desktop.png)
+   *Kết quả:* focus chuyển về ô `Tên`, giữ nguyên Mã kho, không gửi request. ID: `#inventory-warehouse-drawer-input-name`.
+4. **Điền đầy đủ thông tin kho và lưu.**
+   ![V2 luồng 3 bước 4 — điền form tạo kho](assets/sprint_13_inventory/r4/annot-v2-fl03-step04-dien-form-tao-kho-desktop.png)
+   *Kết quả:* kho được tạo, drawer chi tiết mở đúng kho mới. ID: `#inventory-warehouse-drawer-save`.
+5. **Kiểm tra kho mới chưa có ô kệ và cảnh báo quản trị.**
+   ![V2 luồng 3 bước 5 — kho mới chưa có ô](assets/sprint_13_inventory/r4/annot-v2-fl03-step05-kho-moi-chua-co-o-desktop.png)
+   *Kết quả:* cảnh báo kho chưa có bin hiện rõ; bảng giữ header/footer cố định, chỉ cuộn vùng dữ liệu. ID: `#inventory-warehouse-bins-warning`.
+6. **Thêm Zone, Rack, Bin cho kho mới.**
+   ![V2 luồng 3 bước 6 — tạo Zone/Rack/Bin](assets/sprint_13_inventory/r4/annot-v2-fl03-step06-tao-zone-rack-bin-desktop.png)
+   *Kết quả:* cây vị trí hiện đủ Zone/Rack/Bin; mã trùng báo lỗi inline. ID: `#inventory-warehouse-btn-add-zone`, `#inventory-bin-list-table`.
+7. **Đóng băng một bin kèm lý do.**
+   ![V2 luồng 3 bước 7 — đóng băng bin](assets/sprint_13_inventory/r4/annot-v2-fl03-step07-dong-bang-bin-desktop.png)
+   *Kết quả:* bin chuyển trạng thái đóng băng, có lý do và người thực hiện. ID: `#inventory-bin-freeze-input-reason`, `#inventory-warehouse-chip-frozen-bins`.
 
-7. **Mở Phiếu nhập kho với thanh ngữ cảnh kho.**
-   ![Luồng 3 bước 1 — danh sách phiếu nhập](assets/sprint_13_inventory/v2/annot-FL-03-AC-24-s01-danh-sach-phieu-nhap-staff-desktop-1440x1000-20261216T115232.png)
-   *Kết quả:* kho hiện `mã - tên`, dòng bảng thuộc đúng kho; topbar `INV_WAREHOUSE_STAFF`. ID: `#inventory-receipt-warehouse-context`.
-8. **Mở drawer phiếu nhập để xem dòng hàng và stepper 1-2-3.**
-   ![Luồng 3 bước 2 — drawer nhập + stepper](assets/sprint_13_inventory/v2/annot-FL-03-AC-26-s02-mo-drawer-nhap-staff-desktop-1440x1000-20261216T115233.png)
-   *Kết quả:* header có số phiếu + tên kho, không UUID; SKU chọn từ danh mục. ID: `#inventory-receipt-stepper`.
-9. **Ghi nhận số thực nhận và bấm Lưu.**
-   ![Luồng 3 bước 3 — ghi nhận thực nhận](assets/sprint_13_inventory/v2/annot-FL-03-AC-05-s03-ghi-nhan-thuc-nhan-staff-desktop-1440x1000-20261216T115236.png)
-   *Kết quả:* toast "Lưu thành công" ở góc trên phải, phiếu cập nhật trạng thái. ID: `#inventory-receipt-btn-receive`, `#inventory-toast-success`.
+### 3.4. Luồng 4 — Tạo SKU, lô/hạn dùng và giữ lô không cho xuất
+- **Vai người thực hiện:** V2 Quản trị kho — quyền quản trị SKU/lô.
+- **Mục đích:** Tạo SKU kèm UoM và cấu hình tồn; tìm lô, giữ lô để chặn xuất.
+- **Điều kiện trước:** Đã có danh mục; đăng nhập V2.
+- **Bằng chứng:** `TR-S13-001` 7.0 §15.10, flow AC-06.
 
-### 3.4. Luồng 4 — Xuất kho FEFO/FIFO và ghi sổ
-Vai: Thủ kho. Điều kiện: có tồn khả dụng.
+1. **Mở drawer tạo SKU và bấm Lưu khi để trống.**
+   ![V2 luồng 4 bước 1 — tạo SKU thiếu trường](assets/sprint_13_inventory/r4/annot-v2-fl04-step01-tao-sku-thieu-truong-desktop.png)
+   *Kết quả:* lỗi inline tại trường bắt buộc; focus vào trường lỗi đầu; 0 request. ID: `#inventory-sku-drawer-panel`.
+2. **Điền mã, tên, UoM, tồn min/max và lưu.**
+   ![V2 luồng 4 bước 2 — điền form SKU + UoM](assets/sprint_13_inventory/r4/annot-v2-fl04-step02-dien-form-sku-va-uom-desktop.png)
+   *Kết quả:* bảng UoM quy đổi hợp lệ, nút lưu hoạt động. ID: `#inventory-sku-drawer-input-code`, `#inventory-sku-drawer-save`.
+3. **Kiểm tra SKU vừa tạo trong chi tiết.**
+   ![V2 luồng 4 bước 3 — SKU đã tạo](assets/sprint_13_inventory/r4/annot-v2-fl04-step03-sku-da-tao-desktop.png)
+   *Kết quả:* SKU hiện trong danh sách và drawer chi tiết, tồn min/max đúng. ID: `#inventory-sku-list-table`.
+4. **Mở tab Lô & Serial, tìm lô theo mã.**
+   ![V2 luồng 4 bước 4 — tìm lô theo mã](assets/sprint_13_inventory/r4/annot-v2-fl04-step04-tim-lo-theo-ma-desktop.png)
+   *Kết quả:* bảng lô lọc đúng theo từ khóa; hạn dùng hiển thị `dd/MM/yyyy`. ID: `#inventory-navbar-tab-lots`.
+5. **Mở context menu chuột phải trên dòng lô và chọn Giữ lô.**
+   ![V2 luồng 4 bước 5 — menu giữ lô](assets/sprint_13_inventory/r4/annot-v2-fl04-step05-menu-giu-lo-desktop.png)
+   *Kết quả:* menu ngữ cảnh đầy đủ (bàn phím/chuột phải), mở drawer nhập lý do giữ. ID: `#inventory-lot-btn-hold`.
+6. **Nhập lý do giữ lô và kiểm tra lô bị chặn xuất.**
+   ![V2 luồng 4 bước 6 — lô đã giữ bị chặn](assets/sprint_13_inventory/r4/annot-v2-fl04-step06-lo-da-giu-khong-xuat-duoc-desktop.png)
+   *Kết quả:* lô hiện trạng thái đang giữ; khi tạo phiếu xuất lô này không được gợi ý. ID: `#inventory-lot-hold-input-reason`, `#inventory-lot-hold-btn-submit`.
 
-10. **Mở Phiếu xuất kho từ thanh tab.**
-    ![Luồng 4 bước 1 — danh sách phiếu xuất](assets/sprint_13_inventory/v2/annot-FL-04-AC-08-s01-danh-sach-phieu-xuat-staff-desktop-1440x1000-20261216T115243.png)
-    *Kết quả:* bảng phiếu xuất theo kho ngữ cảnh. ID: `#inventory-navbar-tab-issues`.
-11. **Mở drawer phiếu xuất và chọn chiến lược FEFO/FIFO.**
-    ![Luồng 4 bước 2 — drawer xuất + chiến lược](assets/sprint_13_inventory/v2/annot-FL-04-AC-08-s02-mo-drawer-xuat-staff-desktop-1440x1000-20261216T115244.png)
-    *Kết quả:* nhãn chiến lược tiếng Việt, `?strategy=` giữ sau F5. ID: `#inventory-issue-filter-strategy`.
-12. **Nhặt hàng và ghi sổ phiếu xuất.**
-    ![Luồng 4 bước 3 — pick hàng](assets/sprint_13_inventory/v2/annot-FL-04-AC-08-s03-pick-hang-staff-desktop-1440x1000-20261216T115248.png)
-    *Kết quả:* `actual_qty` được điền, tồn kho giảm đúng số xuất. ID: `#inventory-issue-btn-pick`.
+### 3.5. Luồng 5 — Cấu hình chính sách kho, khóa/mở kỳ và báo cáo XNT/Aging
+- **Vai người thực hiện:** V2 Quản trị kho (bước 1–4), V3/V1 được quyền (bước 5–6), báo cáo xem theo quyền (bước 7–9).
+- **Mục đích:** Đổi chính sách kho theo tenant/kho, khóa kỳ kế toán, mở kỳ khi cần; xem XNT/Aging và xuất CSV.
+- **Điều kiện trước:** Có dữ liệu nhập/xuất; đăng nhập đúng vai.
+- **Bằng chứng:** `TR-S13-001` 7.0 §15.3/§15.10, flow AC-14, AC-16, AC-19, AC-20, BUG-744.
 
-### 3.5. Luồng 5 — Chuyển kho hai bước
-Vai: Thủ kho. Điều kiện: phiếu chuyển TWO_STEP.
+1. **Mở màn Chính sách kho để xem giá trị hiện tại.**
+   ![V2 luồng 5 bước 1 — chính sách kho hiện tại](assets/sprint_13_inventory/r4/annot-v2-fl05-step01-chinh-sach-kho-hien-tai-desktop.png)
+   *Kết quả:* các giá trị costing method, near expiry, stale transit, require QC hiện rõ. ID: `#inventory-policy-screen`.
+2. **Nhập giá trị khoảng hạn dùng không hợp lệ để kiểm lỗi.**
+   ![V2 luồng 5 bước 2 — chính sách giá trị sai](assets/sprint_13_inventory/r4/annot-v2-fl05-step02-chinh-sach-gia-tri-sai-desktop.png)
+   *Kết quả:* lỗi inline tại trường sai, focus đúng trường, 0 request. ID: `#inventory-policy-input-near-expiry-days`.
+3. **Nhập giá trị hợp lệ và xác nhận lưu chính sách.**
+   ![V2 luồng 5 bước 3 — xác nhận lưu chính sách](assets/sprint_13_inventory/r4/annot-v2-fl05-step03-xac-nhan-luu-chinh-sach-desktop.png)
+   *Kết quả:* hộp xác nhận inline/CTA (không Modal); Esc hủy an toàn. ID: `#inventory-policy-btn-save`.
+4. **Tải lại trang để kiểm tra chính sách đã lưu.**
+   ![V2 luồng 5 bước 4 — chính sách đã lưu](assets/sprint_13_inventory/r4/annot-v2-fl05-step04-chinh-sach-da-luu-desktop.png)
+   *Kết quả:* chính sách giữ giá trị mới sau reload; audit ghi nhận thay đổi. ID: `#inventory-policy-form`.
+5. **Mở Khóa kỳ, tạo kỳ tháng mới.**
+   ![V2 luồng 5 bước 5 — kỳ khóa đã tạo](assets/sprint_13_inventory/r4/annot-v2-fl05-step05-ky-khoa-da-tao-desktop.png)
+   *Kết quả:* kỳ mới ở trạng thái ACTIVE, ngày giờ `dd/MM/yyyy HH:mm`. ID: `#inventory-period-input-month`.
+6. **Mở khóa kỳ bằng người khác người tạo (Checker/V3) kèm lý do.**
+   ![V2 luồng 5 bước 6 — xác nhận mở khóa kỳ](assets/sprint_13_inventory/r4/annot-v2-fl05-step06-xac-nhan-mo-khoa-ky-desktop.png)
+   *Kết quả:* drawer xác nhận mở khóa, bắt buộc lý do; kỳ chuyển UNLOCKED. ID: `#inventory-period-input-unlock-reason`, `#inventory-period-btn-submit-unlock`.
+7. **Mở báo cáo Xuất nhập tồn và đối chiếu công thức Đầu kỳ + Nhập − Xuất = Cuối kỳ.**
+   ![V2 luồng 5 bước 7 — báo cáo XNT](assets/sprint_13_inventory/r4/annot-v2-fl05-step07-bao-cao-xnt-desktop.png)
+   *Kết quả:* số liệu khớp API; cột giá vốn hiện theo quyền. ID: `#inventory-report-list-table`.
+8. **Chuyển sang báo cáo Aging, lọc bucket NO_EXPIRY và kiểm tra ID dòng.**
+   ![V2 luồng 5 bước 8 — Aging lọc bucket, ID duy nhất](assets/sprint_13_inventory/r4/annot-v2-fl05-step08-aging-loc-bucket-id-duy-nhat-desktop.png)
+   *Kết quả:* mọi dòng/cell/menu có `#id` duy nhất (kể cả các dòng trùng nội dung chỉ khác kho); sort/F5/context menu hoạt động đúng. ID: `#inventory-report-filter-report`.
+9. **Xuất CSV báo cáo XNT theo bộ lọc đang chọn.**
+   ![V2 luồng 5 bước 9 — xuất CSV XNT](assets/sprint_13_inventory/r4/annot-v2-fl05-step09-xuat-csv-xnt-desktop.png)
+   *Kết quả:* file CSV tải về đúng bộ lọc; lỗi khoảng ngày hiển thị inline + API 400. ID: `#inventory-report-export-error`.
 
-13. **Mở Chuyển kho, xác nhận kho đi/kho đến khác nhau.**
-    ![Luồng 5 bước 1 — danh sách chuyển kho](assets/sprint_13_inventory/v2/annot-FL-05-AC-24-s01-danh-sach-chuyen-kho-staff-desktop-1440x1000-20261216T115256.png)
-    *Kết quả:* band from/to là `mã - tên kho` riêng biệt. ID: `#inventory-transfer-warehouse-context-to`.
-14. **Mở drawer chuyển kho và bấm Xuất chuyển.**
-    ![Luồng 5 bước 2 — drawer chuyển kho](assets/sprint_13_inventory/v2/annot-FL-05-AC-10-s02-mo-drawer-chuyen-staff-desktop-1440x1000-20261216T115257.png)
-    *Kết quả:* hai nút Xuất chuyển/Nhận hàng nằm đúng bước trên stepper. ID: `#inventory-transfer-btn-dispatch`.
-15. **Nhận hàng tại kho đích.**
-    ![Luồng 5 bước 3 — dispatch/receive](assets/sprint_13_inventory/v2/annot-FL-05-AC-10-s03-dispatch-staff-desktop-1440x1000-20261216T115300.png)
-    *Kết quả:* toast góc trên phải, phiếu "Đã ghi sổ", `In-Transit` về 0. ID: `#inventory-transfer-btn-receive`, `#inventory-toast-success`.
+### 3.6. Luồng 6 — Điều chuyển kho hai bước và xử lý chênh lệch
+- **Vai người thực hiện:** V3 Quản lý vận hành kho (và V4 được phép nhặt/nhận theo quyền).
+- **Mục đích:** Tạo phiếu chuyển TWO_STEP, xuất chuyển, nhận hàng ở kho đích; xử lý chênh lệch có lý do.
+- **Điều kiện trước:** Có tồn ở kho nguồn; hai kho khác nhau; đăng nhập V3.
+- **Bằng chứng:** `TR-S13-001` 7.0 §15.10, flow AC-11.
 
-### 3.6. Luồng 6 — Kiểm kê mù: Thủ kho đếm, Checker duyệt
-Vai: Thủ kho đếm; **Checker duyệt** (khác người tạo).
+1. **Mở drawer tạo phiếu chuyển kho, chọn kho đi/kho đến và dòng hàng.**
+   ![V3 luồng 6 bước 1 — tạo phiếu chuyển kho](assets/sprint_13_inventory/r4/annot-v3-fl06-step01-tao-phieu-chuyen-kho-desktop.png)
+   *Kết quả:* stepper 1-2-3 hiện rõ; kho đi/đến hiện mã - tên. ID: `#inventory-transfer-drawer-warehouse-from`, `#inventory-transfer-drawer-warehouse-to`.
+2. **Bấm Xuất chuyển tại bước 1 để xác nhận xuất khỏi kho nguồn.**
+   ![V3 luồng 6 bước 2 — xuất chuyển bước 1](assets/sprint_13_inventory/r4/annot-v3-fl06-step02-xuat-chuyen-buoc-1-desktop.png)
+   *Kết quả:* tồn chuyển sang Đang đi đường; phiếu ở trạng thái IN_TRANSIT. ID: `#inventory-transfer-btn-dispatch`.
+3. **Nhận hàng tại kho đích ở bước 2.**
+   ![V3 luồng 6 bước 3 — nhận hàng kho đích](assets/sprint_13_inventory/r4/annot-v3-fl06-step03-nhan-hang-kho-dich-desktop.png)
+   *Kết quả:* form nhận hiện số gửi/số nhận; nhập số thực nhận và lý do nếu lệch. ID: `#inventory-transfer-btn-receive`.
+4. **Mở bảng chênh lệch để xem các dòng lệch cần xử lý.**
+   ![V3 luồng 6 bước 4 — bảng chênh lệch V3](assets/sprint_13_inventory/r4/annot-v3-fl06-step04-bang-chenh-lech-v3-desktop.png)
+   *Kết quả:* bảng chênh lệch lọc theo kho/trạng thái; giữ header/footer cố định. ID: `#inventory-transfer-discrepancy-table`.
+5. **Mở drawer xử lý chênh lệch, chọn phương án và nhập lý do.**
+   ![V3 luồng 6 bước 5 — drawer xử lý chênh lệch](assets/sprint_13_inventory/r4/annot-v3-fl06-step05-drawer-xu-ly-chenh-lech-desktop.png)
+   *Kết quả:* drawer có phương án xử lý và trường lý do; nút xác nhận chỉ mở khi hợp lệ. ID: `#inventory-transfer-resolve-drawer-panel`.
+6. **Bấm xác nhận khi chưa nhập lý do để kiểm lỗi inline.**
+   ![V3 luồng 6 bước 6 — xử lý thiếu lý do báo lỗi](assets/sprint_13_inventory/r4/annot-v3-fl06-step06-xu-ly-khong-ly-do-loi-desktop.png)
+   *Kết quả:* lỗi inline tại trường lý do, focus về trường, 0 request. ID: `#inventory-transfer-resolve-input-reason`.
+7. **Nhập lý do hợp lệ và xác nhận; phiếu chuyển sang đã ghi sổ.**
+   ![V3 luồng 6 bước 7 — đã xử lý chênh lệch](assets/sprint_13_inventory/r4/annot-v3-fl06-step07-da-xu-ly-xong-desktop.png)
+   *Kết quả:* phiếu POSTED, tồn kho đích/nguồn cân đối; audit ghi nhận đủ. ID: `#inventory-transfer-resolve-btn-confirm`, `#inventory-toast-success`.
 
-16. **Thủ kho mở danh sách Kiểm kê.**
-    ![Luồng 6 bước 1 — danh sách kiểm kê](assets/sprint_13_inventory/v2/annot-FL-06-AC-11-s01-danh-sach-kiem-ke-staff-desktop-1440x1000-20261216T115309.png)
-    *Kết quả:* trạng thái phiên và cột đếm mù rõ ràng. ID: `#inventory-navbar-tab-stocktakes`.
-17. **Thủ kho rà soát số đếm trước khi trình duyệt.**
-    ![Luồng 6 bước 2 — rà soát phiên](assets/sprint_13_inventory/v2/annot-FL-06-AC-11-s02-review-kiem-ke-staff-desktop-1440x1000-20261216T115310.png)
-    *Kết quả:* các ô `SL đếm được` có giá trị, số hệ thống vẫn ẩn khi blind. ID: `#inventory-stocktake-btn-review`.
-18. **Checker đăng nhập riêng và duyệt phiên do người khác tạo.**
-    ![Luồng 6 bước 3 — Checker duyệt (SoD)](assets/sprint_13_inventory/v2/annot-FL-06-AC-21-s03-approve-checker-checker-desktop-1440x1000-20261216T115315.png)
-    *Kết quả:* topbar `INV_CHECKER`; duyệt 200, tự duyệt bị 403 `SOD_VIOLATION`. ID: `#inventory-stocktake-btn-approve`.
+### 3.7. Luồng 7 — Kiểm kê mù và duyệt theo SoD
+- **Vai người thực hiện:** V3 Quản lý vận hành kho tạo/ra soát/duyệt; V4 đếm (bước đếm dùng chung luồng nghiệp vụ).
+- **Mục đích:** Tạo phiên kiểm kê mù, nhập số đếm, ra soát chênh lệch và duyệt/ghi sổ có kiểm soát ngưỡng.
+- **Điều kiện trước:** Kho có hàng; người duyệt khác người đếm/người tạo (SoD); đăng nhập V3.
+- **Bằng chứng:** `TR-S13-001` 7.0 §15.9 (flow BUG-741), AC-12.
 
-### 3.7. Luồng 7 — Khóa kỳ: Quản trị kho tạo, Checker mở
-Vai: Quản trị kho tạo kỳ; Checker mở kỳ.
+1. **Mở drawer tạo phiên kiểm kê mù (FULL) cho kho.**
+   ![V3 luồng 7 bước 1 — tạo phiên kiểm kê mù](assets/sprint_13_inventory/r4/annot-v3-fl07-step01-tao-phien-kiem-ke-mu-desktop.png)
+   *Kết quả:* form chọn kho/scope/blind; nhãn scope hiển thị tiếng Việt (`Toàn kho`). ID: `#inventory-create-toggle-blind`, `#inventory-create-select-scope`.
+2. **Bắt đầu phiên để chuyển sang trạng thái đang đếm mù.**
+   ![V3 luồng 7 bước 2 — phiên đang đếm mù](assets/sprint_13_inventory/r4/annot-v3-fl07-step02-phien-dang-dem-mu-desktop.png)
+   *Kết quả:* phiên COUNTING; số hệ thống bị ẩn với người đếm (blind). ID: `#inventory-stocktake-btn-start`.
+3. **Nhập số đếm từng dòng và bấm lưu số đếm.**
+   ![V3 luồng 7 bước 3 — lưu số đếm](assets/sprint_13_inventory/r4/annot-v3-fl07-step03-luu-so-dem-desktop.png)
+   *Kết quả:* các dòng đã đếm được tô rõ; lỗi inline nếu số âm/không hợp lệ. ID: `#inventory-stocktake-btn-save-count`.
+4. **Trình duyệt để chuyển phiên sang chờ duyệt.**
+   ![V3 luồng 7 bước 4 — phiên chờ duyệt](assets/sprint_13_inventory/r4/annot-v3-fl07-step04-phien-cho-duyet-desktop.png)
+   *Kết quả:* phiên REVIEWING, hiện bảng chênh lệch số đếm vs hệ thống. ID: `#inventory-stocktake-btn-review`.
+5. **V3 ra soát chênh lệch và ngưỡng duyệt.**
+   ![V3 luồng 7 bước 5 — V3 ra soát chênh lệch](assets/sprint_13_inventory/r4/annot-v3-fl07-step05-v3-ra-soat-chenh-lech-desktop.png)
+   *Kết quả:* bảng chênh lệch và bước xác nhận hiện đủ; SoD ngăn tự duyệt sai vai. ID: `#inventory-stocktake-review-table`.
+6. **Bấm duyệt khi vượt ngưỡng để kiểm thông báo chặn.**
+   ![V3 luồng 7 bước 6 — duyệt vượt ngưỡng bị chặn](assets/sprint_13_inventory/r4/annot-v3-fl07-step06-duyet-vuot-nguong-bi-chan-desktop.png)
+   *Kết quả:* yêu cầu bật xác nhận ngưỡng/người duyệt phù hợp; thông báo lỗi inline rõ ràng, 0 request khi chưa đủ điều kiện. ID: `#inventory-stocktake-toggle-threshold-check`.
+7. **Xác nhận duyệt hợp lệ; phiên POSTED và sinh chứng từ điều chỉnh.**
+   ![V3 luồng 7 bước 7 — phiên đã ghi sổ](assets/sprint_13_inventory/r4/annot-v3-fl07-step07-phien-da-ghi-so-desktop.png)
+   *Kết quả:* phiên POSTED, danh sách chứng từ điều chỉnh hiện đầy đủ; tồn kho cập nhật. ID: `#inventory-stocktake-btn-approve`, `#inventory-stocktake-vouchers-list`.
 
-19. **Quản trị kho mở danh sách Khóa kỳ kho.**
-    ![Luồng 7 bước 1 — danh sách kỳ](assets/sprint_13_inventory/v2/annot-FL-07-AC-13-s01-danh-sach-ky-admin-desktop-1440x1000-20261216T115326.png)
-    *Kết quả:* kỳ có badge trạng thái và ngày `dd/MM/yyyy HH:mm`. ID: `#inventory-navbar-tab-period-locks`.
-20. **Checker mở kỳ do người khác tạo.**
-    ![Luồng 7 bước 2 — Checker mở kỳ](assets/sprint_13_inventory/v2/annot-FL-07-AC-21-s02-unlock-checker-checker-desktop-1440x1000-20261216T115331.png)
-    *Kết quả:* topbar `INV_CHECKER`, toast góc trên phải, kỳ chuyển "Đã mở khóa". ID: `#inventory-period-btn-unlock`.
+### 3.8. Luồng 8 — Tạo phiếu xuất FEFO/FIFO, ghi sổ và đảo chứng từ
+- **Vai người thực hiện:** V4 Nhân sự vận hành kho — quyền tạo/nhặt/ghi sổ phiếu xuất.
+- **Mục đích:** Tạo phiếu xuất, chọn chiến lược FEFO/FIFO, nhặt hàng, ghi sổ và đảo chứng từ khi cần (tồn phục hồi đúng).
+- **Điều kiện trước:** Có tồn khả dụng ở kho; lô không bị giữ; đăng nhập V4.
+- **Bằng chứng:** `TR-S13-001` 7.0 §15.9/§15.10, flow AC-10, BUG-736.
 
-### 3.8. Tra cứu thẻ kho
-Vai: Kế toán.
+1. **Mở drawer tạo phiếu xuất, chọn kho ngữ cảnh và dòng SKU.**
+   ![V4 luồng 8 bước 1 — tạo phiếu xuất](assets/sprint_13_inventory/r4/annot-v4-fl08-step01-tao-phieu-xuat-desktop.png)
+   *Kết quả:* stepper 1-2-3, kho hiện mã - tên; SKU chọn từ picker danh mục. ID: `#inventory-issue-drawer-panel`.
+2. **Chọn chiến lược FEFO và xem gợi ý nhặt theo lô.**
+   ![V4 luồng 8 bước 2 — gợi ý FEFO](assets/sprint_13_inventory/r4/annot-v4-fl08-step02-goi-y-fefo-desktop.png)
+   *Kết quả:* gợi ý lô/hạn dùng theo FEFO, không chọn lô đang giữ. ID: `#inventory-issue-suggestions`.
+3. **Nhập số lượng nhặt và xác nhận nhặt hàng.**
+   ![V4 luồng 8 bước 3 — xác nhận nhặt hàng](assets/sprint_13_inventory/r4/annot-v4-fl08-step03-xac-nhan-nhat-hang-desktop.png)
+   *Kết quả:* số nhặt được kiểm soát không vượt tồn khả dụng; lỗi inline khi thiếu. ID: `#inventory-issue-btn-pick`.
+4. **Bấm ghi sổ phiếu xuất.**
+   ![V4 luồng 8 bước 4 — phiếu xuất đã ghi sổ](assets/sprint_13_inventory/r4/annot-v4-fl08-step04-phieu-xuat-da-ghi-so-desktop.png)
+   *Kết quả:* phiếu POSTED, tồn kho giảm đúng; toast góc trên phải. ID: `#inventory-issue-btn-post`, `#inventory-toast-success`.
+5. **Mở drawer đảo chứng từ phiếu xuất, chọn thời điểm và nhập lý do.**
+   ![V4 luồng 8 bước 5 — xác nhận đảo chứng từ](assets/sprint_13_inventory/r4/annot-v4-fl08-step05-xac-nhan-dao-chung-tu-desktop.png)
+   *Kết quả:* ngày giờ hiển thị `dd/MM/yyyy HH:mm` (không ISO thô); lý do bắt buộc và focus đúng trường lỗi. ID: `#inventory-reverse-input-reason`, `#inventory-reverse-btn-confirm`.
+6. **Kiểm tra tồn kho sau khi đảo phiếu xuất.**
+   ![V4 luồng 8 bước 6 — tồn kho phục hồi sau đảo](assets/sprint_13_inventory/r4/annot-v4-fl08-step06-ton-kho-phuc-hoi-sau-dao-desktop.png)
+   *Kết quả:* tồn kho và sổ cái khôi phục đúng số trước khi xuất; phiếu gốc vẫn giữ liên kết. ID: `#inventory-issue-detail-form`.
 
-21. **Kế toán mở Xem thẻ kho.**
-    ![Luồng 8 bước 1 — thẻ kho](assets/sprint_13_inventory/v2/annot-FL-08-AC-15-s01-the-kho-accountant-desktop-1440x1000-20261216T115341.png)
-    *Kết quả:* topbar `INV_ACCOUNTANT`; dòng biến động có số trước/sau. ID: `#inventory-navbar-tab-stock-card`.
-22. **Lọc thẻ kho theo khoảng thời gian.**
-    ![Luồng 8 bước 2 — lọc thẻ kho](assets/sprint_13_inventory/v2/annot-FL-08-AC-15-s02-loc-the-kho-accountant-desktop-1440x1000-20261216T115341.png)
-    *Kết quả:* bảng chỉ còn dòng trong khoảng; lọc/sort giữ trên URL. ID: `#inventory-stock-card-filter-from`.
+### 3.9. Luồng 9 — Nhập kho một phần, QC nhiều dòng, backorder và lỗi inline
+- **Vai người thực hiện:** V4 Nhân sự vận hành kho — quyền nhận hàng/QC.
+- **Mục đích:** Nhận một phần, tạo backorder, xử lý QC từng dòng và chỉ POSTED khi hết dòng chờ QC.
+- **Điều kiện trước:** Có phiếu nhập DRAFT/READY; kho có chính sách require QC nếu kiểm QC; đăng nhập V4.
+- **Bằng chứng:** `TR-S13-001` 7.0 §15.9, flow BUG-733, BUG-734, BUG-735, BUG-732.
 
-### 3.9. Báo cáo XNT/Aging, 70 dòng 70 ID
-Vai: Kế toán (có `inventory:cost:view`).
+1. **Tạo phiếu nhập 2 dòng tại kho có kiểm QC.**
+   ![V4 luồng 9 bước 1 — tạo phiếu nhập 2 dòng](assets/sprint_13_inventory/r4/annot-v4-fl09-step01-tao-phieu-nhap-2-dong-desktop.png)
+   *Kết quả:* phiếu nhập mở ở bước nhận; 2 dòng hàng hiện từ picker. ID: `#inventory-create-drawer-panel`, `#inventory-create-btn-add-line`.
+2. **Nhập thực nhận 8/10 cho dòng lô và xem trạng thái từng dòng.**
+   ![V4 luồng 9 bước 2 — nhận một phần 8 trên 10](assets/sprint_13_inventory/r4/annot-v4-fl09-step02-nhan-mot-phan-8-tren-10-desktop.png)
+   *Kết quả:* chênh lệch hiển thị inline; hệ thống gợi ý tạo phiếu nhập bù. ID: `#inventory-receipt-btn-receive`.
+3. **Chọn tạo phiếu nhập bù (backorder) trong xác nhận.**
+   ![V4 luồng 9 bước 3 — chọn tạo phiếu nhập bù](assets/sprint_13_inventory/r4/annot-v4-fl09-step03-chon-tao-phieu-nhap-bu-desktop.png)
+   *Kết quả:* backorder được tạo nối vào phiếu gốc; xử lý được cả dòng có QC. ID: `#inventory-receipt-btn-backorder`.
+4. **Mở hàng chờ QC và chỉ thấy các dòng đang PENDING.**
+   ![V4 luồng 9 bước 4 — hàng chờ kiểm chất](assets/sprint_13_inventory/r4/annot-v4-fl09-step04-hang-cho-kiem-chat-desktop.png)
+   *Kết quả:* form QC chỉ liệt kê dòng chờ; dòng đã QC không lặp lại. ID: `#inventory-receipt-qc-form`.
+5. **Nhập kết quả QC (đạt/không đạt, lý do) và bấm xác nhận.**
+   ![V4 luồng 9 bước 5 — xác nhận kết quả QC](assets/sprint_13_inventory/r4/annot-v4-fl09-step05-xac-nhan-ket-qua-qc-desktop.png)
+   *Kết quả:* kết quả QC ghi nhận cho từng dòng; tổng lỗi QC không còn tồn đọng; nút Next mở khi hợp lệ. ID: `#inventory-receipt-btn-confirm-qc`.
+6. **Kiểm tra phiếu đã POSTED khi tất cả dòng xử lý xong.**
+   ![V4 luồng 9 bước 6 — phiếu nhập posted](assets/sprint_13_inventory/r4/annot-v4-fl09-step06-phieu-nhap-posted-desktop.png)
+   *Kết quả:* phiếu POSTED đúng lúc; không lỗi 409 thừa; mã trạng thái chuẩn `IN_QC`/`POSTED`. ID: `#inventory-receipt-detail-form`.
+7. **Ở phiếu nháp nhận hàng, bấm Next khi chưa nhập dữ liệu để kiểm lỗi.**
+   ![V4 luồng 9 bước 7 — nhận hàng thiếu dữ liệu](assets/sprint_13_inventory/r4/annot-v4-fl09-step07-nhan-hang-thieu-du-lieu-desktop.png)
+   *Kết quả:* lỗi validation hiển thị tại từng trường; focus trường lỗi đầu; 0 request. ID: `#inventory-receipt-confirm-receive`.
+8. **Quan sát lỗi inline giữ dữ liệu đã nhập khi chuyển bước.**
+   ![V4 luồng 9 bước 8 — lỗi inline giữ dữ liệu](assets/sprint_13_inventory/r4/annot-v4-fl09-step08-loi-inline-giu-du-lieu-desktop.png)
+   *Kết quả:* dữ liệu đã nhập không mất, tổng hợp lỗi rõ ràng, không chặn sai; Esc đóng confirm an toàn. ID: `#inventory-receipt-confirm-error`.
 
-23. **Mở Báo cáo xuất nhập tồn.**
-    ![Luồng 9 bước 1 — báo cáo XNT](assets/sprint_13_inventory/v2/annot-FL-09-AC-14-s01-bao-cao-xnt-accountant-desktop-1440x1000-20261216T115347.png)
-    *Kết quả:* Đầu kỳ + Nhập − Xuất = Cuối kỳ, cột giá vốn hiển thị đúng quyền. ID: `#inventory-navbar-tab-reports`.
-24. **Đổi báo cáo sang Aging.**
-    ![Luồng 9 bước 2 — đổi Aging](assets/sprint_13_inventory/v2/annot-FL-09-AC-15-s02-doi-report-aging-accountant-desktop-1440x1000-20261216T115349.png)
-    *Kết quả:* bảng chuyển cột Lô/Nhóm hạn dùng. ID: `#inventory-report-filter-report`.
-25. **Kiểm tra 70 dòng Aging có 70 `#id` riêng (sau BUG-383).**
-    ![Luồng 9 bước 3 — Aging 70 dòng/70 ID](assets/sprint_13_inventory/v2/annot-FL-09-AC-18-aging-size200-desktop-1440x1000-20261216T122938.png)
-    *Kết quả:* `uniqueRowIds = rowCount = 70`, 0 ID trùng; khóa `<sku>-<lot>-<bucket>`. ID: `#inventory-report-list-table`.
+### 3.10. Luồng 10 — Tra cứu tồn, lọc/sort/F5, context menu, toast và tiếng Anh
+- **Vai người thực hiện:** V4 Nhân sự vận hành kho (có quyền xem tồn; kế toán/V3 xem theo quyền).
+- **Mục đích:** Tra cứu tồn/bảng dữ liệu nhanh, giữ trạng thái lọc/sort trên URL, thao tác ngữ cảnh, đọc thông báo và chuyển ngôn ngữ Anh.
+- **Điều kiện trước:** Có dữ liệu tồn/kho/phiếu; đăng nhập V4.
+- **Bằng chứng:** `TR-S13-001` 7.0 §15.3/§15.10, flow AC-04, AC-17, AC-18, AC-19, AC-20.
 
-### 3.10. Lịch sử duyệt và truy vết
-Vai: Kế toán (có `inventory:audit:read`).
-
-26. **Mở drawer Lịch sử & truy vết, tab Lịch sử duyệt.**
-    ![Luồng 10 bước 1 — lịch sử duyệt](assets/sprint_13_inventory/v2/annot-FL-10-AC-21-s01-mo-audit-accountant-desktop-1440x1000-20261216T115357.png)
-    *Kết quả:* timeline có tên actor (không UUID) và ngày `dd/MM/yyyy HH:mm`. ID: `#inventory-audit-drawer-panel`.
-27. **Chuyển sang tab Chuỗi truy vết.**
-    ![Luồng 10 bước 2 — chuỗi truy vết](assets/sprint_13_inventory/v2/annot-FL-10-AC-21-s02-tab-lineage-accountant-desktop-1440x1000-20261216T115358.png)
-    *Kết quả:* chuỗi VOUCHER → LEDGER hiển thị đầy đủ. ID: `#inventory-audit-tab-lineage`.
+1. **Mở bảng tồn kho để xem tồn thực tế/đang giữ/khả dụng.**
+   ![V4 luồng 10 bước 1 — bảng tồn kho](assets/sprint_13_inventory/r4/annot-v4-fl10-step01-bang-ton-kho-desktop.png)
+   *Kết quả:* dữ liệu tồn hiện đúng kho ngữ cảnh; cột số/ngày đúng định dạng; header/footer cố định. ID: `#inventory-stock-list-table`.
+2. **Lọc theo từ khóa rồi nhấn F5.**
+   ![V4 luồng 10 bước 2 — lọc F5 giữ trạng thái](assets/sprint_13_inventory/r4/annot-v4-fl10-step02-loc-f5-giu-trang-thai-desktop.png)
+   *Kết quả:* bộ lọc/trang thái nằm trên URL, giữ nguyên sau F5/Back/Forward. ID: `#inventory-stock-filter-sku`.
+3. **Mở context menu chuột phải trên dòng dữ liệu để thao tác.**
+   ![V4 luồng 10 bước 3 — context menu chuột phải](assets/sprint_13_inventory/r4/annot-v4-fl10-step03-context-menu-chuot-phai-desktop.png)
+   *Kết quả:* menu ngữ cảnh đủ hành động, i18n, không emoji; fallback nút 3 chấm trên mobile. ID: `#inventory-stock-row-menu-<rowKey>`.
+4. **Mở drawer chi tiết dòng và nhấn F5 để kiểm tra khôi phục trạng thái.**
+   ![V4 luồng 10 bước 4 — drawer chi tiết F5](assets/sprint_13_inventory/r4/annot-v4-fl10-step04-drawer-chi-tiet-f5-desktop.png)
+   *Kết quả:* drawer mở đúng bản ghi qua URL, giữ sau reload; không dùng Modal. ID: `#inventory-stock-drawer-panel`.
+5. **Thực hiện thao tác thành công để xem toast góc trên phải.**
+   ![V4 luồng 10 bước 5 — toast góc trên phải](assets/sprint_13_inventory/r4/annot-v4-fl10-step05-toast-goc-tren-phai-desktop.png)
+   *Kết quả:* toast thành công ở góc trên phải, tự ẩn, không đè footer bảng. ID: `#inventory-toast-success`.
+6. **Mở form có kiểm lỗi để quan sát lỗi inline + focus giữ dữ liệu.**
+   ![V4 luồng 10 bước 6 — lỗi inline giữ dữ liệu và focus](assets/sprint_13_inventory/r4/annot-v4-fl10-step06-loi-inline-giu-du-lieu-va-focus-desktop.png)
+   *Kết quả:* lỗi ngay cạnh trường, focus trường lỗi đầu, dữ liệu giữ nguyên; 0 console.error. ID: `#inventory-warehouse-drawer-input-code`.
+7. **Chuyển ngôn ngữ sang tiếng Anh để kiểm tra i18n hai chiều.**
+   ![V4 luồng 10 bước 7 — giao diện tiếng Anh](assets/sprint_13_inventory/r4/annot-v4-fl10-step07-giao-dien-tieng-anh-desktop.png)
+   *Kết quả:* nhãn/cột/nút chuyển tiếng Anh đầy đủ, 0 raw key; quay lại tiếng Việt vẫn giữ trạng thái. ID: `#inventory-navbar-tab-skus`.
+8. **Mở báo cáo XNT với khoảng ngày sai để xem thông báo lỗi.**
+   ![V4 luồng 10 bước 8 — báo cáo khoảng ngày sai](assets/sprint_13_inventory/r4/annot-v4-fl10-step08-bao-cao-khoang-ngay-sai-desktop.png)
+   *Kết quả:* lỗi inline + API 400 `INV_DATE_RANGE_INVALID`, không hiển thị dữ liệu sai. ID: `#inventory-report-filter-from-error`.
 
 ## 4. Hướng dẫn Dual-Mode (Mobile 390×844)
 
-Các ảnh dưới chụp end-to-end trên UI mới, user thật tương ứng; topbar/role hiển thị để đối chiếu. Desktop dùng ảnh mục 3.
+Ảnh mobile thật từ `retest2/mobile/` (Playwright device emulation `390×844`), mỗi ảnh là một màn/thao tác trong luồng tương ứng; không có ảnh chức năng rời rạc.
 
-1. **Quản trị kho mở Danh mục kho trên mobile.**
-   ![Mobile — mở kho (Quản trị kho)](assets/sprint_13_inventory/v2/annot-FL-01-AC-03-s01-mo-danh-muc-kho-admin-mobile-390x844-20261216T115217.png)
-   *Kết quả:* tab vu tới cuối, badge một dòng, `overflow=0`, hitbox >=40px. ID: `#inventory-navbar-tab-warehouses`.
-2. **Thủ kho mở Phiếu nhập, đọc ngữ cảnh kho.**
-   ![Mobile — phiếu nhập (Thủ kho)](assets/sprint_13_inventory/v2/annot-FL-03-AC-24-s01-danh-sach-phieu-nhap-staff-mobile-390x844-20261216T115238.png)
-   *Kết quả:* topbar `INV_WAREHOUSE_STAFF`, thanh kho hiện `mã - tên`. ID: `#inventory-receipt-warehouse-context`.
-3. **Thủ kho mở danh sách Kiểm kê trên mobile.**
-   ![Mobile — kiểm kê (Thủ kho)](assets/sprint_13_inventory/v2/annot-FL-06-AC-11-s01-danh-sach-kiem-ke-staff-mobile-390x844-20261216T115317.png)
-   *Kết quả:* vùng cuộn bảng có nghĩa, row-menu bấm được. ID: `#inventory-navbar-tab-stocktakes`.
-4. **Kế toán mở Lịch sử & truy vết trên mobile.**
-   ![Mobile — audit (Kế toán)](assets/sprint_13_inventory/v2/annot-FL-10-AC-21-s01-mo-audit-accountant-mobile-390x844-20261216T115402.png)
-   *Kết quả:* drawer timeline đọc được, nút đóng >=40px, không emoji. ID: `#inventory-audit-drawer-panel`.
+1. **V1 mở bảng điều phối việc cần làm trên mobile.**
+   ![Mobile — V1 task inbox](assets/sprint_13_inventory/r4/annot-mob-01-v1-task-inbox-mobile.png)
+   *Kết quả:* thẻ việc hiện một cột, không tràn ngang, `overflow=0`, vùng bấm >=40px. ID: `#inventory-home`.
+2. **V2 mở bảng điều phối trên mobile.**
+   ![Mobile — V2 task inbox](assets/sprint_13_inventory/r4/annot-mob-02-v2-task-inbox-mobile.png)
+   *Kết quả:* thao tác nhanh theo quyền V2 hiện đủ, không cắt chữ. ID: `#inventory-home-section-quick`.
+3. **V4 dùng thao tác nhanh Nhập kho từ bảng điều phối.**
+   ![Mobile — thao tác nhanh](assets/sprint_13_inventory/r4/annot-mob-03-thao-tac-nhanh-mobile.png)
+   *Kết quả:* drawer tạo phiếu mở toàn màn trên mobile, nút đóng >=40px. ID: `#inventory-create-drawer-panel`.
+4. **Mở menu điều hướng trên mobile và chọn màn cần làm.**
+   ![Mobile — menu điều hướng](assets/sprint_13_inventory/r4/annot-mob-04-menu-dieu-huong-mobile.png)
+   *Kết quả:* menu cuộn tới cuối không cắt chữ; tab được phép theo quyền; đóng menu giữ route. ID: `#inventory-navbar-btn-mobile-menu`.
+5. **V2 mở drawer tạo kho toàn màn và kiểm lỗi focus.**
+   ![Mobile — drawer tạo kho](assets/sprint_13_inventory/r4/annot-mob-05-drawer-tao-kho-toan-man-mobile.png)
+   *Kết quả:* panel toàn màn `390×844`, focus đúng trường lỗi đầu, nút đóng >=40px, 0 overflow. ID: `#inventory-warehouse-drawer-input-code`.
+6. **Mở báo cáo Aging trên mobile.**
+   ![Mobile — báo cáo Aging](assets/sprint_13_inventory/r4/annot-mob-06-bao-cao-aging-mobile.png)
+   *Kết quả:* bảng cuộn ngang trong khung, mọi dòng có ID duy nhất, header/footer cố định. ID: `#inventory-report-list-table`.
+7. **Mở phiên kiểm kê đếm mù trên mobile.**
+   ![Mobile — kiểm kê đếm mù](assets/sprint_13_inventory/r4/annot-mob-07-kiem-ke-dem-mu-mobile.png)
+   *Kết quả:* form đếm gọn, input >=40px, lưu số đếm hoạt động. ID: `#inventory-stocktake-count-form`.
+8. **Mở luồng nhặt hàng xuất kho bước 1 trên mobile.**
+   ![Mobile — xuất kho nhặt hàng](assets/sprint_13_inventory/r4/annot-mob-08-xuat-kho-nhat-hang-mobile.png)
+   *Kết quả:* stepper và dòng gợi ý đọc được, nút thao tác >=40px. ID: `#inventory-issue-stepper`.
+9. **Kiểm lỗi nhập hàng trống trên mobile.**
+   ![Mobile — lỗi inline nhập hàng](assets/sprint_13_inventory/r4/annot-mob-09-loi-inline-mobile.png)
+   *Kết quả:* lỗi inline hiện cạnh trường, dữ liệu giữ, 0 request, 0 overflow. ID: `#inventory-receipt-confirm-error`.
+10. **Cuộn ngang bảng SKU trên mobile.**
+    ![Mobile — bảng SKU cuộn ngang](assets/sprint_13_inventory/r4/annot-mob-10-bang-cuon-ngang-mobile.png)
+    *Kết quả:* bảng cuộn ngang trong khung, header/footer cố định, touch target >=40px. ID: `#inventory-sku-list-table`.
+11. **Xem toast thành công ở đầu màn mobile.**
+    ![Mobile — toast đầu màn](assets/sprint_13_inventory/r4/annot-mob-11-toast-dau-man-mobile.png)
+    *Kết quả:* toast top, tự ẩn, không che nút thao tác chính; 0 console.error. ID: `#inventory-toast-success`.
 
-## 4A. Đối chiếu trước / sau (không dùng làm luồng hướng dẫn)
+## 4A. Đối chiếu v1.2 → v2.0 (không dùng làm luồng hướng dẫn)
 
-| Cải tiến | Trước (UI cũ, TR 4.4) | Sau (UI mới, TR 4.5/4.7) |
+| Thay đổi Rework 4 | Ảnh bản cũ (v1.2, giữ tham chiếu) | Ảnh bản mới (v2.0) |
 | :--- | :--- | :--- |
-| Ngữ cảnh kho | UUID/không có tên kho | [Ảnh sau — thanh kho](assets/sprint_13_inventory/delta/annot-AC-24-AC24-s02-moi-dong-thuoc-kho-desktop-1440x1000-20261216T110432.png) |
-| Stepper | Nút dồn một cụm | [Ảnh sau — stepper 1-2-3](assets/sprint_13_inventory/delta/annot-AC-26c-AC26-s03-stepper-url-f5-desktop-1440x1000-20261216T110506.png) |
-| Toast | Dưới chân bảng | [Ảnh sau — góc trên phải](assets/sprint_13_inventory/delta/annot-AC-27-AC27-s01-toast-goc-tren-phai-desktop-1440x1000-20261216T110522.png) |
-| SKU picker | Nhập tay mã | [Ảnh sau — autocomplete](assets/sprint_13_inventory/delta/annot-AC-28-AC28-s01-goi-y-theo-ma-ten-desktop-1440x1000-20261216T110545.png) |
-| Aging ID | 70 dòng/4 ID | [Ảnh trong mục 3.9 bước 25](assets/sprint_13_inventory/v2/annot-FL-09-AC-18-aging-size200-desktop-1440x1000-20261216T122938.png) |
+| Từ 3 role cũ sang 4 vai nhân sự + vai phủ định, bảng điều phối theo quyền | [Ảnh v1.2 — danh mục kho](assets/sprint_13_inventory/v2/annot-FL-01-AC-03-s01-mo-danh-muc-kho-admin-desktop-1440x1000-20261216T115209.png) | [Ảnh v2.0 — kho & vị trí](assets/sprint_13_inventory/r4/annot-v2-fl03-step05-kho-moi-chua-co-o-desktop.png) |
+| Form kiểm lỗi inline + focus trường lỗi đầu | [Ảnh v1.2 — danh mục SKU](assets/sprint_13_inventory/v2/annot-FL-01-AC-03-s04-danh-muc-sku-admin-desktop-1440x1000-20261216T115215.png) | [Ảnh v2.0 — focus lỗi đầu](assets/sprint_13_inventory/r4/annot-v2-fl03-step02-focus-truong-loi-dau-desktop.png) |
+| Aging nhiều kho cùng SKU/lô/bucket: ID duy nhất | [Ảnh v1.2 — Aging](assets/sprint_13_inventory/v2/annot-FL-09-AC-18-aging-size200-desktop-1440x1000-20261216T122938.png) | [Ảnh v2.0 — Aging lọc bucket](assets/sprint_13_inventory/r4/annot-v2-fl05-step08-aging-loc-bucket-id-duy-nhat-desktop.png) |
+| Mobile drawer toàn màn + touch target >=40px | [Ảnh v1.2 — mobile kiểm kê](assets/sprint_13_inventory/v2/annot-FL-06-AC-11-s01-danh-sach-kiem-ke-staff-mobile-390x844-20261216T115317.png) | [Ảnh v2.0 — drawer kho mobile](assets/sprint_13_inventory/r4/annot-mob-05-drawer-tao-kho-toan-man-mobile.png) |
 
-Ảnh before/after đầy đủ nằm trong TR 4.5/4.7; không ảnh chức năng rời rạc.
+Bản cũ (ảnh minh họa UI trước Rework 4) nằm tại `assets/sprint_13_inventory/v2/`; không xóa, không dùng làm hướng dẫn thao tác.
 
 ## 5. Giới hạn hiện tại
 
 | Hạng mục | Trạng thái | Ghi chú / đích |
 | :--- | :--- | :--- |
-| `TASK-666` xác nhận môi trường Chủ dự án | **Blocked/High** | Inventory chỉ ACTIVE ở DB QA; PM/người dùng xác nhận. Chưa đóng Sprint |
-| `BUG-377` font nút Core "Thu gọn menu" 16px | Medium Deferred | Phần plugin-owned đạt; owner Core/shared C1 |
-| Grouping dữ liệu theo `view=by-lot/by-serial`, export file nhị phân UI, cột Giá vốn UI cấu hình, reservation UI | Not Run / To Do | Backlog PM/QA |
-| AC-16 notification, AC-17 workflow callback, AC-22 form động, AC-23 in/email | P1 — Not Run | Chờ plugin phối hợp |
-| Reviewer độc lập / nghiệm thu khách hàng | **Pending** | PM không tự ký; guide Self-reviewed |
-
-Không có AC-24..28 hay BUG-383 nào được trình bày như chưa làm; mọi Pass/Verified lấy từ TR 4.7.
+| AC P1 `AC-S13-004-15, 21, 22, 23` (reservation UI, notification/KPI, workflow mở rộng, data quality/XLSX/camera/Ionic/offline) | **Not Run khung** | Theo `CONF-S13-004` §4.3; không tính Pass P0 |
+| 413 `INV_EXPORT_TOO_LARGE` qua UI | Not Run dạng bước | Backend test thật assert 413 trên PostgreSQL/Redis; QA không seed 20.000 dòng |
+| Aging API thiếu `warehouse_id`/`warehouse_code` | Giới hạn đã biết | Các dòng trùng nội dung hoàn toàn phân biệt bằng hậu tố xác định (`-2`, `-3`…) trên trang; đề xuất Architect bổ sung trường kho vòng sau |
+| Kỳ `period_month` hiển thị `YYYY-MM-01`; thiếu `unlock_approver_name` | Giới hạn UX/P1 | Fallback không hiện UUID thô; dependency P1/TASK-685 |
+| Nút `Xuất CSV` vẫn bật khi khoảng ngày sai | Ghi chú UX | Đã có lỗi inline + API 400 `INV_DATE_RANGE_INVALID`; cải thiện disable nút vòng sau |
+| Mobile là emulation web `390×844` trong module shell | Phạm vi kiểm thử | Không phải bản Ionic native riêng; bảng rộng cuộn ngang trong khung |
+| `TASK-666` (môi trường Chủ dự án), `BUG-377` (font nút Core 16px), `TASK-685`/`TASK-683` (Core/catalog/IAM) | Ngoài scope Rework 4 | Giữ trạng thái lịch sử; owner Core/shared |
+| Reviewer độc lập / nghiệm thu khách hàng | **Pending** | PM không tự ký; guide Self-reviewed; gate `REV-S13-005` Owner-directed |
 
 ## 6. Tra cứu ID phần tử
 
-ID lấy từ `plugins/inventory/web/src/app/` (không bịa): root `#inventory-root`; tab `#inventory-navbar-tab-<screen>`; màn `#inventory-<prefix>-list-table` với prefix `warehouse|sku|stock|receipt|issue|transfer|stocktake|stock-card|report|period`; lọc `#inventory-<prefix>-filter-<key>`; stepper `#inventory-<prefix>-stepper`/`-step-<n>`; ngữ cảnh kho `#inventory-<prefix>-warehouse-context` / `-warehouse-picker`; SKU picker `#inventory-<prefix>-sku-picker-<lineId>`; toast `#inventory-toast-{success|error|warning}`; audit `#inventory-audit-drawer-panel`. Chuẩn đặt tên tại [UI/UX Mục 8](../../.agents/rules/ui_ux_standards.md).
+ID lấy từ source `plugins/inventory/web/src/app/` (không bịa): shell `#inventory-shell`; nav tab `#inventory-navbar-tab-<screenKey>` (ví dụ `warehouses`, `skus`, `lots`, `receipts`, `issues`, `transfers`, `stocktakes`, `reports`, `stock-card`, `period-locks`, `policy`, `audit`); mobile menu `#inventory-navbar-btn-mobile-menu`; bảng `<module>-<prefix>-list-table` (`#inventory-warehouse-list-table`, `#inventory-sku-list-table`, `#inventory-stock-list-table`, `#inventory-report-list-table`, `#inventory-audit-list-table`); form/drawer `<module>-<domain>-drawer-panel` (ví dụ `#inventory-warehouse-drawer-panel`, `#inventory-sku-drawer-panel`, `#inventory-issue-drawer-panel`, `#inventory-receipt-drawer-panel`, `#inventory-transfer-drawer-panel`, `#inventory-stocktake-drawer-panel`, `#inventory-period-drawer-panel`); nút `#inventory-<domain>-btn-<action>`; toast `#inventory-toast-{success|error|warning}`; home `#inventory-home` cùng `#inventory-home-section-*`/`#inventory-home-quick-*`. Màn quản trị module dùng prefix `platform-modules-*`/`platform-tenant-modules-*`. Chuẩn đặt tên tại [UI/UX Mục 8](../../.agents/rules/ui_ux_standards.md).
 
 ## 7. Checklist tự kiểm tra
 
 | # | Tiêu chí | Đạt | Chưa |
 | :-- | :--- | :---: | :---: |
-| 1 | 10 luồng, 27 bước desktop + 4 bước mobile, mỗi bước một câu + ảnh thật | [x] | [ ] |
-| 2 | Ảnh §3 là UI mới (ngữ cảnh kho, stepper, toast góc trên, SKU picker) — không còn ảnh baseline TR 4.4 | [x] | [ ] |
-| 3 | Ảnh có khung đỏ đúng vùng, không UUID thô, ngày `dd/MM/yyyy HH:mm`, 0 emoji/raw key | [x] | [ ] |
-| 4 | Mỗi luồng có "vai người thực hiện"; có ảnh thật cho cả bốn vai (topbar role/user thật) | [x] | [ ] |
-| 5 | SoD có bằng chứng: Checker duyệt/mở kỳ, Thủ kho tạo, Kế toán chỉ đọc/cột giá vốn | [x] | [ ] |
-| 6 | Aging 70 dòng/70 ID (BUG-383 Verified/Done, TR 4.7) | [x] | [ ] |
-| 7 | Dual-mode 1440×1000 + 390×844, 0 console.error/overflow (TR 4.7) | [x] | [ ] |
-| 8 | Chạy `check-docs.mjs` 0 lỗi; không sửa TR/evidence/code; không commit/push | [x] | [ ] |
-| 9 | Gate độc lập/khách hàng vẫn Pending; `TASK-666` High mở → chưa đóng Sprint | [x] | [ ] |
+| 1 | Mỗi luồng có tên nghiệp vụ, vai người thực hiện, mục đích, điều kiện trước | [x] | [ ] |
+| 2 | Mỗi bước có đúng một câu mô tả (động từ + đối tượng + nơi thao tác) | [x] | [ ] |
+| 3 | Mỗi bước có ảnh màn hình thật, không bước chỉ có chữ | [x] | [ ] |
+| 4 | Ảnh có khung đỏ đậm đúng vùng thao tác (81 ảnh `r4/`), không frame trống | [x] | [ ] |
+| 5 | Ảnh đủ phân giải, caption ghi luồng/bước/mode | [x] | [ ] |
+| 6 | Ảnh là luồng end-to-end từ `TR-S13-001` 7.0 (`retest2/`), không chức năng rời rạc | [x] | [ ] |
+| 7 | Nhãn khớp i18n vi/en, không raw key, không emoji | [x] | [ ] |
+| 8 | Có mục Dual-Mode desktop/mobile (11 ảnh mobile thật) | [x] | [ ] |
+| 9 | ID phần tử ghi đúng source (`#id` ổn định), không bịa | [x] | [ ] |
+| 10 | Không wall-of-text, không lặp TR, có mục giới hạn/Not Run | [x] | [ ] |
+| 11 | Link ảnh tồn tại; `check-docs.mjs` 0 lỗi | [x] | [ ] |
+| 12 | Mỗi luồng có vai người thực hiện; có ảnh thật cho cả 4 vai V1–V4 + NEG, không một admin chung cho mọi luồng | [x] | [ ] |
+| 13 | Luồng nhập/xuất/chuyển/kiểm kê thấy mã - tên kho (không UUID), đúng nguồn/đích | [x] | [ ] |
+| 14 | 0 UUID thô trong văn bản/ảnh; ngày giờ `dd/MM/yyyy HH:mm` (ghi chú `period_month` date-only tại §5) | [x] | [ ] |
+| 15 | Có stepper đánh số, bước hiện tại rõ, đồng bộ URL khi có | [x] | [ ] |
+| 16 | Thông báo không nằm dưới chân bảng/không chắn footer; có phân loại + tự ẩn | [x] | [ ] |
+| 17 | Chọn hàng qua picker danh mục, không nhập tay mã tự do | [x] | [ ] |
+| 18 | Có ảnh before/after cùng viewport cho cải tiến giao diện (§4A) | [x] | [ ] |
+| 19 | Đối soát `TR-S13-001` 7.0: 20/20 AC P0 Pass, 0 Critical/High mở; P1 Not Run khung ghi rõ | [x] | [ ] |
+| 20 | Gate Owner-directed ghi nguồn; khách hàng/reviewer độc lập Pending; không tự ký thay | [x] | [ ] |

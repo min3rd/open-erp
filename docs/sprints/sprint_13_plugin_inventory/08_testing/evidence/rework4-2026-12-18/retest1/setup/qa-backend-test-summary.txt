@@ -1,0 +1,19 @@
+TASK-770 QA retest FIX1 — backend test summary (TR-S13-001 6.0)
+Date: 2026-12-18 (local +07); finished 2026-12-18T23:08:29+07:00
+Command: mvn -f plugins/pom.xml -pl inventory test
+Environment: PostgreSQL real (QA DB openerp_test_s13_r4) + Redis real (localhost:6379 index 1); no H2/mock DB
+Result: Tests run: 39, Failures: 0, Errors: 0, Skipped: 0 — BUILD SUCCESS — EXIT 0 — Total time 02:20 min
+Source log: .tmp/s13-qa-rework4-retest1-backend-test.log
+--- per-class results (real log) ---
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 87.00 s -- in com.vn9melody.openerp.plugins.inventory.InventoryConfigExportAuditRework4Test
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.069 s -- in com.vn9melody.openerp.plugins.inventory.InventoryHarnessSmokeTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.378 s -- in com.vn9melody.openerp.plugins.inventory.InventoryIssueRework4Test
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.944 s -- in com.vn9melody.openerp.plugins.inventory.InventoryMasterDataRework4Test
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.744 s -- in com.vn9melody.openerp.plugins.inventory.InventoryPermissionRework4Test
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.770 s -- in com.vn9melody.openerp.plugins.inventory.InventoryReceiptRework4Test
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.045 s -- in com.vn9melody.openerp.plugins.inventory.InventoryReversalPeriodRework4Test
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.190 s -- in com.vn9melody.openerp.plugins.inventory.InventoryScanAndBranchesTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.847 s -- in com.vn9melody.openerp.plugins.inventory.InventoryStocktakeRework4Test
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.409 s -- in com.vn9melody.openerp.plugins.inventory.InventoryTransferRework4Test
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.363 s -- in com.vn9melody.openerp.plugins.inventory.InventoryWorkspaceOverviewTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.683 s -- in com.vn9melody.openerp.plugins.inventory.InventoryContractTest

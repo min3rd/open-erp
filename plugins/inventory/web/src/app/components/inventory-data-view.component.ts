@@ -14,6 +14,7 @@ import {
   ColorVariant,
   ContextMenuService,
   ContextMenuItem,
+  DateFieldComponent,
   I18nService,
   IconComponent,
   IconName,
@@ -36,11 +37,26 @@ import {
   InventoryFilter,
   InventoryScreenConfig,
 } from '../core/inventory-screen-configs';
-import { enumKey, formatDate, formatQty, statusVariant } from '../core/inventory-display.util';
+import { InventoryPermissionService } from '../core/inventory-permission.service';
+import {
+  enumKey,
+  formatDate,
+  formatDateOnly,
+  formatQty,
+  hasUuid,
+  statusVariant,
+} from '../core/inventory-display.util';
+import { InventoryWarehousePickerComponent } from './inventory-warehouse-picker.component';
+import { InventorySkuPickerComponent } from './inventory-sku-picker.component';
 
 export interface InventoryFilterChange {
   key: string;
   value: string;
+}
+
+export interface RowPrimaryAction {
+  action: string;
+  labelKey: string;
 }
 
 /** ASCII kebab-case key for a stable DOM id (never uses display text). */
@@ -68,6 +84,9 @@ function slug(value: string): string {
     SharpSelectComponent,
     SharpToggleComponent,
     TabStripComponent,
+    DateFieldComponent,
+    InventoryWarehousePickerComponent,
+    InventorySkuPickerComponent,
     TranslatePipe,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -79,15 +98,11 @@ function slug(value: string): string {
 export class InventoryDataViewComponent {
   private i18n = inject(I18nService);
   private contextMenu = inject(ContextMenuService);
+  private permission = inject(InventoryPermissionService);
   private readonly hostRef = inject(ElementRef<HTMLElement>);
 
   constructor() {
-    // DES-UI §11.10.5: shared `app-pagination` renders one <label> with no id.
-    // Plugin scope cannot edit @shared, so stamp a stable id on that label after
-    // render (the filter labels are plugin-owned in the template). This keeps
-    // untaggedCount=0 without touching shared or targeting #id in CSS.
     afterRenderEffect(() => {
-      // Re-evaluate whenever the footer content can change.
       this.config();
       this.page();
       this.size();
@@ -120,10 +135,12 @@ export class InventoryDataViewComponent {
   readonly sortField = input<string | null>(null);
   readonly sortDirection = input<'asc' | 'desc'>('asc');
   readonly filterValues = input<Record<string, string>>({});
+  readonly filterOptions = input<Record<string, SelectOption[]>>({});
   readonly activeView = input('');
   readonly columnOrder = input<string[]>([]);
   readonly hiddenColumns = input<string[]>([]);
   readonly contextMenuResolver = input<((row: any, index: number) => ContextMenuItem[]) | null>(null);
+  readonly rowPrimaryAction = input<((row: any) => RowPrimaryAction | null) | null>(null);
   /** Period drawer reuses the toolbar action ids for its submit buttons; hide the toolbar copies while open. */
   readonly hideActions = input(false);
 
@@ -144,14 +161,38 @@ export class InventoryDataViewComponent {
   );
   readonly activeTabId = computed(() => this.activeView() || this.tabItems()[0]?.id || '');
 
-  /** §11.9(a)/(c): one short, fully translated subtitle (with i18n params). */
+  /**
+   * BUG-737: apply the URL/localStorage persisted column order and visibility
+   * to the rendered table (header, cells and rows). Unknown/stale keys are
+   * ignored and newly available columns are appended so nothing is lost.
+   */
+  readonly visibleColumns = computed<InventoryColumn[]>(() => {
+    const base = this.columns();
+    const byKey = new Map(base.map((column) => [column.key, column]));
+    const ordered: InventoryColumn[] = [];
+    const seen = new Set<string>();
+    for (const key of this.columnOrder()) {
+      const column = byKey.get(key);
+      if (column && !seen.has(key)) {
+        ordered.push(column);
+        seen.add(key);
+      }
+    }
+    for (const column of base) {
+      if (!seen.has(column.key)) {
+        ordered.push(column);
+        seen.add(column.key);
+      }
+    }
+    const hidden = new Set(this.hiddenColumns());
+    return ordered.filter((column) => !hidden.has(column.key));
+  });
+
   readonly subtitleText = computed(() =>
     this.i18n.t('inventory.common.list_subtitle', { title: this.i18n.t(this.config().titleKey) }),
   );
 
-  /** DES-UI 0.5 §11.9(c): five indicators summed from the already-loaded DTO
-   *  rows — no extra API call, no new contract. Plain divs (no native control,
-   *  no third-party stat-card library). */
+  /** 5 indicators summed from the already-loaded rows (page scope, tooltip honest). */
   readonly stockStats = computed(() => {
     if (this.config().key !== 'stock') {
       return [];
@@ -166,8 +207,9 @@ export class InventoryDataViewComponent {
     return fields.map((field) => {
       let sum = 0;
       for (const row of this.rows()) {
-        const value = Number((row as any)?.[field.key]);
-        if (Number.isFinite(value)) {
+        const raw = (row as Record<string, unknown> | null)?.[field.key];
+        const value = Number(raw);
+        if (raw !== null && raw !== undefined && Number.isFinite(value)) {
           sum += value;
         }
       }
@@ -180,10 +222,27 @@ export class InventoryDataViewComponent {
   }
 
   isChecked(key: string): boolean {
-    return this.filterValue(key) === 'true';
+    const value = this.filterValue(key);
+    return value === 'true' || value === '1';
+  }
+
+  filterVisible(filter: InventoryFilter): boolean {
+    const rule = filter.visibleWhen;
+    if (!rule) {
+      return true;
+    }
+    const current = this.filterValue(rule.param);
+    return rule.values.includes(current);
+  }
+
+  canAction(action: InventoryActionDef): boolean {
+    return !action.requiresPermission || this.permission.has(action.requiresPermission);
   }
 
   optionsFor(filter: InventoryFilter): SelectOption[] {
+    if (filter.type === 'select' && filter.key === 'branch') {
+      return this.filterOptions()['branch'] ?? [{ value: '', labelKey: 'COMMON_ALL' }];
+    }
     return (filter.options ?? []).map((option) => ({ value: option.value, labelKey: option.labelKey }));
   }
 
@@ -199,26 +258,45 @@ export class InventoryDataViewComponent {
     this.filterChange.emit({ key, value });
   }
 
+  onWarehouseSelected(key: string, selection: { code: string }): void {
+    this.filterChange.emit({ key, value: selection.code || '' });
+  }
+
+  onSkuSelected(key: string, selection: { skuCode: string }): void {
+    this.filterChange.emit({ key, value: selection.skuCode || '' });
+  }
+
   /** Rendered value is always i18n-backed for enums and interpolated params. */
   cellText(row: any, column: TableColumn): string {
-    const key = (column as { valueKey?: string }).valueKey ?? column.key;
+    const typed = column as InventoryColumn;
+    const key = typed.valueKey ?? column.key;
     const raw = row?.[key];
     if (raw === null || raw === undefined || raw === '') {
+      if (typed.emptyKey) {
+        return this.i18n.t(typed.emptyKey);
+      }
       return '';
     }
-    const hint = (column as { cellType?: string }).cellType ?? 'text';
+    const hint = typed.cellType ?? 'text';
     if (hint === 'number') {
       return formatQty(raw);
     }
     if (hint === 'date') {
       return formatDate(raw);
     }
+    if (hint === 'dateOnly') {
+      return formatDateOnly(raw);
+    }
     if (hint === 'bool') {
       return this.i18n.t(raw === true || raw === 'true' ? 'COMMON_YES' : 'COMMON_NO');
     }
-    const prefix = (column as { enumPrefix?: string }).enumPrefix;
+    const prefix = typed.enumPrefix;
     if (prefix) {
-      return this.i18n.t(enumKey(prefix, raw) || String(raw));
+      const translated = this.i18n.t(enumKey(prefix, raw));
+      return translated === enumKey(prefix, raw) ? String(raw) : translated;
+    }
+    if (typeof raw === 'string' && hasUuid(raw)) {
+      return this.i18n.t('inventory.audit.uuid_hidden');
     }
     return String(raw);
   }
@@ -227,19 +305,10 @@ export class InventoryDataViewComponent {
     return statusVariant(row?.[column.key]);
   }
 
-  /**
-   * Business-key slug shared by row/cell/action IDs (DES-UI 0.5 §11.8).
-   * Never derives an ID from the array index: a row without a usable business
-   * key returns '' and the template does not render it (no index-derived id).
-   *
-   * BUG-383: when the screen config declares `rowKeyFields`, build a
-   * deterministic composite from those fields in order, skipping empty parts
-   * and slug-normalizing each part. The aging report declares
-   * `['sku_id', 'lot_id', 'bucket']` so its many rows per SKU get unique IDs;
-   * XNT rows have no lot/bucket so empty parts drop out and their IDs stay
-   * exactly `<sku_id>`. Screens without `rowKeyFields` keep the legacy
-   * `rowIdKey` / `warehouse_id-sku_id` behaviour byte-for-byte.
-   */
+  rowValue(row: any, column: TableColumn): unknown {
+    return row?.[column.key];
+  }
+
   private baseRowKey(row: any): string {
     const config = this.config();
     const fields = config.rowKeyFields;
@@ -264,36 +333,83 @@ export class InventoryDataViewComponent {
   }
 
   /**
-   * BUG-383: two aging rows can share sku_id/lot_id/bucket (e.g. same SKU with
-   * no lot, same bucket, different quantity). When a composite is configured,
-   * give the later colliding rows a deterministic suffix derived from that
-   * row's own business values — never the array index, never Math.random().
-   * Non-colliding rows keep the exact `<parts>` key; screens without
-   * `rowKeyFields` keep their legacy IDs byte-for-byte.
+   * BUG-744: rows can share the whole payload (e.g. Aging rows for the same
+   * SKU/lot/bucket/qty in different warehouses; the Aging API currently exposes
+   * no warehouse field). For each colliding base key, rows are grouped by their
+   * content fingerprint in a deterministic order (sorted fingerprint, never the
+   * UI sort order), so F5/Back/Forward and column sorting keep the same ids. The
+   * first content group keeps the canonical base id for its first row (BUG-383
+   * rule); further content groups use `base-fingerprint`, and identical-content
+   * duplicates get a deterministic ordinal suffix (`-2`, `-3`, ...). Every final
+   * key is checked against all keys claimed on the page, so no two rows — hence
+   * no cell, badge, action or row-menu id — can ever collide. Unique rows keep
+   * their canonical `base` id byte-for-byte (XNT stays `<sku_id>` etc.).
    */
   private readonly compositeRowKeys = computed<WeakMap<object, string>>(() => {
     const map = new WeakMap<object, string>();
     if (!this.config().rowKeyFields?.length) {
       return map;
     }
-    const used = new Map<string, number>();
-    for (const row of this.rows()) {
-      if (!row || typeof row !== 'object') {
-        continue;
-      }
+    const rows: any[] = this.rows().filter((row) => Boolean(row) && typeof row === 'object');
+    const baseRows = new Map<string, any[]>();
+    for (const row of rows) {
       const base = this.baseRowKey(row);
       if (!base) {
         map.set(row, '');
         continue;
       }
-      const seen = used.get(base) ?? 0;
-      used.set(base, seen + 1);
-      map.set(row, seen === 0 ? base : `${base}-${this.rowFingerprint(row)}`);
+      if (!baseRows.has(base)) {
+        baseRows.set(base, []);
+      }
+      baseRows.get(base)!.push(row);
+    }
+    const assigned = new Set<string>();
+    const claim = (candidate: string): string => {
+      let key = candidate;
+      let suffix = 2;
+      while (assigned.has(key)) {
+        key = `${candidate}-${suffix}`;
+        suffix += 1;
+      }
+      assigned.add(key);
+      return key;
+    };
+    // Sort base keys so collision fallbacks are independent of row order too.
+    const bases = [...baseRows.keys()].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+    for (const base of bases) {
+      const list = baseRows.get(base)!;
+      if (list.length === 1) {
+        map.set(list[0], claim(base));
+        continue;
+      }
+      const fingerprintGroups = new Map<string, any[]>();
+      for (const row of list) {
+        const fingerprint = this.rowFingerprint(row);
+        if (!fingerprintGroups.has(fingerprint)) {
+          fingerprintGroups.set(fingerprint, []);
+        }
+        fingerprintGroups.get(fingerprint)!.push(row);
+      }
+      const fingerprints = [...fingerprintGroups.keys()].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+      for (let groupIndex = 0; groupIndex < fingerprints.length; groupIndex += 1) {
+        const fingerprint = fingerprints[groupIndex];
+        const groupRows = fingerprintGroups.get(fingerprint)!;
+        const stem = `${base}-${fingerprint}`;
+        let start = 0;
+        if (groupIndex === 0) {
+          // Keep the canonical base key for the first row of the first content group.
+          map.set(groupRows[0], claim(base));
+          start = 1;
+        }
+        for (let i = start; i < groupRows.length; i += 1) {
+          const ordinal = i - start;
+          map.set(groupRows[i], claim(ordinal === 0 ? stem : `${stem}-${ordinal + 1}`));
+        }
+      }
     }
     return map;
   });
 
-  /** Deterministic FNV-1a over the row's own field values (sorted keys). */
   private rowFingerprint(row: any): string {
     const text = Object.keys(row)
       .sort()
@@ -333,30 +449,33 @@ export class InventoryDataViewComponent {
     return `${this.hostId()}-row-${suffix}-${this.rowKey(row)}`;
   }
 
-  /** BUG-385: clicking anywhere on a record opens the same read-only detail
-   *  drawer as the view-detail action. No mutation is triggered from the row. */
+  rowPrimary(row: any): RowPrimaryAction | null {
+    return this.rowPrimaryAction()?.(row) ?? null;
+  }
+
+  /** Clicking anywhere on a record opens the read-only detail drawer. */
   onRowClick(row: any): void {
     this.rowActionClick.emit({ action: 'view_detail', row });
   }
 
-  /** Action buttons keep their own behaviour: stop the row click (so e.g. the
-   *  primary business action does not also open the detail drawer) and dispatch
-   *  the explicit action instead. */
+  /** Action buttons keep their own behaviour: stop the row click. */
   onRowAction(event: MouseEvent, action: string, row: any): void {
     event.stopPropagation();
     this.rowActionClick.emit({ action, row });
   }
 
   tableColumns(): TableColumn[] {
-    return [...this.columns(), { key: 'actions', labelKey: 'COMMON_ACTIONS', align: 'right', width: '7rem' }];
-  }
-
-  firstActionKey(): string | null {
-    return this.config().actions[0]?.key ?? null;
-  }
-
-  firstActionLabel(): string {
-    return this.config().actions[0]?.labelKey ?? 'COMMON_VIEW_DETAIL';
+    return [
+      ...this.visibleColumns().map((column) => ({
+        key: column.key,
+        labelKey: column.labelKey,
+        align: column.align,
+        width: column.width,
+        mono: column.mono,
+        sortable: column.sortable,
+      })),
+      { key: 'actions', labelKey: 'COMMON_ACTIONS', align: 'right' as const, width: '7rem' },
+    ];
   }
 
   actionVariant(action: InventoryActionDef): ColorVariant {
@@ -396,13 +515,6 @@ export class InventoryDataViewComponent {
     const x = Math.min(rect?.left ?? 8, Math.max(8, window.innerWidth - 16));
     const y = Math.min(rect?.bottom ?? 8, Math.max(8, window.innerHeight - 16));
     const items = resolver(row, index);
-    // DES-UI §11.10.1: the shared ContextMenuComponent closes on any capture-
-    // phase `scroll`. A tap that scrolls the row into view dispatches that
-    // scroll one task late; opening in this task would let it kill the menu
-    // immediately (FL-01 mobile 06). Defer by one macrotask so the in-flight
-    // scroll lands while the menu is still closed. The shared listener itself
-    // (scroll capture → pointerdown outside/Esc) stays a C1 dependency for PM:
-    // it lives in @shared and is not editable from plugin scope.
     setTimeout(() => {
       this.contextMenu.open({
         x,

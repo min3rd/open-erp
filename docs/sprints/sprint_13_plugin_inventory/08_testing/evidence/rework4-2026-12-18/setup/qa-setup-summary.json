@@ -1,0 +1,347 @@
+{
+  "runAt": "2026-12-18T11:08:23.003Z",
+  "baseline": {
+    "capturedAt": "2026-12-18T11:08:23.003Z",
+    "head": "4b4bdda62dd1d89e7f59faa368e457eb61962b5a",
+    "webLoginHttp": 200,
+    "healthReadyHttp": 200,
+    "healthStatus": "UP",
+    "containers": {
+      "openerp-web": "Up 30 minutes (healthy)",
+      "openerp-backend": "Up 2 hours (healthy)",
+      "openerp-postgres-primary": "Up 8 hours (healthy)",
+      "openerp-redis": "Up 8 hours (healthy)"
+    }
+  },
+  "roles": [
+    {
+      "key": "V1",
+      "code": "QA4_V1_SYSADMIN",
+      "roleId": "b19fd58f-a68f-436b-994a-c98d35ff1df2",
+      "userId": "a4d00000-0000-4000-8000-000000000001",
+      "grantedInventoryPerms": [
+        "inventory:audit:read",
+        "inventory:config:manage",
+        "inventory:period:manage",
+        "inventory:sku:read",
+        "inventory:stock:read",
+        "inventory:voucher:read",
+        "inventory:warehouse:read"
+      ],
+      "grantedCorePerms": [
+        "core:module:manage",
+        "core:module:read",
+        "core:permission:read",
+        "core:role:manage",
+        "core:role:read",
+        "core:user:read"
+      ],
+      "actualJwt": {
+        "inventoryPerms": [
+          "inventory:audit:read",
+          "inventory:config:manage",
+          "inventory:period:manage",
+          "inventory:sku:read",
+          "inventory:stock:read",
+          "inventory:voucher:read",
+          "inventory:warehouse:read"
+        ],
+        "corePerms": [
+          "core:module:manage",
+          "core:module:read",
+          "core:permission:read",
+          "core:role:manage",
+          "core:role:read",
+          "core:user:read"
+        ],
+        "roleClaim": "MEMBER",
+        "total": 13
+      }
+    },
+    {
+      "key": "V2",
+      "code": "QA4_V2_WAREHOUSE_ADMIN",
+      "roleId": "e9bdecd7-2481-45d1-b42c-460ecb333990",
+      "userId": "a4d00000-0000-4000-8000-000000000002",
+      "grantedInventoryPerms": [
+        "inventory:audit:read",
+        "inventory:config:manage",
+        "inventory:period:manage",
+        "inventory:sku:manage",
+        "inventory:sku:read",
+        "inventory:stock:read",
+        "inventory:stocktake:manage",
+        "inventory:voucher:read",
+        "inventory:warehouse:manage",
+        "inventory:warehouse:read"
+      ],
+      "grantedCorePerms": [],
+      "actualJwt": {
+        "inventoryPerms": [
+          "inventory:audit:read",
+          "inventory:config:manage",
+          "inventory:period:manage",
+          "inventory:sku:manage",
+          "inventory:sku:read",
+          "inventory:stock:read",
+          "inventory:stocktake:manage",
+          "inventory:voucher:read",
+          "inventory:warehouse:manage",
+          "inventory:warehouse:read"
+        ],
+        "corePerms": [],
+        "roleClaim": "MEMBER",
+        "total": 10
+      }
+    },
+    {
+      "key": "V3",
+      "code": "QA4_V3_OPS_MANAGER",
+      "roleId": "913da242-9d1f-4b54-9c12-da97469f8499",
+      "userId": "a4d00000-0000-4000-8000-000000000003",
+      "grantedInventoryPerms": [
+        "inventory:audit:read",
+        "inventory:cost:view",
+        "inventory:period:manage",
+        "inventory:reservation:manage",
+        "inventory:sku:read",
+        "inventory:stock:read",
+        "inventory:stocktake:manage",
+        "inventory:voucher:approve",
+        "inventory:voucher:post",
+        "inventory:voucher:read",
+        "inventory:warehouse:read"
+      ],
+      "grantedCorePerms": [],
+      "actualJwt": {
+        "inventoryPerms": [
+          "inventory:audit:read",
+          "inventory:cost:view",
+          "inventory:period:manage",
+          "inventory:reservation:manage",
+          "inventory:sku:read",
+          "inventory:stock:read",
+          "inventory:stocktake:manage",
+          "inventory:voucher:approve",
+          "inventory:voucher:post",
+          "inventory:voucher:read",
+          "inventory:warehouse:read"
+        ],
+        "corePerms": [],
+        "roleClaim": "MEMBER",
+        "total": 11
+      }
+    },
+    {
+      "key": "V4",
+      "code": "QA4_V4_OPS_STAFF",
+      "roleId": "8778eb70-431f-4117-85d4-c126dde1e7e4",
+      "userId": "a4d00000-0000-4000-8000-000000000004",
+      "grantedInventoryPerms": [
+        "inventory:reservation:manage",
+        "inventory:sku:read",
+        "inventory:stock:read",
+        "inventory:stocktake:manage",
+        "inventory:voucher:manage",
+        "inventory:voucher:post",
+        "inventory:voucher:read",
+        "inventory:warehouse:read"
+      ],
+      "grantedCorePerms": [],
+      "actualJwt": {
+        "inventoryPerms": [
+          "inventory:reservation:manage",
+          "inventory:sku:read",
+          "inventory:stock:read",
+          "inventory:stocktake:manage",
+          "inventory:voucher:manage",
+          "inventory:voucher:post",
+          "inventory:voucher:read",
+          "inventory:warehouse:read"
+        ],
+        "corePerms": [],
+        "roleClaim": "MEMBER",
+        "total": 8
+      }
+    },
+    {
+      "key": "NEG",
+      "code": "QA4_NEG_STOCK_WRITE",
+      "roleId": "a4614860-488e-4a36-8766-a2921ca2fe61",
+      "userId": "a4d00000-0000-4000-8000-000000000005",
+      "grantedInventoryPerms": [
+        "inventory:stock:write"
+      ],
+      "grantedCorePerms": [],
+      "actualJwt": {
+        "inventoryPerms": [
+          "inventory:stock:write"
+        ],
+        "corePerms": [],
+        "roleClaim": "MEMBER",
+        "total": 1
+      }
+    }
+  ],
+  "overviewChecks": [
+    {
+      "role": "V1",
+      "status": 200,
+      "code": "INV_WORKSPACE_OVERVIEW_SUCCESS",
+      "permissionsOk": true,
+      "blocksOk": true,
+      "verdict": "Pass"
+    },
+    {
+      "role": "V2",
+      "status": 200,
+      "code": "INV_WORKSPACE_OVERVIEW_SUCCESS",
+      "permissionsOk": true,
+      "blocksOk": true,
+      "verdict": "Pass"
+    },
+    {
+      "role": "V3",
+      "status": 200,
+      "code": "INV_WORKSPACE_OVERVIEW_SUCCESS",
+      "permissionsOk": true,
+      "blocksOk": true,
+      "verdict": "Pass"
+    },
+    {
+      "role": "V4",
+      "status": 200,
+      "code": "INV_WORKSPACE_OVERVIEW_SUCCESS",
+      "permissionsOk": true,
+      "blocksOk": true,
+      "verdict": "Pass"
+    },
+    {
+      "role": "NEG",
+      "status": 403,
+      "code": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    }
+  ],
+  "matrixSummary": {
+    "total": 265,
+    "pass": 265,
+    "fail": 0,
+    "probes": 53,
+    "roles": 5
+  },
+  "fixtures": {
+    "branchId": "47b1feed-53d6-4847-9643-6f1bf654d38a",
+    "warehouses": {
+      "W1": {
+        "id": "5adefac1-616e-446a-a1c1-b241165a9f0a",
+        "code": "QA4-W1",
+        "name": "Kho QA4 W1 (NONE)",
+        "bin_mode": "NONE",
+        "require_qc": true,
+        "allow_negative_stock": false,
+        "defaultBinId": "c4d39d71-45c5-4554-b0e4-acd092ee93ad",
+        "defaultBinCode": "DEFAULT"
+      },
+      "W2": {
+        "id": "fdaf3ae7-691a-4153-8440-3d1439243190",
+        "code": "QA4-W2",
+        "name": "Kho QA4 W2 (FULL_TREE)",
+        "bin_mode": "FULL_TREE",
+        "require_qc": false,
+        "allow_negative_stock": false,
+        "defaultBinId": "3333bf34-1156-40ff-a9bb-a139fd2e3aeb",
+        "defaultBinCode": "QA4-B1",
+        "bins": [
+          {
+            "id": "3333bf34-1156-40ff-a9bb-a139fd2e3aeb",
+            "code": "QA4-B1"
+          },
+          {
+            "id": "44ca449e-88ef-4f64-ac20-09aa03f7ea1b",
+            "code": "QA4-B2"
+          }
+        ]
+      },
+      "W3": {
+        "id": "a202aa5a-5257-4461-a640-c4928e9c437c",
+        "code": "QA4-W3",
+        "name": "Kho QA4 W3 (FULL_TREE, admin)",
+        "bin_mode": "FULL_TREE",
+        "require_qc": false,
+        "allow_negative_stock": false,
+        "defaultBinId": "0be6148c-2d72-4e12-818c-439783ab1db1",
+        "defaultBinCode": "QA4-B1",
+        "bins": [
+          {
+            "id": "0be6148c-2d72-4e12-818c-439783ab1db1",
+            "code": "QA4-B1"
+          }
+        ]
+      }
+    },
+    "skus": {
+      "NONE": {
+        "id": "2231d362-041e-4e4c-9a56-1b75305f86dc",
+        "code": "QA4-SKU-NONE",
+        "barcode": "8930000000401",
+        "tracking_mode": "NONE",
+        "base_uom_id": "4177a594-aeea-4b32-b156-9aab0e3e3b42",
+        "uoms": [
+          {
+            "id": "c39bf8a6-0434-47de-acf5-4a06b06aff9e",
+            "uom_id": "4177a594-aeea-4b32-b156-9aab0e3e3b42",
+            "uom_code": "CAI",
+            "conversion_factor": 1,
+            "is_base": true
+          },
+          {
+            "id": "6493fcf0-4ecd-4995-8622-ebd2a9fce0bd",
+            "uom_id": "457c667f-b4af-41ba-a5a4-f7bb3fe2eaf9",
+            "uom_code": "HOP",
+            "conversion_factor": 12,
+            "is_base": false
+          }
+        ]
+      },
+      "LOT": {
+        "id": "7195ddf1-a6d1-422a-a91d-3df03d29dc55",
+        "code": "QA4-SKU-LOT",
+        "barcode": "8930000000402",
+        "tracking_mode": "LOT_EXPIRY",
+        "base_uom_id": "af211f7b-2a17-4865-aea9-07e3886a36db",
+        "uoms": [
+          {
+            "id": "a12c5658-91ef-4fc8-9cfc-506f7977f8f4",
+            "uom_id": "af211f7b-2a17-4865-aea9-07e3886a36db",
+            "uom_code": "CAI",
+            "conversion_factor": 1,
+            "is_base": true
+          }
+        ]
+      },
+      "SERIAL": {
+        "id": "ced4c437-9120-4747-bba7-17c56c7e9c31",
+        "code": "QA4-SKU-SERIAL",
+        "barcode": "8930000000403",
+        "tracking_mode": "SERIAL",
+        "base_uom_id": "77accbe2-caf7-4e98-accb-1b28e9fce882",
+        "uoms": [
+          {
+            "id": "c590b704-e472-4782-a838-9a3375945d42",
+            "uom_id": "77accbe2-caf7-4e98-accb-1b28e9fce882",
+            "uom_code": "CAI",
+            "conversion_factor": 1,
+            "is_base": true
+          }
+        ]
+      }
+    }
+  },
+  "checks": {
+    "total": 77,
+    "pass": 77,
+    "fail": 0
+  },
+  "sodNote": "SoD API probes require business data (voucher/stocktake/period/discrepancy created in later flows); deferred to Lượt flows — not Passed here."
+}

@@ -1,0 +1,150 @@
+<app-drawer
+  [isOpen]="true"
+  [panelId]="panelId()"
+  [title]="(mode() === 'hold' ? (hold() ? 'inventory.lot.hold.title' : 'inventory.lot.unhold.title') : 'inventory.lot.detail.title') | translate"
+  width="w-screen max-w-lg"
+  [zIndex]="mode() === 'hold' ? 55 : 50"
+  (close)="close.emit()"
+>
+  <div class="space-y-1.5 p-2">
+    <app-inventory-toast-stack inlinePrefix="inventory-lot" />
+
+    @if (mode() === 'detail') {
+      @if (serial(); as s) {
+        <div id="inventory-lot-serial-detail" class="space-y-1">
+          <div class="grid grid-cols-[9rem_1fr] gap-1 border-b border-default py-0.5 text-xs">
+            <span class="text-muted">{{ 'inventory.sku.label' | translate }}</span>
+            <span class="text-ink">{{ skuText() }}</span>
+          </div>
+          <div class="grid grid-cols-[9rem_1fr] gap-1 border-b border-default py-0.5 text-xs">
+            <span class="text-muted">{{ 'inventory.col.serial' | translate }}</span>
+            <span class="font-mono text-ink">{{ s.serial_no }}</span>
+          </div>
+          <div class="grid grid-cols-[9rem_1fr] gap-1 border-b border-default py-0.5 text-xs">
+            <span class="text-muted">{{ 'inventory.col.status' | translate }}</span>
+            <span class="text-ink">{{ serialStatusText() }}</span>
+          </div>
+          <div class="grid grid-cols-[9rem_1fr] gap-1 border-b border-default py-0.5 text-xs">
+            <span class="text-muted">{{ 'inventory.col.warehouse' | translate }}</span>
+            <span class="text-ink">{{ warehouseText() }}</span>
+          </div>
+        </div>
+      } @else if (lot(); as l) {
+        <div id="inventory-lot-detail-form" class="space-y-1">
+          <div class="grid grid-cols-[9rem_1fr] gap-1 border-b border-default py-0.5 text-xs">
+            <span class="text-muted">{{ 'inventory.sku.label' | translate }}</span>
+            <span class="text-ink">{{ skuText() }}</span>
+          </div>
+          <div class="grid grid-cols-[9rem_1fr] gap-1 border-b border-default py-0.5 text-xs">
+            <span class="text-muted">{{ 'inventory.col.lot_no' | translate }}</span>
+            <span class="font-mono text-ink">{{ l.lot_no }}</span>
+          </div>
+          <div class="grid grid-cols-[9rem_1fr] gap-1 border-b border-default py-0.5 text-xs">
+            <span class="text-muted">{{ 'inventory.col.expiry_date' | translate }}</span>
+            <span class="font-mono text-ink">{{ expiryText() }}</span>
+          </div>
+          <div class="grid grid-cols-[9rem_1fr] gap-1 border-b border-default py-0.5 text-xs">
+            <span class="text-muted">{{ 'inventory.col.qc_status' | translate }}</span>
+            <span class="text-ink">{{ qcText() }}</span>
+          </div>
+          @if (canViewCost() && l.unit_cost !== null && l.unit_cost !== undefined) {
+            <div class="grid grid-cols-[9rem_1fr] gap-1 border-b border-default py-0.5 text-xs">
+              <span class="text-muted">{{ 'inventory.col.unit_cost' | translate }}</span>
+              <span class="font-mono text-ink">{{ qtyText(l.unit_cost) }}</span>
+            </div>
+          }
+        </div>
+      }
+    } @else {
+      <p id="inventory-lot-hold-consequence" class="text-[11px] text-muted">
+        {{ 'inventory.lot.hold.consequence' | translate }}
+      </p>
+      <div class="border-b border-default pb-1 text-xs">
+        <span class="text-muted">{{ 'inventory.col.lot_no' | translate }}:</span>
+        <span class="font-mono text-ink">{{ lot()?.lot_no }}</span>
+        <span class="ms-2 text-muted">{{ 'inventory.col.qc_status' | translate }}:</span>
+        <span class="text-ink">{{ qcText() }}</span>
+      </div>
+      <div>
+        <app-sharp-textarea
+          inputId="inventory-lot-hold-input-reason"
+          [label]="'inventory.lot.hold.reason' | translate"
+          [placeholder]="'inventory.lot.hold.reason_placeholder' | translate"
+          [value]="reason()"
+          [required]="true"
+          (valueChange)="reason.set($event)"
+        />
+        <app-inventory-field-error
+          errorId="inventory-lot-hold-input-reason-error"
+          [message]="fieldError('reason')"
+          field="reason"
+        />
+      </div>
+      <p id="inventory-lot-hold-sod-hint" class="text-[11px] text-muted">
+        {{ 'inventory.lot.hold.sod_hint' | translate }}
+      </p>
+      @if (errorText()) {
+        <p id="inventory-lot-hold-error" role="alert" class="border border-danger/40 px-2 py-1 text-xs text-danger">
+          {{ errorText() }}
+        </p>
+      }
+    }
+  </div>
+
+  <div drawer-footer class="flex items-center gap-2">
+    @if (mode() === 'hold') {
+      <app-sharp-button
+        buttonId="inventory-lot-hold-btn-submit"
+        size="sm"
+        shape="sharp"
+        variant="primary"
+        [disabled]="!canManage() || busy()"
+        (clicked)="submitHold()"
+      >
+        {{ 'COMMON_CONFIRM' | translate }}
+      </app-sharp-button>
+      <app-sharp-button
+        buttonId="inventory-lot-hold-btn-cancel"
+        size="sm"
+        shape="sharp"
+        variant="outline"
+        (clicked)="close.emit()"
+      >
+        {{ 'COMMON_CANCEL' | translate }}
+      </app-sharp-button>
+    } @else {
+      @if (lot() && canManage()) {
+        @if (lot()?.qc_status === 'BLOCKED' || lot()?.qc_status === 'FAIL') {
+          <app-sharp-button
+            buttonId="inventory-lot-btn-unhold"
+            size="sm"
+            shape="sharp"
+            variant="outline"
+            (clicked)="requestHold.emit(false)"
+          >
+            {{ 'inventory.lot.hold.btn_release' | translate }}
+          </app-sharp-button>
+        } @else {
+          <app-sharp-button
+            buttonId="inventory-lot-btn-hold"
+            size="sm"
+            shape="sharp"
+            variant="outline"
+            (clicked)="requestHold.emit(true)"
+          >
+            {{ 'inventory.lot.hold.btn' | translate }}
+          </app-sharp-button>
+        }
+      }
+      <app-sharp-button
+        buttonId="inventory-lot-drawer-close"
+        size="sm"
+        shape="sharp"
+        variant="outline"
+        (clicked)="close.emit()"
+      >
+        {{ 'COMMON_CLOSE' | translate }}
+      </app-sharp-button>
+    }
+  </div>
+</app-drawer>

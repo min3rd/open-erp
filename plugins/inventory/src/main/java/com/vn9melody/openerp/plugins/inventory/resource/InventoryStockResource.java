@@ -87,16 +87,18 @@ public class InventoryStockResource {
 
     @GET
     @Path("/reports/xnt/export")
-    @Produces({"text/csv", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})
+    @Produces("text/csv")
     @RequirePermission("inventory:stock:read")
     public Response export(@QueryParam("from") String from, @QueryParam("to") String to,
-        @QueryParam("warehouse_id") UUID warehouseId, @QueryParam("category_id") UUID categoryId,
+        @QueryParam("warehouse_id") UUID warehouseId, @QueryParam("branch_id") UUID branchId,
+        @QueryParam("category_id") UUID categoryId,
         @QueryParam("sku_id") UUID skuId, @QueryParam("lot_id") UUID lotId,
         @QueryParam("format") @DefaultValue("csv") String format) {
         byte[] content = service.exportXnt(guard.tenantId(), parse(from, "from"), parse(to, "to"), warehouseId,
-            categoryId, skuId, lotId, format);
+            branchId, categoryId, skuId, lotId, format);
         return Response.ok(content)
-            .header("Content-Disposition", "attachment; filename=\"inventory-xnt." + format + "\"")
+            .type("text/csv; charset=utf-8")
+            .header("Content-Disposition", "attachment; filename=\"inventory-xnt.csv\"")
             .header("X-Content-Type-Options", "nosniff")
             .build();
     }

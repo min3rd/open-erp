@@ -36,7 +36,8 @@ public class InventoryReceiptResource {
     @GET
     @RequirePermission("inventory:voucher:read")
     public Response list(@QueryParam("status") String status, @QueryParam("voucher_type") String voucherType,
-        @QueryParam("warehouse_id") UUID warehouseId, @QueryParam("from") String from,
+        @QueryParam("warehouse_id") UUID warehouseId, @QueryParam("parent") Boolean parent,
+        @QueryParam("from") String from,
         @QueryParam("to") String to,
         @QueryParam("page") @DefaultValue("0") int page, @QueryParam("size") @DefaultValue("20") int size) {
         java.time.Instant fromAt = InventorySupport.parseInstant(from, "from");
@@ -45,8 +46,9 @@ public class InventoryReceiptResource {
         int s = InventorySupport.size(size);
         return Response.ok(ApiResponse.successPaged(InventoryErrorCode.INV_RECEIPT_LIST_SUCCESS,
             "Receipts retrieved successfully.",
-            service.list(guard.tenantId(), status, voucherType, warehouseId, fromAt, toAt, p, s),
-            p, s, service.count(guard.tenantId(), status, voucherType, warehouseId, fromAt, toAt))).build();
+            service.list(guard.tenantId(), status, voucherType, warehouseId, parent, fromAt, toAt, p, s),
+            p, s, service.count(guard.tenantId(), status, voucherType, warehouseId, parent, fromAt, toAt)))
+            .build();
     }
 
     @GET
@@ -94,6 +96,6 @@ public class InventoryReceiptResource {
     @RequirePermission("inventory:voucher:post")
     public Response qc(@PathParam("id") UUID id, QcRequest req) {
         return Response.ok(ApiResponse.success(InventoryErrorCode.INV_QC_RECORDED,
-            "QC recorded successfully.", service.qc(guard.tenantId(), id, req))).build();
+            "QC recorded successfully.", service.qc(guard.tenantId(), guard.actorId(), id, req))).build();
     }
 }
