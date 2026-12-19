@@ -1,0 +1,26 @@
+<div class="inventory-picker flex min-w-0 flex-col gap-0.5">
+  <label [for]="inputId()" class="text-[11px] font-medium text-muted">{{ labelKey() | translate }}</label>
+  <select
+    [id]="inputId()"
+    [attr.aria-label]="labelKey() | translate"
+    [disabled]="disabled() || loading()"
+    (change)="onChange($event)"
+    class="h-8 w-full min-w-0 rounded-none border border-default bg-surface px-1.5 py-1 text-xs text-ink"
+  >
+    <option value="">{{ placeholderKey() | translate }}</option>
+    @for (bin of bins(); track bin.id) {
+      <option
+        [id]="optionId(bin)"
+        [value]="bin.id"
+        [disabled]="bin.is_frozen"
+        [selected]="bin.id === value()"
+        [title]="bin.is_frozen ? ('inventory.bin.frozen_hint' | translate) : null"
+      >
+        {{ bin.code }}@if (bin.name) { - {{ bin.name }}}@if (bin.is_frozen) { · {{ 'inventory.bin.frozen' | translate }} }
+      </option>
+    }
+  </select>
+  @if (!loading() && loaded() && warehouseId() && !bins().length) {
+    <span [id]="inputId() + '-empty'" class="text-[11px] text-muted">{{ 'inventory.warehouse.warning.no_bins' | translate }}</span>
+  }
+</div>

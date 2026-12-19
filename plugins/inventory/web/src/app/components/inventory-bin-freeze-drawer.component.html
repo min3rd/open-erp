@@ -1,0 +1,62 @@
+<app-drawer
+  [isOpen]="true"
+  panelId="inventory-bin-freeze-drawer-panel"
+  [title]="(freeze() ? 'inventory.bin.freeze.title' : 'inventory.bin.unfreeze.title') | translate"
+  width="w-screen max-w-md"
+  [zIndex]="55"
+  (close)="close.emit()"
+>
+  <div class="space-y-1.5 p-2">
+    <app-inventory-toast-stack inlinePrefix="inventory-bin-freeze" />
+    <div id="inventory-bin-freeze-band" class="flex items-center justify-between gap-2 border-b border-default pb-1 text-xs">
+      <span class="font-mono text-ink">{{ binCode() }}</span>
+      <span class="text-muted">{{ (freeze() ? 'inventory.bin.frozen' : 'inventory.bin.unfrozen') | translate }}</span>
+    </div>
+    <p id="inventory-bin-freeze-consequence" class="text-[11px] text-muted">
+      {{ 'inventory.bin.freeze.consequence' | translate }}
+    </p>
+    <div>
+      <app-sharp-textarea
+        inputId="inventory-bin-freeze-input-reason"
+        [label]="'inventory.bin.freeze.reason' | translate"
+        [placeholder]="'inventory.bin.freeze.reason_placeholder' | translate"
+        [value]="reason()"
+        [required]="true"
+        (valueChange)="reason.set($event)"
+      />
+      <app-inventory-field-error
+        errorId="inventory-bin-freeze-input-reason-error"
+        [message]="fieldError('reason')"
+        field="reason"
+      />
+    </div>
+    @if (errorText()) {
+      <p id="inventory-bin-freeze-error" role="alert" class="border border-danger/40 px-2 py-1 text-xs text-danger">
+        {{ errorText() }}
+      </p>
+    }
+  </div>
+
+  <div drawer-footer class="flex items-center gap-2">
+    <app-sharp-button
+      buttonId="inventory-bin-freeze-btn-confirm"
+      size="sm"
+      shape="sharp"
+      variant="primary"
+      [disabled]="busy()"
+      (clicked)="submit()"
+    >
+      {{ 'COMMON_CONFIRM' | translate }}
+    </app-sharp-button>
+    <app-sharp-button
+      buttonId="inventory-bin-freeze-btn-cancel"
+      size="sm"
+      shape="sharp"
+      variant="outline"
+      [disabled]="busy()"
+      (clicked)="close.emit()"
+    >
+      {{ 'COMMON_CANCEL' | translate }}
+    </app-sharp-button>
+  </div>
+</app-drawer>

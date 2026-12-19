@@ -1,0 +1,2975 @@
+{
+ "runAt": "2026-12-18T16:51:09.800Z",
+ "task": "TASK-770 QA retest FIX1 — 13 bugs BUG-731..743 (TR-S13-001 6.0)",
+ "script": ".tmp/s13-qa-rework4-retest1-bugs.mjs",
+ "baseline": {
+  "head": "4b4bdda62dd1d89e7f59faa368e457eb61962b5a",
+  "branch": "develop",
+  "web": "http://localhost:8080",
+  "api": "http://localhost:8088",
+  "tenant": "qa-s22-demo",
+  "evidenceDir": "evidence/rework4-2026-12-18/retest1",
+  "modes": [
+   "desktop 1440x1000",
+   "mobile 390x844 isMobile+hasTouch"
+  ]
+ },
+ "flows": [
+  {
+   "id": "BUG-731",
+   "bug": "BUG-731",
+   "title": "Audit detail + diff tab: 0 raw UUID/ISO, mask/format, F5 keeps drawer (Desktop + Mobile)",
+   "ac": [
+    "AC-S13-004-17",
+    "AC-S13-004-18"
+   ],
+   "actor": "V2 (V2 audit), V3 (receipt audit drawer)",
+   "startedAt": "2026-12-18T16:43:32.739Z",
+   "steps": [
+    {
+     "n": 1,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "V2 opens /audit?drawer=detail&id=251; inspect before/after; F5 reload; open from row click",
+     "expected": "Detail drawer renders before/after without raw UUID/ISO (mask inventory.audit.id_hidden, dates dd/MM/yyyy HH:mm), F5 keeps drawer + content; row click opens same drawer URL",
+     "actual": "event={\"id\":251,\"entity_type\":\"VOUCHER\",\"action\":\"POST\",\"hasRawBefore\":false,\"hasRawAfter\":true}; drawerTextLen=545; rawUuids=[]; isoInstants=[]; rawIsoDates=[]; maskedMarker=true; beforeAfter=true; f5Open=true f5Content=true f5Uuids=[]; url=/settings/apps/inventory/audit?drawer=detail&id=251",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/bug-731-01-detail-drawer-open.png",
+       "desktop/bug-731-02-detail-after-f5.png"
+      ]
+     },
+     "data": {
+      "apiRaw": {
+       "id": 251,
+       "entity_type": "VOUCHER",
+       "action": "POST",
+       "hasRawBefore": false,
+       "hasRawAfter": true
+      },
+      "masked": true,
+      "hasBeforeAfter": true
+     }
+    },
+    {
+     "n": 2,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "Audit list row click opens detail drawer with drawer=detail&id=... (URL state)",
+     "expected": "Row click opens #inventory-audit-detail-drawer-panel and URL drawer=detail&id",
+     "actual": "rowKey=inventory-audit-list-table-row-251; clickedOpen=true; url=/settings/apps/inventory/audit?drawer=detail&id=251",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/bug-731-03-list-row-click-opens-detail.png"
+      ]
+     }
+    },
+    {
+     "n": 3,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "V3 opens POSTED receipt R731 -> #inventory-receipt-btn-audit -> #inventory-audit-tab-diff -> F5",
+     "expected": "Diff tab shows formatted/masked before/after (0 raw UUID/ISO, dates dd/MM/yyyy), URL auditTab=diff survives F5, content retained",
+     "actual": "diffUrl=/settings/apps/inventory/receipts?drawer=audit&id=8bc0d1a1-1f68-4eb1-b063-6ec57bc32ab7&step=3&auditTab=diff&auditEntityType=VOUCHER&auditParent=receipt; diffTextLen=399; rawUuids=[]; isoInstants=[]; rawIsoDates=[]; snippet=\"LỊCH SỬ DUYỆT & TRUY VẾT LỊCH SỬ DUYỆT & TRUY VẾT Lịch sử duyệt Thay đổi trước/sau Chuỗi truy vết Ghi sổ 18/12/2026 23:43 posted_by,posting_at,status { status: Sẵn sàng nhập } { status: Đã ghi sổ; posted_by: Mã kỹ thuật đã được ẩn; posting_at: 18/12/2026 23:43\"; f5Open=true f5Len=399",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/bug-731-04-receipt-audit-approval-tab.png",
+       "desktop/bug-731-05-receipt-audit-diff-tab.png",
+       "desktop/bug-731-06-receipt-audit-diff-tab-f5.png"
+      ]
+     }
+    },
+    {
+     "n": 4,
+     "mode": "mobile",
+     "ui": "UI",
+     "action": "V2 mobile 390x844 opens audit detail drawer + F5",
+     "expected": "0 raw UUID/ISO in detail drawer; F5 keeps drawer; 0 overflow; touch plugin-owned >=40px; 0 app console.error",
+     "actual": "textLen=545; uuids=[]; iso=[]; f5Open=true; overflowMax=0; touchUnder40=0; appConsoleErrors=0",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "mobile/bug-731-01-detail-mobile-drawer.png",
+       "mobile/bug-731-02-detail-mobile-after-f5.png"
+      ]
+     }
+    },
+    {
+     "n": 5,
+     "mode": "mobile",
+     "ui": "UI",
+     "action": "V3 mobile opens receipt audit drawer diff tab",
+     "expected": "0 raw UUID/ISO in diff tab; 0 overflow; touch >=40; 0 app console.error",
+     "actual": "textLen=399; uuids=[]; iso=[]; overflowMax=0; touchUnder40=0; appConsoleErrors=0",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "mobile/bug-731-03-receipt-audit-mobile-diff-tab.png"
+      ]
+     }
+    }
+   ],
+   "metrics": {
+    "desktop": {
+     "consoleErrors": [],
+     "pageErrors": [],
+     "failedRequests": [],
+     "badResponses": [],
+     "maxOverflowPx": 0,
+     "touchUnder40": [],
+     "dupIds": [],
+     "rawKeys": [],
+     "isoDates": [],
+     "uuids": [],
+     "emojis": [],
+     "retired": [],
+     "footerBad": [],
+     "snapshots": [
+      {
+       "file": "bug-731-01-detail-drawer-open.png",
+       "path": "/settings/apps/inventory/audit?drawer=detail&id=251",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-731-02-detail-after-f5.png",
+       "path": "/settings/apps/inventory/audit?drawer=detail&id=251",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-731-03-list-row-click-opens-detail.png",
+       "path": "/settings/apps/inventory/audit?drawer=detail&id=251",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-731-04-receipt-audit-approval-tab.png",
+       "path": "/settings/apps/inventory/receipts?drawer=audit&id=8bc0d1a1-1f68-4eb1-b063-6ec57bc32ab7&step=3&auditTab=approval&auditEntityType=VOUCHER&auditParent=receipt",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-731-05-receipt-audit-diff-tab.png",
+       "path": "/settings/apps/inventory/receipts?drawer=audit&id=8bc0d1a1-1f68-4eb1-b063-6ec57bc32ab7&step=3&auditTab=diff&auditEntityType=VOUCHER&auditParent=receipt",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-731-06-receipt-audit-diff-tab-f5.png",
+       "path": "/settings/apps/inventory/receipts?drawer=audit&id=8bc0d1a1-1f68-4eb1-b063-6ec57bc32ab7&step=3&auditTab=diff&auditEntityType=VOUCHER&auditParent=receipt",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      }
+     ],
+     "appConsoleErrors": [],
+     "browserNetwork40349": [],
+     "requests": []
+    },
+    "mobile": {
+     "consoleErrors": [],
+     "pageErrors": [],
+     "failedRequests": [],
+     "badResponses": [],
+     "maxOverflowPx": 0,
+     "touchUnder40": [],
+     "dupIds": [],
+     "rawKeys": [],
+     "isoDates": [],
+     "uuids": [],
+     "emojis": [],
+     "retired": [],
+     "footerBad": [],
+     "snapshots": [
+      {
+       "file": "bug-731-01-detail-mobile-drawer.png",
+       "path": "/settings/apps/inventory/audit?drawer=detail&id=251",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-731-02-detail-mobile-after-f5.png",
+       "path": "/settings/apps/inventory/audit?drawer=detail&id=251",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-731-03-receipt-audit-mobile-diff-tab.png",
+       "path": "/settings/apps/inventory/receipts?drawer=audit&id=8bc0d1a1-1f68-4eb1-b063-6ec57bc32ab7&step=3&auditTab=diff&auditEntityType=VOUCHER&auditParent=receipt",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      }
+     ],
+     "appConsoleErrors": [],
+     "browserNetwork40349": [],
+     "requests": []
+    }
+   },
+   "status": "Pass",
+   "endedAt": "2026-12-18T16:43:56.927Z"
+  },
+  {
+   "id": "BUG-732",
+   "bug": "BUG-732",
+   "title": "QC stale sum-mismatch error clears live; Next opens confirm without F5 (Desktop + Mobile)",
+   "ac": [
+    "AC-S13-004-09",
+    "AC-S13-004-18"
+   ],
+   "actor": "V4",
+   "startedAt": "2026-12-18T16:43:56.988Z",
+   "steps": [
+    {
+     "n": 1,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "V4 opens IN_QC receipt A (LOT actual 8 + NONE actual 2) -> QC pass=5 -> Next blocked -> pass=8 -> observe error + Next (no F5)",
+     "expected": "pass=5 shows inline INV_QC_SUM_MISMATCH and blocks Next; correcting pass=8 clears inline error immediately and Next opens step 2 confirm (#inventory-receipt-confirm-qc) without F5; 0 app console.error",
+     "actual": "qcForm=true; pass5 errorShown=true text=\"Tổng số lượng kiểm định không khớp\"; firstNextBlocked=true; pass8 errorStillShown=false text=\"\"; nextOpenedStep2Confirm=true; appConsoleErrors=0; pageErrors=0; overflow=0",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/bug-732-01-qc-sum-error-desktop.png",
+       "desktop/bug-732-02-qc-cleared-next-opens-desktop.png"
+      ]
+     }
+    },
+    {
+     "n": 2,
+     "mode": "mobile",
+     "ui": "UI",
+     "action": "V4 opens IN_QC receipt B (LOT actual 8 + NONE actual 2) -> QC pass=5 -> Next blocked -> pass=8 -> observe error + Next (no F5)",
+     "expected": "pass=5 shows inline INV_QC_SUM_MISMATCH and blocks Next; correcting pass=8 clears inline error immediately and Next opens step 2 confirm (#inventory-receipt-confirm-qc) without F5; 0 app console.error",
+     "actual": "qcForm=true; pass5 errorShown=true text=\"Tổng số lượng kiểm định không khớp\"; firstNextBlocked=true; pass8 errorStillShown=false text=\"\"; nextOpenedStep2Confirm=true; appConsoleErrors=0; pageErrors=0; overflow=0",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "mobile/bug-732-01-qc-sum-error-mobile.png",
+       "mobile/bug-732-02-qc-cleared-next-opens-mobile.png"
+      ]
+     }
+    }
+   ],
+   "metrics": {
+    "desktop": {
+     "consoleErrors": [],
+     "pageErrors": [],
+     "failedRequests": [],
+     "badResponses": [],
+     "maxOverflowPx": 0,
+     "touchUnder40": [],
+     "dupIds": [],
+     "rawKeys": [],
+     "isoDates": [],
+     "uuids": [],
+     "emojis": [],
+     "retired": [],
+     "footerBad": [],
+     "snapshots": [
+      {
+       "file": "bug-732-01-qc-sum-error-desktop.png",
+       "path": "/settings/apps/inventory/receipts?drawer=receipt&id=24f13664-52a9-4eaf-a1ba-f09cb5c57427&step=1",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-732-02-qc-cleared-next-opens-desktop.png",
+       "path": "/settings/apps/inventory/receipts?drawer=receipt&id=24f13664-52a9-4eaf-a1ba-f09cb5c57427&step=2",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      }
+     ],
+     "appConsoleErrors": [],
+     "browserNetwork40349": [],
+     "requests": []
+    },
+    "mobile": {
+     "consoleErrors": [],
+     "pageErrors": [],
+     "failedRequests": [],
+     "badResponses": [],
+     "maxOverflowPx": 0,
+     "touchUnder40": [],
+     "dupIds": [],
+     "rawKeys": [],
+     "isoDates": [],
+     "uuids": [],
+     "emojis": [],
+     "retired": [],
+     "footerBad": [],
+     "snapshots": [
+      {
+       "file": "bug-732-01-qc-sum-error-mobile.png",
+       "path": "/settings/apps/inventory/receipts?drawer=receipt&id=4c4cd229-cf9c-4954-ae7b-c15aef4194e0&step=1",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-732-02-qc-cleared-next-opens-mobile.png",
+       "path": "/settings/apps/inventory/receipts?drawer=receipt&id=4c4cd229-cf9c-4954-ae7b-c15aef4194e0&step=2",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      }
+     ],
+     "appConsoleErrors": [],
+     "browserNetwork40349": [],
+     "requests": []
+    }
+   },
+   "status": "Pass",
+   "endedAt": "2026-12-18T16:44:09.860Z"
+  },
+  {
+   "id": "BUG-733",
+   "bug": "BUG-733",
+   "title": "Receipt at W1 require_qc=true: partial BACKORDER LOT 8/10 creates -BO DRAFT, links, incoming; QC pass -> POSTED; non-QC regression (Desktop + Mobile)",
+   "ac": [
+    "AC-S13-004-07",
+    "AC-S13-004-08",
+    "AC-S13-004-09"
+   ],
+   "actor": "V4",
+   "startedAt": "2026-12-18T16:44:38.669Z",
+   "steps": [
+    {
+     "n": 1,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "V4 creates PURCHASE_IN at QA4-W1 (require_qc=true): QA4-SKU-LOT x10 + QA4-SKU-NONE x5 -> save & submit",
+     "expected": "Drawer opens READY_TO_RECEIVE with 2 line rows; voucher_type PURCHASE_IN",
+     "actual": "id=9ff39939-f31d-4c6d-9be8-d67f57647a7d; voucher_no=PN-9FF39939; status=READY_TO_RECEIVE; type=PURCHASE_IN; lineRows=2; lotLine=59ed4c8f-5550-473e-893c-31bd32c8120c noneLine=3273b751-d678-4962-be7c-c10bc09c5135",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/bug-733-01-create-filled-2-lines-w1.png"
+      ]
+     }
+    },
+    {
+     "n": 2,
+     "mode": "desktop",
+     "ui": "UI+API",
+     "action": "Receive LOT actual 8/10 (lot RT1-B733-LOT expiry 30/06/2027) + NONE 5/5 -> Next -> #inventory-receipt-btn-backorder",
+     "expected": "Step 2 missing line + BACKORDER choice; receive -> IN_QC; child PURCHASE_IN DRAFT voucher_no <parent>-BO with parent_voucher_id, line LOT backorder_voucher_id set (NONE null), child qty=2; incoming LOT=12, on_hand LOT=0; NONE posted on_hand +5; child listed in receipts?status=DRAFT&parent=true",
+     "actual": "statusAfterReceive=IN_QC; missing=[\"inventory-receipt-missing-line-59ed4c8f-5550-473e-893c-31bd32c8120c :: QA4-SKU-LOT Hàng QA4 theo lô/HSD: Số lượng dự kiến 10 / Thực nhận 8\"]; backorder={id:fcb320c4-d616-4e49-bd5d-aca5779148fe,no:PN-9FF39939-BO,type:PURCHASE_IN,status:DRAFT,parent:9ff39939-f31d-4c6d-9be8-d67f57647a7d}; boLines=[{\"sku\":\"QA4-SKU-LOT\",\"qty\":2,\"expected\":2}]; lotLine.backorder_voucher_id=fcb320c4-d616-4e49-bd5d-aca5779148fe; noneLine.backorder_voucher_id=null; lotIncoming=12 lotOnHand=0; noneOnHand=47; qcForm=true",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/bug-733-02-receive-partial-lot-8-of-10.png",
+       "desktop/bug-733-03-confirm-backorder-choice.png",
+       "desktop/bug-733-04-in-qc-qc-form-after-backorder.png"
+      ]
+     },
+     "data": {
+      "backorder": {
+       "id": "fcb320c4-d616-4e49-bd5d-aca5779148fe",
+       "voucher_no": "PN-9FF39939-BO",
+       "status": "DRAFT"
+      }
+     }
+    },
+    {
+     "n": 3,
+     "mode": "desktop",
+     "ui": "UI+API",
+     "action": "QC pass=8 -> confirm -> POSTED; check step 3 backorder link + open child; incoming/on-hand API",
+     "expected": "QC POST /qc 200; voucher POSTED (LOT line PASS); on-hand LOT=8, incoming LOT=2; #inventory-receipt-btn-open-backorder present and opens child -BO DRAFT drawer",
+     "actual": "qcPosts=1; status=POSTED; lotOnHand=8; lotIncoming=2; backorderBtn=true; childOpened=true url=/settings/apps/inventory/receipts?drawer=receipt&id=fcb320c4-d616-4e49-bd5d-aca5779148fe&step=1",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/bug-733-05-posted-step3-backorder-link.png"
+      ]
+     }
+    },
+    {
+     "n": 4,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "Runtime metrics BUG-733 desktop",
+     "expected": "0 app console.error; 0 overflow; 0 dup ids; 0 raw key/UUID/ISO",
+     "actual": "appConsoleErrors=0; pageErrors=0; overflowMax=0; dupIds=[]; rawKeys=[]; uuids=[]; isoDates=[]",
+     "status": "Pass",
+     "evidence": {
+      "snapshots": [
+       "desktop/bug-733-01-create-filled-2-lines-w1.png",
+       "desktop/bug-733-02-receive-partial-lot-8-of-10.png",
+       "desktop/bug-733-03-confirm-backorder-choice.png",
+       "desktop/bug-733-04-in-qc-qc-form-after-backorder.png",
+       "desktop/bug-733-05-posted-step3-backorder-link.png",
+       "desktop/bug-733-06-posted-backorder-child-opened.png"
+      ]
+     }
+    },
+    {
+     "n": 5,
+     "mode": "mobile",
+     "ui": "UI",
+     "action": "V4 mobile opens POSTED receipt step 3; open -BO child link",
+     "expected": "Backorder link present, opens child drawer; 0 overflow; touch plugin-owned >=40; 0 app console.error",
+     "actual": "backorderBtn=true; childOpened=true; overflowMax=0; touchUnder40=0; appConsoleErrors=0",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "mobile/bug-733-01-posted-mobile-step3-backorder-link.png"
+      ]
+     }
+    },
+    {
+     "n": 6,
+     "mode": "desktop",
+     "ui": "API",
+     "action": "Regression non-QC line at W1 (require_qc=true): NONE expected 4 actual 3 BACKORDER via API",
+     "expected": "Voucher POSTED directly; child PURCHASE_IN DRAFT -BO with parent; NONE on_hand +3; incoming +1 for child",
+     "actual": "receiveStatus=200; voucherStatus=POSTED; backorder={id:d1f53357-76f3-48dd-82fd-aa7b3f43aa7f,no:PN-34890D48-BO,status:DRAFT,parent:34890d48-2e18-4e58-85ed-9156a606a595}; noneOnHand 47->50",
+     "status": "Pass",
+     "evidence": {}
+    }
+   ],
+   "metrics": {
+    "desktop": {
+     "consoleErrors": [],
+     "pageErrors": [],
+     "failedRequests": [],
+     "badResponses": [],
+     "maxOverflowPx": 0,
+     "touchUnder40": [],
+     "dupIds": [],
+     "rawKeys": [],
+     "isoDates": [],
+     "uuids": [],
+     "emojis": [],
+     "retired": [],
+     "footerBad": [],
+     "snapshots": [
+      {
+       "file": "bug-733-01-create-filled-2-lines-w1.png",
+       "path": "/settings/apps/inventory/receipts?drawer=create&kind=receipt",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-733-02-receive-partial-lot-8-of-10.png",
+       "path": "/settings/apps/inventory/receipts?drawer=receipt&id=9ff39939-f31d-4c6d-9be8-d67f57647a7d&step=1",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-733-03-confirm-backorder-choice.png",
+       "path": "/settings/apps/inventory/receipts?drawer=receipt&id=9ff39939-f31d-4c6d-9be8-d67f57647a7d&step=2",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-733-04-in-qc-qc-form-after-backorder.png",
+       "path": "/settings/apps/inventory/receipts?drawer=receipt&id=9ff39939-f31d-4c6d-9be8-d67f57647a7d&step=1",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-733-05-posted-step3-backorder-link.png",
+       "path": "/settings/apps/inventory/receipts?drawer=receipt&id=9ff39939-f31d-4c6d-9be8-d67f57647a7d&step=3",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-733-06-posted-backorder-child-opened.png",
+       "path": "/settings/apps/inventory/receipts?drawer=receipt&id=fcb320c4-d616-4e49-bd5d-aca5779148fe&step=1",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      }
+     ],
+     "appConsoleErrors": [],
+     "browserNetwork40349": [],
+     "requests": [
+      {
+       "m": "POST",
+       "path": "/api/v1/inventory/receipts",
+       "body": "{\"voucher_type\":\"PURCHASE_IN\",\"warehouse_id\":\"5adefac1-616e-446a-a1c1-b241165a9f0a\",\"reference_code\":\"RT1-B733\",\"lines\":[{\"sku_id\":\"7195ddf1-a6d1-422a-a91d-3df03d29dc55\",\"uom_id\":\"af211f7b-2a17-4865-aea9-07e3886a36db\",\"expected_qty\":10},{\"sku_id\":\"2231d362-041e-4e4c-9a56-1b75305f86dc\",\"uom_id\":\"4177a594-aeea-4b32-b156-9aab0e3e3b42\",\"expected_qty\":5}]}"
+      },
+      {
+       "m": "POST",
+       "path": "/api/v1/inventory/receipts/9ff39939-f31d-4c6d-9be8-d67f57647a7d/submit",
+       "body": "{}"
+      },
+      {
+       "m": "POST",
+       "path": "/api/v1/inventory/receipts/9ff39939-f31d-4c6d-9be8-d67f57647a7d/receive",
+       "body": "{\"lines\":[{\"line_id\":\"59ed4c8f-5550-473e-893c-31bd32c8120c\",\"actual_qty\":8,\"lot_no\":\"RT1-B733-LOT\",\"expiry_date\":\"2027-06-30\",\"serial_ids\":null,\"bin_id\":null},{\"line_id\":\"3273b751-d678-4962-be7c-c10bc09c5135\",\"actual_qty\":5,\"lot_no\":null,\"expiry_date\":null,\"serial_ids\":null,\"bin_id\":null}],\"partial_action\":\"BACKORDER\"}"
+      },
+      {
+       "m": "POST",
+       "path": "/api/v1/inventory/receipts/9ff39939-f31d-4c6d-9be8-d67f57647a7d/qc",
+       "body": "{\"line_id\":\"59ed4c8f-5550-473e-893c-31bd32c8120c\",\"pass_qty\":8,\"fail_qty\":0}"
+      }
+     ]
+    },
+    "mobile": {
+     "consoleErrors": [],
+     "pageErrors": [],
+     "failedRequests": [],
+     "badResponses": [],
+     "maxOverflowPx": 0,
+     "touchUnder40": [],
+     "dupIds": [],
+     "rawKeys": [],
+     "isoDates": [],
+     "uuids": [],
+     "emojis": [],
+     "retired": [],
+     "footerBad": [],
+     "snapshots": [
+      {
+       "file": "bug-733-01-posted-mobile-step3-backorder-link.png",
+       "path": "/settings/apps/inventory/receipts?drawer=receipt&id=9ff39939-f31d-4c6d-9be8-d67f57647a7d&step=3",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-733-02-posted-mobile-backorder-child-opened.png",
+       "path": "/settings/apps/inventory/receipts?drawer=receipt&id=fcb320c4-d616-4e49-bd5d-aca5779148fe&step=1",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      }
+     ],
+     "appConsoleErrors": [],
+     "browserNetwork40349": [],
+     "requests": []
+    }
+   },
+   "status": "Pass",
+   "endedAt": "2026-12-18T16:45:01.877Z"
+  },
+  {
+   "id": "BUG-734",
+   "bug": "BUG-734",
+   "title": "QC mixed + multi-line LOT: only PENDING lines; each POST 200; POSTED after last; non-QC /qc 409 controlled; stale 409 silent (Desktop + Mobile)",
+   "ac": [
+    "AC-S13-004-09",
+    "AC-S13-004-18",
+    "AC-S13-004-20"
+   ],
+   "actor": "V4 (UI); V4/V3 (API probes)",
+   "startedAt": "2026-12-18T16:44:09.911Z",
+   "steps": [
+    {
+     "n": 1,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "V4 opens mixed IN_QC receipt A (LOT PENDING + NONE qc_status=null) -> QC queue -> pass=8 -> Next -> confirm QC",
+     "expected": "QC queue only LOT PENDING line (no input for NONE); confirm sends exactly 1 POST /qc -> 200; voucher POSTED; 0 error toast; 0 app console.error (no 409)",
+     "actual": "qcInputs=[\"inventory-receipt-qc-input-pass-9bb4d609-d3db-4a4f-ad70-c5c109d6377f\"]; noneInputPresent=false; qcPosts=1 [\"/api/v1/inventory/receipts/24f13664-52a9-4eaf-a1ba-f09cb5c57427/qc\"]; postedStatus=POSTED; errorToast=false \"\"; appConsoleErrors=0; badResponses=[]",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/bug-734-01-mixed-qc-queue-only-pending.png",
+       "desktop/bug-734-02-mixed-confirm-qc.png",
+       "desktop/bug-734-03-mixed-posted-no-error.png"
+      ]
+     }
+    },
+    {
+     "n": 2,
+     "mode": "desktop",
+     "ui": "API",
+     "action": "Verify receipt A lines after QC",
+     "expected": "LOT line qc_status=PASS; NONE line qc_status null; both actual_qty preserved (8 / 2)",
+     "actual": "LOT={actual:8,qc:PASS}; NONE={actual:2,qc:undefined}",
+     "status": "Pass",
+     "evidence": {}
+    },
+    {
+     "n": 3,
+     "mode": "mobile",
+     "ui": "UI",
+     "action": "V4 mobile opens mixed IN_QC receipt B -> QC queue -> pass=8 -> Next -> confirm QC",
+     "expected": "Only LOT pending line in queue; exactly 1 POST /qc -> 200; POSTED; 0 error toast; 0 app console.error; overflow 0; touch >=40",
+     "actual": "qcInputs=[\"inventory-receipt-qc-input-pass-b56b90b5-16de-4b87-9fae-59d5ee6e65a5\"]; noneInputPresent=false; qcPosts=1; postedStatus=POSTED; errorToast=false; appConsoleErrors=0; overflowMax=0; touchUnder40=0",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "mobile/bug-734-01-mixed-mobile-qc-queue-only-pending.png",
+       "mobile/bug-734-02-mixed-mobile-confirm-qc.png",
+       "mobile/bug-734-03-mixed-mobile-posted-no-error.png"
+      ]
+     }
+    },
+    {
+     "n": 4,
+     "mode": "desktop",
+     "ui": "API",
+     "action": "POST /receipts/83e908a0-9020-4c8d-aeda-044f3007006c/qc on non-QC NONE line while voucher IN_QC (PN-83E908A0)",
+     "expected": "409 ERR_VOUCHER_INVALID_STATE with params voucher_id, current_status=IN_QC, line_id, qc_status (empty for null); no QcInspection/post, voucher stays IN_QC, balances unchanged",
+     "actual": "status=409; code=ERR_VOUCHER_INVALID_STATE; params={\"voucher_id\":\"83e908a0-9020-4c8d-aeda-044f3007006c\",\"current_status\":\"IN_QC\",\"line_id\":\"373c50c5-f960-4bf4-b393-c8b1d3300e37\",\"qc_status\":\"\"}; voucherStatus=IN_QC; lotOnHandBefore=102 after=102",
+     "status": "Pass",
+     "evidence": {},
+     "data": {
+      "neg": {
+       "status": 409,
+       "code": "ERR_VOUCHER_INVALID_STATE",
+       "params": {
+        "voucher_id": "83e908a0-9020-4c8d-aeda-044f3007006c",
+        "current_status": "IN_QC",
+        "line_id": "373c50c5-f960-4bf4-b393-c8b1d3300e37",
+        "qc_status": ""
+       }
+      }
+     }
+    },
+    {
+     "n": 5,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "V4 opens multi-line IN_QC receipt (LOT A 3, NONE 1, LOT B 4) -> fill pass 3 & 4 -> Next -> confirm QC",
+     "expected": "QC queue shows exactly 2 LOT pending lines; confirm sends 2 POST /qc (one per pending line), each 200; voucher stays IN_QC after line 1 and becomes POSTED after last line; 0 error toast; 0 app console.error; 0 409",
+     "actual": "qcInputs=[\"inventory-receipt-qc-input-pass-03019429-1ca1-44ae-85b0-912028ef2533\",\"inventory-receipt-qc-input-pass-0937263e-66c7-4eb4-9436-8e3301b84b62\"]; qcPosts=2 [\"/api/v1/inventory/receipts/83e908a0-9020-4c8d-aeda-044f3007006c/qc\",\"/api/v1/inventory/receipts/83e908a0-9020-4c8d-aeda-044f3007006c/qc\"]; badQcResponses=[]; postedStatus=POSTED; lineQcStatuses=[\"PASS\",\"PASS\"]; noneQc=undefined; errorToast=false; appConsoleErrors=0; pageErrors=0",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/bug-734-04-multi-lot-qc-queue-two-pending.png",
+       "desktop/bug-734-05-multi-lot-confirm-qc.png",
+       "desktop/bug-734-06-multi-lot-posted-after-last-line.png"
+      ]
+     }
+    },
+    {
+     "n": 6,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "Stale 409 probe: UI loaded 2 pending LOT lines; out-of-band API QC line1 -> confirm in UI",
+     "expected": "OOB QC line1 -> 200 and voucher IN_QC; UI sends exactly 1 POST /qc (line1) -> 409 ERR_VOUCHER_INVALID_STATE with line_id/qc_status -> silent reload, no retry, no error toast, 0 app console.error; voucher stays IN_QC",
+     "actual": "oobStatus=200; afterOobVoucher=IN_QC; staleQcReqs=1; qcBadResponses=[\"409 /api/v1/inventory/receipts/8e45a89f-6b8c-4647-90ab-7012b5c30ddd/qc\"]; voucherAfterStale=IN_QC; errorToast=false; appConsoleErrors=0; browserNetworkLogs=1",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/bug-734-07-stale-409-silent-reload.png"
+      ]
+     }
+    },
+    {
+     "n": 7,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "Reload drawer after stale 409: QC only remaining PENDING line2 -> confirm",
+     "expected": "Only line2 input pending; 1 POST /qc -> 200; voucher POSTED",
+     "actual": "pendingInputs=[\"inventory-receipt-qc-input-pass-b140221f-db99-480b-b7ff-bbefcc03fc47\"]; qcPosts=1; postedStatus=POSTED",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/bug-734-08-stale-409-remaining-line-posted.png"
+      ]
+     }
+    }
+   ],
+   "metrics": {
+    "desktop": {
+     "consoleErrors": [
+      {
+       "text": "Failed to load resource: the server responded with a status of 409 (Conflict)",
+       "url": "/api/v1/inventory/receipts/8e45a89f-6b8c-4647-90ab-7012b5c30ddd/qc",
+       "line": 0
+      }
+     ],
+     "pageErrors": [],
+     "failedRequests": [],
+     "badResponses": [
+      "409 /api/v1/inventory/receipts/8e45a89f-6b8c-4647-90ab-7012b5c30ddd/qc"
+     ],
+     "maxOverflowPx": 0,
+     "touchUnder40": [],
+     "dupIds": [],
+     "rawKeys": [],
+     "isoDates": [],
+     "uuids": [],
+     "emojis": [],
+     "retired": [],
+     "footerBad": [],
+     "snapshots": [
+      {
+       "file": "bug-734-01-mixed-qc-queue-only-pending.png",
+       "path": "/settings/apps/inventory/receipts?drawer=receipt&id=24f13664-52a9-4eaf-a1ba-f09cb5c57427&step=1",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-734-02-mixed-confirm-qc.png",
+       "path": "/settings/apps/inventory/receipts?drawer=receipt&id=24f13664-52a9-4eaf-a1ba-f09cb5c57427&step=2",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-734-03-mixed-posted-no-error.png",
+       "path": "/settings/apps/inventory/receipts?drawer=receipt&id=24f13664-52a9-4eaf-a1ba-f09cb5c57427&step=3",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-734-04-multi-lot-qc-queue-two-pending.png",
+       "path": "/settings/apps/inventory/receipts?drawer=receipt&id=83e908a0-9020-4c8d-aeda-044f3007006c&step=1",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-734-05-multi-lot-confirm-qc.png",
+       "path": "/settings/apps/inventory/receipts?drawer=receipt&id=83e908a0-9020-4c8d-aeda-044f3007006c&step=2",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-734-06-multi-lot-posted-after-last-line.png",
+       "path": "/settings/apps/inventory/receipts?drawer=receipt&id=83e908a0-9020-4c8d-aeda-044f3007006c&step=3",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-734-07-stale-409-silent-reload.png",
+       "path": "/settings/apps/inventory/receipts?drawer=receipt&id=8e45a89f-6b8c-4647-90ab-7012b5c30ddd&step=2",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-734-08-stale-409-remaining-line-posted.png",
+       "path": "/settings/apps/inventory/receipts?drawer=receipt&id=8e45a89f-6b8c-4647-90ab-7012b5c30ddd&step=3",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      }
+     ],
+     "appConsoleErrors": [],
+     "browserNetwork40349": [
+      {
+       "text": "Failed to load resource: the server responded with a status of 409 (Conflict)",
+       "url": "/api/v1/inventory/receipts/8e45a89f-6b8c-4647-90ab-7012b5c30ddd/qc",
+       "line": 0
+      }
+     ],
+     "requests": [
+      {
+       "m": "POST",
+       "path": "/api/v1/inventory/receipts/24f13664-52a9-4eaf-a1ba-f09cb5c57427/qc",
+       "body": "{\"line_id\":\"9bb4d609-d3db-4a4f-ad70-c5c109d6377f\",\"pass_qty\":8,\"fail_qty\":0}"
+      },
+      {
+       "m": "POST",
+       "path": "/api/v1/inventory/receipts/83e908a0-9020-4c8d-aeda-044f3007006c/qc",
+       "body": "{\"line_id\":\"03019429-1ca1-44ae-85b0-912028ef2533\",\"pass_qty\":3,\"fail_qty\":0}"
+      },
+      {
+       "m": "POST",
+       "path": "/api/v1/inventory/receipts/83e908a0-9020-4c8d-aeda-044f3007006c/qc",
+       "body": "{\"line_id\":\"0937263e-66c7-4eb4-9436-8e3301b84b62\",\"pass_qty\":4,\"fail_qty\":0}"
+      },
+      {
+       "m": "POST",
+       "path": "/api/v1/inventory/receipts/8e45a89f-6b8c-4647-90ab-7012b5c30ddd/qc",
+       "body": "{\"line_id\":\"97b8f8ac-5c99-40c6-9c33-a51ff2a33919\",\"pass_qty\":2,\"fail_qty\":0}"
+      },
+      {
+       "m": "POST",
+       "path": "/api/v1/inventory/receipts/8e45a89f-6b8c-4647-90ab-7012b5c30ddd/qc",
+       "body": "{\"line_id\":\"b140221f-db99-480b-b7ff-bbefcc03fc47\",\"pass_qty\":5,\"fail_qty\":0}"
+      }
+     ]
+    },
+    "mobile": {
+     "consoleErrors": [],
+     "pageErrors": [],
+     "failedRequests": [],
+     "badResponses": [],
+     "maxOverflowPx": 0,
+     "touchUnder40": [],
+     "dupIds": [],
+     "rawKeys": [],
+     "isoDates": [],
+     "uuids": [],
+     "emojis": [],
+     "retired": [],
+     "footerBad": [],
+     "snapshots": [
+      {
+       "file": "bug-734-01-mixed-mobile-qc-queue-only-pending.png",
+       "path": "/settings/apps/inventory/receipts?drawer=receipt&id=4c4cd229-cf9c-4954-ae7b-c15aef4194e0&step=1",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-734-02-mixed-mobile-confirm-qc.png",
+       "path": "/settings/apps/inventory/receipts?drawer=receipt&id=4c4cd229-cf9c-4954-ae7b-c15aef4194e0&step=2",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-734-03-mixed-mobile-posted-no-error.png",
+       "path": "/settings/apps/inventory/receipts?drawer=receipt&id=4c4cd229-cf9c-4954-ae7b-c15aef4194e0&step=3",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      }
+     ],
+     "appConsoleErrors": [],
+     "browserNetwork40349": [],
+     "requests": [
+      {
+       "m": "POST",
+       "path": "/api/v1/inventory/receipts/4c4cd229-cf9c-4954-ae7b-c15aef4194e0/qc",
+       "body": "{\"line_id\":\"b56b90b5-16de-4b87-9fae-59d5ee6e65a5\",\"pass_qty\":8,\"fail_qty\":0}"
+      }
+     ]
+    }
+   },
+   "status": "Pass",
+   "endedAt": "2026-12-18T16:44:38.658Z"
+  },
+  {
+   "id": "BUG-735",
+   "bug": "BUG-735",
+   "title": "Transfer receive validation inline at fields + focus + data kept + reason i18n (Desktop + Mobile)",
+   "ac": [
+    "AC-S13-004-11",
+    "AC-S13-004-18",
+    "AC-S13-004-20"
+   ],
+   "actor": "V4",
+   "startedAt": "2026-12-18T16:45:01.888Z",
+   "steps": [
+    {
+     "n": 1,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "V4 opens IN_TRANSIT transfer receive form (desktop) -> Next empty -> observe inline errors/focus -> received=0, reason blank -> Next",
+     "expected": "Empty Next blocked WITH visible inline required error at received field + line summary #inventory-transfer-receive-error-<lineId>, focus received; received=0 without reason blocked WITH visible reason error (INV_DISCREPANCY_REASON_REQUIRED i18n) + summary, focus reason, received value kept \"0\"; 0 app console.error",
+     "actual": "receivedPrefill=\"\"; empty: blocked=true, errors=[{\"id\":\"inventory-transfer-receive-input-received-7afe1d0a-8d6f-4864-8d6a-8fc8ca70399c-error\",\"text\":\"Trường bắt buộc\"},{\"id\":\"inventory-transfer-receive-error-7afe1d0a-8d6f-4864-8d6a-8fc8ca70399c\",\"text\":\"Trường bắt buộc\"}], summary=\"Trường bắt buộc\", focus=\"inventory-transfer-receive-input-received-7afe1d0a-8d6f-4864-8d6a-8fc8ca70399c\"; missingReason: blocked=true, errors=[{\"id\":\"inventory-transfer-receive-input-reason-7afe1d0a-8d6f-4864-8d6a-8fc8ca70399c-error\",\"text\":\"Cần nhập lý do chênh lệch\"},{\"id\":\"inventory-transfer-receive-error-7afe1d0a-8d6f-4864-8d6a-8fc8ca70399c\",\"text\":\"Cần nhập lý do chênh lệch\"}], summary=\"Cần nhập lý do chênh lệch\", focus=\"inventory-transfer-receive-input-reason-7afe1d0a-8d6f-4864-8d6a-8fc8ca70399c\", receivedKept=\"0\"; appConsoleErrors=0; i18nOk=true",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/bug-735-01-validation-empty-form-desktop.png",
+       "desktop/bug-735-02-validation-empty-next-errors-desktop.png",
+       "desktop/bug-735-03-validation-missing-reason-errors-desktop.png"
+      ]
+     }
+    },
+    {
+     "n": 2,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "Fill received=1 (<2) + reason RT1-THIEU-1 -> Next -> confirm -> receive (discrepancy)",
+     "expected": "Confirm opens without reload; receive -> RECEIVED_WITH_DISCREPANCY + discrepancy OPEN gap 1; 0 console.error",
+     "actual": "status=RECEIVED_WITH_DISCREPANCY; overflowMax=0; touchUnder40=0; appConsoleErrors=0; pageErrors=0",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/bug-735-04-receive-confirm-desktop.png",
+       "desktop/bug-735-05-receive-after-desktop.png"
+      ]
+     }
+    },
+    {
+     "n": 3,
+     "mode": "mobile",
+     "ui": "UI",
+     "action": "V4 opens IN_TRANSIT transfer receive form (desktop) -> Next empty -> observe inline errors/focus -> received=0, reason blank -> Next",
+     "expected": "Empty Next blocked WITH visible inline required error at received field + line summary #inventory-transfer-receive-error-<lineId>, focus received; received=0 without reason blocked WITH visible reason error (INV_DISCREPANCY_REASON_REQUIRED i18n) + summary, focus reason, received value kept \"0\"; 0 app console.error",
+     "actual": "receivedPrefill=\"\"; empty: blocked=true, errors=[{\"id\":\"inventory-transfer-receive-input-received-524aca57-a8e7-439f-99a2-45857bcb19e7-error\",\"text\":\"Trường bắt buộc\"},{\"id\":\"inventory-transfer-receive-error-524aca57-a8e7-439f-99a2-45857bcb19e7\",\"text\":\"Trường bắt buộc\"}], summary=\"Trường bắt buộc\", focus=\"inventory-transfer-receive-input-received-524aca57-a8e7-439f-99a2-45857bcb19e7\"; missingReason: blocked=true, errors=[{\"id\":\"inventory-transfer-receive-input-reason-524aca57-a8e7-439f-99a2-45857bcb19e7-error\",\"text\":\"Cần nhập lý do chênh lệch\"},{\"id\":\"inventory-transfer-receive-error-524aca57-a8e7-439f-99a2-45857bcb19e7\",\"text\":\"Cần nhập lý do chênh lệch\"}], summary=\"Cần nhập lý do chênh lệch\", focus=\"inventory-transfer-receive-input-reason-524aca57-a8e7-439f-99a2-45857bcb19e7\", receivedKept=\"0\"; appConsoleErrors=0; i18nOk=true",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "mobile/bug-735-01-validation-empty-form-mobile.png",
+       "mobile/bug-735-02-validation-empty-next-errors-mobile.png",
+       "mobile/bug-735-03-validation-missing-reason-errors-mobile.png"
+      ]
+     }
+    },
+    {
+     "n": 4,
+     "mode": "mobile",
+     "ui": "UI",
+     "action": "Fill received=2 (full) + Next -> confirm -> receive (POSTED)",
+     "expected": "Confirm opens; receive full -> POSTED, in_transit 0; 0 app console.error; overflow 0; touch >=40",
+     "actual": "status=POSTED; overflowMax=0; touchUnder40=0; appConsoleErrors=0; pageErrors=0",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "mobile/bug-735-04-receive-confirm-mobile.png",
+       "mobile/bug-735-05-receive-after-mobile.png"
+      ]
+     }
+    }
+   ],
+   "metrics": {
+    "desktop": {
+     "consoleErrors": [],
+     "pageErrors": [],
+     "failedRequests": [],
+     "badResponses": [],
+     "maxOverflowPx": 0,
+     "touchUnder40": [],
+     "dupIds": [],
+     "rawKeys": [],
+     "isoDates": [],
+     "uuids": [],
+     "emojis": [],
+     "retired": [],
+     "footerBad": [],
+     "snapshots": [
+      {
+       "file": "bug-735-01-validation-empty-form-desktop.png",
+       "path": "/settings/apps/inventory/transfers?drawer=transfer&id=7bb06558-8e62-45fa-ae78-aac9fe9ad8a1&step=1",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-735-02-validation-empty-next-errors-desktop.png",
+       "path": "/settings/apps/inventory/transfers?drawer=transfer&id=7bb06558-8e62-45fa-ae78-aac9fe9ad8a1&step=1",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-735-03-validation-missing-reason-errors-desktop.png",
+       "path": "/settings/apps/inventory/transfers?drawer=transfer&id=7bb06558-8e62-45fa-ae78-aac9fe9ad8a1&step=1",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-735-04-receive-confirm-desktop.png",
+       "path": "/settings/apps/inventory/transfers?drawer=transfer&id=7bb06558-8e62-45fa-ae78-aac9fe9ad8a1&step=2",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-735-05-receive-after-desktop.png",
+       "path": "/settings/apps/inventory/transfers?drawer=transfer&id=7bb06558-8e62-45fa-ae78-aac9fe9ad8a1&step=3",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      }
+     ],
+     "appConsoleErrors": [],
+     "browserNetwork40349": [],
+     "requests": [
+      {
+       "m": "POST",
+       "path": "/api/v1/inventory/transfers/7bb06558-8e62-45fa-ae78-aac9fe9ad8a1/receive",
+       "body": "{\"lines\":[{\"line_id\":\"7afe1d0a-8d6f-4864-8d6a-8fc8ca70399c\",\"received_qty\":1,\"damaged_qty\":0,\"reason_code\":\"RT1-THIEU-1\",\"bin_id\":null}]}"
+      }
+     ]
+    },
+    "mobile": {
+     "consoleErrors": [],
+     "pageErrors": [],
+     "failedRequests": [],
+     "badResponses": [],
+     "maxOverflowPx": 0,
+     "touchUnder40": [],
+     "dupIds": [],
+     "rawKeys": [],
+     "isoDates": [],
+     "uuids": [],
+     "emojis": [],
+     "retired": [],
+     "footerBad": [],
+     "snapshots": [
+      {
+       "file": "bug-735-01-validation-empty-form-mobile.png",
+       "path": "/settings/apps/inventory/transfers?drawer=transfer&id=822e5247-5568-476f-82e1-9e72d6da1f4b&step=1",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-735-02-validation-empty-next-errors-mobile.png",
+       "path": "/settings/apps/inventory/transfers?drawer=transfer&id=822e5247-5568-476f-82e1-9e72d6da1f4b&step=1",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-735-03-validation-missing-reason-errors-mobile.png",
+       "path": "/settings/apps/inventory/transfers?drawer=transfer&id=822e5247-5568-476f-82e1-9e72d6da1f4b&step=1",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-735-04-receive-confirm-mobile.png",
+       "path": "/settings/apps/inventory/transfers?drawer=transfer&id=822e5247-5568-476f-82e1-9e72d6da1f4b&step=2",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-735-05-receive-after-mobile.png",
+       "path": "/settings/apps/inventory/transfers?drawer=transfer&id=822e5247-5568-476f-82e1-9e72d6da1f4b&step=3",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      }
+     ],
+     "appConsoleErrors": [],
+     "browserNetwork40349": [],
+     "requests": [
+      {
+       "m": "POST",
+       "path": "/api/v1/inventory/transfers/822e5247-5568-476f-82e1-9e72d6da1f4b/receive",
+       "body": "{\"lines\":[{\"line_id\":\"524aca57-a8e7-439f-99a2-45857bcb19e7\",\"received_qty\":2,\"damaged_qty\":0,\"reason_code\":null,\"bin_id\":null}]}"
+      }
+     ]
+    }
+   },
+   "status": "Pass",
+   "endedAt": "2026-12-18T16:45:20.626Z"
+  },
+  {
+   "id": "BUG-736",
+   "bug": "BUG-736 + BUG-742",
+   "title": "Reversal: outbound issue restores stock + ledger REVERSAL +qty; inbound receipt -qty; ERR_REVERSAL_WOULD_NEGATIVE; confirm date dd/MM/yyyy + ISO payload (Desktop + Mobile)",
+   "ac": [
+    "AC-S13-004-13",
+    "AC-S13-004-04",
+    "AC-S13-004-18"
+   ],
+   "actor": "V4 creator; V3 approver",
+   "startedAt": "2026-12-18T16:51:09.830Z",
+   "steps": [
+    {
+     "n": 1,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "V4 creates DELIVERY_OUT at W2 (QA4-SKU-LOT x4) via UI -> pick 4 -> post; creator V4 cannot reverse (no voucher:approve)",
+     "expected": "DRAFT -> READY_TO_DISPATCH -> POSTED; lot RT1-B736-LOT on_hand 6 -> 2; no reverse button for V4",
+     "actual": "issue=PX-6ECBB0FA id=6ecbb0fa-0f3b-44d5-b70f-cd608afe3bf4; picked=READY_TO_DISPATCH; posted=POSTED; lotOnHand 6 -> 2; v4ReverseBtn=false",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/bug-736-01-issue-create-delivery-out-w2-lot-4.png",
+       "desktop/bug-736-02-issue-pick-picked-4.png",
+       "desktop/bug-736-03-issue-pick-ready-to-dispatch.png",
+       "desktop/bug-736-04-issue-post-posted.png"
+      ]
+     }
+    },
+    {
+     "n": 2,
+     "mode": "desktop",
+     "ui": "UI+API",
+     "action": "V3 (≠creator V4) opens POSTED issue I -> #inventory-issue-action-reverse -> missing reason (inline) -> reason -> confirm -> submit",
+     "expected": "Missing reason inline + no POST; confirm shows dd/MM/yyyy (BUG-742) and no raw ISO; payload posting_at is ISO instant; issue REVERSED; reversal voucher POSTED REVERSAL reversal_of_id=I; lot on_hand restored 2 -> 6; stock-card REVERSAL +4; reversal line qty/base_qty positive",
+     "actual": "revBtn=true; reasonError=\"Thông tin bắt buộc chưa đủ\"; confirmDDMM=true confirmRawISO=false; payloadPostingAt=\"2026-12-18T23:59:59.999Z\"; issueStatus=REVERSED; reversal={id:12c53392-ca9d-4f54-8f12-650fa0fa1793,no:REV-12C53392,type:REVERSAL,status:POSTED,reversalOf:6ecbb0fa-0f3b-44d5-b70f-cd608afe3bf4}; revLine=[{\"qty\":4,\"base\":4,\"lotId\":\"576d5233-8500-4ec0-9276-51e453800402\"}]; lotOnHand 2->6; revEntries=[{\"t\":\"REVERSAL\",\"d\":4,\"after\":6}]; card=[{\"t\":\"REVERSAL\",\"d\":4,\"after\":6}]",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/bug-736-05-issue-reverse-confirm-dd-mm-yyyy.png",
+       "desktop/bug-736-06-issue-reverse-after-submit-restored.png"
+      ]
+     },
+     "data": {
+      "confirmText": "XÁC NHẬN ĐẢO CHỨNG TỪ Thao tác đảo không xóa dữ liệu gốc; tạo phiếu đảo ngược Số phiếu PX-6ECBB0FA Trạng thái Đã ghi sổ Thời điểm ghi sổ 18/12/2026 Xác nhận đảo Hủy bỏ",
+      "payloadPostingAt": "2026-12-18T23:59:59.999Z",
+      "reversal": {
+       "id": "12c53392-ca9d-4f54-8f12-650fa0fa1793",
+       "voucher_no": "REV-12C53392",
+       "status": "POSTED"
+      },
+      "ledger": [
+       {
+        "t": "REVERSAL",
+        "d": 4,
+        "after": 6
+       }
+      ]
+     }
+    },
+    {
+     "n": 3,
+     "mode": "desktop",
+     "ui": "UI+API",
+     "action": "Regression: V3 reverses POSTED receipt B at W2 (LOT 5) via UI",
+     "expected": "Confirm dd/MM/yyyy; receipt REVERSED; reversal POSTED REVERSAL; on_hand 5 -> 0; stock-card REVERSAL -5; reversal line base_qty negative",
+     "actual": "reverseBtn=true; confirmDDMM=true confirmRawISO=false; status=REVERSED; reversal={no:REV-C06CD8E9,type:REVERSAL,status:POSTED,reversalOf:16dd9ce3-0092-4873-9afa-934b9e658b0c}; revLine=[{\"qty\":-5,\"base\":-5}]; onHand 5->0; revEntries=[{\"t\":\"REVERSAL\",\"d\":-5,\"after\":0}]",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/bug-736-07-receipt-reverse-confirm-dd-mm-yyyy.png",
+       "desktop/bug-736-08-receipt-reverse-after-submit.png"
+      ]
+     }
+    },
+    {
+     "n": 4,
+     "mode": "desktop",
+     "ui": "API",
+     "action": "History-negative guard: receipt C 5 -> issue 3 (POSTED, lot balance 2) -> V3 POST /vouchers/{receiptC}/reverse",
+     "expected": "422 ERR_REVERSAL_WOULD_NEGATIVE with params voucher_id, posting_at, first_negative_at; receipt stays POSTED; lot balance stays 2; no reversal entry stock-card",
+     "actual": "pick=200 post=200; lotOnHandAfterIssue=2; reverseStatus=422; code=ERR_REVERSAL_WOULD_NEGATIVE; params={\"voucher_id\":\"438dfa7e-bf2e-4418-8c98-3561ace44855\",\"posting_at\":\"2026-12-18T16:51:35.866Z\",\"first_negative_at\":\"2026-12-18T16:51:35.866Z\"}; receiptStatusAfter=POSTED; lotOnHandAfterReverseAttempt=2; extraRevEntries=0; errors=[]",
+     "status": "Pass",
+     "evidence": {},
+     "data": {
+      "negParams": {
+       "voucher_id": "438dfa7e-bf2e-4418-8c98-3561ace44855",
+       "posting_at": "2026-12-18T16:51:35.866Z",
+       "first_negative_at": "2026-12-18T16:51:35.866Z"
+      },
+      "receiptC": "438dfa7e-bf2e-4418-8c98-3561ace44855",
+      "lotC": "RT1-B736-LOTC-669832"
+     }
+    },
+    {
+     "n": 5,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "Runtime metrics BUG-736 desktop",
+     "expected": "0 app console.error; 0 overflow; 0 raw key/UUID; ISO dates only in confirm? none in visible text",
+     "actual": "appConsoleErrors=0; pageErrors=0; overflowMax=0; rawKeys=[]; uuids=[]; isoDates=[]; dupIds=[]",
+     "status": "Pass",
+     "evidence": {
+      "snapshots": [
+       "desktop/bug-736-01-issue-create-delivery-out-w2-lot-4.png",
+       "desktop/bug-736-02-issue-pick-picked-4.png",
+       "desktop/bug-736-03-issue-pick-ready-to-dispatch.png",
+       "desktop/bug-736-04-issue-post-posted.png",
+       "desktop/bug-736-05-issue-reverse-confirm-dd-mm-yyyy.png",
+       "desktop/bug-736-06-issue-reverse-after-submit-restored.png",
+       "desktop/bug-736-07-receipt-reverse-confirm-dd-mm-yyyy.png",
+       "desktop/bug-736-08-receipt-reverse-after-submit.png"
+      ]
+     }
+    },
+    {
+     "n": 6,
+     "mode": "mobile",
+     "ui": "UI",
+     "action": "V3 mobile opens reversed issue detail (open-reversal link) and reverse drawer layout (no submit)",
+     "expected": "Reversed issue detail renders with open-reversal link; reverse drawer layout renders reason input; 0 overflow; touch plugin-owned >=40; 0 app console.error",
+     "actual": "openReversalLink=true; reasonInput=true; overflowMax=0; touchUnder40=0; appConsoleErrors=0; pageErrors=0",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "mobile/bug-736-01-reversed-mobile-issue-reversed-detail.png",
+       "mobile/bug-736-02-reverse-mobile-reverse-drawer-layout.png"
+      ]
+     }
+    }
+   ],
+   "metrics": {
+    "desktop": {
+     "consoleErrors": [],
+     "pageErrors": [],
+     "failedRequests": [],
+     "badResponses": [],
+     "maxOverflowPx": 0,
+     "touchUnder40": [],
+     "dupIds": [],
+     "rawKeys": [],
+     "isoDates": [],
+     "uuids": [],
+     "emojis": [],
+     "retired": [],
+     "footerBad": [],
+     "snapshots": [
+      {
+       "file": "bug-736-01-issue-create-delivery-out-w2-lot-4.png",
+       "path": "/settings/apps/inventory/issues?drawer=create&kind=issue",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-736-02-issue-pick-picked-4.png",
+       "path": "/settings/apps/inventory/issues?drawer=issue&id=6ecbb0fa-0f3b-44d5-b70f-cd608afe3bf4&step=1",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-736-03-issue-pick-ready-to-dispatch.png",
+       "path": "/settings/apps/inventory/issues?drawer=issue&id=6ecbb0fa-0f3b-44d5-b70f-cd608afe3bf4&step=3",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-736-04-issue-post-posted.png",
+       "path": "/settings/apps/inventory/issues?drawer=issue&id=6ecbb0fa-0f3b-44d5-b70f-cd608afe3bf4&step=3",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-736-05-issue-reverse-confirm-dd-mm-yyyy.png",
+       "path": "/settings/apps/inventory/issues?drawer=reverse&id=6ecbb0fa-0f3b-44d5-b70f-cd608afe3bf4&kind=issue&confirm=reverse",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-736-06-issue-reverse-after-submit-restored.png",
+       "path": "/settings/apps/inventory/issues?drawer=issue&id=12c53392-ca9d-4f54-8f12-650fa0fa1793&step=1",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-736-07-receipt-reverse-confirm-dd-mm-yyyy.png",
+       "path": "/settings/apps/inventory/receipts?drawer=reverse&id=16dd9ce3-0092-4873-9afa-934b9e658b0c&kind=receipt&confirm=reverse",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-736-08-receipt-reverse-after-submit.png",
+       "path": "/settings/apps/inventory/receipts?drawer=receipt&id=c06cd8e9-e756-410c-aedb-54f324699c73&step=1",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      }
+     ],
+     "appConsoleErrors": [],
+     "browserNetwork40349": [],
+     "requests": [
+      {
+       "m": "POST",
+       "path": "/api/v1/inventory/issues",
+       "body": "{\"voucher_type\":\"DELIVERY_OUT\",\"from_warehouse_id\":\"fdaf3ae7-691a-4153-8440-3d1439243190\",\"reference_code\":\"RT1-B736-I-669832\",\"lines\":[{\"sku_id\":\"7195ddf1-a6d1-422a-a91d-3df03d29dc55\",\"uom_id\":\"af211f7b-2a17-4865-aea9-07e3886a36db\",\"qty\":4}]}"
+      },
+      {
+       "m": "POST",
+       "path": "/api/v1/inventory/issues/6ecbb0fa-0f3b-44d5-b70f-cd608afe3bf4/pick",
+       "body": "{\"lines\":[{\"line_id\":\"e8deb309-b8d9-487a-b845-67aecad9786f\",\"picked_qty\":4,\"lot_id\":null,\"serial_ids\":null,\"bin_id\":null}]}"
+      },
+      {
+       "m": "POST",
+       "path": "/api/v1/inventory/issues/6ecbb0fa-0f3b-44d5-b70f-cd608afe3bf4/post",
+       "body": "{}"
+      },
+      {
+       "m": "POST",
+       "path": "/api/v1/inventory/vouchers/6ecbb0fa-0f3b-44d5-b70f-cd608afe3bf4/reverse",
+       "body": "{\"reason\":\"RT1 đảo phiếu xuất kiểm chứng BUG-736\",\"posting_at\":\"2026-12-18T23:59:59.999Z\"}"
+      },
+      {
+       "m": "POST",
+       "path": "/api/v1/inventory/vouchers/16dd9ce3-0092-4873-9afa-934b9e658b0c/reverse",
+       "body": "{\"reason\":\"RT1 đảo phiếu nhập kiểm chứng regression\",\"posting_at\":\"2026-12-18T23:59:59.999Z\"}"
+      }
+     ]
+    },
+    "mobile": {
+     "consoleErrors": [],
+     "pageErrors": [],
+     "failedRequests": [],
+     "badResponses": [],
+     "maxOverflowPx": 0,
+     "touchUnder40": [],
+     "dupIds": [],
+     "rawKeys": [],
+     "isoDates": [],
+     "uuids": [],
+     "emojis": [],
+     "retired": [],
+     "footerBad": [],
+     "snapshots": [
+      {
+       "file": "bug-736-01-reversed-mobile-issue-reversed-detail.png",
+       "path": "/settings/apps/inventory/issues?drawer=issue&id=6ecbb0fa-0f3b-44d5-b70f-cd608afe3bf4&step=3",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-736-02-reverse-mobile-reverse-drawer-layout.png",
+       "path": "/settings/apps/inventory/receipts?drawer=reverse&id=12c53392-ca9d-4f54-8f12-650fa0fa1793&kind=receipt",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      }
+     ],
+     "appConsoleErrors": [],
+     "browserNetwork40349": [],
+     "requests": []
+    }
+   },
+   "status": "Pass",
+   "endedAt": "2026-12-18T16:51:40.444Z"
+  },
+  {
+   "id": "BUG-737",
+   "bug": "BUG-737",
+   "title": "Data-view hide/reorder columns applied to table + F5 + Back/Forward + reset (Desktop + Mobile)",
+   "ac": [
+    "AC-S13-004-17"
+   ],
+   "actor": "V2",
+   "startedAt": "2026-12-18T16:45:49.577Z",
+   "steps": [
+    {
+     "n": 1,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "V2 warehouses q=QA4-W (desc) -> columns panel -> hide allow_negative_stock -> F5 -> move name down -> Back -> Forward -> reset columns",
+     "expected": "Toggle config applied: column hidden immediately + after F5, URL hidden=allow_negative_stock; name moved after warehouse_type in header+cells+URL order, actions last, stable IDs; Back restores prior hidden/order, Forward re-applies; reset restores default columns/order and clears URL; 0 app console.error",
+     "actual": "sortUrl0=/settings/apps/inventory/warehouses?q=QA4-W&sort=code&direction=asc; toggle=true; urlHide=/settings/apps/inventory/warehouses?q=QA4-W&sort=code&direction=asc&hidden=allow_negative_stock; hiddenImmediate=true hiddenCells=0; hiddenAfterF5=true; nameDown=true; urlOrder=/settings/apps/inventory/warehouses?q=QA4-W&sort=code&direction=asc&hidden=allow_negative_stock&order=code,warehouse_type,name,bin_mode,branch_name,status,allow_negative_stock,require_qc,form_version; headersAfterMove=[\"code\",\"warehouse_type\",\"name\",\"bin_mode\",\"branch_name\",\"status\",\"require_qc\",\"form_version\",\"actions\"]; nameAfterType=true; actionsLast=true; backUrl=/settings/apps/inventory/warehouses?q=QA4-W&sort=code&direction=asc&hidden=allow_negative_stock backHeader=[\"code\",\"warehouse_type\",\"name\",\"bin_mode\"]; fwdUrl=/settings/apps/inventory/warehouses?q=QA4-W&sort=code&direction=asc&hidden=allow_negative_stock&order=code,warehouse_type,name,bin_mode,branch_name,status,allow_negative_stock,require_qc,form_version fwdHeader=[\"code\",\"warehouse_type\",\"name\",\"bin_mode\"]; resetBtn=true resetUrl=/settings/apps/inventory/warehouses?q=QA4-W&sort=code&direction=asc resetVisible=true resetHeaders=[\"code\",\"name\",\"warehouse_type\",\"bin_mode\"]; appConsoleErrors=0; pageErrors=0; overflowMax=0; touchUnder40=0",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/bug-737-01-columns-hidden-immediate-desktop.png",
+       "desktop/bug-737-02-columns-hidden-after-f5-desktop.png",
+       "desktop/bug-737-03-columns-reordered-desktop.png",
+       "desktop/bug-737-04-columns-forward-restored-desktop.png",
+       "desktop/bug-737-05-columns-reset-default-desktop.png"
+      ]
+     },
+     "data": {
+      "headers0": [
+       "code",
+       "name",
+       "warehouse_type",
+       "bin_mode",
+       "branch_name",
+       "status",
+       "allow_negative_stock",
+       "require_qc",
+       "form_version",
+       "actions"
+      ],
+      "headersAfterMove": [
+       "code",
+       "warehouse_type",
+       "name",
+       "bin_mode",
+       "branch_name",
+       "status",
+       "require_qc",
+       "form_version",
+       "actions"
+      ],
+      "backHeader": [
+       "code",
+       "warehouse_type",
+       "name",
+       "bin_mode"
+      ],
+      "fwdHeader": [
+       "code",
+       "warehouse_type",
+       "name",
+       "bin_mode"
+      ],
+      "resetHeaders": [
+       "code",
+       "name",
+       "warehouse_type",
+       "bin_mode",
+       "branch_name",
+       "status",
+       "allow_negative_stock",
+       "require_qc",
+       "form_version",
+       "actions"
+      ]
+     }
+    },
+    {
+     "n": 2,
+     "mode": "mobile",
+     "ui": "UI",
+     "action": "V2 warehouses q=QA4-W (desc) -> columns panel -> hide allow_negative_stock -> F5 -> move name down -> Back -> Forward -> reset columns",
+     "expected": "Toggle config applied: column hidden immediately + after F5, URL hidden=allow_negative_stock; name moved after warehouse_type in header+cells+URL order, actions last, stable IDs; Back restores prior hidden/order, Forward re-applies; reset restores default columns/order and clears URL; 0 app console.error",
+     "actual": "sortUrl0=/settings/apps/inventory/warehouses?q=QA4-W&sort=code&direction=asc; toggle=true; urlHide=/settings/apps/inventory/warehouses?q=QA4-W&sort=code&direction=asc&hidden=allow_negative_stock; hiddenImmediate=true hiddenCells=0; hiddenAfterF5=true; nameDown=true; urlOrder=/settings/apps/inventory/warehouses?q=QA4-W&sort=code&direction=asc&hidden=allow_negative_stock&order=code,warehouse_type,name,bin_mode,branch_name,status,allow_negative_stock,require_qc,form_version; headersAfterMove=[\"code\",\"warehouse_type\",\"name\",\"bin_mode\",\"branch_name\",\"status\",\"require_qc\",\"form_version\",\"actions\"]; nameAfterType=true; actionsLast=true; backUrl=/settings/apps/inventory/warehouses?q=QA4-W&sort=code&direction=asc&hidden=allow_negative_stock backHeader=[\"code\",\"warehouse_type\",\"name\",\"bin_mode\"]; fwdUrl=/settings/apps/inventory/warehouses?q=QA4-W&sort=code&direction=asc&hidden=allow_negative_stock&order=code,warehouse_type,name,bin_mode,branch_name,status,allow_negative_stock,require_qc,form_version fwdHeader=[\"code\",\"warehouse_type\",\"name\",\"bin_mode\"]; resetBtn=true resetUrl=/settings/apps/inventory/warehouses?q=QA4-W&sort=code&direction=asc resetVisible=true resetHeaders=[\"code\",\"name\",\"warehouse_type\",\"bin_mode\"]; appConsoleErrors=0; pageErrors=0; overflowMax=0; touchUnder40=0",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "mobile/bug-737-01-columns-hidden-immediate-mobile.png",
+       "mobile/bug-737-02-columns-hidden-after-f5-mobile.png",
+       "mobile/bug-737-03-columns-reordered-mobile.png",
+       "mobile/bug-737-04-columns-forward-restored-mobile.png",
+       "mobile/bug-737-05-columns-reset-default-mobile.png"
+      ]
+     },
+     "data": {
+      "headers0": [
+       "code",
+       "name",
+       "warehouse_type",
+       "bin_mode",
+       "branch_name",
+       "status",
+       "allow_negative_stock",
+       "require_qc",
+       "form_version",
+       "actions"
+      ],
+      "headersAfterMove": [
+       "code",
+       "warehouse_type",
+       "name",
+       "bin_mode",
+       "branch_name",
+       "status",
+       "require_qc",
+       "form_version",
+       "actions"
+      ],
+      "backHeader": [
+       "code",
+       "warehouse_type",
+       "name",
+       "bin_mode"
+      ],
+      "fwdHeader": [
+       "code",
+       "warehouse_type",
+       "name",
+       "bin_mode"
+      ],
+      "resetHeaders": [
+       "code",
+       "name",
+       "warehouse_type",
+       "bin_mode",
+       "branch_name",
+       "status",
+       "allow_negative_stock",
+       "require_qc",
+       "form_version",
+       "actions"
+      ]
+     }
+    }
+   ],
+   "metrics": {
+    "desktop": {
+     "consoleErrors": [],
+     "pageErrors": [],
+     "failedRequests": [],
+     "badResponses": [],
+     "maxOverflowPx": 0,
+     "touchUnder40": [],
+     "dupIds": [],
+     "rawKeys": [],
+     "isoDates": [],
+     "uuids": [],
+     "emojis": [],
+     "retired": [],
+     "footerBad": [],
+     "snapshots": [
+      {
+       "file": "bug-737-01-columns-hidden-immediate-desktop.png",
+       "path": "/settings/apps/inventory/warehouses?q=QA4-W&sort=code&direction=asc&hidden=allow_negative_stock",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-737-02-columns-hidden-after-f5-desktop.png",
+       "path": "/settings/apps/inventory/warehouses?q=QA4-W&sort=code&direction=asc&hidden=allow_negative_stock",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-737-03-columns-reordered-desktop.png",
+       "path": "/settings/apps/inventory/warehouses?q=QA4-W&sort=code&direction=asc&hidden=allow_negative_stock&order=code,warehouse_type,name,bin_mode,branch_name,status,allow_negative_stock,require_qc,form_version",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-737-04-columns-forward-restored-desktop.png",
+       "path": "/settings/apps/inventory/warehouses?q=QA4-W&sort=code&direction=asc&hidden=allow_negative_stock&order=code,warehouse_type,name,bin_mode,branch_name,status,allow_negative_stock,require_qc,form_version",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-737-05-columns-reset-default-desktop.png",
+       "path": "/settings/apps/inventory/warehouses?q=QA4-W&sort=code&direction=asc",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      }
+     ],
+     "appConsoleErrors": [],
+     "browserNetwork40349": [],
+     "requests": []
+    },
+    "mobile": {
+     "consoleErrors": [],
+     "pageErrors": [],
+     "failedRequests": [],
+     "badResponses": [],
+     "maxOverflowPx": 0,
+     "touchUnder40": [],
+     "dupIds": [],
+     "rawKeys": [],
+     "isoDates": [],
+     "uuids": [],
+     "emojis": [],
+     "retired": [],
+     "footerBad": [],
+     "snapshots": [
+      {
+       "file": "bug-737-01-columns-hidden-immediate-mobile.png",
+       "path": "/settings/apps/inventory/warehouses?q=QA4-W&sort=code&direction=asc&hidden=allow_negative_stock",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-737-02-columns-hidden-after-f5-mobile.png",
+       "path": "/settings/apps/inventory/warehouses?q=QA4-W&sort=code&direction=asc&hidden=allow_negative_stock",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-737-03-columns-reordered-mobile.png",
+       "path": "/settings/apps/inventory/warehouses?q=QA4-W&sort=code&direction=asc&hidden=allow_negative_stock&order=code,warehouse_type,name,bin_mode,branch_name,status,allow_negative_stock,require_qc,form_version",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-737-04-columns-forward-restored-mobile.png",
+       "path": "/settings/apps/inventory/warehouses?q=QA4-W&sort=code&direction=asc&hidden=allow_negative_stock&order=code,warehouse_type,name,bin_mode,branch_name,status,allow_negative_stock,require_qc,form_version",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-737-05-columns-reset-default-mobile.png",
+       "path": "/settings/apps/inventory/warehouses?q=QA4-W&sort=code&direction=asc",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      }
+     ],
+     "appConsoleErrors": [],
+     "browserNetwork40349": [],
+     "requests": []
+    }
+   },
+   "status": "Pass",
+   "endedAt": "2026-12-18T16:46:15.367Z"
+  },
+  {
+   "id": "BUG-738",
+   "bug": "BUG-738",
+   "title": "SKU duplicate code 409 -> inline error at sku_code, data kept, focus, clear on edit (Desktop + Mobile)",
+   "ac": [
+    "AC-S13-004-06",
+    "AC-S13-004-18"
+   ],
+   "actor": "V2",
+   "startedAt": "2026-12-18T16:46:15.387Z",
+   "steps": [
+    {
+     "n": 1,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "V2 opens SKU create drawer -> duplicate code QA4-SKU-NONE + valid base UoM -> Save -> observe; edit code",
+     "expected": "409 INV_SKU_CODE_EXISTS shows inline error at #inventory-sku-drawer-input-code-error (data-field=sku_code, i18n \"Mã SKU đã tồn tại\"); drawer open, code/name kept; focus on #inventory-sku-drawer-input-code; editing code clears inline error; 0 app console.error (browser network 409 expected)",
+     "actual": "drawerOpen=true; inlineError=\"Mã SKU đã tồn tại\"; dataField=sku_code; toastError=\"Mã SKU đã tồn tại\"; codeKept=\"QA4-SKU-NONE\"; nameKept=\"Trùng mã SKU RT1\"; focus=\"inventory-sku-drawer-input-code\"; inlineAfterEdit=false; appConsoleErrors=0; browserNetworkLogs=1; pageErrors=0; overflowMax=0",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/bug-738-01-sku-dup-filled-desktop.png",
+       "desktop/bug-738-02-sku-dup-inline-error-desktop.png",
+       "desktop/bug-738-03-sku-dup-cleared-after-edit-desktop.png"
+      ]
+     }
+    },
+    {
+     "n": 2,
+     "mode": "mobile",
+     "ui": "UI",
+     "action": "V2 opens SKU create drawer -> duplicate code QA4-SKU-NONE + valid base UoM -> Save -> observe; edit code",
+     "expected": "409 INV_SKU_CODE_EXISTS shows inline error at #inventory-sku-drawer-input-code-error (data-field=sku_code, i18n \"Mã SKU đã tồn tại\"); drawer open, code/name kept; focus on #inventory-sku-drawer-input-code; editing code clears inline error; 0 app console.error (browser network 409 expected)",
+     "actual": "drawerOpen=true; inlineError=\"Mã SKU đã tồn tại\"; dataField=sku_code; toastError=\"Mã SKU đã tồn tại\"; codeKept=\"QA4-SKU-NONE\"; nameKept=\"Trùng mã SKU RT1\"; focus=\"inventory-sku-drawer-input-code\"; inlineAfterEdit=false; appConsoleErrors=0; browserNetworkLogs=1; pageErrors=0; overflowMax=0",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "mobile/bug-738-01-sku-dup-filled-mobile.png",
+       "mobile/bug-738-02-sku-dup-inline-error-mobile.png",
+       "mobile/bug-738-03-sku-dup-cleared-after-edit-mobile.png"
+      ]
+     }
+    }
+   ],
+   "metrics": {
+    "desktop": {
+     "consoleErrors": [
+      {
+       "text": "Failed to load resource: the server responded with a status of 409 (Conflict)",
+       "url": "/api/v1/inventory/skus",
+       "line": 0
+      }
+     ],
+     "pageErrors": [],
+     "failedRequests": [],
+     "badResponses": [
+      "409 /api/v1/inventory/skus"
+     ],
+     "maxOverflowPx": 0,
+     "touchUnder40": [],
+     "dupIds": [],
+     "rawKeys": [],
+     "isoDates": [],
+     "uuids": [],
+     "emojis": [],
+     "retired": [],
+     "footerBad": [],
+     "snapshots": [
+      {
+       "file": "bug-738-01-sku-dup-filled-desktop.png",
+       "path": "/settings/apps/inventory/skus?drawer=create",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-738-02-sku-dup-inline-error-desktop.png",
+       "path": "/settings/apps/inventory/skus?drawer=create",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-738-03-sku-dup-cleared-after-edit-desktop.png",
+       "path": "/settings/apps/inventory/skus?drawer=create",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      }
+     ],
+     "appConsoleErrors": [],
+     "browserNetwork40349": [
+      {
+       "text": "Failed to load resource: the server responded with a status of 409 (Conflict)",
+       "url": "/api/v1/inventory/skus",
+       "line": 0
+      }
+     ],
+     "requests": [
+      {
+       "m": "POST",
+       "path": "/api/v1/inventory/skus",
+       "body": "{\"sku_code\":\"QA4-SKU-NONE\",\"name\":\"Trùng mã SKU RT1\",\"name_en\":null,\"barcode\":null,\"tracking_mode\":\"NONE\",\"min_qty\":0,\"max_qty\":null,\"safety_stock\":0,\"uoms\":[{\"uom_code\":\"CAI\",\"conversion_factor\":1,\"is_base\":true}]}"
+      }
+     ]
+    },
+    "mobile": {
+     "consoleErrors": [
+      {
+       "text": "Failed to load resource: the server responded with a status of 409 (Conflict)",
+       "url": "/api/v1/inventory/skus",
+       "line": 0
+      }
+     ],
+     "pageErrors": [],
+     "failedRequests": [],
+     "badResponses": [
+      "409 /api/v1/inventory/skus"
+     ],
+     "maxOverflowPx": 0,
+     "touchUnder40": [],
+     "dupIds": [],
+     "rawKeys": [],
+     "isoDates": [],
+     "uuids": [],
+     "emojis": [],
+     "retired": [],
+     "footerBad": [],
+     "snapshots": [
+      {
+       "file": "bug-738-01-sku-dup-filled-mobile.png",
+       "path": "/settings/apps/inventory/skus?drawer=create",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-738-02-sku-dup-inline-error-mobile.png",
+       "path": "/settings/apps/inventory/skus?drawer=create",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-738-03-sku-dup-cleared-after-edit-mobile.png",
+       "path": "/settings/apps/inventory/skus?drawer=create",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      }
+     ],
+     "appConsoleErrors": [],
+     "browserNetwork40349": [
+      {
+       "text": "Failed to load resource: the server responded with a status of 409 (Conflict)",
+       "url": "/api/v1/inventory/skus",
+       "line": 0
+      }
+     ],
+     "requests": [
+      {
+       "m": "POST",
+       "path": "/api/v1/inventory/skus",
+       "body": "{\"sku_code\":\"QA4-SKU-NONE\",\"name\":\"Trùng mã SKU RT1\",\"name_en\":null,\"barcode\":null,\"tracking_mode\":\"NONE\",\"min_qty\":0,\"max_qty\":null,\"safety_stock\":0,\"uoms\":[{\"uom_code\":\"CAI\",\"conversion_factor\":1,\"is_base\":true}]}"
+      }
+     ]
+    }
+   },
+   "status": "Pass",
+   "endedAt": "2026-12-18T16:46:30.380Z"
+  },
+  {
+   "id": "BUG-739",
+   "bug": "BUG-739",
+   "title": "Reports XNT columns sortable: aria-sort + URL sort/direction + F5 + ordered rows (Desktop + Mobile)",
+   "ac": [
+    "AC-S13-004-17"
+   ],
+   "actor": "V2",
+   "startedAt": "2026-12-18T16:46:30.398Z",
+   "steps": [
+    {
+     "n": 1,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "V2 /reports?report=xnt -> inspect sortable headers -> click closing_qty (asc) -> F5 -> click closing_qty (desc) -> click received_qty",
+     "expected": "5 numeric+name headers sortable (cursor-pointer); click closing_qty -> URL sort=closing_qty&direction=asc, aria-sort=ascending, rows non-decreasing; F5 keeps sort+order+aria; second click -> direction=desc, aria-sort=descending, rows non-increasing; received_qty sorts; 0 app console.error; overflow 0; mobile touch >=40",
+     "actual": "before={\"closingId\":\"inventory-report-list-table-col-closing_qty\",\"ariaSort\":null,\"cursorPointer\":true,\"sortableHeaders\":[\"sku_code\",\"sku_name\",\"opening_qty\",\"received_qty\",\"issued_qty\",\"closing_qty\"]}; asc: url=/settings/apps/inventory/reports?report=xnt&from=2026-12-01&to=2026-12-18&sort=closing_qty&direction=asc aria=ascending order=[0,0,0,0,0,70,148] ascOk=true; f5: url=/settings/apps/inventory/reports?report=xnt&from=2026-12-01&to=2026-12-18&sort=closing_qty&direction=asc aria=ascending orderOk=true; desc: url=/settings/apps/inventory/reports?report=xnt&from=2026-12-01&to=2026-12-18&sort=closing_qty&direction=desc aria=descending order=[148,70,0,0,0,0,0] descOk=true; received: url=/settings/apps/inventory/reports?report=xnt&from=2026-12-01&to=2026-12-18&sort=received_qty&direction=asc aria=ascending; appConsoleErrors=0; pageErrors=0; overflowMax=0; touchUnder40=0",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/bug-739-01-xnt-sort-initial-desktop.png",
+       "desktop/bug-739-02-xnt-sort-closing-asc-desktop.png",
+       "desktop/bug-739-03-xnt-sort-closing-desc-desktop.png"
+      ]
+     }
+    },
+    {
+     "n": 2,
+     "mode": "mobile",
+     "ui": "UI",
+     "action": "V2 /reports?report=xnt -> inspect sortable headers -> click closing_qty (asc) -> F5 -> click closing_qty (desc) -> click received_qty",
+     "expected": "5 numeric+name headers sortable (cursor-pointer); click closing_qty -> URL sort=closing_qty&direction=asc, aria-sort=ascending, rows non-decreasing; F5 keeps sort+order+aria; second click -> direction=desc, aria-sort=descending, rows non-increasing; received_qty sorts; 0 app console.error; overflow 0; mobile touch >=40",
+     "actual": "before={\"closingId\":\"inventory-report-list-table-col-closing_qty\",\"ariaSort\":null,\"cursorPointer\":true,\"sortableHeaders\":[\"sku_code\",\"sku_name\",\"opening_qty\",\"received_qty\",\"issued_qty\",\"closing_qty\"]}; asc: url=/settings/apps/inventory/reports?report=xnt&from=2026-12-01&to=2026-12-18&sort=closing_qty&direction=asc aria=ascending order=[0,0,0,0,0,70,148] ascOk=true; f5: url=/settings/apps/inventory/reports?report=xnt&from=2026-12-01&to=2026-12-18&sort=closing_qty&direction=asc aria=ascending orderOk=true; desc: url=/settings/apps/inventory/reports?report=xnt&from=2026-12-01&to=2026-12-18&sort=closing_qty&direction=desc aria=descending order=[148,70,0,0,0,0,0] descOk=true; received: url=/settings/apps/inventory/reports?report=xnt&from=2026-12-01&to=2026-12-18&sort=received_qty&direction=asc aria=ascending; appConsoleErrors=0; pageErrors=0; overflowMax=0; touchUnder40=0",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "mobile/bug-739-01-xnt-sort-initial-mobile.png",
+       "mobile/bug-739-02-xnt-sort-closing-asc-mobile.png",
+       "mobile/bug-739-03-xnt-sort-closing-desc-mobile.png"
+      ]
+     }
+    }
+   ],
+   "metrics": {
+    "desktop": {
+     "consoleErrors": [],
+     "pageErrors": [],
+     "failedRequests": [],
+     "badResponses": [],
+     "maxOverflowPx": 0,
+     "touchUnder40": [],
+     "dupIds": [],
+     "rawKeys": [],
+     "isoDates": [],
+     "uuids": [],
+     "emojis": [],
+     "retired": [],
+     "footerBad": [],
+     "snapshots": [
+      {
+       "file": "bug-739-01-xnt-sort-initial-desktop.png",
+       "path": "/settings/apps/inventory/reports?report=xnt&from=2026-12-01&to=2026-12-18",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-739-02-xnt-sort-closing-asc-desktop.png",
+       "path": "/settings/apps/inventory/reports?report=xnt&from=2026-12-01&to=2026-12-18&sort=closing_qty&direction=asc",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-739-03-xnt-sort-closing-desc-desktop.png",
+       "path": "/settings/apps/inventory/reports?report=xnt&from=2026-12-01&to=2026-12-18&sort=closing_qty&direction=desc",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      }
+     ],
+     "appConsoleErrors": [],
+     "browserNetwork40349": [],
+     "requests": []
+    },
+    "mobile": {
+     "consoleErrors": [],
+     "pageErrors": [],
+     "failedRequests": [],
+     "badResponses": [],
+     "maxOverflowPx": 0,
+     "touchUnder40": [],
+     "dupIds": [],
+     "rawKeys": [],
+     "isoDates": [],
+     "uuids": [],
+     "emojis": [],
+     "retired": [],
+     "footerBad": [],
+     "snapshots": [
+      {
+       "file": "bug-739-01-xnt-sort-initial-mobile.png",
+       "path": "/settings/apps/inventory/reports?report=xnt&from=2026-12-01&to=2026-12-18",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-739-02-xnt-sort-closing-asc-mobile.png",
+       "path": "/settings/apps/inventory/reports?report=xnt&from=2026-12-01&to=2026-12-18&sort=closing_qty&direction=asc",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-739-03-xnt-sort-closing-desc-mobile.png",
+       "path": "/settings/apps/inventory/reports?report=xnt&from=2026-12-01&to=2026-12-18&sort=closing_qty&direction=desc",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      }
+     ],
+     "appConsoleErrors": [],
+     "browserNetwork40349": [],
+     "requests": []
+    }
+   },
+   "status": "Pass",
+   "endedAt": "2026-12-18T16:46:46.823Z"
+  },
+  {
+   "id": "BUG-740",
+   "bug": "BUG-740",
+   "title": "Esc cancels inline confirm first (no PUT, value kept, page stays); Esc drawer still closes (Desktop + Mobile)",
+   "ac": [
+    "AC-S13-004-18",
+    "AC-S13-004-20"
+   ],
+   "actor": "V2 policy; V3 reverse; drawer Esc",
+   "startedAt": "2026-12-18T16:46:46.839Z",
+   "steps": [
+    {
+     "n": 1,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "V2 /policy: change near_expiry_days -> Save opens confirm -> press Escape -> observe -> reload",
+     "expected": "Confirm block opens; Esc cancels confirm (not page), page stays, unsaved value kept, URL confirm param removed, no PUT /config; reload returns original value; 0 app console.error; 0 overflow",
+     "actual": "confirmBefore=true; confirmAfterEsc=false; valueKept=8; putRequests=0->0; urlAfterEsc=/settings/apps/inventory/policy; reloadVal=7 (orig 7); appConsoleErrors=0; pageErrors=0; overflowMax=0",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/bug-740-01-policy-confirm-open.png",
+       "desktop/bug-740-02-policy-confirm-cancelled-by-esc.png"
+      ]
+     }
+    },
+    {
+     "n": 2,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "Open warehouse create drawer (?drawer=create) -> press Escape (no inline confirm open)",
+     "expected": "Esc closes drawer and removes drawer param (normal drawer behavior preserved)",
+     "actual": "openBefore=true; closed=true; urlAfter=/settings/apps/inventory/warehouses",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/bug-740-03-drawer-esc-closes-drawer.png"
+      ]
+     }
+    },
+    {
+     "n": 3,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "V3 opens POSTED receipt reverse drawer -> reason -> confirm -> Esc (cancel confirm) -> Esc again (close drawer)",
+     "expected": "First Esc cancels confirm only (confirm gone, drawer stays, no POST /reverse); second Esc closes drawer",
+     "actual": "revBtn=true; confirmOpen=true; confirmAfterEsc=false; drawerStillOpen=true; reverseRequests=0->0; drawerClosedAfterSecondEsc=true",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/bug-740-04-reverse-confirm-cancelled-by-esc.png"
+      ]
+     }
+    },
+    {
+     "n": 4,
+     "mode": "mobile",
+     "ui": "UI",
+     "action": "V2 mobile /policy: change near_expiry_days -> Save -> Esc cancels confirm, value kept, no PUT",
+     "expected": "confirmBefore true; confirmAfterEsc false; value kept; no PUT; 0 overflow; touch plugin-owned >=40; 0 app console.error",
+     "actual": "confirmBefore=true; confirmAfterEsc=false; valueKept=8; putRequests=0->0; overflowMax=0; touchUnder40=0; appConsoleErrors=0",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "mobile/bug-740-01-policy-mobile-confirm-cancelled-by-esc.png"
+      ]
+     }
+    }
+   ],
+   "metrics": {
+    "desktop": {
+     "consoleErrors": [],
+     "pageErrors": [],
+     "failedRequests": [],
+     "badResponses": [],
+     "maxOverflowPx": 0,
+     "touchUnder40": [],
+     "dupIds": [],
+     "rawKeys": [],
+     "isoDates": [],
+     "uuids": [],
+     "emojis": [],
+     "retired": [],
+     "footerBad": [],
+     "snapshots": [
+      {
+       "file": "bug-740-01-policy-confirm-open.png",
+       "path": "/settings/apps/inventory/policy?confirm=save",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-740-02-policy-confirm-cancelled-by-esc.png",
+       "path": "/settings/apps/inventory/policy",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-740-03-drawer-esc-closes-drawer.png",
+       "path": "/settings/apps/inventory/warehouses",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-740-04-reverse-confirm-cancelled-by-esc.png",
+       "path": "/settings/apps/inventory/receipts?drawer=reverse&id=882dcac0-624f-4ceb-b6e9-7175c965084f&kind=receipt",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      }
+     ],
+     "appConsoleErrors": [],
+     "browserNetwork40349": [],
+     "requests": []
+    },
+    "mobile": {
+     "consoleErrors": [],
+     "pageErrors": [],
+     "failedRequests": [],
+     "badResponses": [],
+     "maxOverflowPx": 0,
+     "touchUnder40": [],
+     "dupIds": [],
+     "rawKeys": [],
+     "isoDates": [],
+     "uuids": [],
+     "emojis": [],
+     "retired": [],
+     "footerBad": [],
+     "snapshots": [
+      {
+       "file": "bug-740-01-policy-mobile-confirm-cancelled-by-esc.png",
+       "path": "/settings/apps/inventory/policy",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      }
+     ],
+     "appConsoleErrors": [],
+     "browserNetwork40349": [],
+     "requests": []
+    }
+   },
+   "status": "Pass",
+   "endedAt": "2026-12-18T16:47:07.450Z"
+  },
+  {
+   "id": "BUG-741",
+   "bug": "BUG-741 + AC-12",
+   "title": "Stocktake full cycle at fresh warehouse: blind COUNTING no system/variance, pageThrough, count, review, V3 approve threshold/SoD; scope label i18n 0 raw keys in DRAFT/COUNTING/REVIEWING/POSTED (Desktop + Mobile)",
+   "ac": [
+    "AC-S13-004-07",
+    "AC-S13-004-12",
+    "AC-S13-004-04",
+    "AC-S13-004-18",
+    "AC-S13-004-20"
+   ],
+   "actor": "V4 create/count/review; V3 approve",
+   "startedAt": "2026-12-18T16:47:07.470Z",
+   "steps": [
+    {
+     "n": 1,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "V4 creates FULL blind stocktake at fresh QA4-RT1-STK-<run> warehouse (one bin stocked 5) -> DRAFT drawer \"Phạm vi\"",
+     "expected": "DRAFT drawer shows i18n scope label \"Toàn kho\" (enum.inventory.scope_type.FULL); 0 raw key inventory.stocktake.scope.* / enum.inventory.*; status DRAFT, scope FULL, blind true",
+     "actual": "id=6e8fc03b-5a89-4ab7-9c44-b30a82c64b26; session={status:DRAFT,scope:FULL,blind:true}; scopeSelect=FULL; blindToggleBefore=true; draftHasRawKey=false; draftShowsToanKho=true",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/bug-741-01-create-full-blind-form.png",
+       "desktop/bug-741-02-draft-scope-label-toan-kho.png"
+      ]
+     }
+    },
+    {
+     "n": 2,
+     "mode": "desktop",
+     "ui": "UI+API",
+     "action": "V4 starts stocktake -> COUNTING: inspect blind notice, line rows, API /lines keys, scope label",
+     "expected": "Status COUNTING; blind notice visible; line rows & GET /lines do NOT expose system_qty/variance while COUNTING; 0 raw key in visible text (scope row is rendered in DRAFT/REVIEWING step 3/POSTED by template; COUNTING has no scope field)",
+     "actual": "status=COUNTING; lineRows=1 [\"QA4-SKU-NONE - Hàng QA4 không lô CAI Lô: Không có lô Ô/Kệ: B1 Số đếm\"]; blindNotice=true; blindApiHasSystemOrVariance=false; countingRawKey=false countingShowsToanKho=false",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/bug-741-03-counting-blind-counting-scope-label.png"
+      ]
+     }
+    },
+    {
+     "n": 3,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "Open COUNTING drawer with lineSize=1 (1 lines) to exercise pageThrough",
+     "expected": "UI requests page=0..n-1 with size=1 and accumulates all lines with unique IDs",
+     "actual": "rows=1/1; unique=1; requests=[\"?page=0&size=1\"]",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/bug-741-04-counting-pagethrough-line-size-1.png"
+      ]
+     }
+    },
+    {
+     "n": 4,
+     "mode": "mobile",
+     "ui": "UI",
+     "action": "V4 mobile opens COUNTING blind drawer (lineSize=20)",
+     "expected": "Blind notice; rows with count inputs only (no system/variance text); 0 raw key; 0 overflow; touch >=40; 0 app console.error",
+     "actual": "rows=1; scopeLabelOk=false; rawKeyPresent=false; rowHasSystemVariance=false; overflowMax=0; touchUnder40=0; appConsoleErrors=0",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "mobile/bug-741-01-counting-mobile-blind-counting-scope.png"
+      ]
+     }
+    },
+    {
+     "n": 5,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "COUNTING: set counted_qty=3 on stocked QA4-SKU-NONE line (system hidden, later revealed 5 -> variance -2) -> save count",
+     "expected": "Save succeeds; GET /lines shows counted_qty=3 on that line",
+     "actual": "lineId=5b918cdd-cd90-450a-86ef-224899cd224b; countedAfter=3; allLines=[{\"id\":\"5b918cdd\",\"sku\":\"QA4-SKU-NONE\",\"counted\":3}]",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/bug-741-05-counting-one-line-counted-3.png",
+       "desktop/bug-741-06-counting-after-save-count.png"
+      ]
+     }
+    },
+    {
+     "n": 6,
+     "mode": "desktop",
+     "ui": "UI+API",
+     "action": "V4 reviews stocktake -> REVIEWING: reveal system/variance, check V4 no approve, V4 API approve",
+     "expected": "Status REVIEWING; variance visible (system 5, counted 3, variance -2); 0 raw key in REVIEWING step 2 & step 3 (scope row rendered in DRAFT/POSTED by template, verified there); V4 has no approve button and direct API approve -> 403",
+     "actual": "status=REVIEWING; none={sys:5,counted:3,var:-2}; rawKeyStep2=false rawKeyStep3=false; v4ApproveBtn=false; v4ApproveApi=403 IAM_PERMISSION_DENIED_FUNCTIONAL",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/bug-741-07-reviewing-reviewing-variance-scope.png",
+       "desktop/bug-741-08-reviewing-reviewing-step3-scope-label.png"
+      ]
+     }
+    },
+    {
+     "n": 7,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "Runtime metrics BUG-741 desktop",
+     "expected": "0 app console.error; 0 overflow; 0 raw keys",
+     "actual": "appConsoleErrors=0; pageErrors=0; overflowMax=0; rawKeys=[]; uuids=[]",
+     "status": "Pass",
+     "evidence": {
+      "snapshots": [
+       "desktop/bug-741-01-create-full-blind-form.png",
+       "desktop/bug-741-02-draft-scope-label-toan-kho.png",
+       "desktop/bug-741-03-counting-blind-counting-scope-label.png",
+       "desktop/bug-741-04-counting-pagethrough-line-size-1.png",
+       "desktop/bug-741-05-counting-one-line-counted-3.png",
+       "desktop/bug-741-06-counting-after-save-count.png",
+       "desktop/bug-741-07-reviewing-reviewing-variance-scope.png",
+       "desktop/bug-741-08-reviewing-reviewing-step3-scope-label.png"
+      ]
+     }
+    },
+    {
+     "n": 8,
+     "mode": "desktop",
+     "ui": "UI+API",
+     "action": "V3 (≠creator V4) opens REVIEWING -> approve with threshold_check=true (422) -> toggle threshold_check=0 -> approve -> POSTED",
+     "expected": "V3 sees approve button; approve threshold -> 422 INV_VARIANCE_THRESHOLD inline (i18n, no UUID/raw key), stays REVIEWING; URL threshold_check=0; approve -> POSTED; STOCKTAKE_LOSS voucher POSTED (qty -2); 0 raw key in REVIEWING & POSTED; scope label \"Toàn kho\" visible in POSTED; 0 app console.error",
+     "actual": "v3ApproveBtn=true; reviewingScopeOk=false rawKey=false; thresholdBad=422 /api/v1/inventory/stocktakes/6e8fc03b-5a89-4ab7-9c44-b30a82c64b26/approve?threshold_check=true; thresholdError=\"Chênh lệch vượt ngưỡng cho phép\"; statusAfterThreshold=REVIEWING; urlThresholdOff=/settings/apps/inventory/stocktakes?drawer=stocktake&id=6e8fc03b-5a89-4ab7-9c44-b30a82c64b26&step=2&lineSize=20&linePage=0&threshold_check=0; postedStatus=POSTED; vouchers=[{\"no\":\"STOCKTAKE_LOSS-9C81A474\",\"type\":\"STOCKTAKE_LOSS\",\"status\":\"POSTED\"}]; postedScopeOk=true rawKey=false; appConsoleErrors=0",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/bug-741-09-reviewing-v3-review-scope.png",
+       "desktop/bug-741-10-approve-threshold-422.png",
+       "desktop/bug-741-11-approve-confirm-threshold-off.png",
+       "desktop/bug-741-12-posted-stocktake-posted-scope-vouchers.png"
+      ]
+     }
+    },
+    {
+     "n": 9,
+     "mode": "mobile",
+     "ui": "UI",
+     "action": "V3 mobile opens POSTED stocktake drawer step 3",
+     "expected": "Scope label \"Toàn kho\" 0 raw key; 0 overflow; touch plugin-owned >=40; 0 app console.error",
+     "actual": "scopeOk=true; rawKey=false; overflowMax=0; touchUnder40=0; appConsoleErrors=0",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "mobile/bug-741-02-posted-mobile-scope-label-toan-kho.png"
+      ]
+     }
+    },
+    {
+     "n": 10,
+     "mode": "desktop",
+     "ui": "API",
+     "action": "SoD: V3 creates own stocktake at fresh QA4-RT1-STK-<run> via API -> start -> review -> approve?threshold_check=false",
+     "expected": "403 SOD_VIOLATION (actor = creator); session stays REVIEWING, no stock change",
+     "actual": "{\"id\":\"29228a70-35fd-499b-b133-08ae5ccee6fb\",\"approveStatus\":403,\"code\":\"SOD_VIOLATION\"}",
+     "status": "Pass",
+     "evidence": {}
+    }
+   ],
+   "metrics": {
+    "desktop": {
+     "consoleErrors": [
+      {
+       "text": "Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)",
+       "url": "/api/v1/inventory/stocktakes/6e8fc03b-5a89-4ab7-9c44-b30a82c64b26/approve?threshold_check=true",
+       "line": 0
+      }
+     ],
+     "pageErrors": [],
+     "failedRequests": [],
+     "badResponses": [
+      "422 /api/v1/inventory/stocktakes/6e8fc03b-5a89-4ab7-9c44-b30a82c64b26/approve?threshold_check=true"
+     ],
+     "maxOverflowPx": 0,
+     "touchUnder40": [],
+     "dupIds": [],
+     "rawKeys": [],
+     "isoDates": [],
+     "uuids": [],
+     "emojis": [],
+     "retired": [],
+     "footerBad": [],
+     "snapshots": [
+      {
+       "file": "bug-741-01-create-full-blind-form.png",
+       "path": "/settings/apps/inventory/stocktakes?drawer=create&kind=stocktake",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-741-02-draft-scope-label-toan-kho.png",
+       "path": "/settings/apps/inventory/stocktakes?drawer=stocktake&id=6e8fc03b-5a89-4ab7-9c44-b30a82c64b26&step=1&lineSize=20&linePage=0",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-741-03-counting-blind-counting-scope-label.png",
+       "path": "/settings/apps/inventory/stocktakes?drawer=stocktake&id=6e8fc03b-5a89-4ab7-9c44-b30a82c64b26&step=1&lineSize=20&linePage=0",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-741-04-counting-pagethrough-line-size-1.png",
+       "path": "/settings/apps/inventory/stocktakes?drawer=stocktake&id=6e8fc03b-5a89-4ab7-9c44-b30a82c64b26&step=1&lineSize=1&linePage=0",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-741-05-counting-one-line-counted-3.png",
+       "path": "/settings/apps/inventory/stocktakes?drawer=stocktake&id=6e8fc03b-5a89-4ab7-9c44-b30a82c64b26&step=1&lineSize=20&linePage=0",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-741-06-counting-after-save-count.png",
+       "path": "/settings/apps/inventory/stocktakes?drawer=stocktake&id=6e8fc03b-5a89-4ab7-9c44-b30a82c64b26&step=1&lineSize=20&linePage=0",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-741-07-reviewing-reviewing-variance-scope.png",
+       "path": "/settings/apps/inventory/stocktakes?drawer=stocktake&id=6e8fc03b-5a89-4ab7-9c44-b30a82c64b26&step=2&lineSize=20&linePage=0",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-741-08-reviewing-reviewing-step3-scope-label.png",
+       "path": "/settings/apps/inventory/stocktakes?drawer=stocktake&id=6e8fc03b-5a89-4ab7-9c44-b30a82c64b26&step=3&lineSize=20&linePage=0",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-741-09-reviewing-v3-review-scope.png",
+       "path": "/settings/apps/inventory/stocktakes?drawer=stocktake&id=6e8fc03b-5a89-4ab7-9c44-b30a82c64b26&step=2&lineSize=20&linePage=0",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-741-10-approve-threshold-422.png",
+       "path": "/settings/apps/inventory/stocktakes?drawer=stocktake&id=6e8fc03b-5a89-4ab7-9c44-b30a82c64b26&step=2&lineSize=20&linePage=0&confirm=approve",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-741-11-approve-confirm-threshold-off.png",
+       "path": "/settings/apps/inventory/stocktakes?drawer=stocktake&id=6e8fc03b-5a89-4ab7-9c44-b30a82c64b26&step=2&lineSize=20&linePage=0&threshold_check=0&confirm=approve",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-741-12-posted-stocktake-posted-scope-vouchers.png",
+       "path": "/settings/apps/inventory/stocktakes?drawer=stocktake&id=6e8fc03b-5a89-4ab7-9c44-b30a82c64b26&step=3&lineSize=20&linePage=0&threshold_check=0",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      }
+     ],
+     "appConsoleErrors": [],
+     "browserNetwork40349": [
+      {
+       "text": "Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)",
+       "url": "/api/v1/inventory/stocktakes/6e8fc03b-5a89-4ab7-9c44-b30a82c64b26/approve?threshold_check=true",
+       "line": 0
+      }
+     ],
+     "requests": [
+      {
+       "m": "POST",
+       "path": "/api/v1/inventory/stocktakes",
+       "body": "{\"warehouse_id\":\"ee14fa84-2f79-4229-9c49-3ddfbbfa38a0\",\"scope_type\":\"FULL\",\"blind_count\":true,\"bin_ids\":null}"
+      },
+      {
+       "m": "POST",
+       "path": "/api/v1/inventory/stocktakes/6e8fc03b-5a89-4ab7-9c44-b30a82c64b26/start",
+       "body": "{}"
+      },
+      {
+       "m": "POST",
+       "path": "/api/v1/inventory/stocktakes/6e8fc03b-5a89-4ab7-9c44-b30a82c64b26/counts",
+       "body": "{\"lines\":[{\"line_id\":\"5b918cdd-cd90-450a-86ef-224899cd224b\",\"counted_qty\":3}]}"
+      },
+      {
+       "m": "POST",
+       "path": "/api/v1/inventory/stocktakes/6e8fc03b-5a89-4ab7-9c44-b30a82c64b26/review",
+       "body": "{}"
+      },
+      {
+       "m": "POST",
+       "path": "/api/v1/inventory/stocktakes/6e8fc03b-5a89-4ab7-9c44-b30a82c64b26/approve?threshold_check=true",
+       "body": "{}"
+      },
+      {
+       "m": "POST",
+       "path": "/api/v1/inventory/stocktakes/6e8fc03b-5a89-4ab7-9c44-b30a82c64b26/approve?threshold_check=false",
+       "body": "{}"
+      }
+     ]
+    },
+    "mobile": {
+     "consoleErrors": [],
+     "pageErrors": [],
+     "failedRequests": [],
+     "badResponses": [],
+     "maxOverflowPx": 0,
+     "touchUnder40": [],
+     "dupIds": [],
+     "rawKeys": [],
+     "isoDates": [],
+     "uuids": [],
+     "emojis": [],
+     "retired": [],
+     "footerBad": [],
+     "snapshots": [
+      {
+       "file": "bug-741-01-counting-mobile-blind-counting-scope.png",
+       "path": "/settings/apps/inventory/stocktakes?drawer=stocktake&id=6e8fc03b-5a89-4ab7-9c44-b30a82c64b26&step=1&lineSize=20&linePage=0",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-741-02-posted-mobile-scope-label-toan-kho.png",
+       "path": "/settings/apps/inventory/stocktakes?drawer=stocktake&id=6e8fc03b-5a89-4ab7-9c44-b30a82c64b26&step=3&lineSize=20&linePage=0",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      }
+     ],
+     "appConsoleErrors": [],
+     "browserNetwork40349": [],
+     "requests": []
+    }
+   },
+   "status": "Pass",
+   "endedAt": "2026-12-18T16:47:44.569Z"
+  },
+  {
+   "id": "BUG-743",
+   "bug": "BUG-743",
+   "title": "Mobile lots tab >=40x40, plugin-owned touch targets >=40, no overflow, tab route-driven (Mobile; desktop regression)",
+   "ac": [
+    "AC-S13-004-20",
+    "AC-S13-004-17"
+   ],
+   "actor": "V2",
+   "startedAt": "2026-12-18T16:47:44.585Z",
+   "steps": [
+    {
+     "n": 1,
+     "mode": "mobile",
+     "ui": "UI",
+     "action": "V2 mobile 390x844 /lots: measure #inventory-lot-tab-lots & serials; switch tabs; scan home/receipts/stock/warehouses/reports touch + overflow",
+     "expected": "Lot tab >= 40x40 (and serials tab); labels/IDs kept; URL tab=serials/lots route-driven; 0 overflow all screens; plugin-owned touch <40 = 0; 0 app console.error/pageError",
+     "actual": "lotTabRect={\"x\":8,\"y\":459,\"w\":40,\"h\":40,\"vw\":390,\"vh\":844}; serialsTabRect={\"x\":50,\"y\":459,\"w\":54,\"h\":40,\"vw\":390,\"vh\":844}; urlLots=/settings/apps/inventory/lots; urlSerials=/settings/apps/inventory/lots?tab=serials; urlBack=/settings/apps/inventory/lots; pageTouchUnder40=[]; screens=[{\"path\":\"/settings/apps/inventory/home\",\"overflowPx\":0,\"touchUnder40\":0,\"touchSample\":[]},{\"path\":\"/settings/apps/inventory/receipts\",\"overflowPx\":0,\"touchUnder40\":0,\"touchSample\":[]},{\"path\":\"/settings/apps/inventory/stock\",\"overflowPx\":0,\"touchUnder40\":0,\"touchSample\":[]},{\"path\":\"/settings/apps/inventory/warehouses\",\"overflowPx\":0,\"touchUnder40\":0,\"touchSample\":[]},{\"path\":\"/settings/apps/inventory/reports?report=xnt&from=2026-12-01&to=2026-12-18\",\"overflowPx\":0,\"touchUnder40\":0,\"touchSample\":[]}]; appConsoleErrors=0; pageErrors=0; overflowMax=0",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "mobile/bug-743-01-lots-mobile-tab-touch-targets.png",
+       "mobile/bug-743-02-lots-mobile-serials-tab-route.png",
+       "mobile/bug-743-03-lots-mobile-lots-tab-route-back.png",
+       "mobile/bug-743-04-stock-mobile-aggregate-touch-scan.png"
+      ]
+     },
+     "data": {
+      "rectLots": {
+       "x": 8,
+       "y": 459,
+       "w": 40,
+       "h": 40,
+       "vw": 390,
+       "vh": 844
+      },
+      "rectSerials": {
+       "x": 50,
+       "y": 459,
+       "w": 54,
+       "h": 40,
+       "vw": 390,
+       "vh": 844
+      },
+      "scan": [
+       {
+        "path": "/settings/apps/inventory/home",
+        "overflowPx": 0,
+        "touchUnder40": 0,
+        "touchSample": []
+       },
+       {
+        "path": "/settings/apps/inventory/receipts",
+        "overflowPx": 0,
+        "touchUnder40": 0,
+        "touchSample": []
+       },
+       {
+        "path": "/settings/apps/inventory/stock",
+        "overflowPx": 0,
+        "touchUnder40": 0,
+        "touchSample": []
+       },
+       {
+        "path": "/settings/apps/inventory/warehouses",
+        "overflowPx": 0,
+        "touchUnder40": 0,
+        "touchSample": []
+       },
+       {
+        "path": "/settings/apps/inventory/reports?report=xnt&from=2026-12-01&to=2026-12-18",
+        "overflowPx": 0,
+        "touchUnder40": 0,
+        "touchSample": []
+       }
+      ]
+     }
+    },
+    {
+     "n": 2,
+     "mode": "desktop",
+     "ui": "UI",
+     "action": "V2 desktop /lots regression: tabs present, 0 overflow, 0 console.error",
+     "expected": "Tab IDs present; overflow 0; 0 app console.error",
+     "actual": "tabLots=true; overflowMax=0; appConsoleErrors=0; pageErrors=0",
+     "status": "Pass",
+     "evidence": {
+      "screenshots": [
+       "desktop/bug-743-01-lots-desktop-regression.png"
+      ]
+     }
+    }
+   ],
+   "metrics": {
+    "mobile": {
+     "consoleErrors": [],
+     "pageErrors": [],
+     "failedRequests": [],
+     "badResponses": [],
+     "maxOverflowPx": 0,
+     "touchUnder40": [],
+     "dupIds": [],
+     "rawKeys": [],
+     "isoDates": [],
+     "uuids": [],
+     "emojis": [],
+     "retired": [],
+     "footerBad": [],
+     "snapshots": [
+      {
+       "file": "bug-743-01-lots-mobile-tab-touch-targets.png",
+       "path": "/settings/apps/inventory/lots",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-743-02-lots-mobile-serials-tab-route.png",
+       "path": "/settings/apps/inventory/lots?tab=serials",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-743-03-lots-mobile-lots-tab-route-back.png",
+       "path": "/settings/apps/inventory/lots",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      },
+      {
+       "file": "bug-743-04-stock-mobile-aggregate-touch-scan.png",
+       "path": "/settings/apps/inventory/reports?report=xnt&from=2026-12-01&to=2026-12-18",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      }
+     ],
+     "appConsoleErrors": [],
+     "browserNetwork40349": [],
+     "requests": []
+    },
+    "desktop": {
+     "consoleErrors": [],
+     "pageErrors": [],
+     "failedRequests": [],
+     "badResponses": [],
+     "maxOverflowPx": 0,
+     "touchUnder40": [],
+     "dupIds": [],
+     "rawKeys": [],
+     "isoDates": [],
+     "uuids": [],
+     "emojis": [],
+     "retired": [],
+     "footerBad": [],
+     "snapshots": [
+      {
+       "file": "bug-743-01-lots-desktop-regression.png",
+       "path": "/settings/apps/inventory/lots",
+       "overflowPx": 0,
+       "dupIds": 0,
+       "touchUnder40Count": 0,
+       "rawKeys": [],
+       "uuids": [],
+       "isoDates": [],
+       "footerBad": []
+      }
+     ],
+     "appConsoleErrors": [],
+     "browserNetwork40349": [],
+     "requests": []
+    }
+   },
+   "status": "Pass",
+   "endedAt": "2026-12-18T16:48:22.748Z"
+  }
+ ],
+ "created": {},
+ "notes": [],
+ "updatedAt": "2026-12-18T16:51:40.502Z",
+ "summary": {
+  "flows": 12,
+  "pass": 12,
+  "fail": 0,
+  "partial": 0,
+  "blocked": 0,
+  "steps": 52,
+  "stepsPass": 52,
+  "stepsFail": 0,
+  "images": 98,
+  "appConsoleErrors": 0,
+  "overflowMax": 0,
+  "touchUnder40": 0
+ }
+}

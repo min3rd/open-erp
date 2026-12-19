@@ -45,7 +45,7 @@ public final class InventoryRequestDtos {
     @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
     public record UpdateSkuRequest(String name, String nameEn, UUID categoryId,
         BigDecimal minQty, BigDecimal maxQty, BigDecimal safetyStock,
-        JsonNode customFieldsData, String formVersion) {}
+        JsonNode customFieldsData, String formVersion, String barcode) {}
 
     @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
     public record LotQcHoldRequest(Boolean hold, String reason) {}
@@ -93,17 +93,17 @@ public final class InventoryRequestDtos {
 
     @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
     public record TransferLine(UUID skuId, UUID uomId, BigDecimal qty,
-        UUID lotId, List<UUID> serialIds) {}
+        UUID lotId, List<UUID> serialIds, UUID binId) {}
     @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
     public record CreateTransferRequest(UUID fromWarehouseId, UUID toWarehouseId,
         String mode, List<TransferLine> lines) {}
     @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
-    public record DispatchLine(UUID lineId, UUID lotId, List<UUID> serialIds) {}
+    public record DispatchLine(UUID lineId, UUID lotId, List<UUID> serialIds, UUID binId) {}
     @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
     public record DispatchRequest(List<DispatchLine> lines, String idempotencyKey) {}
     @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
     public record ReceiveTransferLine(UUID lineId, BigDecimal receivedQty,
-        BigDecimal damagedQty, String reasonCode) {}
+        BigDecimal damagedQty, String reasonCode, UUID binId) {}
     @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
     public record ReceiveTransferRequest(List<ReceiveTransferLine> lines, String idempotencyKey) {}
     @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
@@ -130,5 +130,5 @@ public final class InventoryRequestDtos {
     public record UnlockRequest(String reason, String checkerUserId) {}
     @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
     public record ConfigUpdateRequest(String costingMethod, Boolean allowNegativeDefault,
-        Boolean requireQcDefault, JsonNode nearExpiryDays, Integer staleTransitDays) {}
+        Boolean requireQcDefault, Integer nearExpiryDays, Integer staleTransitDays) {}
 }

@@ -2,6 +2,7 @@ package com.vn9melody.openerp.plugins.inventory.service;
 
 import com.vn9melody.openerp.plugin.sdk.api.ApiException;
 import com.vn9melody.openerp.plugin.sdk.api.ApiFieldError;
+import com.vn9melody.openerp.plugins.inventory.api.InventoryAuditEvent;
 import com.vn9melody.openerp.plugins.inventory.api.InventoryErrorCode;
 import com.vn9melody.openerp.plugins.inventory.api.InventoryMovementType;
 import com.vn9melody.openerp.plugins.inventory.api.InventoryResponseKey;
@@ -25,13 +26,21 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
-/** AC-12/AC-13 — immutable posted vouchers, reversal with history check, period lock. */
+/** AC-12/AC-13/AC-14 — immutable posted vouchers, reversal with history check, period lock. */
 @ApplicationScoped
 public class ReversalService {
+
+    private static final Set<InventoryVoucherType> OUTBOUND_VOUCHER_TYPES = Set.of(
+        InventoryVoucherType.DELIVERY_OUT, InventoryVoucherType.INTERNAL_ISSUE,
+        InventoryVoucherType.SUPPLIER_RETURN, InventoryVoucherType.DISPOSAL_OUT,
+        InventoryVoucherType.OTHER_OUT, InventoryVoucherType.STOCKTAKE_LOSS,
+        InventoryVoucherType.TRANSFER_OUT);
 
     @Inject InventoryTx tx;
     @Inject InventoryPermissionGuard guard;
@@ -39,6 +48,7 @@ public class ReversalService {
     @Inject InventoryPostingService posting;
     @Inject InventoryOutboxPublisher outbox;
     @Inject InventoryDtoEnricher enricher;
+    @Inject InventoryAuditTrail audit;
     @Inject
     @PersistenceUnit("pu-inventory")
     InventoryVoucherRepository vouchers;
@@ -50,6 +60,9 @@ public class ReversalService {
     PeriodLockRepository periodLocks;
 
     public VoucherDto reverse(UUID tenantId, UUID actorId, UUID id, ReverseRequest req) {
+        if (req == null || req.reason() == null || req.reason().isBlank()) {
+            throw InventorySupport.validation("reason", InventoryErrorCode.INV_VALIDATION_REQUIRED, Map.of());
+        }
         return tx.run(tenantId, () -> {
             InventoryVoucher original = require(tenantId, id);
             if (original.status != InventoryVoucherStatus.POSTED) {
@@ -60,37 +73,37 @@ public class ReversalService {
             Instant postingAt = req.postingAt() == null ? Instant.now() : req.postingAt();
             // Period lock: posting_at <= closed_until is rejected (DES-DB §2.4).
             posting.checkPeriod(tenantId, postingAt);
-            // A legacy voucher may have posting_at = null. Fall back to posted_at, then
-            // to Instant.MIN so every linked movement stays inside the history check.
-            Instant originalPostingAt = original.postingAt != null ? original.postingAt
-                : original.postedAt != null ? original.postedAt : Instant.MIN;
             sod.requireDistinct(original.createdBy, actorId, actorId, "REVERSE_VOUCHER");
             List<InventoryVoucherLine> originalLines = lines.find("tenantId = ?1 and voucherId = ?2",
                 tenantId, original.id).list();
+            UUID reversalWarehouseId = original.toWarehouseId != null
+                ? original.toWarehouseId : original.fromWarehouseId;
+            // BUG-736: the reversal sign follows the original voucher direction, not the
+            // always-positive line base_qty. Inbound vouchers reverse with a negative
+            // delta; outbound vouchers (issues, stocktake loss, transfer out) reverse with
+            // a positive delta so stock is restored. The exact per-line delta mirrors the
+            // original ledger entries (partial/QC receipts, multi-leg transfers). The
+            // historical running-balance check (ERR_REVERSAL_WOULD_NEGATIVE) runs before
+            // anything is persisted.
+            boolean outbound = OUTBOUND_VOUCHER_TYPES.contains(original.voucherType);
+            Map<UUID, List<StockLedgerEntry>> sourceEntriesByLine = new LinkedHashMap<>();
             for (InventoryVoucherLine line : originalLines) {
-                BigDecimal reversalQty = line.baseQty.negate();
-                BigDecimal running = line.baseQty;
-                List<StockLedgerEntry> after = posting.ledgerForVoucher(tenantId, original.id).stream()
-                    .filter(e -> line.skuId.equals(e.skuId) && e.postingAt != null
-                        && e.postingAt.isAfter(originalPostingAt))
-                    .toList();
-                for (StockLedgerEntry entry : after) {
-                    running = running.add(entry.qtyDelta);
-                    if (running.signum() < 0) {
-                        throw InventorySupport.unprocessable(InventoryErrorCode.ERR_REVERSAL_WOULD_NEGATIVE,
-                            Map.of(InventoryResponseKey.VOUCHER_ID.getKey(), id.toString(),
-                                InventoryResponseKey.POSTING_AT.getKey(), postingAt.toString(),
-                                "first_negative_at", entry.postingAt.toString()));
-                    }
-                }
-                if (reversalQty.signum() == 0) {
-                    continue;
+                List<StockLedgerEntry> sourceEntries =
+                    posting.ledgerForVoucherLine(tenantId, original.id, line.id);
+                sourceEntriesByLine.put(line.id, sourceEntries);
+                for (StockLedgerEntry sourceEntry : sourceEntries) {
+                    BigDecimal reversalDelta = nz(sourceEntry.qtyDelta).negate();
+                    UUID entryWarehouse = sourceEntry.warehouseId != null
+                        ? sourceEntry.warehouseId : reversalWarehouseId;
+                    posting.checkReversalWouldNotNegative(tenantId, original.id, entryWarehouse,
+                        sourceEntry.binId, sourceEntry.skuId, sourceEntry.lotId,
+                        reversalDelta, postingAt);
                 }
             }
             InventoryVoucher reversal = new InventoryVoucher();
             reversal.id = UUID.randomUUID();
             reversal.tenantId = tenantId;
-            reversal.voucherNo = "REV-" + reversal.id.toString().substring(0, 8).toUpperCase();
+            reversal.voucherNo = "REV-" + reversal.id.toString().substring(0, 8).toUpperCase(java.util.Locale.ROOT);
             reversal.voucherType = InventoryVoucherType.REVERSAL;
             reversal.status = InventoryVoucherStatus.POSTED;
             reversal.fromWarehouseId = original.fromWarehouseId;
@@ -106,6 +119,8 @@ public class ReversalService {
             vouchers.persist(reversal);
             int lineNo = 0;
             for (InventoryVoucherLine source : originalLines) {
+                List<StockLedgerEntry> sourceEntries =
+                    sourceEntriesByLine.getOrDefault(source.id, List.of());
                 InventoryVoucherLine l = new InventoryVoucherLine();
                 l.id = UUID.randomUUID();
                 l.tenantId = tenantId;
@@ -113,29 +128,52 @@ public class ReversalService {
                 l.lineNo = ++lineNo;
                 l.skuId = source.skuId;
                 l.uomId = source.uomId;
-                l.qty = source.qty.negate();
-                l.baseQty = source.baseQty.negate();
+                BigDecimal sourceQty = source.qty == null ? BigDecimal.ZERO : source.qty.abs();
+                BigDecimal sourceBase = source.baseQty == null ? BigDecimal.ZERO : source.baseQty.abs();
+                l.qty = outbound ? sourceQty : sourceQty.negate();
+                l.baseQty = outbound ? sourceBase : sourceBase.negate();
                 l.lotId = source.lotId;
                 l.binId = source.binId;
                 lines.persist(l);
-                posting.post(tenantId, actorId, new InventoryPostingService.PostInput(
-                    original.toWarehouseId != null ? original.toWarehouseId : original.fromWarehouseId,
-                    source.binId, source.skuId, source.lotId, null, l.baseQty, source.unitCost,
-                    InventoryMovementType.REVERSAL, InventoryVoucherType.REVERSAL, reversal.id, l.id,
-                    postingAt, "REVERSAL", original.voucherNo, original.id, source.id,
-                    "reversal:" + l.id));
+                int entryNo = 0;
+                for (StockLedgerEntry sourceEntry : sourceEntries) {
+                    entryNo++;
+                    String idempotencyKey = sourceEntries.size() == 1
+                        ? "reversal:" + l.id : "reversal:" + l.id + ":" + entryNo;
+                    BigDecimal reversalDelta = nz(sourceEntry.qtyDelta).negate();
+                    UUID entryWarehouse = sourceEntry.warehouseId != null
+                        ? sourceEntry.warehouseId : reversalWarehouseId;
+                    BigDecimal unitCost = sourceEntry.unitCost != null
+                        ? sourceEntry.unitCost : source.unitCost;
+                    posting.post(tenantId, actorId, new InventoryPostingService.PostInput(
+                        entryWarehouse, sourceEntry.binId, sourceEntry.skuId, sourceEntry.lotId,
+                        sourceEntry.serialId, reversalDelta, unitCost,
+                        InventoryMovementType.REVERSAL, InventoryVoucherType.REVERSAL, reversal.id, l.id,
+                        postingAt, "REVERSAL", original.voucherNo, original.id, source.id,
+                        idempotencyKey));
+                }
             }
             original.status = InventoryVoucherStatus.REVERSED;
             outbox.publish(tenantId, InventoryOutboxPublisher.VOUCHER_REVERSED, "VOUCHER", reversal.id,
                 "voucher-reversed:" + reversal.id,
                 InventoryOutboxPublisher.payload(tenantId, original.toWarehouseId, null));
+            Map<String, Object> before = new LinkedHashMap<>();
+            before.put(InventoryResponseKey.STATUS.getKey(), InventoryVoucherStatus.POSTED.name());
+            Map<String, Object> after = new LinkedHashMap<>();
+            after.put(InventoryResponseKey.STATUS.getKey(), InventoryVoucherStatus.REVERSED.name());
+            after.put(InventoryResponseKey.REVERSAL_ID.getKey(), reversal.id.toString());
+            audit.record(tenantId, actorId, "VOUCHER", original.id, InventoryAuditEvent.REVERSE,
+                before, after, req.reason().trim());
             return enricher.voucherDto(tenantId, reversal);
         });
     }
 
     public List<PeriodLockDto> listPeriods(UUID tenantId, int page, int size) {
-        return tx.run(tenantId, () -> enricher.periodLockDtos(periodLocks.find("tenantId", tenantId)
-            .page(InventorySupport.page(page), InventorySupport.size(size)).list()));
+        return tx.run(tenantId, () -> {
+            List<PeriodLock> rows = periodLocks.find("tenantId = ?1 order by periodMonth desc", tenantId)
+                .page(InventorySupport.page(page), InventorySupport.size(size)).list();
+            return enricher.periodLockDtos(tenantId, rows);
+        });
     }
 
     public long countPeriods(UUID tenantId) {
@@ -143,11 +181,15 @@ public class ReversalService {
     }
 
     public PeriodLockDto closePeriod(UUID tenantId, UUID actorId, PeriodLockRequest req) {
+        if (req == null || req.periodMonth() == null) {
+            throw InventorySupport.validation(InventoryResponseKey.PERIOD_MONTH.getKey(),
+                InventoryErrorCode.INV_VALIDATION_REQUIRED, Map.of());
+        }
+        if (req.closedUntil() == null) {
+            throw InventorySupport.validation(InventoryResponseKey.CLOSED_UNTIL.getKey(),
+                InventoryErrorCode.INV_VALIDATION_REQUIRED, Map.of());
+        }
         return tx.run(tenantId, () -> {
-            if (req.periodMonth() == null || req.closedUntil() == null) {
-                throw InventorySupport.validation(InventoryResponseKey.PERIOD_MONTH.getKey(),
-                    InventoryErrorCode.INV_VALIDATION_REQUIRED, Map.of());
-            }
             if (periodLocks.count("tenantId = ?1 and periodMonth = ?2", tenantId, req.periodMonth()) > 0) {
                 throw InventorySupport.conflict(InventoryErrorCode.INV_PERIOD_OVERLAP,
                     Map.of(InventoryResponseKey.PERIOD_MONTH.getKey(), req.periodMonth().toString()));
@@ -164,7 +206,12 @@ public class ReversalService {
                 "period-closed:" + lock.id,
                 Map.of(InventoryResponseKey.TENANT_ID.getKey(), tenantId.toString(),
                     InventoryResponseKey.PERIOD_MONTH.getKey(), lock.periodMonth.toString()));
-            return enricher.periodLockDto(lock);
+            Map<String, Object> after = new LinkedHashMap<>();
+            after.put(InventoryResponseKey.PERIOD_MONTH.getKey(), lock.periodMonth.toString());
+            after.put(InventoryResponseKey.CLOSED_UNTIL.getKey(), lock.closedUntil.toString());
+            audit.record(tenantId, actorId, "PERIOD_LOCK", lock.id,
+                InventoryAuditEvent.PERIOD_CLOSE, null, after, null);
+            return enricher.periodLockDto(tenantId, lock);
         });
     }
 
@@ -198,15 +245,26 @@ public class ReversalService {
                     Map.of(InventoryResponseKey.ID.getKey(), String.valueOf(id)));
             }
             // SoD: checker must differ from closed_by (maker) AND from the caller (actor).
-            // The actor is allowed to be the maker (maker requests, another user approves).
             if (checkerUser.equals(lock.closedBy) || checkerUser.equals(actorId)) {
                 throw InventorySupport.sod(actorId, lock.closedBy, checkerUser, "UNLOCK_PERIOD");
             }
-            lock.unlockedAt = Instant.now();
-            lock.unlockReason = reason;
+            Instant now = Instant.now();
+            lock.unlockedAt = now;
+            lock.unlockReason = reason.trim();
             lock.unlockApproverId = checkerUser;
-            return enricher.periodLockDto(lock);
+            Map<String, Object> before = new LinkedHashMap<>();
+            before.put(InventoryResponseKey.UNLOCKED_AT.getKey(), null);
+            Map<String, Object> after = new LinkedHashMap<>();
+            after.put(InventoryResponseKey.UNLOCKED_AT.getKey(), now.toString());
+            after.put(InventoryResponseKey.UNLOCK_APPROVER_ID.getKey(), checkerUser.toString());
+            audit.record(tenantId, actorId, "PERIOD_LOCK", lock.id,
+                InventoryAuditEvent.PERIOD_UNLOCK, before, after, reason.trim());
+            return enricher.periodLockDto(tenantId, lock);
         });
+    }
+
+    private static BigDecimal nz(BigDecimal value) {
+        return value == null ? BigDecimal.ZERO : value;
     }
 
     private InventoryVoucher require(UUID tenantId, UUID id) {
@@ -217,5 +275,4 @@ public class ReversalService {
         }
         return v;
     }
-
 }

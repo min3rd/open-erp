@@ -1,0 +1,117 @@
+<app-drawer
+  [isOpen]="true"
+  panelId="inventory-reverse-drawer-panel"
+  [title]="'inventory.reverse.title' | translate"
+  width="w-screen max-w-xl"
+  [zIndex]="55"
+  (close)="close()"
+>
+  <div class="space-y-1.5 p-2">
+    <app-inventory-toast-stack inlinePrefix="inventory-reverse" />
+
+    @if (loading()) {
+      <app-skeleton skeletonId="inventory-reverse-skeleton" variant="block" />
+    } @else {
+      @if (voucher(); as v) {
+        <div
+          id="inventory-reverse-detail-form"
+          class="grid grid-cols-1 gap-1 border border-default p-1.5 text-xs sm:grid-cols-2"
+        >
+          <div><span class="text-muted">{{ 'inventory.col.voucher_no' | translate }}:</span>
+            <span class="font-mono text-ink">{{ v.voucher_no }}</span></div>
+          <div><span class="text-muted">{{ 'inventory.col.status' | translate }}:</span>
+            <span class="text-ink">{{ ('enum.inventory.voucher_status.' + v.status) | translate }}</span></div>
+          <div><span class="text-muted">{{ 'inventory.col.voucher_type' | translate }}:</span>
+            <span class="text-ink">{{ ('enum.inventory.voucher_type.' + v.voucher_type) | translate }}</span></div>
+          @if (v.warehouse_code || v.from_warehouse_code || v.to_warehouse_code) {
+            <div><span class="text-muted">{{ 'inventory.col.warehouse' | translate }}:</span>
+              <span class="font-mono text-ink">{{ v.warehouse_code || v.from_warehouse_code }}@if (v.to_warehouse_code) { - {{ v.to_warehouse_code }} }</span></div>
+          }
+        </div>
+      }
+      <p id="inventory-reverse-summary" class="text-[11px] text-muted">
+        {{ 'inventory.reverse.summary' | translate: { voucher_no: voucher()?.voucher_no || '' } }}
+      </p>
+      <p id="inventory-reverse-sod-hint" class="text-[11px] text-warning">
+        {{ 'inventory.reverse.sod_hint' | translate }}
+      </p>
+
+      <div class="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+        <div>
+          <app-sharp-textarea
+            inputId="inventory-reverse-input-reason"
+            [placeholder]="'inventory.reverse.field.reason_placeholder' | translate"
+            [value]="reason()"
+            [required]="true"
+            (valueChange)="reason.set($event)"
+          />
+          <app-inventory-field-error
+            errorId="inventory-reverse-input-reason-error"
+            [message]="fieldError('reason')"
+            field="reason"
+          />
+        </div>
+        <div>
+          <app-date-field
+            inputId="inventory-reverse-input-posting-at"
+            [value]="postingAt()"
+            [ariaLabel]="'inventory.reverse.field.posting_at' | translate"
+            (valueChange)="postingAt.set($event)"
+          />
+          <app-inventory-field-error
+            errorId="inventory-reverse-input-posting-at-error"
+            [message]="fieldError('posting_at')"
+            field="posting_at"
+          />
+        </div>
+      </div>
+
+      @if (errorText() && !confirmOpen()) {
+        <p id="inventory-reverse-error" role="alert" class="border border-danger/40 px-2 py-1 text-xs text-danger">
+          {{ errorText() }}
+        </p>
+      }
+
+      @if (confirmOpen()) {
+        <app-inventory-confirm-summary
+          summaryId="inventory-reverse-confirm"
+          titleKey="inventory.reverse.confirm.title"
+          hintKey="inventory.reverse.confirm.hint"
+          [lines]="confirmLines()"
+          confirmButtonId="inventory-reverse-btn-submit"
+          [confirmLabelKey]="'inventory.reverse.btn.submit'"
+          confirmVariant="danger"
+          cancelButtonId="inventory-reverse-btn-cancel-confirm"
+          [busy]="busy()"
+          [error]="errorText()"
+          (confirm)="submit()"
+          (cancel)="cancelConfirm()"
+        />
+      }
+    }
+  </div>
+
+  <div drawer-footer class="flex items-center gap-2">
+    @if (!confirmOpen()) {
+      <app-sharp-button
+        buttonId="inventory-reverse-btn-confirm"
+        size="sm"
+        shape="sharp"
+        variant="primary"
+        [disabled]="busy() || loading()"
+        (clicked)="openConfirm()"
+      >
+        {{ 'inventory.reverse.btn.confirm' | translate }}
+      </app-sharp-button>
+    }
+    <app-sharp-button
+      buttonId="inventory-reverse-btn-cancel"
+      size="sm"
+      shape="sharp"
+      variant="outline"
+      (clicked)="close()"
+    >
+      {{ 'COMMON_CANCEL' | translate }}
+    </app-sharp-button>
+  </div>
+</app-drawer>

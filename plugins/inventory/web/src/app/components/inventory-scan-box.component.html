@@ -1,0 +1,73 @@
+<section [id]="hostId() + '-scan-box'" class="shrink-0 border-b border-default bg-surface px-2 py-1.5">
+  <div [id]="hostId() + '-scan'" class="space-y-1">
+    <div class="flex flex-wrap items-center gap-1">
+      <span class="text-[11px] font-semibold uppercase tracking-wider text-muted">{{ 'inventory.scan.title' | translate }}</span>
+      <app-icon name="help-circle" [decorative]="false" [labelKey]="'inventory.scan.tooltip'" />
+    </div>
+    <div class="flex flex-wrap items-end gap-1.5">
+      <div class="min-w-0 flex-1">
+        <app-sharp-input
+          [inputId]="inputId()"
+          type="text"
+          [placeholder]="'inventory.scan.placeholder' | translate"
+          [value]="query()"
+          (valueChange)="setQuery($event)"
+          (keydown.enter)="onEnter($event)"
+        />
+      </div>
+      <app-sharp-button
+        [buttonId]="submitId()"
+        size="sm"
+        shape="sharp"
+        variant="primary"
+        [disabled]="loading()"
+        [loading]="loading()"
+        [title]="'inventory.scan.btn' | translate"
+        (clicked)="submit()"
+      >
+        <app-icon [hostId]="hostId() + '-scan-btn'" name="search" [decorative]="true" class="me-1" />
+        <span>{{ 'inventory.scan.btn' | translate }}</span>
+      </app-sharp-button>
+      <app-sharp-button
+        [buttonId]="hostId() + '-scan-clear'"
+        size="sm"
+        shape="sharp"
+        variant="ghost"
+        [title]="'COMMON_RESET' | translate"
+        (clicked)="clear()"
+      >
+        {{ 'COMMON_RESET' | translate }}
+      </app-sharp-button>
+    </div>
+
+    @if (loading()) {
+      <p [id]="hostId() + '-scan-loading'" class="text-[11px] text-muted">{{ 'COMMON_LOADING' | translate }}</p>
+    }
+    @if (errorText()) {
+      <p [id]="hostId() + '-scan-error'" role="alert" class="border border-danger/40 px-2 py-1 text-xs text-danger">{{ errorText() }}</p>
+    }
+    @if (searched() && !loading() && !errorText() && !results().length) {
+      <p [id]="hostId() + '-scan-empty'" class="text-[11px] text-muted">
+        {{ 'inventory.scan.not_found' | translate: { query: submittedQuery() } }}
+      </p>
+    }
+    @if (results().length) {
+      <div [id]="hostId() + '-scan-match'" class="space-y-0.5">
+        <div [id]="hostId() + '-scan-results'" class="max-h-64 space-y-0.5 overflow-y-auto border border-default p-1">
+          @for (item of shownResults(); track item.match_type + '-' + resultRowId(item)) {
+            <button
+              type="button"
+              [id]="resultRowId(item)"
+              class="flex min-h-10 w-full flex-wrap items-center gap-1.5 border-b border-default bg-surface px-1.5 py-1 text-start text-xs text-ink hover:bg-surface-muted"
+              [title]="resultLine(item)"
+              (click)="onResult(item)"
+            >
+              <span class="border border-default bg-surface-muted px-1 text-[10px] uppercase text-muted">{{ matchLabel(item.match_type) }}</span>
+              <span class="min-w-0 truncate">{{ resultLine(item) }}</span>
+            </button>
+          }
+        </div>
+      </div>
+    }
+  </div>
+</section>

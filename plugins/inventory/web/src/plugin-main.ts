@@ -8,6 +8,9 @@ import { API_BASE_URL, I18nService, LangCode, authHeaderInterceptor } from '@sha
 
 import { InventoryPluginShellComponent } from './app/inventory-plugin-shell.component';
 import { InventoryListScreenComponent } from './app/screens/inventory-list-screen.component';
+import { InventoryHomeScreenComponent } from './app/screens/inventory-home-screen.component';
+import { InventoryPolicyScreenComponent } from './app/screens/inventory-policy-screen.component';
+import { InventoryAuditScreenComponent } from './app/screens/inventory-audit-screen.component';
 import { MemoryPlatformLocation } from './app/core/memory-platform-location';
 import { MODULE_PERMISSION_CHECKER } from '@shared';
 import { pluginPermissionChecker } from './app/core/plugin-permission-checker';
@@ -20,9 +23,11 @@ seedInventoryDictionaries(
   enDictionary as Record<string, string>,
 );
 
-const SCREEN_ROUTES = [
+/** 10 list/data screens rendered by the generic list coordinator. */
+const LIST_SCREEN_ROUTES = [
   'warehouses',
   'skus',
+  'lots',
   'stock',
   'receipts',
   'issues',
@@ -33,19 +38,48 @@ const SCREEN_ROUTES = [
   'period-locks',
 ];
 
+/** Legacy/singular segments normalized to the canonical 14 screens. */
+const ALIAS_ROUTES: Array<{ path: string; canonical: string }> = [
+  { path: 'overview', canonical: 'home' },
+  { path: 'start', canonical: 'home' },
+  { path: 'warehouse', canonical: 'warehouses' },
+  { path: 'sku', canonical: 'skus' },
+  { path: 'lot', canonical: 'lots' },
+  { path: 'stocks', canonical: 'stock' },
+  { path: 'stockcard', canonical: 'stock-card' },
+  { path: 'receipt', canonical: 'receipts' },
+  { path: 'issue', canonical: 'issues' },
+  { path: 'transfer', canonical: 'transfers' },
+  { path: 'stocktake', canonical: 'stocktakes' },
+  { path: 'report', canonical: 'reports' },
+  { path: 'period', canonical: 'period-locks' },
+  { path: 'period-lock', canonical: 'period-locks' },
+  { path: 'config', canonical: 'policy' },
+  { path: 'policies', canonical: 'policy' },
+  { path: 'audit-log', canonical: 'audit' },
+];
+
 async function bootstrap(): Promise<void> {
   const app = await createApplication({
     providers: [
       provideBrowserGlobalErrorListeners(),
       provideRouter(
         [
-          { path: '', pathMatch: 'full', redirectTo: 'stock' },
-          ...SCREEN_ROUTES.map((key) => ({
+          { path: '', pathMatch: 'full', redirectTo: 'home' },
+          { path: 'home', component: InventoryHomeScreenComponent },
+          { path: 'policy', component: InventoryPolicyScreenComponent },
+          { path: 'audit', component: InventoryAuditScreenComponent },
+          ...LIST_SCREEN_ROUTES.map((key) => ({
             path: key,
             component: InventoryListScreenComponent,
             data: { screenKey: key },
           })),
-          { path: '**', component: InventoryListScreenComponent, data: { screenKey: 'stock' } },
+          ...ALIAS_ROUTES.map((alias) => ({
+            path: alias.path,
+            redirectTo: alias.canonical,
+            pathMatch: 'full' as const,
+          })),
+          { path: '**', redirectTo: 'home' },
         ],
         withDisabledInitialNavigation(),
       ),
@@ -59,13 +93,6 @@ async function bootstrap(): Promise<void> {
 
   // The plugin owns its dictionaries (DES-UI §6). Registering them into the
   // plugin-local I18nService keeps vi/en complete without touching Core assets.
-  // The shared I18nService kicks off an async HTTP load of the HOST document's
-  // i18n/<lang>.json in its constructor (Core dictionary). When the plugin is
-  // mounted as a Web Component by the Web host, that response arrives AFTER
-  // setDictionary() and silently replaces the plugin dictionary with the Core
-  // one, which has no inventory.* keys -> raw keys on screen (AC-19). Awaiting
-  // the initial host load first makes the plugin dictionary the final source
-  // of truth; keys are lowercase and match vi.json/en.json verbatim.
   const i18n = app.injector.get(I18nService);
   await i18n.loadDictionaries();
   i18n.setDictionary(LangCode.VI, viDictionary as Record<string, string>);

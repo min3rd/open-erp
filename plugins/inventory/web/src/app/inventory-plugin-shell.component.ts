@@ -4,31 +4,21 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
 import {
   ContextMenuComponent,
-  TabItem,
-  TabStripComponent,
-  TranslatePipe,
   emitModuleRouteChange,
 } from '@shared';
 import { InventoryRuntimeService } from './core/inventory-runtime.service';
+import { InventoryNavComponent } from './components/inventory-nav.component';
 
-const DEFAULT_ROUTE = '/stock';
+const DEFAULT_ROUTE = '/home';
 const HOST_PREFIX = '/apps/inventory';
-/** DES-UI 0.5 §11.6: singular/legacy segments are normalized, never rendered
- *  silently as `/stock`. SCREEN_KEYS itself stays plural and unchanged. */
-const ROUTE_ALIASES: Record<string, string> = {
-  warehouse: 'warehouses',
-  sku: 'skus',
-  receipt: 'receipts',
-  issue: 'issues',
-  transfer: 'transfers',
-  stocktake: 'stocktakes',
-  report: 'reports',
-  period: 'period-locks',
-  'period-lock': 'period-locks',
-};
-const SCREEN_KEYS = [
+
+/** DES-UI 0.2 §1.3 — canonical URL segments are normalized (aliases redirect
+ *  in-place through the router config; unknown segments land on `/home`). */
+export const SCREEN_KEYS = [
+  'home',
   'warehouses',
   'skus',
+  'lots',
   'stock',
   'receipts',
   'issues',
@@ -36,31 +26,61 @@ const SCREEN_KEYS = [
   'stocktakes',
   'stock-card',
   'reports',
+  'policy',
   'period-locks',
+  'audit',
 ] as const;
 
-/** Active nav screen is derived from the Router URL, never local-only state. */
-function canonicalSegment(segment: string): string {
+const ROUTE_ALIASES: Record<string, string> = {
+  warehouse: 'warehouses',
+  sku: 'skus',
+  lot: 'lots',
+  stocks: 'stock',
+  stockcard: 'stock-card',
+  receipt: 'receipts',
+  issue: 'issues',
+  transfer: 'transfers',
+  stocktake: 'stocktakes',
+  report: 'reports',
+  period: 'period-locks',
+  'period-lock': 'period-locks',
+  config: 'policy',
+  policies: 'policy',
+  'audit-log': 'audit',
+  overview: 'home',
+  start: 'home',
+};
+
+/** Screens that keep the warehouse context (`?warehouse=<code>`) across nav. */
+const KEEP_WAREHOUSE_SCREENS = new Set([
+  'receipts',
+  'issues',
+  'transfers',
+  'stocktakes',
+  'stock',
+  'stock-card',
+  'reports',
+]);
+
+export function canonicalSegment(segment: string): string {
   return ROUTE_ALIASES[segment] ?? segment;
 }
 
-function screenFromUrl(url: string): string {
+export function screenFromUrl(url: string): string {
   const path = (url ?? '').split('?')[0];
   const first = canonicalSegment(path.split('/').filter(Boolean)[0] ?? '');
-  return (SCREEN_KEYS as readonly string[]).includes(first) ? first : 'stock';
+  return (SCREEN_KEYS as readonly string[]).includes(first) ? first : 'home';
 }
 
 /**
  * Web-component shell mounted by Core at `/apps/inventory`.
  * The Core owns the browser URL; this shell mirrors the host route into the
  * plugin router and publishes route changes back as `op:route-change` events.
- * Core owns topbar/language/theme/user chrome; the plugin only renders its
- * internal 10-screen navigation and route content.
  */
 @Component({
   selector: 'app-inventory-plugin-shell',
   standalone: true,
-  imports: [RouterOutlet, ContextMenuComponent, TabStripComponent, TranslatePipe],
+  imports: [RouterOutlet, ContextMenuComponent, InventoryNavComponent],
   host: { id: 'inventory-root' },
   templateUrl: './inventory-plugin-shell.component.html',
 })
@@ -69,30 +89,30 @@ export class InventoryPluginShellComponent implements AfterViewInit, OnDestroy {
   private host = inject(ElementRef<HTMLElement>);
   private runtime = inject(InventoryRuntimeService);
 
-  /** Route-backed nav items (DES-UI 0.2 §3.1). */
-  readonly navTabs: ReadonlyArray<TabItem> = [
-    { id: 'warehouses', labelKey: 'inventory.warehouse.title' },
-    { id: 'skus', labelKey: 'inventory.sku.title' },
-    { id: 'stock', labelKey: 'inventory.stock.title' },
-    { id: 'receipts', labelKey: 'inventory.receipt.title' },
-    { id: 'issues', labelKey: 'inventory.issue.title' },
-    { id: 'transfers', labelKey: 'inventory.transfer.title' },
-    { id: 'stocktakes', labelKey: 'inventory.stocktake.title' },
-    { id: 'stock-card', labelKey: 'inventory.context.view_card' },
-    { id: 'reports', labelKey: 'inventory.report.xnt.title' },
-    { id: 'period-locks', labelKey: 'inventory.period.title' },
-  ];
-
   private readonly currentUrl = signal(this.router.url || '/');
   readonly activeScreen = computed(() => screenFromUrl(this.currentUrl()));
 
   private readonly resizeHandler = () => this.emitResize();
+  /**
+   * BUG-737: the Core module host only re-sends `route` when its
+   * `initialRoute` signal changes. A browser Back/Forward to a URL equal to
+   * the last applied host route (for example removing a filter or column
+   * preference query param) leaves the signal unchanged, so the plugin router
+   * would keep stale query state. The plugin owns this listener to stay in
+   * sync with the browser URL on popstate; the host remains the URL owner.
+   */
+  private readonly browserPopStateHandler = () => this.syncFromBrowserLocation();
   private hostRoute: string | null = null;
   private hostRouteApplied = true;
   private navigating = false;
+  private browserSyncPending = false;
 
   @Input()
   set route(value: string) {
+    this.applyHostRoute(value);
+  }
+
+  private applyHostRoute(value: string, fromBrowser = false): void {
     const raw = value ?? '';
     const queryIndex = raw.indexOf('?');
     let pathOnly = queryIndex >= 0 ? raw.slice(0, queryIndex) : raw;
@@ -105,19 +125,48 @@ export class InventoryPluginShellComponent implements AfterViewInit, OnDestroy {
     }
     const segments = pathOnly.split('/').filter(Boolean);
     const first = segments[0] ?? '';
-    const screen = canonicalSegment(first);
+    const canonical = canonicalSegment(first);
+    const known = (SCREEN_KEYS as readonly string[]).includes(canonical);
+    const screen = known ? canonical : 'home';
     this.runtime.screenKey.set(screen);
-    const canonicalPath = screen === first
-      ? pathOnly
-      : `/${[screen, ...segments.slice(1)].join('/')}`;
-    const target = (!screen ? DEFAULT_ROUTE : canonicalPath) + queryString;
+    let target: string;
+    if (!first) {
+      target = `${DEFAULT_ROUTE}${queryString}`;
+    } else if (!known) {
+      target = `${DEFAULT_ROUTE}${queryString}`;
+    } else {
+      const canonicalPath = canonical === first
+        ? pathOnly
+        : `/${[canonical, ...segments.slice(1)].join('/')}`;
+      target = `${canonicalPath}${queryString}`;
+    }
     this.hostRoute = target;
     this.hostRouteApplied = false;
     if (this.router.url !== target) {
+      this.browserSyncPending = fromBrowser;
       this.navigate(target);
     } else {
       this.hostRouteApplied = true;
+      if (fromBrowser) {
+        this.browserSyncPending = false;
+      }
     }
+  }
+
+  /** Mirror a browser Back/Forward URL into the embedded (memory) plugin router. */
+  private syncFromBrowserLocation(): void {
+    if (typeof window === 'undefined') {
+      return;
+    }
+    const pathname = window.location.pathname || '';
+    const marker = '/apps/inventory';
+    const markerIndex = pathname.indexOf(marker);
+    if (markerIndex < 0) {
+      // Browser navigated away from the inventory module; Core unmounts the shell.
+      return;
+    }
+    const subPath = pathname.slice(markerIndex + marker.length) || '/';
+    this.applyHostRoute(`${subPath}${window.location.search || ''}`, true);
   }
 
   @Input()
@@ -148,12 +197,19 @@ export class InventoryPluginShellComponent implements AfterViewInit, OnDestroy {
           }
           this.hostRouteApplied = true;
         }
+        if (this.browserSyncPending) {
+          // The browser URL already changed (Back/Forward); do not echo the
+          // same route back to the host and risk an extra history entry.
+          this.browserSyncPending = false;
+          return;
+        }
         this.emitRoute(url);
       });
   }
 
   ngAfterViewInit(): void {
     window.addEventListener('resize', this.resizeHandler);
+    window.addEventListener('popstate', this.browserPopStateHandler);
     setTimeout(() => {
       this.emitResize();
       if (!this.hostRoute) {
@@ -172,6 +228,7 @@ export class InventoryPluginShellComponent implements AfterViewInit, OnDestroy {
 
   ngOnDestroy(): void {
     window.removeEventListener('resize', this.resizeHandler);
+    window.removeEventListener('popstate', this.browserPopStateHandler);
   }
 
   /** Internal nav click writes the child route; NavigationEnd emits host route. */
@@ -179,14 +236,25 @@ export class InventoryPluginShellComponent implements AfterViewInit, OnDestroy {
     if (!(SCREEN_KEYS as readonly string[]).includes(screenKey)) {
       return;
     }
-    if (this.router.url.split('?')[0] === `/${screenKey}`) {
+    const currentUrl = this.router.url;
+    const queryIndex = currentUrl.indexOf('?');
+    const currentQuery = new URLSearchParams(queryIndex >= 0 ? currentUrl.slice(queryIndex + 1) : '');
+    const params = new URLSearchParams();
+    const warehouse = currentQuery.get('warehouse');
+    if (warehouse && KEEP_WAREHOUSE_SCREENS.has(screenKey)) {
+      params.set('warehouse', warehouse);
+    }
+    const search = params.toString();
+    const target = `/${screenKey}${search ? `?${search}` : ''}`;
+    if (currentUrl === target) {
       return;
     }
-    void this.router.navigateByUrl(`/${screenKey}`).catch(() => undefined);
+    void this.router.navigateByUrl(target).catch(() => undefined);
   }
 
   private navigate(path: string): void {
     if (this.navigating) {
+      this.browserSyncPending = false;
       return;
     }
     this.navigating = true;
@@ -196,9 +264,13 @@ export class InventoryPluginShellComponent implements AfterViewInit, OnDestroy {
         if (navigated && this.router.url === path) {
           this.hostRouteApplied = true;
         }
+        if (!navigated) {
+          this.browserSyncPending = false;
+        }
       })
       .catch(() => {
         this.navigating = false;
+        this.browserSyncPending = false;
       });
   }
 

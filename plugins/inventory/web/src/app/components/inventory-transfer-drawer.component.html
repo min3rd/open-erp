@@ -1,0 +1,406 @@
+<app-drawer
+  [isOpen]="true"
+  panelId="inventory-transfer-drawer-panel"
+  [title]="'inventory.transfer.title' | translate"
+  width="w-screen max-w-2xl"
+  [zIndex]="50"
+  (close)="requestClose()"
+>
+  <div class="space-y-1.5 p-2">
+    <app-inventory-toast-stack inlinePrefix="inventory-transfer" />
+
+    <div id="inventory-transfer-drawer-band" class="flex flex-wrap items-center justify-between gap-1.5 border-b border-default pb-1 text-xs">
+      <span class="min-w-0">
+        <span class="text-[11px] uppercase text-muted">{{ 'inventory.common.detail_section' | translate }}</span>
+        <span class="ms-1.5 font-mono text-ink">{{ voucher()?.voucher_no || '' }}</span>
+      </span>
+      @if (voucher(); as v) {
+        <span id="inventory-transfer-drawer-warehouse-from" class="min-w-0 truncate text-ink">
+          {{ v.from_warehouse_code || '' }}{{ v.from_warehouse_name ? ' - ' + v.from_warehouse_name : '' }}
+        </span>
+        <span id="inventory-transfer-drawer-warehouse-to" class="min-w-0 truncate text-ink">
+          {{ v.to_warehouse_code || '' }}{{ v.to_warehouse_name ? ' - ' + v.to_warehouse_name : '' }}
+        </span>
+        <span class="text-[11px] text-muted">{{ ('enum.inventory.voucher_status.' + v.status) | translate }}</span>
+      }
+    </div>
+
+    @if (loading()) {
+      <app-skeleton skeletonId="inventory-transfer-skeleton" variant="block" />
+    } @else if (errorText() && !voucher()) {
+      <div id="inventory-transfer-error" role="alert" class="flex flex-wrap items-center gap-2 border border-danger/40 px-2 py-1 text-xs text-danger">
+        <span>{{ errorText() }}</span>
+        <app-sharp-button buttonId="inventory-transfer-btn-retry" size="sm" shape="sharp" variant="outline" (clicked)="reload()">
+          {{ 'COMMON_RETRY' | translate }}
+        </app-sharp-button>
+      </div>
+    } @else if (voucher(); as v) {
+      @if (status() === 'READY_TO_DISPATCH' || status() === 'IN_TRANSIT') {
+        <app-inventory-stepper
+          hostId="inventory-transfer-stepper"
+          [steps]="steps"
+          [step]="step()"
+          (stepChange)="onStepChange($event)"
+        />
+      }
+
+      @if (status() === 'READY_TO_DISPATCH' && step() === 1) {
+        <div id="inventory-transfer-detail-form" class="space-y-1.5">
+          @for (line of lines(); track line.id) {
+            <div [id]="'inventory-transfer-dispatch-row-' + line.id" class="space-y-1 border border-default p-1.5 text-xs">
+              <div class="flex flex-wrap items-center justify-between gap-1">
+                <span class="font-mono text-ink">{{ line.sku_code || '' }} - {{ line.sku_name || ('inventory.sku.unavailable' | translate) }}</span>
+                <span class="text-muted">{{ 'inventory.col.qty' | translate }}: {{ qtyText(line.qty ?? line.base_qty) }} {{ line.uom_code || '' }}</span>
+              </div>
+              <div class="grid grid-cols-1 items-end gap-1.5 sm:grid-cols-2 lg:grid-cols-3">
+                @if (isLotTracking(line)) {
+                  <div>
+                    <app-inventory-lot-picker
+                      [inputId]="'inventory-transfer-input-lot-' + line.id"
+                      [skuId]="line.sku_id"
+                      [value]="lotIds()[line.id] || line.lot_id || ''"
+                      placeholderKey="inventory.transfer.dispatch.lot_hint"
+                      (valueChange)="setLotId(line.id, $event.lotId)"
+                    />
+                    <app-inventory-field-error
+                      [errorId]="'inventory-transfer-input-lot-' + line.id + '-error'"
+                      [message]="lineError(line.id, 'lot_id')"
+                      field="lot_id"
+                    />
+                  </div>
+                }
+                @if (isSerialTracking(line)) {
+                  <div>
+                    <app-inventory-serial-input
+                      [inputId]="'inventory-transfer-input-serial-' + line.id"
+                      [skuId]="line.sku_id"
+                      (valueChange)="setSerialIds(line.id, $event)"
+                    />
+                    <app-inventory-field-error
+                      [errorId]="'inventory-transfer-input-serial-' + line.id + '-error'"
+                      [message]="lineError(line.id, 'serial_ids')"
+                      field="serial_ids"
+                    />
+                  </div>
+                }
+                @if (showFromBin()) {
+                  <div>
+                    <app-inventory-bin-picker
+                      [inputId]="'inventory-transfer-input-bin-' + line.id"
+                      [warehouseId]="v.from_warehouse_id || ''"
+                      [value]="binIds()[line.id] || line.bin_id || ''"
+                      (valueChange)="setBinId(line.id, $event.binId)"
+                    />
+                    <app-inventory-field-error
+                      [errorId]="'inventory-transfer-input-bin-' + line.id + '-error'"
+                      [message]="lineError(line.id, 'bin_id')"
+                      field="bin_id"
+                    />
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      } @else if (status() === 'READY_TO_DISPATCH' && step() === 2) {
+        <div id="inventory-transfer-confirm-dispatch" class="space-y-1.5 border border-default bg-surface-muted p-2 text-xs">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-muted">{{ 'inventory.transfer.confirm.dispatch_title' | translate }}</div>
+          <div class="grid grid-cols-1 gap-0.5 sm:grid-cols-2">
+            <div><span class="text-muted">{{ 'inventory.col.from_warehouse' | translate }}:</span> <span class="text-ink">{{ v.from_warehouse_code || '' }} - {{ v.from_warehouse_name || '' }}</span></div>
+            <div><span class="text-muted">{{ 'inventory.col.to_warehouse' | translate }}:</span> <span class="text-ink">{{ v.to_warehouse_code || '' }} - {{ v.to_warehouse_name || '' }}</span></div>
+          </div>
+          @for (line of lines(); track line.id) {
+            <div class="flex flex-wrap items-center justify-between gap-1 border-b border-default py-0.5">
+              <span class="font-mono">{{ line.sku_code || '' }} - {{ line.sku_name || '' }}</span>
+              <span class="text-muted">{{ 'inventory.col.qty' | translate }}: {{ qtyText(line.qty ?? line.base_qty) }} {{ line.uom_code || '' }}</span>
+            </div>
+          }
+          <p class="text-[11px] text-muted">{{ 'inventory.transfer.confirm.dispatch_hint' | translate }}</p>
+          @if (confirmError()) {
+            <p id="inventory-transfer-confirm-error" role="alert" class="text-[11px] text-danger">{{ confirmError() }}</p>
+          }
+          <app-sharp-button
+            buttonId="inventory-transfer-btn-dispatch"
+            size="sm"
+            shape="sharp"
+            variant="primary"
+            [disabled]="busy() || !canPost()"
+            [title]="!canPost() ? ('COMMON_PERMISSION_REQUIRED' | translate) : ''"
+            (clicked)="dispatch()"
+          >
+            {{ 'inventory.transfer.btn.dispatch' | translate }}
+          </app-sharp-button>
+        </div>
+      } @else if (status() === 'IN_TRANSIT' && step() === 1) {
+        <div id="inventory-transfer-detail-form" class="space-y-1.5">
+          <p class="text-[11px] text-muted">{{ 'inventory.transfer.receive.manual_hint' | translate }}</p>
+          @for (line of lines(); track line.id) {
+            <div [id]="'inventory-transfer-receive-row-' + line.id" class="space-y-1 border border-default p-1.5 text-xs">
+              <div class="flex flex-wrap items-center justify-between gap-1">
+                <span class="font-mono text-ink">{{ line.sku_code || '' }} - {{ line.sku_name || ('inventory.sku.unavailable' | translate) }}</span>
+                <span class="text-muted">{{ 'inventory.col.dispatched_qty' | translate }}: {{ qtyText(line.base_qty ?? line.qty) }} {{ line.uom_code || '' }}</span>
+              </div>
+              <div class="text-[11px] text-muted">
+                {{ 'inventory.col.lot' | translate }}: {{ line.lot_no || ('inventory.lot.no_lot' | translate) }}
+              </div>
+              <div class="grid grid-cols-1 items-end gap-1.5 sm:grid-cols-2 lg:grid-cols-4">
+                <div>
+                  <app-sharp-input
+                    [inputId]="'inventory-transfer-receive-input-received-' + line.id"
+                    type="number"
+                    [label]="'inventory.col.received_qty' | translate"
+                    [value]="receivedValue(line)"
+                    (valueChange)="setReceived(line.id, $event)"
+                  />
+                  <app-inventory-field-error
+                    [errorId]="'inventory-transfer-receive-input-received-' + line.id + '-error'"
+                    [message]="lineError(line.id, 'received_qty')"
+                    field="received_qty"
+                  />
+                </div>
+                <div>
+                  <app-sharp-input
+                    [inputId]="'inventory-transfer-receive-input-damaged-' + line.id"
+                    type="number"
+                    [label]="'inventory.col.damaged_qty' | translate"
+                    [value]="damagedValue(line)"
+                    (valueChange)="setDamaged(line.id, $event)"
+                  />
+                  <app-inventory-field-error
+                    [errorId]="'inventory-transfer-receive-input-damaged-' + line.id + '-error'"
+                    [message]="lineError(line.id, 'damaged_qty')"
+                    field="damaged_qty"
+                  />
+                </div>
+                <div>
+                  <app-sharp-input
+                    [inputId]="'inventory-transfer-receive-input-reason-' + line.id"
+                    type="text"
+                    [label]="'inventory.col.reason_code' | translate"
+                    [placeholder]="'inventory.transfer.receive.reason_placeholder' | translate"
+                    [value]="reasonValue(line)"
+                    (valueChange)="setReason(line.id, $event)"
+                  />
+                  <app-inventory-field-error
+                    [errorId]="'inventory-transfer-receive-input-reason-' + line.id + '-error'"
+                    [message]="lineError(line.id, 'reason_code')"
+                    field="reason_code"
+                  />
+                </div>
+                @if (showToBin()) {
+                  <div>
+                    <app-inventory-bin-picker
+                      [inputId]="'inventory-transfer-receive-input-bin-' + line.id"
+                      [warehouseId]="v.to_warehouse_id || ''"
+                      [value]="receiveBinIds()[line.id] || ''"
+                      (valueChange)="setReceiveBin(line.id, $event.binId)"
+                    />
+                    <app-inventory-field-error
+                      [errorId]="'inventory-transfer-receive-input-bin-' + line.id + '-error'"
+                      [message]="lineError(line.id, 'bin_id')"
+                      field="bin_id"
+                    />
+                  </div>
+                }
+              </div>
+              @if (lineErrorSummary(line.id); as lineErr) {
+                <p [id]="'inventory-transfer-receive-error-' + line.id" role="alert" class="border border-danger/40 px-1.5 py-0.5 text-[11px] text-danger">{{ lineErr }}</p>
+              }
+            </div>
+          }
+        </div>
+      } @else if (status() === 'IN_TRANSIT' && step() === 2) {
+        <div id="inventory-transfer-confirm-receive" class="space-y-1.5 border border-default bg-surface-muted p-2 text-xs">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-muted">{{ 'inventory.transfer.confirm.receive_title' | translate }}</div>
+          <div class="grid grid-cols-1 gap-0.5 sm:grid-cols-2">
+            <div><span class="text-muted">{{ 'inventory.col.from_warehouse' | translate }}:</span> <span class="text-ink">{{ v.from_warehouse_code || '' }} - {{ v.from_warehouse_name || '' }}</span></div>
+            <div><span class="text-muted">{{ 'inventory.col.to_warehouse' | translate }}:</span> <span class="text-ink">{{ v.to_warehouse_code || '' }} - {{ v.to_warehouse_name || '' }}</span></div>
+          </div>
+          @for (line of lines(); track line.id) {
+            <div class="flex flex-wrap items-center justify-between gap-1 border-b border-default py-0.5">
+              <span class="font-mono">{{ line.sku_code || '' }} - {{ line.sku_name || '' }}</span>
+              <span class="text-muted">
+                {{ 'inventory.col.dispatched_qty' | translate }}: {{ qtyText(line.base_qty ?? line.qty) }}
+                · {{ 'inventory.col.received_qty' | translate }}: {{ qtyText(receivedValue(line)) }}
+                · {{ 'inventory.col.damaged_qty' | translate }}: {{ qtyText(damagedValue(line)) }}
+              </span>
+            </div>
+          }
+          <p class="text-[11px] text-warning">{{ 'inventory.transfer.receive.discrepancy_warning' | translate }}</p>
+          @if (confirmError()) {
+            <p id="inventory-transfer-confirm-error" role="alert" class="text-[11px] text-danger">{{ confirmError() }}</p>
+          }
+          <app-sharp-button
+            buttonId="inventory-transfer-btn-receive"
+            size="sm"
+            shape="sharp"
+            variant="primary"
+            [disabled]="busy() || !canPost()"
+            [title]="!canPost() ? ('COMMON_PERMISSION_REQUIRED' | translate) : ''"
+            (clicked)="receive()"
+          >
+            {{ 'inventory.transfer.btn.receive' | translate }}
+          </app-sharp-button>
+        </div>
+      } @else if (status() === 'IN_TRANSIT' && step() === 3) {
+        <div id="inventory-transfer-step-3-summary" class="space-y-1 text-xs">
+          <div class="border-b border-default py-0.5">
+            <span class="text-muted">{{ 'inventory.col.status' | translate }}:</span>
+            <span class="text-ink">{{ ('enum.inventory.voucher_status.' + status()) | translate }}</span>
+          </div>
+          @if (confirmError()) {
+            <p id="inventory-transfer-confirm-error" role="alert" class="text-[11px] text-danger">{{ confirmError() }}</p>
+          }
+        </div>
+      } @else {
+        <div id="inventory-transfer-step-3-summary" class="space-y-1.5 text-xs">
+          <div class="grid grid-cols-1 gap-0.5 sm:grid-cols-2">
+            <div><span class="text-muted">{{ 'inventory.col.voucher_no' | translate }}:</span> <span class="font-mono text-ink">{{ v.voucher_no }}</span></div>
+            <div><span class="text-muted">{{ 'inventory.col.status' | translate }}:</span> <span class="text-ink">{{ ('enum.inventory.voucher_status.' + v.status) | translate }}</span></div>
+            <div><span class="text-muted">{{ 'inventory.col.from_warehouse' | translate }}:</span> <span class="text-ink">{{ v.from_warehouse_code || '' }} - {{ v.from_warehouse_name || '' }}</span></div>
+            <div><span class="text-muted">{{ 'inventory.col.to_warehouse' | translate }}:</span> <span class="text-ink">{{ v.to_warehouse_code || '' }} - {{ v.to_warehouse_name || '' }}</span></div>
+            <div><span class="text-muted">{{ 'inventory.col.posting_at' | translate }}:</span> <span class="font-mono text-ink">{{ dateText(v.posting_at) }}</span></div>
+          </div>
+          @for (line of lines(); track line.id) {
+            <div [id]="'inventory-transfer-dispatch-row-' + line.id" class="grid grid-cols-1 gap-0.5 border-b border-default py-0.5 sm:grid-cols-4">
+              <span class="font-mono">{{ line.sku_code || '' }}</span>
+              <span>{{ line.sku_name || '' }}</span>
+              <span>{{ 'inventory.col.dispatched_qty' | translate }}: {{ qtyText(line.base_qty ?? line.qty) }}</span>
+              <span>{{ 'inventory.col.received_qty' | translate }}: {{ qtyText(line.received_qty) }}</span>
+            </div>
+          }
+
+          <div class="space-y-1">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-muted">{{ 'inventory.transfer.discrepancy.title' | translate }}</div>
+            @if (!discrepancies().length) {
+              <div id="inventory-transfer-discrepancy-empty" class="text-[11px] text-muted">{{ 'inventory.transfer.discrepancy.empty' | translate }}</div>
+            } @else {
+              <div id="inventory-transfer-discrepancy-table" class="space-y-0.5 border border-default p-1">
+                @for (disc of discrepancies(); track disc.id) {
+                  <div [id]="'inventory-transfer-discrepancy-row-' + disc.id" class="grid grid-cols-1 gap-0.5 border-b border-default py-0.5 sm:grid-cols-6">
+                    <span class="text-muted">{{ disc.line_no ?? '' }}</span>
+                    <span class="font-mono">{{ disc.sku_code || '' }}</span>
+                    <span>{{ disc.lot_no || ('inventory.lot.no_lot' | translate) }}</span>
+                    <span>{{ 'inventory.transfer.discrepancy.col.dispatched' | translate }}: {{ qtyText(disc.dispatched_qty) }} / {{ 'inventory.col.received_qty' | translate }}: {{ qtyText(disc.received_qty) }} / {{ 'inventory.col.damaged_qty' | translate }}: {{ qtyText(disc.damaged_qty) }}</span>
+                    <span>{{ 'inventory.transfer.discrepancy.diff' | translate }}: {{ qtyText(disc.discrepancy_qty) }}</span>
+                    <span class="flex flex-wrap items-center gap-1">
+                      <span>{{ discrepancyLabel(disc.resolution_status) }}</span>
+                      <span class="text-muted">{{ disc.reason_code || '' }}</span>
+                      @if (disc.resolved_by_name || disc.resolution_status !== 'OPEN') {
+                        <span class="text-muted">{{ resolvedByText(disc.resolved_by_name) }}</span>
+                      }
+                      @if (disc.resolution_status === 'OPEN' && canApprove()) {
+                        <app-sharp-button
+                          [buttonId]="'inventory-transfer-btn-resolve-' + disc.id"
+                          size="sm"
+                          shape="sharp"
+                          variant="outline"
+                          (clicked)="openResolve(disc.line_id)"
+                        >
+                          {{ 'inventory.transfer.btn.resolve' | translate }}
+                        </app-sharp-button>
+                      }
+                    </span>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+
+          @if (confirmError()) {
+            <p id="inventory-transfer-confirm-error" role="alert" class="border border-danger/40 px-2 py-1 text-xs text-danger">{{ confirmError() }}</p>
+          }
+
+          <div class="flex flex-wrap items-center gap-1.5">
+            @if (status() === 'POSTED' && canApprove()) {
+              <app-sharp-button buttonId="inventory-transfer-action-reverse" size="sm" shape="sharp" variant="outline" (clicked)="goToReverse()">
+                {{ 'inventory.reverse.title' | translate }}
+              </app-sharp-button>
+            }
+            @if (v.reversal_voucher_id) {
+              <app-sharp-button buttonId="inventory-transfer-action-open-reversal" size="sm" shape="sharp" variant="outline" (clicked)="openLinkedVoucher(v.reversal_voucher_id)">
+                {{ 'inventory.reverse.btn.open_reversal' | translate }}
+              </app-sharp-button>
+            }
+            @if (v.reversal_of_id) {
+              <app-sharp-button buttonId="inventory-transfer-btn-open-original" size="sm" shape="sharp" variant="outline" (clicked)="openLinkedVoucher(v.reversal_of_id)">
+                {{ 'inventory.reverse.btn.open_original' | translate }}
+              </app-sharp-button>
+            }
+            @if (canAudit()) {
+              <app-sharp-button buttonId="inventory-transfer-btn-audit" size="sm" shape="sharp" variant="outline" (clicked)="audit()">
+                {{ 'inventory.action.audit' | translate }}
+              </app-sharp-button>
+            }
+          </div>
+        </div>
+      }
+    }
+  </div>
+
+  <div drawer-footer class="flex flex-wrap items-center gap-2">
+    <app-sharp-button buttonId="inventory-transfer-drawer-close" size="sm" shape="sharp" variant="outline" (clicked)="requestClose()">
+      {{ 'COMMON_CLOSE' | translate }}
+    </app-sharp-button>
+  </div>
+</app-drawer>
+
+@if (resolveTarget(); as target) {
+  <app-drawer
+    [isOpen]="true"
+    panelId="inventory-transfer-resolve-drawer-panel"
+    [title]="'inventory.transfer.resolve.title' | translate"
+    width="w-screen max-w-lg"
+    [zIndex]="55"
+    (close)="closeResolve()"
+  >
+    <div class="space-y-1.5 p-2 text-xs">
+      <div class="grid grid-cols-1 gap-0.5 border-b border-default pb-1 sm:grid-cols-2">
+        <div><span class="text-muted">{{ 'inventory.col.sku' | translate }}:</span> <span class="font-mono text-ink">{{ target.sku_code || '' }}</span></div>
+        <div><span class="text-muted">{{ 'inventory.col.lot' | translate }}:</span> <span class="text-ink">{{ target.lot_no || ('inventory.lot.no_lot' | translate) }}</span></div>
+        <div><span class="text-muted">{{ 'inventory.col.dispatched_qty' | translate }}:</span> <span class="text-ink">{{ qtyText(target.dispatched_qty) }}</span></div>
+        <div><span class="text-muted">{{ 'inventory.col.received_qty' | translate }}:</span> <span class="text-ink">{{ qtyText(target.received_qty) }}</span></div>
+        <div><span class="text-muted">{{ 'inventory.col.damaged_qty' | translate }}:</span> <span class="text-ink">{{ qtyText(target.damaged_qty) }}</span></div>
+        <div><span class="text-muted">{{ 'inventory.transfer.discrepancy.diff' | translate }}:</span> <span class="text-ink">{{ qtyText(target.discrepancy_qty) }}</span></div>
+      </div>
+      <p class="text-[11px] text-muted">{{ 'inventory.transfer.resolve.sod_hint' | translate }}</p>
+      <p class="text-[11px] text-muted">{{ 'inventory.transfer.resolve.no_stock_note' | translate }}</p>
+
+      <app-sharp-select
+        inputId="inventory-transfer-resolve-input-resolution"
+        [label]="'inventory.transfer.resolve.field.resolution' | translate"
+        [options]="resolutionOptions"
+        [value]="resolution()"
+        (valueChange)="resolution.set($event)"
+      />
+      <div>
+        <app-sharp-textarea
+          inputId="inventory-transfer-resolve-input-reason"
+          [label]="'inventory.transfer.resolve.field.reason' | translate"
+          [placeholder]="'inventory.transfer.resolve.reason_placeholder' | translate"
+          [value]="resolveReason()"
+          (valueChange)="resolveReason.set($event)"
+        />
+        @if (resolveError()) {
+          <p id="inventory-transfer-resolve-error" role="alert" class="mt-1 border border-danger/40 px-2 py-1 text-xs text-danger">{{ resolveError() }}</p>
+        }
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5">
+        <app-sharp-button
+          buttonId="inventory-transfer-resolve-btn-confirm"
+          size="sm"
+          shape="sharp"
+          variant="primary"
+          [disabled]="busy() || !canApprove()"
+          (clicked)="submitResolve()"
+        >
+          {{ 'inventory.transfer.resolve.btn.confirm' | translate }}
+        </app-sharp-button>
+        <app-sharp-button buttonId="inventory-transfer-resolve-btn-cancel" size="sm" shape="sharp" variant="outline" (clicked)="closeResolve()">
+          {{ 'COMMON_CANCEL' | translate }}
+        </app-sharp-button>
+      </div>
+    </div>
+  </app-drawer>
+}

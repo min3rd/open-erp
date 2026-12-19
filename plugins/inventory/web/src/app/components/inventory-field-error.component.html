@@ -1,0 +1,5 @@
+@if (message()) {
+  <p [id]="errorId()" role="alert" class="text-[11px] text-danger" [attr.data-field]="field() || null">
+    {{ message() }}
+  </p>
+}

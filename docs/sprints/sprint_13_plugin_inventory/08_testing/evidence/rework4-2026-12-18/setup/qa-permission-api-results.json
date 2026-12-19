@@ -1,0 +1,3976 @@
+{
+  "runAt": "2026-12-18T11:08:23.003Z",
+  "task": "TASK-770 — QA Rework 4 Lượt 1 (setup/seed/permission API matrix)",
+  "baseline": {
+    "capturedAt": "2026-12-18T11:08:23.003Z",
+    "head": "4b4bdda62dd1d89e7f59faa368e457eb61962b5a",
+    "webLoginHttp": 200,
+    "healthReadyHttp": 200,
+    "healthStatus": "UP",
+    "containers": {
+      "openerp-web": "Up 30 minutes (healthy)",
+      "openerp-backend": "Up 2 hours (healthy)",
+      "openerp-postgres-primary": "Up 8 hours (healthy)",
+      "openerp-redis": "Up 8 hours (healthy)"
+    }
+  },
+  "environment": {
+    "backend": "http://localhost:8088",
+    "web": "http://localhost:8080",
+    "tenant": "28482da4-16b0-4c2f-8f3f-f0f2cc9a8c78",
+    "tenantSlug": "qa-s22-demo",
+    "db": "openerp (no reset)",
+    "flyway": "V12.12.0 (no new migration)"
+  },
+  "mechanism": {
+    "roles": "IAM REST API POST /api/v1/iam/roles + PUT /api/v1/iam/roles/{id}/permissions (permission_ids from GET /api/v1/iam/permissions)",
+    "users": "Documented fixture-user pattern: clone admin password hash into users/user_credentials/user_tenants (QA tenant qa-s22-demo only, role MEMBER); role assignment via POST /api/v1/iam/roles/{id}/users; dedicated per-user test password set via POST /api/v1/account/change-password (password stored only in local .tmp state, never in evidence/logs); no SQL into roles/role_permissions/user_roles/permissions",
+    "probes": "Safe non-mutating probes only: GET reads; writes use zero UUID or invalid payloads returning 400/404/409/422 without mutation"
+  },
+  "adminBaseline": {
+    "dbTenantAdminInventoryPerms": 16,
+    "jwtInventoryPerms": 16,
+    "jwtIncludesLegacyStockWrite": true,
+    "overviewEffectivePerms": [
+      "inventory:audit:read",
+      "inventory:config:manage",
+      "inventory:cost:view",
+      "inventory:period:manage",
+      "inventory:reservation:manage",
+      "inventory:sku:manage",
+      "inventory:sku:read",
+      "inventory:stock:read",
+      "inventory:stocktake:manage",
+      "inventory:voucher:approve",
+      "inventory:voucher:manage",
+      "inventory:voucher:post",
+      "inventory:voucher:read",
+      "inventory:warehouse:manage",
+      "inventory:warehouse:read"
+    ],
+    "overviewCount": 15,
+    "overviewExcludesLegacyStockWrite": true,
+    "effective15": [
+      "inventory:audit:read",
+      "inventory:config:manage",
+      "inventory:cost:view",
+      "inventory:period:manage",
+      "inventory:reservation:manage",
+      "inventory:sku:manage",
+      "inventory:sku:read",
+      "inventory:stock:read",
+      "inventory:stocktake:manage",
+      "inventory:voucher:approve",
+      "inventory:voucher:manage",
+      "inventory:voucher:post",
+      "inventory:voucher:read",
+      "inventory:warehouse:manage",
+      "inventory:warehouse:read"
+    ]
+  },
+  "roles": [
+    {
+      "key": "V1",
+      "code": "QA4_V1_SYSADMIN",
+      "roleId": "b19fd58f-a68f-436b-994a-c98d35ff1df2",
+      "userId": "a4d00000-0000-4000-8000-000000000001",
+      "email": "qa4-v1@example.com",
+      "grantedInventoryPerms": [
+        "inventory:audit:read",
+        "inventory:config:manage",
+        "inventory:period:manage",
+        "inventory:sku:read",
+        "inventory:stock:read",
+        "inventory:voucher:read",
+        "inventory:warehouse:read"
+      ],
+      "grantedCorePerms": [
+        "core:module:manage",
+        "core:module:read",
+        "core:permission:read",
+        "core:role:manage",
+        "core:role:read",
+        "core:user:read"
+      ],
+      "actualJwt": {
+        "inventoryPerms": [
+          "inventory:audit:read",
+          "inventory:config:manage",
+          "inventory:period:manage",
+          "inventory:sku:read",
+          "inventory:stock:read",
+          "inventory:voucher:read",
+          "inventory:warehouse:read"
+        ],
+        "corePerms": [
+          "core:module:manage",
+          "core:module:read",
+          "core:permission:read",
+          "core:role:manage",
+          "core:role:read",
+          "core:user:read"
+        ],
+        "roleClaim": "MEMBER",
+        "total": 13
+      }
+    },
+    {
+      "key": "V2",
+      "code": "QA4_V2_WAREHOUSE_ADMIN",
+      "roleId": "e9bdecd7-2481-45d1-b42c-460ecb333990",
+      "userId": "a4d00000-0000-4000-8000-000000000002",
+      "email": "qa4-v2@example.com",
+      "grantedInventoryPerms": [
+        "inventory:audit:read",
+        "inventory:config:manage",
+        "inventory:period:manage",
+        "inventory:sku:manage",
+        "inventory:sku:read",
+        "inventory:stock:read",
+        "inventory:stocktake:manage",
+        "inventory:voucher:read",
+        "inventory:warehouse:manage",
+        "inventory:warehouse:read"
+      ],
+      "grantedCorePerms": [],
+      "actualJwt": {
+        "inventoryPerms": [
+          "inventory:audit:read",
+          "inventory:config:manage",
+          "inventory:period:manage",
+          "inventory:sku:manage",
+          "inventory:sku:read",
+          "inventory:stock:read",
+          "inventory:stocktake:manage",
+          "inventory:voucher:read",
+          "inventory:warehouse:manage",
+          "inventory:warehouse:read"
+        ],
+        "corePerms": [],
+        "roleClaim": "MEMBER",
+        "total": 10
+      }
+    },
+    {
+      "key": "V3",
+      "code": "QA4_V3_OPS_MANAGER",
+      "roleId": "913da242-9d1f-4b54-9c12-da97469f8499",
+      "userId": "a4d00000-0000-4000-8000-000000000003",
+      "email": "qa4-v3@example.com",
+      "grantedInventoryPerms": [
+        "inventory:audit:read",
+        "inventory:cost:view",
+        "inventory:period:manage",
+        "inventory:reservation:manage",
+        "inventory:sku:read",
+        "inventory:stock:read",
+        "inventory:stocktake:manage",
+        "inventory:voucher:approve",
+        "inventory:voucher:post",
+        "inventory:voucher:read",
+        "inventory:warehouse:read"
+      ],
+      "grantedCorePerms": [],
+      "actualJwt": {
+        "inventoryPerms": [
+          "inventory:audit:read",
+          "inventory:cost:view",
+          "inventory:period:manage",
+          "inventory:reservation:manage",
+          "inventory:sku:read",
+          "inventory:stock:read",
+          "inventory:stocktake:manage",
+          "inventory:voucher:approve",
+          "inventory:voucher:post",
+          "inventory:voucher:read",
+          "inventory:warehouse:read"
+        ],
+        "corePerms": [],
+        "roleClaim": "MEMBER",
+        "total": 11
+      }
+    },
+    {
+      "key": "V4",
+      "code": "QA4_V4_OPS_STAFF",
+      "roleId": "8778eb70-431f-4117-85d4-c126dde1e7e4",
+      "userId": "a4d00000-0000-4000-8000-000000000004",
+      "email": "qa4-v4@example.com",
+      "grantedInventoryPerms": [
+        "inventory:reservation:manage",
+        "inventory:sku:read",
+        "inventory:stock:read",
+        "inventory:stocktake:manage",
+        "inventory:voucher:manage",
+        "inventory:voucher:post",
+        "inventory:voucher:read",
+        "inventory:warehouse:read"
+      ],
+      "grantedCorePerms": [],
+      "actualJwt": {
+        "inventoryPerms": [
+          "inventory:reservation:manage",
+          "inventory:sku:read",
+          "inventory:stock:read",
+          "inventory:stocktake:manage",
+          "inventory:voucher:manage",
+          "inventory:voucher:post",
+          "inventory:voucher:read",
+          "inventory:warehouse:read"
+        ],
+        "corePerms": [],
+        "roleClaim": "MEMBER",
+        "total": 8
+      }
+    },
+    {
+      "key": "NEG",
+      "code": "QA4_NEG_STOCK_WRITE",
+      "roleId": "a4614860-488e-4a36-8766-a2921ca2fe61",
+      "userId": "a4d00000-0000-4000-8000-000000000005",
+      "email": "qa4-neg@example.com",
+      "grantedInventoryPerms": [
+        "inventory:stock:write"
+      ],
+      "grantedCorePerms": [],
+      "actualJwt": {
+        "inventoryPerms": [
+          "inventory:stock:write"
+        ],
+        "corePerms": [],
+        "roleClaim": "MEMBER",
+        "total": 1
+      }
+    }
+  ],
+  "overviewChecks": [
+    {
+      "role": "V1",
+      "status": 200,
+      "code": "INV_WORKSPACE_OVERVIEW_SUCCESS",
+      "permissions": [
+        "inventory:audit:read",
+        "inventory:config:manage",
+        "inventory:period:manage",
+        "inventory:sku:read",
+        "inventory:stock:read",
+        "inventory:voucher:read",
+        "inventory:warehouse:read"
+      ],
+      "permissionsOk": true,
+      "blocks": {
+        "receipts": {
+          "expect": true,
+          "present": true
+        },
+        "issues": {
+          "expect": true,
+          "present": true
+        },
+        "transfers": {
+          "expect": true,
+          "present": true
+        },
+        "stocktakes": {
+          "expect": true,
+          "present": true
+        },
+        "master_data": {
+          "expect": true,
+          "present": true
+        },
+        "policy": {
+          "expect": true,
+          "present": true
+        },
+        "controls": {
+          "expect": true,
+          "present": true
+        },
+        "recent_audit": {
+          "expect": true,
+          "present": true
+        }
+      },
+      "blocksOk": true,
+      "dataKeys": [
+        "generated_at",
+        "permissions",
+        "receipts",
+        "issues",
+        "transfers",
+        "stocktakes",
+        "master_data",
+        "policy",
+        "controls",
+        "recent_audit"
+      ],
+      "verdict": "Pass"
+    },
+    {
+      "role": "V2",
+      "status": 200,
+      "code": "INV_WORKSPACE_OVERVIEW_SUCCESS",
+      "permissions": [
+        "inventory:audit:read",
+        "inventory:config:manage",
+        "inventory:period:manage",
+        "inventory:sku:manage",
+        "inventory:sku:read",
+        "inventory:stock:read",
+        "inventory:stocktake:manage",
+        "inventory:voucher:read",
+        "inventory:warehouse:manage",
+        "inventory:warehouse:read"
+      ],
+      "permissionsOk": true,
+      "blocks": {
+        "receipts": {
+          "expect": true,
+          "present": true
+        },
+        "issues": {
+          "expect": true,
+          "present": true
+        },
+        "transfers": {
+          "expect": true,
+          "present": true
+        },
+        "stocktakes": {
+          "expect": true,
+          "present": true
+        },
+        "master_data": {
+          "expect": true,
+          "present": true
+        },
+        "policy": {
+          "expect": true,
+          "present": true
+        },
+        "controls": {
+          "expect": true,
+          "present": true
+        },
+        "recent_audit": {
+          "expect": true,
+          "present": true
+        }
+      },
+      "blocksOk": true,
+      "dataKeys": [
+        "generated_at",
+        "permissions",
+        "receipts",
+        "issues",
+        "transfers",
+        "stocktakes",
+        "master_data",
+        "policy",
+        "controls",
+        "recent_audit"
+      ],
+      "verdict": "Pass"
+    },
+    {
+      "role": "V3",
+      "status": 200,
+      "code": "INV_WORKSPACE_OVERVIEW_SUCCESS",
+      "permissions": [
+        "inventory:audit:read",
+        "inventory:cost:view",
+        "inventory:period:manage",
+        "inventory:reservation:manage",
+        "inventory:sku:read",
+        "inventory:stock:read",
+        "inventory:stocktake:manage",
+        "inventory:voucher:approve",
+        "inventory:voucher:post",
+        "inventory:voucher:read",
+        "inventory:warehouse:read"
+      ],
+      "permissionsOk": true,
+      "blocks": {
+        "receipts": {
+          "expect": true,
+          "present": true
+        },
+        "issues": {
+          "expect": true,
+          "present": true
+        },
+        "transfers": {
+          "expect": true,
+          "present": true
+        },
+        "stocktakes": {
+          "expect": true,
+          "present": true
+        },
+        "master_data": {
+          "expect": true,
+          "present": true
+        },
+        "policy": {
+          "expect": false,
+          "present": false
+        },
+        "controls": {
+          "expect": true,
+          "present": true
+        },
+        "recent_audit": {
+          "expect": true,
+          "present": true
+        }
+      },
+      "blocksOk": true,
+      "dataKeys": [
+        "generated_at",
+        "permissions",
+        "receipts",
+        "issues",
+        "transfers",
+        "stocktakes",
+        "master_data",
+        "controls",
+        "recent_audit"
+      ],
+      "verdict": "Pass"
+    },
+    {
+      "role": "V4",
+      "status": 200,
+      "code": "INV_WORKSPACE_OVERVIEW_SUCCESS",
+      "permissions": [
+        "inventory:reservation:manage",
+        "inventory:sku:read",
+        "inventory:stock:read",
+        "inventory:stocktake:manage",
+        "inventory:voucher:manage",
+        "inventory:voucher:post",
+        "inventory:voucher:read",
+        "inventory:warehouse:read"
+      ],
+      "permissionsOk": true,
+      "blocks": {
+        "receipts": {
+          "expect": true,
+          "present": true
+        },
+        "issues": {
+          "expect": true,
+          "present": true
+        },
+        "transfers": {
+          "expect": true,
+          "present": true
+        },
+        "stocktakes": {
+          "expect": true,
+          "present": true
+        },
+        "master_data": {
+          "expect": true,
+          "present": true
+        },
+        "policy": {
+          "expect": false,
+          "present": false
+        },
+        "controls": {
+          "expect": false,
+          "present": false
+        },
+        "recent_audit": {
+          "expect": false,
+          "present": false
+        }
+      },
+      "blocksOk": true,
+      "dataKeys": [
+        "generated_at",
+        "permissions",
+        "receipts",
+        "issues",
+        "transfers",
+        "stocktakes",
+        "master_data"
+      ],
+      "verdict": "Pass"
+    },
+    {
+      "role": "NEG",
+      "status": 403,
+      "code": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    }
+  ],
+  "matrixSummary": {
+    "total": 265,
+    "pass": 265,
+    "fail": 0,
+    "probes": 53,
+    "roles": 5
+  },
+  "matrixChecks": [
+    {
+      "role": "V1",
+      "probe": "overview",
+      "method": "GET",
+      "path": "/api/v1/inventory/workspace/overview",
+      "requiredPermission": "inventory:stock:read",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "INV_WORKSPACE_OVERVIEW_SUCCESS",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V1",
+      "probe": "branches",
+      "method": "GET",
+      "path": "/api/v1/inventory/workspace/branches",
+      "requiredPermission": "inventory:warehouse:read",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "INV_BRANCH_OPTIONS_SUCCESS",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V1",
+      "probe": "warehouses.list",
+      "method": "GET",
+      "path": "/api/v1/inventory/warehouses?page=0&size=5",
+      "requiredPermission": "inventory:warehouse:read",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "INV_WAREHOUSE_LIST_SUCCESS",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V1",
+      "probe": "skus.list",
+      "method": "GET",
+      "path": "/api/v1/inventory/skus?page=0&size=5",
+      "requiredPermission": "inventory:sku:read",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "INV_SKU_LIST_SUCCESS",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V1",
+      "probe": "lots.list",
+      "method": "GET",
+      "path": "/api/v1/inventory/lots?page=0&size=5",
+      "requiredPermission": "inventory:sku:read",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "INV_LOT_LIST_SUCCESS",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V1",
+      "probe": "serials.list",
+      "method": "GET",
+      "path": "/api/v1/inventory/serials?page=0&size=5",
+      "requiredPermission": "inventory:sku:read",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "INV_SERIAL_LIST_SUCCESS",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V1",
+      "probe": "skus.uoms",
+      "method": "GET",
+      "path": "/api/v1/inventory/skus/00000000-0000-0000-0000-000000000000/uoms",
+      "requiredPermission": "inventory:sku:read",
+      "expected": "allowed -> 404",
+      "actualStatus": 404,
+      "actualCode": "INV_SKU_NOT_FOUND",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V1",
+      "probe": "stock.balances",
+      "method": "GET",
+      "path": "/api/v1/inventory/stock-balances?page=0&size=5",
+      "requiredPermission": "inventory:stock:read",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "INV_BALANCE_LIST_SUCCESS",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V1",
+      "probe": "stock.card",
+      "method": "GET",
+      "path": "/api/v1/inventory/stock-card?sku_id=00000000-0000-0000-0000-000000000000",
+      "requiredPermission": "inventory:stock:read",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "INV_STOCK_CARD_SUCCESS",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V1",
+      "probe": "scan",
+      "method": "GET",
+      "path": "/api/v1/inventory/scan?q=__qa4_no_match__",
+      "requiredPermission": "inventory:stock:read",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "INV_SCAN_SUCCESS",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V1",
+      "probe": "reports.xnt",
+      "method": "GET",
+      "path": "/api/v1/inventory/reports/xnt?from=2026-01-01T00:00:00Z&to=2026-12-31T23:59:59Z",
+      "requiredPermission": "inventory:stock:read",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "INV_XNT_REPORT_SUCCESS",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V1",
+      "probe": "reports.aging",
+      "method": "GET",
+      "path": "/api/v1/inventory/reports/aging?from=2026-01-01T00:00:00Z&to=2026-12-31T23:59:59Z",
+      "requiredPermission": "inventory:stock:read",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "INV_AGING_REPORT_SUCCESS",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V1",
+      "probe": "reports.xnt.export.csv",
+      "method": "GET",
+      "path": "/api/v1/inventory/reports/xnt/export?from=2026-01-01T00:00:00Z&to=2026-12-31T23:59:59Z&format=csv",
+      "requiredPermission": "inventory:stock:read",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "CSV",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V1",
+      "probe": "receipts.list",
+      "method": "GET",
+      "path": "/api/v1/inventory/receipts?page=0&size=5",
+      "requiredPermission": "inventory:voucher:read",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "INV_RECEIPT_LIST_SUCCESS",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V1",
+      "probe": "issues.list",
+      "method": "GET",
+      "path": "/api/v1/inventory/issues?page=0&size=5",
+      "requiredPermission": "inventory:voucher:read",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "INV_ISSUE_LIST_SUCCESS",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V1",
+      "probe": "transfers.list",
+      "method": "GET",
+      "path": "/api/v1/inventory/transfers?page=0&size=5",
+      "requiredPermission": "inventory:voucher:read",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "INV_TRANSFER_LIST_SUCCESS",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V1",
+      "probe": "transfers.get",
+      "method": "GET",
+      "path": "/api/v1/inventory/transfers/00000000-0000-0000-0000-000000000000",
+      "requiredPermission": "inventory:voucher:read",
+      "expected": "allowed -> 404",
+      "actualStatus": 404,
+      "actualCode": "ERR_VOUCHER_NOT_FOUND",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V1",
+      "probe": "transfers.lines",
+      "method": "GET",
+      "path": "/api/v1/inventory/transfers/00000000-0000-0000-0000-000000000000/lines",
+      "requiredPermission": "inventory:voucher:read",
+      "expected": "allowed -> 404",
+      "actualStatus": 404,
+      "actualCode": "ERR_VOUCHER_NOT_FOUND",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V1",
+      "probe": "transfers.discrepancies",
+      "method": "GET",
+      "path": "/api/v1/inventory/transfers/00000000-0000-0000-0000-000000000000/discrepancies",
+      "requiredPermission": "inventory:voucher:read",
+      "expected": "allowed -> 404",
+      "actualStatus": 404,
+      "actualCode": "ERR_VOUCHER_NOT_FOUND",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V1",
+      "probe": "stocktakes.list",
+      "method": "GET",
+      "path": "/api/v1/inventory/stocktakes?page=0&size=5",
+      "requiredPermission": "inventory:voucher:read",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "INV_STOCKTAKE_LIST_SUCCESS",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V1",
+      "probe": "config.get",
+      "method": "GET",
+      "path": "/api/v1/inventory/config",
+      "requiredPermission": "inventory:config:manage",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "INV_CONFIG_GET_SUCCESS",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V1",
+      "probe": "periods.list",
+      "method": "GET",
+      "path": "/api/v1/inventory/period-locks?page=0&size=5",
+      "requiredPermission": "inventory:period:manage",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "INV_PERIOD_LIST_SUCCESS",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V1",
+      "probe": "audit.list",
+      "method": "GET",
+      "path": "/api/v1/inventory/audit?page=0&size=5",
+      "requiredPermission": "inventory:audit:read",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "INV_AUDIT_LIST_SUCCESS",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V1",
+      "probe": "reservations.list",
+      "method": "GET",
+      "path": "/api/v1/inventory/reservations?page=0&size=5",
+      "requiredPermission": "inventory:reservation:manage",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V1",
+      "probe": "warehouses.status.probe",
+      "method": "PATCH",
+      "path": "/api/v1/inventory/warehouses/00000000-0000-0000-0000-000000000000/status",
+      "requiredPermission": "inventory:warehouse:manage",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V1",
+      "probe": "bins.freeze.probe",
+      "method": "PATCH",
+      "path": "/api/v1/inventory/bins/00000000-0000-0000-0000-000000000000/freeze",
+      "requiredPermission": "inventory:warehouse:manage",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V1",
+      "probe": "bins.default.probe",
+      "method": "PATCH",
+      "path": "/api/v1/inventory/bins/00000000-0000-0000-0000-000000000000/default",
+      "requiredPermission": "inventory:warehouse:manage",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V1",
+      "probe": "skus.create.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/skus",
+      "requiredPermission": "inventory:sku:manage",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V1",
+      "probe": "receipts.create.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/receipts",
+      "requiredPermission": "inventory:voucher:manage",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V1",
+      "probe": "issues.create.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/issues",
+      "requiredPermission": "inventory:voucher:manage",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V1",
+      "probe": "transfers.create.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/transfers",
+      "requiredPermission": "inventory:voucher:manage",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V1",
+      "probe": "stocktakes.create.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/stocktakes",
+      "requiredPermission": "inventory:stocktake:manage",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V1",
+      "probe": "stocktakes.lines.probe",
+      "method": "GET",
+      "path": "/api/v1/inventory/stocktakes/00000000-0000-0000-0000-000000000000/lines",
+      "requiredPermission": "inventory:stocktake:manage",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V1",
+      "probe": "stocktakes.start.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/stocktakes/00000000-0000-0000-0000-000000000000/start",
+      "requiredPermission": "inventory:stocktake:manage",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V1",
+      "probe": "stocktakes.counts.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/stocktakes/00000000-0000-0000-0000-000000000000/counts",
+      "requiredPermission": "inventory:stocktake:manage",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V1",
+      "probe": "stocktakes.review.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/stocktakes/00000000-0000-0000-0000-000000000000/review",
+      "requiredPermission": "inventory:stocktake:manage",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V1",
+      "probe": "receipts.receive.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/receipts/00000000-0000-0000-0000-000000000000/receive",
+      "requiredPermission": "inventory:voucher:post",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V1",
+      "probe": "receipts.qc.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/receipts/00000000-0000-0000-0000-000000000000/qc",
+      "requiredPermission": "inventory:voucher:post",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V1",
+      "probe": "issues.pick.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/issues/00000000-0000-0000-0000-000000000000/pick",
+      "requiredPermission": "inventory:voucher:post",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V1",
+      "probe": "issues.post.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/issues/00000000-0000-0000-0000-000000000000/post",
+      "requiredPermission": "inventory:voucher:post",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V1",
+      "probe": "transfers.dispatch.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/transfers/00000000-0000-0000-0000-000000000000/dispatch",
+      "requiredPermission": "inventory:voucher:post",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V1",
+      "probe": "transfers.receive.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/transfers/00000000-0000-0000-0000-000000000000/receive",
+      "requiredPermission": "inventory:voucher:post",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V1",
+      "probe": "vouchers.reverse.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/vouchers/00000000-0000-0000-0000-000000000000/reverse",
+      "requiredPermission": "inventory:voucher:approve",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V1",
+      "probe": "stocktakes.approve.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/stocktakes/00000000-0000-0000-0000-000000000000/approve",
+      "requiredPermission": "inventory:voucher:approve",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V1",
+      "probe": "transfers.resolve.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/transfers/00000000-0000-0000-0000-000000000000/resolve-discrepancy",
+      "requiredPermission": "inventory:voucher:approve",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V1",
+      "probe": "config.put.invalid.probe",
+      "method": "PUT",
+      "path": "/api/v1/inventory/config",
+      "requiredPermission": "inventory:config:manage",
+      "expected": "allowed -> 400",
+      "actualStatus": 400,
+      "actualCode": "INV_VALIDATION_REQUIRED",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V1",
+      "probe": "periods.create.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/period-locks",
+      "requiredPermission": "inventory:period:manage",
+      "expected": "allowed -> 400",
+      "actualStatus": 400,
+      "actualCode": "INV_VALIDATION_REQUIRED",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V1",
+      "probe": "periods.unlock.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/period-locks/00000000-0000-0000-0000-000000000000/unlock",
+      "requiredPermission": "inventory:period:manage",
+      "expected": "allowed -> 400/404",
+      "actualStatus": 400,
+      "actualCode": "INV_PERIOD_UNLOCK_REASON_REQUIRED",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V1",
+      "probe": "core.roles.list",
+      "method": "GET",
+      "path": "/api/v1/iam/roles?page=0&size=5",
+      "requiredPermission": "core:role:read",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "IAM_ROLE_LIST_SUCCESS",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V1",
+      "probe": "core.permissions.list",
+      "method": "GET",
+      "path": "/api/v1/iam/permissions",
+      "requiredPermission": "core:permission:read",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "IAM_PERMISSION_LIST_SUCCESS",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V1",
+      "probe": "core.users.list",
+      "method": "GET",
+      "path": "/api/v1/iam/users?page=0&size=5",
+      "requiredPermission": "core:user:read",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "IAM_USER_LIST_SUCCESS",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V1",
+      "probe": "core.tenant.modules.list",
+      "method": "GET",
+      "path": "/api/v1/tenant/modules",
+      "requiredPermission": "core:module:read",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "TENANT_MODULE_LIST_SUCCESS",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V1",
+      "probe": "core.tenant.modules.manage.probe",
+      "method": "PUT",
+      "path": "/api/v1/tenant/modules/__qa4_no_such_module__",
+      "requiredPermission": "core:module:manage",
+      "expected": "allowed -> 400/404",
+      "actualStatus": 404,
+      "actualCode": "MODULE_NOT_FOUND",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V2",
+      "probe": "overview",
+      "method": "GET",
+      "path": "/api/v1/inventory/workspace/overview",
+      "requiredPermission": "inventory:stock:read",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "INV_WORKSPACE_OVERVIEW_SUCCESS",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V2",
+      "probe": "branches",
+      "method": "GET",
+      "path": "/api/v1/inventory/workspace/branches",
+      "requiredPermission": "inventory:warehouse:read",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "INV_BRANCH_OPTIONS_SUCCESS",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V2",
+      "probe": "warehouses.list",
+      "method": "GET",
+      "path": "/api/v1/inventory/warehouses?page=0&size=5",
+      "requiredPermission": "inventory:warehouse:read",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "INV_WAREHOUSE_LIST_SUCCESS",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V2",
+      "probe": "skus.list",
+      "method": "GET",
+      "path": "/api/v1/inventory/skus?page=0&size=5",
+      "requiredPermission": "inventory:sku:read",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "INV_SKU_LIST_SUCCESS",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V2",
+      "probe": "lots.list",
+      "method": "GET",
+      "path": "/api/v1/inventory/lots?page=0&size=5",
+      "requiredPermission": "inventory:sku:read",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "INV_LOT_LIST_SUCCESS",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V2",
+      "probe": "serials.list",
+      "method": "GET",
+      "path": "/api/v1/inventory/serials?page=0&size=5",
+      "requiredPermission": "inventory:sku:read",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "INV_SERIAL_LIST_SUCCESS",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V2",
+      "probe": "skus.uoms",
+      "method": "GET",
+      "path": "/api/v1/inventory/skus/00000000-0000-0000-0000-000000000000/uoms",
+      "requiredPermission": "inventory:sku:read",
+      "expected": "allowed -> 404",
+      "actualStatus": 404,
+      "actualCode": "INV_SKU_NOT_FOUND",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V2",
+      "probe": "stock.balances",
+      "method": "GET",
+      "path": "/api/v1/inventory/stock-balances?page=0&size=5",
+      "requiredPermission": "inventory:stock:read",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "INV_BALANCE_LIST_SUCCESS",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V2",
+      "probe": "stock.card",
+      "method": "GET",
+      "path": "/api/v1/inventory/stock-card?sku_id=00000000-0000-0000-0000-000000000000",
+      "requiredPermission": "inventory:stock:read",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "INV_STOCK_CARD_SUCCESS",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V2",
+      "probe": "scan",
+      "method": "GET",
+      "path": "/api/v1/inventory/scan?q=__qa4_no_match__",
+      "requiredPermission": "inventory:stock:read",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "INV_SCAN_SUCCESS",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V2",
+      "probe": "reports.xnt",
+      "method": "GET",
+      "path": "/api/v1/inventory/reports/xnt?from=2026-01-01T00:00:00Z&to=2026-12-31T23:59:59Z",
+      "requiredPermission": "inventory:stock:read",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "INV_XNT_REPORT_SUCCESS",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V2",
+      "probe": "reports.aging",
+      "method": "GET",
+      "path": "/api/v1/inventory/reports/aging?from=2026-01-01T00:00:00Z&to=2026-12-31T23:59:59Z",
+      "requiredPermission": "inventory:stock:read",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "INV_AGING_REPORT_SUCCESS",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V2",
+      "probe": "reports.xnt.export.csv",
+      "method": "GET",
+      "path": "/api/v1/inventory/reports/xnt/export?from=2026-01-01T00:00:00Z&to=2026-12-31T23:59:59Z&format=csv",
+      "requiredPermission": "inventory:stock:read",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "CSV",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V2",
+      "probe": "receipts.list",
+      "method": "GET",
+      "path": "/api/v1/inventory/receipts?page=0&size=5",
+      "requiredPermission": "inventory:voucher:read",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "INV_RECEIPT_LIST_SUCCESS",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V2",
+      "probe": "issues.list",
+      "method": "GET",
+      "path": "/api/v1/inventory/issues?page=0&size=5",
+      "requiredPermission": "inventory:voucher:read",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "INV_ISSUE_LIST_SUCCESS",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V2",
+      "probe": "transfers.list",
+      "method": "GET",
+      "path": "/api/v1/inventory/transfers?page=0&size=5",
+      "requiredPermission": "inventory:voucher:read",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "INV_TRANSFER_LIST_SUCCESS",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V2",
+      "probe": "transfers.get",
+      "method": "GET",
+      "path": "/api/v1/inventory/transfers/00000000-0000-0000-0000-000000000000",
+      "requiredPermission": "inventory:voucher:read",
+      "expected": "allowed -> 404",
+      "actualStatus": 404,
+      "actualCode": "ERR_VOUCHER_NOT_FOUND",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V2",
+      "probe": "transfers.lines",
+      "method": "GET",
+      "path": "/api/v1/inventory/transfers/00000000-0000-0000-0000-000000000000/lines",
+      "requiredPermission": "inventory:voucher:read",
+      "expected": "allowed -> 404",
+      "actualStatus": 404,
+      "actualCode": "ERR_VOUCHER_NOT_FOUND",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V2",
+      "probe": "transfers.discrepancies",
+      "method": "GET",
+      "path": "/api/v1/inventory/transfers/00000000-0000-0000-0000-000000000000/discrepancies",
+      "requiredPermission": "inventory:voucher:read",
+      "expected": "allowed -> 404",
+      "actualStatus": 404,
+      "actualCode": "ERR_VOUCHER_NOT_FOUND",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V2",
+      "probe": "stocktakes.list",
+      "method": "GET",
+      "path": "/api/v1/inventory/stocktakes?page=0&size=5",
+      "requiredPermission": "inventory:voucher:read",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "INV_STOCKTAKE_LIST_SUCCESS",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V2",
+      "probe": "config.get",
+      "method": "GET",
+      "path": "/api/v1/inventory/config",
+      "requiredPermission": "inventory:config:manage",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "INV_CONFIG_GET_SUCCESS",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V2",
+      "probe": "periods.list",
+      "method": "GET",
+      "path": "/api/v1/inventory/period-locks?page=0&size=5",
+      "requiredPermission": "inventory:period:manage",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "INV_PERIOD_LIST_SUCCESS",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V2",
+      "probe": "audit.list",
+      "method": "GET",
+      "path": "/api/v1/inventory/audit?page=0&size=5",
+      "requiredPermission": "inventory:audit:read",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "INV_AUDIT_LIST_SUCCESS",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V2",
+      "probe": "reservations.list",
+      "method": "GET",
+      "path": "/api/v1/inventory/reservations?page=0&size=5",
+      "requiredPermission": "inventory:reservation:manage",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V2",
+      "probe": "warehouses.status.probe",
+      "method": "PATCH",
+      "path": "/api/v1/inventory/warehouses/00000000-0000-0000-0000-000000000000/status",
+      "requiredPermission": "inventory:warehouse:manage",
+      "expected": "allowed -> 404",
+      "actualStatus": 404,
+      "actualCode": "INV_WAREHOUSE_NOT_FOUND",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V2",
+      "probe": "bins.freeze.probe",
+      "method": "PATCH",
+      "path": "/api/v1/inventory/bins/00000000-0000-0000-0000-000000000000/freeze",
+      "requiredPermission": "inventory:warehouse:manage",
+      "expected": "allowed -> 404",
+      "actualStatus": 404,
+      "actualCode": "INV_BIN_NOT_FOUND",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V2",
+      "probe": "bins.default.probe",
+      "method": "PATCH",
+      "path": "/api/v1/inventory/bins/00000000-0000-0000-0000-000000000000/default",
+      "requiredPermission": "inventory:warehouse:manage",
+      "expected": "allowed -> 404",
+      "actualStatus": 404,
+      "actualCode": "INV_BIN_NOT_FOUND",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V2",
+      "probe": "skus.create.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/skus",
+      "requiredPermission": "inventory:sku:manage",
+      "expected": "allowed -> 400",
+      "actualStatus": 400,
+      "actualCode": "INV_VALIDATION_REQUIRED",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V2",
+      "probe": "receipts.create.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/receipts",
+      "requiredPermission": "inventory:voucher:manage",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V2",
+      "probe": "issues.create.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/issues",
+      "requiredPermission": "inventory:voucher:manage",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V2",
+      "probe": "transfers.create.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/transfers",
+      "requiredPermission": "inventory:voucher:manage",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V2",
+      "probe": "stocktakes.create.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/stocktakes",
+      "requiredPermission": "inventory:stocktake:manage",
+      "expected": "allowed -> 400",
+      "actualStatus": 400,
+      "actualCode": "INV_VALIDATION_REQUIRED",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V2",
+      "probe": "stocktakes.lines.probe",
+      "method": "GET",
+      "path": "/api/v1/inventory/stocktakes/00000000-0000-0000-0000-000000000000/lines",
+      "requiredPermission": "inventory:stocktake:manage",
+      "expected": "allowed -> 404",
+      "actualStatus": 404,
+      "actualCode": "INV_STOCKTAKE_NOT_FOUND",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V2",
+      "probe": "stocktakes.start.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/stocktakes/00000000-0000-0000-0000-000000000000/start",
+      "requiredPermission": "inventory:stocktake:manage",
+      "expected": "allowed -> 404/409",
+      "actualStatus": 404,
+      "actualCode": "INV_STOCKTAKE_NOT_FOUND",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V2",
+      "probe": "stocktakes.counts.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/stocktakes/00000000-0000-0000-0000-000000000000/counts",
+      "requiredPermission": "inventory:stocktake:manage",
+      "expected": "allowed -> 400/404/409",
+      "actualStatus": 404,
+      "actualCode": "INV_STOCKTAKE_NOT_FOUND",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V2",
+      "probe": "stocktakes.review.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/stocktakes/00000000-0000-0000-0000-000000000000/review",
+      "requiredPermission": "inventory:stocktake:manage",
+      "expected": "allowed -> 404/409",
+      "actualStatus": 404,
+      "actualCode": "INV_STOCKTAKE_NOT_FOUND",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V2",
+      "probe": "receipts.receive.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/receipts/00000000-0000-0000-0000-000000000000/receive",
+      "requiredPermission": "inventory:voucher:post",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V2",
+      "probe": "receipts.qc.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/receipts/00000000-0000-0000-0000-000000000000/qc",
+      "requiredPermission": "inventory:voucher:post",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V2",
+      "probe": "issues.pick.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/issues/00000000-0000-0000-0000-000000000000/pick",
+      "requiredPermission": "inventory:voucher:post",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V2",
+      "probe": "issues.post.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/issues/00000000-0000-0000-0000-000000000000/post",
+      "requiredPermission": "inventory:voucher:post",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V2",
+      "probe": "transfers.dispatch.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/transfers/00000000-0000-0000-0000-000000000000/dispatch",
+      "requiredPermission": "inventory:voucher:post",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V2",
+      "probe": "transfers.receive.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/transfers/00000000-0000-0000-0000-000000000000/receive",
+      "requiredPermission": "inventory:voucher:post",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V2",
+      "probe": "vouchers.reverse.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/vouchers/00000000-0000-0000-0000-000000000000/reverse",
+      "requiredPermission": "inventory:voucher:approve",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V2",
+      "probe": "stocktakes.approve.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/stocktakes/00000000-0000-0000-0000-000000000000/approve",
+      "requiredPermission": "inventory:voucher:approve",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V2",
+      "probe": "transfers.resolve.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/transfers/00000000-0000-0000-0000-000000000000/resolve-discrepancy",
+      "requiredPermission": "inventory:voucher:approve",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V2",
+      "probe": "config.put.invalid.probe",
+      "method": "PUT",
+      "path": "/api/v1/inventory/config",
+      "requiredPermission": "inventory:config:manage",
+      "expected": "allowed -> 400",
+      "actualStatus": 400,
+      "actualCode": "INV_VALIDATION_REQUIRED",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V2",
+      "probe": "periods.create.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/period-locks",
+      "requiredPermission": "inventory:period:manage",
+      "expected": "allowed -> 400",
+      "actualStatus": 400,
+      "actualCode": "INV_VALIDATION_REQUIRED",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V2",
+      "probe": "periods.unlock.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/period-locks/00000000-0000-0000-0000-000000000000/unlock",
+      "requiredPermission": "inventory:period:manage",
+      "expected": "allowed -> 400/404",
+      "actualStatus": 400,
+      "actualCode": "INV_PERIOD_UNLOCK_REASON_REQUIRED",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V2",
+      "probe": "core.roles.list",
+      "method": "GET",
+      "path": "/api/v1/iam/roles?page=0&size=5",
+      "requiredPermission": "core:role:read",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V2",
+      "probe": "core.permissions.list",
+      "method": "GET",
+      "path": "/api/v1/iam/permissions",
+      "requiredPermission": "core:permission:read",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V2",
+      "probe": "core.users.list",
+      "method": "GET",
+      "path": "/api/v1/iam/users?page=0&size=5",
+      "requiredPermission": "core:user:read",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V2",
+      "probe": "core.tenant.modules.list",
+      "method": "GET",
+      "path": "/api/v1/tenant/modules",
+      "requiredPermission": "core:module:read",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V2",
+      "probe": "core.tenant.modules.manage.probe",
+      "method": "PUT",
+      "path": "/api/v1/tenant/modules/__qa4_no_such_module__",
+      "requiredPermission": "core:module:manage",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V3",
+      "probe": "overview",
+      "method": "GET",
+      "path": "/api/v1/inventory/workspace/overview",
+      "requiredPermission": "inventory:stock:read",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "INV_WORKSPACE_OVERVIEW_SUCCESS",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V3",
+      "probe": "branches",
+      "method": "GET",
+      "path": "/api/v1/inventory/workspace/branches",
+      "requiredPermission": "inventory:warehouse:read",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "INV_BRANCH_OPTIONS_SUCCESS",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V3",
+      "probe": "warehouses.list",
+      "method": "GET",
+      "path": "/api/v1/inventory/warehouses?page=0&size=5",
+      "requiredPermission": "inventory:warehouse:read",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "INV_WAREHOUSE_LIST_SUCCESS",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V3",
+      "probe": "skus.list",
+      "method": "GET",
+      "path": "/api/v1/inventory/skus?page=0&size=5",
+      "requiredPermission": "inventory:sku:read",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "INV_SKU_LIST_SUCCESS",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V3",
+      "probe": "lots.list",
+      "method": "GET",
+      "path": "/api/v1/inventory/lots?page=0&size=5",
+      "requiredPermission": "inventory:sku:read",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "INV_LOT_LIST_SUCCESS",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V3",
+      "probe": "serials.list",
+      "method": "GET",
+      "path": "/api/v1/inventory/serials?page=0&size=5",
+      "requiredPermission": "inventory:sku:read",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "INV_SERIAL_LIST_SUCCESS",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V3",
+      "probe": "skus.uoms",
+      "method": "GET",
+      "path": "/api/v1/inventory/skus/00000000-0000-0000-0000-000000000000/uoms",
+      "requiredPermission": "inventory:sku:read",
+      "expected": "allowed -> 404",
+      "actualStatus": 404,
+      "actualCode": "INV_SKU_NOT_FOUND",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V3",
+      "probe": "stock.balances",
+      "method": "GET",
+      "path": "/api/v1/inventory/stock-balances?page=0&size=5",
+      "requiredPermission": "inventory:stock:read",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "INV_BALANCE_LIST_SUCCESS",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V3",
+      "probe": "stock.card",
+      "method": "GET",
+      "path": "/api/v1/inventory/stock-card?sku_id=00000000-0000-0000-0000-000000000000",
+      "requiredPermission": "inventory:stock:read",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "INV_STOCK_CARD_SUCCESS",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V3",
+      "probe": "scan",
+      "method": "GET",
+      "path": "/api/v1/inventory/scan?q=__qa4_no_match__",
+      "requiredPermission": "inventory:stock:read",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "INV_SCAN_SUCCESS",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V3",
+      "probe": "reports.xnt",
+      "method": "GET",
+      "path": "/api/v1/inventory/reports/xnt?from=2026-01-01T00:00:00Z&to=2026-12-31T23:59:59Z",
+      "requiredPermission": "inventory:stock:read",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "INV_XNT_REPORT_SUCCESS",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V3",
+      "probe": "reports.aging",
+      "method": "GET",
+      "path": "/api/v1/inventory/reports/aging?from=2026-01-01T00:00:00Z&to=2026-12-31T23:59:59Z",
+      "requiredPermission": "inventory:stock:read",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "INV_AGING_REPORT_SUCCESS",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V3",
+      "probe": "reports.xnt.export.csv",
+      "method": "GET",
+      "path": "/api/v1/inventory/reports/xnt/export?from=2026-01-01T00:00:00Z&to=2026-12-31T23:59:59Z&format=csv",
+      "requiredPermission": "inventory:stock:read",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "CSV",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V3",
+      "probe": "receipts.list",
+      "method": "GET",
+      "path": "/api/v1/inventory/receipts?page=0&size=5",
+      "requiredPermission": "inventory:voucher:read",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "INV_RECEIPT_LIST_SUCCESS",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V3",
+      "probe": "issues.list",
+      "method": "GET",
+      "path": "/api/v1/inventory/issues?page=0&size=5",
+      "requiredPermission": "inventory:voucher:read",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "INV_ISSUE_LIST_SUCCESS",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V3",
+      "probe": "transfers.list",
+      "method": "GET",
+      "path": "/api/v1/inventory/transfers?page=0&size=5",
+      "requiredPermission": "inventory:voucher:read",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "INV_TRANSFER_LIST_SUCCESS",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V3",
+      "probe": "transfers.get",
+      "method": "GET",
+      "path": "/api/v1/inventory/transfers/00000000-0000-0000-0000-000000000000",
+      "requiredPermission": "inventory:voucher:read",
+      "expected": "allowed -> 404",
+      "actualStatus": 404,
+      "actualCode": "ERR_VOUCHER_NOT_FOUND",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V3",
+      "probe": "transfers.lines",
+      "method": "GET",
+      "path": "/api/v1/inventory/transfers/00000000-0000-0000-0000-000000000000/lines",
+      "requiredPermission": "inventory:voucher:read",
+      "expected": "allowed -> 404",
+      "actualStatus": 404,
+      "actualCode": "ERR_VOUCHER_NOT_FOUND",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V3",
+      "probe": "transfers.discrepancies",
+      "method": "GET",
+      "path": "/api/v1/inventory/transfers/00000000-0000-0000-0000-000000000000/discrepancies",
+      "requiredPermission": "inventory:voucher:read",
+      "expected": "allowed -> 404",
+      "actualStatus": 404,
+      "actualCode": "ERR_VOUCHER_NOT_FOUND",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V3",
+      "probe": "stocktakes.list",
+      "method": "GET",
+      "path": "/api/v1/inventory/stocktakes?page=0&size=5",
+      "requiredPermission": "inventory:voucher:read",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "INV_STOCKTAKE_LIST_SUCCESS",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V3",
+      "probe": "config.get",
+      "method": "GET",
+      "path": "/api/v1/inventory/config",
+      "requiredPermission": "inventory:config:manage",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V3",
+      "probe": "periods.list",
+      "method": "GET",
+      "path": "/api/v1/inventory/period-locks?page=0&size=5",
+      "requiredPermission": "inventory:period:manage",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "INV_PERIOD_LIST_SUCCESS",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V3",
+      "probe": "audit.list",
+      "method": "GET",
+      "path": "/api/v1/inventory/audit?page=0&size=5",
+      "requiredPermission": "inventory:audit:read",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "INV_AUDIT_LIST_SUCCESS",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V3",
+      "probe": "reservations.list",
+      "method": "GET",
+      "path": "/api/v1/inventory/reservations?page=0&size=5",
+      "requiredPermission": "inventory:reservation:manage",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "INV_RESERVATION_LIST_SUCCESS",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V3",
+      "probe": "warehouses.status.probe",
+      "method": "PATCH",
+      "path": "/api/v1/inventory/warehouses/00000000-0000-0000-0000-000000000000/status",
+      "requiredPermission": "inventory:warehouse:manage",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V3",
+      "probe": "bins.freeze.probe",
+      "method": "PATCH",
+      "path": "/api/v1/inventory/bins/00000000-0000-0000-0000-000000000000/freeze",
+      "requiredPermission": "inventory:warehouse:manage",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V3",
+      "probe": "bins.default.probe",
+      "method": "PATCH",
+      "path": "/api/v1/inventory/bins/00000000-0000-0000-0000-000000000000/default",
+      "requiredPermission": "inventory:warehouse:manage",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V3",
+      "probe": "skus.create.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/skus",
+      "requiredPermission": "inventory:sku:manage",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V3",
+      "probe": "receipts.create.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/receipts",
+      "requiredPermission": "inventory:voucher:manage",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V3",
+      "probe": "issues.create.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/issues",
+      "requiredPermission": "inventory:voucher:manage",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V3",
+      "probe": "transfers.create.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/transfers",
+      "requiredPermission": "inventory:voucher:manage",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V3",
+      "probe": "stocktakes.create.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/stocktakes",
+      "requiredPermission": "inventory:stocktake:manage",
+      "expected": "allowed -> 400",
+      "actualStatus": 400,
+      "actualCode": "INV_VALIDATION_REQUIRED",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V3",
+      "probe": "stocktakes.lines.probe",
+      "method": "GET",
+      "path": "/api/v1/inventory/stocktakes/00000000-0000-0000-0000-000000000000/lines",
+      "requiredPermission": "inventory:stocktake:manage",
+      "expected": "allowed -> 404",
+      "actualStatus": 404,
+      "actualCode": "INV_STOCKTAKE_NOT_FOUND",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V3",
+      "probe": "stocktakes.start.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/stocktakes/00000000-0000-0000-0000-000000000000/start",
+      "requiredPermission": "inventory:stocktake:manage",
+      "expected": "allowed -> 404/409",
+      "actualStatus": 404,
+      "actualCode": "INV_STOCKTAKE_NOT_FOUND",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V3",
+      "probe": "stocktakes.counts.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/stocktakes/00000000-0000-0000-0000-000000000000/counts",
+      "requiredPermission": "inventory:stocktake:manage",
+      "expected": "allowed -> 400/404/409",
+      "actualStatus": 404,
+      "actualCode": "INV_STOCKTAKE_NOT_FOUND",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V3",
+      "probe": "stocktakes.review.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/stocktakes/00000000-0000-0000-0000-000000000000/review",
+      "requiredPermission": "inventory:stocktake:manage",
+      "expected": "allowed -> 404/409",
+      "actualStatus": 404,
+      "actualCode": "INV_STOCKTAKE_NOT_FOUND",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V3",
+      "probe": "receipts.receive.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/receipts/00000000-0000-0000-0000-000000000000/receive",
+      "requiredPermission": "inventory:voucher:post",
+      "expected": "allowed -> 404/409",
+      "actualStatus": 404,
+      "actualCode": "ERR_VOUCHER_NOT_FOUND",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V3",
+      "probe": "receipts.qc.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/receipts/00000000-0000-0000-0000-000000000000/qc",
+      "requiredPermission": "inventory:voucher:post",
+      "expected": "allowed -> 400/404/409",
+      "actualStatus": 404,
+      "actualCode": "ERR_VOUCHER_NOT_FOUND",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V3",
+      "probe": "issues.pick.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/issues/00000000-0000-0000-0000-000000000000/pick",
+      "requiredPermission": "inventory:voucher:post",
+      "expected": "allowed -> 404/409",
+      "actualStatus": 404,
+      "actualCode": "ERR_VOUCHER_NOT_FOUND",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V3",
+      "probe": "issues.post.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/issues/00000000-0000-0000-0000-000000000000/post",
+      "requiredPermission": "inventory:voucher:post",
+      "expected": "allowed -> 404/409",
+      "actualStatus": 404,
+      "actualCode": "ERR_VOUCHER_NOT_FOUND",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V3",
+      "probe": "transfers.dispatch.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/transfers/00000000-0000-0000-0000-000000000000/dispatch",
+      "requiredPermission": "inventory:voucher:post",
+      "expected": "allowed -> 404/409",
+      "actualStatus": 404,
+      "actualCode": "ERR_VOUCHER_NOT_FOUND",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V3",
+      "probe": "transfers.receive.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/transfers/00000000-0000-0000-0000-000000000000/receive",
+      "requiredPermission": "inventory:voucher:post",
+      "expected": "allowed -> 404/409",
+      "actualStatus": 404,
+      "actualCode": "ERR_VOUCHER_NOT_FOUND",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V3",
+      "probe": "vouchers.reverse.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/vouchers/00000000-0000-0000-0000-000000000000/reverse",
+      "requiredPermission": "inventory:voucher:approve",
+      "expected": "allowed -> 400/404/409/422",
+      "actualStatus": 404,
+      "actualCode": "ERR_VOUCHER_NOT_FOUND",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V3",
+      "probe": "stocktakes.approve.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/stocktakes/00000000-0000-0000-0000-000000000000/approve",
+      "requiredPermission": "inventory:voucher:approve",
+      "expected": "allowed -> 400/404/409/422",
+      "actualStatus": 404,
+      "actualCode": "INV_STOCKTAKE_NOT_FOUND",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V3",
+      "probe": "transfers.resolve.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/transfers/00000000-0000-0000-0000-000000000000/resolve-discrepancy",
+      "requiredPermission": "inventory:voucher:approve",
+      "expected": "allowed -> 400/404/409/422",
+      "actualStatus": 404,
+      "actualCode": "ERR_VOUCHER_NOT_FOUND",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V3",
+      "probe": "config.put.invalid.probe",
+      "method": "PUT",
+      "path": "/api/v1/inventory/config",
+      "requiredPermission": "inventory:config:manage",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V3",
+      "probe": "periods.create.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/period-locks",
+      "requiredPermission": "inventory:period:manage",
+      "expected": "allowed -> 400",
+      "actualStatus": 400,
+      "actualCode": "INV_VALIDATION_REQUIRED",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V3",
+      "probe": "periods.unlock.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/period-locks/00000000-0000-0000-0000-000000000000/unlock",
+      "requiredPermission": "inventory:period:manage",
+      "expected": "allowed -> 400/404",
+      "actualStatus": 400,
+      "actualCode": "INV_PERIOD_UNLOCK_REASON_REQUIRED",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V3",
+      "probe": "core.roles.list",
+      "method": "GET",
+      "path": "/api/v1/iam/roles?page=0&size=5",
+      "requiredPermission": "core:role:read",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V3",
+      "probe": "core.permissions.list",
+      "method": "GET",
+      "path": "/api/v1/iam/permissions",
+      "requiredPermission": "core:permission:read",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V3",
+      "probe": "core.users.list",
+      "method": "GET",
+      "path": "/api/v1/iam/users?page=0&size=5",
+      "requiredPermission": "core:user:read",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V3",
+      "probe": "core.tenant.modules.list",
+      "method": "GET",
+      "path": "/api/v1/tenant/modules",
+      "requiredPermission": "core:module:read",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V3",
+      "probe": "core.tenant.modules.manage.probe",
+      "method": "PUT",
+      "path": "/api/v1/tenant/modules/__qa4_no_such_module__",
+      "requiredPermission": "core:module:manage",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V4",
+      "probe": "overview",
+      "method": "GET",
+      "path": "/api/v1/inventory/workspace/overview",
+      "requiredPermission": "inventory:stock:read",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "INV_WORKSPACE_OVERVIEW_SUCCESS",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V4",
+      "probe": "branches",
+      "method": "GET",
+      "path": "/api/v1/inventory/workspace/branches",
+      "requiredPermission": "inventory:warehouse:read",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "INV_BRANCH_OPTIONS_SUCCESS",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V4",
+      "probe": "warehouses.list",
+      "method": "GET",
+      "path": "/api/v1/inventory/warehouses?page=0&size=5",
+      "requiredPermission": "inventory:warehouse:read",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "INV_WAREHOUSE_LIST_SUCCESS",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V4",
+      "probe": "skus.list",
+      "method": "GET",
+      "path": "/api/v1/inventory/skus?page=0&size=5",
+      "requiredPermission": "inventory:sku:read",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "INV_SKU_LIST_SUCCESS",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V4",
+      "probe": "lots.list",
+      "method": "GET",
+      "path": "/api/v1/inventory/lots?page=0&size=5",
+      "requiredPermission": "inventory:sku:read",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "INV_LOT_LIST_SUCCESS",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V4",
+      "probe": "serials.list",
+      "method": "GET",
+      "path": "/api/v1/inventory/serials?page=0&size=5",
+      "requiredPermission": "inventory:sku:read",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "INV_SERIAL_LIST_SUCCESS",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V4",
+      "probe": "skus.uoms",
+      "method": "GET",
+      "path": "/api/v1/inventory/skus/00000000-0000-0000-0000-000000000000/uoms",
+      "requiredPermission": "inventory:sku:read",
+      "expected": "allowed -> 404",
+      "actualStatus": 404,
+      "actualCode": "INV_SKU_NOT_FOUND",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V4",
+      "probe": "stock.balances",
+      "method": "GET",
+      "path": "/api/v1/inventory/stock-balances?page=0&size=5",
+      "requiredPermission": "inventory:stock:read",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "INV_BALANCE_LIST_SUCCESS",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V4",
+      "probe": "stock.card",
+      "method": "GET",
+      "path": "/api/v1/inventory/stock-card?sku_id=00000000-0000-0000-0000-000000000000",
+      "requiredPermission": "inventory:stock:read",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "INV_STOCK_CARD_SUCCESS",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V4",
+      "probe": "scan",
+      "method": "GET",
+      "path": "/api/v1/inventory/scan?q=__qa4_no_match__",
+      "requiredPermission": "inventory:stock:read",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "INV_SCAN_SUCCESS",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V4",
+      "probe": "reports.xnt",
+      "method": "GET",
+      "path": "/api/v1/inventory/reports/xnt?from=2026-01-01T00:00:00Z&to=2026-12-31T23:59:59Z",
+      "requiredPermission": "inventory:stock:read",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "INV_XNT_REPORT_SUCCESS",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V4",
+      "probe": "reports.aging",
+      "method": "GET",
+      "path": "/api/v1/inventory/reports/aging?from=2026-01-01T00:00:00Z&to=2026-12-31T23:59:59Z",
+      "requiredPermission": "inventory:stock:read",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "INV_AGING_REPORT_SUCCESS",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V4",
+      "probe": "reports.xnt.export.csv",
+      "method": "GET",
+      "path": "/api/v1/inventory/reports/xnt/export?from=2026-01-01T00:00:00Z&to=2026-12-31T23:59:59Z&format=csv",
+      "requiredPermission": "inventory:stock:read",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "CSV",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V4",
+      "probe": "receipts.list",
+      "method": "GET",
+      "path": "/api/v1/inventory/receipts?page=0&size=5",
+      "requiredPermission": "inventory:voucher:read",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "INV_RECEIPT_LIST_SUCCESS",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V4",
+      "probe": "issues.list",
+      "method": "GET",
+      "path": "/api/v1/inventory/issues?page=0&size=5",
+      "requiredPermission": "inventory:voucher:read",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "INV_ISSUE_LIST_SUCCESS",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V4",
+      "probe": "transfers.list",
+      "method": "GET",
+      "path": "/api/v1/inventory/transfers?page=0&size=5",
+      "requiredPermission": "inventory:voucher:read",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "INV_TRANSFER_LIST_SUCCESS",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V4",
+      "probe": "transfers.get",
+      "method": "GET",
+      "path": "/api/v1/inventory/transfers/00000000-0000-0000-0000-000000000000",
+      "requiredPermission": "inventory:voucher:read",
+      "expected": "allowed -> 404",
+      "actualStatus": 404,
+      "actualCode": "ERR_VOUCHER_NOT_FOUND",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V4",
+      "probe": "transfers.lines",
+      "method": "GET",
+      "path": "/api/v1/inventory/transfers/00000000-0000-0000-0000-000000000000/lines",
+      "requiredPermission": "inventory:voucher:read",
+      "expected": "allowed -> 404",
+      "actualStatus": 404,
+      "actualCode": "ERR_VOUCHER_NOT_FOUND",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V4",
+      "probe": "transfers.discrepancies",
+      "method": "GET",
+      "path": "/api/v1/inventory/transfers/00000000-0000-0000-0000-000000000000/discrepancies",
+      "requiredPermission": "inventory:voucher:read",
+      "expected": "allowed -> 404",
+      "actualStatus": 404,
+      "actualCode": "ERR_VOUCHER_NOT_FOUND",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V4",
+      "probe": "stocktakes.list",
+      "method": "GET",
+      "path": "/api/v1/inventory/stocktakes?page=0&size=5",
+      "requiredPermission": "inventory:voucher:read",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "INV_STOCKTAKE_LIST_SUCCESS",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V4",
+      "probe": "config.get",
+      "method": "GET",
+      "path": "/api/v1/inventory/config",
+      "requiredPermission": "inventory:config:manage",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V4",
+      "probe": "periods.list",
+      "method": "GET",
+      "path": "/api/v1/inventory/period-locks?page=0&size=5",
+      "requiredPermission": "inventory:period:manage",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V4",
+      "probe": "audit.list",
+      "method": "GET",
+      "path": "/api/v1/inventory/audit?page=0&size=5",
+      "requiredPermission": "inventory:audit:read",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V4",
+      "probe": "reservations.list",
+      "method": "GET",
+      "path": "/api/v1/inventory/reservations?page=0&size=5",
+      "requiredPermission": "inventory:reservation:manage",
+      "expected": "allowed -> 200",
+      "actualStatus": 200,
+      "actualCode": "INV_RESERVATION_LIST_SUCCESS",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V4",
+      "probe": "warehouses.status.probe",
+      "method": "PATCH",
+      "path": "/api/v1/inventory/warehouses/00000000-0000-0000-0000-000000000000/status",
+      "requiredPermission": "inventory:warehouse:manage",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V4",
+      "probe": "bins.freeze.probe",
+      "method": "PATCH",
+      "path": "/api/v1/inventory/bins/00000000-0000-0000-0000-000000000000/freeze",
+      "requiredPermission": "inventory:warehouse:manage",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V4",
+      "probe": "bins.default.probe",
+      "method": "PATCH",
+      "path": "/api/v1/inventory/bins/00000000-0000-0000-0000-000000000000/default",
+      "requiredPermission": "inventory:warehouse:manage",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V4",
+      "probe": "skus.create.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/skus",
+      "requiredPermission": "inventory:sku:manage",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V4",
+      "probe": "receipts.create.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/receipts",
+      "requiredPermission": "inventory:voucher:manage",
+      "expected": "allowed -> 400",
+      "actualStatus": 400,
+      "actualCode": "INV_VALIDATION_REQUIRED",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V4",
+      "probe": "issues.create.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/issues",
+      "requiredPermission": "inventory:voucher:manage",
+      "expected": "allowed -> 400",
+      "actualStatus": 400,
+      "actualCode": "INV_VALIDATION_REQUIRED",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V4",
+      "probe": "transfers.create.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/transfers",
+      "requiredPermission": "inventory:voucher:manage",
+      "expected": "allowed -> 400",
+      "actualStatus": 400,
+      "actualCode": "INV_VALIDATION_REQUIRED",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V4",
+      "probe": "stocktakes.create.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/stocktakes",
+      "requiredPermission": "inventory:stocktake:manage",
+      "expected": "allowed -> 400",
+      "actualStatus": 400,
+      "actualCode": "INV_VALIDATION_REQUIRED",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V4",
+      "probe": "stocktakes.lines.probe",
+      "method": "GET",
+      "path": "/api/v1/inventory/stocktakes/00000000-0000-0000-0000-000000000000/lines",
+      "requiredPermission": "inventory:stocktake:manage",
+      "expected": "allowed -> 404",
+      "actualStatus": 404,
+      "actualCode": "INV_STOCKTAKE_NOT_FOUND",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V4",
+      "probe": "stocktakes.start.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/stocktakes/00000000-0000-0000-0000-000000000000/start",
+      "requiredPermission": "inventory:stocktake:manage",
+      "expected": "allowed -> 404/409",
+      "actualStatus": 404,
+      "actualCode": "INV_STOCKTAKE_NOT_FOUND",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V4",
+      "probe": "stocktakes.counts.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/stocktakes/00000000-0000-0000-0000-000000000000/counts",
+      "requiredPermission": "inventory:stocktake:manage",
+      "expected": "allowed -> 400/404/409",
+      "actualStatus": 404,
+      "actualCode": "INV_STOCKTAKE_NOT_FOUND",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V4",
+      "probe": "stocktakes.review.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/stocktakes/00000000-0000-0000-0000-000000000000/review",
+      "requiredPermission": "inventory:stocktake:manage",
+      "expected": "allowed -> 404/409",
+      "actualStatus": 404,
+      "actualCode": "INV_STOCKTAKE_NOT_FOUND",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V4",
+      "probe": "receipts.receive.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/receipts/00000000-0000-0000-0000-000000000000/receive",
+      "requiredPermission": "inventory:voucher:post",
+      "expected": "allowed -> 404/409",
+      "actualStatus": 404,
+      "actualCode": "ERR_VOUCHER_NOT_FOUND",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V4",
+      "probe": "receipts.qc.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/receipts/00000000-0000-0000-0000-000000000000/qc",
+      "requiredPermission": "inventory:voucher:post",
+      "expected": "allowed -> 400/404/409",
+      "actualStatus": 404,
+      "actualCode": "ERR_VOUCHER_NOT_FOUND",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V4",
+      "probe": "issues.pick.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/issues/00000000-0000-0000-0000-000000000000/pick",
+      "requiredPermission": "inventory:voucher:post",
+      "expected": "allowed -> 404/409",
+      "actualStatus": 404,
+      "actualCode": "ERR_VOUCHER_NOT_FOUND",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V4",
+      "probe": "issues.post.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/issues/00000000-0000-0000-0000-000000000000/post",
+      "requiredPermission": "inventory:voucher:post",
+      "expected": "allowed -> 404/409",
+      "actualStatus": 404,
+      "actualCode": "ERR_VOUCHER_NOT_FOUND",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V4",
+      "probe": "transfers.dispatch.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/transfers/00000000-0000-0000-0000-000000000000/dispatch",
+      "requiredPermission": "inventory:voucher:post",
+      "expected": "allowed -> 404/409",
+      "actualStatus": 404,
+      "actualCode": "ERR_VOUCHER_NOT_FOUND",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V4",
+      "probe": "transfers.receive.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/transfers/00000000-0000-0000-0000-000000000000/receive",
+      "requiredPermission": "inventory:voucher:post",
+      "expected": "allowed -> 404/409",
+      "actualStatus": 404,
+      "actualCode": "ERR_VOUCHER_NOT_FOUND",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V4",
+      "probe": "vouchers.reverse.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/vouchers/00000000-0000-0000-0000-000000000000/reverse",
+      "requiredPermission": "inventory:voucher:approve",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V4",
+      "probe": "stocktakes.approve.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/stocktakes/00000000-0000-0000-0000-000000000000/approve",
+      "requiredPermission": "inventory:voucher:approve",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V4",
+      "probe": "transfers.resolve.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/transfers/00000000-0000-0000-0000-000000000000/resolve-discrepancy",
+      "requiredPermission": "inventory:voucher:approve",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V4",
+      "probe": "config.put.invalid.probe",
+      "method": "PUT",
+      "path": "/api/v1/inventory/config",
+      "requiredPermission": "inventory:config:manage",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V4",
+      "probe": "periods.create.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/period-locks",
+      "requiredPermission": "inventory:period:manage",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V4",
+      "probe": "periods.unlock.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/period-locks/00000000-0000-0000-0000-000000000000/unlock",
+      "requiredPermission": "inventory:period:manage",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V4",
+      "probe": "core.roles.list",
+      "method": "GET",
+      "path": "/api/v1/iam/roles?page=0&size=5",
+      "requiredPermission": "core:role:read",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V4",
+      "probe": "core.permissions.list",
+      "method": "GET",
+      "path": "/api/v1/iam/permissions",
+      "requiredPermission": "core:permission:read",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V4",
+      "probe": "core.users.list",
+      "method": "GET",
+      "path": "/api/v1/iam/users?page=0&size=5",
+      "requiredPermission": "core:user:read",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V4",
+      "probe": "core.tenant.modules.list",
+      "method": "GET",
+      "path": "/api/v1/tenant/modules",
+      "requiredPermission": "core:module:read",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "V4",
+      "probe": "core.tenant.modules.manage.probe",
+      "method": "PUT",
+      "path": "/api/v1/tenant/modules/__qa4_no_such_module__",
+      "requiredPermission": "core:module:manage",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "NEG",
+      "probe": "overview",
+      "method": "GET",
+      "path": "/api/v1/inventory/workspace/overview",
+      "requiredPermission": "inventory:stock:read",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "NEG",
+      "probe": "branches",
+      "method": "GET",
+      "path": "/api/v1/inventory/workspace/branches",
+      "requiredPermission": "inventory:warehouse:read",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "NEG",
+      "probe": "warehouses.list",
+      "method": "GET",
+      "path": "/api/v1/inventory/warehouses?page=0&size=5",
+      "requiredPermission": "inventory:warehouse:read",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "NEG",
+      "probe": "skus.list",
+      "method": "GET",
+      "path": "/api/v1/inventory/skus?page=0&size=5",
+      "requiredPermission": "inventory:sku:read",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "NEG",
+      "probe": "lots.list",
+      "method": "GET",
+      "path": "/api/v1/inventory/lots?page=0&size=5",
+      "requiredPermission": "inventory:sku:read",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "NEG",
+      "probe": "serials.list",
+      "method": "GET",
+      "path": "/api/v1/inventory/serials?page=0&size=5",
+      "requiredPermission": "inventory:sku:read",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "NEG",
+      "probe": "skus.uoms",
+      "method": "GET",
+      "path": "/api/v1/inventory/skus/00000000-0000-0000-0000-000000000000/uoms",
+      "requiredPermission": "inventory:sku:read",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "NEG",
+      "probe": "stock.balances",
+      "method": "GET",
+      "path": "/api/v1/inventory/stock-balances?page=0&size=5",
+      "requiredPermission": "inventory:stock:read",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "NEG",
+      "probe": "stock.card",
+      "method": "GET",
+      "path": "/api/v1/inventory/stock-card?sku_id=00000000-0000-0000-0000-000000000000",
+      "requiredPermission": "inventory:stock:read",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "NEG",
+      "probe": "scan",
+      "method": "GET",
+      "path": "/api/v1/inventory/scan?q=__qa4_no_match__",
+      "requiredPermission": "inventory:stock:read",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "NEG",
+      "probe": "reports.xnt",
+      "method": "GET",
+      "path": "/api/v1/inventory/reports/xnt?from=2026-01-01T00:00:00Z&to=2026-12-31T23:59:59Z",
+      "requiredPermission": "inventory:stock:read",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "NEG",
+      "probe": "reports.aging",
+      "method": "GET",
+      "path": "/api/v1/inventory/reports/aging?from=2026-01-01T00:00:00Z&to=2026-12-31T23:59:59Z",
+      "requiredPermission": "inventory:stock:read",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "NEG",
+      "probe": "reports.xnt.export.csv",
+      "method": "GET",
+      "path": "/api/v1/inventory/reports/xnt/export?from=2026-01-01T00:00:00Z&to=2026-12-31T23:59:59Z&format=csv",
+      "requiredPermission": "inventory:stock:read",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "NEG",
+      "probe": "receipts.list",
+      "method": "GET",
+      "path": "/api/v1/inventory/receipts?page=0&size=5",
+      "requiredPermission": "inventory:voucher:read",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "NEG",
+      "probe": "issues.list",
+      "method": "GET",
+      "path": "/api/v1/inventory/issues?page=0&size=5",
+      "requiredPermission": "inventory:voucher:read",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "NEG",
+      "probe": "transfers.list",
+      "method": "GET",
+      "path": "/api/v1/inventory/transfers?page=0&size=5",
+      "requiredPermission": "inventory:voucher:read",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "NEG",
+      "probe": "transfers.get",
+      "method": "GET",
+      "path": "/api/v1/inventory/transfers/00000000-0000-0000-0000-000000000000",
+      "requiredPermission": "inventory:voucher:read",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "NEG",
+      "probe": "transfers.lines",
+      "method": "GET",
+      "path": "/api/v1/inventory/transfers/00000000-0000-0000-0000-000000000000/lines",
+      "requiredPermission": "inventory:voucher:read",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "NEG",
+      "probe": "transfers.discrepancies",
+      "method": "GET",
+      "path": "/api/v1/inventory/transfers/00000000-0000-0000-0000-000000000000/discrepancies",
+      "requiredPermission": "inventory:voucher:read",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "NEG",
+      "probe": "stocktakes.list",
+      "method": "GET",
+      "path": "/api/v1/inventory/stocktakes?page=0&size=5",
+      "requiredPermission": "inventory:voucher:read",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "NEG",
+      "probe": "config.get",
+      "method": "GET",
+      "path": "/api/v1/inventory/config",
+      "requiredPermission": "inventory:config:manage",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "NEG",
+      "probe": "periods.list",
+      "method": "GET",
+      "path": "/api/v1/inventory/period-locks?page=0&size=5",
+      "requiredPermission": "inventory:period:manage",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "NEG",
+      "probe": "audit.list",
+      "method": "GET",
+      "path": "/api/v1/inventory/audit?page=0&size=5",
+      "requiredPermission": "inventory:audit:read",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "NEG",
+      "probe": "reservations.list",
+      "method": "GET",
+      "path": "/api/v1/inventory/reservations?page=0&size=5",
+      "requiredPermission": "inventory:reservation:manage",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "NEG",
+      "probe": "warehouses.status.probe",
+      "method": "PATCH",
+      "path": "/api/v1/inventory/warehouses/00000000-0000-0000-0000-000000000000/status",
+      "requiredPermission": "inventory:warehouse:manage",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "NEG",
+      "probe": "bins.freeze.probe",
+      "method": "PATCH",
+      "path": "/api/v1/inventory/bins/00000000-0000-0000-0000-000000000000/freeze",
+      "requiredPermission": "inventory:warehouse:manage",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "NEG",
+      "probe": "bins.default.probe",
+      "method": "PATCH",
+      "path": "/api/v1/inventory/bins/00000000-0000-0000-0000-000000000000/default",
+      "requiredPermission": "inventory:warehouse:manage",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "NEG",
+      "probe": "skus.create.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/skus",
+      "requiredPermission": "inventory:sku:manage",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "NEG",
+      "probe": "receipts.create.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/receipts",
+      "requiredPermission": "inventory:voucher:manage",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "NEG",
+      "probe": "issues.create.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/issues",
+      "requiredPermission": "inventory:voucher:manage",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "NEG",
+      "probe": "transfers.create.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/transfers",
+      "requiredPermission": "inventory:voucher:manage",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "NEG",
+      "probe": "stocktakes.create.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/stocktakes",
+      "requiredPermission": "inventory:stocktake:manage",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "NEG",
+      "probe": "stocktakes.lines.probe",
+      "method": "GET",
+      "path": "/api/v1/inventory/stocktakes/00000000-0000-0000-0000-000000000000/lines",
+      "requiredPermission": "inventory:stocktake:manage",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "NEG",
+      "probe": "stocktakes.start.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/stocktakes/00000000-0000-0000-0000-000000000000/start",
+      "requiredPermission": "inventory:stocktake:manage",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "NEG",
+      "probe": "stocktakes.counts.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/stocktakes/00000000-0000-0000-0000-000000000000/counts",
+      "requiredPermission": "inventory:stocktake:manage",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "NEG",
+      "probe": "stocktakes.review.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/stocktakes/00000000-0000-0000-0000-000000000000/review",
+      "requiredPermission": "inventory:stocktake:manage",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "NEG",
+      "probe": "receipts.receive.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/receipts/00000000-0000-0000-0000-000000000000/receive",
+      "requiredPermission": "inventory:voucher:post",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "NEG",
+      "probe": "receipts.qc.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/receipts/00000000-0000-0000-0000-000000000000/qc",
+      "requiredPermission": "inventory:voucher:post",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "NEG",
+      "probe": "issues.pick.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/issues/00000000-0000-0000-0000-000000000000/pick",
+      "requiredPermission": "inventory:voucher:post",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "NEG",
+      "probe": "issues.post.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/issues/00000000-0000-0000-0000-000000000000/post",
+      "requiredPermission": "inventory:voucher:post",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "NEG",
+      "probe": "transfers.dispatch.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/transfers/00000000-0000-0000-0000-000000000000/dispatch",
+      "requiredPermission": "inventory:voucher:post",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "NEG",
+      "probe": "transfers.receive.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/transfers/00000000-0000-0000-0000-000000000000/receive",
+      "requiredPermission": "inventory:voucher:post",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "NEG",
+      "probe": "vouchers.reverse.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/vouchers/00000000-0000-0000-0000-000000000000/reverse",
+      "requiredPermission": "inventory:voucher:approve",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "NEG",
+      "probe": "stocktakes.approve.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/stocktakes/00000000-0000-0000-0000-000000000000/approve",
+      "requiredPermission": "inventory:voucher:approve",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "NEG",
+      "probe": "transfers.resolve.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/transfers/00000000-0000-0000-0000-000000000000/resolve-discrepancy",
+      "requiredPermission": "inventory:voucher:approve",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "NEG",
+      "probe": "config.put.invalid.probe",
+      "method": "PUT",
+      "path": "/api/v1/inventory/config",
+      "requiredPermission": "inventory:config:manage",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "NEG",
+      "probe": "periods.create.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/period-locks",
+      "requiredPermission": "inventory:period:manage",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "NEG",
+      "probe": "periods.unlock.probe",
+      "method": "POST",
+      "path": "/api/v1/inventory/period-locks/00000000-0000-0000-0000-000000000000/unlock",
+      "requiredPermission": "inventory:period:manage",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "NEG",
+      "probe": "core.roles.list",
+      "method": "GET",
+      "path": "/api/v1/iam/roles?page=0&size=5",
+      "requiredPermission": "core:role:read",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "NEG",
+      "probe": "core.permissions.list",
+      "method": "GET",
+      "path": "/api/v1/iam/permissions",
+      "requiredPermission": "core:permission:read",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "NEG",
+      "probe": "core.users.list",
+      "method": "GET",
+      "path": "/api/v1/iam/users?page=0&size=5",
+      "requiredPermission": "core:user:read",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "NEG",
+      "probe": "core.tenant.modules.list",
+      "method": "GET",
+      "path": "/api/v1/tenant/modules",
+      "requiredPermission": "core:module:read",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    },
+    {
+      "role": "NEG",
+      "probe": "core.tenant.modules.manage.probe",
+      "method": "PUT",
+      "path": "/api/v1/tenant/modules/__qa4_no_such_module__",
+      "requiredPermission": "core:module:manage",
+      "expected": "denied -> 403",
+      "actualStatus": 403,
+      "actualCode": "IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass"
+    }
+  ],
+  "sodNote": "SoD API probes require business data (voucher/stocktake/period/discrepancy created in later flows); deferred to Lượt flows — not Passed here.",
+  "scriptResults": [
+    {
+      "id": "env.health",
+      "expected": "web /login=200, backend /q/health/ready=200 UP, 4 containers healthy",
+      "actual": "web=200 backend=200 UP containers=openerp-web|Up 30 minutes (healthy); openerp-backend|Up 2 hours (healthy); openerp-postgres-primary|Up 8 hours (healthy); openerp-redis|Up 8 hours (healthy)",
+      "verdict": "Pass",
+      "evidence": ""
+    },
+    {
+      "id": "admin.login",
+      "expected": "admin fixture login 200 AUTH_LOGIN_SUCCESS role TENANT_ADMIN tenant qa-s22-demo",
+      "actual": "status=200 code=AUTH_LOGIN_SUCCESS role=TENANT_ADMIN tenant=qa-s22-demo jwtTenant=28482da4-16b0-4c2f-8f3f-f0f2cc9a8c78 aal=",
+      "verdict": "Pass",
+      "evidence": ""
+    },
+    {
+      "id": "admin.iam.permissions",
+      "expected": "GET /iam/permissions 200: 16 inventory codes incl legacy stock:write",
+      "actual": "status=200 total=121 inventory=16 codes=inventory:audit:read,inventory:config:manage,inventory:cost:view,inventory:period:manage,inventory:reservation:manage,inventory:sku:manage,inventory:sku:read,inventory:stock:read,inventory:stock:write,inventory:stocktake:manage,inventory:voucher:approve,inventory:voucher:manage,inventory:voucher:post,inventory:voucher:read,inventory:warehouse:manage,inventory:warehouse:read",
+      "verdict": "Pass",
+      "evidence": ""
+    },
+    {
+      "id": "admin.jwt.inventory",
+      "expected": "admin JWT has 16 declared inventory perms (incl legacy stock:write)",
+      "actual": "count=16 hasStockWrite=true",
+      "verdict": "Pass",
+      "evidence": ""
+    },
+    {
+      "id": "admin.overview.effective15",
+      "expected": "GET overview 200: permissions only 15 effective codes, excludes stock:write",
+      "actual": "status=200 code=INV_WORKSPACE_OVERVIEW_SUCCESS count=15 hasStockWrite=false equalsEffective15=true",
+      "verdict": "Pass",
+      "evidence": ""
+    },
+    {
+      "id": "admin.db.tenantadmin16",
+      "expected": "DB TENANT_ADMIN role_permissions inventory count = 16 (legacy stock:write still declared)",
+      "actual": "dbCount=16",
+      "verdict": "Pass",
+      "evidence": ""
+    },
+    {
+      "id": "role.V1.codes",
+      "expected": "all 13 requested permission codes exist in IAM catalog",
+      "actual": "requested=13 missing=none",
+      "verdict": "Pass",
+      "evidence": ""
+    },
+    {
+      "id": "role.V1.create",
+      "expected": "reuse existing QA4 role by code (idempotent)",
+      "actual": "id=b19fd58f-a68f-436b-994a-c98d35ff1df2 code=QA4_V1_SYSADMIN",
+      "verdict": "Pass",
+      "evidence": ""
+    },
+    {
+      "id": "role.V1.grant",
+      "expected": "PUT /roles/{id}/permissions 200 total_permissions_granted=13",
+      "actual": "status=200 code=IAM_ROLE_PERMISSIONS_UPDATED granted=13",
+      "verdict": "Pass",
+      "evidence": ""
+    },
+    {
+      "id": "role.V1.verify",
+      "expected": "GET /roles/{id}/permissions exactly 13 codes",
+      "actual": "status=200 count=13 codes=core:module:manage,core:module:read,core:permission:read,core:role:manage,core:role:read,core:user:read,inventory:audit:read,inventory:config:manage,inventory:period:manage,inventory:sku:read,inventory:stock:read,inventory:voucher:read,inventory:warehouse:read",
+      "verdict": "Pass",
+      "evidence": ""
+    },
+    {
+      "id": "user.V1.fixture",
+      "expected": "existing fixture user row reused",
+      "actual": "email=qa4-v1@example.com userId=a4d00000-0000-4000-8000-000000000001",
+      "verdict": "Pass",
+      "evidence": ""
+    },
+    {
+      "id": "user.V1.assign",
+      "expected": "POST /roles/{id}/users 200 (assigned>=0 idempotent)",
+      "actual": "status=200 code=IAM_USER_ROLES_ASSIGNED assigned=0",
+      "verdict": "Pass",
+      "evidence": ""
+    },
+    {
+      "id": "user.V1.verify",
+      "expected": "GET /roles/{id}/users contains fixture user",
+      "actual": "status=200 found=true",
+      "verdict": "Pass",
+      "evidence": ""
+    },
+    {
+      "id": "user.V1.password",
+      "expected": "POST /account/change-password 200 (dedicated test password, stored local state only)",
+      "actual": "status=200 code=ACCOUNT_PASSWORD_CHANGE_SUCCESS",
+      "verdict": "Pass",
+      "evidence": ""
+    },
+    {
+      "id": "user.V1.jwt",
+      "expected": "login 200; JWT inventory perms == exactly granted 7; core == granted 6; role claim",
+      "actual": "status=200 code=AUTH_LOGIN_SUCCESS roleClaim=MEMBER total=13 inventory=7 core=6 extra=none missing=none extraCore=none missingCore=none",
+      "verdict": "Pass",
+      "evidence": ""
+    },
+    {
+      "id": "role.V2.codes",
+      "expected": "all 10 requested permission codes exist in IAM catalog",
+      "actual": "requested=10 missing=none",
+      "verdict": "Pass",
+      "evidence": ""
+    },
+    {
+      "id": "role.V2.create",
+      "expected": "reuse existing QA4 role by code (idempotent)",
+      "actual": "id=e9bdecd7-2481-45d1-b42c-460ecb333990 code=QA4_V2_WAREHOUSE_ADMIN",
+      "verdict": "Pass",
+      "evidence": ""
+    },
+    {
+      "id": "role.V2.grant",
+      "expected": "PUT /roles/{id}/permissions 200 total_permissions_granted=10",
+      "actual": "status=200 code=IAM_ROLE_PERMISSIONS_UPDATED granted=10",
+      "verdict": "Pass",
+      "evidence": ""
+    },
+    {
+      "id": "role.V2.verify",
+      "expected": "GET /roles/{id}/permissions exactly 10 codes",
+      "actual": "status=200 count=10 codes=inventory:audit:read,inventory:config:manage,inventory:period:manage,inventory:sku:manage,inventory:sku:read,inventory:stock:read,inventory:stocktake:manage,inventory:voucher:read,inventory:warehouse:manage,inventory:warehouse:read",
+      "verdict": "Pass",
+      "evidence": ""
+    },
+    {
+      "id": "user.V2.fixture",
+      "expected": "existing fixture user row reused",
+      "actual": "email=qa4-v2@example.com userId=a4d00000-0000-4000-8000-000000000002",
+      "verdict": "Pass",
+      "evidence": ""
+    },
+    {
+      "id": "user.V2.assign",
+      "expected": "POST /roles/{id}/users 200 (assigned>=0 idempotent)",
+      "actual": "status=200 code=IAM_USER_ROLES_ASSIGNED assigned=0",
+      "verdict": "Pass",
+      "evidence": ""
+    },
+    {
+      "id": "user.V2.verify",
+      "expected": "GET /roles/{id}/users contains fixture user",
+      "actual": "status=200 found=true",
+      "verdict": "Pass",
+      "evidence": ""
+    },
+    {
+      "id": "user.V2.password",
+      "expected": "POST /account/change-password 200 (dedicated test password, stored local state only)",
+      "actual": "status=200 code=ACCOUNT_PASSWORD_CHANGE_SUCCESS",
+      "verdict": "Pass",
+      "evidence": ""
+    },
+    {
+      "id": "user.V2.jwt",
+      "expected": "login 200; JWT inventory perms == exactly granted 10; core == granted 0; role claim",
+      "actual": "status=200 code=AUTH_LOGIN_SUCCESS roleClaim=MEMBER total=10 inventory=10 core=0 extra=none missing=none extraCore=none missingCore=none",
+      "verdict": "Pass",
+      "evidence": ""
+    },
+    {
+      "id": "role.V3.codes",
+      "expected": "all 11 requested permission codes exist in IAM catalog",
+      "actual": "requested=11 missing=none",
+      "verdict": "Pass",
+      "evidence": ""
+    },
+    {
+      "id": "role.V3.create",
+      "expected": "reuse existing QA4 role by code (idempotent)",
+      "actual": "id=913da242-9d1f-4b54-9c12-da97469f8499 code=QA4_V3_OPS_MANAGER",
+      "verdict": "Pass",
+      "evidence": ""
+    },
+    {
+      "id": "role.V3.grant",
+      "expected": "PUT /roles/{id}/permissions 200 total_permissions_granted=11",
+      "actual": "status=200 code=IAM_ROLE_PERMISSIONS_UPDATED granted=11",
+      "verdict": "Pass",
+      "evidence": ""
+    },
+    {
+      "id": "role.V3.verify",
+      "expected": "GET /roles/{id}/permissions exactly 11 codes",
+      "actual": "status=200 count=11 codes=inventory:audit:read,inventory:cost:view,inventory:period:manage,inventory:reservation:manage,inventory:sku:read,inventory:stock:read,inventory:stocktake:manage,inventory:voucher:approve,inventory:voucher:post,inventory:voucher:read,inventory:warehouse:read",
+      "verdict": "Pass",
+      "evidence": ""
+    },
+    {
+      "id": "user.V3.fixture",
+      "expected": "existing fixture user row reused",
+      "actual": "email=qa4-v3@example.com userId=a4d00000-0000-4000-8000-000000000003",
+      "verdict": "Pass",
+      "evidence": ""
+    },
+    {
+      "id": "user.V3.assign",
+      "expected": "POST /roles/{id}/users 200 (assigned>=0 idempotent)",
+      "actual": "status=200 code=IAM_USER_ROLES_ASSIGNED assigned=0",
+      "verdict": "Pass",
+      "evidence": ""
+    },
+    {
+      "id": "user.V3.verify",
+      "expected": "GET /roles/{id}/users contains fixture user",
+      "actual": "status=200 found=true",
+      "verdict": "Pass",
+      "evidence": ""
+    },
+    {
+      "id": "user.V3.password",
+      "expected": "POST /account/change-password 200 (dedicated test password, stored local state only)",
+      "actual": "status=200 code=ACCOUNT_PASSWORD_CHANGE_SUCCESS",
+      "verdict": "Pass",
+      "evidence": ""
+    },
+    {
+      "id": "user.V3.jwt",
+      "expected": "login 200; JWT inventory perms == exactly granted 11; core == granted 0; role claim",
+      "actual": "status=200 code=AUTH_LOGIN_SUCCESS roleClaim=MEMBER total=11 inventory=11 core=0 extra=none missing=none extraCore=none missingCore=none",
+      "verdict": "Pass",
+      "evidence": ""
+    },
+    {
+      "id": "role.V4.codes",
+      "expected": "all 8 requested permission codes exist in IAM catalog",
+      "actual": "requested=8 missing=none",
+      "verdict": "Pass",
+      "evidence": ""
+    },
+    {
+      "id": "role.V4.create",
+      "expected": "reuse existing QA4 role by code (idempotent)",
+      "actual": "id=8778eb70-431f-4117-85d4-c126dde1e7e4 code=QA4_V4_OPS_STAFF",
+      "verdict": "Pass",
+      "evidence": ""
+    },
+    {
+      "id": "role.V4.grant",
+      "expected": "PUT /roles/{id}/permissions 200 total_permissions_granted=8",
+      "actual": "status=200 code=IAM_ROLE_PERMISSIONS_UPDATED granted=8",
+      "verdict": "Pass",
+      "evidence": ""
+    },
+    {
+      "id": "role.V4.verify",
+      "expected": "GET /roles/{id}/permissions exactly 8 codes",
+      "actual": "status=200 count=8 codes=inventory:reservation:manage,inventory:sku:read,inventory:stock:read,inventory:stocktake:manage,inventory:voucher:manage,inventory:voucher:post,inventory:voucher:read,inventory:warehouse:read",
+      "verdict": "Pass",
+      "evidence": ""
+    },
+    {
+      "id": "user.V4.fixture",
+      "expected": "existing fixture user row reused",
+      "actual": "email=qa4-v4@example.com userId=a4d00000-0000-4000-8000-000000000004",
+      "verdict": "Pass",
+      "evidence": ""
+    },
+    {
+      "id": "user.V4.assign",
+      "expected": "POST /roles/{id}/users 200 (assigned>=0 idempotent)",
+      "actual": "status=200 code=IAM_USER_ROLES_ASSIGNED assigned=0",
+      "verdict": "Pass",
+      "evidence": ""
+    },
+    {
+      "id": "user.V4.verify",
+      "expected": "GET /roles/{id}/users contains fixture user",
+      "actual": "status=200 found=true",
+      "verdict": "Pass",
+      "evidence": ""
+    },
+    {
+      "id": "user.V4.password",
+      "expected": "POST /account/change-password 200 (dedicated test password, stored local state only)",
+      "actual": "status=200 code=ACCOUNT_PASSWORD_CHANGE_SUCCESS",
+      "verdict": "Pass",
+      "evidence": ""
+    },
+    {
+      "id": "user.V4.jwt",
+      "expected": "login 200; JWT inventory perms == exactly granted 8; core == granted 0; role claim",
+      "actual": "status=200 code=AUTH_LOGIN_SUCCESS roleClaim=MEMBER total=8 inventory=8 core=0 extra=none missing=none extraCore=none missingCore=none",
+      "verdict": "Pass",
+      "evidence": ""
+    },
+    {
+      "id": "role.NEG.codes",
+      "expected": "all 1 requested permission codes exist in IAM catalog",
+      "actual": "requested=1 missing=none",
+      "verdict": "Pass",
+      "evidence": ""
+    },
+    {
+      "id": "role.NEG.create",
+      "expected": "reuse existing QA4 role by code (idempotent)",
+      "actual": "id=a4614860-488e-4a36-8766-a2921ca2fe61 code=QA4_NEG_STOCK_WRITE",
+      "verdict": "Pass",
+      "evidence": ""
+    },
+    {
+      "id": "role.NEG.grant",
+      "expected": "PUT /roles/{id}/permissions 200 total_permissions_granted=1",
+      "actual": "status=200 code=IAM_ROLE_PERMISSIONS_UPDATED granted=1",
+      "verdict": "Pass",
+      "evidence": ""
+    },
+    {
+      "id": "role.NEG.verify",
+      "expected": "GET /roles/{id}/permissions exactly 1 codes",
+      "actual": "status=200 count=1 codes=inventory:stock:write",
+      "verdict": "Pass",
+      "evidence": ""
+    },
+    {
+      "id": "user.NEG.fixture",
+      "expected": "existing fixture user row reused",
+      "actual": "email=qa4-neg@example.com userId=a4d00000-0000-4000-8000-000000000005",
+      "verdict": "Pass",
+      "evidence": ""
+    },
+    {
+      "id": "user.NEG.assign",
+      "expected": "POST /roles/{id}/users 200 (assigned>=0 idempotent)",
+      "actual": "status=200 code=IAM_USER_ROLES_ASSIGNED assigned=0",
+      "verdict": "Pass",
+      "evidence": ""
+    },
+    {
+      "id": "user.NEG.verify",
+      "expected": "GET /roles/{id}/users contains fixture user",
+      "actual": "status=200 found=true",
+      "verdict": "Pass",
+      "evidence": ""
+    },
+    {
+      "id": "user.NEG.password",
+      "expected": "POST /account/change-password 200 (dedicated test password, stored local state only)",
+      "actual": "status=200 code=ACCOUNT_PASSWORD_CHANGE_SUCCESS",
+      "verdict": "Pass",
+      "evidence": ""
+    },
+    {
+      "id": "user.NEG.jwt",
+      "expected": "login 200; JWT inventory perms == exactly granted 1; core == granted 0; role claim",
+      "actual": "status=200 code=AUTH_LOGIN_SUCCESS roleClaim=MEMBER total=1 inventory=1 core=0 extra=none missing=none extraCore=none missingCore=none",
+      "verdict": "Pass",
+      "evidence": ""
+    },
+    {
+      "id": "matrix.NEG.all403",
+      "expected": "negative role (only inventory:stock:write) gets 403 on all 49 probes (no access opened)",
+      "actual": "total=53 pass=53 non403=none",
+      "verdict": "Pass",
+      "evidence": ""
+    },
+    {
+      "id": "matrix.all",
+      "expected": "all role x probe permission matrix checks pass (5 roles x 53 probes)",
+      "actual": "total=265 pass=265 fail=0",
+      "verdict": "Pass",
+      "evidence": ""
+    },
+    {
+      "id": "overview.V1",
+      "expected": "overview 200, permissions == 7 granted effective, blocks present only with permission",
+      "actual": "status=200 perms=7 permsOk=true blocksOk=true blocks=receipts:Y,issues:Y,transfers:Y,stocktakes:Y,master_data:Y,policy:Y,controls:Y,recent_audit:Y",
+      "verdict": "Pass",
+      "evidence": ""
+    },
+    {
+      "id": "overview.V2",
+      "expected": "overview 200, permissions == 10 granted effective, blocks present only with permission",
+      "actual": "status=200 perms=10 permsOk=true blocksOk=true blocks=receipts:Y,issues:Y,transfers:Y,stocktakes:Y,master_data:Y,policy:Y,controls:Y,recent_audit:Y",
+      "verdict": "Pass",
+      "evidence": ""
+    },
+    {
+      "id": "overview.V3",
+      "expected": "overview 200, permissions == 11 granted effective, blocks present only with permission",
+      "actual": "status=200 perms=11 permsOk=true blocksOk=true blocks=receipts:Y,issues:Y,transfers:Y,stocktakes:Y,master_data:Y,policy:absent,controls:Y,recent_audit:Y",
+      "verdict": "Pass",
+      "evidence": ""
+    },
+    {
+      "id": "overview.V4",
+      "expected": "overview 200, permissions == 8 granted effective, blocks present only with permission",
+      "actual": "status=200 perms=8 permsOk=true blocksOk=true blocks=receipts:Y,issues:Y,transfers:Y,stocktakes:Y,master_data:Y,policy:absent,controls:absent,recent_audit:absent",
+      "verdict": "Pass",
+      "evidence": ""
+    },
+    {
+      "id": "overview.NEG",
+      "expected": "NEG GET overview -> 403 (stock:write ineffective)",
+      "actual": "status=403 code=IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "verdict": "Pass",
+      "evidence": ""
+    },
+    {
+      "id": "fixture.warehouse.W1",
+      "expected": "reuse existing warehouse QA4-W1",
+      "actual": "id=5adefac1-616e-446a-a1c1-b241165a9f0a binMode=NONE",
+      "verdict": "Pass",
+      "evidence": ""
+    },
+    {
+      "id": "fixture.warehouse.W2",
+      "expected": "reuse existing warehouse QA4-W2",
+      "actual": "id=fdaf3ae7-691a-4153-8440-3d1439243190 binMode=FULL_TREE",
+      "verdict": "Pass",
+      "evidence": ""
+    },
+    {
+      "id": "fixture.warehouse.W3",
+      "expected": "reuse existing warehouse QA4-W3",
+      "actual": "id=a202aa5a-5257-4461-a640-c4928e9c437c binMode=FULL_TREE",
+      "verdict": "Pass",
+      "evidence": ""
+    },
+    {
+      "id": "fixture.warehouse.W1.defaultBin",
+      "expected": "bin_mode NONE auto-creates a DEFAULT default bin",
+      "actual": "bins=1 defaultId=c4d39d71-45c5-4554-b0e4-acd092ee93ad code=DEFAULT isDefault=true",
+      "verdict": "Pass",
+      "evidence": ""
+    },
+    {
+      "id": "fixture.zone.W2",
+      "expected": "reuse zone QA4-Z1",
+      "actual": "id=83bd395b-17f1-428b-a243-1e9000436c31",
+      "verdict": "Pass",
+      "evidence": ""
+    },
+    {
+      "id": "fixture.rack.W2",
+      "expected": "reuse rack QA4-R1",
+      "actual": "id=a42f2434-1ba2-4c12-807a-653844e2b4fd",
+      "verdict": "Pass",
+      "evidence": ""
+    },
+    {
+      "id": "fixture.bin.W2.QA4-B1",
+      "expected": "reuse bin",
+      "actual": "id=3333bf34-1156-40ff-a9bb-a139fd2e3aeb",
+      "verdict": "Pass",
+      "evidence": ""
+    },
+    {
+      "id": "fixture.bin.W2.QA4-B2",
+      "expected": "reuse bin",
+      "actual": "id=44ca449e-88ef-4f64-ac20-09aa03f7ea1b",
+      "verdict": "Pass",
+      "evidence": ""
+    },
+    {
+      "id": "fixture.warehouse.W2.defaultBin",
+      "expected": "PATCH /bins/{id}/default 200 is_default=true (QA4-B1)",
+      "actual": "status=200 code=INV_BIN_DEFAULT_UPDATED isDefault=true",
+      "verdict": "Pass",
+      "evidence": ""
+    },
+    {
+      "id": "fixture.zone.W3",
+      "expected": "reuse zone QA4-Z1",
+      "actual": "id=6a99a0d2-c018-4aa7-ba1c-475b04e72442",
+      "verdict": "Pass",
+      "evidence": ""
+    },
+    {
+      "id": "fixture.rack.W3",
+      "expected": "reuse rack QA4-R1",
+      "actual": "id=9d25257d-8a2d-43d1-a0eb-f38c1b221774",
+      "verdict": "Pass",
+      "evidence": ""
+    },
+    {
+      "id": "fixture.bin.W3.QA4-B1",
+      "expected": "reuse bin",
+      "actual": "id=0be6148c-2d72-4e12-818c-439783ab1db1",
+      "verdict": "Pass",
+      "evidence": ""
+    },
+    {
+      "id": "fixture.warehouse.W3.defaultBin",
+      "expected": "PATCH /bins/{id}/default 200 is_default=true (QA4-B1)",
+      "actual": "status=200 code=INV_BIN_DEFAULT_UPDATED isDefault=true",
+      "verdict": "Pass",
+      "evidence": ""
+    },
+    {
+      "id": "fixture.sku.NONE",
+      "expected": "reuse existing SKU QA4-SKU-NONE",
+      "actual": "id=2231d362-041e-4e4c-9a56-1b75305f86dc tracking=NONE baseUom=4177a594-aeea-4b32-b156-9aab0e3e3b42",
+      "verdict": "Pass",
+      "evidence": ""
+    },
+    {
+      "id": "fixture.sku.NONE.uoms",
+      "expected": "GET /skus/{id}/uoms: exactly 1 base UoM matching base_uom_id",
+      "actual": "uoms=CAI(1,base=true), HOP(12,base=false) baseOk=true",
+      "verdict": "Pass",
+      "evidence": ""
+    },
+    {
+      "id": "fixture.sku.LOT",
+      "expected": "reuse existing SKU QA4-SKU-LOT",
+      "actual": "id=7195ddf1-a6d1-422a-a91d-3df03d29dc55 tracking=LOT_EXPIRY baseUom=af211f7b-2a17-4865-aea9-07e3886a36db",
+      "verdict": "Pass",
+      "evidence": ""
+    },
+    {
+      "id": "fixture.sku.LOT.uoms",
+      "expected": "GET /skus/{id}/uoms: exactly 1 base UoM matching base_uom_id",
+      "actual": "uoms=CAI(1,base=true) baseOk=true",
+      "verdict": "Pass",
+      "evidence": ""
+    },
+    {
+      "id": "fixture.sku.SERIAL",
+      "expected": "reuse existing SKU QA4-SKU-SERIAL",
+      "actual": "id=ced4c437-9120-4747-bba7-17c56c7e9c31 tracking=SERIAL baseUom=77accbe2-caf7-4e98-accb-1b28e9fce882",
+      "verdict": "Pass",
+      "evidence": ""
+    },
+    {
+      "id": "fixture.sku.SERIAL.uoms",
+      "expected": "GET /skus/{id}/uoms: exactly 1 base UoM matching base_uom_id",
+      "actual": "uoms=CAI(1,base=true) baseOk=true",
+      "verdict": "Pass",
+      "evidence": ""
+    }
+  ]
+}

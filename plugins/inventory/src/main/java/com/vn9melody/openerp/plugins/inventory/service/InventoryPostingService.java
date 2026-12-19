@@ -319,6 +319,13 @@ public class InventoryPostingService {
         StockBalance balance = lockBalance(tenantId, warehouseId, null, skuId, lotId);
         balance.incomingQty = nz(balance.incomingQty).add(delta).max(BigDecimal.ZERO);
         balance.updatedAt = Instant.now();
+        // Incoming-only placeholder rows are removed once every indicator is zero so
+        // lot/bin stocktake lines and balance lists never show phantom 0 rows.
+        if (nz(balance.onHandQty).signum() == 0 && nz(balance.reservedQty).signum() == 0
+            && nz(balance.availableQty).signum() == 0 && nz(balance.inTransitQty).signum() == 0
+            && nz(balance.incomingQty).signum() == 0) {
+            balances.delete(balance);
+        }
     }
 
     public void checkPeriod(UUID tenantId, Instant postingAt) {
@@ -332,6 +339,74 @@ public class InventoryPostingService {
 
     public List<StockLedgerEntry> ledgerForVoucher(UUID tenantId, UUID voucherId) {
         return ledger.find("tenantId = ?1 and voucherId = ?2", tenantId, voucherId).list();
+    }
+
+    /** Ledger entries created by one voucher line (used to mirror reversals exactly). */
+    public List<StockLedgerEntry> ledgerForVoucherLine(UUID tenantId, UUID voucherId, UUID voucherLineId) {
+        return ledger.find("tenantId = ?1 and voucherId = ?2 and voucherLineId = ?3",
+            tenantId, voucherId, voucherLineId).list();
+    }
+
+    /**
+     * BUG-736 — reject a reversal whose ledger delta would make the running balance of
+     * the affected (warehouse, bin, sku, lot) key negative at any point from {@code postingAt}
+     * onwards (ADR-S13-002 D2.5 / AC-13 ERR_REVERSAL_WOULD_NEGATIVE). Positive deltas can
+     * never create a negative running balance and are skipped.
+     */
+    public void checkReversalWouldNotNegative(UUID tenantId, UUID voucherId, UUID warehouseId,
+                                              UUID binId, UUID skuId, UUID lotId,
+                                              BigDecimal reversalDelta, Instant postingAt) {
+        if (reversalDelta == null || reversalDelta.signum() >= 0) {
+            return;
+        }
+        List<StockLedgerEntry> entries = em.createQuery(
+                "select e from StockLedgerEntry e where e.tenantId = :t and e.warehouseId = :w "
+                + "and e.skuId = :s and ((:bin is null and e.binId is null) or e.binId = :bin) "
+                + "and ((:lot is null and e.lotId is null) or e.lotId = :lot) "
+                + "order by e.postingAt asc, e.id asc", StockLedgerEntry.class)
+            .setParameter("t", tenantId)
+            .setParameter("w", warehouseId)
+            .setParameter("s", skuId)
+            .setParameter("bin", binId)
+            .setParameter("lot", lotId)
+            .getResultList();
+        BigDecimal running = BigDecimal.ZERO;
+        boolean inserted = false;
+        for (StockLedgerEntry entry : entries) {
+            Instant entryAt = entry.postingAt == null ? postingAt : entry.postingAt;
+            if (!inserted && !entryAt.isAfter(postingAt)) {
+                running = running.add(nz(entry.qtyDelta));
+                continue;
+            }
+            if (!inserted) {
+                running = running.add(reversalDelta);
+                inserted = true;
+                if (running.signum() < 0) {
+                    throw reversalWouldNegative(voucherId, postingAt, postingAt);
+                }
+            }
+            running = running.add(nz(entry.qtyDelta));
+            if (running.signum() < 0) {
+                throw reversalWouldNegative(voucherId, postingAt, entryAt);
+            }
+        }
+        if (!inserted) {
+            running = running.add(reversalDelta);
+            if (running.signum() < 0) {
+                throw reversalWouldNegative(voucherId, postingAt, postingAt);
+            }
+        }
+    }
+
+    private static ApiException reversalWouldNegative(UUID voucherId, Instant postingAt,
+                                                      Instant firstNegativeAt) {
+        Map<String, Object> params = new java.util.LinkedHashMap<>();
+        params.put(InventoryResponseKey.VOUCHER_ID.getKey(), voucherId.toString());
+        params.put(InventoryResponseKey.POSTING_AT.getKey(),
+            postingAt == null ? "" : postingAt.toString());
+        params.put(InventoryResponseKey.FIRST_NEGATIVE_AT.getKey(),
+            firstNegativeAt == null ? "" : firstNegativeAt.toString());
+        return InventorySupport.unprocessable(InventoryErrorCode.ERR_REVERSAL_WOULD_NEGATIVE, params);
     }
 
     private void requireOpenPeriod(UUID tenantId, Instant postingAt) {

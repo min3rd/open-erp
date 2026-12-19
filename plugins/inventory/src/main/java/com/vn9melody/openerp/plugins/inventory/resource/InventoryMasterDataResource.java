@@ -46,15 +46,19 @@ public class InventoryMasterDataResource {
     @Path("/warehouses")
     @RequirePermission("inventory:warehouse:read")
     public Response warehouses(@QueryParam("branch_id") UUID branchId, @QueryParam("q") String q,
-        @QueryParam("status") String status, @QueryParam("page") @DefaultValue("0") int page,
+        @QueryParam("status") String status, @QueryParam("missing_bins") Boolean missingBins,
+        @QueryParam("has_frozen_bins") Boolean hasFrozenBins,
+        @QueryParam("page") @DefaultValue("0") int page,
         @QueryParam("size") @DefaultValue("20") int size) {
         Boolean active = status == null || status.isBlank() ? null : "ACTIVE".equalsIgnoreCase(status);
         int p = InventorySupport.page(page);
         int s = InventorySupport.size(size);
-        var items = service.listWarehouses(guard.tenantId(), q, active, branchId, p, s);
+        var items = service.listWarehouses(guard.tenantId(), q, active, branchId,
+            missingBins, hasFrozenBins, p, s);
         return Response.ok(ApiResponse.successPaged(InventoryErrorCode.INV_WAREHOUSE_LIST_SUCCESS,
             "Warehouses retrieved successfully.", items, p, s,
-            service.countWarehouses(guard.tenantId(), q, active, branchId))).build();
+            service.countWarehouses(guard.tenantId(), q, active, branchId,
+                missingBins, hasFrozenBins))).build();
     }
 
     @GET
@@ -114,6 +118,14 @@ public class InventoryMasterDataResource {
             "Zones retrieved successfully.", service.listZones(guard.tenantId(), id))).build();
     }
 
+    @GET
+    @Path("/warehouses/{id}/racks")
+    @RequirePermission("inventory:warehouse:read")
+    public Response racks(@PathParam("id") UUID id, @QueryParam("zone_id") UUID zoneId) {
+        return Response.ok(ApiResponse.successList(InventoryErrorCode.INV_RACK_LIST_SUCCESS,
+            "Racks retrieved successfully.", service.listRacks(guard.tenantId(), id, zoneId))).build();
+    }
+
     @POST
     @Path("/warehouses/{id}/zones")
     @RequirePermission("inventory:warehouse:manage")
@@ -152,18 +164,27 @@ public class InventoryMasterDataResource {
             service.freezeBin(guard.tenantId(), id, Boolean.TRUE.equals(req.frozen()), req.reason()))).build();
     }
 
+    @PATCH
+    @Path("/bins/{id}/default")
+    @RequirePermission("inventory:warehouse:manage")
+    public Response defaultBin(@PathParam("id") UUID id) {
+        return Response.ok(ApiResponse.success(InventoryErrorCode.INV_BIN_DEFAULT_UPDATED,
+            "Default bin updated successfully.", service.setDefaultBin(guard.tenantId(), id))).build();
+    }
+
     @GET
     @Path("/skus")
     @RequirePermission("inventory:sku:read")
     public Response skus(@QueryParam("category_id") UUID categoryId,
-        @QueryParam("tracking_mode") String trackingMode, @QueryParam("q") String q,
+        @QueryParam("tracking_mode") String trackingMode, @QueryParam("status") String status,
+        @QueryParam("q") String q,
         @QueryParam("page") @DefaultValue("0") int page, @QueryParam("size") @DefaultValue("20") int size) {
         int p = InventorySupport.page(page);
         int s = InventorySupport.size(size);
-        var items = service.listSkus(guard.tenantId(), categoryId, trackingMode, q, p, s);
+        var items = service.listSkus(guard.tenantId(), categoryId, trackingMode, status, q, p, s);
         return Response.ok(ApiResponse.successPaged(InventoryErrorCode.INV_SKU_LIST_SUCCESS,
             "SKUs retrieved successfully.", items, p, s,
-            service.countSkus(guard.tenantId(), categoryId, trackingMode, q))).build();
+            service.countSkus(guard.tenantId(), categoryId, trackingMode, status, q))).build();
     }
 
     @GET
@@ -221,12 +242,13 @@ public class InventoryMasterDataResource {
     @Path("/lots")
     @RequirePermission("inventory:sku:read")
     public Response lots(@QueryParam("sku_id") UUID skuId, @QueryParam("qc_status") String qcStatus,
+        @QueryParam("q") String q,
         @QueryParam("page") @DefaultValue("0") int page, @QueryParam("size") @DefaultValue("20") int size) {
         int p = InventorySupport.page(page);
         int s = InventorySupport.size(size);
         return Response.ok(ApiResponse.successPaged(InventoryErrorCode.INV_LOT_LIST_SUCCESS,
-            "Lots retrieved successfully.", service.listLots(guard.tenantId(), skuId, qcStatus, p, s),
-            p, s, service.countLots(guard.tenantId(), skuId, qcStatus))).build();
+            "Lots retrieved successfully.", service.listLots(guard.tenantId(), skuId, qcStatus, q, p, s),
+            p, s, service.countLots(guard.tenantId(), skuId, qcStatus, q))).build();
     }
 
     @POST

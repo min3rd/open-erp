@@ -11,7 +11,9 @@ import {
   TranslatePipe,
 } from '@shared';
 import { InventoryApiService, AuditEventDto } from '../core/inventory-api.service';
+import { InventoryErrorMapper } from '../core/inventory-error.mapper';
 import { formatDate } from '../core/inventory-display.util';
+import { formatAuditValue } from '../core/inventory-audit-format.util';
 
 /** Stacked drawer (no modal): approval history / before-after diff / lineage. */
 @Component({
@@ -24,6 +26,7 @@ import { formatDate } from '../core/inventory-display.util';
 export class InventoryAuditDrawerComponent {
   private api = inject(InventoryApiService);
   private i18n = inject(I18nService);
+  private errors = inject(InventoryErrorMapper);
 
   readonly panelId = input.required<string>();
   /** DES-UI stable-ID prefix for children (tabs, timeline, close). */
@@ -42,6 +45,7 @@ export class InventoryAuditDrawerComponent {
 
   readonly events = signal<AuditEventDto[]>([]);
   readonly loading = signal(false);
+  readonly errorText = signal('');
   readonly date = formatDate;
 
   readonly tabs: ReadonlyArray<TabItem> = [
@@ -59,15 +63,20 @@ export class InventoryAuditDrawerComponent {
       if (!open || this.readOnly()) {
         return;
       }
-      this.loading.set(true);
       this.loadAll(tab, entityType, entityId);
     });
   }
 
-  /** pageThrough: never stop at the first page when loading an audit trail. */
+  retry(): void {
+    this.loadAll(this.auditTab(), this.entityType(), this.entityId());
+  }
+
+  /** pageThrough with size 200 (never stops at the first page). */
   private loadAll(tab: string, entityType: string, entityId: string): void {
-    const pageSize = 100;
+    const pageSize = 200;
     const collected: AuditEventDto[] = [];
+    this.loading.set(true);
+    this.errorText.set('');
     let page = 0;
     const fetchPage = (): void => {
       this.api.audit({
@@ -80,7 +89,7 @@ export class InventoryAuditDrawerComponent {
         next: (res) => {
           collected.push(...(res.data?.items ?? []));
           const totalPages = res.data?.total_pages ?? 0;
-          if (page + 1 < totalPages) {
+          if (page + 1 < totalPages && page < 100) {
             page += 1;
             fetchPage();
             return;
@@ -91,11 +100,9 @@ export class InventoryAuditDrawerComponent {
         error: (err: ApiErrorResponse) => {
           this.events.set([]);
           this.loading.set(false);
-          const key = `inventory.error.${err?.code ?? 'INTERNAL_SERVER_ERROR'}`;
-          const translated = this.i18n.t(key, err?.params);
-          this.error.emit(translated === key
-            ? this.i18n.t('inventory.error.INTERNAL_SERVER_ERROR')
-            : translated);
+          const message = this.errors.text(err);
+          this.errorText.set(message);
+          this.error.emit(message);
         },
       });
     };
@@ -108,13 +115,27 @@ export class InventoryAuditDrawerComponent {
     return translated === key ? String(event.action ?? '') : translated;
   }
 
-  /** DES-UI 0.6 §14.3.1 #7: never display a UUID as the audit actor or entity. */
+  /** BUG-731: diff tab formats before/after (mask UUID, format date/JSON/enum). */
+  beforeText(event: AuditEventDto): string {
+    return formatAuditValue(event.before_value, this.i18n);
+  }
+
+  afterText(event: AuditEventDto): string {
+    return formatAuditValue(event.after_value, this.i18n);
+  }
+
+  diffField(event: AuditEventDto): string {
+    return formatAuditValue(event.field, this.i18n);
+  }
+
+  /** Never display a UUID as the audit actor or entity. */
   private isUuid(value: string): boolean {
     return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
   }
 
   displayActor(actor: string | null | undefined): string {
-    return actor && !this.isUuid(actor) ? actor : '';
+    const text = actor && !this.isUuid(actor) ? actor : '';
+    return text || this.i18n.t('inventory.actor.unknown');
   }
 
   displayLineage(lineage: string | null | undefined): string {

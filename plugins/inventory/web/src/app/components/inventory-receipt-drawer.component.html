@@ -1,0 +1,379 @@
+<app-drawer
+  [isOpen]="true"
+  panelId="inventory-receipt-drawer-panel"
+  [title]="'inventory.receipt.title' | translate"
+  width="w-screen max-w-2xl"
+  [zIndex]="50"
+  (close)="requestClose()"
+>
+  <div class="space-y-1.5 p-2">
+    <app-inventory-toast-stack inlinePrefix="inventory-receipt" />
+
+    <div id="inventory-receipt-drawer-band" class="flex flex-wrap items-center justify-between gap-1.5 border-b border-default pb-1 text-xs">
+      <span class="min-w-0">
+        <span class="text-[11px] uppercase text-muted">{{ 'inventory.common.detail_section' | translate }}</span>
+        <span class="ms-1.5 font-mono text-ink">{{ voucher()?.voucher_no || '' }}</span>
+      </span>
+      @if (voucher(); as v) {
+        <span id="inventory-receipt-drawer-warehouse" class="min-w-0 truncate text-ink">
+          {{ v.warehouse_code || v.to_warehouse_code || '' }}{{ (v.to_warehouse_name || v.warehouse_code) ? ' - ' + (v.to_warehouse_name || v.warehouse_code) : '' }}
+        </span>
+        <span class="text-[11px] text-muted">{{ ('enum.inventory.voucher_status.' + v.status) | translate }}</span>
+      }
+    </div>
+
+    @if (loading()) {
+      <app-skeleton skeletonId="inventory-receipt-skeleton" variant="block" />
+    } @else if (voucher(); as v) {
+      @if (status() === 'DRAFT') {
+        <div id="inventory-receipt-detail-form" class="space-y-1">
+          @for (line of lines(); track line.id) {
+            <div [id]="'inventory-receipt-line-row-' + line.id" class="grid grid-cols-1 gap-0.5 border border-default p-1.5 text-xs sm:grid-cols-4">
+              <span class="font-mono">{{ line.sku_code || line.sku_id }}</span>
+              <span>{{ line.sku_name || ('inventory.sku.unavailable' | translate) }}</span>
+              <span class="text-muted">{{ 'inventory.col.expected_qty' | translate }}: {{ qtyText(line.expected_qty) }} {{ line.uom_code || '' }}</span>
+              <span class="text-muted">{{ 'inventory.col.lot' | translate }}: {{ line.lot_no || ('inventory.lot.no_lot' | translate) }}</span>
+            </div>
+          }
+          <div class="flex flex-wrap items-center gap-2">
+            @if (canManage() || canPost()) {
+              <app-sharp-button
+                buttonId="inventory-receipt-btn-submit"
+                size="sm"
+                shape="sharp"
+                variant="primary"
+                [disabled]="busy() || !canManage()"
+                (clicked)="submitReceipt()"
+              >
+                {{ 'inventory.receipt.btn.submit' | translate }}
+              </app-sharp-button>
+            }
+            @if (canAudit()) {
+              <app-sharp-button buttonId="inventory-receipt-btn-audit" size="sm" shape="sharp" variant="outline" (clicked)="audit()">
+                {{ 'inventory.action.audit' | translate }}
+              </app-sharp-button>
+            }
+          </div>
+        </div>
+      } @else if (status() === 'READY_TO_RECEIVE') {
+        <app-inventory-stepper
+          hostId="inventory-receipt-stepper"
+          [steps]="steps"
+          [step]="step()"
+          (stepChange)="onStepChange($event)"
+        />
+        @if (step() === 1) {
+          <div id="inventory-receipt-detail-form" class="space-y-1.5">
+            @for (line of lines(); track line.id) {
+              <div [id]="'inventory-receipt-line-row-' + line.id" class="space-y-1 border border-default p-1.5 text-xs">
+                <div class="flex flex-wrap items-center justify-between gap-1">
+                  <span class="font-mono text-ink">{{ line.sku_code || '' }} - {{ line.sku_name || ('inventory.sku.unavailable' | translate) }}</span>
+                  <span class="text-muted">{{ 'inventory.col.expected_qty' | translate }}: {{ qtyText(line.expected_qty) }} {{ line.uom_code || '' }}</span>
+                </div>
+                <div class="grid grid-cols-1 items-end gap-1.5 sm:grid-cols-2">
+                  <div>
+                    <div class="text-[11px] text-muted">{{ 'inventory.receipt.field.actual_qty_base' | translate }}</div>
+                    <app-sharp-input
+                      [inputId]="'inventory-receipt-input-actual-qty-' + line.id"
+                      type="number"
+                      [value]="actualQty()[line.id] || ''"
+                      (valueChange)="setRecord('actual', line.id, $event)"
+                    />
+                    <app-inventory-field-error
+                      [errorId]="'inventory-receipt-input-actual-qty-' + line.id + '-error'"
+                      [message]="lineError(line.id, 'actual_qty')"
+                      field="actual_qty"
+                    />
+                  </div>
+                  @if (isLotTracking(line)) {
+                    <div>
+                      <app-sharp-input
+                        [inputId]="'inventory-receipt-input-lot-no-' + line.id"
+                        type="text"
+                        [placeholder]="'inventory.receipt.field.lot_no_placeholder' | translate"
+                        [value]="lotNo()[line.id] || ''"
+                        (valueChange)="setRecord('lot', line.id, $event)"
+                      />
+                      <app-inventory-field-error
+                        [errorId]="'inventory-receipt-input-lot-no-' + line.id + '-error'"
+                        [message]="lineError(line.id, 'lot_no')"
+                        field="lot_no"
+                      />
+                    </div>
+                    <div>
+                      <app-date-field
+                        [inputId]="'inventory-receipt-input-expiry-date-' + line.id"
+                        [value]="expiryDate()[line.id] || ''"
+                        [ariaLabel]="'inventory.col.expiry_date' | translate"
+                        (valueChange)="setRecord('expiry', line.id, $event)"
+                      />
+                      <app-inventory-field-error
+                        [errorId]="'inventory-receipt-input-expiry-date-' + line.id + '-error'"
+                        [message]="lineError(line.id, 'expiry_date')"
+                        field="expiry_date"
+                      />
+                    </div>
+                  }
+                  @if (isSerialTracking(line)) {
+                    <div>
+                      <app-inventory-serial-input
+                        [inputId]="'inventory-receipt-input-serial-' + line.id"
+                        [skuId]="line.sku_id"
+                        (valueChange)="setSerialIds(line.id, $event)"
+                      />
+                      <app-inventory-field-error
+                        [errorId]="'inventory-receipt-input-serial-' + line.id + '-error'"
+                        [message]="lineError(line.id, 'serial_ids')"
+                        field="serial_ids"
+                      />
+                    </div>
+                  }
+                  @if (showBinPicker()) {
+                    <div>
+                      <app-inventory-bin-picker
+                        [inputId]="'inventory-receipt-input-bin-' + line.id"
+                        [warehouseId]="v.warehouse_id || ''"
+                        [value]="binIds()[line.id] || ''"
+                        (valueChange)="setRecord('bin', line.id, $event.binId)"
+                      />
+                      <app-inventory-field-error
+                        [errorId]="'inventory-receipt-input-bin-' + line.id + '-error'"
+                        [message]="lineError(line.id, 'bin_id')"
+                        field="bin_id"
+                      />
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+            @if (errorText()) {
+              <p id="inventory-receipt-confirm-error" role="alert" class="border border-danger/40 px-2 py-1 text-xs text-danger">{{ errorText() }}</p>
+            }
+          </div>
+        } @else if (step() === 2) {
+          <div id="inventory-receipt-confirm-receive" class="space-y-1.5 border border-default bg-surface-muted p-2 text-xs">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-muted">{{ 'inventory.receipt.confirm.receive_title' | translate }}</div>
+            <div>{{ 'inventory.col.warehouse' | translate }}: {{ v.warehouse_code || v.to_warehouse_code || '' }} - {{ v.to_warehouse_name || '' }}</div>
+            @if (missingLines().length) {
+              <div class="space-y-0.5">
+                <div class="text-[11px] font-medium text-warning">{{ 'inventory.receipt.partial.action' | translate }}</div>
+                @for (missing of missingLines(); track missing.lineId) {
+                  <div [id]="'inventory-receipt-missing-line-' + missing.lineId" class="text-[11px] text-muted">
+                    {{ missing.label }}: {{ 'inventory.col.expected_qty' | translate }} {{ missing.expected }} / {{ 'inventory.col.actual_qty' | translate }} {{ missing.actual }}
+                  </div>
+                }
+              </div>
+            } @else {
+              <div class="text-[11px] text-muted">{{ 'inventory.receipt.confirm.full_receive_hint' | translate }}</div>
+            }
+            @if (partialActionError()) {
+              <p id="inventory-receipt-partial-action-error" role="alert" class="text-[11px] text-danger">{{ partialActionError() }}</p>
+            }
+            @if (errorText()) {
+              <p id="inventory-receipt-confirm-error" role="alert" class="text-[11px] text-danger">{{ errorText() }}</p>
+            }
+            <div class="flex flex-wrap items-center gap-1.5">
+              @if (!missingLines().length) {
+                <app-sharp-button
+                  buttonId="inventory-receipt-btn-receive"
+                  size="sm"
+                  shape="sharp"
+                  variant="primary"
+                  [disabled]="busy() || !canPost()"
+                  [title]="!canPost() ? ('COMMON_PERMISSION_REQUIRED' | translate) : ''"
+                  (clicked)="receive('')"
+                >
+                  {{ 'inventory.receipt.btn.receive' | translate }}
+                </app-sharp-button>
+              } @else {
+                <app-sharp-button
+                  buttonId="inventory-receipt-btn-receive"
+                  size="sm"
+                  shape="sharp"
+                  variant="primary"
+                  [disabled]="busy() || !canPost()"
+                  [title]="!canPost() ? ('COMMON_PERMISSION_REQUIRED' | translate) : ''"
+                  (clicked)="receive('COMPLETE_SHORT')"
+                >
+                  {{ 'inventory.receipt.btn.receive_short' | translate }}
+                </app-sharp-button>
+                <app-sharp-button
+                  buttonId="inventory-receipt-btn-backorder"
+                  size="sm"
+                  shape="sharp"
+                  variant="outline"
+                  [disabled]="busy() || !canPost()"
+                  (clicked)="receive('BACKORDER')"
+                >
+                  {{ 'inventory.receipt.btn.backorder' | translate }}
+                </app-sharp-button>
+              }
+            </div>
+          </div>
+        } @else {
+          <div id="inventory-receipt-step-3-summary" class="space-y-1 text-xs">
+            <div class="border-b border-default py-0.5">
+              <span class="text-muted">{{ 'inventory.col.status' | translate }}:</span>
+              <span class="text-ink">{{ ('enum.inventory.voucher_status.' + status()) | translate }}</span>
+            </div>
+            @if (backorderVoucherId()) {
+              <app-sharp-button
+                buttonId="inventory-receipt-btn-open-backorder"
+                size="sm"
+                shape="sharp"
+                variant="outline"
+                (clicked)="openLinkedVoucher(backorderVoucherId())"
+              >
+                {{ 'inventory.receipt.btn.open_backorder' | translate }}
+              </app-sharp-button>
+            } @else if (lastPartialAction() === 'BACKORDER') {
+              <app-sharp-button
+                buttonId="inventory-receipt-btn-open-backorder-list"
+                size="sm"
+                shape="sharp"
+                variant="outline"
+                (clicked)="openBackorderList()"
+              >
+                {{ 'inventory.receipt.btn.open_backorder_list' | translate }}
+              </app-sharp-button>
+            }
+          </div>
+        }
+      } @else if (status() === 'IN_QC') {
+        <app-inventory-stepper
+          hostId="inventory-receipt-stepper"
+          [steps]="steps"
+          [step]="step()"
+          (stepChange)="onStepChange($event)"
+        />
+        @if (step() === 1) {
+          <div id="inventory-receipt-qc-form" class="space-y-1.5">
+            <div class="text-[11px] text-muted">{{ 'inventory.receipt.qc.sum_hint' | translate }}</div>
+            @for (line of qcPendingLines(); track line.id) {
+              <div [id]="'inventory-receipt-line-row-' + line.id" class="space-y-1 border border-default p-1.5 text-xs">
+                <div class="flex flex-wrap items-center justify-between gap-1">
+                  <span class="font-mono text-ink">{{ line.sku_code || '' }} - {{ line.sku_name || '' }}</span>
+                  <span class="text-muted">{{ 'inventory.receipt.qc.actual' | translate }}: {{ qtyText(line.actual_qty) }}</span>
+                </div>
+                <div class="grid grid-cols-1 items-end gap-1.5 sm:grid-cols-2">
+                  <app-sharp-input
+                    [inputId]="'inventory-receipt-qc-input-pass-' + line.id"
+                    type="number"
+                    [value]="qcPass()[line.id] || ''"
+                    (valueChange)="setRecord('pass', line.id, $event)"
+                  />
+                  <app-sharp-input
+                    [inputId]="'inventory-receipt-qc-input-fail-' + line.id"
+                    type="number"
+                    [value]="qcFail()[line.id] || ''"
+                    (valueChange)="setRecord('fail', line.id, $event)"
+                  />
+                </div>
+                @if (qcError(line.id)) {
+                  <p [id]="'inventory-receipt-qc-error-' + line.id" role="alert" class="text-[11px] text-danger">{{ qcError(line.id) }}</p>
+                }
+              </div>
+            }
+            @if (errorText()) {
+              <p id="inventory-receipt-confirm-error" role="alert" class="border border-danger/40 px-2 py-1 text-xs text-danger">{{ errorText() }}</p>
+            }
+          </div>
+        } @else if (step() === 2) {
+          <div id="inventory-receipt-confirm-qc" class="space-y-1.5 border border-default bg-surface-muted p-2 text-xs">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-muted">{{ 'inventory.receipt.qc.confirm_title' | translate }}</div>
+            @for (line of qcPendingLines(); track line.id) {
+              <div class="flex flex-wrap items-center justify-between gap-1 border-b border-default py-0.5">
+                <span class="font-mono">{{ line.sku_code || '' }}</span>
+                <span class="text-muted">{{ 'inventory.receipt.qc.pass' | translate }}: {{ qcPass()[line.id] || '0' }} / {{ 'inventory.receipt.qc.fail' | translate }}: {{ qcFail()[line.id] || '0' }}</span>
+              </div>
+            }
+            @if (errorText()) {
+              <p id="inventory-receipt-confirm-error" role="alert" class="text-[11px] text-danger">{{ errorText() }}</p>
+            }
+            <app-sharp-button
+              buttonId="inventory-receipt-btn-confirm-qc"
+              size="sm"
+              shape="sharp"
+              variant="primary"
+              [disabled]="busy() || !canPost()"
+              [title]="!canPost() ? ('COMMON_PERMISSION_REQUIRED' | translate) : ''"
+              (clicked)="submitQc()"
+            >
+              {{ 'inventory.receipt.qc.btn' | translate }}
+            </app-sharp-button>
+          </div>
+        } @else {
+          <div id="inventory-receipt-step-3-summary" class="space-y-1 text-xs">
+            <div class="border-b border-default py-0.5">
+              <span class="text-muted">{{ 'inventory.col.status' | translate }}:</span>
+              <span class="text-ink">{{ ('enum.inventory.voucher_status.' + status()) | translate }}</span>
+            </div>
+            @if (status() === 'POSTED' && backorderVoucherId()) {
+              <app-sharp-button buttonId="inventory-receipt-btn-open-backorder" size="sm" shape="sharp" variant="outline" (clicked)="openLinkedVoucher(backorderVoucherId())">
+                {{ 'inventory.receipt.btn.open_backorder' | translate }}
+              </app-sharp-button>
+            }
+            @if (status() === 'POSTED' && canApprove()) {
+              <app-sharp-button buttonId="inventory-receipt-action-reverse" size="sm" shape="sharp" variant="outline" (clicked)="goToReverse()">
+                {{ 'inventory.reverse.title' | translate }}
+              </app-sharp-button>
+            }
+          </div>
+        }
+      } @else {
+        <div id="inventory-receipt-step-3-summary" class="space-y-1 text-xs">
+          <div class="grid grid-cols-1 gap-0.5 sm:grid-cols-2">
+            <div><span class="text-muted">{{ 'inventory.col.voucher_no' | translate }}:</span> <span class="font-mono text-ink">{{ v.voucher_no }}</span></div>
+            <div><span class="text-muted">{{ 'inventory.col.status' | translate }}:</span> <span class="text-ink">{{ ('enum.inventory.voucher_status.' + v.status) | translate }}</span></div>
+            <div><span class="text-muted">{{ 'inventory.col.posting_at' | translate }}:</span> <span class="font-mono text-ink">{{ dateText(v.posting_at) }}</span></div>
+            <div><span class="text-muted">{{ 'inventory.col.warehouse' | translate }}:</span> <span class="text-ink">{{ v.warehouse_code || v.to_warehouse_code || '' }} - {{ v.to_warehouse_name || '' }}</span></div>
+          </div>
+          @for (line of lines(); track line.id) {
+            <div [id]="'inventory-receipt-line-row-' + line.id" class="grid grid-cols-1 gap-0.5 border-b border-default py-0.5 sm:grid-cols-4">
+              <span class="font-mono">{{ line.sku_code || '' }}</span>
+              <span>{{ line.sku_name || '' }}</span>
+              <span>{{ 'inventory.col.actual_qty' | translate }}: {{ qtyText(line.actual_qty) }}</span>
+              <span>{{ 'inventory.col.qc_status' | translate }}: {{ line.qc_status ? (('enum.inventory.lot_qc_status.' + line.qc_status) | translate) : '' }}</span>
+            </div>
+          }
+          @if (qcResultLines().length) {
+            <div id="inventory-receipt-qc-result" class="text-[11px] text-muted">{{ 'inventory.receipt.qc.result' | translate }}</div>
+          }
+          <div class="flex flex-wrap items-center gap-1.5">
+            @if (status() === 'POSTED' && canApprove()) {
+              <app-sharp-button buttonId="inventory-receipt-action-reverse" size="sm" shape="sharp" variant="outline" (clicked)="goToReverse()">
+                {{ 'inventory.reverse.title' | translate }}
+              </app-sharp-button>
+            }
+            @if (v.reversal_voucher_id) {
+              <app-sharp-button buttonId="inventory-receipt-action-open-reversal" size="sm" shape="sharp" variant="outline" (clicked)="openLinkedVoucher(v.reversal_voucher_id)">
+                {{ 'inventory.reverse.btn.open_reversal' | translate }}
+              </app-sharp-button>
+            }
+            @if (v.reversal_of_id) {
+              <app-sharp-button buttonId="inventory-receipt-btn-open-original" size="sm" shape="sharp" variant="outline" (clicked)="openLinkedVoucher(v.reversal_of_id)">
+                {{ 'inventory.reverse.btn.open_original' | translate }}
+              </app-sharp-button>
+            }
+            @if (backorderVoucherId()) {
+              <app-sharp-button buttonId="inventory-receipt-btn-open-backorder" size="sm" shape="sharp" variant="outline" (clicked)="openLinkedVoucher(backorderVoucherId())">
+                {{ 'inventory.receipt.btn.open_backorder' | translate }}
+              </app-sharp-button>
+            }
+            @if (canAudit()) {
+              <app-sharp-button buttonId="inventory-receipt-btn-audit" size="sm" shape="sharp" variant="outline" (clicked)="audit()">
+                {{ 'inventory.action.audit' | translate }}
+              </app-sharp-button>
+            }
+          </div>
+        </div>
+      }
+    }
+  </div>
+
+  <div drawer-footer class="flex flex-wrap items-center gap-2">
+    <app-sharp-button buttonId="inventory-receipt-drawer-close" size="sm" shape="sharp" variant="outline" (clicked)="requestClose()">
+      {{ 'COMMON_CLOSE' | translate }}
+    </app-sharp-button>
+  </div>
+</app-drawer>
