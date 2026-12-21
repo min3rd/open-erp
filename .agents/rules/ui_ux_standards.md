@@ -154,3 +154,151 @@ Mọi component và phần tử giao diện phải có `id` ổn định để Q
 - Contribution/slot tĩnh từ manifest: giữ slot `core.layout.header.actions`, `core.layout.user-menu.items`, `core.document.print-actions`, `core.settings.system.tabs`, `core.settings.sections`, `core.dashboard.widgets`; contribution id giữ nguyên (`employee-menu-item`, `workflow-my-tasks-item`, `attendance-my-status-item`, `doctpl-output-drawer`, `notification-bell`, `notification-settings`); contribution ẩn khi module tắt hoặc thiếu permission.
 - Public form/kiosk dùng Public surface Bearer cấp từ `POST /api/v1/public/session/{form,kiosk}` (không đưa token vào URL/history/log); route giữ `/apps/:moduleKey`, `/public/forms/:tenantSlug/:formSlug`, `/public/kiosk/:tenantSlug/:deviceCode`.
 - Chi tiết đóng gói/host tại [create_new_module_guide.md](../../docs/08_developer_guides/create_new_module_guide.md) và [shared_ui_contribution_guide.md](../../docs/08_developer_guides/shared_ui_contribution_guide.md).
+
+## 9. Quy Chuẩn Header Màn Hình (Screen Header Rule — bổ sung 2026-12-21, BUG-790)
+
+Mục tiêu: mỗi màn hình chỉ có **một** tiêu đề cấp trang duy nhất, không lặp title/subtitle/section-bar/breadcrumb/workspace-label; vẫn giữ phân tầng điều hướng tab/sub-tab và mật độ thông tin cao. Contract component và danh sách áp dụng: [DES-UI-S13-004](../../docs/sprints/sprint_13_plugin_inventory/06_designs/ui/04_DES-UI-S13-004_shared_screen_header_filter_toolbar_form_layout.md).
+
+### 9.1. Quy định bắt buộc
+- **Một `<h1>` duy nhất:** mỗi màn hình cấp trang (route trong shell ERP: 10 module + core settings/platform/dashboard/setup/forbidden; màn public/auth không có shell cũng vậy) có đúng **một** `<h1>` hiển thị tiêu đề trang. Tiêu đề nhóm/khu vực/section-bar dùng `<h2>`/`<h3>`; drawer dùng `<h2>` của `app-drawer` (không tính là `<h1>` của màn). Cấm `<h1>` lặp trong component con (ví dụ `org-screen` + `org-structure`).
+- **Tối đa một phụ đề hoặc một tooltip:** ngay dưới/cạnh `<h1>` chỉ được dùng **một** trong hai: một dòng subtitle ngắn (hiển thị 1 dòng ở desktop và mobile, có `title` nếu dài) HOẶC một icon `info` kèm tooltip nghiệp vụ ngắn. Không đồng thời subtitle + tooltip cùng mục đích; không subtitle/section-bar mô tả lại title.
+- **Cấm trùng nội dung hiển thị:** trong cùng màn đang hiển thị không được có hai thành phần sau trùng chuỗi (so sau `trim`, không phân biệt hoa thường, bỏ dấu câu cuối dòng): `<h1>`, subtitle, workspace-label, breadcrumb, section-bar, nhãn tab đang active. Breadcrumb/workspace-label chỉ giữ khi thêm ngữ cảnh thật khác tên nav/title/module nav; nếu trùng → bỏ.
+- **Bỏ section-bar lặp:** không render dải section-bar/subtitle thứ hai dưới header (ví dụ nhánh `@else` lặp `subtitleText()`); bỏ icon `info` chỉ chứa rule giao diện (xem Mục 10).
+- **Component dùng chung bắt buộc:** mọi header màn hình dùng `app-page-header` (`@shared/components/page-header/`, tách `.html`/`.ts`, không inline template). Input ổn định: `hostId`, `titleId` (bắt buộc, forward xuống `<h1>`), `titleKey` hoặc `titleText`, `subtitleId`/`subtitleKey`/`subtitleText` (tùy chọn, tối đa 1), `infoTooltipId`/`infoTooltipKey` (tùy chọn, chỉ khi không có subtitle), slot `[page-header-actions]`. Không input tên `id`; không sinh ID ngẫu nhiên. Màn public/auth dùng markup riêng vẫn phải đủ 1 `<h1>` + tối đa 1 phụ đề.
+- **Giữ phân tầng điều hướng:** header không thay thế nav; giữ module tabs/sub-tabs/tab con (`app-tab-strip`, `app-section-nav`) phân tầng, `role=tab`/`aria-selected`, `aria-current`, route-driven state (URL/F5/Back/Forward), active rõ không chỉ bằng màu.
+- **Kích thước & mật độ:** `h1` high-density thống nhất `text-sm font-semibold uppercase tracking-wider leading-5`; subtitle `text-[11px] leading-4 text-muted truncate`; header không chứa banner/đoạn mô tả dài; nút hành động trong `[page-header-actions]` dùng `app-sharp-button size="sm" shape="sharp"`, cùng chiều cao `h-8` desktop (32px) / vùng chạm ≥40px mobile, wrap gọn không đẩy lệch title.
+- **i18n & Zero-Emoji:** 100% tiêu đề/phụ đề/tooltip qua i18n `vi`/`en` (và locale đang phát hành khác); không emoji; icon qua `app-icon`.
+
+### 9.2. Tiêu chí QA đo được
+- Trên từng màn trong danh sách DES-UI-S13-004, ở Desktop `1440×1000` và Mobile `390×844`: số `<h1>` đang hiển thị (không tính drawer overlay) = **1**; `<h1>` có text không rỗng và `id` ổn định.
+- Đối chiếu text (normalize `trim`/lowercase/bỏ dấu câu cuối) giữa `<h1>`, subtitle, workspace-label, breadcrumb, section-bar, tab active: **0 cặp trùng**.
+- Không còn section-bar/breadcrumb/workspace-label lặp title/subtitle; số subtitle + số info icon trong header ≤ 1; subtitle không vượt 1 dòng (`getBoundingClientRect().height <= lineHeight + 2px`, desktop) và có `title` nếu bị truncate.
+- Tab/nav phân tầng còn đủ `role=tab`/`aria-selected`, route state giữ nguyên sau F5/Back/Forward; 0 raw i18n key, 0 emoji, 0 `console.error`, `overflow = 0`.
+
+## 10. Quy Chuẩn Nội Dung Thông Tin Người Dùng (Information Copy Rule — bổ sung 2026-12-21, BUG-791)
+
+### 10.1. Phạm vi
+Mọi chuỗi người dùng thấy hoặc đọc được: label, placeholder, hint, tooltip, `title`, `aria-label`, `aria-describedby`, subtitle, thông báo lỗi/thành công/empty/confirm/toast, badge/trạng thái, nội dung icon info; áp dụng cho toàn bộ key i18n (`tooltip`, `hint`, `note`, `desc`, `description`, `subtitle`, `about`, `help`, `info`, label/placeholder/aria) của 10 module + core web/mobile + mọi dictionary build (`public/i18n*`, `plugins/*/web/src/i18n`, `META-INF/resources/i18n`) và cả chuỗi hardcode trong template/backend public page.
+
+### 10.2. Nguyên tắc "chỉ nghiệp vụ người dùng cuối"
+- Tooltip/info/hint trả lời: "Người dùng cần biết gì để làm đúng việc này?" — ý nghĩa trường/màn, điều kiện nghiệp vụ, hệ quả thao tác, bước tiếp theo.
+- Ngắn gọn: 1 câu, khuyến nghị ≤ 140 ký tự; không đoạn văn, không lặp label, không mô tả quy tắc giao diện (cuộn/header/footer/cột/nút).
+- Không hiển thị mã lỗi kỹ thuật, UUID hoặc URL thô trong UI; lỗi map qua i18n theo `code` (không đưa tên bảng/route/permission key vào message).
+
+### 10.3. Danh sách khái niệm cấm (không phân biệt hoa thường, mọi locale)
+Cấm trong label/placeholder/hint/tooltip/title/aria-label/subtitle/empty/error/toast:
+- **Hạ tầng/DB/cache:** Redis, PostgreSQL/Postgres, DB, database, cơ sở dữ liệu, SQL, backup, bản sao lưu, snapshot, restore, khôi phục, migration, P1/P0/backlog, cache, queue, outbox, gRPC, Kafka, MinIO, Vault, ClamAV, registry, RLS, `tenant_id`.
+- **API/kỹ thuật:** endpoint, REST, API, `/api/...`, `/settings/...`, route/path/URL, HTTP, status code, JSON, XML, OOXML, VML, `styles.xml`, `document.xml`, `notesSlide.xml`, `customXml`, `webVideoPr`, `wpg:wgp`, `wps:wsp`, `entity`, named query, schema, hash, giải thích thuật toán `SHA-256` (dùng "Mã đối chiếu tệp"), UUID, GUID, ID kỹ thuật, permission key (`inventory:*`, `core:*`, `*:read`...), plugin/plugin key, Core Proxy, webhook, token, session storage.
+- **Ngôn ngữ lập trình/UI/QA:** component, state, scroll, DOM, CSS, Tailwind, viewport, immutable, "header/footer cố định", "chỉ cuộn phần dữ liệu", "mã định danh kỹ thuật", "kiểm thử", "test", "E2E", "QA", "seed", "plugin mẫu", tên kỹ thuật của module/plugin trong tooltip nghiệp vụ.
+- **Mô tả nội bộ:** đường dẫn menu cấu hình, tên bảng/cột, quy tắc phân quyền kỹ thuật, ghi chú backlog/P1.
+
+### 10.4. Xử lý chuỗi vi phạm
+- Icon `info`/tooltip chỉ chứa rule giao diện (ví dụ `inventory.tooltip.sticky`) → **xóa icon + xóa key** (cả vi/en, locale khác, dictionary build), không thay bằng tooltip vô nghĩa.
+- Placeholder lỗi/ghép từ khóa kỹ thuật (ví dụ `inventory.warehouse.field.immutable_hint`) → xóa hoặc viết lại một câu nghiệp vụ thật (ví dụ loại kho không đổi sau khi tạo nếu đúng nghiệp vụ).
+- Hint mô tả mã enum kỹ thuật (ví dụ `bin_mode_hint` nói `NONE/SIMPLE/FULL_TREE`) → viết lại theo nhãn nghiệp vụ ("Không chia vị trí / Chia kệ / Chia ô chi tiết").
+- Ghi chú kiến trúc (Redis/backup/P1, Core Proxy, endpoint) → chuyển sang developer/deployment guide hoặc màn platform admin phù hợp; không để ở màn nghiệp vụ.
+- Giữ thông tin nghiệp vụ hữu ích (ví dụ "Để trống để hệ thống tự chọn lô theo FEFO", "Nhập số lượng thực nhận cho từng dòng") nhưng rút gọn, thuần nghiệp vụ.
+- Platform admin được hiển thị mã module/tenant slug như dữ liệu cột ("Mã module", "Mã doanh nghiệp"); cấm đặt giải thích kiến trúc/route/permission key vào tooltip/hint/subtitle.
+
+### 10.5. i18n parity & quy trình
+- Sửa/xóa/thêm key đồng bộ `vi` + `en`; với core web/mobile cập nhật đủ các locale đang phát hành để không còn bản dịch chứa nội dung kỹ thuật cũ; `npm run i18n:check` (và `i18n:check:strict` khi release) phải đạt 100% key parity.
+- Key của module phải cập nhật đúng nguồn sinh build: `plugins/<key>/web/src/i18n/*.json`, host dictionary `src/frontend/web/public/i18n*` (build module chỉ merge key thiếu, **không** override key đã có trong host dictionary), `META-INF/resources/i18n/*` nơi module có; inventory chạy sync `public/i18n-inventory`.
+- Không bỏ key còn được tham chiếu; không để key mồ côi sau khi xóa icon; 0 raw key/0 giá trị rỗng.
+- BA/Dev rà cặp `vi`/`en` trước bàn giao; QA quét visible text + `title`/`aria-label`/`placeholder` toàn màn theo danh sách từ cấm.
+
+### 10.6. Tiêu chí QA đo được
+- Quét static toàn bộ JSON i18n đang phát hành (mọi locale) theo regex từ cấm Mục 10.3: 0 kết quả (trừ allowlist dữ liệu cột platform admin ghi trong DES-UI-S13-004).
+- Browser: mở mỗi màn chính + drawer/form (Desktop `1440×1000` & Mobile `390×844`), thu thập `innerText` + `[title]` + `[aria-label]` + `[placeholder]` → 0 chuỗi vi phạm; 0 info icon chỉ mô tả rule giao diện; 0 placeholder rỗng/nghĩa lỗi.
+- Chuyển `vi`/`en`: mọi tooltip/hint/subtitle/placeholder đổi ngôn ngữ đúng, không raw key; parity check Pass.
+
+## 11. Quy Chuẩn Bộ Lọc & Thanh Công Cụ (Filter & Toolbar Alignment — bổ sung 2026-12-21, BUG-792)
+
+### 11.1. Component dùng chung bắt buộc
+- `app-filter-toolbar` (`@shared/components/filter-toolbar/`): khung toolbar (root `hostId`, nhãn trợ năng `ariaLabelKey`, lưới field responsive, slot `[filter-actions]`) — mọi màn có bộ lọc/tìm kiếm dùng component này; cấm copy-paste markup filter/label riêng.
+- `app-filter-field` (`@shared/components/filter-field/`): field lọc chuẩn (label row cố định, control slot, dòng thông điệp cố định 18px) — dùng cho mọi control trong toolbar (kể cả toggle/checkbox, date, picker).
+- Control chuẩn hóa: `app-sharp-input`, `app-sharp-select`, `app-date-field`, `app-month-field`, `app-catalog-picker`, `app-sharp-toggle`; picker plugin phải cùng khuôn hình field (label row/control/error slot) và cùng chiều cao. Trong `app-filter-field`, control bên trong truyền `[reserveErrorSpace]="false"` và **không** truyền `label`/`error` (tránh lặp label/error); lỗi/hint lọc hiển thị ở dòng thông điệp của `app-filter-field`.
+- `app-filter-strip` tiếp tục dùng cho dải chip lọc nhanh 1 dòng (không thay toolbar field); nút chip phải đạt vùng chạm ≥40px mobile.
+- Cấm `<input>`/`<select>` native hoặc label ngoài tự chế trong toolbar; cấm mỗi module một kiểu markup.
+
+### 11.2. Kích thước & căn chỉnh (đo được)
+- **Desktop (≥ 640px):** mọi control nhập/chọn/ngày/tháng/picker cao đúng `h-8` = 32px (±1px); label row cao cố định `h-4` = 16px; khoảng cách label–control `gap-1` = 4px; dòng thông điệp cố định `h-[18px]`; tổng field = 74px (±1px) khi không có lỗi; lỗi/hint không làm đổi chiều cao field.
+- **Mobile (< 640px):** control/button/nút icon có vùng chạm ≥40×40px (`h-10`/`min-h-10` cho control; nút icon ≥40×40), vẫn 1 cột gọn.
+- **Gap & căn cột:** gap giữa các field và giữa field–actions `gap-1.5` = 6px theo cả 2 chiều; field `min-w-0`; label cùng hàng thẳng cột (top ±1px); control cùng hàng thẳng cột (top ±1px, chiều cao ±1px).
+- **Toggle/checkbox:** dùng `app-filter-field` với label row phía trên (hoặc block riêng chiếm full row có tiêu đề rõ), toggle nằm trong control row `min-h-10 sm:h-8` cùng baseline/hàng với control khác; cấm toggle lửng lơ không label row.
+- **Nút hành động:** `app-sharp-button size="sm" shape="sharp"` trong slot `[filter-actions]`; chiều cao `h-8` desktop (32px ±1px) và ≥40px mobile; căn theo **control row** (không tính label/error): top nút = top control (±1px) hoặc bottom nút = bottom control (±1px); cùng hàng với input/select khi đủ chỗ; không nút nào cao/thấp hơn control quá 1px.
+- **Responsive grid:** mobile 1 cột (field xếp dọc, actions xuống hàng riêng `justify-end` hoặc full-width); `sm` (≥640) 2 cột; `lg` (≥1024) 3 cột; `xl` (≥1280) 4 cột (hoặc số cột cố định 1/2/3/4 theo input `columns`). Field rộng (ô tìm kiếm) được phép `span 2` cột nếu ghi rõ; cấm field tràn cột.
+- **Không tràn ngang:** `document.documentElement.scrollWidth <= window.innerWidth` (`overflow = 0`); mọi phần tử trong toolbar có `right <= toolbar.right + 1px`; toolbar không bị cắt bởi ancestor `overflow-hidden` không có vùng cuộn thay thế (Mục 7.3).
+
+### 11.3. Giữ hành vi & ID
+- Giữ stable ID hiện có của control/filter (`<space>-filter-<key>`, `-filter-<key>-field`, `-filter-<key>-label`...) và ID toolbar (`<space>-filters`); nút mới có `buttonId` ổn định; không ID trùng.
+- Filter/search vẫn đồng bộ URL (Mục 3), 100% i18n cho label/placeholder/aria/title, tooltip/aria-label đúng, focus ring rõ, 0 `console.error`.
+
+### 11.4. Tiêu chí QA đo được
+- Với mọi màn có filter/search trong danh sách DES-UI-S13-004, đo bounding box control cùng hàng ở `1440×1000` & `840×700`: `height` 32±1px desktop, `top` control ±1px cùng hàng; label `top` ±1px; nút actions `height` 32±1px và căn control ±1px; gap 6px ±1px.
+- Mobile `390×844`: mọi control/button/nút icon có `rect.height >= 40` (nút icon `width >= 40`, `height >= 40`); `scrollWidth <= innerWidth`; không phần tử nào bị cắt (`rect.right <= viewportWidth`).
+- Không còn `<input>/<select>` native không qua shared control trong toolbar; không còn duplicate label/error; filter state giữ F5/Back/Forward; 0 `console.error`; ảnh trước–sau cập nhật TR canonical.
+
+## 12. Quy Chuẩn Bố Cục Form & Căn Chỉnh Trường (Form Layout & Field Alignment — bổ sung 2026-12-21, BUG-793)
+
+### 12.1. Component dùng chung
+- `app-form-grid` (`@shared/components/form-grid/`): lưới field chuẩn; cột 1/2/3 theo breakpoint (`1`; `2` = `grid-cols-1 sm:grid-cols-2`; `3` = `grid-cols-1 sm:grid-cols-2 lg:grid-cols-3`), `gap-1.5` cả 2 chiều, `items-start` (cấm trộn `items-center`/`items-end` tùy chọn); field full-width/`span` khai báo rõ bằng class `sm:col-span-2`/`lg:col-span-3` trên phần tử con.
+- `app-form-section` (`form-section/`): khối nhóm field có tiêu đề `<h3>` high-density (`text-[11px] font-semibold uppercase tracking-wider text-muted`) + info tooltip nghiệp vụ tùy chọn; không dùng `<h1>`.
+- `app-form-field` (`form-field/`): field chuẩn cho nội dung phức hợp/tùy chỉnh (nhóm toggle/radio, cặp read-only, nội dung ngoài control) gồm label row cố định + control slot + dòng lỗi/hint cố định 18px; **không** bọc thêm quanh control đã tự render field (`app-sharp-input/select/textarea/date-field/month-field/toggle/catalog-picker` có `[label]`).
+- Control chuẩn hóa dùng chung: `app-sharp-input`, `app-sharp-select`, `app-sharp-textarea`, `app-date-field`, `app-month-field`, `app-sharp-toggle`, `app-catalog-picker`; picker plugin (warehouse/SKU/lot/bin) theo cùng khuôn field.
+- `app-input-group` (`input-group/`): hàng control + nút hành động inline (ví dụ "Tìm vị trí", "Thêm đơn vị", "Thêm UoM"); nút cùng chiều cao/control row, không rớt xuống dưới/không bị cắt trên desktop; mobile xếp control dọc, nút full-width ≥40px (hoặc giữ hàng nếu đủ rộng và ghi rõ).
+- `app-form-actions` (`form-actions/`): layout nút footer (không nền/viền/padding — giữ `Drawer Footer Invariant` Mục 3), thứ tự nút thống nhất: hành động phụ/Hủy/Đóng trước, hành động chính/Lưu/Đồng ý cuối (bên phải); chỉ một nút primary trong footer.
+- Footer drawer dùng `[drawer-footer]` của `app-drawer`; vùng thân drawer/`overflow-y-auto` phải có padding-bottom đủ lớn (≥ 24px + safe-area) hoặc `scroll-padding-bottom` để field/nút cuối luôn cuộn tới và không bị footer che/cắt.
+
+### 12.2. Cấu trúc field thống nhất (đo được)
+Mọi field (kể cả trong grid) có cùng giải phẫu từ trên xuống:
+1. **Label row** cố định cao `h-4` (16px): `<label [for]="controlId">` `truncate text-[11px] font-medium leading-4 text-ink`; dấu bắt buộc `*` màu danger ngay sau label (không xuống dòng); info tooltip (nếu có) đặt sau label trong cùng hàng; hint ngắn (nếu còn dùng) tối đa 1 dòng `truncate max-w-[55%]` phía phải kèm `title` — cấm hint wrap làm lệch hàng; hint dài chuyển thành info tooltip nghiệp vụ (Mục 10).
+2. **Khoảng cách label–control** `gap-1` = 4px.
+3. **Control row** cao `h-8` = 32px (±1px) desktop; mobile vùng chạm ≥40px (`h-10`/`min-h-10`); padding ngang thống nhất; disabled/readonly cùng style (opacity/muted, vẫn đủ tương phản), readonly không mở picker/sửa.
+4. **Dòng lỗi/hint cố định** `h-[18px]` (`leading-[18px] text-[11px] truncate`): luôn dự trữ khi `reserveErrorSpace=true` mặc định form; lỗi hiển thị text danger + `role="alert"`, `aria-invalid="true"`, `aria-describedby` trỏ ID lỗi; khi lỗi xuất hiện/biến mất, `getBoundingClientRect()` của field và các field khác **không đổi** (±1px).
+5. **Accessibility:** label `for` đúng control ID (hoặc `aria-labelledby` cho nhóm); `aria-invalid`/`aria-describedby`; focus trường lỗi đầu; không ID trùng; stable ID giữ nguyên.
+
+### 12.3. Toggle/checkbox, input-group, footer
+- **Toggle/checkbox** chiếm một field chuẩn: label row phía trên + control row `min-h-10 sm:h-8` cùng baseline/hàng với field sibling (hoặc block full-row có tiêu đề rõ); vùng chạm toggle ≥40×40px mobile; text trạng thái không lặp lại label trong cùng hàng; không đặt lửng lơ giữa cột.
+- **Input-group:** control và nút trong **cùng một hàng** (desktop `sm:flex-nowrap`), top/bottom control và nút lệch ≤1px, chiều cao nút = chiều cao control ±1px (`h-8` desktop, ≥40px mobile); nút không rớt xuống dòng dưới, không bị footer/khung cắt; tổng bề rộng nằm trong cột (control `min-w-0 flex-1`, nút `shrink-0`); mobile control xếp dọc, nút full-width ≥40px (không đẩy tràn ngang).
+- **Footer/nút cuối:** nút footer cùng chiều cao `h-8` desktop (≥40px mobile), `gap-1.5`; thứ tự phụ trước–chính sau; footer không che field/nút cuối: cuộn tới cuối, field/nút cuối `bottom <= footer.top - 4px` (hoặc nằm trọn trong vùng cuộn hiển thị); không double border/nền ở `[drawer-footer]`.
+
+### 12.4. Form động, builder, stepper, dialog
+- Form nhiều bước/stepper, form builder/document-template studio, workflow advanced, form động (section lồng, bảng dòng động), dialog/public form, core settings/platform forms: áp dụng cùng giải phẫu field/grid/section/input-group/footer; bảng dòng động dùng header + ô + nút căn cột và cùng chiều cao control trong hàng; nút thêm/xóa dòng cùng `h-8` desktop/≥40px mobile.
+- Không dùng modal tràn lan (Mục 3); validation chỉ hiển thị một nơi (inline dưới field hoặc vùng lỗi form, không trùng toast/label); giữ stable ID, i18n, Zero-Emoji, route state.
+
+### 12.5. Tiêu chí QA đo được
+- Mọi form/drawer/dialog/builder/stepper trong danh sách DES-UI-S13-004, ở `1440×1000`, `840×700`, `390×844`:
+  - Field cùng hàng: control `height` 32±1px desktop, ≥40px mobile; label row `top` ±1px; control `top` ±1px; `gap` 6px ±1px; không field nào lệch cột/tràn cột.
+  - Toggle đủ label row + control row, cùng `top`/`height` với field cùng hàng (±1px), vùng chạm ≥40×40px mobile.
+  - Input-group: nút và control cùng `top`/`height` ±1px desktop, không rớt dòng, không `bottom > scrollContainer.bottom` (không bị cắt/che).
+  - Lỗi field: bật/tắt lỗi → `getBoundingClientRect()` các field không đổi (±1px); lỗi chỉ 1 nơi; `aria-invalid`/`aria-describedby` đúng; focus field lỗi đầu.
+  - Footer: nút cùng height ±1px, thứ tự phụ→chính; cuộn hết danh sách, field/nút cuối hiển thị đầy đủ phía trên footer (`bottom <= footer.top - 4px`), không bị khuất.
+  - `document.documentElement.scrollWidth <= innerWidth` (`overflow = 0`), 0 `console.error`, stable `#id` đủ, F5/Back/Forward giữ `?drawer=`/`?tab=`/`?step=`, ảnh trước–sau nhúng TR canonical.
+
+## 13. Quy Chuẩn Liên Tục Ngữ Cảnh & Tối Giản Thao Tác (Context Continuity & Minimal Actions — bổ sung 2026-12-21, FEAT-87)
+
+Mục tiêu: người dùng chọn ngữ cảnh làm việc một lần (ví dụ kho A, tab/bộ lọc/kỳ báo cáo an toàn) thì hệ thống ghi nhớ theo đúng tenant và người dùng, hiển thị rõ và tái sử dụng trên các màn/biểu mẫu tiếp theo; URL luôn thắng bộ nhớ; giảm tối đa thao tác chọn lại.
+
+### 13.1. Nguyên tắc bắt buộc
+- **Phạm vi lưu:** ngữ cảnh làm việc (kho đang thao tác, tab/bộ lọc/kỳ an toàn của màn, mặc định form tạo mới an toàn) được lưu cục bộ theo `tenant_id + user_id` hiệu lực của phiên đã xác thực; không nhận danh tính từ URL/body client; không dùng bộ nhớ làm nguồn phân quyền — server luôn là lớp chặn cuối.
+- **Dữ liệu tối thiểu & an toàn:** key có prefix/version, schema rõ, whitelist trường và giới hạn kích thước; **cấm** lưu token/mật khẩu/session, PII (họ tên, email, điện thoại, địa chỉ), tên kho/chi nhánh, số lượng, giá/cost, lý do, serial, lô, số tham chiếu, dòng SKU/chứng từ, nội dung tìm kiếm hoặc dữ liệu nghiệp vụ nhạy cảm. Storage bị chặn/đầy/dữ liệu hỏng/sai version phải suy giảm im lặng, không chặn màn, 0 `console.error`, không xóa dữ liệu khác của người dùng.
+- **URL-first:** mọi tham số URL (deep link, query param, path segment) là nguồn cao nhất; chỉ áp bộ nhớ cho khóa URL không khai báo. Khi bổ sung URL từ bộ nhớ phải dùng `replaceUrl`/history replace để không tạo history thừa, không nháy dữ liệu cũ; không gọi API dữ liệu nghiệp vụ trước khi xác thực/resolve xong ngữ cảnh; F5, Back/Forward, deep link phải giữ đúng trạng thái và không kẹt vòng redirect.
+- **Hiển thị rõ & xóa được:** mọi màn sử dụng ngữ cảnh phải hiển thị nhãn + giá trị thực (tên/mô tả kèm mã theo Mục 1; trạng thái "Tất cả kho" phân biệt rõ) và có hành động đổi + bỏ chọn (quên) ngữ cảnh. Màn không có ngữ nghĩa lọc theo ngữ cảnh chỉ hiển thị chip + đổi + bỏ chọn, **không** âm thầm lọc dữ liệu. "Tất cả" là lựa chọn tường minh được ghi nhớ, không bị kho cũ tự áp lại sau đó.
+- **Không bắt chọn lại cùng ngữ cảnh:** chuyển màn trong module, rời module/settings rồi quay lại, F5/Back/Forward, đăng xuất và đăng nhập lại cùng tài khoản/tenant trên cùng trình duyệt vẫn giữ ngữ cảnh nếu còn hợp lệ. Người dùng/tenant khác dùng chung trình duyệt không được thấy chip/lọc/URL/request hoặc đọc được ngữ cảnh của người trước; đổi tenant/impersonation dùng đúng danh tính hiệu lực của phiên.
+- **Xác thực trước khi áp & fallback sạch:** chỉ áp ngữ cảnh nhớ khi người dùng còn quyền, ngữ cảnh còn tồn tại/khả dụng và thuộc phạm vi được phép; giá trị sai/không quyền thì bỏ qua im lặng và dùng URL/mặc định. Nếu backend trả `INV_WAREHOUSE_FORBIDDEN` (hoặc lỗi tương đương) do ngữ cảnh nhớ (ví dụ ngoài phạm vi chi nhánh) thì xóa ngữ cảnh nhớ, bỏ tham số URL, fallback "Tất cả kho"/yêu cầu chọn, tự retry tối đa 1 lần và **không hiển thị lỗi forbidden do bộ nhớ**. Deep link URL không hợp lệ vẫn giữ thông báo forbidden + nút reset hiện có nhưng không tự chuyển sang ngữ cảnh nhớ; không nới quyền/RLS.
+- **Form tạo mới prefill ngữ cảnh hợp lệ:** nhớ và prefill lại các lựa chọn nghiệp vụ an toàn theo whitelist (kho, loại phiếu, kho đích chuyển kho, loại/chế độ kho, chi nhánh theo kho, đơn vị cơ bản, kỳ báo cáo) sau khi validate lại theo danh mục/quyền hiện tại; lưu sau khi tạo thành công; giá trị sai fallback mặc định im lặng; người dùng luôn đổi được. Trường ngày chứng từ mặc định ngày hôm nay tươi, **không** lưu ngày trong bộ nhớ; không lưu số lượng/giá/lý do/serial/lô/reference/dòng SKU.
+- **Tối giản thao tác liên tiếp:** sau lưu/ghi sổ có hành động một chạm tạo mới cùng ngữ cảnh (form sạch, không mang dữ liệu cũ, chống double-submit, chỉ hiện khi có quyền); chi tiết thực thể có quick action theo quyền (ẩn hoàn toàn khi thiếu quyền, không nút chết); dòng dữ liệu mở màn liên quan giữ đúng tham chiếu (ví dụ SKU + kho); đóng/lưu drawer hoặc tạo tiếp không làm mất filter/sort/page/cột của danh sách.
+- **Không đổi contract & chất lượng:** giữ route canonical, URL contract, stable ID hiện có (ID mới theo Mục 8), 100% i18n `vi`/`en` parity, Zero-Emoji, copy nghiệp vụ (Mục 10), Desktop `>= 1280px` và Mobile `390×844` `overflow=0`, touch `>= 40px`, 0 `console.error`; không đổi API/DB/DTO/migration/permission trừ khi có thiết kế và duyệt riêng.
+
+### 13.2. Hợp đồng kỹ thuật tham chiếu
+- Key/schema/whitelist store dùng chung, luồng URL-first/precedence/hydrate, fallback `INV_WAREHOUSE_FORBIDDEN`, smart defaults, quick actions, P1 quick wins, danh mục stable ID và kịch bản QA: [DES-UI-S13-005](../../docs/sprints/sprint_13_plugin_inventory/06_designs/ui/05_DES-UI-S13-005_context_continuity_minimal_actions.md).
+
+### 13.3. Tiêu chí QA đo được
+- Chọn ngữ cảnh A một lần, sau đó đi qua tối thiểu 4 màn/nhóm màn, rời module rồi quay lại, F5, Back/Forward, đăng nhập lại cùng tài khoản/tenant trên cùng trình duyệt: **0 lần chọn lại A**; nhãn "Kho đang thao tác" + `CODE - Tên` hiển thị trên mọi màn có quyền; URL màn có lọc kho có `?warehouse=A`; hydrate không thêm history entry (Back không kẹt vòng).
+- Deep link `?warehouse=B` khi bộ nhớ là A: màn hiển thị/tải dữ liệu B ngay, không nháy A, không có request dữ liệu với A, đúng 1 lần tải B; F5 giữ B; bộ nhớ cập nhật B; deep link không hợp lệ giữ banner forbidden hiện có và reset không tái áp A.
+- Chọn "Tất cả kho": lưu tường minh; đổi màn/quay lại không tự áp A; bỏ chọn (quên) ngữ cảnh xóa cả tham số URL và bộ nhớ; quay lại là mặc định.
+- Kho nhớ bị xóa/ngưng/thu hồi quyền/ngoài chi nhánh: 0 request dữ liệu nghiệp vụ với kho không hợp lệ, 0 thông báo forbidden do bộ nhớ, fallback sạch, retry tối đa 1 lần, 0 `console.error`. User khác cùng tenant/tenant khác cùng trình duyệt không thấy chip/URL/request mang ngữ cảnh người trước.
+- Rà localStorage sau khi tạo phiếu/kho/SKU/đổi kho: chỉ có key đúng scope `tenant_id + user_id`, đúng schema version, chỉ trường whitelist, **0** token/PII/số lượng/giá/lý do/serial/lô/reference/dòng SKU; dữ liệu hỏng/quota/storage bị chặn không crash, 0 `console.error`.
+- Form tạo mới prefill đúng kho/loại phiếu/kho đích/loại-chế độ kho/chi nhánh/UoM; tạo 3 bản ghi liên tiếp giảm `>= 60%` số lần chọn lại; "Tạo phiếu mới cùng kho" một chạm mở form sạch giữ filter/sort/page/cột; quick action chi tiết kho đi thẳng đích kèm `warehouse`; dòng SKU/lô/tồn mở thẻ kho/tạo phiếu giữ SKU + kho.
+- P1 module/core: tab/bộ lọc/kỳ hợp lệ được nhớ khi URL không khai báo; quay lại/F5 giữ trạng thái; URL/deep link rõ ràng thắng bộ nhớ; giảm `>= 50%` thao tác chọn lại; không phá route/ID/script QA hiện có; phần chưa làm ghi Not Run rõ, không tự đánh Done.
+- Chất lượng chung: Desktop `1440×1000` + Mobile `390×844` đạt `overflow=0`, touch `>= 40px`, 0 raw key/emoji, parity i18n, copy nghiệp vụ, stable ID duy nhất, 0 diff API/DB/migration/permission, backend suite trên PostgreSQL/Redis thật pass, một TR canonical duy nhất của sprint nhúng ảnh luồng E2E.

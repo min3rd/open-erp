@@ -1,0 +1,149 @@
+{
+ "startedAt": "2026-12-21T17:40:14.524Z",
+ "checks": {
+  "v1.period-locks_context_A_chip_no_url_param_no_filter_no_push": {
+   "ok": true,
+   "detail": {
+    "state": {
+     "url": "/settings/apps/inventory/period-locks",
+     "warehouseParam": null,
+     "picker": "QA4-W1",
+     "chip": "QA4-W1 - Kho QA4 W1 (NONE)",
+     "h1": 1,
+     "forbidden": false
+    },
+    "hist": [
+     {
+      "kind": "replace",
+      "u": "/settings/apps/inventory/period-locks"
+     }
+    ],
+    "dataReqs": [
+     {
+      "path": "/api/v1/inventory/warehouses",
+      "search": "?page=0&size=200"
+     },
+     {
+      "path": "/api/v1/inventory/period-locks",
+      "search": "?page=0&size=100&sort=period_month&direction=desc"
+     }
+    ]
+   }
+  },
+  "v1.audit_context_A_chip_no_url_param_no_filter_no_push": {
+   "ok": true,
+   "detail": {
+    "state": {
+     "url": "/settings/apps/inventory/audit",
+     "warehouseParam": null,
+     "picker": "QA4-W1",
+     "chip": "QA4-W1 - Kho QA4 W1 (NONE)",
+     "h1": 1,
+     "forbidden": false
+    },
+    "hist": [
+     {
+      "kind": "replace",
+      "u": "/settings/apps/inventory/audit"
+     }
+    ],
+    "dataReqs": [
+     {
+      "path": "/api/v1/inventory/warehouses",
+      "search": "?page=0&size=200"
+     },
+     {
+      "path": "/api/v1/inventory/audit",
+      "search": "?page=0&size=100&sort=created_at&direction=desc"
+     }
+    ]
+   }
+  },
+  "v1.screens_console_clean": {
+   "ok": true,
+   "detail": null
+  }
+ },
+ "v1": {
+  "period-locks": {
+   "state": {
+    "url": "/settings/apps/inventory/period-locks",
+    "warehouseParam": null,
+    "picker": "QA4-W1",
+    "chip": "QA4-W1 - Kho QA4 W1 (NONE)",
+    "h1": 1,
+    "forbidden": false
+   },
+   "hist": [
+    {
+     "kind": "replace",
+     "u": "/settings/apps/inventory/period-locks"
+    }
+   ],
+   "dataReqs": [
+    {
+     "path": "/api/v1/inventory/warehouses",
+     "search": "?page=0&size=200"
+    },
+    {
+     "path": "/api/v1/inventory/period-locks",
+     "search": "?page=0&size=100&sort=period_month&direction=desc"
+    }
+   ],
+   "ok": true
+  },
+  "audit": {
+   "state": {
+    "url": "/settings/apps/inventory/audit",
+    "warehouseParam": null,
+    "picker": "QA4-W1",
+    "chip": "QA4-W1 - Kho QA4 W1 (NONE)",
+    "h1": 1,
+    "forbidden": false
+   },
+   "hist": [
+    {
+     "kind": "replace",
+     "u": "/settings/apps/inventory/audit"
+    }
+   ],
+   "dataReqs": [
+    {
+     "path": "/api/v1/inventory/warehouses",
+     "search": "?page=0&size=200"
+    },
+    {
+     "path": "/api/v1/inventory/audit",
+     "search": "?page=0&size=100&sort=created_at&direction=desc"
+    }
+   ],
+   "ok": true
+  }
+ },
+ "v4Denied": {
+  "period-locks": {
+   "url": "/settings/apps/inventory/period-locks",
+   "h1": 0,
+   "pickerPresent": false,
+   "bodySnippet": "ERP OPEN-ERP / QA S22 Demo QA4_V4_OPS_STAFF Q <email-masked> CÀI ĐẶT QUẢN TRỊ Chấm công & Bảng công Nhân sự Biểu mẫu động QUẢN LÝ KHO Quy trình phê duyệt Tổ"
+  },
+  "audit": {
+   "url": "/settings/apps/inventory/audit",
+   "h1": 0,
+   "pickerPresent": false,
+   "bodySnippet": "ERP OPEN-ERP / QA S22 Demo QA4_V4_OPS_STAFF Q <email-masked> CÀI ĐẶT QUẢN TRỊ Chấm công & Bảng công Nhân sự Biểu mẫu động QUẢN LÝ KHO Quy trình phê duyệt Tổ"
+  },
+  "console": []
+ },
+ "shots": [
+  "evidence/followup5-2026-12-21/f01-context-continuity/1440x1000/05-v1-period-locks-context-A.png",
+  "evidence/followup5-2026-12-21/f01-context-continuity/1440x1000/06-v1-audit-context-A.png"
+ ],
+ "notes": [
+  "V4 lacks inventory:config:manage and inventory:audit:read; its permission-denied state is recorded in v4Denied. Context continuity for these 2 screens verified with V1 (holds both permissions)."
+ ],
+ "finishedAt": "2026-12-21T17:40:24.318Z",
+ "fail": [],
+ "passCount": 3,
+ "failCount": 0
+}

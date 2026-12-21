@@ -71,7 +71,7 @@
         />
       </div>
 
-      <div class="grid grid-cols-2 gap-2">
+      <app-form-grid gridId="catalog-edge-drawer-grid-1" columns="2">
         <app-sharp-select
           [inputId]="'catalog-edge-drawer-sel-4'"
           [label]="'CATALOG_EDGE_FIELD_RELATION_TYPE' | translate"
@@ -86,16 +86,18 @@
           [value]="sortOrder()"
           (valueChange)="sortOrder.set($event)"
         />
-      </div>
+      </app-form-grid>
     }
   </div>
 
-  <div drawer-footer class="flex items-center gap-2">
+  <div drawer-footer>
+    <app-form-actions actionsId="catalog-edge-drawer-actions">
     <app-sharp-button [buttonId]="'catalog-edge-drawer-btn-1'" variant="secondary" size="sm" (clicked)="close.emit()">
       {{ 'COMMON_CANCEL' | translate }}
     </app-sharp-button>
     <app-sharp-button [buttonId]="'catalog-edge-drawer-btn-2'" size="sm" [loading]="saving()" (clicked)="save()">
       {{ (isChildMode() ? 'CATALOG_EDGE_ADD_CHILD' : 'CATALOG_DETAIL_ADD_PARENT') | translate }}
     </app-sharp-button>
+      </app-form-actions>
   </div>
 </app-drawer>

@@ -47,7 +47,13 @@ export class InventoryScanBoxComponent {
   readonly errorText = signal('');
   readonly results = signal<ScanMatchDto[]>([]);
   readonly searched = signal(false);
+  readonly searchedAll = signal(false);
   readonly submittedQuery = signal('');
+
+  readonly hiddenEmptyContext = computed(
+    () => this.searched() && !this.loading() && !this.errorText() && !this.results().length
+      && Boolean(this.warehouseCode()) && !this.searchedAll(),
+  );
 
   readonly shownResults = computed(() => this.results().slice(0, SCAN_MAX_RESULTS));
 
@@ -68,11 +74,31 @@ export class InventoryScanBoxComponent {
   }
 
   private resultKey(item: ScanMatchDto): string {
+    const type = String(item.match_type ?? '');
+    if (type === 'BIN_CODE') {
+      const base = item.bin_code || item.bin_id || 'bin';
+      const warehouse = item.warehouse_code || item.warehouse_id || '';
+      return warehouse
+        ? `${slugKey(String(base))}-${slugKey(String(warehouse))}`
+        : slugKey(String(base));
+    }
+    if (type === 'LOT_NO') {
+      const base = item.lot_no || item.lot_id || 'lot';
+      return item.lot_id
+        ? `${slugKey(String(base))}-${slugKey(String(item.lot_id))}`
+        : slugKey(String(base));
+    }
+    if (type === 'SERIAL_NO') {
+      const base = item.serial_no || item.serial_id || 'serial';
+      return item.serial_id
+        ? `${slugKey(String(base))}-${slugKey(String(item.serial_id))}`
+        : slugKey(String(base));
+    }
     const raw =
       item.sku_code ||
-      item.lot_no ||
-      item.serial_no ||
       item.bin_code ||
+      item.serial_no ||
+      item.lot_no ||
       item.sku_id ||
       item.lot_id ||
       item.serial_id ||
@@ -101,6 +127,7 @@ export class InventoryScanBoxComponent {
     }
     this.loading.set(true);
     this.errorText.set('');
+    this.searchedAll.set(false);
     this.submittedQuery.set(q);
     this.api.scan(q, this.warehouseId() || null).subscribe({
       next: (res) => {
@@ -121,6 +148,34 @@ export class InventoryScanBoxComponent {
     });
   }
 
+  /** DES-UI-S13-005 §4.7 — retry the query across all warehouses. */
+  searchAll(): void {
+    if (this.loading()) {
+      return;
+    }
+    const q = (this.submittedQuery() || this.query()).trim();
+    if (!q) {
+      return;
+    }
+    this.loading.set(true);
+    this.errorText.set('');
+    this.searchedAll.set(true);
+    this.api.scan(q, null).subscribe({
+      next: (res) => {
+        this.loading.set(false);
+        this.results.set(res.data?.items ?? []);
+        this.searched.set(true);
+      },
+      error: (err: ApiErrorResponse) => {
+        this.loading.set(false);
+        this.results.set([]);
+        this.searched.set(true);
+        this.errorText.set(this.errors.text(err));
+        this.toast.error(err);
+      },
+    });
+  }
+
   onEnter(event: Event): void {
     event.preventDefault();
     this.submit();
@@ -131,6 +186,7 @@ export class InventoryScanBoxComponent {
     this.results.set([]);
     this.errorText.set('');
     this.searched.set(false);
+    this.searchedAll.set(false);
     this.submittedQuery.set('');
     this.focusInput();
   }
@@ -170,8 +226,13 @@ export class InventoryScanBoxComponent {
   }
 
   onResult(item: ScanMatchDto): void {
-    const whCode = this.warehouseCode() || item.warehouse_code || '';
-    const whId = item.warehouse_id || this.warehouseId() || '';
+    const all = this.searchedAll();
+    const whCode = all
+      ? (item.warehouse_code || this.warehouseCode() || '')
+      : (this.warehouseCode() || item.warehouse_code || '');
+    const whId = all
+      ? (item.warehouse_id || this.warehouseId() || '')
+      : (this.warehouseId() || item.warehouse_id || '');
     switch (item.match_type) {
       case 'SKU_CODE':
       case 'BARCODE': {
@@ -200,6 +261,9 @@ export class InventoryScanBoxComponent {
         const params: Record<string, string> = { tab: 'serials' };
         if (item.serial_no) {
           params['serial_no'] = item.serial_no;
+        }
+        if (whCode) {
+          params['warehouse'] = whCode;
         }
         void this.router.navigate(['/lots'], { queryParams: params });
         return;

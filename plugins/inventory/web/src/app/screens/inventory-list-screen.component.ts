@@ -22,6 +22,11 @@ import {
   SelectOption,
   SharpButtonComponent,
   TranslatePipe,
+
+  FilterFieldComponent,
+  FilterToolbarComponent,
+  FormActionsComponent,
+  SharpSelectComponent
 } from '@shared';
 import {
   ApiQuery,
@@ -40,6 +45,8 @@ import {
 import { InventoryListStateService } from '../core/inventory-list-state.service';
 import { InventoryRuntimeService } from '../core/inventory-runtime.service';
 import { InventoryPermissionService } from '../core/inventory-permission.service';
+import { InventoryWorkingContextService } from '../core/inventory-working-context.service';
+import { InventoryContextBarComponent } from '../components/inventory-context-bar.component';
 import { InventoryErrorMapper } from '../core/inventory-error.mapper';
 import { InventoryToastService } from '../core/inventory-toast.service';
 import {
@@ -81,6 +88,10 @@ import { InventoryToastStackComponent } from '../components/inventory-toast-stac
 const SIZES = [20, 50, 100, 200];
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const WAREHOUSE_CONTEXT_SCREENS = new Set(['receipts', 'issues', 'transfers', 'stocktakes', 'stock']);
+/** Screens whose list data filters by warehouse (DES-UI-S13-005 §3.1). */
+const WAREHOUSE_FILTER_SCREENS = new Set(['stock', 'receipts', 'issues', 'transfers', 'stocktakes', 'stock-card', 'reports']);
+/** Screens that hydrate `?warehouse=<code>` from the working context. */
+const WAREHOUSE_URL_SCREENS = new Set(['stock', 'receipts', 'issues', 'transfers', 'stocktakes', 'stock-card', 'reports']);
 const SKU_SCREENS = new Set(['stock', 'stock-card', 'reports', 'lots']);
 /** URL params that always affect list data on every screen (paging/sort). */
 const LIST_PAGING_QUERY_KEYS = ['page', 'size', 'sort', 'direction'] as const;
@@ -133,12 +144,18 @@ interface PageLike<T> {
     InventoryPeriodDrawerComponent,
     InventoryReverseDrawerComponent,
     InventoryToastStackComponent,
+    InventoryContextBarComponent,
     DrawerComponent,
     DetailListComponent,
     DetailItemComponent,
     IconComponent,
     SharpButtonComponent,
     TranslatePipe,
+
+    FilterFieldComponent,
+    FilterToolbarComponent,
+    FormActionsComponent,
+    SharpSelectComponent
   ],
   providers: [InventoryListStateService],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -154,6 +171,7 @@ export class InventoryListScreenComponent implements OnInit {
   private perms = inject(InventoryPermissionService);
   private errors = inject(InventoryErrorMapper);
   private toast = inject(InventoryToastService);
+  readonly ctx = inject(InventoryWorkingContextService);
 
   readonly config = signal<InventoryScreenConfig>(INVENTORY_SCREEN_CONFIGS['stock']);
   readonly screenKey = computed(() => this.config().key);
@@ -189,8 +207,8 @@ export class InventoryListScreenComponent implements OnInit {
   readonly exportBusy = signal(false);
   readonly actionBusy = signal(false);
 
-  readonly warehouses = signal<WarehouseDto[]>([]);
-  readonly warehousesReady = signal(false);
+  readonly warehouses = computed(() => this.ctx.warehouses());
+  readonly warehousesReady = computed(() => this.ctx.warehousesReady());
   readonly branches = signal<Array<{ id: string; code: string; name: string }>>([]);
   readonly branchesAvailable = signal(false);
 
@@ -240,19 +258,12 @@ export class InventoryListScreenComponent implements OnInit {
   });
   readonly rangeInvalid = computed(() => dateRangeInvalid(this.fromDate(), this.toDate()));
 
-  readonly warehouseCode = computed(() =>
-    WAREHOUSE_CONTEXT_SCREENS.has(this.screenKey()) || this.screenKey() === 'reports' || this.screenKey() === 'stock-card'
-      ? (this.state.params()['warehouse'] ?? '')
-      : '',
-  );
-  readonly selectedWarehouse = computed(
-    () => this.warehouses().find((item) => item.code === this.warehouseCode()) ?? null,
-  );
+  readonly usesWarehouseFilter = computed(() => WAREHOUSE_FILTER_SCREENS.has(this.screenKey()));
+  readonly warehouseCode = computed(() => this.ctx.effectiveCode());
+  readonly selectedWarehouse = computed(() => this.ctx.effectiveWarehouse());
   readonly warehouseId = computed(() => this.selectedWarehouse()?.id ?? '');
-  readonly warehouseForbidden = computed(
-    () => Boolean(this.warehouseCode()) && this.warehousesReady() && !this.selectedWarehouse(),
-  );
-  readonly warehouseGate = computed(() => !this.warehouseCode() || this.warehousesReady());
+  readonly warehouseForbidden = computed(() => this.ctx.urlForbidden());
+  readonly warehouseGate = computed(() => this.ctx.resolved());
 
   readonly screenUsesSku = computed(() => SKU_SCREENS.has(this.screenKey()));
   readonly skuCode = computed(() =>
@@ -345,6 +356,8 @@ export class InventoryListScreenComponent implements OnInit {
         values[filter.key] = this.toDate();
       } else if (filter.key === 'report') {
         values[filter.key] = this.reportType();
+      } else if (filter.key === 'warehouse') {
+        values[filter.key] = params[filter.key] ?? this.ctx.effectiveCode() ?? '';
       } else {
         values[filter.key] = params[filter.key] ?? '';
       }
@@ -424,6 +437,8 @@ export class InventoryListScreenComponent implements OnInit {
   readonly hideToolbarActions = computed(
     () => this.drawer() === 'period-create' || this.drawer() === 'period',
   );
+  /** Mobile filter disclosure is route-backed (`?filters=1`) so F5/Back keep the panel open. */
+  readonly filtersOpen = computed(() => this.state.get('filters') === '1');
 
   readonly selectedRow = computed<any | null>(() => {
     const id = this.drawerId();
@@ -479,6 +494,18 @@ export class InventoryListScreenComponent implements OnInit {
       if (!this.canRead()) {
         return;
       }
+      const screen = this.screenKey();
+      this.ctx.resolveScreen({
+        screenKey: screen,
+        urlCode: (this.state.params()['warehouse'] ?? '').trim(),
+        usesWarehouseFilter: WAREHOUSE_FILTER_SCREENS.has(screen),
+        hydrateUrl: WAREHOUSE_URL_SCREENS.has(screen),
+        onHydrate: (code) => this.state.patch({ warehouse: code, warehouse_id: null }, true),
+      });
+      if (!this.ctx.resolved()) {
+        this.loading.set(true);
+        return;
+      }
       if (this.prepareReportDefaults()) {
         return;
       }
@@ -499,37 +526,9 @@ export class InventoryListScreenComponent implements OnInit {
     this.config.set(cfg);
     this.readOnly.set(this.runtime.readOnly());
     this.state.bind(`inventory-${cfg.key}`);
-    this.loadWarehouses();
+    this.ctx.ensureWarehouses();
     this.loadBranches(cfg.key);
     this.initialized.set(true);
-  }
-
-  private loadWarehouses(): void {
-    if (!this.canReadWarehouse()) {
-      this.warehouses.set([]);
-      this.warehousesReady.set(true);
-      return;
-    }
-    const collected: WarehouseDto[] = [];
-    const fetchPage = (page: number): void => {
-      this.api.listWarehouses({ page, size: 200 }).subscribe({
-        next: (res) => {
-          collected.push(...(res.data?.items ?? []));
-          const totalPages = res.data?.total_pages ?? 0;
-          if (page + 1 < totalPages && page < 100) {
-            fetchPage(page + 1);
-            return;
-          }
-          this.warehouses.set(collected);
-          this.warehousesReady.set(true);
-        },
-        error: () => {
-          this.warehouses.set(collected);
-          this.warehousesReady.set(true);
-        },
-      });
-    };
-    fetchPage(0);
   }
 
   private loadBranches(screenKey: string): void {
@@ -551,17 +550,24 @@ export class InventoryListScreenComponent implements OnInit {
   }
 
   private prepareReportDefaults(): boolean {
-    if (
-      this.screenKey() === 'reports' &&
-      this.reportType() === 'xnt' &&
-      !this.state.has('from') &&
-      !this.state.has('to') &&
-      !this.reportDefaultsTried
-    ) {
+    if (this.screenKey() !== 'reports' || this.reportType() !== 'xnt') {
+      return false;
+    }
+    if (!this.state.has('from') && !this.state.has('to')) {
+      if (this.reportDefaultsTried) {
+        return false;
+      }
       this.reportDefaultsTried = true;
       this.loading.set(true);
-      this.state.patch({ from: firstOfMonthIso(), to: todayIso() }, true);
+      const stored = this.ctx.readReportPeriod();
+      this.state.patch(
+        stored ? { from: stored.from, to: stored.to } : { from: firstOfMonthIso(), to: todayIso() },
+        true,
+      );
       return true;
+    }
+    if (this.fromDate() && this.toDate() && !this.rangeInvalid()) {
+      this.ctx.recordReportPeriod(this.fromDate(), this.toDate());
     }
     return false;
   }
@@ -614,9 +620,8 @@ export class InventoryListScreenComponent implements OnInit {
     return [
       this.screenKey(),
       this.listParamKey(),
-      this.warehouseGate() ? '1' : '0',
-      this.warehousesReady() ? '1' : '0',
-      this.warehouseId(),
+      this.ctx.resolved() ? '1' : '0',
+      this.usesWarehouseFilter() ? this.warehouseId() : '',
       this.warehouseForbidden() ? '1' : '0',
       this.resolvedSkuId(),
       this.skuMissing() ? '1' : '0',
@@ -630,7 +635,7 @@ export class InventoryListScreenComponent implements OnInit {
 
   private load(): void {
     this.exportError.set('');
-    if (!this.warehouseGate() || this.skuPending()) {
+    if (!this.ctx.resolved() || this.skuPending()) {
       this.loading.set(true);
       return;
     }
@@ -666,6 +671,16 @@ export class InventoryListScreenComponent implements OnInit {
     };
     const onError = (err: ApiErrorResponse): void => {
       this.loading.set(false);
+      if (this.ctx.handleMemoryForbidden(err?.code, {
+        resetUrl: () => this.state.patch({ warehouse: null, warehouse_id: null, page: null }, true),
+        retry: () => this.retry(),
+      })) {
+        this.rows.set([]);
+        this.totalItems.set(0);
+        this.totalPages.set(0);
+        this.errorText.set('');
+        return;
+      }
       this.rows.set([]);
       this.totalItems.set(0);
       this.totalPages.set(0);
@@ -961,6 +976,11 @@ export class InventoryListScreenComponent implements OnInit {
       const raw = value.trim();
       patch[key] = raw && DATE_PATTERN.test(raw) ? raw : null;
     } else if (key === 'warehouse') {
+      if (value) {
+        this.ctx.selectWarehouse(value);
+      } else {
+        this.ctx.selectAll();
+      }
       patch['warehouse'] = value || null;
       patch['warehouse_id'] = null;
     } else if (key === 'sku') {
@@ -1010,6 +1030,10 @@ export class InventoryListScreenComponent implements OnInit {
     }
     this.lastListKey = '';
     this.refreshTick.update((value) => value + 1);
+  }
+
+  toggleFilters(): void {
+    this.state.patch({ filters: this.filtersOpen() ? null : '1' });
   }
 
   onViewChange(view: string): void {
@@ -1102,16 +1126,54 @@ export class InventoryListScreenComponent implements OnInit {
 
   onContextWarehouseChange(event: Event): void {
     const code = (event.target as HTMLSelectElement).value;
+    this.onContextWarehouseSelect(code);
+  }
+
+  onContextWarehouseSelect(code: string): void {
+    if (code) {
+      this.ctx.selectWarehouse(code);
+    } else {
+      this.ctx.selectAll();
+    }
     this.state.patch({ warehouse: code || null, warehouse_id: null, page: null });
   }
 
-  clearWarehouseContext(): void {
+  onWarehousePickerChange(code: string): void {
+    this.onContextWarehouseSelect(code);
+  }
+
+  onForgetWarehouse(): void {
+    this.ctx.forgetWarehouse();
     this.state.patch({ warehouse: null, warehouse_id: null, page: null });
   }
 
-  selectedWarehouseText(): string {
+  readonly contextValueText = computed(() => {
     const warehouse = this.selectedWarehouse();
-    return warehouse ? `${warehouse.code} - ${warehouse.name}` : '';
+    return warehouse
+      ? `${warehouse.code} - ${warehouse.name}`
+      : this.i18n.t('inventory.context.warehouse.all');
+  });
+
+  readonly showForgetWarehouse = computed(
+    () => this.ctx.hasStoredWarehouse() || Boolean(this.state.params()['warehouse']),
+  );
+
+  readonly contextWarehouseOptions = computed<SelectOption[]>(() => [
+    { value: '', id: `${this.hostId()}-warehouse-picker-option-all`, labelKey: 'inventory.context.warehouse.all' },
+    ...this.warehouses().map((warehouse) => ({
+      value: warehouse.code,
+      id: `${this.hostId()}-warehouse-picker-option-${warehouse.id}`,
+      label: `${warehouse.code} - ${warehouse.name}`,
+    })),
+  ]);
+
+  clearWarehouseContext(): void {
+    this.ctx.clearStoredWarehouseForForbiddenReset();
+    this.state.patch({ warehouse: null, warehouse_id: null, page: null }, true);
+  }
+
+  selectedWarehouseText(): string {
+    return this.contextValueText();
   }
 
   /* ------------------------------ row actions / context menu ------------------------------ */
@@ -1385,7 +1447,9 @@ export class InventoryListScreenComponent implements OnInit {
         }
         if (row?.sku_code) {
           add('filter-value', 'inventory.context.filter_value', IconName.FILTER, () => this.applyFilterQ(String(row.sku_code)));
-          add('view-card', 'inventory.context.view_card', IconName.TABLE, () => this.goStockCard(String(row.sku_code), ''));
+          add('view-card', 'inventory.context.view_card', IconName.TABLE, () =>
+            this.goStockCard(String(row.sku_code), this.ctx.effectiveCode()),
+          );
         }
         if (this.canAudit() && row?.id) {
           add('audit', 'inventory.action.audit', IconName.CLOCK, () => this.openAuditFor('SKU', String(row.id), 'sku'));
@@ -1393,6 +1457,14 @@ export class InventoryListScreenComponent implements OnInit {
         break;
       case 'lots':
         if (this.listTab() === 'serials') {
+          if (row?.sku_code) {
+            add('view-card', 'inventory.context.view_card', IconName.TABLE, () =>
+              this.goStockCard(
+                String(row.sku_code),
+                String(row.current_warehouse_code || this.ctx.effectiveCode() || ''),
+              ),
+            );
+          }
           if (row?.serial_no) {
             const serialNo = String(row.serial_no);
             add('filter-value', 'inventory.context.filter_value', IconName.FILTER, () =>
@@ -1400,6 +1472,11 @@ export class InventoryListScreenComponent implements OnInit {
             );
           }
         } else {
+          if (row?.sku_code) {
+            add('view-card', 'inventory.context.view_card', IconName.TABLE, () =>
+              this.goStockCard(String(row.sku_code), this.ctx.effectiveCode()),
+            );
+          }
           if (this.canSkuManage() && row?.id) {
             const blocked = row.qc_status === 'BLOCKED' || row.qc_status === 'FAIL';
             if (!blocked) {
@@ -1422,6 +1499,15 @@ export class InventoryListScreenComponent implements OnInit {
             this.goStockCard(String(row.sku_code), String(row.warehouse_code ?? '')),
           );
           if (this.canVoucherManage()) {
+            add('create-receipt', 'inventory.context.create_receipt', IconName.FILE_PLUS, () => {
+              const queryParams: Record<string, string> = {
+                drawer: 'create', kind: 'receipt', sku: String(row.sku_code),
+              };
+              if (row.warehouse_code) {
+                queryParams['warehouse'] = String(row.warehouse_code);
+              }
+              void this.router.navigate(['/receipts'], { queryParams });
+            });
             add('create-issue', 'inventory.context.create_issue', IconName.FILE_PLUS, () => {
               const queryParams: Record<string, string> = {
                 drawer: 'create', kind: 'issue', sku: String(row.sku_code),
@@ -1600,8 +1686,9 @@ export class InventoryListScreenComponent implements OnInit {
       id: event.id,
       step: '1',
     };
-    if (this.warehouseCode()) {
-      queryParams['warehouse'] = this.warehouseCode();
+    const code = this.ctx.effectiveCode();
+    if (code) {
+      queryParams['warehouse'] = code;
     }
     void this.router.navigate([isLoss ? '/issues' : '/receipts'], { queryParams });
   }
@@ -1738,6 +1825,53 @@ export class InventoryListScreenComponent implements OnInit {
       queryParams['warehouse'] = String(row.warehouse_code);
     }
     void this.router.navigate(['/stock-card'], { queryParams });
+  }
+
+  private navigateVoucherCreate(kind: 'receipt' | 'issue', row: any): void {
+    if (!row?.sku_code || !this.canVoucherManage()) {
+      return;
+    }
+    const queryParams: Record<string, string> = {
+      drawer: 'create',
+      kind,
+      sku: String(row.sku_code),
+    };
+    if (row.warehouse_code) {
+      queryParams['warehouse'] = String(row.warehouse_code);
+    }
+    void this.router.navigate([kind === 'receipt' ? '/receipts' : '/issues'], { queryParams });
+  }
+
+  createReceiptFromStock(): void {
+    this.navigateVoucherCreate('receipt', this.stockDrawerRow());
+  }
+
+  createIssueFromStock(): void {
+    this.navigateVoucherCreate('issue', this.stockDrawerRow());
+  }
+
+  /** DES-UI-S13-005 §4.4 — one-click "new voucher for the same warehouse". */
+  onCreateNext(event: { kind: 'receipt' | 'issue' | 'transfer' | 'stocktake'; warehouseCode: string }): void {
+    if (this.drawer() === 'create') {
+      return;
+    }
+    const code = String(event.warehouseCode ?? '').trim();
+    if (!code) {
+      return;
+    }
+    if (this.ctx.warehouses().some((item) => item.code === code)) {
+      this.ctx.selectWarehouse(code);
+    }
+    this.state.patch({
+      drawer: 'create',
+      kind: event.kind,
+      id: null,
+      step: null,
+      confirm: null,
+      edit: null,
+      warehouse: code,
+      warehouse_id: null,
+    });
   }
 
   private openSkuStatus(row: any): void {

@@ -11,6 +11,10 @@ import {
   SharpInputComponent,
   ThemeSwitcherComponent,
   TranslatePipe
+,
+  FormActionsComponent,
+  FormGridComponent,
+  PageHeaderComponent
 } from '@shared';
 
 @Component({
@@ -23,6 +27,10 @@ import {
     LanguageSwitcherComponent,
     ThemeSwitcherComponent,
     TranslatePipe
+  ,
+    FormActionsComponent,
+    FormGridComponent,
+    PageHeaderComponent
   ],
   templateUrl: './change-password.component.html'
 })

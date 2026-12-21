@@ -9,6 +9,9 @@ import {
   I18nService,
   SharpButtonComponent,
   TranslatePipe
+,
+  FormActionsComponent,
+  FormSectionComponent
 } from '@shared';
 import {
   CatalogAdminService,
@@ -33,7 +36,10 @@ interface ImportPreviewRow {
   selector: 'app-catalog-import-export-drawer',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, FormsModule, DrawerComponent, SharpButtonComponent, BadgeComponent, TranslatePipe],
+  imports: [CommonModule, FormsModule, DrawerComponent, SharpButtonComponent, BadgeComponent, TranslatePipe,
+    FormActionsComponent,
+    FormSectionComponent
+  ],
   templateUrl: './catalog-import-export-drawer.component.html'
 })
 export class CatalogImportExportDrawerComponent {

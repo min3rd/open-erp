@@ -9,6 +9,9 @@ import {
   SharpInputComponent,
   SharpSelectComponent,
   TranslatePipe,
+
+  FormActionsComponent,
+  FormGridComponent
 } from '@shared';
 import { InventoryApiService, RackDto, ZoneDto } from '../core/inventory-api.service';
 import { InventoryErrorMapper } from '../core/inventory-error.mapper';
@@ -28,6 +31,9 @@ import { InventoryToastStackComponent } from './inventory-toast-stack.component'
     SharpSelectComponent,
     TranslatePipe,
     InventoryToastStackComponent,
+
+    FormActionsComponent,
+    FormGridComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './inventory-location-drawer.component.html',

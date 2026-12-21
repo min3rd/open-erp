@@ -13,7 +13,13 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
-import { IconComponent, SharpButtonComponent, TranslatePipe, focusFirstElement, trapTabKey } from '@shared';
+import {
+  IconComponent,
+  SharpButtonComponent,
+  TranslatePipe,
+  focusFirstElement,
+  trapTabKey
+} from '@shared';
 import { InventoryPermissionService } from '../core/inventory-permission.service';
 import { focusInventoryElement } from '../core/inventory-confirm-escape';
 

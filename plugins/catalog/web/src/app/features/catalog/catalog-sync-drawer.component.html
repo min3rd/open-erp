@@ -44,6 +44,7 @@
                     [inputId]="'catalog-sync-drawer-sel-' + $index + '-1'"
                     [options]="actionOptions"
                     [value]="actionFor(conflict)"
+                    [reserveErrorSpace]="false"
                     (valueChange)="setAction(conflict, $event)"
                   />
                 </td>
@@ -55,12 +56,14 @@
     }
   </div>
 
-  <div drawer-footer class="flex items-center gap-2">
+  <div drawer-footer>
+    <app-form-actions actionsId="catalog-sync-drawer-actions">
     <app-sharp-button [buttonId]="'catalog-sync-drawer-btn-1'" variant="secondary" size="sm" (clicked)="close.emit()">
       {{ 'COMMON_CANCEL' | translate }}
     </app-sharp-button>
     <app-sharp-button [buttonId]="'catalog-sync-drawer-btn-2'" size="sm" [loading]="saving()" [disabled]="loading() || !conflicts().length" (clicked)="apply()">
       {{ 'CATALOG_SYNC_APPLY' | translate }}
     </app-sharp-button>
+      </app-form-actions>
   </div>
 </app-drawer>

@@ -70,22 +70,21 @@
                   <span class="font-mono text-ink">{{ line.sku_code || '' }} - {{ line.sku_name || ('inventory.sku.unavailable' | translate) }}</span>
                   <span class="text-muted">{{ 'inventory.col.expected_qty' | translate }}: {{ qtyText(line.expected_qty) }} {{ line.uom_code || '' }}</span>
                 </div>
-                <div class="grid grid-cols-1 items-end gap-1.5 sm:grid-cols-2">
-                  <div>
-                    <div class="text-[11px] text-muted">{{ 'inventory.receipt.field.actual_qty_base' | translate }}</div>
-                    <app-sharp-input
-                      [inputId]="'inventory-receipt-input-actual-qty-' + line.id"
-                      type="number"
-                      [value]="actualQty()[line.id] || ''"
-                      [error]="lineError(line.id, 'actual_qty')"
-                      [errorId]="'inventory-receipt-input-actual-qty-' + line.id + '-error'"
-                      (valueChange)="setRecord('actual', line.id, $event)"
-                    />
-                  </div>
+                <app-form-grid gridId="inventory-receipt-drawer-grid-1" columns="2">
+                  <app-sharp-input
+                    [inputId]="'inventory-receipt-input-actual-qty-' + line.id"
+                    type="number"
+                    [label]="'inventory.receipt.field.actual_qty_base' | translate"
+                    [value]="actualQty()[line.id] || ''"
+                    [error]="lineError(line.id, 'actual_qty')"
+                    [errorId]="'inventory-receipt-input-actual-qty-' + line.id + '-error'"
+                    (valueChange)="setRecord('actual', line.id, $event)"
+                  />
                   @if (isLotTracking(line)) {
                     <app-sharp-input
                       [inputId]="'inventory-receipt-input-lot-no-' + line.id"
                       type="text"
+                      [label]="'inventory.col.lot' | translate"
                       [placeholder]="'inventory.receipt.field.lot_no_placeholder' | translate"
                       [value]="lotNo()[line.id] || ''"
                       [error]="lineError(line.id, 'lot_no')"
@@ -94,6 +93,7 @@
                     />
                     <app-date-field
                       [inputId]="'inventory-receipt-input-expiry-date-' + line.id"
+                      [label]="'inventory.col.expiry_date' | translate"
                       [value]="expiryDate()[line.id] || ''"
                       [ariaLabel]="'inventory.col.expiry_date' | translate"
                       [error]="lineError(line.id, 'expiry_date')"
@@ -119,7 +119,7 @@
                       (valueChange)="setRecord('bin', line.id, $event.binId)"
                     />
                   }
-                </div>
+                </app-form-grid>
               </div>
             }
             @if (errorText()) {
@@ -231,7 +231,7 @@
                   <span class="font-mono text-ink">{{ line.sku_code || '' }} - {{ line.sku_name || '' }}</span>
                   <span class="text-muted">{{ 'inventory.receipt.qc.actual' | translate }}: {{ qtyText(line.actual_qty) }}</span>
                 </div>
-                <div class="grid grid-cols-1 items-end gap-1.5 sm:grid-cols-2">
+                <app-form-grid gridId="inventory-receipt-drawer-grid-2" columns="2">
                   <app-sharp-input
                     [inputId]="'inventory-receipt-qc-input-pass-' + line.id"
                     type="number"
@@ -244,7 +244,7 @@
                     [value]="qcFail()[line.id] || ''"
                     (valueChange)="setRecord('fail', line.id, $event)"
                   />
-                </div>
+                </app-form-grid>
                 @if (qcError(line.id)) {
                   <p [id]="'inventory-receipt-qc-error-' + line.id" role="alert" class="text-[11px] text-danger">{{ qcError(line.id) }}</p>
                 }
@@ -349,9 +349,16 @@
     }
   </div>
 
-  <div drawer-footer class="flex flex-wrap items-center gap-2">
+  <div drawer-footer>
+    <app-form-actions actionsId="inventory-receipt-drawer-actions">
+    @if (canCreateNext()) {
+      <app-sharp-button buttonId="inventory-receipt-drawer-btn-create-next" size="sm" shape="sharp" variant="outline" (clicked)="emitCreateNext()">
+        {{ 'inventory.create.next.receipt' | translate: { code: createNextWarehouseCode() } }}
+      </app-sharp-button>
+    }
     <app-sharp-button buttonId="inventory-receipt-drawer-close" size="sm" shape="sharp" variant="outline" (clicked)="requestClose()">
       {{ 'COMMON_CLOSE' | translate }}
     </app-sharp-button>
+    </app-form-actions>
   </div>
 </app-drawer>

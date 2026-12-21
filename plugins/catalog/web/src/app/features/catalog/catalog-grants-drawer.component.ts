@@ -10,6 +10,8 @@ import {
   SharpButtonComponent,
   SharpToggleComponent,
   TranslatePipe
+,
+  FormActionsComponent
 } from '@shared';
 import {
   CatalogAdminService,
@@ -33,7 +35,9 @@ interface GrantRow {
   selector: 'app-catalog-grants-drawer',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, FormsModule, DrawerComponent, SharpButtonComponent, SharpToggleComponent, TranslatePipe],
+  imports: [CommonModule, FormsModule, DrawerComponent, SharpButtonComponent, SharpToggleComponent, TranslatePipe,
+    FormActionsComponent
+  ],
   templateUrl: './catalog-grants-drawer.component.html'
 })
 export class CatalogGrantsDrawerComponent {

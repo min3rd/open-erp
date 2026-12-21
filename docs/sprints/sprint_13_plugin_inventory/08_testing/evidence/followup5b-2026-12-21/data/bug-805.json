@@ -1,0 +1,273 @@
+{
+ "startedAt": "2026-12-21T19:45:43.664Z",
+ "checks": {
+  "scan.controls_stable_ids_kept": {
+   "ok": true,
+   "detail": {
+    "input": true,
+    "submit": true,
+    "emptyHint": true,
+    "btnAll": true,
+    "emptyHintBeforeAll": true,
+    "btnAllBeforeAll": true,
+    "scopeAll": true
+   }
+  },
+  "scan.6_results_same_code_distinct_warehouses": {
+   "ok": true,
+   "detail": {
+    "count": 6,
+    "warehouses": [
+     "QA4-W3",
+     "QA4-W4",
+     "QA4-W2",
+     "QA4-RT2-WBQIF",
+     "QA4-RT1-W8U48",
+     "QA4-RT1-WKLSW"
+    ]
+   }
+  },
+  "scan.row_ids_unique_prefixed_ascii_per_warehouse": {
+   "ok": true,
+   "detail": {
+    "dupIds": [],
+    "dupDom": [],
+    "ids": [
+     "inventory-home-scan-result-BIN_CODE-QA4-B1-QA4-W3",
+     "inventory-home-scan-result-BIN_CODE-QA4-B1-QA4-W4",
+     "inventory-home-scan-result-BIN_CODE-QA4-B1-QA4-W2",
+     "inventory-home-scan-result-BIN_CODE-QA4-B1-QA4-RT2-WBQIF",
+     "inventory-home-scan-result-BIN_CODE-QA4-B1-QA4-RT1-W8U48",
+     "inventory-home-scan-result-BIN_CODE-QA4-B1-QA4-RT1-WKLSW"
+    ]
+   }
+  },
+  "scan.click_by_id_each_row_navigates_right_warehouse": {
+   "ok": true,
+   "detail": [
+    {
+     "id": "inventory-home-scan-result-BIN_CODE-QA4-B1-QA4-W3",
+     "warehouse": "QA4-W3",
+     "ok": true,
+     "url": "/settings/apps/inventory/warehouses?drawer=warehouse&tab=locations&id=a202aa5a-5257-4461-a640-c4928e9c437c&highlight=0be6148c-2d72-4e12-818c-439783ab1db1&warehouse=QA4-W3&zone=6a99a0d2-c018-4aa7-ba1c-475b04e72442",
+     "picker": "QA4-W3",
+     "mem": "QA4-W3"
+    },
+    {
+     "id": "inventory-home-scan-result-BIN_CODE-QA4-B1-QA4-W4",
+     "warehouse": "QA4-W4",
+     "ok": true,
+     "url": "/settings/apps/inventory/warehouses?drawer=warehouse&tab=locations&id=eddd6089-8151-474c-ba23-a1afd6214622&highlight=2441ced9-01c2-4a17-8ef2-20c9e7f8dee3&warehouse=QA4-W4&zone=523901a7-10c7-4d29-be58-13b0eb752657",
+     "picker": "QA4-W4",
+     "mem": "QA4-W4"
+    },
+    {
+     "id": "inventory-home-scan-result-BIN_CODE-QA4-B1-QA4-W2",
+     "warehouse": "QA4-W2",
+     "ok": true,
+     "url": "/settings/apps/inventory/warehouses?drawer=warehouse&tab=locations&id=fdaf3ae7-691a-4153-8440-3d1439243190&highlight=3333bf34-1156-40ff-a9bb-a139fd2e3aeb&warehouse=QA4-W2&zone=83bd395b-17f1-428b-a243-1e9000436c31",
+     "picker": "QA4-W2",
+     "mem": "QA4-W2"
+    },
+    {
+     "id": "inventory-home-scan-result-BIN_CODE-QA4-B1-QA4-RT2-WBQIF",
+     "warehouse": "QA4-RT2-WBQIF",
+     "ok": true,
+     "url": "/settings/apps/inventory/warehouses?drawer=warehouse&tab=locations&id=006625b5-92b9-49cf-adfc-949d164a55d8&highlight=7d9d1d00-eda0-43b4-96c0-e289c963173e&warehouse=QA4-RT2-WBQIF&zone=8006d07d-4ef8-4056-8327-d371f66e9188",
+     "picker": "QA4-RT2-WBQIF",
+     "mem": "QA4-RT2-WBQIF"
+    },
+    {
+     "id": "inventory-home-scan-result-BIN_CODE-QA4-B1-QA4-RT1-W8U48",
+     "warehouse": "QA4-RT1-W8U48",
+     "ok": true,
+     "url": "/settings/apps/inventory/warehouses?drawer=warehouse&tab=locations&id=ae56f510-28b6-4895-8c44-cf69ec94cd69&highlight=a874d63d-3294-4311-83b3-c36d5f4b96e3&warehouse=QA4-RT1-W8U48&zone=1b0c32e1-2365-44da-bceb-ca9ec3caeb7b",
+     "picker": "QA4-RT1-W8U48",
+     "mem": "QA4-RT1-W8U48"
+    },
+    {
+     "id": "inventory-home-scan-result-BIN_CODE-QA4-B1-QA4-RT1-WKLSW",
+     "warehouse": "QA4-RT1-WKLSW",
+     "ok": true,
+     "url": "/settings/apps/inventory/warehouses?drawer=warehouse&tab=locations&id=0423bdef-1c7b-45b9-b4a8-37a1713ba0fa&highlight=e9010b00-cccb-488b-9ecc-f8fd0b6bdfad&warehouse=QA4-RT1-WKLSW&zone=9ac50f82-97d6-4fe2-a531-51460426bf26",
+     "picker": "QA4-RT1-WKLSW",
+     "mem": "QA4-RT1-WKLSW"
+    }
+   ]
+  },
+  "scan.desktop_console_clean": {
+   "ok": true,
+   "detail": {
+    "consoleErrors": [],
+    "knownExpected": 0,
+    "pageErrors": [],
+    "badResponses": [],
+    "failedRequests": []
+   }
+  },
+  "scan.mobile_390x844_ids_unique_overflow_0": {
+   "ok": true,
+   "detail": {
+    "count": 6,
+    "dupIds": [],
+    "ov": {
+     "scrollWidth": 390,
+     "innerWidth": 390
+    }
+   }
+  },
+  "scan.mobile_console_clean": {
+   "ok": true,
+   "detail": {
+    "consoleErrors": [],
+    "knownExpected": 0,
+    "pageErrors": [],
+    "badResponses": [],
+    "failedRequests": []
+   }
+  }
+ },
+ "fixture": {
+  "A": "QA4-W1",
+  "B": "QA4-W2",
+  "binCode": "QA4-B1"
+ },
+ "scan": {
+  "controls": {
+   "input": true,
+   "submit": true,
+   "emptyHint": true,
+   "btnAll": true,
+   "emptyHintBeforeAll": true,
+   "btnAllBeforeAll": true,
+   "scopeAll": true
+  },
+  "count": 6,
+  "rowInfo": [
+   {
+    "id": "inventory-home-scan-result-BIN_CODE-QA4-B1-QA4-W3",
+    "warehouse": "QA4-W3",
+    "asciiSafe": true,
+    "prefixed": true
+   },
+   {
+    "id": "inventory-home-scan-result-BIN_CODE-QA4-B1-QA4-W4",
+    "warehouse": "QA4-W4",
+    "asciiSafe": true,
+    "prefixed": true
+   },
+   {
+    "id": "inventory-home-scan-result-BIN_CODE-QA4-B1-QA4-W2",
+    "warehouse": "QA4-W2",
+    "asciiSafe": true,
+    "prefixed": true
+   },
+   {
+    "id": "inventory-home-scan-result-BIN_CODE-QA4-B1-QA4-RT2-WBQIF",
+    "warehouse": "QA4-RT2-WBQIF",
+    "asciiSafe": true,
+    "prefixed": true
+   },
+   {
+    "id": "inventory-home-scan-result-BIN_CODE-QA4-B1-QA4-RT1-W8U48",
+    "warehouse": "QA4-RT1-W8U48",
+    "asciiSafe": true,
+    "prefixed": true
+   },
+   {
+    "id": "inventory-home-scan-result-BIN_CODE-QA4-B1-QA4-RT1-WKLSW",
+    "warehouse": "QA4-RT1-WKLSW",
+    "asciiSafe": true,
+    "prefixed": true
+   }
+  ],
+  "dupIds": [],
+  "dupDom": []
+ },
+ "navigations": [
+  {
+   "id": "inventory-home-scan-result-BIN_CODE-QA4-B1-QA4-W3",
+   "warehouse": "QA4-W3",
+   "ok": true,
+   "nav": {
+    "url": "/settings/apps/inventory/warehouses?drawer=warehouse&tab=locations&id=a202aa5a-5257-4461-a640-c4928e9c437c&highlight=0be6148c-2d72-4e12-818c-439783ab1db1&warehouse=QA4-W3&zone=6a99a0d2-c018-4aa7-ba1c-475b04e72442",
+    "picker": "QA4-W3",
+    "drawer": true,
+    "mem": "QA4-W3"
+   }
+  },
+  {
+   "id": "inventory-home-scan-result-BIN_CODE-QA4-B1-QA4-W4",
+   "warehouse": "QA4-W4",
+   "ok": true,
+   "nav": {
+    "url": "/settings/apps/inventory/warehouses?drawer=warehouse&tab=locations&id=eddd6089-8151-474c-ba23-a1afd6214622&highlight=2441ced9-01c2-4a17-8ef2-20c9e7f8dee3&warehouse=QA4-W4&zone=523901a7-10c7-4d29-be58-13b0eb752657",
+    "picker": "QA4-W4",
+    "drawer": true,
+    "mem": "QA4-W4"
+   }
+  },
+  {
+   "id": "inventory-home-scan-result-BIN_CODE-QA4-B1-QA4-W2",
+   "warehouse": "QA4-W2",
+   "ok": true,
+   "nav": {
+    "url": "/settings/apps/inventory/warehouses?drawer=warehouse&tab=locations&id=fdaf3ae7-691a-4153-8440-3d1439243190&highlight=3333bf34-1156-40ff-a9bb-a139fd2e3aeb&warehouse=QA4-W2&zone=83bd395b-17f1-428b-a243-1e9000436c31",
+    "picker": "QA4-W2",
+    "drawer": true,
+    "mem": "QA4-W2"
+   }
+  },
+  {
+   "id": "inventory-home-scan-result-BIN_CODE-QA4-B1-QA4-RT2-WBQIF",
+   "warehouse": "QA4-RT2-WBQIF",
+   "ok": true,
+   "nav": {
+    "url": "/settings/apps/inventory/warehouses?drawer=warehouse&tab=locations&id=006625b5-92b9-49cf-adfc-949d164a55d8&highlight=7d9d1d00-eda0-43b4-96c0-e289c963173e&warehouse=QA4-RT2-WBQIF&zone=8006d07d-4ef8-4056-8327-d371f66e9188",
+    "picker": "QA4-RT2-WBQIF",
+    "drawer": true,
+    "mem": "QA4-RT2-WBQIF"
+   }
+  },
+  {
+   "id": "inventory-home-scan-result-BIN_CODE-QA4-B1-QA4-RT1-W8U48",
+   "warehouse": "QA4-RT1-W8U48",
+   "ok": true,
+   "nav": {
+    "url": "/settings/apps/inventory/warehouses?drawer=warehouse&tab=locations&id=ae56f510-28b6-4895-8c44-cf69ec94cd69&highlight=a874d63d-3294-4311-83b3-c36d5f4b96e3&warehouse=QA4-RT1-W8U48&zone=1b0c32e1-2365-44da-bceb-ca9ec3caeb7b",
+    "picker": "QA4-RT1-W8U48",
+    "drawer": true,
+    "mem": "QA4-RT1-W8U48"
+   }
+  },
+  {
+   "id": "inventory-home-scan-result-BIN_CODE-QA4-B1-QA4-RT1-WKLSW",
+   "warehouse": "QA4-RT1-WKLSW",
+   "ok": true,
+   "nav": {
+    "url": "/settings/apps/inventory/warehouses?drawer=warehouse&tab=locations&id=0423bdef-1c7b-45b9-b4a8-37a1713ba0fa&highlight=e9010b00-cccb-488b-9ecc-f8fd0b6bdfad&warehouse=QA4-RT1-WKLSW&zone=9ac50f82-97d6-4fe2-a531-51460426bf26",
+    "picker": "QA4-RT1-WKLSW",
+    "drawer": true,
+    "mem": "QA4-RT1-WKLSW"
+   }
+  }
+ ],
+ "shots": [
+  "evidence/followup5b-2026-12-21/f04-bug805-scan-all/1440x1000/01-scan-all-6-unique-result-ids.png",
+  "evidence/followup5b-2026-12-21/f04-bug805-scan-all/1440x1000/02-click-result-QA4-W2-by-id-navigated.png",
+  "evidence/followup5b-2026-12-21/f04-bug805-scan-all/390x844/03-mobile-scan-all-6-unique-results.png"
+ ],
+ "notes": [],
+ "mobile": {
+  "count": 6,
+  "dupIds": [],
+  "overflow": {
+   "scrollWidth": 390,
+   "innerWidth": 390
+  }
+ },
+ "finishedAt": "2026-12-21T19:46:08.344Z",
+ "fail": [],
+ "passCount": 7,
+ "failCount": 0
+}

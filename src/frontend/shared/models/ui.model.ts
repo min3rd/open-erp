@@ -12,4 +12,6 @@ export interface SelectOption {
   labelKey?: string;
   label?: string;
   disabled?: boolean;
+  /** Optional stable id forwarded to the native `<option>` (QA selectors). */
+  id?: string;
 }

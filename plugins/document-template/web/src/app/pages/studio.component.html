@@ -1,69 +1,68 @@
 <section id="doctpl-studio-root" class="flex min-h-0 w-full max-w-full flex-1 flex-col overflow-hidden bg-surface-muted">
-  <header class="shrink-0 border-b border-default bg-surface">
-    <div class="flex flex-wrap items-center gap-2 px-3 py-2">
-      <button id="doctpl-studio-btn-back" type="button" class="inline-flex h-10 w-10 shrink-0 items-center justify-center border border-default bg-surface text-muted hover:bg-surface-muted hover:text-ink"
-              [title]="'doctpl.action.back' | translate" [attr.aria-label]="'doctpl.action.back' | translate" (click)="back()">
+  <app-page-header
+    hostId="doctpl-studio-header"
+    titleId="doctpl-studio-title"
+    [titleText]="summary()?.name || ('doctpl.common.none' | translate)"
+  >
+    <div page-header-actions class="flex flex-wrap items-center gap-1">
+      <app-sharp-button buttonId="doctpl-studio-btn-back" size="sm" variant="outline" shape="sharp"
+                        [ariaLabel]="'doctpl.action.back' | translate" [title]="'doctpl.action.back' | translate"
+                        (clicked)="back()">
         <app-icon [hostId]="'document-template-studio-icon-1'" name="chevron-left" size="sm"></app-icon>
-      </button>
-      <div class="min-w-0 flex-1">
-        <div class="flex min-w-0 items-center gap-2">
-          <h1 class="truncate text-sm font-semibold leading-tight text-ink">{{ summary()?.name || ('doctpl.common.none' | translate) }}</h1>
-          <app-badge [badgeId]="'document-template-studio-badge-1'" [variant]="scopeVariant(summary()?.scope_level ?? 'TENANT')">{{ (summary()?.scope_level ?? 'TENANT') | doctplLabel:'scope' }}</app-badge>
-          @if (versionStatus(); as status) {
-            <app-badge [badgeId]="'document-template-studio-badge-2'" [variant]="statusVariant(status)">{{ status | doctplLabel:'status' }}</app-badge>
-          }
-          @if (dirty()) {
-            <span class="inline-flex items-center gap-1 text-[11px] text-amber-600">
-              <app-icon [hostId]="'document-template-studio-icon-2'" name="alert-triangle" size="xs"></app-icon>
-              {{ 'doctpl.studio.unsaved' | translate }}
-            </span>
-          }
-        </div>
-        <div class="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-muted">
-          <span class="truncate font-mono">{{ summary()?.template_code }}</span>
-          <span class="hidden sm:inline">·</span>
-          <span class="hidden sm:inline">{{ summary()?.module_code }}</span>
-          <span class="hidden sm:inline">·</span>
-          <span>v{{ version()?.version_number }}</span>
-          <span>·</span>
-          <span>{{ summary()?.paper_preset | doctplLabel:'paper' }}</span>
-        </div>
-      </div>
-
-      <div class="flex flex-wrap items-center justify-end gap-1.5">
-        <select id="doctpl-studio-version" class="h-10 max-w-[180px] border border-default bg-surface px-1.5 text-xs text-ink outline-none focus:border-accent sm:h-9"
-                [value]="selectedVersionId()" (change)="selectVersion($any($event.target).value)"
-                [attr.aria-label]="'doctpl.field.version' | translate">
-          @for (item of versions(); track item.version_id) {
-            <option [value]="item.version_id">v{{ item.version_number }} · {{ item.version_status | doctplLabel:'status' }}</option>
-          }
-        </select>
-        <button id="doctpl-studio-btn-new-version" type="button" class="inline-flex h-10 min-w-10 items-center justify-center gap-1.5 border border-default bg-surface px-2.5 text-xs text-ink hover:bg-surface-muted sm:h-9"
-                [title]="'doctpl.action.newVersion' | translate" [attr.aria-label]="'doctpl.action.newVersion' | translate" (click)="createVersion()">
-          <app-icon [hostId]="'document-template-studio-icon-3'" name="file-plus" size="xs"></app-icon>
-          <span class="hidden xl:inline">{{ 'doctpl.action.newVersion' | translate }}</span>
-        </button>
-        <button id="doctpl-studio-btn-validate" type="button" class="inline-flex h-10 min-w-10 items-center justify-center gap-1.5 border border-default bg-surface px-2.5 text-xs text-ink hover:bg-surface-muted disabled:opacity-50 sm:h-9"
-                [title]="'doctpl.action.validate' | translate" [attr.aria-label]="'doctpl.action.validate' | translate"
-                [disabled]="validating()" (click)="validate()">
-          <app-icon [hostId]="'document-template-studio-icon-4'" name="check-circle" size="xs"></app-icon>
-          <span class="hidden xl:inline">{{ 'doctpl.action.validate' | translate }}</span>
-        </button>
-        <button id="doctpl-studio-btn-save" type="button" class="inline-flex h-10 min-w-10 items-center justify-center gap-1.5 border border-default bg-surface px-2.5 text-xs text-ink hover:bg-surface-muted disabled:opacity-50 sm:h-9"
-                [title]="'doctpl.action.saveDraft' | translate" [attr.aria-label]="'doctpl.action.saveDraft' | translate"
-                [disabled]="saving()" (click)="saveDraft()">
-          <app-icon [hostId]="'document-template-studio-icon-5'" name="edit-2" size="xs"></app-icon>
-          <span class="hidden xl:inline">{{ 'doctpl.action.saveDraft' | translate }}</span>
-        </button>
-        <button id="doctpl-studio-btn-submit" type="button" class="inline-flex h-10 items-center gap-1.5 border border-accent bg-accent px-3 text-xs font-medium text-accent-contrast hover:bg-accent/90 disabled:opacity-50 sm:h-9"
-                [disabled]="submitting()" (click)="submit()">
-          <app-icon [hostId]="'document-template-studio-icon-6'" name="send" size="xs"></app-icon>
-          <span>{{ 'doctpl.action.submit' | translate }}</span>
-        </button>
-      </div>
+      </app-sharp-button>
+      <app-sharp-button buttonId="doctpl-studio-btn-new-version" size="sm" variant="outline" shape="sharp"
+                        [ariaLabel]="'doctpl.action.newVersion' | translate" [title]="'doctpl.action.newVersion' | translate"
+                        (clicked)="createVersion()">
+        <app-icon [hostId]="'document-template-studio-icon-3'" name="file-plus" size="xs"></app-icon>
+        <span class="hidden xl:inline">{{ 'doctpl.action.newVersion' | translate }}</span>
+      </app-sharp-button>
+      <app-sharp-button buttonId="doctpl-studio-btn-validate" size="sm" variant="outline" shape="sharp"
+                        [ariaLabel]="'doctpl.action.validate' | translate" [title]="'doctpl.action.validate' | translate"
+                        [disabled]="validating()" (clicked)="validate()">
+        <app-icon [hostId]="'document-template-studio-icon-4'" name="check-circle" size="xs"></app-icon>
+        <span class="hidden xl:inline">{{ 'doctpl.action.validate' | translate }}</span>
+      </app-sharp-button>
+      <app-sharp-button buttonId="doctpl-studio-btn-save" size="sm" variant="outline" shape="sharp"
+                        [ariaLabel]="'doctpl.action.saveDraft' | translate" [title]="'doctpl.action.saveDraft' | translate"
+                        [disabled]="saving()" (clicked)="saveDraft()">
+        <app-icon [hostId]="'document-template-studio-icon-5'" name="edit-2" size="xs"></app-icon>
+        <span class="hidden xl:inline">{{ 'doctpl.action.saveDraft' | translate }}</span>
+      </app-sharp-button>
+      <app-sharp-button buttonId="doctpl-studio-btn-submit" size="sm" variant="primary" shape="sharp"
+                        [disabled]="submitting()" (clicked)="submit()">
+        <app-icon [hostId]="'document-template-studio-icon-6'" name="send" size="xs"></app-icon>
+        <span>{{ 'doctpl.action.submit' | translate }}</span>
+      </app-sharp-button>
     </div>
+  </app-page-header>
 
-    <div class="flex items-center gap-1 overflow-x-auto px-3">
+  <div class="flex shrink-0 flex-wrap items-center gap-2 border-b border-default bg-surface px-3 py-1.5">
+    <div class="flex min-w-0 flex-wrap items-center gap-2">
+      <app-badge [badgeId]="'document-template-studio-badge-1'" [variant]="scopeVariant(summary()?.scope_level ?? 'TENANT')">{{ (summary()?.scope_level ?? 'TENANT') | doctplLabel:'scope' }}</app-badge>
+      @if (versionStatus(); as status) {
+        <app-badge [badgeId]="'document-template-studio-badge-2'" [variant]="statusVariant(status)">{{ status | doctplLabel:'status' }}</app-badge>
+      }
+      @if (dirty()) {
+        <span class="inline-flex items-center gap-1 text-[11px] text-amber-600">
+          <app-icon [hostId]="'document-template-studio-icon-2'" name="alert-triangle" size="xs"></app-icon>
+          {{ 'doctpl.studio.unsaved' | translate }}
+        </span>
+      }
+      <span class="truncate font-mono text-[11px] text-muted">{{ summary()?.template_code }}</span>
+      <span class="hidden text-[11px] text-muted sm:inline">· {{ summary()?.module_code }}</span>
+      <span class="text-[11px] text-muted">v{{ version()?.version_number }}</span>
+      <span class="text-[11px] text-muted">· {{ summary()?.paper_preset | doctplLabel:'paper' }}</span>
+    </div>
+    <app-sharp-select class="ms-auto w-52"
+                      [inputId]="'doctpl-studio-version'"
+                      [ariaLabel]="'doctpl.field.version' | translate"
+                      [options]="versionSelectOptions()"
+                      [value]="selectedVersionId() || version()?.version_id || ''"
+                      [reserveErrorSpace]="false"
+                      (valueChange)="selectVersion($event)" />
+  </div>
+
+  <div class="flex items-center gap-1 overflow-x-auto border-b border-default bg-surface px-3">
       @for (tab of ['design','sources','email','params']; track tab) {
         <button [id]="'doctpl-studio-tab-' + tab" type="button" class="inline-flex min-h-10 min-w-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap border-b-2 px-2.5 text-xs transition-colors sm:min-h-9"
                 [title]="('doctpl.studio.tab.' + tab) | translate"
@@ -101,8 +100,7 @@
           </button>
         </div>
       }
-    </div>
-  </header>
+  </div>
 
   @if (loading()) {
     <div class="flex flex-1 items-center justify-center text-xs text-muted">{{ 'COMMON_LOADING' | translate }}</div>
@@ -250,11 +248,13 @@
                 <div class="border border-dashed border-default bg-surface p-3 text-center text-xs text-muted">{{ 'doctpl.sources.empty' | translate }}</div>
               }
 
-              <div class="relative mt-2">
-                <app-icon [hostId]="'document-template-studio-icon-17'" name="search" size="xs" class="pointer-events-none absolute start-1.5 top-1/2 -translate-y-1/2 text-muted"></app-icon>
-                <input id="doctpl-studio-field-search" type="search" class="h-10 w-full border border-default bg-surface ps-6 pe-1 text-xs outline-none focus:border-accent sm:h-8"
-                       [placeholder]="'doctpl.sources.searchField' | translate" [attr.aria-label]="'doctpl.sources.searchField' | translate"
-                       [value]="fieldSearch()" (input)="fieldSearch.set($any($event.target).value)">
+              <div class="mt-2">
+                <app-sharp-input inputId="doctpl-studio-field-search" type="search"
+                                 [ariaLabel]="'doctpl.sources.searchField' | translate"
+                                 [placeholder]="'doctpl.sources.searchField' | translate"
+                                 [value]="fieldSearch()"
+                                 [reserveErrorSpace]="false"
+                                 (valueChange)="fieldSearch.set($event)" />
               </div>
               <div class="mt-1">
                 @for (group of filteredGroups(); track group.source_key) {
@@ -381,16 +381,19 @@
 
           @if (rightPanel() === 'preview') {
             <div class="flex items-center gap-1 border-b border-default px-2 py-1.5">
-              <input id="doctpl-studio-preview-record" class="h-10 min-w-0 flex-1 border border-default bg-surface px-1.5 font-mono text-[11px] outline-none focus:border-accent sm:h-8"
-                     [placeholder]="'doctpl.studio.preview.recordPlaceholder' | translate"
-                     [title]="'doctpl.tooltip.studio.previewRecord' | translate"
-                     [attr.aria-label]="'doctpl.studio.preview.recordPlaceholder' | translate"
-                     [value]="previewRecordId()" (change)="onPreviewRecordId($any($event.target).value)">
-              <select id="doctpl-studio-preview-zoom" class="h-10 border border-default bg-surface px-1 text-xs sm:h-8" [value]="previewZoom()" [attr.aria-label]="'doctpl.preview.zoom' | translate" (change)="onZoom(+$any($event.target).value)">
-                @for (zoom of zoomOptions; track zoom) {
-                  <option [value]="zoom" [selected]="zoom === previewZoom()">{{ zoom }}%</option>
-                }
-              </select>
+              <app-sharp-input class="min-w-0 flex-1" inputId="doctpl-studio-preview-record" type="text"
+                               [ariaLabel]="'doctpl.studio.preview.recordPlaceholder' | translate"
+                               [placeholder]="'doctpl.studio.preview.recordPlaceholder' | translate"
+                               [title]="'doctpl.tooltip.studio.previewRecord' | translate"
+                               [value]="previewRecordId()"
+                               [reserveErrorSpace]="false"
+                               (valueChange)="onPreviewRecordId($event)" />
+              <app-sharp-select class="w-20" inputId="doctpl-studio-preview-zoom"
+                                [ariaLabel]="'doctpl.preview.zoom' | translate"
+                                [options]="zoomSelectOptions()"
+                                [value]="previewZoom().toString()"
+                                [reserveErrorSpace]="false"
+                                (valueChange)="onZoom(+$event)" />
               <button id="doctpl-studio-btn-refresh-preview" type="button" class="inline-flex h-10 w-10 items-center justify-center border border-default bg-surface text-muted hover:text-ink sm:h-8 sm:w-8"
                       [title]="'doctpl.action.refreshPreview' | translate" [attr.aria-label]="'doctpl.action.refreshPreview' | translate" (click)="loadPreview()">
                 <app-icon [hostId]="'document-template-studio-icon-29'" name="refresh-cw" size="xs"></app-icon>
@@ -424,84 +427,83 @@
             <div class="min-h-0 flex-1 overflow-auto p-2.5">
               @if (selectedElement(); as element) {
                 <div class="space-y-3">
-                  <section>
-                    <h3 class="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted">{{ 'doctpl.studio.position' | translate }}</h3>
-                    <div class="grid grid-cols-2 gap-1.5">
-                      <label class="text-[11px] text-muted">{{ 'doctpl.studio.positionX' | translate }}
-                        <input id="doctpl-studio-prop-x" type="number" step="0.5" class="mt-0.5 h-10 w-full border border-default bg-surface px-1.5 text-xs outline-none focus:border-accent sm:h-8"
-                               [value]="element.xMm" (input)="patchSelected({ xMm: +$any($event.target).value })">
-                      </label>
-                      <label class="text-[11px] text-muted">{{ 'doctpl.studio.positionY' | translate }}
-                        <input id="doctpl-studio-prop-y" type="number" step="0.5" class="mt-0.5 h-10 w-full border border-default bg-surface px-1.5 text-xs outline-none focus:border-accent sm:h-8"
-                               [value]="element.yMm" (input)="patchSelected({ yMm: +$any($event.target).value })">
-                      </label>
-                      <label class="text-[11px] text-muted">{{ 'doctpl.element.width' | translate }}
-                        <input id="doctpl-studio-prop-width" type="number" step="0.5" class="mt-0.5 h-10 w-full border border-default bg-surface px-1.5 text-xs outline-none focus:border-accent sm:h-8"
-                               [value]="element.widthMm" (input)="patchSelected({ widthMm: +$any($event.target).value })">
-                      </label>
-                      <label class="text-[11px] text-muted">{{ 'doctpl.element.height' | translate }}
-                        <input id="doctpl-studio-prop-height" type="number" step="0.5" class="mt-0.5 h-10 w-full border border-default bg-surface px-1.5 text-xs outline-none focus:border-accent sm:h-8"
-                               [value]="element.heightMm" (input)="patchSelected({ heightMm: +$any($event.target).value })">
-                      </label>
-                    </div>
-                  </section>
+                  <app-form-section sectionId="doctpl-studio-props-position-section" titleKey="doctpl.studio.position">
+                    <app-form-grid gridId="doctpl-studio-props-position-grid" columns="2">
+                      <app-sharp-input inputId="doctpl-studio-prop-x" type="number" [step]="'0.5'"
+                                       [label]="'doctpl.studio.positionX' | translate"
+                                       [value]="element.xMm.toString()"
+                                       (valueChange)="patchSelected({ xMm: +$event })" />
+                      <app-sharp-input inputId="doctpl-studio-prop-y" type="number" [step]="'0.5'"
+                                       [label]="'doctpl.studio.positionY' | translate"
+                                       [value]="element.yMm.toString()"
+                                       (valueChange)="patchSelected({ yMm: +$event })" />
+                      <app-sharp-input inputId="doctpl-studio-prop-width" type="number" [step]="'0.5'"
+                                       [label]="'doctpl.element.width' | translate"
+                                       [value]="element.widthMm.toString()"
+                                       (valueChange)="patchSelected({ widthMm: +$event })" />
+                      <app-sharp-input inputId="doctpl-studio-prop-height" type="number" [step]="'0.5'"
+                                       [label]="'doctpl.element.height' | translate"
+                                       [value]="element.heightMm.toString()"
+                                       (valueChange)="patchSelected({ heightMm: +$event })" />
+                    </app-form-grid>
+                  </app-form-section>
 
-                  <section>
-                    <h3 class="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted">{{ 'doctpl.element.text' | translate }}</h3>
-                    <div class="space-y-1.5">
+                  <app-form-section sectionId="doctpl-studio-props-text-section" titleKey="doctpl.element.text">
+                    <app-form-grid gridId="doctpl-studio-props-text-grid" columns="2">
                       @if (element.type === 'TEXT') {
-                        <label class="block text-[11px] text-muted">{{ 'doctpl.element.text' | translate }}
-                          <textarea id="doctpl-studio-prop-text" class="mt-0.5 h-20 w-full border border-default bg-surface px-1.5 py-1 text-xs outline-none focus:border-accent"
-                                    [value]="element.text ?? ''" (input)="patchSelected({ text: $any($event.target).value })"></textarea>
-                        </label>
+                        <app-sharp-textarea class="sm:col-span-2" inputId="doctpl-studio-prop-text"
+                                            [label]="'doctpl.element.text' | translate"
+                                            [rows]="4"
+                                            [value]="element.text ?? ''"
+                                            (valueChange)="patchSelected({ text: $event })" />
                       }
                       @if (element.type === 'FIELD') {
-                        <label class="block text-[11px] text-muted">{{ 'doctpl.element.label' | translate }}
-                          <input id="doctpl-studio-prop-label" class="mt-0.5 h-10 w-full border border-default bg-surface px-1.5 text-xs outline-none focus:border-accent sm:h-8"
-                                 [value]="element.label ?? ''" (input)="patchSelected({ label: $any($event.target).value })">
-                        </label>
+                        <app-sharp-input class="sm:col-span-2" inputId="doctpl-studio-prop-label" type="text"
+                                         [label]="'doctpl.element.label' | translate"
+                                         [value]="element.label ?? ''"
+                                         (valueChange)="patchSelected({ label: $event })" />
                       }
                       @if (element.type === 'FIELD' || element.type === 'BARCODE' || element.type === 'IMAGE' || element.type === 'TABLE') {
-                        <label class="block text-[11px] text-muted">{{ 'doctpl.element.binding' | translate }}
-                          <input id="doctpl-studio-prop-binding" class="mt-0.5 h-10 w-full border border-default bg-surface px-1.5 font-mono text-xs outline-none focus:border-accent sm:h-8"
-                                 [value]="element.binding ?? ''" (input)="patchSelected({ binding: $any($event.target).value })">
-                        </label>
+                        <app-sharp-input class="sm:col-span-2" inputId="doctpl-studio-prop-binding" type="text"
+                                         [label]="'doctpl.element.binding' | translate"
+                                         [value]="element.binding ?? ''"
+                                         (valueChange)="patchSelected({ binding: $event })" />
                       }
                       @if (element.type === 'TABLE') {
-                        <label class="block text-[11px] text-muted">{{ 'doctpl.element.rowHeight' | translate }}
-                          <input id="doctpl-studio-prop-row-height" type="number" step="0.5" class="mt-0.5 h-10 w-full border border-default bg-surface px-1.5 text-xs outline-none focus:border-accent sm:h-8"
-                                 [value]="element.rowHeightMm ?? 7" (input)="patchSelected({ rowHeightMm: +$any($event.target).value })">
-                        </label>
-                        <label class="flex min-h-10 items-center gap-1.5 text-xs text-muted">
-                          <input id="doctpl-studio-prop-show-header" type="checkbox" class="h-10 w-10 shrink-0 sm:h-4 sm:w-4" [checked]="element.showHeader !== false"
-                                 (change)="patchSelected({ showHeader: $any($event.target).checked })">
-                          <span>{{ 'doctpl.element.showHeader' | translate }}</span>
-                        </label>
+                        <app-sharp-input inputId="doctpl-studio-prop-row-height" type="number" [step]="'0.5'"
+                                         [label]="'doctpl.element.rowHeight' | translate"
+                                         [value]="(element.rowHeightMm ?? 7).toString()"
+                                         (valueChange)="patchSelected({ rowHeightMm: +$event })" />
+                        <app-sharp-toggle buttonId="doctpl-studio-prop-show-header"
+                                          labelId="doctpl-studio-prop-show-header-label"
+                                          [label]="'doctpl.element.showHeader' | translate"
+                                          [checked]="element.showHeader !== false"
+                                          size="touch"
+                                          (checkedChange)="patchSelected({ showHeader: $event })" />
                       }
-                    </div>
-                  </section>
+                    </app-form-grid>
+                  </app-form-section>
 
-                  <section>
-                    <h3 class="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted">{{ 'doctpl.sources.formatter' | translate }}</h3>
-                    <div class="grid grid-cols-2 gap-1.5">
-                      <label class="text-[11px] text-muted">{{ 'doctpl.element.fontSize' | translate }}
-                        <input id="doctpl-studio-prop-font-size" type="number" step="0.5" class="mt-0.5 h-10 w-full border border-default bg-surface px-1.5 text-xs outline-none focus:border-accent sm:h-8"
-                               [value]="element.fontSizePt ?? 10" (input)="patchSelected({ fontSizePt: +$any($event.target).value })">
-                      </label>
-                      <label class="text-[11px] text-muted">{{ 'doctpl.element.align' | translate }}
-                        <select id="doctpl-studio-prop-align" class="mt-0.5 h-10 w-full border border-default bg-surface px-1 text-xs outline-none focus:border-accent sm:h-8"
-                                [value]="element.align ?? 'left'" (change)="patchSelected({ align: $any($event.target).value })">
-                          <option value="left">{{ 'doctpl.align.left' | translate }}</option>
-                          <option value="center">{{ 'doctpl.align.center' | translate }}</option>
-                          <option value="right">{{ 'doctpl.align.right' | translate }}</option>
-                        </select>
-                      </label>
-                      <label class="col-span-2 flex min-h-10 items-center gap-1.5 text-xs text-muted">
-                        <input id="doctpl-studio-prop-bold" type="checkbox" class="h-10 w-10 shrink-0 sm:h-4 sm:w-4" [checked]="!!element.bold" (change)="patchSelected({ bold: $any($event.target).checked })">
-                        <span>{{ 'doctpl.element.bold' | translate }}</span>
-                      </label>
-                    </div>
-                  </section>
+                  <app-form-section sectionId="doctpl-studio-props-format-section" titleKey="doctpl.sources.formatter">
+                    <app-form-grid gridId="doctpl-studio-props-format-grid" columns="2">
+                      <app-sharp-input inputId="doctpl-studio-prop-font-size" type="number" [step]="'0.5'"
+                                       [label]="'doctpl.element.fontSize' | translate"
+                                       [value]="(element.fontSizePt ?? 10).toString()"
+                                       (valueChange)="patchSelected({ fontSizePt: +$event })" />
+                      <app-sharp-select inputId="doctpl-studio-prop-align"
+                                        [label]="'doctpl.element.align' | translate"
+                                        [options]="alignOptions"
+                                        [value]="element.align ?? 'left'"
+                                        (valueChange)="patchSelected({ align: $any($event) })" />
+                      <app-sharp-toggle class="sm:col-span-2"
+                                        buttonId="doctpl-studio-prop-bold"
+                                        labelId="doctpl-studio-prop-bold-label"
+                                        [label]="'doctpl.element.bold' | translate"
+                                        [checked]="!!element.bold"
+                                        size="touch"
+                                        (checkedChange)="patchSelected({ bold: $event })" />
+                    </app-form-grid>
+                  </app-form-section>
                 </div>
               } @else {
                 <div class="flex h-full min-h-40 flex-col items-center justify-center gap-2 text-center text-xs text-muted">
@@ -596,9 +598,12 @@
             <div class="min-h-0 flex-1 overflow-auto p-2">
               @if (sourceTab() === 'fields') {
                 <div class="mb-2 flex items-center gap-2">
-                  <input id="doctpl-studio-source-search" type="search" class="h-10 min-w-[180px] flex-1 border border-default bg-surface px-2 text-xs outline-none focus:border-accent sm:h-8"
-                         [placeholder]="'doctpl.sources.searchField' | translate" [attr.aria-label]="'doctpl.sources.searchField' | translate"
-                         [value]="sourceSearch()" (input)="sourceSearch.set($any($event.target).value)">
+                  <app-sharp-input class="min-w-0 flex-1" inputId="doctpl-studio-source-search" type="search"
+                                   [ariaLabel]="'doctpl.sources.searchField' | translate"
+                                   [placeholder]="'doctpl.sources.searchField' | translate"
+                                   [value]="sourceSearch()"
+                                   [reserveErrorSpace]="false"
+                                   (valueChange)="sourceSearch.set($event)" />
                   <span class="text-[11px] text-muted">{{ selectedSourceFields().length }} {{ 'doctpl.sources.fields' | translate }}</span>
                 </div>
                 <div class="max-h-[58vh] overflow-auto">
@@ -682,15 +687,19 @@
             </button>
           </div>
           <div class="flex items-center gap-1 border-b border-default px-2 py-1.5">
-            <input id="doctpl-studio-sources-preview-record" class="h-10 min-w-0 flex-1 border border-default bg-surface px-1.5 font-mono text-[11px] outline-none focus:border-accent sm:h-8"
-                   [placeholder]="'doctpl.studio.preview.recordPlaceholder' | translate"
-                   [title]="'doctpl.tooltip.studio.previewRecord' | translate"
-                   [value]="previewRecordId()" (change)="onPreviewRecordId($any($event.target).value)">
-            <select id="doctpl-studio-sources-preview-zoom" class="h-10 border border-default bg-surface px-1 text-xs sm:h-8" [value]="previewZoom()" [attr.aria-label]="'doctpl.preview.zoom' | translate" (change)="onZoom(+$any($event.target).value)">
-              @for (zoom of zoomOptions; track zoom) {
-                <option [value]="zoom" [selected]="zoom === previewZoom()">{{ zoom }}%</option>
-              }
-            </select>
+            <app-sharp-input class="min-w-0 flex-1" inputId="doctpl-studio-sources-preview-record" type="text"
+                             [ariaLabel]="'doctpl.studio.preview.recordPlaceholder' | translate"
+                             [placeholder]="'doctpl.studio.preview.recordPlaceholder' | translate"
+                             [title]="'doctpl.tooltip.studio.previewRecord' | translate"
+                             [value]="previewRecordId()"
+                             [reserveErrorSpace]="false"
+                             (valueChange)="onPreviewRecordId($event)" />
+            <app-sharp-select class="w-20" inputId="doctpl-studio-sources-preview-zoom"
+                              [ariaLabel]="'doctpl.preview.zoom' | translate"
+                              [options]="zoomSelectOptions()"
+                              [value]="previewZoom().toString()"
+                              [reserveErrorSpace]="false"
+                              (valueChange)="onZoom(+$event)" />
           </div>
           <div class="min-h-0 flex-1 overflow-auto bg-surface-muted p-2">
             <app-doctpl-preview [layout]="layout()" [context]="previewContext()" [zoom]="previewZoom()"
@@ -710,27 +719,30 @@
           <div class="mx-auto max-w-5xl">
             <div class="mb-2 flex flex-wrap items-center gap-2">
               <span class="text-xs font-semibold">{{ 'doctpl.email.title' | translate }}</span>
-              <button id="doctpl-studio-email-btn-preview" type="button" class="ms-auto inline-flex min-h-10 items-center gap-1 border border-default bg-surface px-2 text-[11px] hover:bg-surface-muted sm:min-h-8" (click)="previewEmail()">
-                <app-icon [hostId]="'document-template-studio-icon-47'" name="eye" size="xs"></app-icon>
-                {{ 'doctpl.email.preview' | translate }}
-              </button>
-              <button id="doctpl-studio-email-btn-save" type="button" class="inline-flex min-h-10 items-center gap-1 border border-accent bg-accent px-2 text-[11px] text-accent-contrast sm:min-h-8" (click)="saveEmailConfig()">
-                <app-icon [hostId]="'document-template-studio-icon-48'" name="edit-2" size="xs"></app-icon>
-                {{ 'COMMON_SAVE' | translate }}
-              </button>
+              <app-form-actions class="ms-auto" actionsId="doctpl-studio-email-actions" align="end">
+                <app-sharp-button buttonId="doctpl-studio-email-btn-preview" size="sm" variant="outline" shape="sharp" (clicked)="previewEmail()">
+                  <app-icon [hostId]="'document-template-studio-icon-47'" name="eye" size="xs"></app-icon>
+                  {{ 'doctpl.email.preview' | translate }}
+                </app-sharp-button>
+                <app-sharp-button buttonId="doctpl-studio-email-btn-save" size="sm" variant="primary" shape="sharp" (clicked)="saveEmailConfig()">
+                  <app-icon [hostId]="'document-template-studio-icon-48'" name="edit-2" size="xs"></app-icon>
+                  {{ 'COMMON_SAVE' | translate }}
+                </app-sharp-button>
+              </app-form-actions>
             </div>
             <div class="grid gap-3 xl:grid-cols-2">
               <div class="border border-default bg-surface p-2.5">
-                <label class="mb-2 block text-xs">
-                  <span class="mb-1 block font-medium text-muted">{{ 'doctpl.email.subject' | translate }}</span>
-                  <input id="doctpl-studio-email-subject" class="h-10 w-full border border-default bg-surface px-2 text-xs outline-none focus:border-accent sm:h-9"
-                         [value]="emailConfig().subject ?? ''" (input)="patchEmail({ subject: $any($event.target).value })">
-                </label>
-                <label class="block text-xs">
-                  <span class="mb-1 block font-medium text-muted">{{ 'doctpl.email.body' | translate }}</span>
-                  <textarea id="doctpl-studio-email-body" class="h-64 w-full resize-y border border-default bg-surface p-2 font-mono text-xs outline-none focus:border-accent"
-                            [value]="emailConfig().bodyHtml ?? ''" (input)="patchEmail({ bodyHtml: $any($event.target).value })"></textarea>
-                </label>
+                <app-form-grid gridId="doctpl-studio-email-form" columns="1">
+                  <app-sharp-input inputId="doctpl-studio-email-subject" type="text"
+                                   [label]="'doctpl.email.subject' | translate"
+                                   [value]="emailConfig().subject ?? ''"
+                                   (valueChange)="patchEmail({ subject: $event })" />
+                  <app-sharp-textarea inputId="doctpl-studio-email-body"
+                                      [label]="'doctpl.email.body' | translate"
+                                      [rows]="12"
+                                      [value]="emailConfig().bodyHtml ?? ''"
+                                      (valueChange)="patchEmail({ bodyHtml: $event })" />
+                </app-form-grid>
               </div>
               <div class="border border-default bg-surface p-3">
                 <div class="mb-1 text-[11px] uppercase tracking-wide text-muted">{{ 'doctpl.email.preview' | translate }}</div>

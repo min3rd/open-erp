@@ -1,0 +1,5600 @@
+{
+ "at": "2026-12-21T15:56:52.840Z",
+ "reanalyzedAt": "2026-12-21T16:12:53.038Z",
+ "rules": {
+  "na": "form module desktop-only at 390; attendance admin/kiosk drawers desktop-only; office settings + core system notification tab desktop-only.",
+  "waive": "textarea height difference in a row; mobile footer wrap gap; doctpl preview toolbar inline gap 4 (not a form grid); documented raw-control exceptions (inventory picker native, shared table page-size select, office editor, file inputs, form preview disabled controls)."
+ },
+ "na": [
+  "390x844|attendance-shift-drawer",
+  "390x844|attendance-my-kiosk-pin-drawer",
+  "390x844|attendance-mobile-request-drawer",
+  "390x844|form-create-drawer",
+  "390x844|form-builder",
+  "390x844|office-settings-panel",
+  "390x844|core-system-tabs"
+ ],
+ "rows": {
+  "1440x1000|inv-warehouse-create": {
+   "vp": "1440x1000",
+   "key": "inv-warehouse-create",
+   "module": "inventory",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 12,
+   "groups": 1,
+   "footer": {
+    "buttons": [
+     {
+      "id": "inventory-warehouse-drawer-close",
+      "text": "Đóng (Esc)",
+      "primary": false,
+      "h": 32,
+      "y": 946
+     },
+     {
+      "id": "inventory-warehouse-drawer-save",
+      "text": "Lưu",
+      "primary": true,
+      "h": 32,
+      "y": 946
+     }
+    ]
+   },
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": 88
+   },
+   "validationSummary": {
+    "errors": [
+     {
+      "id": "inventory-warehouse-drawer-input-code",
+      "err": "Trường bắt buộc",
+      "ariaInvalid": "true",
+      "ariaDescribedby": "inventory-warehouse-drawer-input-code-error",
+      "msgId": "inventory-warehouse-drawer-input-code-error"
+     },
+     {
+      "id": "inventory-warehouse-drawer-input-name",
+      "err": "Trường bắt buộc",
+      "ariaInvalid": "true",
+      "ariaDescribedby": "inventory-warehouse-drawer-input-name-error",
+      "msgId": "inventory-warehouse-drawer-input-name-error"
+     }
+    ],
+    "shiftOk": true
+   },
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|inv-warehouse-detail": {
+   "vp": "1440x1000",
+   "key": "inv-warehouse-detail",
+   "module": "inventory",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 0,
+   "groups": 0,
+   "footer": {
+    "buttons": [
+     {
+      "id": "inventory-warehouse-btn-edit",
+      "text": "Sửa",
+      "primary": false,
+      "h": 32,
+      "y": 946
+     },
+     {
+      "id": "inventory-warehouse-btn-status-toggle",
+      "text": "Đổi trạng thái kho",
+      "primary": false,
+      "h": 32,
+      "y": 946
+     },
+     {
+      "id": "inventory-warehouse-btn-audit",
+      "text": "Lịch sử & truy vết",
+      "primary": false,
+      "h": 32,
+      "y": 946
+     },
+     {
+      "id": "inventory-warehouse-drawer-close",
+      "text": "Đóng (Esc)",
+      "primary": false,
+      "h": 32,
+      "y": 946
+     }
+    ]
+   },
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": 630
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|inv-sku-detail": {
+   "vp": "1440x1000",
+   "key": "inv-sku-detail",
+   "module": "inventory",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 2,
+   "groups": 1,
+   "footer": {
+    "buttons": [
+     {
+      "id": "inventory-sku-btn-edit",
+      "text": "Sửa",
+      "primary": false,
+      "h": 32,
+      "y": 946
+     },
+     {
+      "id": "inventory-sku-btn-status-toggle",
+      "text": "Đổi trạng thái SKU",
+      "primary": false,
+      "h": 32,
+      "y": 946
+     },
+     {
+      "id": "inventory-sku-drawer-close",
+      "text": "Đóng (Esc)",
+      "primary": false,
+      "h": 32,
+      "y": 946
+     }
+    ]
+   },
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": 403
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|inv-sku-create": {
+   "vp": "1440x1000",
+   "key": "inv-sku-create",
+   "module": "inventory",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 10,
+   "groups": 0,
+   "footer": {
+    "buttons": [
+     {
+      "id": "inventory-sku-drawer-close",
+      "text": "Đóng (Esc)",
+      "primary": false,
+      "h": 32,
+      "y": 946
+     },
+     {
+      "id": "inventory-sku-drawer-save",
+      "text": "Lưu",
+      "primary": true,
+      "h": 32,
+      "y": 946
+     }
+    ]
+   },
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": 205
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|inv-lot-detail": {
+   "vp": "1440x1000",
+   "key": "inv-lot-detail",
+   "module": "inventory",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 0,
+   "groups": 0,
+   "footer": {
+    "buttons": [
+     {
+      "id": "inventory-lot-btn-hold",
+      "text": "Khóa QC",
+      "primary": false,
+      "h": 32,
+      "y": 946
+     },
+     {
+      "id": "inventory-lot-drawer-close",
+      "text": "Đóng (Esc)",
+      "primary": false,
+      "h": 32,
+      "y": 946
+     }
+    ]
+   },
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": null
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|inv-receipt-drawer": {
+   "vp": "1440x1000",
+   "key": "inv-receipt-drawer",
+   "module": "inventory",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 0,
+   "groups": 0,
+   "footer": {
+    "buttons": [
+     {
+      "id": "inventory-receipt-drawer-close",
+      "text": "Đóng (Esc)",
+      "primary": false,
+      "h": 32,
+      "y": 946
+     }
+    ]
+   },
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": 531
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|inv-issue-drawer": {
+   "vp": "1440x1000",
+   "key": "inv-issue-drawer",
+   "module": "inventory",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 0,
+   "groups": 0,
+   "footer": {
+    "buttons": [
+     {
+      "id": "inventory-issue-drawer-close",
+      "text": "Đóng (Esc)",
+      "primary": false,
+      "h": 32,
+      "y": 946
+     }
+    ]
+   },
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": 571
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|inv-transfer-drawer": {
+   "vp": "1440x1000",
+   "key": "inv-transfer-drawer",
+   "module": "inventory",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 0,
+   "groups": 0,
+   "footer": {
+    "buttons": [
+     {
+      "id": "inventory-transfer-drawer-close",
+      "text": "Đóng (Esc)",
+      "primary": false,
+      "h": 32,
+      "y": 946
+     }
+    ]
+   },
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": 431
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|inv-stocktake-drawer": {
+   "vp": "1440x1000",
+   "key": "inv-stocktake-drawer",
+   "module": "inventory",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 1,
+   "groups": 0,
+   "footer": {
+    "buttons": [
+     {
+      "id": "inventory-stocktake-drawer-close",
+      "text": "Đóng (Esc)",
+      "primary": false,
+      "h": 32,
+      "y": 946
+     }
+    ]
+   },
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": 469
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|inv-period-create": {
+   "vp": "1440x1000",
+   "key": "inv-period-create",
+   "module": "inventory",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 2,
+   "groups": 0,
+   "footer": {
+    "buttons": [
+     {
+      "id": "inventory-period-drawer-close",
+      "text": "Đóng (Esc)",
+      "primary": false,
+      "h": 32,
+      "y": 946
+     },
+     {
+      "id": "inventory-period-btn-close",
+      "text": "Khóa kỳ",
+      "primary": true,
+      "h": 32,
+      "y": 946
+     }
+    ]
+   },
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": 644
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|inv-period-detail": {
+   "vp": "1440x1000",
+   "key": "inv-period-detail",
+   "module": "inventory",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 0,
+   "groups": 0,
+   "footer": {
+    "buttons": [
+     {
+      "id": "inventory-period-drawer-close",
+      "text": "Đóng (Esc)",
+      "primary": false,
+      "h": 32,
+      "y": 946
+     },
+     {
+      "id": "inventory-period-btn-unlock",
+      "text": "Mở khóa",
+      "primary": false,
+      "h": 32,
+      "y": 946
+     }
+    ]
+   },
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": null
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|inv-reverse-drawer": {
+   "vp": "1440x1000",
+   "key": "inv-reverse-drawer",
+   "module": "inventory",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 2,
+   "groups": 0,
+   "footer": {
+    "buttons": [
+     {
+      "id": "inventory-reverse-btn-cancel",
+      "text": "Hủy bỏ",
+      "primary": false,
+      "h": 32,
+      "y": 946
+     },
+     {
+      "id": "inventory-reverse-btn-confirm",
+      "text": "Tiếp tục",
+      "primary": true,
+      "h": 32,
+      "y": 946
+     }
+    ]
+   },
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": 502
+   },
+   "validationSummary": null,
+   "rawIssues": [
+    "row height spread 30 inventory-reverse-input-reason,inventory-reverse-input-posting-at"
+   ],
+   "waived": [
+    "row height spread 30 inventory-reverse-input-reason,inventory-reverse-input-posting-at"
+   ],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|inv-audit-drawer": {
+   "vp": "1440x1000",
+   "key": "inv-audit-drawer",
+   "module": "inventory",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 0,
+   "groups": 0,
+   "footer": {
+    "buttons": [
+     {
+      "id": "inventory-audit-close",
+      "text": "Đóng (Esc)",
+      "primary": false,
+      "h": 32,
+      "y": 946
+     }
+    ]
+   },
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": 632
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|inv-create-receipt": {
+   "vp": "1440x1000",
+   "key": "inv-create-receipt",
+   "module": "inventory",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 4,
+   "groups": 0,
+   "footer": {
+    "buttons": [
+     {
+      "id": "inventory-create-btn-save-draft",
+      "text": "Lưu nháp",
+      "primary": false,
+      "h": 32,
+      "y": 946
+     },
+     {
+      "id": "inventory-create-btn-cancel",
+      "text": "Hủy bỏ",
+      "primary": false,
+      "h": 32,
+      "y": 946
+     },
+     {
+      "id": "inventory-create-btn-save-submit",
+      "text": "Lưu & gửi",
+      "primary": true,
+      "h": 32,
+      "y": 946
+     }
+    ]
+   },
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": 460
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|inv-location-drawer": {
+   "vp": "1440x1000",
+   "key": "inv-location-drawer",
+   "module": "inventory",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 4,
+   "groups": 0,
+   "footer": {
+    "buttons": [
+     {
+      "id": "inventory-location-cancel",
+      "text": "Hủy bỏ",
+      "primary": false,
+      "h": 32,
+      "y": 946
+     },
+     {
+      "id": "inventory-location-save",
+      "text": "Lưu",
+      "primary": true,
+      "h": 32,
+      "y": 946
+     }
+    ]
+   },
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": 585
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|employee-create-drawer": {
+   "vp": "1440x1000",
+   "key": "employee-create-drawer",
+   "module": "employee",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 7,
+   "groups": 0,
+   "footer": null,
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": null
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|employee-detail-drawer": {
+   "vp": "1440x1000",
+   "key": "employee-detail-drawer",
+   "module": "employee",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 9,
+   "groups": 0,
+   "footer": null,
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": null
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|attendance-request-drawer": {
+   "vp": "1440x1000",
+   "key": "attendance-request-drawer",
+   "module": "attendance",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 4,
+   "groups": 0,
+   "footer": null,
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": 581
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|attendance-shift-drawer": {
+   "vp": "1440x1000",
+   "key": "attendance-shift-drawer",
+   "module": "attendance",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 4,
+   "groups": 0,
+   "footer": {
+    "buttons": [
+     {
+      "id": "attendance-screen-footer-btn-5",
+      "text": "Hủy",
+      "primary": false,
+      "h": 32,
+      "y": 946
+     },
+     {
+      "id": "attendance-screen-footer-btn-6",
+      "text": "Lưu",
+      "primary": true,
+      "h": 32,
+      "y": 946
+     }
+    ]
+   },
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": 692
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|attendance-bulk-assign-drawer": {
+   "vp": "1440x1000",
+   "key": "attendance-bulk-assign-drawer",
+   "module": "attendance",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 6,
+   "groups": 0,
+   "footer": {
+    "buttons": [
+     {
+      "id": "attendance-screen-footer-btn-11",
+      "text": "Hủy",
+      "primary": false,
+      "h": 32,
+      "y": 946
+     },
+     {
+      "id": "attendance-screen-footer-btn-12",
+      "text": "Phân ca hàng loạt",
+      "primary": true,
+      "h": 32,
+      "y": 946
+     }
+    ]
+   },
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": 539
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|attendance-leave-type-drawer": {
+   "vp": "1440x1000",
+   "key": "attendance-leave-type-drawer",
+   "module": "attendance",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 3,
+   "groups": 0,
+   "footer": {
+    "buttons": [
+     {
+      "id": "attendance-screen-footer-btn-7",
+      "text": "Hủy",
+      "primary": false,
+      "h": 32,
+      "y": 946
+     },
+     {
+      "id": "attendance-screen-footer-btn-8",
+      "text": "Lưu",
+      "primary": true,
+      "h": 32,
+      "y": 946
+     }
+    ]
+   },
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": 692
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|attendance-grant-leave-drawer": {
+   "vp": "1440x1000",
+   "key": "attendance-grant-leave-drawer",
+   "module": "attendance",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 4,
+   "groups": 0,
+   "footer": {
+    "buttons": [
+     {
+      "id": "attendance-screen-footer-btn-9",
+      "text": "Hủy",
+      "primary": false,
+      "h": 32,
+      "y": 946
+     },
+     {
+      "id": "attendance-screen-footer-btn-10",
+      "text": "Lưu",
+      "primary": true,
+      "h": 32,
+      "y": 946
+     }
+    ]
+   },
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": 692
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|attendance-import-logs-drawer": {
+   "vp": "1440x1000",
+   "key": "attendance-import-logs-drawer",
+   "module": "attendance",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 1,
+   "groups": 0,
+   "footer": {
+    "buttons": [
+     {
+      "id": "attendance-screen-footer-btn-15",
+      "text": "Hủy",
+      "primary": false,
+      "h": 32,
+      "y": 946
+     },
+     {
+      "id": "attendance-screen-footer-btn-16",
+      "text": "Nhập dữ liệu",
+      "primary": true,
+      "h": 32,
+      "y": 946
+     }
+    ]
+   },
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": 524
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|attendance-my-kiosk-pin-drawer": {
+   "vp": "1440x1000",
+   "key": "attendance-my-kiosk-pin-drawer",
+   "module": "attendance",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 2,
+   "groups": 0,
+   "footer": {
+    "buttons": [
+     {
+      "id": "attendance-screen-footer-btn-18",
+      "text": "Hủy",
+      "primary": false,
+      "h": 32,
+      "y": 946
+     },
+     {
+      "id": "attendance-screen-footer-btn-19",
+      "text": "Lưu",
+      "primary": true,
+      "h": 32,
+      "y": 946
+     }
+    ]
+   },
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": 754
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|form-create-drawer": {
+   "vp": "1440x1000",
+   "key": "form-create-drawer",
+   "module": "form",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 3,
+   "groups": 0,
+   "footer": {
+    "buttons": [
+     {
+      "id": "form-screen-btn-33",
+      "text": "Hủy bỏ",
+      "primary": false,
+      "h": 32,
+      "y": 946
+     },
+     {
+      "id": "form-screen-btn-34",
+      "text": "Lưu",
+      "primary": true,
+      "h": 32,
+      "y": 946
+     }
+    ]
+   },
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": 531
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|form-builder": {
+   "vp": "1440x1000",
+   "key": "form-builder",
+   "module": "form",
+   "path": null,
+   "na": false,
+   "panelFound": false,
+   "fieldCount": 17,
+   "groups": 1,
+   "footer": null,
+   "scroll": null,
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|form-fill-public": {
+   "vp": "1440x1000",
+   "key": "form-fill-public",
+   "module": "form",
+   "path": null,
+   "na": false,
+   "panelFound": false,
+   "fieldCount": 3,
+   "groups": 0,
+   "footer": null,
+   "scroll": null,
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|doctpl-studio": {
+   "vp": "1440x1000",
+   "key": "doctpl-studio",
+   "module": "document-template",
+   "path": null,
+   "na": false,
+   "panelFound": false,
+   "fieldCount": 4,
+   "groups": 0,
+   "footer": null,
+   "scroll": null,
+   "validationSummary": null,
+   "rawIssues": [
+    "row gap 4 doctpl-studio-preview-record,doctpl-studio-preview-zoom"
+   ],
+   "waived": [
+    "row gap 4 doctpl-studio-preview-record,doctpl-studio-preview-zoom"
+   ],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|doctpl-settings-mail": {
+   "vp": "1440x1000",
+   "key": "doctpl-settings-mail",
+   "module": "document-template",
+   "path": null,
+   "na": false,
+   "panelFound": false,
+   "fieldCount": 4,
+   "groups": 0,
+   "footer": null,
+   "scroll": null,
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|doctpl-settings-sod": {
+   "vp": "1440x1000",
+   "key": "doctpl-settings-sod",
+   "module": "document-template",
+   "path": null,
+   "na": false,
+   "panelFound": false,
+   "fieldCount": 2,
+   "groups": 0,
+   "footer": null,
+   "scroll": null,
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|doctpl-settings-brands": {
+   "vp": "1440x1000",
+   "key": "doctpl-settings-brands",
+   "module": "document-template",
+   "path": null,
+   "na": false,
+   "panelFound": false,
+   "fieldCount": 3,
+   "groups": 0,
+   "footer": null,
+   "scroll": null,
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|doctpl-settings-params": {
+   "vp": "1440x1000",
+   "key": "doctpl-settings-params",
+   "module": "document-template",
+   "path": null,
+   "na": false,
+   "panelFound": false,
+   "fieldCount": 3,
+   "groups": 0,
+   "footer": null,
+   "scroll": null,
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|doctpl-batch-jobs": {
+   "vp": "1440x1000",
+   "key": "doctpl-batch-jobs",
+   "module": "document-template",
+   "path": null,
+   "na": false,
+   "panelFound": false,
+   "fieldCount": 4,
+   "groups": 0,
+   "footer": null,
+   "scroll": null,
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|doctpl-batch-create-drawer": {
+   "vp": "1440x1000",
+   "key": "doctpl-batch-create-drawer",
+   "module": "document-template",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 6,
+   "groups": 0,
+   "footer": {
+    "buttons": [
+     {
+      "id": "doctpl-batch-create-cancel",
+      "text": "Hủy bỏ",
+      "primary": false,
+      "h": 32,
+      "y": 946
+     },
+     {
+      "id": "doctpl-batch-create-run",
+      "text": "Chạy lô",
+      "primary": true,
+      "h": 32,
+      "y": 946
+     }
+    ]
+   },
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": 355
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|doctpl-verify": {
+   "vp": "1440x1000",
+   "key": "doctpl-verify",
+   "module": "document-template",
+   "path": null,
+   "na": false,
+   "panelFound": false,
+   "fieldCount": 1,
+   "groups": 0,
+   "footer": null,
+   "scroll": null,
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [
+    {
+     "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+     "url": "/api/v1/doctpl/verify/qa-dummy-token",
+     "line": 0
+    }
+   ],
+   "pageErrors": [],
+   "badResponses": [
+    "404 /api/v1/doctpl/verify/qa-dummy-token"
+   ]
+  },
+  "1440x1000|doctpl-outputs": {
+   "vp": "1440x1000",
+   "key": "doctpl-outputs",
+   "module": "document-template",
+   "path": null,
+   "na": false,
+   "panelFound": false,
+   "fieldCount": 4,
+   "groups": 0,
+   "footer": null,
+   "scroll": null,
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|doctpl-output-drawer": {
+   "vp": "1440x1000",
+   "key": "doctpl-output-drawer",
+   "module": "document-template",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 0,
+   "groups": 0,
+   "footer": {
+    "buttons": [
+     {
+      "id": "doctpl-outputs-drawer-close",
+      "text": "Đóng (Esc)",
+      "primary": false,
+      "h": 32,
+      "y": 946
+     },
+     {
+      "id": "doctpl-outputs-drawer-download",
+      "text": "Tải xuống",
+      "primary": true,
+      "h": 32,
+      "y": 946
+     }
+    ]
+   },
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": 563
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|doctpl-emails": {
+   "vp": "1440x1000",
+   "key": "doctpl-emails",
+   "module": "document-template",
+   "path": null,
+   "na": false,
+   "panelFound": false,
+   "fieldCount": 4,
+   "groups": 0,
+   "footer": null,
+   "scroll": null,
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|doctpl-source-editor": {
+   "vp": "1440x1000",
+   "key": "doctpl-source-editor",
+   "module": "document-template",
+   "path": null,
+   "na": false,
+   "panelFound": false,
+   "fieldCount": 4,
+   "groups": 0,
+   "footer": null,
+   "scroll": null,
+   "validationSummary": null,
+   "rawIssues": [
+    "row gap 4 doctpl-studio-preview-record,doctpl-studio-preview-zoom"
+   ],
+   "waived": [
+    "row gap 4 doctpl-studio-preview-record,doctpl-studio-preview-zoom"
+   ],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|workflow-builder": {
+   "vp": "1440x1000",
+   "key": "workflow-builder",
+   "module": "workflow",
+   "path": null,
+   "na": false,
+   "panelFound": false,
+   "fieldCount": 5,
+   "groups": 1,
+   "footer": null,
+   "scroll": null,
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|workflow-flows": {
+   "vp": "1440x1000",
+   "key": "workflow-flows",
+   "module": "workflow",
+   "path": null,
+   "na": false,
+   "panelFound": false,
+   "fieldCount": 2,
+   "groups": 0,
+   "footer": null,
+   "scroll": null,
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|workflow-task-drawer": {
+   "vp": "1440x1000",
+   "key": "workflow-task-drawer",
+   "module": "workflow",
+   "path": null,
+   "na": false,
+   "panelFound": false,
+   "fieldCount": 2,
+   "groups": 0,
+   "footer": null,
+   "scroll": null,
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|office-erp-panel": {
+   "vp": "1440x1000",
+   "key": "office-erp-panel",
+   "module": "office-webapp",
+   "path": null,
+   "na": false,
+   "panelFound": false,
+   "fieldCount": 3,
+   "groups": 0,
+   "footer": null,
+   "scroll": null,
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|office-editor-word": {
+   "vp": "1440x1000",
+   "key": "office-editor-word",
+   "module": "office-webapp",
+   "path": null,
+   "na": false,
+   "panelFound": false,
+   "fieldCount": 0,
+   "groups": 0,
+   "footer": null,
+   "scroll": null,
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|office-settings-panel": {
+   "vp": "1440x1000",
+   "key": "office-settings-panel",
+   "module": "office-webapp",
+   "path": null,
+   "na": false,
+   "panelFound": false,
+   "fieldCount": 4,
+   "groups": 1,
+   "footer": null,
+   "scroll": null,
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|office-recent-panel": {
+   "vp": "1440x1000",
+   "key": "office-recent-panel",
+   "module": "office-webapp",
+   "path": null,
+   "na": false,
+   "panelFound": false,
+   "fieldCount": 3,
+   "groups": 0,
+   "footer": null,
+   "scroll": null,
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|catalog-item-drawer": {
+   "vp": "1440x1000",
+   "key": "catalog-item-drawer",
+   "module": "catalog",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 6,
+   "groups": 0,
+   "footer": {
+    "buttons": [
+     {
+      "id": "catalog-item-drawer-btn-6",
+      "text": "Hủy bỏ",
+      "primary": false,
+      "h": 32,
+      "y": 946
+     },
+     {
+      "id": "catalog-item-drawer-btn-7",
+      "text": "Lưu",
+      "primary": true,
+      "h": 32,
+      "y": 946
+     }
+    ]
+   },
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": 384
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|catalog-type-drawer": {
+   "vp": "1440x1000",
+   "key": "catalog-type-drawer",
+   "module": "catalog",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 15,
+   "groups": 0,
+   "footer": {
+    "buttons": [
+     {
+      "id": "catalog-type-drawer-btn-1",
+      "text": "Hủy bỏ",
+      "primary": false,
+      "h": 32,
+      "y": 946
+     },
+     {
+      "id": "catalog-type-drawer-btn-2",
+      "text": "Lưu",
+      "primary": true,
+      "h": 32,
+      "y": 946
+     }
+    ]
+   },
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": 57
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|catalog-api-drawer": {
+   "vp": "1440x1000",
+   "key": "catalog-api-drawer",
+   "module": "catalog",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 0,
+   "groups": 6,
+   "footer": null,
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": null
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|catalog-import-export-drawer": {
+   "vp": "1440x1000",
+   "key": "catalog-import-export-drawer",
+   "module": "catalog",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 0,
+   "groups": 0,
+   "footer": {
+    "buttons": [
+     {
+      "id": "catalog-import-export-drawer-btn-8",
+      "text": "Đóng (Esc)",
+      "primary": false,
+      "h": 32,
+      "y": 946
+     }
+    ]
+   },
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": 638
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|org-branch-drawer": {
+   "vp": "1440x1000",
+   "key": "org-branch-drawer",
+   "module": "organization",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 4,
+   "groups": 0,
+   "footer": {
+    "buttons": [
+     {
+      "id": "organization-branch-form-drawer-btn-1",
+      "text": "Hủy bỏ",
+      "primary": false,
+      "h": 32,
+      "y": 946
+     },
+     {
+      "id": "organization-branch-form-drawer-btn-2",
+      "text": "Lưu",
+      "primary": true,
+      "h": 32,
+      "y": 946
+     }
+    ]
+   },
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": 564
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|org-department-drawer": {
+   "vp": "1440x1000",
+   "key": "org-department-drawer",
+   "module": "organization",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 5,
+   "groups": 0,
+   "footer": {
+    "buttons": [
+     {
+      "id": "organization-department-form-drawer-btn-1",
+      "text": "Hủy bỏ",
+      "primary": false,
+      "h": 32,
+      "y": 946
+     },
+     {
+      "id": "organization-department-form-drawer-btn-2",
+      "text": "Lưu",
+      "primary": true,
+      "h": 32,
+      "y": 946
+     }
+    ]
+   },
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": 478
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|org-members-drawer": {
+   "vp": "1440x1000",
+   "key": "org-members-drawer",
+   "module": "organization",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 5,
+   "groups": 0,
+   "footer": {
+    "buttons": [
+     {
+      "id": "organization-org-members-btn-2",
+      "text": "Hủy bỏ",
+      "primary": false,
+      "h": 32,
+      "y": 946
+     },
+     {
+      "id": "organization-org-members-btn-3",
+      "text": "Lưu",
+      "primary": true,
+      "h": 32,
+      "y": 946
+     }
+    ]
+   },
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": 570
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|org-branch-access-drawer": {
+   "vp": "1440x1000",
+   "key": "org-branch-access-drawer",
+   "module": "organization",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 4,
+   "groups": 0,
+   "footer": {
+    "buttons": [
+     {
+      "id": "organization-org-branch-access-btn-2",
+      "text": "Hủy bỏ",
+      "primary": false,
+      "h": 32,
+      "y": 946
+     },
+     {
+      "id": "organization-org-branch-access-btn-3",
+      "text": "Lưu",
+      "primary": true,
+      "h": 32,
+      "y": 946
+     }
+    ]
+   },
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": 564
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|org-graph": {
+   "vp": "1440x1000",
+   "key": "org-graph",
+   "module": "organization",
+   "path": null,
+   "na": false,
+   "panelFound": false,
+   "fieldCount": 0,
+   "groups": 0,
+   "footer": null,
+   "scroll": null,
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|core-role-create-drawer": {
+   "vp": "1440x1000",
+   "key": "core-role-create-drawer",
+   "module": "core",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 3,
+   "groups": 0,
+   "footer": {
+    "buttons": [
+     {
+      "id": "settings-roles-role-form-drawer-btn-1",
+      "text": "Hủy bỏ",
+      "primary": false,
+      "h": 32,
+      "y": 946
+     },
+     {
+      "id": "settings-roles-role-form-drawer-btn-2",
+      "text": "Lưu",
+      "primary": true,
+      "h": 32,
+      "y": 946
+     }
+    ]
+   },
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": 543
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|core-role-edit-drawer": {
+   "vp": "1440x1000",
+   "key": "core-role-edit-drawer",
+   "module": "core",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 3,
+   "groups": 0,
+   "footer": {
+    "buttons": [
+     {
+      "id": "settings-roles-role-form-drawer-btn-1",
+      "text": "Hủy bỏ",
+      "primary": false,
+      "h": 32,
+      "y": 946
+     },
+     {
+      "id": "settings-roles-role-form-drawer-btn-2",
+      "text": "Lưu",
+      "primary": true,
+      "h": 32,
+      "y": 946
+     }
+    ]
+   },
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": 543
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|core-assign-users-drawer": {
+   "vp": "1440x1000",
+   "key": "core-assign-users-drawer",
+   "module": "core",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 1,
+   "groups": 0,
+   "footer": {
+    "buttons": [
+     {
+      "id": "settings-roles-assign-users-drawer-btn-1",
+      "text": "Hủy bỏ",
+      "primary": false,
+      "h": 32,
+      "y": 946
+     },
+     {
+      "id": "settings-roles-assign-users-drawer-btn-2",
+      "text": "Lưu",
+      "primary": true,
+      "h": 32,
+      "y": 946
+     }
+    ]
+   },
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": 482
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|core-sample-record-drawer": {
+   "vp": "1440x1000",
+   "key": "core-sample-record-drawer",
+   "module": "core",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 6,
+   "groups": 0,
+   "footer": {
+    "buttons": [
+     {
+      "id": "settings-sample-records-sample-record-form-drawer-btn-1",
+      "text": "Hủy bỏ",
+      "primary": false,
+      "h": 32,
+      "y": 946
+     },
+     {
+      "id": "settings-sample-records-sample-record-form-drawer-btn-2",
+      "text": "Lưu",
+      "primary": true,
+      "h": 32,
+      "y": 946
+     }
+    ]
+   },
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": 416
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|core-module-toggle-drawer": {
+   "vp": "1440x1000",
+   "key": "core-module-toggle-drawer",
+   "module": "core",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 0,
+   "groups": 0,
+   "footer": {
+    "buttons": [
+     {
+      "id": "module-admin-drawer-cancel",
+      "text": "Hủy",
+      "primary": false,
+      "h": 32,
+      "y": 946
+     },
+     {
+      "id": "module-admin-drawer-confirm",
+      "text": "Xác nhận",
+      "primary": true,
+      "h": 32,
+      "y": 946
+     }
+    ]
+   },
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": 672
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|core-module-detail-drawer": {
+   "vp": "1440x1000",
+   "key": "core-module-detail-drawer",
+   "module": "core",
+   "path": null,
+   "na": false,
+   "panelFound": false,
+   "fieldCount": 4,
+   "groups": 0,
+   "footer": null,
+   "scroll": null,
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|core-system-tabs": {
+   "vp": "1440x1000",
+   "key": "core-system-tabs",
+   "module": "core",
+   "path": null,
+   "na": false,
+   "panelFound": false,
+   "fieldCount": 1,
+   "groups": 0,
+   "footer": null,
+   "scroll": null,
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "840x700|inv-warehouse-create": {
+   "vp": "840x700",
+   "key": "inv-warehouse-create",
+   "module": "inventory",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 12,
+   "groups": 1,
+   "footer": {
+    "buttons": [
+     {
+      "id": "inventory-warehouse-drawer-close",
+      "text": "Đóng (Esc)",
+      "primary": false,
+      "h": 32,
+      "y": 646
+     },
+     {
+      "id": "inventory-warehouse-drawer-save",
+      "text": "Lưu",
+      "primary": true,
+      "h": 32,
+      "y": 646
+     }
+    ]
+   },
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": 88
+   },
+   "validationSummary": {
+    "errors": [
+     {
+      "id": "inventory-warehouse-drawer-input-code",
+      "err": "Trường bắt buộc",
+      "ariaInvalid": "true",
+      "ariaDescribedby": "inventory-warehouse-drawer-input-code-error",
+      "msgId": "inventory-warehouse-drawer-input-code-error"
+     },
+     {
+      "id": "inventory-warehouse-drawer-input-name",
+      "err": "Trường bắt buộc",
+      "ariaInvalid": "true",
+      "ariaDescribedby": "inventory-warehouse-drawer-input-name-error",
+      "msgId": "inventory-warehouse-drawer-input-name-error"
+     }
+    ],
+    "shiftOk": true
+   },
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "840x700|inv-warehouse-detail": {
+   "vp": "840x700",
+   "key": "inv-warehouse-detail",
+   "module": "inventory",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 0,
+   "groups": 0,
+   "footer": {
+    "buttons": [
+     {
+      "id": "inventory-warehouse-btn-edit",
+      "text": "Sửa",
+      "primary": false,
+      "h": 32,
+      "y": 646
+     },
+     {
+      "id": "inventory-warehouse-btn-status-toggle",
+      "text": "Đổi trạng thái kho",
+      "primary": false,
+      "h": 32,
+      "y": 646
+     },
+     {
+      "id": "inventory-warehouse-btn-audit",
+      "text": "Lịch sử & truy vết",
+      "primary": false,
+      "h": 32,
+      "y": 646
+     },
+     {
+      "id": "inventory-warehouse-drawer-close",
+      "text": "Đóng (Esc)",
+      "primary": false,
+      "h": 32,
+      "y": 646
+     }
+    ]
+   },
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": 334
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "840x700|inv-sku-detail": {
+   "vp": "840x700",
+   "key": "inv-sku-detail",
+   "module": "inventory",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 2,
+   "groups": 1,
+   "footer": {
+    "buttons": [
+     {
+      "id": "inventory-sku-btn-edit",
+      "text": "Sửa",
+      "primary": false,
+      "h": 32,
+      "y": 646
+     },
+     {
+      "id": "inventory-sku-btn-status-toggle",
+      "text": "Đổi trạng thái SKU",
+      "primary": false,
+      "h": 32,
+      "y": 646
+     },
+     {
+      "id": "inventory-sku-drawer-close",
+      "text": "Đóng (Esc)",
+      "primary": false,
+      "h": 32,
+      "y": 646
+     }
+    ]
+   },
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": 82
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "840x700|inv-receipt-drawer": {
+   "vp": "840x700",
+   "key": "inv-receipt-drawer",
+   "module": "inventory",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 0,
+   "groups": 0,
+   "footer": {
+    "buttons": [
+     {
+      "id": "inventory-receipt-drawer-close",
+      "text": "Đóng (Esc)",
+      "primary": false,
+      "h": 32,
+      "y": 646
+     }
+    ]
+   },
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": 235
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "840x700|employee-create-drawer": {
+   "vp": "840x700",
+   "key": "employee-create-drawer",
+   "module": "employee",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 7,
+   "groups": 0,
+   "footer": null,
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": null
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "840x700|attendance-request-drawer": {
+   "vp": "840x700",
+   "key": "attendance-request-drawer",
+   "module": "attendance",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 4,
+   "groups": 0,
+   "footer": null,
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": 285
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "840x700|form-create-drawer": {
+   "vp": "840x700",
+   "key": "form-create-drawer",
+   "module": "form",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 3,
+   "groups": 0,
+   "footer": {
+    "buttons": [
+     {
+      "id": "form-screen-btn-33",
+      "text": "Hủy bỏ",
+      "primary": false,
+      "h": 32,
+      "y": 646
+     },
+     {
+      "id": "form-screen-btn-34",
+      "text": "Lưu",
+      "primary": true,
+      "h": 32,
+      "y": 646
+     }
+    ]
+   },
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": 235
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "840x700|form-builder": {
+   "vp": "840x700",
+   "key": "form-builder",
+   "module": "form",
+   "path": null,
+   "na": false,
+   "panelFound": false,
+   "fieldCount": 17,
+   "groups": 1,
+   "footer": null,
+   "scroll": null,
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "840x700|form-fill-public": {
+   "vp": "840x700",
+   "key": "form-fill-public",
+   "module": "form",
+   "path": null,
+   "na": false,
+   "panelFound": false,
+   "fieldCount": 3,
+   "groups": 0,
+   "footer": null,
+   "scroll": null,
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "840x700|doctpl-studio": {
+   "vp": "840x700",
+   "key": "doctpl-studio",
+   "module": "document-template",
+   "path": null,
+   "na": false,
+   "panelFound": false,
+   "fieldCount": 4,
+   "groups": 0,
+   "footer": null,
+   "scroll": null,
+   "validationSummary": null,
+   "rawIssues": [
+    "row gap 4 doctpl-studio-preview-record,doctpl-studio-preview-zoom"
+   ],
+   "waived": [
+    "row gap 4 doctpl-studio-preview-record,doctpl-studio-preview-zoom"
+   ],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "840x700|workflow-builder": {
+   "vp": "840x700",
+   "key": "workflow-builder",
+   "module": "workflow",
+   "path": null,
+   "na": false,
+   "panelFound": false,
+   "fieldCount": 5,
+   "groups": 1,
+   "footer": null,
+   "scroll": null,
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "840x700|office-erp-panel": {
+   "vp": "840x700",
+   "key": "office-erp-panel",
+   "module": "office-webapp",
+   "path": null,
+   "na": false,
+   "panelFound": false,
+   "fieldCount": 3,
+   "groups": 0,
+   "footer": null,
+   "scroll": null,
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "840x700|office-editor-word": {
+   "vp": "840x700",
+   "key": "office-editor-word",
+   "module": "office-webapp",
+   "path": null,
+   "na": false,
+   "panelFound": false,
+   "fieldCount": 0,
+   "groups": 0,
+   "footer": null,
+   "scroll": null,
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "840x700|catalog-item-drawer": {
+   "vp": "840x700",
+   "key": "catalog-item-drawer",
+   "module": "catalog",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 6,
+   "groups": 0,
+   "footer": {
+    "buttons": [
+     {
+      "id": "catalog-item-drawer-btn-6",
+      "text": "Hủy bỏ",
+      "primary": false,
+      "h": 32,
+      "y": 646
+     },
+     {
+      "id": "catalog-item-drawer-btn-7",
+      "text": "Lưu",
+      "primary": true,
+      "h": 32,
+      "y": 646
+     }
+    ]
+   },
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": 88
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "840x700|org-branch-drawer": {
+   "vp": "840x700",
+   "key": "org-branch-drawer",
+   "module": "organization",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 4,
+   "groups": 0,
+   "footer": {
+    "buttons": [
+     {
+      "id": "organization-branch-form-drawer-btn-1",
+      "text": "Hủy bỏ",
+      "primary": false,
+      "h": 32,
+      "y": 646
+     },
+     {
+      "id": "organization-branch-form-drawer-btn-2",
+      "text": "Lưu",
+      "primary": true,
+      "h": 32,
+      "y": 646
+     }
+    ]
+   },
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": 268
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "840x700|core-role-create-drawer": {
+   "vp": "840x700",
+   "key": "core-role-create-drawer",
+   "module": "core",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 3,
+   "groups": 0,
+   "footer": {
+    "buttons": [
+     {
+      "id": "settings-roles-role-form-drawer-btn-1",
+      "text": "Hủy bỏ",
+      "primary": false,
+      "h": 32,
+      "y": 646
+     },
+     {
+      "id": "settings-roles-role-form-drawer-btn-2",
+      "text": "Lưu",
+      "primary": true,
+      "h": 32,
+      "y": 646
+     }
+    ]
+   },
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": 247
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|inv-warehouse-create": {
+   "vp": "390x844",
+   "key": "inv-warehouse-create",
+   "module": "inventory",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 12,
+   "groups": 1,
+   "footer": {
+    "buttons": [
+     {
+      "id": "inventory-warehouse-drawer-close",
+      "text": "Đóng (Esc)",
+      "primary": false,
+      "h": 40,
+      "y": 786
+     },
+     {
+      "id": "inventory-warehouse-drawer-save",
+      "text": "Lưu",
+      "primary": true,
+      "h": 40,
+      "y": 786
+     }
+    ]
+   },
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": 89
+   },
+   "validationSummary": {
+    "errors": [
+     {
+      "id": "inventory-warehouse-drawer-input-code",
+      "err": "Trường bắt buộc",
+      "ariaInvalid": "true",
+      "ariaDescribedby": "inventory-warehouse-drawer-input-code-error",
+      "msgId": "inventory-warehouse-drawer-input-code-error"
+     },
+     {
+      "id": "inventory-warehouse-drawer-input-name",
+      "err": "Trường bắt buộc",
+      "ariaInvalid": "true",
+      "ariaDescribedby": "inventory-warehouse-drawer-input-name-error",
+      "msgId": "inventory-warehouse-drawer-input-name-error"
+     }
+    ],
+    "shiftOk": true
+   },
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|inv-warehouse-detail": {
+   "vp": "390x844",
+   "key": "inv-warehouse-detail",
+   "module": "inventory",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 0,
+   "groups": 0,
+   "footer": {
+    "buttons": [
+     {
+      "id": "inventory-warehouse-btn-edit",
+      "text": "Sửa",
+      "primary": false,
+      "h": 40,
+      "y": 740
+     },
+     {
+      "id": "inventory-warehouse-btn-status-toggle",
+      "text": "Đổi trạng thái kho",
+      "primary": false,
+      "h": 40,
+      "y": 740
+     },
+     {
+      "id": "inventory-warehouse-btn-audit",
+      "text": "Lịch sử & truy vết",
+      "primary": false,
+      "h": 40,
+      "y": 740
+     },
+     {
+      "id": "inventory-warehouse-drawer-close",
+      "text": "Đóng (Esc)",
+      "primary": false,
+      "h": 40,
+      "y": 786
+     }
+    ]
+   },
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": 378
+   },
+   "validationSummary": null,
+   "rawIssues": [
+    "footer gap -76.3"
+   ],
+   "waived": [
+    "footer gap -76.3"
+   ],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|inv-sku-detail": {
+   "vp": "390x844",
+   "key": "inv-sku-detail",
+   "module": "inventory",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 2,
+   "groups": 1,
+   "footer": {
+    "buttons": [
+     {
+      "id": "inventory-sku-btn-edit",
+      "text": "Sửa",
+      "primary": false,
+      "h": 40,
+      "y": 786
+     },
+     {
+      "id": "inventory-sku-btn-status-toggle",
+      "text": "Đổi trạng thái SKU",
+      "primary": false,
+      "h": 40,
+      "y": 786
+     },
+     {
+      "id": "inventory-sku-drawer-close",
+      "text": "Đóng (Esc)",
+      "primary": false,
+      "h": 40,
+      "y": 786
+     }
+    ]
+   },
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": 82
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|inv-sku-create": {
+   "vp": "390x844",
+   "key": "inv-sku-create",
+   "module": "inventory",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 10,
+   "groups": 0,
+   "footer": {
+    "buttons": [
+     {
+      "id": "inventory-sku-drawer-close",
+      "text": "Đóng (Esc)",
+      "primary": false,
+      "h": 40,
+      "y": 786
+     },
+     {
+      "id": "inventory-sku-drawer-save",
+      "text": "Lưu",
+      "primary": true,
+      "h": 40,
+      "y": 786
+     }
+    ]
+   },
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": 89
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|inv-lot-detail": {
+   "vp": "390x844",
+   "key": "inv-lot-detail",
+   "module": "inventory",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 0,
+   "groups": 0,
+   "footer": {
+    "buttons": [
+     {
+      "id": "inventory-lot-btn-hold",
+      "text": "Khóa QC",
+      "primary": false,
+      "h": 40,
+      "y": 786
+     },
+     {
+      "id": "inventory-lot-drawer-close",
+      "text": "Đóng (Esc)",
+      "primary": false,
+      "h": 40,
+      "y": 786
+     }
+    ]
+   },
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": null
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|inv-receipt-drawer": {
+   "vp": "390x844",
+   "key": "inv-receipt-drawer",
+   "module": "inventory",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 0,
+   "groups": 0,
+   "footer": {
+    "buttons": [
+     {
+      "id": "inventory-receipt-drawer-close",
+      "text": "Đóng (Esc)",
+      "primary": false,
+      "h": 40,
+      "y": 786
+     }
+    ]
+   },
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": 127
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|inv-issue-drawer": {
+   "vp": "390x844",
+   "key": "inv-issue-drawer",
+   "module": "inventory",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 0,
+   "groups": 0,
+   "footer": {
+    "buttons": [
+     {
+      "id": "inventory-issue-drawer-close",
+      "text": "Đóng (Esc)",
+      "primary": false,
+      "h": 40,
+      "y": 786
+     }
+    ]
+   },
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": 221
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|inv-transfer-drawer": {
+   "vp": "390x844",
+   "key": "inv-transfer-drawer",
+   "module": "inventory",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 0,
+   "groups": 0,
+   "footer": {
+    "buttons": [
+     {
+      "id": "inventory-transfer-drawer-close",
+      "text": "Đóng (Esc)",
+      "primary": false,
+      "h": 40,
+      "y": 786
+     }
+    ]
+   },
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": 40
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|inv-stocktake-drawer": {
+   "vp": "390x844",
+   "key": "inv-stocktake-drawer",
+   "module": "inventory",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 1,
+   "groups": 0,
+   "footer": {
+    "buttons": [
+     {
+      "id": "inventory-stocktake-drawer-close",
+      "text": "Đóng (Esc)",
+      "primary": false,
+      "h": 40,
+      "y": 786
+     }
+    ]
+   },
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": 82
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|inv-period-create": {
+   "vp": "390x844",
+   "key": "inv-period-create",
+   "module": "inventory",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 2,
+   "groups": 0,
+   "footer": {
+    "buttons": [
+     {
+      "id": "inventory-period-drawer-close",
+      "text": "Đóng (Esc)",
+      "primary": false,
+      "h": 40,
+      "y": 786
+     },
+     {
+      "id": "inventory-period-btn-close",
+      "text": "Khóa kỳ",
+      "primary": true,
+      "h": 40,
+      "y": 786
+     }
+    ]
+   },
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": 345
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|inv-period-detail": {
+   "vp": "390x844",
+   "key": "inv-period-detail",
+   "module": "inventory",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 0,
+   "groups": 0,
+   "footer": {
+    "buttons": [
+     {
+      "id": "inventory-period-drawer-close",
+      "text": "Đóng (Esc)",
+      "primary": false,
+      "h": 40,
+      "y": 786
+     },
+     {
+      "id": "inventory-period-btn-unlock",
+      "text": "Mở khóa",
+      "primary": false,
+      "h": 40,
+      "y": 786
+     }
+    ]
+   },
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": null
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|inv-reverse-drawer": {
+   "vp": "390x844",
+   "key": "inv-reverse-drawer",
+   "module": "inventory",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 2,
+   "groups": 0,
+   "footer": {
+    "buttons": [
+     {
+      "id": "inventory-reverse-btn-cancel",
+      "text": "Hủy bỏ",
+      "primary": false,
+      "h": 40,
+      "y": 786
+     },
+     {
+      "id": "inventory-reverse-btn-confirm",
+      "text": "Tiếp tục",
+      "primary": true,
+      "h": 40,
+      "y": 786
+     }
+    ]
+   },
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": 156
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|inv-audit-drawer": {
+   "vp": "390x844",
+   "key": "inv-audit-drawer",
+   "module": "inventory",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 0,
+   "groups": 0,
+   "footer": {
+    "buttons": [
+     {
+      "id": "inventory-audit-close",
+      "text": "Đóng (Esc)",
+      "primary": false,
+      "h": 40,
+      "y": 786
+     }
+    ]
+   },
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": 425
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|inv-create-receipt": {
+   "vp": "390x844",
+   "key": "inv-create-receipt",
+   "module": "inventory",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 4,
+   "groups": 0,
+   "footer": {
+    "buttons": [
+     {
+      "id": "inventory-create-btn-save-draft",
+      "text": "Lưu nháp",
+      "primary": false,
+      "h": 40,
+      "y": 786
+     },
+     {
+      "id": "inventory-create-btn-cancel",
+      "text": "Hủy bỏ",
+      "primary": false,
+      "h": 40,
+      "y": 786
+     },
+     {
+      "id": "inventory-create-btn-save-submit",
+      "text": "Lưu & gửi",
+      "primary": true,
+      "h": 40,
+      "y": 786
+     }
+    ]
+   },
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": 82
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|inv-location-drawer": {
+   "vp": "390x844",
+   "key": "inv-location-drawer",
+   "module": "inventory",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 4,
+   "groups": 0,
+   "footer": {
+    "buttons": [
+     {
+      "id": "inventory-location-cancel",
+      "text": "Hủy bỏ",
+      "primary": false,
+      "h": 40,
+      "y": 786
+     },
+     {
+      "id": "inventory-location-save",
+      "text": "Lưu",
+      "primary": true,
+      "h": 40,
+      "y": 786
+     }
+    ]
+   },
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": 190
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|employee-create-drawer": {
+   "vp": "390x844",
+   "key": "employee-create-drawer",
+   "module": "employee",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 7,
+   "groups": 0,
+   "footer": null,
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": null
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|employee-detail-drawer": {
+   "vp": "390x844",
+   "key": "employee-detail-drawer",
+   "module": "employee",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 9,
+   "groups": 0,
+   "footer": null,
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": null
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|attendance-request-drawer": {
+   "vp": "390x844",
+   "key": "attendance-request-drawer",
+   "module": "attendance",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 4,
+   "groups": 0,
+   "footer": null,
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": 278
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|attendance-shift-drawer": {
+   "vp": "390x844",
+   "key": "attendance-shift-drawer",
+   "module": "attendance",
+   "path": null,
+   "na": true,
+   "panelFound": false,
+   "fieldCount": 1,
+   "groups": 0,
+   "footer": null,
+   "scroll": null,
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": null,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|attendance-my-kiosk-pin-drawer": {
+   "vp": "390x844",
+   "key": "attendance-my-kiosk-pin-drawer",
+   "module": "attendance",
+   "path": null,
+   "na": true,
+   "panelFound": false,
+   "fieldCount": 1,
+   "groups": 0,
+   "footer": null,
+   "scroll": null,
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": null,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|attendance-mobile-request-drawer": {
+   "vp": "390x844",
+   "key": "attendance-mobile-request-drawer",
+   "module": "attendance",
+   "path": null,
+   "na": true,
+   "panelFound": false,
+   "fieldCount": 1,
+   "groups": 0,
+   "footer": null,
+   "scroll": null,
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": null,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|form-create-drawer": {
+   "vp": "390x844",
+   "key": "form-create-drawer",
+   "module": "form",
+   "path": null,
+   "na": true,
+   "panelFound": false,
+   "fieldCount": 0,
+   "groups": 0,
+   "footer": null,
+   "scroll": null,
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": null,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|form-builder": {
+   "vp": "390x844",
+   "key": "form-builder",
+   "module": "form",
+   "path": null,
+   "na": true,
+   "panelFound": false,
+   "fieldCount": 0,
+   "groups": 0,
+   "footer": null,
+   "scroll": null,
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": null,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|form-fill-public": {
+   "vp": "390x844",
+   "key": "form-fill-public",
+   "module": "form",
+   "path": null,
+   "na": false,
+   "panelFound": false,
+   "fieldCount": 3,
+   "groups": 0,
+   "footer": null,
+   "scroll": null,
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|doctpl-studio": {
+   "vp": "390x844",
+   "key": "doctpl-studio",
+   "module": "document-template",
+   "path": null,
+   "na": false,
+   "panelFound": false,
+   "fieldCount": 1,
+   "groups": 0,
+   "footer": null,
+   "scroll": null,
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|doctpl-settings-mail": {
+   "vp": "390x844",
+   "key": "doctpl-settings-mail",
+   "module": "document-template",
+   "path": null,
+   "na": false,
+   "panelFound": false,
+   "fieldCount": 4,
+   "groups": 0,
+   "footer": null,
+   "scroll": null,
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|doctpl-batch-jobs": {
+   "vp": "390x844",
+   "key": "doctpl-batch-jobs",
+   "module": "document-template",
+   "path": null,
+   "na": false,
+   "panelFound": false,
+   "fieldCount": 4,
+   "groups": 0,
+   "footer": null,
+   "scroll": null,
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|doctpl-batch-create-drawer": {
+   "vp": "390x844",
+   "key": "doctpl-batch-create-drawer",
+   "module": "document-template",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 6,
+   "groups": 0,
+   "footer": {
+    "buttons": [
+     {
+      "id": "doctpl-batch-create-cancel",
+      "text": "Hủy bỏ",
+      "primary": false,
+      "h": 40,
+      "y": 786
+     },
+     {
+      "id": "doctpl-batch-create-run",
+      "text": "Chạy lô",
+      "primary": true,
+      "h": 40,
+      "y": 786
+     }
+    ]
+   },
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": 44
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|doctpl-verify": {
+   "vp": "390x844",
+   "key": "doctpl-verify",
+   "module": "document-template",
+   "path": null,
+   "na": false,
+   "panelFound": false,
+   "fieldCount": 1,
+   "groups": 0,
+   "footer": null,
+   "scroll": null,
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [
+    {
+     "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+     "url": "/api/v1/doctpl/verify/qa-dummy-token",
+     "line": 0
+    }
+   ],
+   "pageErrors": [],
+   "badResponses": [
+    "404 /api/v1/doctpl/verify/qa-dummy-token"
+   ]
+  },
+  "390x844|doctpl-outputs": {
+   "vp": "390x844",
+   "key": "doctpl-outputs",
+   "module": "document-template",
+   "path": null,
+   "na": false,
+   "panelFound": false,
+   "fieldCount": 4,
+   "groups": 0,
+   "footer": null,
+   "scroll": null,
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|doctpl-output-drawer": {
+   "vp": "390x844",
+   "key": "doctpl-output-drawer",
+   "module": "document-template",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 0,
+   "groups": 0,
+   "footer": {
+    "buttons": [
+     {
+      "id": "doctpl-outputs-drawer-close",
+      "text": "Đóng (Esc)",
+      "primary": false,
+      "h": 40,
+      "y": 786
+     },
+     {
+      "id": "doctpl-outputs-drawer-download",
+      "text": "Tải xuống",
+      "primary": true,
+      "h": 40,
+      "y": 786
+     }
+    ]
+   },
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": 230
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|doctpl-emails": {
+   "vp": "390x844",
+   "key": "doctpl-emails",
+   "module": "document-template",
+   "path": null,
+   "na": false,
+   "panelFound": false,
+   "fieldCount": 4,
+   "groups": 0,
+   "footer": null,
+   "scroll": null,
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|doctpl-source-editor": {
+   "vp": "390x844",
+   "key": "doctpl-source-editor",
+   "module": "document-template",
+   "path": null,
+   "na": false,
+   "panelFound": false,
+   "fieldCount": 1,
+   "groups": 0,
+   "footer": null,
+   "scroll": null,
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|workflow-builder": {
+   "vp": "390x844",
+   "key": "workflow-builder",
+   "module": "workflow",
+   "path": null,
+   "na": false,
+   "panelFound": false,
+   "fieldCount": 5,
+   "groups": 1,
+   "footer": null,
+   "scroll": null,
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|workflow-flows": {
+   "vp": "390x844",
+   "key": "workflow-flows",
+   "module": "workflow",
+   "path": null,
+   "na": false,
+   "panelFound": false,
+   "fieldCount": 2,
+   "groups": 0,
+   "footer": null,
+   "scroll": null,
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|workflow-task-drawer": {
+   "vp": "390x844",
+   "key": "workflow-task-drawer",
+   "module": "workflow",
+   "path": null,
+   "na": false,
+   "panelFound": false,
+   "fieldCount": 2,
+   "groups": 0,
+   "footer": null,
+   "scroll": null,
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|office-erp-panel": {
+   "vp": "390x844",
+   "key": "office-erp-panel",
+   "module": "office-webapp",
+   "path": null,
+   "na": false,
+   "panelFound": false,
+   "fieldCount": 3,
+   "groups": 0,
+   "footer": null,
+   "scroll": null,
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|office-editor-word": {
+   "vp": "390x844",
+   "key": "office-editor-word",
+   "module": "office-webapp",
+   "path": null,
+   "na": false,
+   "panelFound": false,
+   "fieldCount": 0,
+   "groups": 0,
+   "footer": null,
+   "scroll": null,
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|office-settings-panel": {
+   "vp": "390x844",
+   "key": "office-settings-panel",
+   "module": "office-webapp",
+   "path": null,
+   "na": true,
+   "panelFound": false,
+   "fieldCount": 0,
+   "groups": 0,
+   "footer": null,
+   "scroll": null,
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": null,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|office-recent-panel": {
+   "vp": "390x844",
+   "key": "office-recent-panel",
+   "module": "office-webapp",
+   "path": null,
+   "na": false,
+   "panelFound": false,
+   "fieldCount": 3,
+   "groups": 0,
+   "footer": null,
+   "scroll": null,
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|catalog-item-drawer": {
+   "vp": "390x844",
+   "key": "catalog-item-drawer",
+   "module": "catalog",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 6,
+   "groups": 0,
+   "footer": {
+    "buttons": [
+     {
+      "id": "catalog-item-drawer-btn-6",
+      "text": "Hủy bỏ",
+      "primary": false,
+      "h": 40,
+      "y": 786
+     },
+     {
+      "id": "catalog-item-drawer-btn-7",
+      "text": "Lưu",
+      "primary": true,
+      "h": 40,
+      "y": 786
+     }
+    ]
+   },
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": 32
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|catalog-type-drawer": {
+   "vp": "390x844",
+   "key": "catalog-type-drawer",
+   "module": "catalog",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 15,
+   "groups": 0,
+   "footer": {
+    "buttons": [
+     {
+      "id": "catalog-type-drawer-btn-1",
+      "text": "Hủy bỏ",
+      "primary": false,
+      "h": 40,
+      "y": 786
+     },
+     {
+      "id": "catalog-type-drawer-btn-2",
+      "text": "Lưu",
+      "primary": true,
+      "h": 40,
+      "y": 786
+     }
+    ]
+   },
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": 71
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|catalog-api-drawer": {
+   "vp": "390x844",
+   "key": "catalog-api-drawer",
+   "module": "catalog",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 0,
+   "groups": 6,
+   "footer": null,
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": null
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|catalog-import-export-drawer": {
+   "vp": "390x844",
+   "key": "catalog-import-export-drawer",
+   "module": "catalog",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 0,
+   "groups": 0,
+   "footer": {
+    "buttons": [
+     {
+      "id": "catalog-import-export-drawer-btn-8",
+      "text": "Đóng (Esc)",
+      "primary": false,
+      "h": 40,
+      "y": 786
+     }
+    ]
+   },
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": 374
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|org-branch-drawer": {
+   "vp": "390x844",
+   "key": "org-branch-drawer",
+   "module": "organization",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 4,
+   "groups": 0,
+   "footer": {
+    "buttons": [
+     {
+      "id": "organization-branch-form-drawer-btn-1",
+      "text": "Hủy bỏ",
+      "primary": false,
+      "h": 40,
+      "y": 786
+     },
+     {
+      "id": "organization-branch-form-drawer-btn-2",
+      "text": "Lưu",
+      "primary": true,
+      "h": 40,
+      "y": 786
+     }
+    ]
+   },
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": 235
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|org-department-drawer": {
+   "vp": "390x844",
+   "key": "org-department-drawer",
+   "module": "organization",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 5,
+   "groups": 0,
+   "footer": {
+    "buttons": [
+     {
+      "id": "organization-department-form-drawer-btn-1",
+      "text": "Hủy bỏ",
+      "primary": false,
+      "h": 40,
+      "y": 786
+     },
+     {
+      "id": "organization-department-form-drawer-btn-2",
+      "text": "Lưu",
+      "primary": true,
+      "h": 40,
+      "y": 786
+     }
+    ]
+   },
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": 141
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|org-members-drawer": {
+   "vp": "390x844",
+   "key": "org-members-drawer",
+   "module": "organization",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 5,
+   "groups": 0,
+   "footer": {
+    "buttons": [
+     {
+      "id": "organization-org-members-btn-2",
+      "text": "Hủy bỏ",
+      "primary": false,
+      "h": 40,
+      "y": 786
+     },
+     {
+      "id": "organization-org-members-btn-3",
+      "text": "Lưu",
+      "primary": true,
+      "h": 40,
+      "y": 786
+     }
+    ]
+   },
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": 153
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|org-branch-access-drawer": {
+   "vp": "390x844",
+   "key": "org-branch-access-drawer",
+   "module": "organization",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 4,
+   "groups": 0,
+   "footer": {
+    "buttons": [
+     {
+      "id": "organization-org-branch-access-btn-2",
+      "text": "Hủy bỏ",
+      "primary": false,
+      "h": 40,
+      "y": 786
+     },
+     {
+      "id": "organization-org-branch-access-btn-3",
+      "text": "Lưu",
+      "primary": true,
+      "h": 40,
+      "y": 786
+     }
+    ]
+   },
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": 235
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|org-graph": {
+   "vp": "390x844",
+   "key": "org-graph",
+   "module": "organization",
+   "path": null,
+   "na": false,
+   "panelFound": false,
+   "fieldCount": 0,
+   "groups": 0,
+   "footer": null,
+   "scroll": null,
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|core-role-create-drawer": {
+   "vp": "390x844",
+   "key": "core-role-create-drawer",
+   "module": "core",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 3,
+   "groups": 0,
+   "footer": {
+    "buttons": [
+     {
+      "id": "settings-roles-role-form-drawer-btn-1",
+      "text": "Hủy bỏ",
+      "primary": false,
+      "h": 40,
+      "y": 786
+     },
+     {
+      "id": "settings-roles-role-form-drawer-btn-2",
+      "text": "Lưu",
+      "primary": true,
+      "h": 40,
+      "y": 786
+     }
+    ]
+   },
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": 310
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|core-role-edit-drawer": {
+   "vp": "390x844",
+   "key": "core-role-edit-drawer",
+   "module": "core",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 3,
+   "groups": 0,
+   "footer": {
+    "buttons": [
+     {
+      "id": "settings-roles-role-form-drawer-btn-1",
+      "text": "Hủy bỏ",
+      "primary": false,
+      "h": 40,
+      "y": 786
+     },
+     {
+      "id": "settings-roles-role-form-drawer-btn-2",
+      "text": "Lưu",
+      "primary": true,
+      "h": 40,
+      "y": 786
+     }
+    ]
+   },
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": 310
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|core-assign-users-drawer": {
+   "vp": "390x844",
+   "key": "core-assign-users-drawer",
+   "module": "core",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 1,
+   "groups": 0,
+   "footer": {
+    "buttons": [
+     {
+      "id": "settings-roles-assign-users-drawer-btn-1",
+      "text": "Hủy bỏ",
+      "primary": false,
+      "h": 40,
+      "y": 786
+     },
+     {
+      "id": "settings-roles-assign-users-drawer-btn-2",
+      "text": "Lưu",
+      "primary": true,
+      "h": 40,
+      "y": 786
+     }
+    ]
+   },
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": 267
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|core-sample-record-drawer": {
+   "vp": "390x844",
+   "key": "core-sample-record-drawer",
+   "module": "core",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 6,
+   "groups": 0,
+   "footer": {
+    "buttons": [
+     {
+      "id": "settings-sample-records-sample-record-form-drawer-btn-1",
+      "text": "Hủy bỏ",
+      "primary": false,
+      "h": 40,
+      "y": 786
+     },
+     {
+      "id": "settings-sample-records-sample-record-form-drawer-btn-2",
+      "text": "Lưu",
+      "primary": true,
+      "h": 40,
+      "y": 786
+     }
+    ]
+   },
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": 71
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|core-module-toggle-drawer": {
+   "vp": "390x844",
+   "key": "core-module-toggle-drawer",
+   "module": "core",
+   "path": null,
+   "na": false,
+   "panelFound": true,
+   "fieldCount": 0,
+   "groups": 0,
+   "footer": {
+    "buttons": [
+     {
+      "id": "module-admin-drawer-cancel",
+      "text": "Hủy",
+      "primary": false,
+      "h": 40,
+      "y": 786
+     },
+     {
+      "id": "module-admin-drawer-confirm",
+      "text": "Xác nhận",
+      "primary": true,
+      "h": 40,
+      "y": 786
+     }
+    ]
+   },
+   "scroll": {
+    "scrollMaxed": true,
+    "clearance": 440
+   },
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|core-module-detail-drawer": {
+   "vp": "390x844",
+   "key": "core-module-detail-drawer",
+   "module": "core",
+   "path": null,
+   "na": false,
+   "panelFound": false,
+   "fieldCount": 1,
+   "groups": 0,
+   "footer": null,
+   "scroll": null,
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|core-system-tabs": {
+   "vp": "390x844",
+   "key": "core-system-tabs",
+   "module": "core",
+   "path": null,
+   "na": true,
+   "panelFound": false,
+   "fieldCount": 0,
+   "groups": 0,
+   "footer": null,
+   "scroll": null,
+   "validationSummary": null,
+   "rawIssues": [],
+   "waived": [],
+   "issues": [],
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "inputGroup": 0,
+    "footerOrder": 0,
+    "panelViewport": 0,
+    "other": 0
+   },
+   "pass": null,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  }
+ },
+ "summary": {
+  "totalRows": 134,
+  "tested": 127,
+  "na": [
+   "390x844|attendance-shift-drawer",
+   "390x844|attendance-my-kiosk-pin-drawer",
+   "390x844|attendance-mobile-request-drawer",
+   "390x844|form-create-drawer",
+   "390x844|form-builder",
+   "390x844|office-settings-panel",
+   "390x844|core-system-tabs"
+  ],
+  "pass": 127,
+  "fail": 0,
+  "rowsWithBtn40": 0,
+  "rowsWithToggle": 0,
+  "rowsWithInputGroup": 0,
+  "rowsWithFooterOrder": 0,
+  "rowsWithPanelViewport": 0,
+  "rowsWithOther": [],
+  "failRows": [],
+  "waivedCount": 5,
+  "errorRows": [
+   {
+    "k": "1440x1000|doctpl-verify",
+    "ce": [
+     "/api/v1/doctpl/verify/qa-dummy-token"
+    ],
+    "pe": [],
+    "bad": [
+     "404 /api/v1/doctpl/verify/qa-dummy-token"
+    ]
+   },
+   {
+    "k": "390x844|doctpl-verify",
+    "ce": [
+     "/api/v1/doctpl/verify/qa-dummy-token"
+    ],
+    "pe": [],
+    "bad": [
+     "404 /api/v1/doctpl/verify/qa-dummy-token"
+    ]
+   }
+  ],
+  "shots": 0,
+  "footerChecks": 73,
+  "validation": [
+   {
+    "k": "1440x1000|inv-warehouse-create",
+    "errors": [
+     {
+      "id": "inventory-warehouse-drawer-input-code",
+      "err": "Trường bắt buộc",
+      "ariaInvalid": "true",
+      "ariaDescribedby": "inventory-warehouse-drawer-input-code-error",
+      "msgId": "inventory-warehouse-drawer-input-code-error"
+     },
+     {
+      "id": "inventory-warehouse-drawer-input-name",
+      "err": "Trường bắt buộc",
+      "ariaInvalid": "true",
+      "ariaDescribedby": "inventory-warehouse-drawer-input-name-error",
+      "msgId": "inventory-warehouse-drawer-input-name-error"
+     }
+    ],
+    "shiftOk": true
+   },
+   {
+    "k": "840x700|inv-warehouse-create",
+    "errors": [
+     {
+      "id": "inventory-warehouse-drawer-input-code",
+      "err": "Trường bắt buộc",
+      "ariaInvalid": "true",
+      "ariaDescribedby": "inventory-warehouse-drawer-input-code-error",
+      "msgId": "inventory-warehouse-drawer-input-code-error"
+     },
+     {
+      "id": "inventory-warehouse-drawer-input-name",
+      "err": "Trường bắt buộc",
+      "ariaInvalid": "true",
+      "ariaDescribedby": "inventory-warehouse-drawer-input-name-error",
+      "msgId": "inventory-warehouse-drawer-input-name-error"
+     }
+    ],
+    "shiftOk": true
+   },
+   {
+    "k": "390x844|inv-warehouse-create",
+    "errors": [
+     {
+      "id": "inventory-warehouse-drawer-input-code",
+      "err": "Trường bắt buộc",
+      "ariaInvalid": "true",
+      "ariaDescribedby": "inventory-warehouse-drawer-input-code-error",
+      "msgId": "inventory-warehouse-drawer-input-code-error"
+     },
+     {
+      "id": "inventory-warehouse-drawer-input-name",
+      "err": "Trường bắt buộc",
+      "ariaInvalid": "true",
+      "ariaDescribedby": "inventory-warehouse-drawer-input-name-error",
+      "msgId": "inventory-warehouse-drawer-input-name-error"
+     }
+    ],
+    "shiftOk": true
+   }
+  ]
+ },
+ "mergedFromRerun": [
+  "1440x1000|attendance-request-drawer",
+  "1440x1000|form-fill-public",
+  "1440x1000|inv-warehouse-create",
+  "1440x1000|inv-sku-detail",
+  "1440x1000|inv-sku-create",
+  "1440x1000|inv-location-drawer",
+  "1440x1000|catalog-item-drawer",
+  "1440x1000|workflow-builder",
+  "1440x1000|employee-create-drawer",
+  "840x700|attendance-request-drawer",
+  "840x700|form-fill-public",
+  "840x700|inv-warehouse-create",
+  "390x844|attendance-request-drawer",
+  "390x844|form-fill-public",
+  "390x844|inv-warehouse-create",
+  "390x844|inv-sku-detail",
+  "390x844|inv-sku-create",
+  "390x844|catalog-item-drawer"
+ ]
+}

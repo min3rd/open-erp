@@ -15,6 +15,10 @@ import {
   SharpTextareaComponent,
   SharpToggleComponent,
   TranslatePipe
+,
+  FormActionsComponent,
+  FormGridComponent,
+  FormSectionComponent
 } from '@shared';
 import {
   CatalogAdminService,
@@ -50,6 +54,10 @@ const RELATION_TYPES: CatalogRelationType[] = [
     SharpTextareaComponent,
     SharpToggleComponent,
     TranslatePipe
+  ,
+    FormActionsComponent,
+    FormGridComponent,
+    FormSectionComponent
   ],
   templateUrl: './catalog-type-drawer.component.html'
 })

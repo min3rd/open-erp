@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / phạm vi | DEPLOY-INV-001 / Sprint 13 (cập nhật monolith Sprint 22 — 2026-12-17) |
-| Trạng thái / phiên bản / cập nhật | Final (monolith) — QA TR-S22-001 1.3 PASS; PM REV-S22-001 1.1 PASS / **0.6** / 2026-12-21 (addendum follow-up 2 — provider bản đồ mặc định Esri ArcGIS World Street Map + Photon, bỏ link mở OSM ngoài ứng dụng, CSP/network cập nhật; giữ lịch sử 0.5 Rework 5 — migration `V12.13.0`, phiên trượt/rotation, mặc định 100) |
+| Trạng thái / phiên bản / cập nhật | Final (monolith) — QA TR-S22-001 1.3 PASS; PM REV-S22-001 1.1 PASS / **0.9** / 2026-12-22 (addendum follow-up 5 — `FEAT-87` Context Continuity: **không migration/DB schema mới**; backend catalog rebuild cho `BUG-806` (`relation_type` enum, test PG/Redis thật); web bundle rebuild/redeploy (store localStorage phía trình duyệt, không cấu hình server mới); giữ lịch sử 0.8 follow-up 4 — shared UI + doctpl snake_case + employee documents; 0.7 follow-up 3 static cache; 0.6 follow-up 2; 0.5 Rework 5 — migration `V12.13.0`, phiên trượt/rotation, mặc định 100) |
 | Owner / reviewer | `sdlc-pm` / Reviewer độc lập `Pending` |
 | Đầu vào | `DES-DB-S13-001` 0.1 (7 migration) · `DES-ARCH-S13-001` 0.1 · `TR-S13-001` 1.1 (browser Blocked) · [ADR-S22-001…005](../sprints/sprint_22_modular_monolith/05_solutions/02_ADR-S22-001_supersede_plugin_microservice_to_modular_monolith.md) 1.0 · [DES-DB-S22-001](../sprints/sprint_22_modular_monolith/06_designs/db/01_DES-DB-S22-001_unified_schema_rls_legacy_migration.md) · [DES-ARCH-S22-001](../sprints/sprint_22_modular_monolith/06_designs/architecture/01_DES-ARCH-S22-001_modular_monolith_runtime.md) 1.0 |
 
@@ -177,3 +177,74 @@ curl -sS -o /dev/null -w '%{http_code}\n' http://localhost:8080/modules/inventor
 - UI mặc định **100 bản ghi/trang** (options `[20,50,100,200]`, đồng bộ URL; backend API vẫn mặc định 20/MAX 200 — không cấu hình lại backend theo 100). Rule chuẩn tại `.agents/rules/ui_ux_standards.md` và `AGENTS.md` (Data View & Sticky Scroll Table).
 - Ảnh hưởng dung lượng: bundle inventory tăng do Leaflet (raw ~1,17 MB; `main.js` md5 QA đối chiếu serve==local); các module khác không tăng budget.
 - Kiểm chứng thực tế Rework 5 (migration, build, test backend PG/Redis thật, QA Dual-Mode Desktop 1440×1000 + Mobile 390×844): xem [TR-S13-001](../sprints/sprint_13_plugin_inventory/08_testing/01_TR-S13-001_inventory_acceptance.md) bản 8.0, [01_HANDOFF-S13-REWORK5-BE/DEV](../sprints/sprint_13_plugin_inventory/07_items/) và [REV-S13-006](../sprints/sprint_13_plugin_inventory/09_review/06_REV-S13-006_inventory_rework5_gate.md) 1.0 (Owner-directed; khách hàng/reviewer độc lập Pending).
+
+---
+
+## 9. Cập nhật follow-up 3 (2026-12-21 — static caching & cache-bust module styles, `BUG-789`)
+
+- **Bối cảnh:** sau follow-up 2, browser đã test trước đó vẫn thấy lỗi cũ dù server đã build mới vì `index.html`/deep link không có `Cache-Control` (heuristic cache) và `/modules/<key>/styles.css` (URL không hash) bị `Cache-Control: public, max-age=31536000, immutable`; loader nạp URL cố định nên CSS mới không bao giờ được fetch lại.
+- **Chính sách cache trên web container (`deployments/docker/web/nginx.conf`, đồng bộ `deployments/k8s/smoke/images/nginx.conf`):**
+  | URL | `Cache-Control` | Ghi chú |
+  | :--- | :--- | :--- |
+  | `/`, `/index.html`, mọi deep link SPA (`/settings/...`, `/apps/...`, `/login`) | `no-cache` | Browser revalidate qua ETag/Last-Modified mỗi lần tải; luôn nhận `index.html` mới sau deploy |
+  | Root asset có hash (`main-*.js`, `styles-*.css`, `chunk-*.js`, `polyfills/runtime/vendor/scripts-*.js|css`) | `public, max-age=31536000, immutable` | Tên đổi theo build; an toàn cache 1 năm |
+  | Toàn bộ `/modules/**` (`main.js`, `styles.css` không hash, i18n JSON, chunk, ảnh…) | `no-cache` | `^~ /modules/` để regex root không đè; giữ `try_files $uri =404`; **không** immutable cho URL không hash |
+  | Root static không hash (`i18n/`, `i18n-inventory/`, `word-calibration/`, `favicon.ico`) | `no-cache` | Revalidate mỗi lần |
+  | `/healthz` | (không header) | Giữ nguyên; `/api/` proxy theo backend (`no-store`/`no-transform`) |
+- **Cache-bust URL styles:** `scripts/build-web-sme.mjs` tính token SHA-256 16 hex từ nội dung 10 `modules/<key>/styles.css` và inject `<meta name="openerp-build-token" content="...">` vào `index.html`; `@shared/module-host` `versionModuleAssetUrl()` thêm `?v=<token>` cho styles ở module loader + public form/kiosk SPA; `main.js` giữ URL ổn định (`/modules/<key>/main.js`) với `no-cache`; token đổi khi CSS module đổi.
+- **Lưu ý cho client đã cache bản cũ:** client đã cache `index.html` cũ (không `no-cache`) hoặc đã cache `immutable` `/modules/<key>/styles.css` trước đợt này cần **hard-refresh 1 lần (Ctrl+Shift+R / Empty Cache and Hard Reload hoặc cửa sổ ẩn danh)** để nhận `index.html` + URL styles mới; sau đó index tự revalidate và styles versioned tự cập nhật ở các deploy tiếp theo. QA 8.6 đo bằng persistent context + old-cache simulation (xem TR 8.6 §25.5–§25.6).
+- **Kiểm chứng nhanh sau deploy:**
+  ```bash
+  for u in / /index.html /settings/apps/inventory/warehouses; do echo "== $u"; curl -sSI "http://localhost:8080$u" | grep -iE 'HTTP/|cache-control'; done
+  curl -sSI http://localhost:8080/modules/inventory/styles.css | grep -i cache-control
+  curl -sSI http://localhost:8080/modules/inventory/styles.css | grep -i cache-control
+  curl -s http://localhost:8080/index.html | grep -o '<meta name="openerp-build-token"[^>]*>'
+  ```
+  Kỳ vọng: SPA `no-cache`; root hashed `public, max-age=31536000, immutable`; `/modules/inventory/styles.css` (và `?v=<token>`) `no-cache`; token meta khớp recompute từ 10 `styles.css` served; **served md5 == local dist** cho root JS/CSS + 10 module `main.js`; 4 container healthy; không reset DB/Redis/volume; backend không đổi.
+- **Cấu hình khác:** `deployments/docker/web/nginx-tls.conf` proxy giữ nguyên header từ web; `deployments/k8s/base/ingress.yaml` không có annotation override cache; `deployments/k8s/smoke/images/nginx.conf` đồng bộ policy (smoke không có `/healthz` — khác biệt có sẵn). `PublicFormPageResource.java` (backend bootstrap HTML trực tiếp, ngoài scope đợt này) vẫn hardcode `/modules/form/styles.css` không query — với `/modules/**` nay `no-cache`, client mới revalidate; client cũ cần hard-refresh 1 lần; ghi nhận OBS-9 theo dõi vòng sau.
+- **Tham chiếu:** [TR-S13-001](../sprints/sprint_13_plugin_inventory/08_testing/01_TR-S13-001_inventory_acceptance.md) **8.6 §25** · [REV-S13-009](../sprints/sprint_13_plugin_inventory/09_review/09_REV-S13-009_static_cache_gate.md) (khi ban hành) · [BUG-789](../sprints/sprint_13_plugin_inventory/07_items/BUG-789_static_cache_stale_index_and_immutable_module_styles.md).
+
+---
+
+## 10. Cập nhật follow-up 4 (2026-12-21 — shared UI toàn màn/toàn form, doctpl snake_case, employee documents; `BUG-783/790..798/800..802`)
+
+- **Phạm vi triển khai:** không thêm migration mới; không đổi schema/tenant/RLS/API route. Thay đổi cần rebuild **cả backend lẫn web** (do backend có sửa contract serialization + entity mapping):
+  - Backend: `DocumentTemplateDtos.java` dùng `@JsonNaming(SnakeCaseStrategy)` cho 60/60 record → API doctpl trả snake_case; `EmployeeDocumentEntity.java` map thêm cột `created_at` (cột đã tồn tại từ migration `V12.3.0`, không cần Flyway mới). Đã có test `S13Followup4cIntegrationTest` (2/2) trên PostgreSQL + Redis thật; plugin document-template/employee tests BUILD SUCCESS.
+  - Web: shared `app-page-header`, `app-info-tooltip`, `app-filter-toolbar/filter-field`, `app-form-grid/field/section/input-group/actions`; sửa desktop 32px/mobile ≥40px; inventory header actions wrapper + mobile filter collapse `?filters=1`; form-builder toggle field; doctpl registry/studio/source-editor; employee drawer tab IDs.
+- **Lệnh rebuild/redeploy (giữ nguyên DB/Redis/volume, không `down -v`):**
+  ```bash
+  docker compose build backend && docker compose up -d --no-deps backend
+  docker compose build web && docker compose up -d --no-deps web
+  docker ps --format '{{.Names}} {{.Status}}'
+  curl -s -o /dev/null -w '%{http_code}\n' http://localhost:8080/healthz
+  curl -s -o /dev/null -w '%{http_code}\n' http://localhost:8088/q/health/ready
+  ```
+- **Kiểm chứng sau deploy (bundle 4E/QA 8.9):**
+  - 4 container healthy; `/healthz` 200; backend ready 200; served `/index.html` md5 `d901572470c90ed68f10cf0c4e6d9f5e`, token `eb0ffb0ef2dfea89`; 10/10 module `main.js` served==local (form cuối `c298523c5394aded2594461ae96c7013`); cache policy follow-up 3 giữ nguyên (`no-cache` index/modules/i18n/versioned styles; root hash `immutable`).
+  - API: `GET /api/v1/doctpl/templates` 200 snake_case; `GET /api/v1/doctpl/templates/<id>/versions/<versionId>/data-sources` 200 (không `versions//...` 405); `GET /api/v1/employee/employees/<id>/documents` 200 (không 500).
+  - UI: 1 `<h1>`/màn; filter/form desktop 32±1px/mobile ≥40px; mobile inventory filter thu gọn mặc định (`inventory-<screen>-filters-toggle` / `?filters=1`); header actions inventory hiện theo quyền; 0 console.error/404 ngoài baseline `employee /me` 404.
+- **Lưu ý vận hành:** client đã cache bản cũ vẫn cần hard-refresh 1 lần như follow-up 3; platform `/platform/*`, kiosk runtime, một số drawer phụ Not Run trong QA (thiếu credential/device token) — không coi là Pass; `BUG-799` (Employee/Workflow/Form search + Org/Workflow/Form tab URL state) và `BUG-788` là Medium backlog; OBS-9 (`PublicFormPageResource` hardcode `/modules/form/styles.css`) vẫn theo dõi.
+- **Tham chiếu:** [TR-S13-001](../sprints/sprint_13_plugin_inventory/08_testing/01_TR-S13-001_inventory_acceptance.md) **8.9 §27–§28** · [REV-S13-010](../sprints/sprint_13_plugin_inventory/09_review/10_REV-S13-010_followup4_ui_standardization_gate.md) 1.0 · [Developer guide §8.8](../08_developer_guides/inventory_developer_guide.md) · [User guide §3C](../06_user_guides/sprint_13_inventory_user_guide.md#3c-follow-up-4--giao-diện-chuẩn-hóa-toàn-màn--toàn-form-2026-12-21-tr-s13-001-89).
+
+## 11. Cập nhật follow-up 5 (2026-12-21/22 — Context Continuity `FEAT-87`, `BUG-803..809`; `REV-S13-011`)
+
+- **Phạm vi cập nhật:** `FEAT-87` Context Continuity & Minimal Actions — nhớ kho đang thao tác theo tenant+user phía trình duyệt (localStorage key `openerp.ctx.v1.<scope>.<tenantId>.<userId>`, envelope ≤2048 byte, whitelist, không dữ liệu nhạy cảm), URL-first, smart defaults, "Tạo phiếu mới cùng kho", quick action, home/scan; P1-A attendance/catalog/document-template/employee; P1-B `/settings/modules`, `/settings/sample-records`, báo cáo XNT `from`/`to`. **Không có migration/Flyway/DB schema/API contract/permission/RLS mới**; cấu hình nginx/cache/build token giữ nguyên follow-up 3.
+- **Thay đổi backend (duy nhất):** `BUG-806` — `CatalogItemService.page` + `CatalogImportExportService.export` parse `relation_type` sang enum `CatalogRelationType`; giá trị sai trả 400 đúng 4 khuôn mẫu; test mới `CatalogRelationFilterIntegrationTest` chạy PostgreSQL + Redis thật (`mvn -f plugins/pom.xml -pl catalog test` → 4/0/0/0, DB test `openerp_test_s13_5b_catalog`, Redis DB 1; không H2/mock).
+- **Rebuild/redeploy đã chạy (giữ DB/Redis/volume):**
+  ```bash
+  npm run inventory:ui:build
+  npm run web:build            # 10/10 module bundle, EXIT 0
+  npm run i18n:check           # EXIT 0
+  mvn -f plugins/pom.xml -pl catalog test   # PG/Redis thật 4/0/0/0 (trước khi build backend)
+  docker compose build backend web
+  docker compose up -d --no-deps backend
+  docker compose up -d --no-deps web
+  ```
+- **Bundle served cuối (QA TR 8.11 §30, 2026-12-22):** 4 container healthy (`openerp-web`, `openerp-backend`, `openerp-postgres-primary`, `openerp-redis`); `/healthz` 200; backend ready 200; served `/index.html` md5 `653fefec6870a22d12389fa82987ec85`, token `eb0ffb0ef2dfea89` (module CSS hash không đổi — không phải cache cũ; module main thay đổi bên dưới); 10/10 module `main.js` served==local — catalog `a98c19ea3a5451b2a19b956fe0a2ff3c`, attendance `5c4b015912e5ca21e1a233bc643b2792`, inventory `a24c7320d87bd2f2389b4a4dc727f75f`; cache BUG-789 intact (`/index.html` `no-cache`, root `styles-7HG2JV2N.css` `public, max-age=31536000, immutable`, `/modules/*/main.js` + `styles.css` `no-cache`).
+- **Kiểm chứng sau deploy:**
+  - API catalog: `GET /api/v1/catalog/types/COMMUNE/items?relation_type=HIERARCHY|CLASSIFICATION|ALLOCATION|CUSTOM` → 200 đúng envelope; giá trị ngoài enum → 400 `VALIDATION_FAILED`; không còn 500.
+  - Inventory: `/apps/inventory` (bare/trailing slash) → `/settings/apps/inventory/home?warehouse=<A>` (hoặc không param khi ALL/trống), replace 0 push, 1 request overview, Back về trang trước; chọn A một lần → 14 màn/F5/đóng-mở trình duyệt/logout-login UI vẫn A; deep link `?warehouse=B` thắng bộ nhớ; "Tất cả kho"/quên ngữ cảnh xóa đúng; localStorage ≤2048/whitelist/không token/PII; branch-limited forbidden fallback về ALL, 0 request cấm sau retry.
+  - P1-A/P1-B: attendance root hydrate tab nhớ bằng replace, kiosk không memory; catalog default/`all` hydrate URL replace; employee tab/status/type; modules/sample-records/XNT `from`/`to`.
+  - QA: `TR-S13-001` 8.10 Fail (6 bug `BUG-803..808`) → **8.11 Pass phạm vi follow-up 5B** — 6/6 bug Verified — Done, `AC-S13-006-01..08` 8/8 Pass, regression 25/25, mobile 13/13, backend catalog 4/4; evidence 8.10 `followup5-2026-12-21/` (50 PNG + 14 dữ liệu) + 8.11 `followup5b-2026-12-21/` (65 PNG + 24 dữ liệu), cross-dir md5 0.
+- **Lưu ý vận hành/giới hạn:** client đã cache bản cũ vẫn cần hard-refresh 1 lần như follow-up 3; **`BUG-809` Medium backlog** — vào trực tiếp root `/settings/apps/inventory` (hoặc có `/`) khi có bộ nhớ kho vẫn áp đúng kho/URL nhưng history replace+push (+2), 2 request overview, Back kẹt home; workaround `/apps/inventory` hoặc `/settings/apps/inventory/home` (owner `sdlc-developer`, đích follow-up 6/backlog); Not Run: real cross-tenant T2, `Q-F87-04`, attendance `mpy/mpm`, catalog `system`, P2 organization/form/workflow URL state/notification/office-webapp/legacy keys/recent/presets/Ionic native/server preference, platform `/platform/*`, kiosk runtime; `BUG-788`/`BUG-799` Medium backlog giữ nguyên; OBS-9 vẫn theo dõi. Không cần backup/migrate lại vì không có migration mới; vẫn khuyến nghị `npm run sme:backup` trước mọi lần deploy theo quy trình.
+- **Tham chiếu:** [TR-S13-001](../sprints/sprint_13_plugin_inventory/08_testing/01_TR-S13-001_inventory_acceptance.md) **8.10 §29 + 8.11 §30** · [REV-S13-011](../sprints/sprint_13_plugin_inventory/09_review/11_REV-S13-011_followup5_context_continuity_gate.md) 1.0 · [Developer guide §8.9](../08_developer_guides/inventory_developer_guide.md) · [User guide §3D](../06_user_guides/sprint_13_inventory_user_guide.md#3d-follow-up-5--context-continuity--minimal-actions-2026-12-22-tr-s13-001-811) · [HANDOFF-S13-FOLLOWUP5B-DEV](../sprints/sprint_13_plugin_inventory/07_items/00_HANDOFF-S13-FOLLOWUP5B-DEV.md) 0.2.

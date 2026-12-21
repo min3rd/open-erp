@@ -2,7 +2,12 @@ import { AfterViewInit, Component, ElementRef, Input, OnDestroy, inject } from '
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
-import { ContextMenuComponent, emitModuleRouteChange } from '@shared';
+import {
+  ContextMenuComponent,
+  ModuleNavigationService,
+  emitModuleRouteChange,
+  isValidWorkingContextId
+} from '@shared';
 import { CatalogRuntimeService } from './core/catalog-runtime.service';
 import { CatalogScope } from './core/services/catalog-admin.service';
 
@@ -31,6 +36,7 @@ export class CatalogPluginShellComponent implements AfterViewInit, OnDestroy {
   private router = inject(Router);
   private host = inject(ElementRef<HTMLElement>);
   private runtime = inject(CatalogRuntimeService);
+  private navigation = inject(ModuleNavigationService);
 
   private readonly resizeHandler = () => this.emitResize();
   /** Last host-provided route (`/` when the host has no plugin sub-route). */
@@ -39,6 +45,10 @@ export class CatalogPluginShellComponent implements AfterViewInit, OnDestroy {
   private hostRouteApplied = true;
   /** Prevents overlapping host-route corrections. */
   private navigatingToHostRoute = false;
+  /** BUG-808: the default list redirect is a URL normalization (replace). */
+  private defaultRedirectReplace = false;
+  /** BUG-808: skips duplicate consecutive emits (plugin NavigationEnd + view-init hook). */
+  private lastEmittedRoute: string | null = null;
 
   @Input()
   set route(value: string) {
@@ -48,15 +58,19 @@ export class CatalogPluginShellComponent implements AfterViewInit, OnDestroy {
     const queryString = queryIndex >= 0 ? path.slice(queryIndex) : '';
     const query = queryIndex >= 0 ? new URLSearchParams(path.slice(queryIndex + 1)) : null;
     this.runtime.viewMode.set(query?.get('view') ?? '');
+    this.runtime.hostRouteReady.set(false);
     if (!pathOnly || pathOnly === '/') {
       // No plugin sub-route: the default list state is the addressable view.
       this.hostRoute = '/';
       this.hostRouteApplied = false;
       const defaultRoute = `${DEFAULT_ROUTE}${queryString}`;
       if (this.router.url !== defaultRoute) {
+        this.defaultRedirectReplace = true;
         this.navigateToHostRoute(defaultRoute);
       } else {
         this.hostRouteApplied = true;
+        this.defaultRedirectReplace = false;
+        this.runtime.hostRouteReady.set(true);
       }
       return;
     }
@@ -66,6 +80,29 @@ export class CatalogPluginShellComponent implements AfterViewInit, OnDestroy {
       this.navigateToHostRoute(this.hostRoute);
     } else {
       this.hostRouteApplied = true;
+      this.runtime.hostRouteReady.set(true);
+    }
+  }
+
+  @Input()
+  set context(value: { tenant?: { id?: string } | null; user?: { id?: string } | null } | null | undefined) {
+    const nextTenant = isValidWorkingContextId(value?.tenant?.id) ? value!.tenant!.id! : '';
+    const nextUser = isValidWorkingContextId(value?.user?.id) ? value!.user!.id! : '';
+    this.runtime.tenantId.set(nextTenant);
+    this.runtime.userId.set(nextUser);
+  }
+
+  @Input()
+  set tenant(value: { id?: string } | null | undefined) {
+    if (isValidWorkingContextId(value?.id)) {
+      this.runtime.tenantId.set(value!.id!);
+    }
+  }
+
+  @Input()
+  set user(value: { id?: string } | null | undefined) {
+    if (isValidWorkingContextId(value?.id)) {
+      this.runtime.userId.set(value!.id!);
     }
   }
 
@@ -117,11 +154,18 @@ export class CatalogPluginShellComponent implements AfterViewInit, OnDestroy {
         this.hostRoute = '/';
         this.hostRouteApplied = true;
         if (this.router.url === '/' || this.router.url === '') {
-          void this.router.navigateByUrl(DEFAULT_ROUTE);
+          this.defaultRedirectReplace = true;
+          void this.router.navigateByUrl(DEFAULT_ROUTE).then(() => this.runtime.hostRouteReady.set(true)).catch(() => {
+            this.defaultRedirectReplace = false;
+            this.runtime.hostRouteReady.set(true);
+          });
+        } else {
+          this.runtime.hostRouteReady.set(true);
         }
         return;
       }
       if (this.hostRouteApplied) {
+        this.runtime.hostRouteReady.set(true);
         this.emitRoute(this.router.url);
       }
     }, 0);
@@ -144,9 +188,15 @@ export class CatalogPluginShellComponent implements AfterViewInit, OnDestroy {
         if (navigated && this.router.url === path) {
           this.hostRouteApplied = true;
         }
+        if (!navigated) {
+          this.defaultRedirectReplace = false;
+        }
+        this.runtime.hostRouteReady.set(true);
       })
       .catch(() => {
         this.navigatingToHostRoute = false;
+        this.defaultRedirectReplace = false;
+        this.runtime.hostRouteReady.set(true);
       });
   }
 
@@ -159,13 +209,25 @@ export class CatalogPluginShellComponent implements AfterViewInit, OnDestroy {
         query[key] = value;
       });
     }
+    const queryKey = Object.keys(query).sort().map((key) => `${key}=${query[key]}`).join('&');
+    const routeKey = `${path}${queryKey ? `?${queryKey}` : ''}`;
+    if (routeKey === this.lastEmittedRoute) {
+      this.navigation.clear();
+      return;
+    }
+    this.lastEmittedRoute = routeKey;
     const hostElement = this.host.nativeElement as HTMLElement & { moduleKey?: string };
+    let history = this.navigation.consume();
+    if (this.defaultRedirectReplace) {
+      history = 'replace';
+      this.defaultRedirectReplace = false;
+    }
     emitModuleRouteChange(hostElement, {
       moduleKey: hostElement.moduleKey ?? 'catalog',
       path: path || '/',
       query,
       source: 'web-component',
-      history: 'push',
+      history,
     });
   }
 

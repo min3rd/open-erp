@@ -1,13 +1,26 @@
 <section class="space-y-2">
-  <div class="flex flex-wrap items-start justify-between gap-2">
-    <div>
-      <h2 class="text-sm font-semibold">{{ 'ORGANIZATION_MEMBERSHIPS' | translate }}</h2>
-      <p class="mt-1 text-[11px] text-muted">{{ 'ORGANIZATION_MEMBER_MANAGER' | translate }}</p>
+  <app-filter-toolbar hostId="organization-org-members-toolbar" columns="4">
+    <app-filter-field
+      fieldId="organization-org-members-filter-search"
+      labelKey="COMMON_SEARCH"
+      labelId="organization-org-members-filter-search-label"
+      forId="organization-org-members-filter-search-input"
+    >
+      <app-sharp-input
+        inputId="organization-org-members-filter-search-input"
+        type="search"
+        [placeholder]="'COMMON_SEARCH' | translate"
+        [value]="search()"
+        [reserveErrorSpace]="false"
+        (valueChange)="search.set($event)"
+      />
+    </app-filter-field>
+    <div filter-actions>
+      <app-sharp-button [buttonId]="'organization-org-members-btn-1'" *appRequirePermission="'organization:membership:manage'" size="sm" shape="sharp" (clicked)="openCreate()">
+        + {{ 'ORGANIZATION_MEMBER_ADD_BTN' | translate }}
+      </app-sharp-button>
     </div>
-    <app-sharp-button [buttonId]="'organization-org-members-btn-1'" *appRequirePermission="'organization:membership:manage'" size="sm" shape="sharp" (clicked)="openCreate()">
-      + {{ 'ORGANIZATION_MEMBER_ADD_BTN' | translate }}
-    </app-sharp-button>
-  </div>
+  </app-filter-toolbar>
 
   @if (error(); as code) {
     <div class="border border-rose-300 bg-rose-50 p-2 text-[11px] text-rose-800 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-200">
@@ -28,7 +41,7 @@
         </tr>
       </thead>
       <tbody class="divide-y divide-default">
-        @for (item of members(); track item.id) {
+        @for (item of filteredMembers(); track item.id) {
           <tr class="hover:bg-surface-muted">
             <td class="p-2">
               <p class="font-medium">{{ userName(item) }}</p>
@@ -68,7 +81,7 @@
     <app-sharp-select
       [inputId]="'organization-org-members-sel-1'" [label]="'ORGANIZATION_MEMBER_USER' | translate" [required]="true"
       [options]="userOptions()" [value]="form.userId" (valueChange)="form.userId = $event" />
-    <div class="grid gap-2 sm:grid-cols-2">
+    <app-form-grid gridId="organization-org-members-drawer-grid" columns="2">
       <app-sharp-select
         [inputId]="'organization-org-members-sel-2'" [label]="'ORGANIZATION_MEMBER_BRANCH' | translate" [required]="true"
         [options]="branchOptions()" [value]="form.branchId" (valueChange)="onBranchChange($event)" />
@@ -78,19 +91,22 @@
       <app-sharp-select
         [inputId]="'organization-org-members-sel-4'" [label]="'ORGANIZATION_MEMBER_MANAGER' | translate"
         [options]="managerOptions()" [value]="form.managerUserId" (valueChange)="form.managerUserId = $event" />
-      <label class="flex min-h-10 items-center gap-2 text-[11px] font-medium sm:mt-5">
-        <app-sharp-toggle
-          [buttonId]="'organization-org-members-tgl-1'" [checked]="form.isPrimary" size="touch" [ariaLabel]="'ORGANIZATION_MEMBER_PRIMARY' | translate"
-          (checkedChange)="form.isPrimary = $event" />
-        {{ 'ORGANIZATION_MEMBER_PRIMARY' | translate }}
-      </label>
-    </div>
-    <div class="flex justify-end gap-2 border-t border-default pt-3">
+      <app-sharp-toggle
+        buttonId="organization-org-members-tgl-1"
+        [label]="'ORGANIZATION_MEMBER_PRIMARY' | translate"
+        [checked]="form.isPrimary"
+        size="touch"
+        (checkedChange)="form.isPrimary = $event"
+      />
+    </app-form-grid>
+  </div>
+  <div drawer-footer>
+    <app-form-actions actionsId="organization-org-members-actions">
       <app-sharp-button [buttonId]="'organization-org-members-btn-2'" variant="outline" size="sm" shape="sharp" (clicked)="closeDrawer()">{{ 'COMMON_CANCEL' | translate }}</app-sharp-button>
       <app-sharp-button
         [buttonId]="'organization-org-members-btn-3'" size="sm" shape="sharp"
         [disabled]="saving() || !form.userId || !form.branchId || !form.departmentId"
         (clicked)="save()">{{ 'COMMON_SAVE' | translate }}</app-sharp-button>
-    </div>
+    </app-form-actions>
   </div>
 </app-drawer>

@@ -16,40 +16,41 @@
         {{ current.slug }} • {{ current.tenant_id }}
       </div>
 
-      <app-sharp-input
-        [inputId]="'platform-tenants-impersonate-confirm-drawer-inp-1'"
-        [label]="'PLATFORM_IMPERSONATE_TARGET' | translate"
-        [placeholder]="'PLATFORM_IMPERSONATE_TARGET_PLACEHOLDER' | translate"
-        [(value)]="targetUserId"
-      />
-
-      <app-sharp-input
-        [inputId]="'platform-tenants-impersonate-confirm-drawer-inp-2'"
-        [label]="'PLATFORM_IMPERSONATE_TICKET' | translate"
-        [required]="true"
-        [(value)]="supportTicket"
-      />
-
-      <app-sharp-textarea
-        [inputId]="'platform-tenants-impersonate-confirm-drawer-txt-1'"
-        [label]="'PLATFORM_IMPERSONATE_REASON' | translate"
-        [required]="true"
-        [rows]="3"
-        [(value)]="reason"
-      />
-
-      <app-sharp-input
-        [inputId]="'platform-tenants-impersonate-confirm-drawer-inp-3'"
-        type="password"
-        [label]="'COMMON_CONFIRM_PASSWORD' | translate"
-        [required]="true"
-        [(value)]="password"
-      />
-
-      <label class="flex items-start gap-1.5 text-[11px] cursor-pointer">
-        <input type="checkbox" class="mt-0.5 rounded-control" [checked]="agreed()" (change)="agreed.set($any($event.target).checked)" />
-        <span>{{ 'PLATFORM_IMPERSONATE_AGREE' | translate }}</span>
-      </label>
+      <app-form-grid gridId="platform-tenants-impersonate-confirm-drawer-form" columns="1">
+        <app-sharp-input
+          [inputId]="'platform-tenants-impersonate-confirm-drawer-inp-1'"
+          [label]="'PLATFORM_IMPERSONATE_TARGET' | translate"
+          [placeholder]="'PLATFORM_IMPERSONATE_TARGET_PLACEHOLDER' | translate"
+          [(value)]="targetUserId"
+        />
+        <app-sharp-input
+          [inputId]="'platform-tenants-impersonate-confirm-drawer-inp-2'"
+          [label]="'PLATFORM_IMPERSONATE_TICKET' | translate"
+          [required]="true"
+          [(value)]="supportTicket"
+        />
+        <app-sharp-textarea
+          [inputId]="'platform-tenants-impersonate-confirm-drawer-txt-1'"
+          [label]="'PLATFORM_IMPERSONATE_REASON' | translate"
+          [required]="true"
+          [rows]="3"
+          [(value)]="reason"
+        />
+        <app-sharp-input
+          [inputId]="'platform-tenants-impersonate-confirm-drawer-inp-3'"
+          type="password"
+          [label]="'COMMON_CONFIRM_PASSWORD' | translate"
+          [required]="true"
+          [(value)]="password"
+        />
+        <app-sharp-toggle
+          buttonId="platform-tenants-impersonate-confirm-drawer-tgl-1"
+          [label]="'PLATFORM_IMPERSONATE_AGREE' | translate"
+          labelId="platform-tenants-impersonate-confirm-drawer-agree-label"
+          [checked]="agreed()"
+          (checkedChange)="agreed.set($event)"
+        />
+      </app-form-grid>
 
       @if (errorText()) {
         <div class="rounded-container border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/40 px-2 py-1.5 text-[11px] text-red-700 dark:text-red-300">
@@ -60,7 +61,9 @@
   }
 
   <div drawer-footer>
-    <app-sharp-button [buttonId]="'platform-tenants-impersonate-confirm-drawer-btn-1'" variant="secondary" (clicked)="onClose()">{{ 'COMMON_CANCEL' | translate }}</app-sharp-button>
-    <app-sharp-button [buttonId]="'platform-tenants-impersonate-confirm-drawer-btn-2'" [loading]="saving()" (clicked)="start()">{{ 'PLATFORM_IMPERSONATE_START' | translate }}</app-sharp-button>
+    <app-form-actions actionsId="platform-tenants-impersonate-confirm-drawer-actions">
+      <app-sharp-button size="sm" shape="sharp" variant="outline" [buttonId]="'platform-tenants-impersonate-confirm-drawer-btn-1'" (clicked)="onClose()">{{ 'COMMON_CANCEL' | translate }}</app-sharp-button>
+      <app-sharp-button size="sm" shape="sharp" [buttonId]="'platform-tenants-impersonate-confirm-drawer-btn-2'" [loading]="saving()" (clicked)="start()">{{ 'PLATFORM_IMPERSONATE_START' | translate }}</app-sharp-button>
+    </app-form-actions>
   </div>
 </app-drawer>

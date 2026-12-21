@@ -12,6 +12,9 @@ import {
   SharpInputComponent,
   SkeletonComponent,
   TranslatePipe,
+
+  FormActionsComponent,
+  FormGridComponent
 } from '@shared';
 import {
   InventoryApiService,
@@ -21,6 +24,7 @@ import {
 import { InventoryListStateService } from '../core/inventory-list-state.service';
 import { InventoryErrorMapper } from '../core/inventory-error.mapper';
 import { InventoryToastService } from '../core/inventory-toast.service';
+import { InventoryWorkingContextService } from '../core/inventory-working-context.service';
 import { focusInventoryElement } from '../core/inventory-confirm-escape';
 import { codeNameLabel, formatDate, formatQty } from '../core/inventory-display.util';
 import { InventoryBinPickerComponent } from './inventory-bin-picker.component';
@@ -53,6 +57,9 @@ interface MissingLineSummary {
     InventorySerialInputComponent,
     InventoryStepperComponent,
     InventoryToastStackComponent,
+
+    FormActionsComponent,
+    FormGridComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './inventory-receipt-drawer.component.html',
@@ -62,6 +69,7 @@ export class InventoryReceiptDrawerComponent {
   private i18n = inject(I18nService);
   private errors = inject(InventoryErrorMapper);
   private toast = inject(InventoryToastService);
+  private ctx = inject(InventoryWorkingContextService);
   private state = inject(InventoryListStateService);
 
   readonly voucherId = input('');
@@ -69,11 +77,13 @@ export class InventoryReceiptDrawerComponent {
   readonly canPost = input(false);
   readonly canApprove = input(false);
   readonly canAudit = input(false);
+  readonly canCreate = input(false);
 
   readonly close = output<void>();
   readonly saved = output<void>();
   readonly openAudit = output<string>();
   readonly openReverse = output<{ kind: string; id: string }>();
+  readonly createNext = output<{ kind: 'receipt'; warehouseCode: string }>();
 
   readonly voucher = signal<VoucherDto | null>(null);
   readonly lines = signal<VoucherLineDto[]>([]);
@@ -684,5 +694,26 @@ export class InventoryReceiptDrawerComponent {
   requestClose(): void {
     this.state.patch({ drawer: null, id: null, step: null, confirm: null });
     this.close.emit();
+  }
+
+  private createNextEmitted = false;
+
+  /** DES-UI-S13-005 §4.4 — warehouse code for "new voucher for the same warehouse". */
+  createNextWarehouseCode(): string {
+    const v = this.voucher();
+    const raw = String((v as any)?.from_warehouse_code || (v as any)?.warehouse_code || this.ctx.effectiveCode() || '').trim();
+    return raw;
+  }
+
+  canCreateNext(): boolean {
+    return this.canCreate() && Boolean(this.createNextWarehouseCode());
+  }
+
+  emitCreateNext(): void {
+    if (this.createNextEmitted || !this.canCreateNext()) {
+      return;
+    }
+    this.createNextEmitted = true;
+    this.createNext.emit({ kind: 'receipt', warehouseCode: this.createNextWarehouseCode() });
   }
 }

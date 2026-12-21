@@ -22,6 +22,11 @@ import {
   TranslatePipe,
   auditResultVariant,
   formatDateTime
+,
+  DateFieldComponent,
+  FilterFieldComponent,
+  FilterToolbarComponent,
+  PageHeaderComponent
 } from '@shared';
 import { PlatformService } from '../../../core/services/platform.service';
 import { PathListState, PathListStateService } from '@shared';
@@ -41,6 +46,11 @@ import { AuditLogDetailDrawerComponent } from './audit-log-detail-drawer.compone
     SharpSelectComponent,
     TranslatePipe,
     AuditLogDetailDrawerComponent
+  ,
+    DateFieldComponent,
+    FilterFieldComponent,
+    FilterToolbarComponent,
+    PageHeaderComponent
   ],
   providers: [PathListStateService],
   templateUrl: './audit-log-list.component.html'

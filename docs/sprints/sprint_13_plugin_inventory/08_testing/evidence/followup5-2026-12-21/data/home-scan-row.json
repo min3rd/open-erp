@@ -1,0 +1,383 @@
+{
+ "startedAt": "2026-12-21T17:49:08.065Z",
+ "checks": {
+  "fixtures.W1_W2_bin": {
+   "ok": true,
+   "detail": {
+    "A": "QA4-W1",
+    "B": "QA4-W2",
+    "binCode": "QA4-B1"
+   }
+  },
+  "home.quick_actions_use_context_A": {
+   "ok": true,
+   "detail": {
+    "receipt": {
+     "url": "/settings/apps/inventory/receipts?warehouse=QA4-W1&drawer=create&kind=receipt",
+     "wh": "QA4-W1",
+     "ok": true
+    },
+    "issue": {
+     "url": "/settings/apps/inventory/issues?warehouse=QA4-W1&drawer=create&kind=issue",
+     "wh": "QA4-W1",
+     "ok": true
+    },
+    "transfer": {
+     "url": "/settings/apps/inventory/transfers?warehouse=QA4-W1&drawer=create&kind=transfer",
+     "wh": "QA4-W1",
+     "ok": true
+    },
+    "stocktake": {
+     "url": "/settings/apps/inventory/stocktakes?warehouse=QA4-W1&drawer=create&kind=stocktake",
+     "wh": "QA4-W1",
+     "ok": true
+    }
+   }
+  },
+  "home.quick_search_uses_context_A": {
+   "ok": true,
+   "detail": {
+    "url": "/settings/apps/inventory/stock?warehouse=QA4-W1",
+    "picker": "QA4-W1"
+   }
+  },
+  "home.quick_scan_focuses_scan_box": {
+   "ok": true,
+   "detail": {
+    "active": "inventory-home-scan-input",
+    "scanBox": true
+   }
+  },
+  "scan.empty_in_context_hint_with_code_A": {
+   "ok": true,
+   "detail": {
+    "hint": "Không có kết quả trong kho đang thao tác QA4-W1",
+    "btn": "Tìm trong tất cả kho"
+   }
+  },
+  "scan.result_row_ids_unique_in_dom": {
+   "ok": false,
+   "detail": {
+    "dupIds": [
+     [
+      "inventory-home-scan-result-BIN_CODE-QA4-B1",
+      6
+     ]
+    ],
+    "count": 6
+   }
+  },
+  "scan.search_all_finds_warehouse_B_bin": {
+   "ok": true,
+   "detail": {
+    "w2Index": 2,
+    "rows": [
+     "Mã ô kệQA4-B1 · Kho: QA4-W3",
+     "Mã ô kệQA4-B1 · Kho: QA4-W4",
+     "Mã ô kệQA4-B1 · Kho: QA4-W2",
+     "Mã ô kệQA4-B1 · Kho: QA4-RT2-WBQIF",
+     "Mã ô kệQA4-B1 · Kho: QA4-RT1-W8U48",
+     "Mã ô kệQA4-B1 · Kho: QA4-RT1-WKLSW"
+    ]
+   }
+  },
+  "scan.search_all_result_navigates_with_item_warehouse_B": {
+   "ok": true,
+   "detail": {
+    "navAfterAll": {
+     "url": "/settings/apps/inventory/warehouses?drawer=warehouse&tab=locations&id=fdaf3ae7-691a-4153-8440-3d1439243190&highlight=3333bf34-1156-40ff-a9bb-a139fd2e3aeb&warehouse=QA4-W2&zone=83bd395b-17f1-428b-a243-1e9000436c31",
+     "picker": "QA4-W2",
+     "drawer": true
+    },
+    "mem": "QA4-W2"
+   }
+  },
+  "scan.sku_context_A_precedence": {
+   "ok": true,
+   "detail": {
+    "url": "/settings/apps/inventory/stock?sku=QA4-SKU-NONE&warehouse=QA4-W1",
+    "picker": "QA4-W1"
+   }
+  },
+  "scan.ALL_uses_item_warehouse": {
+   "ok": true,
+   "detail": {
+    "firstWh": "QA4-W3",
+    "allNavUrl": "/settings/apps/inventory/warehouses?drawer=warehouse&tab=locations&id=a202aa5a-5257-4461-a640-c4928e9c437c&highlight=0be6148c-2d72-4e12-818c-439783ab1db1&warehouse=QA4-W3&zone=6a99a0d2-c018-4aa7-ba1c-475b04e72442"
+   }
+  },
+  "row_sku.view_card_keeps_sku_and_warehouse_A": {
+   "ok": true,
+   "detail": {
+    "url": "/settings/apps/inventory/stock-card?sku=QA4-SKU-NONE&warehouse=QA4-W1",
+    "chip": "QA4-W1 - Kho QA4 W1 (NONE)"
+   }
+  },
+  "row_lot.view_card_keeps_warehouse_A": {
+   "ok": true,
+   "detail": {
+    "url": "/settings/apps/inventory/stock-card?sku=QA4-SKU-LOT&warehouse=QA4-W1",
+    "chip": "QA4-W1 - Kho QA4 W1 (NONE)"
+   }
+  },
+  "row_stock.create_receipt_prefills_sku_and_warehouse": {
+   "ok": true,
+   "detail": {
+    "url": "/settings/apps/inventory/receipts?drawer=create&kind=receipt&sku=QA4-SKU-NONE&warehouse=QA4-W1",
+    "wh": "QA4-W1",
+    "skuInputs": [
+     "QA4-SKU-NONE"
+    ]
+   }
+  },
+  "stock_drawer.buttons_view_card_create_receipt_issue": {
+   "ok": true,
+   "detail": {
+    "panel": true,
+    "viewCard": true,
+    "createReceipt": true,
+    "createIssue": true
+   }
+  },
+  "stock_drawer.create_receipt_keeps_sku_warehouse": {
+   "ok": true,
+   "detail": {
+    "url": "/settings/apps/inventory/receipts?drawer=create&kind=receipt&sku=QA4-SKU-NONE&warehouse=QA4-W1",
+    "wh": "QA4-W1",
+    "skus": [
+     "QA4-SKU-NONE"
+    ]
+   }
+  },
+  "home_scan_rows.v4_console_clean": {
+   "ok": true,
+   "detail": {
+    "consoleErrors": [],
+    "knownExpected": 0,
+    "pageErrors": [],
+    "badResponses": [],
+    "failedRequests": []
+   }
+  },
+  "quick_actions.V4_all_4_visible": {
+   "ok": true,
+   "detail": {
+    "inventory-warehouse-btn-quick-receipt": true,
+    "inventory-warehouse-btn-quick-issue": true,
+    "inventory-warehouse-btn-quick-stocktake": true,
+    "inventory-warehouse-btn-quick-stock": true
+   }
+  },
+  "quick_actions.V2_only_stocktake_stock_no_voucher_manage": {
+   "ok": true,
+   "detail": {
+    "inventory-warehouse-btn-quick-receipt": false,
+    "inventory-warehouse-btn-quick-issue": false,
+    "inventory-warehouse-btn-quick-stocktake": true,
+    "inventory-warehouse-btn-quick-stock": true
+   }
+  },
+  "quick_actions.V1_only_stock": {
+   "ok": true,
+   "detail": {
+    "inventory-warehouse-btn-quick-receipt": false,
+    "inventory-warehouse-btn-quick-issue": false,
+    "inventory-warehouse-btn-quick-stocktake": false,
+    "inventory-warehouse-btn-quick-stock": true
+   }
+  },
+  "quick_actions.targets_and_prefill_A": {
+   "ok": true,
+   "detail": {
+    "targets": [
+     {
+      "btn": "inventory-warehouse-btn-quick-receipt",
+      "url": "/settings/apps/inventory/receipts?warehouse=QA4-W1&drawer=create&kind=receipt",
+      "wh": "QA4-W1",
+      "ok": true
+     },
+     {
+      "btn": "inventory-warehouse-btn-quick-issue",
+      "url": "/settings/apps/inventory/issues?warehouse=QA4-W1&drawer=create&kind=issue",
+      "wh": "QA4-W1",
+      "ok": true
+     },
+     {
+      "btn": "inventory-warehouse-btn-quick-stocktake",
+      "url": "/settings/apps/inventory/stocktakes?warehouse=QA4-W1&drawer=create&kind=stocktake",
+      "wh": "QA4-W1",
+      "ok": true
+     }
+    ],
+    "quickStock": {
+     "url": "/settings/apps/inventory/stock?warehouse=QA4-W1",
+     "picker": "QA4-W1"
+    }
+   }
+  },
+  "quick_actions.console_clean": {
+   "ok": true,
+   "detail": {
+    "consoleErrors": [],
+    "knownExpected": 0,
+    "pageErrors": [],
+    "badResponses": [],
+    "failedRequests": []
+   }
+  }
+ },
+ "fixtures": {
+  "receipt": {
+   "A": "QA4-W1"
+  },
+  "issue": {
+   "A": "QA4-W1"
+  },
+  "transfer": {
+   "A": "QA4-W1"
+  },
+  "stocktake": {
+   "A": "QA4-W1"
+  },
+  "binB": "QA4-B1"
+ },
+ "shots": [
+  "evidence/followup5-2026-12-21/f06-home-scan/1440x1000/01-scan-empty-context-hint-A.png",
+  "evidence/followup5-2026-12-21/f06-home-scan/1440x1000/02-scan-search-all-warehouses-result.png",
+  "evidence/followup5-2026-12-21/f06-home-scan/1440x1000/03-scan-all-result-warehouse-context-B.png",
+  "evidence/followup5-2026-12-21/f06-home-scan/1440x1000/04-sku-row-context-menu-view-card.png",
+  "evidence/followup5-2026-12-21/f06-home-scan/1440x1000/05-stock-row-context-menu-create-receipt.png",
+  "evidence/followup5-2026-12-21/f06-home-scan/1440x1000/06-stock-detail-drawer-create-receipt-issue.png",
+  "evidence/followup5-2026-12-21/f05-continue-quick/1440x1000/04-quick-receipt-from-warehouse-detail.png",
+  "evidence/followup5-2026-12-21/f05-continue-quick/1440x1000/04-quick-issue-from-warehouse-detail.png",
+  "evidence/followup5-2026-12-21/f05-continue-quick/1440x1000/04-quick-stocktake-from-warehouse-detail.png"
+ ],
+ "metrics": {
+  "S-F87-06": {
+   "beforeClicks": 2,
+   "afterClicks": 1,
+   "beforeSelections": 1,
+   "afterSelections": 0,
+   "url": "/settings/apps/inventory/stock-card?sku=QA4-SKU-NONE&warehouse=QA4-W1"
+  },
+  "S-F87-05": {
+   "beforeClicks": 5,
+   "afterClicks": 2,
+   "beforeSelections": 1,
+   "afterSelections": 0,
+   "targets": [
+    {
+     "btn": "inventory-warehouse-btn-quick-receipt",
+     "url": "/settings/apps/inventory/receipts?warehouse=QA4-W1&drawer=create&kind=receipt",
+     "wh": "QA4-W1",
+     "ok": true
+    },
+    {
+     "btn": "inventory-warehouse-btn-quick-issue",
+     "url": "/settings/apps/inventory/issues?warehouse=QA4-W1&drawer=create&kind=issue",
+     "wh": "QA4-W1",
+     "ok": true
+    },
+    {
+     "btn": "inventory-warehouse-btn-quick-stocktake",
+     "url": "/settings/apps/inventory/stocktakes?warehouse=QA4-W1&drawer=create&kind=stocktake",
+     "wh": "QA4-W1",
+     "ok": true
+    }
+   ]
+  }
+ },
+ "notes": [],
+ "homeQuick": {
+  "receipt": {
+   "url": "/settings/apps/inventory/receipts?warehouse=QA4-W1&drawer=create&kind=receipt",
+   "wh": "QA4-W1",
+   "ok": true
+  },
+  "issue": {
+   "url": "/settings/apps/inventory/issues?warehouse=QA4-W1&drawer=create&kind=issue",
+   "wh": "QA4-W1",
+   "ok": true
+  },
+  "transfer": {
+   "url": "/settings/apps/inventory/transfers?warehouse=QA4-W1&drawer=create&kind=transfer",
+   "wh": "QA4-W1",
+   "ok": true
+  },
+  "stocktake": {
+   "url": "/settings/apps/inventory/stocktakes?warehouse=QA4-W1&drawer=create&kind=stocktake",
+   "wh": "QA4-W1",
+   "ok": true
+  }
+ },
+ "scanAllRows": {
+  "count": 6,
+  "dupIds": [
+   [
+    "inventory-home-scan-result-BIN_CODE-QA4-B1",
+    6
+   ]
+  ],
+  "rows": [
+   {
+    "id": "inventory-home-scan-result-BIN_CODE-QA4-B1",
+    "text": "Mã ô kệQA4-B1 · Kho: QA4-W3"
+   },
+   {
+    "id": "inventory-home-scan-result-BIN_CODE-QA4-B1",
+    "text": "Mã ô kệQA4-B1 · Kho: QA4-W4"
+   },
+   {
+    "id": "inventory-home-scan-result-BIN_CODE-QA4-B1",
+    "text": "Mã ô kệQA4-B1 · Kho: QA4-W2"
+   },
+   {
+    "id": "inventory-home-scan-result-BIN_CODE-QA4-B1",
+    "text": "Mã ô kệQA4-B1 · Kho: QA4-RT2-WBQIF"
+   },
+   {
+    "id": "inventory-home-scan-result-BIN_CODE-QA4-B1",
+    "text": "Mã ô kệQA4-B1 · Kho: QA4-RT1-W8U48"
+   },
+   {
+    "id": "inventory-home-scan-result-BIN_CODE-QA4-B1",
+    "text": "Mã ô kệQA4-B1 · Kho: QA4-RT1-WKLSW"
+   }
+  ]
+ },
+ "quickMatrix": {
+  "V4": {
+   "st": {
+    "inventory-warehouse-btn-quick-receipt": true,
+    "inventory-warehouse-btn-quick-issue": true,
+    "inventory-warehouse-btn-quick-stocktake": true,
+    "inventory-warehouse-btn-quick-stock": true
+   },
+   "consoleClean": true
+  },
+  "V2": {
+   "st": {
+    "inventory-warehouse-btn-quick-receipt": false,
+    "inventory-warehouse-btn-quick-issue": false,
+    "inventory-warehouse-btn-quick-stocktake": true,
+    "inventory-warehouse-btn-quick-stock": true
+   },
+   "consoleClean": true
+  },
+  "V1": {
+   "st": {
+    "inventory-warehouse-btn-quick-receipt": false,
+    "inventory-warehouse-btn-quick-issue": false,
+    "inventory-warehouse-btn-quick-stocktake": false,
+    "inventory-warehouse-btn-quick-stock": true
+   },
+   "consoleClean": true
+  }
+ },
+ "finishedAt": "2026-12-21T17:50:22.150Z",
+ "fail": [
+  "scan.result_row_ids_unique_in_dom"
+ ],
+ "passCount": 20,
+ "failCount": 1
+}

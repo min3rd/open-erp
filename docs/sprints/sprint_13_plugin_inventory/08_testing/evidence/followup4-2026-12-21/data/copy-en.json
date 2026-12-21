@@ -1,0 +1,887 @@
+{
+ "at": "2026-12-21T12:07:33.747Z",
+ "en": {
+  "inventory-warehouses": {
+   "path": "/settings/apps/inventory/warehouses",
+   "lang": "en",
+   "h1": [
+    {
+     "id": "inventory-warehouse-title",
+     "text": "WAREHOUSES"
+    }
+   ],
+   "subs": [],
+   "infos": [],
+   "placeholders": [
+    {
+     "id": "inventory-warehouse-filter-q",
+     "ph": "Search"
+    }
+   ],
+   "textHits": [],
+   "attrHits": [],
+   "rawKeys": [],
+   "emojis": [],
+   "textSample": [
+    "ERP",
+    "Open-ERP",
+    "/",
+    "QA S22 Demo",
+    "TENANT_ADMIN",
+    "Q",
+    "QA Admin",
+    "Administration",
+    "Role & Permission Management",
+    "Data",
+    "Sample Records (Data Permission)",
+    "System",
+    "System settings",
+    "Module management",
+    "Attendance & Timesheet",
+    "Catalogue",
+    "Document Template Studio",
+    "Employees",
+    "Form Builder",
+    "Notifications",
+    "Inventory management",
+    "Warehouses",
+    "Stock keeping units",
+    "Stock balances",
+    "Goods receipt"
+   ],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "shot": "evidence/followup4-2026-12-21/f04-copy-b/1440x1000/en-inventory-warehouses.png"
+  },
+  "inventory-policy": {
+   "path": "/settings/apps/inventory/policy",
+   "lang": "en",
+   "h1": [
+    {
+     "id": "inventory-policy-title",
+     "text": "WAREHOUSE POLICY"
+    }
+   ],
+   "subs": [],
+   "infos": [
+    {
+     "id": "inventory-policy-info",
+     "tag": "span",
+     "title": "Tenant default policy; each warehouse can override negative stock, QC and bin mode",
+     "aria": "Tenant default policy; each warehouse can override negative stock, QC and bin mode"
+    }
+   ],
+   "placeholders": [
+    {
+     "id": "inventory-policy-input-near-expiry-days",
+     "ph": ""
+    },
+    {
+     "id": "inventory-policy-input-stale-transit-days",
+     "ph": ""
+    },
+    {
+     "id": "inventory-policy-input-costing-method",
+     "ph": ""
+    }
+   ],
+   "textHits": [],
+   "attrHits": [],
+   "rawKeys": [],
+   "emojis": [],
+   "textSample": [
+    "ERP",
+    "Open-ERP",
+    "/",
+    "QA S22 Demo",
+    "TENANT_ADMIN",
+    "Q",
+    "QA Admin",
+    "Administration",
+    "Role & Permission Management",
+    "Data",
+    "Sample Records (Data Permission)",
+    "System",
+    "System settings",
+    "Module management",
+    "Attendance & Timesheet",
+    "Catalogue",
+    "Document Template Studio",
+    "Employees",
+    "Form Builder",
+    "Notifications",
+    "Inventory management",
+    "Warehouses",
+    "Stock keeping units",
+    "Stock balances",
+    "Goods receipt"
+   ],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "shot": "evidence/followup4-2026-12-21/f04-copy-b/1440x1000/en-inventory-policy.png"
+  },
+  "employee": {
+   "path": "/settings/apps/employee",
+   "lang": "en",
+   "h1": [
+    {
+     "id": "employee-screen-title",
+     "text": "EMPLOYEES"
+    }
+   ],
+   "subs": [],
+   "infos": [
+    {
+     "id": "employee-screen-info",
+     "tag": "span",
+     "title": "Employee list",
+     "aria": "Employee list"
+    }
+   ],
+   "placeholders": [
+    {
+     "id": "employee-list-search",
+     "ph": "Search by code, name, email or phone"
+    }
+   ],
+   "textHits": [],
+   "attrHits": [],
+   "rawKeys": [],
+   "emojis": [],
+   "textSample": [
+    "ERP",
+    "Open-ERP",
+    "/",
+    "QA S22 Demo",
+    "TENANT_ADMIN",
+    "Q",
+    "QA Admin",
+    "Administration",
+    "Role & Permission Management",
+    "Data",
+    "Sample Records (Data Permission)",
+    "System",
+    "System settings",
+    "Module management",
+    "Attendance & Timesheet",
+    "Catalogue",
+    "Document Template Studio",
+    "Employees",
+    "Form Builder",
+    "Notifications",
+    "Inventory management",
+    "Warehouses",
+    "Stock keeping units",
+    "Stock balances",
+    "Goods receipt"
+   ],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": []
+  },
+  "workflow": {
+   "path": "/settings/apps/workflow",
+   "lang": "en",
+   "h1": [
+    {
+     "id": "workflow-screen-title",
+     "text": "APPROVAL WORKFLOWS"
+    }
+   ],
+   "subs": [],
+   "infos": [
+    {
+     "id": "workflow-screen-info",
+     "tag": "span",
+     "title": "Task inbox, flow designer and run monitoring.",
+     "aria": "Task inbox, flow designer and run monitoring."
+    }
+   ],
+   "placeholders": [
+    {
+     "id": "workflow-screen-inp-1",
+     "ph": "Search tasks..."
+    }
+   ],
+   "textHits": [],
+   "attrHits": [],
+   "rawKeys": [],
+   "emojis": [],
+   "textSample": [
+    "ERP",
+    "Open-ERP",
+    "/",
+    "QA S22 Demo",
+    "TENANT_ADMIN",
+    "Q",
+    "QA Admin",
+    "Administration",
+    "Role & Permission Management",
+    "Data",
+    "Sample Records (Data Permission)",
+    "System",
+    "System settings",
+    "Module management",
+    "Attendance & Timesheet",
+    "Catalogue",
+    "Document Template Studio",
+    "Employees",
+    "Form Builder",
+    "Notifications",
+    "Inventory management",
+    "Warehouses",
+    "Stock keeping units",
+    "Stock balances",
+    "Goods receipt"
+   ],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "shot": "evidence/followup4-2026-12-21/f04-copy-b/1440x1000/en-workflow.png"
+  },
+  "form": {
+   "path": "/settings/apps/form",
+   "lang": "en",
+   "h1": [
+    {
+     "id": "form-screen-title",
+     "text": "FORM BUILDER"
+    }
+   ],
+   "subs": [],
+   "infos": [
+    {
+     "id": "form-screen-info",
+     "tag": "span",
+     "title": "Design and operate data-collection forms.",
+     "aria": "Design and operate data-collection forms."
+    }
+   ],
+   "placeholders": [
+    {
+     "id": "form-screen-inp-1",
+     "ph": "Search forms by title or slug..."
+    }
+   ],
+   "textHits": [],
+   "attrHits": [],
+   "rawKeys": [],
+   "emojis": [],
+   "textSample": [
+    "ERP",
+    "Open-ERP",
+    "/",
+    "QA S22 Demo",
+    "TENANT_ADMIN",
+    "Q",
+    "QA Admin",
+    "Administration",
+    "Role & Permission Management",
+    "Data",
+    "Sample Records (Data Permission)",
+    "System",
+    "System settings",
+    "Module management",
+    "Attendance & Timesheet",
+    "Catalogue",
+    "Document Template Studio",
+    "Employees",
+    "Form Builder",
+    "Notifications",
+    "Inventory management",
+    "Warehouses",
+    "Stock keeping units",
+    "Stock balances",
+    "Goods receipt"
+   ],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": []
+  },
+  "attendance": {
+   "path": "/settings/apps/attendance?tab=self&page=0&size=100",
+   "lang": "en",
+   "h1": [
+    {
+     "id": "attendance-screen-title",
+     "text": "ATTENDANCE & TIMESHEET"
+    }
+   ],
+   "subs": [],
+   "infos": [
+    {
+     "id": "attendance-screen-info",
+     "tag": "span",
+     "title": "Multi-source punch, shifts, requests, leave ledger, and payroll timesheets.",
+     "aria": "Multi-source punch, shifts, requests, leave ledger, and payroll timesheets."
+    }
+   ],
+   "placeholders": [],
+   "textHits": [],
+   "attrHits": [],
+   "rawKeys": [],
+   "emojis": [],
+   "textSample": [
+    "ERP",
+    "Open-ERP",
+    "/",
+    "QA S22 Demo",
+    "TENANT_ADMIN",
+    "Q",
+    "QA Admin",
+    "Administration",
+    "Role & Permission Management",
+    "Data",
+    "Sample Records (Data Permission)",
+    "System",
+    "System settings",
+    "Module management",
+    "Attendance & Timesheet",
+    "Catalogue",
+    "Document Template Studio",
+    "Employees",
+    "Form Builder",
+    "Notifications",
+    "Inventory management",
+    "Warehouses",
+    "Stock keeping units",
+    "Stock balances",
+    "Goods receipt"
+   ],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": []
+  },
+  "catalog": {
+   "path": "/settings/apps/catalog/all/-/100/1/-/list",
+   "lang": "en",
+   "h1": [
+    {
+     "id": "catalog-admin-title",
+     "text": "CATALOGUE"
+    }
+   ],
+   "subs": [],
+   "infos": [],
+   "placeholders": [
+    {
+     "id": "catalog-admin-type-search",
+     "ph": "Search types…"
+    },
+    {
+     "id": "catalog-admin-search",
+     "ph": "Search code/name…"
+    },
+    {
+     "id": "catalog-admin-filter-as-of",
+     "ph": "dd/mm/yyyy"
+    }
+   ],
+   "textHits": [],
+   "attrHits": [],
+   "rawKeys": [],
+   "emojis": [],
+   "textSample": [
+    "ERP",
+    "Open-ERP",
+    "/",
+    "QA S22 Demo",
+    "TENANT_ADMIN",
+    "Q",
+    "QA Admin",
+    "Administration",
+    "Role & Permission Management",
+    "Data",
+    "Sample Records (Data Permission)",
+    "System",
+    "System settings",
+    "Module management",
+    "Attendance & Timesheet",
+    "Catalogue",
+    "Document Template Studio",
+    "Employees",
+    "Form Builder",
+    "Notifications",
+    "Inventory management",
+    "Warehouses",
+    "Stock keeping units",
+    "Stock balances",
+    "Goods receipt"
+   ],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": []
+  },
+  "document-template": {
+   "path": "/settings/apps/document-template",
+   "lang": "en",
+   "h1": [
+    {
+     "id": "doctpl-templates-title",
+     "text": "TEMPLATES"
+    }
+   ],
+   "subs": [],
+   "infos": [
+    {
+     "id": "doctpl-templates-info",
+     "tag": "span",
+     "title": "Each row is a document template; right-click for actions.",
+     "aria": "Each row is a document template; right-click for actions."
+    }
+   ],
+   "placeholders": [
+    {
+     "id": "doctpl-templates-search",
+     "ph": "Search template code or name…"
+    }
+   ],
+   "textHits": [],
+   "attrHits": [],
+   "rawKeys": [],
+   "emojis": [],
+   "textSample": [
+    "ERP",
+    "Open-ERP",
+    "/",
+    "QA S22 Demo",
+    "TENANT_ADMIN",
+    "Q",
+    "QA Admin",
+    "Administration",
+    "Role & Permission Management",
+    "Data",
+    "Sample Records (Data Permission)",
+    "System",
+    "System settings",
+    "Module management",
+    "Attendance & Timesheet",
+    "Catalogue",
+    "Document Template Studio",
+    "Employees",
+    "Form Builder",
+    "Notifications",
+    "Inventory management",
+    "Warehouses",
+    "Stock keeping units",
+    "Stock balances",
+    "Goods receipt"
+   ],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "shot": "evidence/followup4-2026-12-21/f04-copy-b/1440x1000/en-document-template.png"
+  },
+  "in-app-notification": {
+   "path": "/settings/apps/in-app-notification",
+   "lang": "en",
+   "h1": [
+    {
+     "id": "in-app-notification-screen-title",
+     "text": "NOTIFICATIONS"
+    }
+   ],
+   "subs": [],
+   "infos": [],
+   "placeholders": [],
+   "textHits": [],
+   "attrHits": [],
+   "rawKeys": [],
+   "emojis": [],
+   "textSample": [
+    "ERP",
+    "Open-ERP",
+    "/",
+    "QA S22 Demo",
+    "TENANT_ADMIN",
+    "Q",
+    "QA Admin",
+    "Administration",
+    "Role & Permission Management",
+    "Data",
+    "Sample Records (Data Permission)",
+    "System",
+    "System settings",
+    "Module management",
+    "Attendance & Timesheet",
+    "Catalogue",
+    "Document Template Studio",
+    "Employees",
+    "Form Builder",
+    "Notifications",
+    "Inventory management",
+    "Warehouses",
+    "Stock keeping units",
+    "Stock balances",
+    "Goods receipt"
+   ],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": []
+  },
+  "org-structure": {
+   "path": "/settings/apps/org-structure",
+   "lang": "en",
+   "h1": [
+    {
+     "id": "organization-org-screen-title",
+     "text": "ORGANIZATIONAL STRUCTURE"
+    }
+   ],
+   "subs": [],
+   "infos": [
+    {
+     "id": "organization-org-screen-info",
+     "tag": "span",
+     "title": "Organization chart",
+     "aria": "Organization chart"
+    }
+   ],
+   "placeholders": [],
+   "textHits": [],
+   "attrHits": [],
+   "rawKeys": [],
+   "emojis": [],
+   "textSample": [
+    "ERP",
+    "Open-ERP",
+    "/",
+    "QA S22 Demo",
+    "TENANT_ADMIN",
+    "Q",
+    "QA Admin",
+    "Administration",
+    "Role & Permission Management",
+    "Data",
+    "Sample Records (Data Permission)",
+    "System",
+    "System settings",
+    "Module management",
+    "Attendance & Timesheet",
+    "Catalogue",
+    "Document Template Studio",
+    "Employees",
+    "Form Builder",
+    "Notifications",
+    "Inventory management",
+    "Warehouses",
+    "Stock keeping units",
+    "Stock balances",
+    "Goods receipt"
+   ],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": []
+  },
+  "office-webapp": {
+   "path": "/settings/apps/office-webapp",
+   "lang": "en",
+   "h1": [
+    {
+     "id": "office-webapp-title",
+     "text": "Office WebApp"
+    }
+   ],
+   "subs": [],
+   "infos": [],
+   "placeholders": [
+    {
+     "id": null,
+     "ph": "Search commands (Alt+Q)"
+    }
+   ],
+   "textHits": [],
+   "attrHits": [],
+   "rawKeys": [],
+   "emojis": [],
+   "textSample": [
+    "ERP",
+    "Open-ERP",
+    "/",
+    "QA S22 Demo",
+    "TENANT_ADMIN",
+    "Q",
+    "QA Admin",
+    "Administration",
+    "Role & Permission Management",
+    "Data",
+    "Sample Records (Data Permission)",
+    "System",
+    "System settings",
+    "Module management",
+    "Attendance & Timesheet",
+    "Catalogue",
+    "Document Template Studio",
+    "Employees",
+    "Form Builder",
+    "Notifications",
+    "Inventory management",
+    "Warehouses",
+    "Stock keeping units",
+    "Stock balances",
+    "Goods receipt"
+   ],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "shot": "evidence/followup4-2026-12-21/f04-copy-b/1440x1000/en-office-webapp.png"
+  },
+  "core-roles": {
+   "path": "/settings/roles/all/-/100/1/-/list",
+   "lang": "en",
+   "h1": [
+    {
+     "id": "settings-roles-title",
+     "text": "ROLE & PERMISSION MANAGEMENT"
+    }
+   ],
+   "subs": [],
+   "infos": [],
+   "placeholders": [
+    {
+     "id": "settings-roles-search",
+     "ph": "Search roles..."
+    }
+   ],
+   "textHits": [],
+   "attrHits": [],
+   "rawKeys": [],
+   "emojis": [],
+   "textSample": [
+    "ERP",
+    "Open-ERP",
+    "/",
+    "QA S22 Demo",
+    "TENANT_ADMIN",
+    "Q",
+    "QA Admin",
+    "Administration",
+    "Role & Permission Management",
+    "Data",
+    "Sample Records (Data Permission)",
+    "System",
+    "System settings",
+    "Module management",
+    "Attendance & Timesheet",
+    "Catalogue",
+    "Document Template Studio",
+    "Employees",
+    "Form Builder",
+    "Notifications",
+    "Inventory management",
+    "Warehouses",
+    "Stock keeping units",
+    "Stock balances",
+    "Goods receipt"
+   ],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "shot": "evidence/followup4-2026-12-21/f04-copy-b/1440x1000/en-core-roles.png"
+  },
+  "core-modules": {
+   "path": "/settings/modules",
+   "lang": "en",
+   "h1": [
+    {
+     "id": "module-admin-title",
+     "text": "MODULE MANAGEMENT"
+    }
+   ],
+   "subs": [],
+   "infos": [
+    {
+     "id": "module-admin-help-icon",
+     "tag": "span",
+     "title": "Enable or disable modules for your tenant. Disabling a module hides its menu but keeps the data.",
+     "aria": "Enable or disable modules for your tenant. Disabling a module hides its menu but keeps the data."
+    }
+   ],
+   "placeholders": [
+    {
+     "id": "module-admin-search",
+     "ph": "Search by module name or key"
+    }
+   ],
+   "textHits": [],
+   "attrHits": [],
+   "rawKeys": [],
+   "emojis": [],
+   "textSample": [
+    "ERP",
+    "Open-ERP",
+    "/",
+    "QA S22 Demo",
+    "TENANT_ADMIN",
+    "Q",
+    "QA Admin",
+    "Administration",
+    "Role & Permission Management",
+    "Data",
+    "Sample Records (Data Permission)",
+    "System",
+    "System settings",
+    "Module management",
+    "Attendance & Timesheet",
+    "Catalogue",
+    "Document Template Studio",
+    "Employees",
+    "Form Builder",
+    "Notifications",
+    "Inventory management",
+    "Warehouses",
+    "Stock keeping units",
+    "Stock balances",
+    "Goods receipt"
+   ],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": []
+  },
+  "core-dashboard": {
+   "path": "/dashboard",
+   "lang": "en",
+   "h1": [
+    {
+     "id": "dashboard-title",
+     "text": "WELCOME BACK, QA ADMIN"
+    }
+   ],
+   "subs": [
+    {
+     "id": "dashboard-subtitle",
+     "text": "Workspace: QA S22 Demo (slug: qa-s22-demo)"
+    }
+   ],
+   "infos": [],
+   "placeholders": [],
+   "textHits": [],
+   "attrHits": [],
+   "rawKeys": [],
+   "emojis": [],
+   "textSample": [
+    "ERP",
+    "Open-ERP",
+    "/",
+    "QA S22 Demo",
+    "TENANT_ADMIN",
+    "Q",
+    "QA Admin",
+    "Welcome back, QA Admin",
+    "Workspace: QA S22 Demo (slug: qa-s22-demo)",
+    "Account Settings",
+    "Workspace is ready",
+    "100% DONE",
+    "[FEAT-01]",
+    "Active",
+    "Individual / Freelancer",
+    "Choose the workspace plan that fits your business needs",
+    "[FEAT-02]",
+    "Active",
+    "Company / Enterprise",
+    "Company Name",
+    "[FEAT-03]",
+    "Active",
+    "Sign In to Open-ERP",
+    "Your account belongs to multiple workspaces. Select one to proceed:",
+    "[FEAT-04]"
+   ],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": []
+  }
+ },
+ "switch": {
+  "login": {
+   "before": {
+    "h1": "ĐĂNG NHẬP HỆ THỐNG",
+    "lang": null
+   },
+   "afterEn": {
+    "h1": "SIGN IN TO OPEN-ERP",
+    "lang": "en"
+   },
+   "afterVi": {
+    "h1": "ĐĂNG NHẬP HỆ THỐNG",
+    "lang": "vi"
+   }
+  },
+  "userMenu": {
+   "before": {
+    "h1": "DANH MỤC KHO",
+    "lang": "vi"
+   },
+   "hasLang": true,
+   "afterEn": {
+    "h1": "WAREHOUSES",
+    "lang": "en"
+   },
+   "afterVi": {
+    "h1": "WAREHOUSES",
+    "lang": "en"
+   }
+  }
+ },
+ "summary": {
+  "enScreens": 14,
+  "enCopyHits": [],
+  "enErrors": [],
+  "switchLogin": {
+   "before": {
+    "h1": "ĐĂNG NHẬP HỆ THỐNG",
+    "lang": null
+   },
+   "afterEn": {
+    "h1": "SIGN IN TO OPEN-ERP",
+    "lang": "en"
+   },
+   "afterVi": {
+    "h1": "ĐĂNG NHẬP HỆ THỐNG",
+    "lang": "vi"
+   }
+  },
+  "switchUser": {
+   "before": {
+    "h1": "DANH MỤC KHO",
+    "lang": "vi"
+   },
+   "hasLang": true,
+   "afterEn": {
+    "h1": "WAREHOUSES",
+    "lang": "en"
+   },
+   "afterVi": {
+    "h1": "WAREHOUSES",
+    "lang": "en"
+   }
+  }
+ },
+ "tooltipsVi": {
+  "policy-info": {
+   "title": "Chính sách mặc định của tenant; từng kho có thể ghi đè cho phép tồn âm, yêu cầu QC và chế độ ô kệ",
+   "text": ""
+  },
+  "workflow-info": {
+   "title": "Hộp thư việc, thiết kế luồng và theo dõi lượt chạy.",
+   "text": ""
+  },
+  "form-info": {
+   "title": "Thiết kế và vận hành biểu mẫu thu thập dữ liệu.",
+   "text": ""
+  },
+  "attendance-info": {
+   "title": "Chấm công đa nguồn, ca kíp, đơn từ, sổ cái phép và bảng công tính lương.",
+   "text": ""
+  },
+  "doctpl-info": {
+   "title": "Mỗi dòng là một mẫu tài liệu; chuột phải để mở thao tác.",
+   "text": ""
+  },
+  "inventory-home-info": {
+   "title": "Việc cần xử lý và số liệu tổng hợp theo quyền và phạm vi kho được phân quyền",
+   "text": ""
+  }
+ }
+}

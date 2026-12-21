@@ -12,7 +12,7 @@
 
     @if (mode() === 'create') {
       <div id="inventory-warehouse-detail-form" class="space-y-1.5">
-        <div class="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+        <app-form-grid gridId="inventory-warehouse-drawer-create-grid" columns="2">
           <app-sharp-input
             inputId="inventory-warehouse-drawer-input-code"
             type="text"
@@ -43,21 +43,17 @@
             [value]="nameEn()"
             (valueChange)="nameEn.set($event)"
           />
-          <div>
-            <app-sharp-select
-              inputId="inventory-warehouse-drawer-input-branch"
-              [label]="'inventory.warehouse.field.branch' | translate"
-              [options]="branchOptions()"
-              [value]="branchId()"
-              [disabled]="!branchesAvailable()"
-              [error]="fieldError('branch_id')"
-              errorId="inventory-warehouse-drawer-input-branch-error"
-              (valueChange)="branchId.set($event)"
-            />
-            @if (!branchesAvailable()) {
-              <p class="text-[11px] text-muted">{{ 'inventory.branch.unavailable' | translate }}</p>
-            }
-          </div>
+          <app-sharp-select
+            inputId="inventory-warehouse-drawer-input-branch"
+            [label]="'inventory.warehouse.field.branch' | translate"
+            [hint]="!branchesAvailable() ? ('inventory.branch.unavailable' | translate) : ''"
+            [options]="branchOptions()"
+            [value]="branchId()"
+            [disabled]="!branchesAvailable()"
+            [error]="fieldError('branch_id')"
+            errorId="inventory-warehouse-drawer-input-branch-error"
+            (valueChange)="branchId.set($event)"
+          />
           <app-sharp-select
             inputId="inventory-warehouse-drawer-input-type"
             [label]="'inventory.warehouse.field.type' | translate"
@@ -67,41 +63,34 @@
             errorId="inventory-warehouse-drawer-input-type-error"
             (valueChange)="warehouseType.set($event)"
           />
-          <div>
-            <app-sharp-select
-              inputId="inventory-warehouse-drawer-input-bin-mode"
-              [label]="'inventory.warehouse.field.bin_mode' | translate"
-              [options]="binModeOptions"
-              [value]="binMode()"
-              [error]="fieldError('bin_mode')"
-              errorId="inventory-warehouse-drawer-input-bin-mode-error"
-              (valueChange)="binMode.set($event)"
-            />
-            <p class="text-[11px] text-muted">{{ 'inventory.warehouse.field.bin_mode_hint' | translate }}</p>
-          </div>
-          <div class="flex items-center gap-2">
-            <app-sharp-toggle
-              buttonId="inventory-warehouse-drawer-input-allow-negative"
-              [checked]="allowNegative()"
-              [ariaLabel]="'inventory.warehouse.field.allow_negative' | translate"
-              [title]="'inventory.warehouse.field.allow_negative' | translate"
-              size="touch"
-              (checkedChange)="allowNegative.set($event)"
-            />
-            <span class="text-[11px] text-muted">{{ 'inventory.warehouse.field.allow_negative' | translate }}</span>
-          </div>
-          <div class="flex items-center gap-2">
-            <app-sharp-toggle
-              buttonId="inventory-warehouse-drawer-input-require-qc"
-              [checked]="requireQc()"
-              [ariaLabel]="'inventory.warehouse.field.require_qc' | translate"
-              [title]="'inventory.warehouse.field.require_qc' | translate"
-              size="touch"
-              (checkedChange)="requireQc.set($event)"
-            />
-            <span class="text-[11px] text-muted">{{ 'inventory.warehouse.field.require_qc' | translate }}</span>
-          </div>
-        </div>
+          <app-sharp-select
+            inputId="inventory-warehouse-drawer-input-bin-mode"
+            [label]="'inventory.warehouse.field.bin_mode' | translate"
+            [options]="binModeOptions"
+            [value]="binMode()"
+            [error]="fieldError('bin_mode')"
+            errorId="inventory-warehouse-drawer-input-bin-mode-error"
+            infoTooltipKey="inventory.warehouse.field.bin_mode_hint"
+            infoTooltipId="inventory-warehouse-drawer-bin-mode-info"
+            (valueChange)="binMode.set($event)"
+          />
+          <app-sharp-toggle
+            buttonId="inventory-warehouse-drawer-input-allow-negative"
+            labelId="inventory-warehouse-drawer-allow-negative-label"
+            [label]="'inventory.warehouse.field.allow_negative' | translate"
+            [checked]="allowNegative()"
+            size="touch"
+            (checkedChange)="allowNegative.set($event)"
+          />
+          <app-sharp-toggle
+            buttonId="inventory-warehouse-drawer-input-require-qc"
+            labelId="inventory-warehouse-drawer-require-qc-label"
+            [label]="'inventory.warehouse.field.require_qc' | translate"
+            [checked]="requireQc()"
+            size="touch"
+            (checkedChange)="requireQc.set($event)"
+          />
+        </app-form-grid>
 
         <app-inventory-warehouse-map
           [latitude]="latitude()"
@@ -143,7 +132,7 @@
       @if (tab() === 'info') {
         @if (editMode()) {
           <div id="inventory-warehouse-edit-form" class="space-y-1.5">
-            <div class="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+            <app-form-grid gridId="inventory-warehouse-drawer-edit-grid" columns="2">
               <app-sharp-input inputId="inventory-warehouse-drawer-input-code" type="text" [label]="'inventory.warehouse.field.code' | translate" [value]="w.code" [disabled]="true" />
               <app-sharp-input
                 inputId="inventory-warehouse-drawer-input-name"
@@ -159,6 +148,7 @@
               <app-sharp-select
                 inputId="inventory-warehouse-drawer-input-branch"
                 [label]="'inventory.warehouse.field.branch' | translate"
+                [hint]="!branchesAvailable() ? ('inventory.branch.unavailable' | translate) : ''"
                 [options]="branchOptions()"
                 [value]="branchId()"
                 [disabled]="!branchesAvailable()"
@@ -166,15 +156,23 @@
                 errorId="inventory-warehouse-drawer-input-branch-error"
                 (valueChange)="branchId.set($event)"
               />
-              <div class="flex items-center gap-2">
-                <app-sharp-toggle buttonId="inventory-warehouse-drawer-input-allow-negative" [checked]="allowNegative()" [ariaLabel]="'inventory.warehouse.field.allow_negative' | translate" size="touch" (checkedChange)="allowNegative.set($event)" />
-                <span class="text-[11px] text-muted">{{ 'inventory.warehouse.field.allow_negative' | translate }}</span>
-              </div>
-              <div class="flex items-center gap-2">
-                <app-sharp-toggle buttonId="inventory-warehouse-drawer-input-require-qc" [checked]="requireQc()" [ariaLabel]="'inventory.warehouse.field.require_qc' | translate" size="touch" (checkedChange)="requireQc.set($event)" />
-                <span class="text-[11px] text-muted">{{ 'inventory.warehouse.field.require_qc' | translate }}</span>
-              </div>
-            </div>
+              <app-sharp-toggle
+                buttonId="inventory-warehouse-drawer-input-allow-negative"
+                labelId="inventory-warehouse-drawer-allow-negative-label"
+                [label]="'inventory.warehouse.field.allow_negative' | translate"
+                [checked]="allowNegative()"
+                size="touch"
+                (checkedChange)="allowNegative.set($event)"
+              />
+              <app-sharp-toggle
+                buttonId="inventory-warehouse-drawer-input-require-qc"
+                labelId="inventory-warehouse-drawer-require-qc-label"
+                [label]="'inventory.warehouse.field.require_qc' | translate"
+                [checked]="requireQc()"
+                size="touch"
+                (checkedChange)="requireQc.set($event)"
+              />
+            </app-form-grid>
 
             <app-inventory-warehouse-map
               [latitude]="latitude()"
@@ -188,9 +186,15 @@
               (cleared)="onLocationCleared()"
             />
 
-            <p class="text-[11px] text-muted" [title]="'inventory.warehouse.field.immutable_hint' | translate">
-              {{ 'inventory.warehouse.field.type' | translate }}: {{ ('enum.inventory.warehouse_type.' + w.warehouse_type) | translate }} ·
-              {{ 'inventory.warehouse.field.bin_mode' | translate }}: {{ ('enum.inventory.bin_mode.' + w.bin_mode) | translate }}
+            <p class="flex flex-wrap items-center gap-1 text-[11px] text-muted">
+              <span>
+                {{ 'inventory.warehouse.field.type' | translate }}: {{ ('enum.inventory.warehouse_type.' + w.warehouse_type) | translate }} ·
+                {{ 'inventory.warehouse.field.bin_mode' | translate }}: {{ ('enum.inventory.bin_mode.' + w.bin_mode) | translate }}
+              </span>
+              <app-info-tooltip
+                infoId="inventory-warehouse-drawer-immutable-info"
+                tooltipKey="inventory.warehouse.field.immutable_hint"
+              />
             </p>
           </div>
         } @else {
@@ -391,38 +395,70 @@
     }
   </div>
 
-  <div drawer-footer class="flex flex-wrap items-center gap-2">
-    @if (mode() === 'create') {
-      <app-sharp-button buttonId="inventory-warehouse-drawer-save" size="sm" shape="sharp" variant="primary" [disabled]="busy() || !canManage()" (clicked)="save()">
-        {{ 'PLUGIN_ACTION_SAVE' | translate }}
-      </app-sharp-button>
-    } @else if (warehouse(); as w) {
-      @if (editMode()) {
-        <app-sharp-button buttonId="inventory-warehouse-drawer-save" size="sm" shape="sharp" variant="primary" [disabled]="busy()" (clicked)="save()">
+  <div drawer-footer>
+    <app-form-actions actionsId="inventory-warehouse-drawer-actions">
+      @if (mode() === 'create') {
+        <app-sharp-button buttonId="inventory-warehouse-drawer-close" size="sm" shape="sharp" variant="outline" (clicked)="requestClose()">
+          {{ 'COMMON_CLOSE' | translate }}
+        </app-sharp-button>
+        <app-sharp-button buttonId="inventory-warehouse-drawer-save" size="sm" shape="sharp" variant="primary" [disabled]="busy() || !canManage()" (clicked)="save()">
           {{ 'PLUGIN_ACTION_SAVE' | translate }}
         </app-sharp-button>
-        <app-sharp-button buttonId="inventory-warehouse-drawer-btn-cancel-edit" size="sm" shape="sharp" variant="outline" (clicked)="cancelEdit()">
-          {{ 'COMMON_CANCEL' | translate }}
-        </app-sharp-button>
+      } @else if (warehouse(); as w) {
+        @if (editMode()) {
+          <app-sharp-button buttonId="inventory-warehouse-drawer-btn-cancel-edit" size="sm" shape="sharp" variant="outline" (clicked)="cancelEdit()">
+            {{ 'COMMON_CANCEL' | translate }}
+          </app-sharp-button>
+          <app-sharp-button buttonId="inventory-warehouse-drawer-close" size="sm" shape="sharp" variant="outline" (clicked)="requestClose()">
+            {{ 'COMMON_CLOSE' | translate }}
+          </app-sharp-button>
+          <app-sharp-button buttonId="inventory-warehouse-drawer-save" size="sm" shape="sharp" variant="primary" [disabled]="busy()" (clicked)="save()">
+            {{ 'PLUGIN_ACTION_SAVE' | translate }}
+          </app-sharp-button>
+        } @else {
+          @if (w.code) {
+            @if (canQuickReceipt()) {
+              <app-sharp-button buttonId="inventory-warehouse-btn-quick-receipt" size="sm" shape="sharp" variant="outline" (clicked)="quickReceipt()">
+                {{ 'inventory.warehouse.quick.receipt' | translate }}
+              </app-sharp-button>
+              <app-sharp-button buttonId="inventory-warehouse-btn-quick-issue" size="sm" shape="sharp" variant="outline" (clicked)="quickIssue()">
+                {{ 'inventory.warehouse.quick.issue' | translate }}
+              </app-sharp-button>
+            }
+            @if (canQuickStocktake()) {
+              <app-sharp-button buttonId="inventory-warehouse-btn-quick-stocktake" size="sm" shape="sharp" variant="outline" (clicked)="quickStocktake()">
+                {{ 'inventory.warehouse.quick.stocktake' | translate }}
+              </app-sharp-button>
+            }
+            @if (canQuickStock()) {
+              <app-sharp-button buttonId="inventory-warehouse-btn-quick-stock" size="sm" shape="sharp" variant="outline" (clicked)="quickStock()">
+                {{ 'inventory.warehouse.quick.stock' | translate }}
+              </app-sharp-button>
+            }
+          }
+          @if (canManage()) {
+            <app-sharp-button buttonId="inventory-warehouse-btn-edit" size="sm" shape="sharp" variant="outline" (clicked)="openEdit()">
+              {{ 'COMMON_EDIT' | translate }}
+            </app-sharp-button>
+            <app-sharp-button buttonId="inventory-warehouse-btn-status-toggle" size="sm" shape="sharp" variant="outline" (clicked)="openStatusConfirm()">
+              {{ 'inventory.warehouse.btn.status_toggle' | translate }}
+            </app-sharp-button>
+          }
+          @if (canReadAudit()) {
+            <app-sharp-button buttonId="inventory-warehouse-btn-audit" size="sm" shape="sharp" variant="outline" (clicked)="auditWarehouse()">
+              {{ 'inventory.action.audit' | translate }}
+            </app-sharp-button>
+          }
+          <app-sharp-button buttonId="inventory-warehouse-drawer-close" size="sm" shape="sharp" variant="outline" (clicked)="requestClose()">
+            {{ 'COMMON_CLOSE' | translate }}
+          </app-sharp-button>
+        }
       } @else {
-        @if (canManage()) {
-          <app-sharp-button buttonId="inventory-warehouse-btn-edit" size="sm" shape="sharp" variant="outline" (clicked)="openEdit()">
-            {{ 'COMMON_EDIT' | translate }}
-          </app-sharp-button>
-          <app-sharp-button buttonId="inventory-warehouse-btn-status-toggle" size="sm" shape="sharp" variant="outline" (clicked)="openStatusConfirm()">
-            {{ 'inventory.warehouse.btn.status_toggle' | translate }}
-          </app-sharp-button>
-        }
-        @if (canReadAudit()) {
-          <app-sharp-button buttonId="inventory-warehouse-btn-audit" size="sm" shape="sharp" variant="outline" (clicked)="auditWarehouse()">
-            {{ 'inventory.action.audit' | translate }}
-          </app-sharp-button>
-        }
+        <app-sharp-button buttonId="inventory-warehouse-drawer-close" size="sm" shape="sharp" variant="outline" (clicked)="requestClose()">
+          {{ 'COMMON_CLOSE' | translate }}
+        </app-sharp-button>
       }
-    }
-    <app-sharp-button buttonId="inventory-warehouse-drawer-close" size="sm" shape="sharp" variant="outline" (clicked)="requestClose()">
-      {{ 'COMMON_CLOSE' | translate }}
-    </app-sharp-button>
+    </app-form-actions>
   </div>
 </app-drawer>
 

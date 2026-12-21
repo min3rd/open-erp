@@ -1,11 +1,12 @@
 import { Component, computed, input, model } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { InfoTooltipComponent } from '../info-tooltip/info-tooltip.component';
 
 @Component({
   selector: 'app-sharp-textarea',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, InfoTooltipComponent],
   templateUrl: './sharp-textarea.component.html',
   host: { class: 'block' }
 })
@@ -16,6 +17,13 @@ export class SharpTextareaComponent {
   id = input<string>('');
   label = input<string>('');
   placeholder = input<string>('');
+  hint = input<string>('');
+  /** Optional accessible name for label-less textareas. */
+  ariaLabel = input<string>('');
+  /** Optional stable QA hook forwarded to the single native `<textarea>`. */
+  dataTestId = input<string>('');
+  infoTooltipKey = input<string>('');
+  infoTooltipId = input<string>('');
   rows = input<number>(3);
   maxlength = input<number | null>(null);
   error = input<string | null>(null);

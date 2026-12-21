@@ -6,12 +6,17 @@ import { firstValueFrom } from 'rxjs';
 import {
   BadgeComponent,
   DrawerComponent,
+  FormActionsComponent,
+  FormGridComponent,
   I18nService,
   IconComponent,
+  InputGroupComponent,
   SelectOption,
   SharpButtonComponent,
+  SharpInputComponent,
   SharpSelectComponent,
-  TranslatePipe,
+  SharpTextareaComponent,
+  TranslatePipe
 } from '@shared';
 import { DOCUMENT_FORMATS, DocumentFormat, TemplateSummary } from '../models/doctpl.model';
 import { DoctplLabelPipe } from '../pipes/doctpl-label.pipe';
@@ -33,7 +38,8 @@ const QUERY_KEYS = ['doctplDrawer', 'doctplStep', 'doctplRecordId', 'doctplTempl
   standalone: true,
   imports: [
     CommonModule, FormsModule, TranslatePipe, DoctplLabelPipe, BadgeComponent, DrawerComponent,
-    IconComponent, SharpButtonComponent, SharpSelectComponent,
+    IconComponent, SharpButtonComponent, SharpSelectComponent, SharpInputComponent, SharpTextareaComponent,
+    FormActionsComponent, FormGridComponent, InputGroupComponent,
   ],
   templateUrl: './output-drawer.component.html',
 })

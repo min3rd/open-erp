@@ -72,7 +72,7 @@ export class DrawerComponent {
   }
 
   panelClasses(): string {
-    const base = 'rounded-container bg-surface border-default shadow-2xl flex flex-col transform transition-transform ease-in-out duration-300 pb-[env(safe-area-inset-bottom)]';
+    const base = 'rounded-container bg-surface border-default shadow-2xl flex min-w-0 flex-col transform transition-transform ease-in-out duration-300 pb-[env(safe-area-inset-bottom)]';
     // Shift towards the inline-start only when another drawer is stacked ON TOP
     // (so the lower drawer peeks out). A top-most drawer stays flush to its edge.
     const hasDrawerAbove = this.stackTick() >= 0

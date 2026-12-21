@@ -11,7 +11,11 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Subject, Subscription, debounceTime, distinctUntilChanged, switchMap } from 'rxjs';
-import { SharpButtonComponent, SkeletonComponent, TranslatePipe } from '@shared';
+import {
+  SharpButtonComponent,
+  SkeletonComponent,
+  TranslatePipe
+} from '@shared';
 import { InventoryApiService, SkuDto } from '../core/inventory-api.service';
 
 export interface SkuSelection {
@@ -35,6 +39,7 @@ export interface SkuSelection {
   imports: [CommonModule, SharpButtonComponent, SkeletonComponent, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './inventory-sku-picker.component.html',
+  host: { class: 'block min-w-0' },
 })
 export class InventorySkuPickerComponent implements OnDestroy {
   private api = inject(InventoryApiService);
@@ -48,6 +53,7 @@ export class InventorySkuPickerComponent implements OnDestroy {
   /** Existing line's catalog code/id, shown on first render (never free text). */
   readonly initialCode = input('');
   readonly initialSkuId = input('');
+  readonly reserveErrorSpace = input(true);
 
   readonly selected = output<SkuSelection>();
   /** Free text that did not match a catalog code — rejected, never used as a key. */

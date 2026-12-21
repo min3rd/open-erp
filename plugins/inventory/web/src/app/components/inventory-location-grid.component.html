@@ -1,66 +1,59 @@
 <div class="space-y-1.5">
-  <div class="flex flex-wrap items-end gap-1.5">
-    <div class="inline-flex items-center gap-0.5 border border-default p-0.5">
-      <button
-        type="button"
-        id="inventory-location-grid-btn-view-grid"
-        class="inline-flex min-h-10 min-w-10 items-center justify-center px-2 text-xs font-semibold sm:min-h-8"
-        [class.bg-accent]="view() === 'grid'"
-        [class.text-accent-contrast]="view() === 'grid'"
-        [class.text-ink]="view() !== 'grid'"
-        [attr.aria-pressed]="view() === 'grid'"
-        (click)="updateView('grid')"
-      >
-        {{ 'inventory.location.view.grid' | translate }}
-      </button>
-      <button
-        type="button"
-        id="inventory-location-grid-btn-view-list"
-        class="inline-flex min-h-10 min-w-10 items-center justify-center px-2 text-xs font-semibold sm:min-h-8"
-        [class.bg-accent]="view() === 'list'"
-        [class.text-accent-contrast]="view() === 'list'"
-        [class.text-ink]="view() !== 'list'"
-        [attr.aria-pressed]="view() === 'list'"
-        (click)="updateView('list')"
-      >
-        {{ 'inventory.location.view.list' | translate }}
-      </button>
-    </div>
-
-    <div class="min-w-[9rem]">
-      <label for="inventory-location-grid-filter-zone" class="inventory-filter-label block pb-0.5 text-[11px] font-medium text-ink">
-        {{ 'inventory.location.grid.filter.zone' | translate }}
-      </label>
-      <select
-        id="inventory-location-grid-filter-zone"
-        class="h-8 w-full border border-default bg-surface px-1.5 py-1 text-xs text-ink"
+  <app-filter-toolbar hostId="inventory-location-grid-toolbar" columns="3">
+    <app-filter-field
+      fieldId="inventory-location-grid-filter-zone-field"
+      labelKey="inventory.location.grid.filter.zone"
+      labelId="inventory-location-grid-filter-zone-label"
+      forId="inventory-location-grid-filter-zone"
+    >
+      <app-sharp-select
+        inputId="inventory-location-grid-filter-zone"
+        [options]="zoneOptions()"
         [value]="activeZone()?.id ?? ''"
-        (change)="onZoneChange($event)"
-      >
-        @for (zone of zones(); track zone.id) {
-          <option
-            [id]="'inventory-location-grid-filter-zone-option-' + zone.id"
-            [value]="zone.id"
-            [selected]="zone.id === activeZone()?.id"
-          >
-            {{ zone.code }}{{ zone.name && zone.name !== zone.code ? ' - ' + zone.name : '' }}
-          </option>
-        }
-      </select>
+        [reserveErrorSpace]="false"
+        (valueChange)="onZoneSelect($event)"
+      />
+    </app-filter-field>
+    <div filter-actions>
+      <div class="inline-flex items-center gap-0.5 border border-default p-0.5" role="group" [attr.aria-label]="'inventory.location.grid.title' | translate">
+        <button
+          type="button"
+          id="inventory-location-grid-btn-view-grid"
+          class="inline-flex min-h-10 min-w-10 items-center justify-center px-2 text-xs font-semibold sm:min-h-0 sm:h-8"
+          [class.bg-accent]="view() === 'grid'"
+          [class.text-accent-contrast]="view() === 'grid'"
+          [class.text-ink]="view() !== 'grid'"
+          [attr.aria-pressed]="view() === 'grid'"
+          (click)="updateView('grid')"
+        >
+          {{ 'inventory.location.view.grid' | translate }}
+        </button>
+        <button
+          type="button"
+          id="inventory-location-grid-btn-view-list"
+          class="inline-flex min-h-10 min-w-10 items-center justify-center px-2 text-xs font-semibold sm:min-h-0 sm:h-8"
+          [class.bg-accent]="view() === 'list'"
+          [class.text-accent-contrast]="view() === 'list'"
+          [class.text-ink]="view() !== 'list'"
+          [attr.aria-pressed]="view() === 'list'"
+          (click)="updateView('list')"
+        >
+          {{ 'inventory.location.view.list' | translate }}
+        </button>
+      </div>
+      @if (canManage()) {
+        <app-sharp-button
+          buttonId="inventory-location-grid-btn-create"
+          size="sm"
+          shape="sharp"
+          variant="outline"
+          (clicked)="openWizard()"
+        >
+          {{ 'inventory.location.grid.btn.create' | translate }}
+        </app-sharp-button>
+      }
     </div>
-
-    @if (canManage()) {
-      <app-sharp-button
-        buttonId="inventory-location-grid-btn-create"
-        size="sm"
-        shape="sharp"
-        variant="outline"
-        (clicked)="openWizard()"
-      >
-        {{ 'inventory.location.grid.btn.create' | translate }}
-      </app-sharp-button>
-    }
-  </div>
+  </app-filter-toolbar>
 
   @if (view() === 'grid') {
     <div id="inventory-location-grid" class="space-y-1.5 border border-default p-1.5">

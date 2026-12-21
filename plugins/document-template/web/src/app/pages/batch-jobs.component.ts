@@ -7,16 +7,24 @@ import {
   ContextMenuComponent,
   ContextMenuItem,
   DrawerComponent,
+  FilterFieldComponent,
+  FilterToolbarComponent,
+  FormActionsComponent,
+  FormGridComponent,
   I18nService,
   IconComponent,
+  PageHeaderComponent,
   PaginationComponent,
   SelectOption,
   SharpButtonComponent,
+  SharpInputComponent,
   SharpSelectComponent,
+  SharpTextareaComponent,
+  SharpToggleComponent,
   TableColumn,
   TableComponent,
   TableColumnsComponent,
-  TranslatePipe,
+  TranslatePipe
 } from '@shared';
 import { BATCH_JOB_STATUSES, BATCH_JOB_TYPES, BatchJob, DOCUMENT_FORMATS } from '../models/doctpl.model';
 import { DoctplErrorPipe, DoctplLabelPipe } from '../pipes/doctpl-label.pipe';
@@ -53,8 +61,10 @@ const PREFS_KEY = 'openerp.doctpl.table.batch.prefs';
   imports: [
     CommonModule, FormsModule, TranslatePipe, DoctplLabelPipe, DoctplErrorPipe,
     BadgeComponent, DrawerComponent, IconComponent, PaginationComponent,
-    SharpButtonComponent, SharpSelectComponent, TableComponent, TableColumnsComponent,
+    SharpButtonComponent, SharpSelectComponent, SharpInputComponent, SharpTextareaComponent, SharpToggleComponent,
+    TableComponent, TableColumnsComponent,
     ContextMenuComponent,
+    FilterFieldComponent, FilterToolbarComponent, FormActionsComponent, FormGridComponent, PageHeaderComponent,
   ],
   templateUrl: './batch-jobs.component.html',
 })
@@ -110,6 +120,7 @@ export class BatchJobsComponent implements OnInit {
   readonly createJobTypeOptions: SelectOption[] = BATCH_JOB_TYPES.map((type) => ({ value: type, labelKey: `enum.doctpl_batch_type.${type}` }));
   readonly formatOptions: SelectOption[] = DOCUMENT_FORMATS.map((format) => ({ value: format, labelKey: `enum.doctpl_format.${format}` }));
   readonly pageSizeOptions = [20, 50, 100, 200];
+  readonly pageSizeSelectOptions: SelectOption[] = this.pageSizeOptions.map((option) => ({ value: String(option), label: String(option) }));
   readonly totalPages = computed(() => this.size() > 0 ? Math.ceil(this.total() / this.size()) : 0);
   readonly columnOptions = this.columns.map((column) => ({ key: column.key, labelKey: column.labelKey }));
   readonly visibleColumns = computed(() => {

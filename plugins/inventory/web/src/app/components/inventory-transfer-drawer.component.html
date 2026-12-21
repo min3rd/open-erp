@@ -52,7 +52,7 @@
                 <span class="font-mono text-ink">{{ line.sku_code || '' }} - {{ line.sku_name || ('inventory.sku.unavailable' | translate) }}</span>
                 <span class="text-muted">{{ 'inventory.col.qty' | translate }}: {{ qtyText(line.qty ?? line.base_qty) }} {{ line.uom_code || '' }}</span>
               </div>
-              <div class="grid grid-cols-1 items-end gap-1.5 sm:grid-cols-2 lg:grid-cols-3">
+              <app-form-grid gridId="inventory-transfer-drawer-grid-1" columns="3">
                 @if (isLotTracking(line)) {
                   <app-inventory-lot-picker
                     [inputId]="'inventory-transfer-input-lot-' + line.id"
@@ -82,7 +82,7 @@
                     (valueChange)="setBinId(line.id, $event.binId)"
                   />
                 }
-              </div>
+              </app-form-grid>
             </div>
           }
         </div>
@@ -127,7 +127,7 @@
               <div class="text-[11px] text-muted">
                 {{ 'inventory.col.lot' | translate }}: {{ line.lot_no || ('inventory.lot.no_lot' | translate) }}
               </div>
-              <div class="grid grid-cols-1 items-end gap-1.5 sm:grid-cols-2 lg:grid-cols-4">
+              <app-form-grid gridId="inventory-transfer-drawer-grid-2" columns="4">
                 <app-sharp-input
                   [inputId]="'inventory-transfer-receive-input-received-' + line.id"
                   type="number"
@@ -166,7 +166,7 @@
                     (valueChange)="setReceiveBin(line.id, $event.binId)"
                   />
                 }
-              </div>
+              </app-form-grid>
               @if (lineErrorSummary(line.id); as lineErr) {
                 <p [id]="'inventory-transfer-receive-error-' + line.id" role="alert" class="border border-danger/40 px-1.5 py-0.5 text-[11px] text-danger">{{ lineErr }}</p>
               }
@@ -304,10 +304,17 @@
     }
   </div>
 
-  <div drawer-footer class="flex flex-wrap items-center gap-2">
+  <div drawer-footer>
+    <app-form-actions actionsId="inventory-transfer-drawer-actions">
+    @if (canCreateNext()) {
+      <app-sharp-button buttonId="inventory-transfer-drawer-btn-create-next" size="sm" shape="sharp" variant="outline" (clicked)="emitCreateNext()">
+        {{ 'inventory.create.next.transfer' | translate: { code: createNextWarehouseCode() } }}
+      </app-sharp-button>
+    }
     <app-sharp-button buttonId="inventory-transfer-drawer-close" size="sm" shape="sharp" variant="outline" (clicked)="requestClose()">
       {{ 'COMMON_CLOSE' | translate }}
     </app-sharp-button>
+    </app-form-actions>
   </div>
 </app-drawer>
 

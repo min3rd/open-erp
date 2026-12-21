@@ -6,10 +6,10 @@
   (close)="onClose()"
 >
   <div class="space-y-3">
-    <div class="grid grid-cols-2 gap-2">
+    <app-form-grid gridId="branch-form-drawer-grid-1" columns="2">
       <app-sharp-input [inputId]="'organization-branch-form-drawer-inp-1'" [label]="'ORGANIZATION_BRANCH_CODE' | translate" [required]="true" [(value)]="code" />
       <app-sharp-input [inputId]="'organization-branch-form-drawer-inp-2'" [label]="'ORGANIZATION_BRANCH_NAME' | translate" [required]="true" [(value)]="name" />
-    </div>
+    </app-form-grid>
     <app-sharp-input [inputId]="'organization-branch-form-drawer-inp-3'" [label]="'ORGANIZATION_BRANCH_PHONE' | translate" [(value)]="phone" />
     <app-sharp-input [inputId]="'organization-branch-form-drawer-inp-4'" [label]="'ORGANIZATION_BRANCH_ADDRESS' | translate" [(value)]="address" />
 
@@ -21,7 +21,9 @@
   </div>
 
   <div drawer-footer>
+    <app-form-actions actionsId="branch-form-drawer-actions">
     <app-sharp-button [buttonId]="'organization-branch-form-drawer-btn-1'" variant="secondary" (clicked)="onClose()">{{ 'COMMON_CANCEL' | translate }}</app-sharp-button>
     <app-sharp-button [buttonId]="'organization-branch-form-drawer-btn-2'" [loading]="saving()" (clicked)="submit()">{{ 'COMMON_SAVE' | translate }}</app-sharp-button>
+      </app-form-actions>
   </div>
 </app-drawer>

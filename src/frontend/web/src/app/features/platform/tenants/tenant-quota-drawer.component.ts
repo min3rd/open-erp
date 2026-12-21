@@ -12,6 +12,9 @@ import {
   SharpSelectComponent,
   TenantPlanTier,
   TranslatePipe
+,
+  FormActionsComponent,
+  FormGridComponent
 } from '@shared';
 
 import { PlatformService } from '../../../core/services/platform.service';
@@ -31,6 +34,9 @@ const CORE_PLUGIN_KEY = 'core';
     SharpButtonComponent,
     TranslatePipe,
     PlatformTenantModuleSwitchListComponent
+  ,
+    FormActionsComponent,
+    FormGridComponent
   ],
   templateUrl: './tenant-quota-drawer.component.html'
 })

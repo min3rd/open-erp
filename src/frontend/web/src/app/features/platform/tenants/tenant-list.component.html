@@ -1,30 +1,43 @@
 <div id="platform-tenant-list-screen" class="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden">
-  <div class="flex flex-wrap items-end justify-between gap-2">
-    <h1 class="text-sm font-bold uppercase tracking-wider">{{ 'PLATFORM_TENANT_MANAGEMENT' | translate }}</h1>
-    <div class="flex flex-wrap items-end gap-2">
-      <div class="w-36">
-        <app-sharp-select
-          [inputId]="'platform-tenant-list-filter-status'"
-          [label]="'PLATFORM_TENANT_COL_STATUS' | translate"
-          [options]="statusOptions"
-          [value]="statusFilter()"
-          (valueChange)="onStatusChange($event)"
-        />
-      </div>
-      <div class="w-56">
-        <app-sharp-input
-          [inputId]="'platform-tenant-list-search'"
-          [label]="'COMMON_SEARCH' | translate"
-          [placeholder]="'PLATFORM_TENANT_SEARCH_PLACEHOLDER' | translate"
-          [value]="keyword()"
-          (valueChange)="keyword.set($event)"
-          (keyup.enter)="applyFilters()"
-        />
-      </div>
-      <app-sharp-button [buttonId]="'platform-tenant-list-btn-apply'" (clicked)="applyFilters()">{{ 'COMMON_APPLY' | translate }}</app-sharp-button>
-      <app-sharp-button [buttonId]="'platform-tenant-list-btn-reset'" variant="secondary" (clicked)="resetFilters()">{{ 'COMMON_RESET' | translate }}</app-sharp-button>
-    </div>
-  </div>
+  <app-page-header
+    hostId="platform-tenant-list-header"
+    titleId="platform-tenant-list-title"
+    titleKey="PLATFORM_TENANT_MANAGEMENT"
+  />
+
+  <app-filter-toolbar hostId="platform-tenant-list-filters" columns="3">
+    <app-filter-field
+      fieldId="platform-tenant-list-filter-status-field"
+      labelKey="PLATFORM_TENANT_COL_STATUS"
+      labelId="platform-tenant-list-filter-status-label"
+      forId="platform-tenant-list-filter-status"
+    >
+      <app-sharp-select
+        [inputId]="'platform-tenant-list-filter-status'"
+        [options]="statusOptions"
+        [value]="statusFilter()"
+        [reserveErrorSpace]="false"
+        (valueChange)="onStatusChange($event)"
+      />
+    </app-filter-field>
+    <app-filter-field
+      fieldId="platform-tenant-list-filter-search-field"
+      labelKey="COMMON_SEARCH"
+      labelId="platform-tenant-list-filter-search-label"
+      forId="platform-tenant-list-search"
+    >
+      <app-sharp-input
+        [inputId]="'platform-tenant-list-search'"
+        [placeholder]="'PLATFORM_TENANT_SEARCH_PLACEHOLDER' | translate"
+        [value]="keyword()"
+        [reserveErrorSpace]="false"
+        (valueChange)="keyword.set($event)"
+        (keyup.enter)="applyFilters()"
+      />
+    </app-filter-field>
+    <app-sharp-button filter-actions size="sm" shape="sharp" [buttonId]="'platform-tenant-list-btn-apply'" (clicked)="applyFilters()">{{ 'COMMON_APPLY' | translate }}</app-sharp-button>
+    <app-sharp-button filter-actions size="sm" shape="sharp" [buttonId]="'platform-tenant-list-btn-reset'" variant="outline" (clicked)="resetFilters()">{{ 'COMMON_RESET' | translate }}</app-sharp-button>
+  </app-filter-toolbar>
 
   @if (errorText()) {
     <div class="rounded-container border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/40 px-2 py-1.5 text-[11px] text-red-700 dark:text-red-300 flex justify-between items-center">

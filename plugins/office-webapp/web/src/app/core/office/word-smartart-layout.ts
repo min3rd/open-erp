@@ -9,7 +9,7 @@ export const SMARTART_LAYOUT_XML = `<dgm:layoutDef uniqueId="urn:microsoft.com/o
         <dgm:catLst>
           <dgm:cat type="list" pri="400"/>
         </dgm:catLst>
-        
+
         <dgm:styleData>
           <dgm:dataModel>
             <dgm:ptLst>

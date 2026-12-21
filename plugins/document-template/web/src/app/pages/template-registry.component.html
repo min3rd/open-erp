@@ -1,66 +1,91 @@
 <section id="doctpl-templates-root" class="flex min-h-0 flex-1 flex-col overflow-hidden bg-surface-muted">
-  <div class="shrink-0 border-b border-default bg-surface px-3 pb-2 pt-2">
-    <div class="flex flex-wrap items-center gap-2">
-      <div class="flex min-w-0 items-center gap-1">
-        <h1 class="text-sm font-semibold leading-tight text-ink">{{ 'doctpl.tab.templates' | translate }}</h1>
-        <app-icon
-          [hostId]="'document-template-template-registry-icon-1'" name="info" size="xs" class="text-muted"
-                  [title]="'doctpl.tooltip.templates.about' | translate"
-                  [attr.aria-label]="'doctpl.tooltip.templates.about' | translate"></app-icon>
-      </div>
-      <div class="ms-auto flex shrink-0 items-center gap-1.5">
-        <button id="doctpl-templates-btn-refresh" type="button"
-                class="inline-flex h-10 w-10 items-center justify-center border border-default bg-surface text-ink hover:bg-surface-muted"
-                [title]="'doctpl.action.refresh' | translate" [attr.aria-label]="'doctpl.action.refresh' | translate"
-                (click)="load()">
-          <app-icon [hostId]="'document-template-template-registry-icon-2'" name="refresh-cw" size="xs"></app-icon>
-        </button>
-        <button id="doctpl-templates-btn-new" type="button"
-                class="inline-flex min-h-10 min-w-10 items-center justify-center gap-1.5 border border-accent bg-accent px-3 text-xs font-medium text-accent-contrast hover:bg-accent/90"
-                [title]="'doctpl.action.newTemplate' | translate" (click)="openCreate()">
-          <app-icon [hostId]="'document-template-template-registry-icon-3'" name="plus" size="xs"></app-icon>
-          <span class="hidden sm:inline">{{ 'doctpl.action.newTemplate' | translate }}</span>
-        </button>
-      </div>
+  <app-page-header
+    hostId="doctpl-templates-header"
+    titleId="doctpl-templates-title"
+    titleKey="doctpl.templates.page_title"
+    infoTooltipKey="doctpl.tooltip.templates.about"
+    infoTooltipId="doctpl-templates-info"
+  >
+    <div page-header-actions class="flex flex-wrap items-center gap-1">
+      <app-sharp-button buttonId="doctpl-templates-btn-refresh" size="sm" variant="outline" shape="sharp"
+                        [ariaLabel]="'doctpl.action.refresh' | translate" [title]="'doctpl.action.refresh' | translate"
+                        (clicked)="load()">
+        <app-icon [hostId]="'document-template-template-registry-icon-2'" name="refresh-cw" size="xs"></app-icon>
+      </app-sharp-button>
+      <app-sharp-button buttonId="doctpl-templates-btn-new" size="sm" variant="primary" shape="sharp"
+                        [title]="'doctpl.action.newTemplate' | translate" (clicked)="openCreate()">
+        <app-icon [hostId]="'document-template-template-registry-icon-3'" name="plus" size="xs"></app-icon>
+        <span class="hidden sm:inline">{{ 'doctpl.action.newTemplate' | translate }}</span>
+      </app-sharp-button>
     </div>
+  </app-page-header>
 
-    <div class="mt-2 flex flex-wrap items-end gap-2">
-      <label class="min-w-[200px] flex-1">
-        <span class="mb-0.5 block text-[11px] font-medium text-muted">{{ 'COMMON_SEARCH' | translate }}</span>
-        <span class="relative block">
-          <app-icon [hostId]="'document-template-template-registry-icon-4'" name="search" size="xs" class="pointer-events-none absolute start-2 top-1/2 -translate-y-1/2 text-muted"></app-icon>
-          <input id="doctpl-templates-search" type="search" class="h-9 w-full border border-default bg-surface ps-7 pe-2 text-xs outline-none focus:border-accent"
-                 [value]="search()" (input)="onSearch($any($event.target).value)"
-                 [placeholder]="'doctpl.searchTemplates' | translate"
-                 [attr.aria-label]="'doctpl.searchTemplates' | translate">
-        </span>
-      </label>
-      <app-sharp-select class="w-40" [inputId]="'doctpl-templates-filter-module'" [label]="'doctpl.table.module' | translate" [options]="moduleOptions()" [value]="moduleFilter()"
-                        (valueChange)="onModule($event)"></app-sharp-select>
-      <app-sharp-select class="w-36" [inputId]="'doctpl-templates-filter-status'" [label]="'doctpl.table.status' | translate" [options]="statusOptions" [value]="statusFilter()"
-                        (valueChange)="onStatus($event)"></app-sharp-select>
-      <button id="doctpl-templates-btn-columns" type="button"
-              class="inline-flex min-h-10 min-w-10 items-center justify-center gap-1.5 border border-default bg-surface px-2.5 text-xs text-ink hover:bg-surface-muted"
-              [title]="'doctpl.action.columns' | translate" [attr.aria-label]="'doctpl.action.columns' | translate" (click)="openColumns()">
+  <app-filter-toolbar hostId="doctpl-templates-filters" columns="4">
+    <app-filter-field
+      fieldId="doctpl-templates-filter-search"
+      labelKey="COMMON_SEARCH"
+      labelId="doctpl-templates-filter-search-label"
+      forId="doctpl-templates-search"
+    >
+      <app-sharp-input
+        inputId="doctpl-templates-search"
+        type="search"
+        [placeholder]="'doctpl.searchTemplates' | translate"
+        [value]="search()"
+        [reserveErrorSpace]="false"
+        (valueChange)="onSearch($event)"
+      />
+    </app-filter-field>
+    <app-filter-field
+      fieldId="doctpl-templates-filter-module-field"
+      labelKey="doctpl.table.module"
+      labelId="doctpl-templates-filter-module-label"
+      forId="doctpl-templates-filter-module"
+    >
+      <app-sharp-select
+        inputId="doctpl-templates-filter-module"
+        [options]="moduleOptions()"
+        [value]="moduleFilter()"
+        [reserveErrorSpace]="false"
+        (valueChange)="onModule($event)"
+      />
+    </app-filter-field>
+    <app-filter-field
+      fieldId="doctpl-templates-filter-status-field"
+      labelKey="doctpl.table.status"
+      labelId="doctpl-templates-filter-status-label"
+      forId="doctpl-templates-filter-status"
+    >
+      <app-sharp-select
+        inputId="doctpl-templates-filter-status"
+        [options]="statusOptions"
+        [value]="statusFilter()"
+        [reserveErrorSpace]="false"
+        (valueChange)="onStatus($event)"
+      />
+    </app-filter-field>
+    <div filter-actions>
+      <app-sharp-button buttonId="doctpl-templates-btn-columns" size="sm" variant="outline" shape="sharp"
+                        [ariaLabel]="'doctpl.action.columns' | translate" [title]="'doctpl.action.columns' | translate"
+                        (clicked)="openColumns()">
         <app-icon [hostId]="'document-template-template-registry-icon-5'" name="settings" size="xs"></app-icon>
         <span class="hidden sm:inline">{{ 'doctpl.action.columns' | translate }}</span>
-      </button>
+      </app-sharp-button>
     </div>
+  </app-filter-toolbar>
 
-    <div class="mt-1.5 flex flex-wrap items-center gap-2 overflow-x-auto">
+  <div class="shrink-0 border-b border-default bg-surface px-2 py-1.5 sm:px-3">
+    <div class="flex flex-wrap items-center gap-2 overflow-x-auto">
       <app-filter-strip [items]="scopeItems()" [selectedId]="scopeFilter()" (selectedChange)="onScope($event)"
                         [ariaLabelKey]="'doctpl.filter.scope'" [showCount]="false"
                         [idPrefix]="'doctpl-templates-filter-scope'"></app-filter-strip>
       <span class="ms-auto shrink-0 text-xs text-muted">{{ total() }} {{ 'doctpl.unit.templates' | translate }}</span>
-      <label class="flex shrink-0 items-center gap-1 text-xs text-muted">
+      <div class="flex shrink-0 items-center gap-1 text-xs text-muted">
         <span>{{ 'doctpl.table.rowsPerPage' | translate }}</span>
-        <select id="doctpl-templates-size" class="h-10 min-w-10 border border-default bg-surface px-1 text-xs text-ink sm:h-8 sm:min-w-0"
-                [value]="size()" [attr.aria-label]="'doctpl.table.rowsPerPage' | translate" (change)="onSize(+$any($event.target).value)">
-          @for (option of pageSizeOptions; track option) {
-            <option [value]="option" [selected]="option === size()">{{ option }}</option>
-          }
-        </select>
-      </label>
+        <app-sharp-select class="w-16" [inputId]="'doctpl-templates-size'" [ariaLabel]="'doctpl.table.rowsPerPage' | translate"
+                          [options]="pageSizeSelectOptions" [value]="size().toString()" [reserveErrorSpace]="false"
+                          (valueChange)="onSize(+$event)" />
+      </div>
     </div>
 
     @if (error()) {
@@ -165,8 +190,10 @@
       </button>
     }
   </div>
-  <div drawer-footer class="bg-transparent flex items-center gap-2">
-    <app-sharp-button variant="secondary" [buttonId]="'doctpl-templates-actions-close'" (clicked)="mobileActionsOpen.set(false)">{{ 'COMMON_CLOSE' | translate }}</app-sharp-button>
+  <div drawer-footer>
+    <app-form-actions actionsId="doctpl-templates-actions-footer">
+      <app-sharp-button variant="secondary" [buttonId]="'doctpl-templates-actions-close'" (clicked)="mobileActionsOpen.set(false)">{{ 'COMMON_CLOSE' | translate }}</app-sharp-button>
+    </app-form-actions>
   </div>
 </app-drawer>
 
@@ -176,31 +203,38 @@
     <p class="text-[11px] text-muted">{{ 'doctpl.help.columns' | translate }}</p>
     <ul class="divide-y divide-default border border-default bg-surface">
       @for (column of orderedColumnOptions(); track column.key; let index = $index) {
-        <li class="flex items-center gap-2 px-2 py-1.5">
-          <input [id]="'doctpl-templates-columns-toggle-' + column.key" type="checkbox" class="h-10 w-10 shrink-0 sm:h-4 sm:w-4" [checked]="!hidden().includes(column.key)"
-                 (change)="toggleColumn(column.key)" [attr.aria-label]="column.labelKey | translate">
-          <span class="min-w-0 flex-1 truncate text-xs">{{ column.labelKey | translate }}</span>
-          <button [id]="'doctpl-templates-columns-' + column.key + '-up'" type="button"
-                  class="inline-flex min-h-10 min-w-10 items-center justify-center border border-default bg-surface text-muted hover:text-ink disabled:opacity-40 sm:min-h-7 sm:min-w-7"
-                  [disabled]="index === 0" (click)="moveColumn(column.key, -1)" [title]="'COMMON_UP' | translate" [attr.aria-label]="'COMMON_UP' | translate">
-            <app-icon [hostId]="'document-template-template-registry-icon-' + column.key + '-11'" name="chevron-up" size="xs"></app-icon>
-          </button>
-          <button [id]="'doctpl-templates-columns-' + column.key + '-down'" type="button"
-                  class="inline-flex min-h-10 min-w-10 items-center justify-center border border-default bg-surface text-muted hover:text-ink disabled:opacity-40 sm:min-h-7 sm:min-w-7"
-                  [disabled]="index === orderedColumnOptions().length - 1" (click)="moveColumn(column.key, 1)" [title]="'COMMON_DOWN' | translate" [attr.aria-label]="'COMMON_DOWN' | translate">
-            <app-icon [hostId]="'document-template-template-registry-icon-' + column.key + '-12'" name="chevron-down" size="xs"></app-icon>
-          </button>
+        <li class="flex items-start gap-2 px-2 py-1.5">
+          <app-sharp-toggle class="min-w-0 flex-1"
+            [buttonId]="'doctpl-templates-columns-toggle-' + column.key"
+            [labelId]="'doctpl-templates-columns-toggle-' + column.key + '-label'"
+            [label]="column.labelKey | translate"
+            [checked]="!hidden().includes(column.key)"
+            [reserveErrorSpace]="false"
+            (checkedChange)="toggleColumn(column.key)" />
+          <div class="flex shrink-0 items-center gap-1 pt-5 sm:[&_button]:min-h-0 sm:[&_button]:h-8 [&_button]:min-h-10">
+            <app-sharp-button [buttonId]="'doctpl-templates-columns-' + column.key + '-up'" size="sm" variant="outline" shape="sharp"
+                              [disabled]="index === 0" [ariaLabel]="'COMMON_UP' | translate" [title]="'COMMON_UP' | translate"
+                              (clicked)="moveColumn(column.key, -1)">
+              <app-icon [hostId]="'document-template-template-registry-icon-' + column.key + '-11'" name="chevron-up" size="xs"></app-icon>
+            </app-sharp-button>
+            <app-sharp-button [buttonId]="'doctpl-templates-columns-' + column.key + '-down'" size="sm" variant="outline" shape="sharp"
+                              [disabled]="index === orderedColumnOptions().length - 1" [ariaLabel]="'COMMON_DOWN' | translate" [title]="'COMMON_DOWN' | translate"
+                              (clicked)="moveColumn(column.key, 1)">
+              <app-icon [hostId]="'document-template-template-registry-icon-' + column.key + '-12'" name="chevron-down" size="xs"></app-icon>
+            </app-sharp-button>
+          </div>
         </li>
       }
     </ul>
-    <button id="doctpl-templates-columns-reset" type="button" class="inline-flex min-h-10 items-center gap-1 border border-default bg-surface px-2 text-xs text-muted hover:text-ink sm:min-h-8"
-            (click)="resetColumns()">
+    <app-sharp-button buttonId="doctpl-templates-columns-reset" size="sm" variant="outline" shape="sharp" (clicked)="resetColumns()">
       <app-icon [hostId]="'document-template-template-registry-icon-13'" name="rotate-ccw" size="xs"></app-icon>
       {{ 'doctpl.action.resetColumns' | translate }}
-    </button>
+    </app-sharp-button>
   </div>
-  <div drawer-footer class="bg-transparent flex items-center gap-2">
-    <app-sharp-button variant="primary" [buttonId]="'doctpl-templates-columns-done'" (clicked)="closeDrawer()">{{ 'COMMON_DONE' | translate }}</app-sharp-button>
+  <div drawer-footer>
+    <app-form-actions actionsId="doctpl-templates-columns-footer">
+      <app-sharp-button variant="primary" [buttonId]="'doctpl-templates-columns-done'" (clicked)="closeDrawer()">{{ 'COMMON_DONE' | translate }}</app-sharp-button>
+    </app-form-actions>
   </div>
 </app-drawer>
 
@@ -294,77 +328,73 @@
       </div>
     </div>
   }
-  <div drawer-footer class="bg-transparent flex items-center gap-2">
-    <app-sharp-button variant="secondary" [buttonId]="'doctpl-templates-detail-close'" (clicked)="closeDrawer()">{{ 'COMMON_CLOSE' | translate }}</app-sharp-button>
+  <div drawer-footer>
+    <app-form-actions actionsId="doctpl-templates-detail-footer">
+      <app-sharp-button variant="secondary" [buttonId]="'doctpl-templates-detail-close'" (clicked)="closeDrawer()">{{ 'COMMON_CLOSE' | translate }}</app-sharp-button>
+    </app-form-actions>
   </div>
 </app-drawer>
 
 <app-drawer [panelId]="'doctpl-templates-create-drawer'" [isOpen]="createOpen()" [title]="'doctpl.drawer.newTemplate' | translate" width="w-screen max-w-xl"
             (close)="closeDrawer()">
   <div class="min-h-0 flex-1 overflow-auto p-3">
-    <fieldset class="border border-default bg-surface p-2.5">
-      <legend class="px-1 text-xs font-semibold">{{ 'doctpl.table.template' | translate }}</legend>
-      <div class="mt-1 space-y-2">
-        <label class="block text-xs">
-          <span class="mb-1 block font-medium text-muted">{{ 'doctpl.field.templateCode' | translate }} <span class="text-red-600">*</span></span>
-          <input id="doctpl-templates-create-code" class="h-10 w-full border border-default bg-surface px-2 font-mono text-xs uppercase outline-none focus:border-accent sm:h-9" maxlength="80"
-                 [value]="createForm().template_code" (input)="patchCreate({ template_code: $any($event.target).value.toUpperCase() })"
-                 [placeholder]="'doctpl.placeholder.templateCode' | translate">
-        </label>
-        <label class="block text-xs">
-          <span class="mb-1 block font-medium text-muted">{{ 'doctpl.field.name' | translate }} <span class="text-red-600">*</span></span>
-          <input id="doctpl-templates-create-name" class="h-10 w-full border border-default bg-surface px-2 text-xs outline-none focus:border-accent sm:h-9" maxlength="200"
-                 [value]="createForm().name" (input)="patchCreate({ name: $any($event.target).value })">
-        </label>
-        <div class="grid grid-cols-2 gap-2">
-          <label class="block text-xs">
-            <span class="mb-1 block font-medium text-muted">{{ 'doctpl.field.module' | translate }}</span>
-            <input id="doctpl-templates-create-module" class="h-10 w-full border border-default bg-surface px-2 text-xs outline-none focus:border-accent sm:h-9"
-                   [value]="createForm().module_code" (input)="patchCreate({ module_code: $any($event.target).value })">
-          </label>
-          <label class="block text-xs">
-            <span class="mb-1 block font-medium text-muted">{{ 'doctpl.field.entityType' | translate }}</span>
-            <input id="doctpl-templates-create-entity" class="h-10 w-full border border-default bg-surface px-2 text-xs outline-none focus:border-accent sm:h-9"
-                   [value]="createForm().entity_type" (input)="patchCreate({ entity_type: $any($event.target).value })">
-          </label>
-        </div>
-      </div>
-    </fieldset>
+    <app-form-section sectionId="doctpl-templates-create-basic-section" titleKey="doctpl.table.template" class="border border-default bg-surface p-1.5">
+      <app-form-grid gridId="doctpl-templates-create-basic-grid" columns="2">
+        <app-sharp-input class="sm:col-span-2" inputId="doctpl-templates-create-code" type="text"
+                         [label]="'doctpl.field.templateCode' | translate"
+                         [placeholder]="'doctpl.placeholder.templateCode' | translate"
+                         [required]="true" [maxlength]="80"
+                         [value]="createForm().template_code"
+                         (valueChange)="patchCreate({ template_code: $event.toUpperCase() })" />
+        <app-sharp-input class="sm:col-span-2" inputId="doctpl-templates-create-name" type="text"
+                         [label]="'doctpl.field.name' | translate"
+                         [required]="true" [maxlength]="200"
+                         [value]="createForm().name"
+                         (valueChange)="patchCreate({ name: $event })" />
+        <app-sharp-input inputId="doctpl-templates-create-module" type="text"
+                         [label]="'doctpl.field.module' | translate"
+                         [value]="createForm().module_code"
+                         (valueChange)="patchCreate({ module_code: $event })" />
+        <app-sharp-input inputId="doctpl-templates-create-entity" type="text"
+                         [label]="'doctpl.field.entityType' | translate"
+                         [value]="createForm().entity_type"
+                         (valueChange)="patchCreate({ entity_type: $event })" />
+      </app-form-grid>
+    </app-form-section>
 
-    <fieldset class="mt-2 border border-default bg-surface p-2.5">
-      <legend class="px-1 text-xs font-semibold">{{ 'doctpl.studio.tab.design' | translate }}</legend>
-      <div class="mt-1 grid grid-cols-2 gap-2">
+    <app-form-section sectionId="doctpl-templates-create-design-section" titleKey="doctpl.studio.tab.design" class="mt-2 border border-default bg-surface p-1.5">
+      <app-form-grid gridId="doctpl-templates-create-design-grid" columns="2">
         <app-sharp-select [inputId]="'doctpl-templates-create-mode'" [label]="'doctpl.field.designerMode' | translate"
                           [options]="designerModeOptions" [value]="createForm().designer_mode"
                           (valueChange)="patchCreate({ designer_mode: $event })"></app-sharp-select>
         <app-sharp-select [inputId]="'doctpl-templates-create-paper'" [label]="'doctpl.field.paper' | translate"
                           [options]="paperOptions" [value]="createForm().paper_preset"
                           (valueChange)="patchCreate({ paper_preset: $event })"></app-sharp-select>
-      </div>
-    </fieldset>
+      </app-form-grid>
+    </app-form-section>
 
-    <fieldset class="mt-2 border border-default bg-surface p-2.5">
-      <legend class="px-1 text-xs font-semibold">{{ 'doctpl.filter.scope' | translate }}</legend>
-      <div class="mt-1 grid grid-cols-2 gap-2">
+    <app-form-section sectionId="doctpl-templates-create-scope-section" titleKey="doctpl.filter.scope" class="mt-2 border border-default bg-surface p-1.5">
+      <app-form-grid gridId="doctpl-templates-create-scope-grid" columns="2">
         <app-sharp-select [inputId]="'doctpl-templates-create-scope'" [label]="'doctpl.field.scope' | translate"
                           [options]="templateScopeOptions" [value]="createForm().scope_level"
                           (valueChange)="patchCreate({ scope_level: $event })"></app-sharp-select>
         <app-sharp-select [inputId]="'doctpl-templates-create-lang'" [label]="'doctpl.field.lang' | translate"
                           [options]="langOptions" [value]="createForm().lang"
                           (valueChange)="patchCreate({ lang: $event })"></app-sharp-select>
-      </div>
-      @if (createForm().scope_level === 'BRANCH') {
-        <label class="mt-2 block text-xs">
-          <span class="mb-1 block font-medium text-muted">{{ 'doctpl.field.branchId' | translate }}</span>
-          <input id="doctpl-templates-create-branch" class="h-10 w-full border border-default bg-surface px-2 font-mono text-xs outline-none focus:border-accent sm:h-9"
-                 [value]="createForm().branch_id" (input)="patchCreate({ branch_id: $any($event.target).value })">
-        </label>
-      }
-    </fieldset>
+        @if (createForm().scope_level === 'BRANCH') {
+          <app-sharp-input class="sm:col-span-2" inputId="doctpl-templates-create-branch" type="text"
+                           [label]="'doctpl.field.branchId' | translate"
+                           [value]="createForm().branch_id"
+                           (valueChange)="patchCreate({ branch_id: $event })" />
+        }
+      </app-form-grid>
+    </app-form-section>
   </div>
-  <div drawer-footer class="bg-transparent flex items-center gap-2">
-    <app-sharp-button variant="secondary" [buttonId]="'doctpl-templates-create-cancel'" (clicked)="closeDrawer()">{{ 'COMMON_CANCEL' | translate }}</app-sharp-button>
-    <app-sharp-button variant="primary" [buttonId]="'doctpl-templates-create-save'" [loading]="creating()" (clicked)="saveCreate()">{{ 'COMMON_SAVE' | translate }}</app-sharp-button>
+  <div drawer-footer>
+    <app-form-actions actionsId="doctpl-templates-create-footer">
+      <app-sharp-button variant="secondary" [buttonId]="'doctpl-templates-create-cancel'" (clicked)="closeDrawer()">{{ 'COMMON_CANCEL' | translate }}</app-sharp-button>
+      <app-sharp-button variant="primary" [buttonId]="'doctpl-templates-create-save'" [loading]="creating()" (clicked)="saveCreate()">{{ 'COMMON_SAVE' | translate }}</app-sharp-button>
+    </app-form-actions>
   </div>
 </app-drawer>
 
@@ -372,30 +402,30 @@
             (close)="closeDrawer()">
   <div class="space-y-2 p-3">
     <p class="text-[11px] leading-relaxed text-muted">{{ 'doctpl.help.cloneOverride' | translate }}</p>
-    <label class="block text-xs">
-      <span class="mb-1 block font-medium text-muted">{{ 'doctpl.field.name' | translate }}</span>
-      <input id="doctpl-templates-clone-name" class="h-10 w-full border border-default bg-surface px-2 text-xs outline-none focus:border-accent sm:h-9"
-             [value]="cloneForm().name" (input)="patchClone({ name: $any($event.target).value })">
-    </label>
-    <div class="grid grid-cols-2 gap-2">
+    <app-form-grid gridId="doctpl-templates-clone-form" columns="2">
+      <app-sharp-input class="sm:col-span-2" inputId="doctpl-templates-clone-name" type="text"
+                       [label]="'doctpl.field.name' | translate"
+                       [value]="cloneForm().name"
+                       (valueChange)="patchClone({ name: $event })" />
       <app-sharp-select [inputId]="'doctpl-templates-clone-scope'" [label]="'doctpl.field.scope' | translate"
                         [options]="templateScopeOptions" [value]="cloneForm().target_scope"
                         (valueChange)="patchClone({ target_scope: $event })"></app-sharp-select>
       <app-sharp-select [inputId]="'doctpl-templates-clone-lang'" [label]="'doctpl.field.lang' | translate"
                         [options]="langOptions" [value]="cloneForm().lang"
                         (valueChange)="patchClone({ lang: $event })"></app-sharp-select>
-    </div>
-    @if (cloneForm().target_scope === 'BRANCH') {
-      <label class="block text-xs">
-        <span class="mb-1 block font-medium text-muted">{{ 'doctpl.field.branchId' | translate }}</span>
-        <input id="doctpl-templates-clone-branch" class="h-10 w-full border border-default bg-surface px-2 font-mono text-xs outline-none focus:border-accent sm:h-9"
-               [value]="cloneForm().branch_id" (input)="patchClone({ branch_id: $any($event.target).value })">
-      </label>
-    }
+      @if (cloneForm().target_scope === 'BRANCH') {
+        <app-sharp-input class="sm:col-span-2" inputId="doctpl-templates-clone-branch" type="text"
+                         [label]="'doctpl.field.branchId' | translate"
+                         [value]="cloneForm().branch_id"
+                         (valueChange)="patchClone({ branch_id: $event })" />
+      }
+    </app-form-grid>
   </div>
-  <div drawer-footer class="bg-transparent flex items-center gap-2">
-    <app-sharp-button variant="secondary" [buttonId]="'doctpl-templates-clone-cancel'" (clicked)="closeDrawer()">{{ 'COMMON_CANCEL' | translate }}</app-sharp-button>
-    <app-sharp-button variant="primary" [buttonId]="'doctpl-templates-clone-save'" [loading]="cloning()" (clicked)="saveClone()">{{ 'doctpl.action.clone' | translate }}</app-sharp-button>
+  <div drawer-footer>
+    <app-form-actions actionsId="doctpl-templates-clone-footer">
+      <app-sharp-button variant="secondary" [buttonId]="'doctpl-templates-clone-cancel'" (clicked)="closeDrawer()">{{ 'COMMON_CANCEL' | translate }}</app-sharp-button>
+      <app-sharp-button variant="primary" [buttonId]="'doctpl-templates-clone-save'" [loading]="cloning()" (clicked)="saveClone()">{{ 'doctpl.action.clone' | translate }}</app-sharp-button>
+    </app-form-actions>
   </div>
 </app-drawer>
 
@@ -446,7 +476,9 @@
       </ul>
     }
   </div>
-  <div drawer-footer class="bg-transparent flex items-center gap-2">
-    <app-sharp-button variant="secondary" [buttonId]="'doctpl-templates-audit-close'" (clicked)="closeDrawer()">{{ 'COMMON_CLOSE' | translate }}</app-sharp-button>
+  <div drawer-footer>
+    <app-form-actions actionsId="doctpl-templates-audit-footer">
+      <app-sharp-button variant="secondary" [buttonId]="'doctpl-templates-audit-close'" (clicked)="closeDrawer()">{{ 'COMMON_CLOSE' | translate }}</app-sharp-button>
+    </app-form-actions>
   </div>
 </app-drawer>

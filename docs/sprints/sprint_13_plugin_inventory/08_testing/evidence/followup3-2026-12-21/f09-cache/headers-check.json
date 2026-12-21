@@ -1,0 +1,817 @@
+{
+ "at": "2026-12-21T09:13:53.283Z",
+ "baseline": {
+  "branch": "feat/sprint-13-rework4-inventory",
+  "head": "bbd537719d81b50a68de4eb83bb8dd563f85c012",
+  "workingTree": [
+   " M .agents/rules/agent_developer.md",
+   " M deployments/docker/web/nginx.conf",
+   " M deployments/k8s/smoke/images/nginx.conf",
+   " M docs/sprints/sprint_13_plugin_inventory/00_READING_GUIDE.md",
+   " M scripts/build-web-sme.mjs",
+   " M src/frontend/shared/module-host/index.ts",
+   " M src/frontend/shared/module-host/module-web-component-loader/module-web-component-loader.component.ts",
+   " M src/frontend/web/src/app/features/public-form/public-form-page.component.ts",
+   " M src/frontend/web/src/app/features/public-kiosk/public-kiosk.component.ts",
+   "?? docs/sprints/sprint_13_plugin_inventory/07_items/00_HANDOFF-S13-FOLLOWUP3-DEV.md",
+   "?? docs/sprints/sprint_13_plugin_inventory/07_items/00_HANDOFF-S13-FOLLOWUP3-QA.md",
+   "?? docs/sprints/sprint_13_plugin_inventory/07_items/BUG-789_static_cache_stale_index_and_immutable_module_styles.md",
+   "?? docs/sprints/sprint_13_plugin_inventory/07_items/TASK-789_qa_retest_static_cache_warm_cache_followup3.md",
+   "?? docs/sprints/sprint_13_plugin_inventory/07_items/TASK-790_pm_followup3_gate_docs_commit_pr.md",
+   "?? docs/sprints/sprint_13_plugin_inventory/08_testing/evidence/followup3-2026-12-21/",
+   "?? src/frontend/shared/module-host/module-build-token.ts"
+  ]
+ },
+ "containers": [
+  "openerp-web|Up 7 minutes (healthy)",
+  "openerp-backend|Up 5 hours (healthy)",
+  "openerp-postgres-primary|Up 6 hours (healthy)",
+  "openerp-redis|Up 6 hours (healthy)"
+ ],
+ "keyUrls": [
+  {
+   "url": "/",
+   "status": 200,
+   "cacheControlCount": 1,
+   "cacheControl": "no-cache",
+   "etag": "\"6b28ec12-34d1\"",
+   "lastModified": "Mon, 21 Dec 2026 09:06:26 GMT",
+   "contentType": "text/html",
+   "spaEqualsIndex": true
+  },
+  {
+   "url": "/index.html",
+   "status": 200,
+   "cacheControlCount": 1,
+   "cacheControl": "no-cache",
+   "etag": "\"6b28ec12-34d1\"",
+   "lastModified": "Mon, 21 Dec 2026 09:06:26 GMT",
+   "contentType": "text/html"
+  },
+  {
+   "url": "/settings/apps/inventory/warehouses",
+   "status": 200,
+   "cacheControlCount": 1,
+   "cacheControl": "no-cache",
+   "etag": "\"6b28ec12-34d1\"",
+   "lastModified": "Mon, 21 Dec 2026 09:06:26 GMT",
+   "contentType": "text/html",
+   "spaEqualsIndex": true
+  },
+  {
+   "url": "/apps/inventory",
+   "status": 200,
+   "cacheControlCount": 1,
+   "cacheControl": "no-cache",
+   "etag": "\"6b28ec12-34d1\"",
+   "lastModified": "Mon, 21 Dec 2026 09:06:26 GMT",
+   "contentType": "text/html"
+  },
+  {
+   "url": "/login",
+   "status": 200,
+   "cacheControlCount": 1,
+   "cacheControl": "no-cache",
+   "etag": "\"6b28ec12-34d1\"",
+   "lastModified": "Mon, 21 Dec 2026 09:06:26 GMT",
+   "contentType": "text/html"
+  },
+  {
+   "url": "/main-MHKFRJJM.js",
+   "status": 200,
+   "cacheControlCount": 1,
+   "cacheControl": "public, max-age=31536000, immutable",
+   "etag": "\"6b28eae4-5982\"",
+   "lastModified": "Mon, 21 Dec 2026 09:01:24 GMT",
+   "contentType": "application/javascript"
+  },
+  {
+   "url": "/styles-SY2HTSRP.css",
+   "status": 200,
+   "cacheControlCount": 1,
+   "cacheControl": "public, max-age=31536000, immutable",
+   "etag": "\"6b28eae4-119e4\"",
+   "lastModified": "Mon, 21 Dec 2026 09:01:24 GMT",
+   "contentType": "text/css"
+  },
+  {
+   "url": "/chunk-DeJKb-hH.js",
+   "status": 200,
+   "cacheControlCount": 1,
+   "cacheControl": "public, max-age=31536000, immutable",
+   "etag": "\"6b28eae4-a407\"",
+   "lastModified": "Mon, 21 Dec 2026 09:01:24 GMT",
+   "contentType": "application/javascript"
+  },
+  {
+   "url": "/modules/inventory/main.js",
+   "status": 200,
+   "cacheControlCount": 1,
+   "cacheControl": "no-cache",
+   "etag": "\"6b28ec12-11d644\"",
+   "lastModified": "Mon, 21 Dec 2026 09:06:26 GMT",
+   "contentType": "application/javascript"
+  },
+  {
+   "url": "/modules/inventory/styles.css",
+   "status": 200,
+   "cacheControlCount": 1,
+   "cacheControl": "no-cache",
+   "etag": "\"6b28ec12-21615\"",
+   "lastModified": "Mon, 21 Dec 2026 09:06:26 GMT",
+   "contentType": "text/css"
+  },
+  {
+   "url": "/modules/inventory/styles.css?v=<build-token>",
+   "status": 200,
+   "cacheControlCount": 1,
+   "cacheControl": "no-cache",
+   "etag": "\"6b28ec12-21615\"",
+   "lastModified": "Mon, 21 Dec 2026 09:06:26 GMT",
+   "contentType": "text/css"
+  },
+  {
+   "url": "/modules/workflow/styles.css",
+   "status": 200,
+   "cacheControlCount": 1,
+   "cacheControl": "no-cache",
+   "etag": "\"6b28eb44-1ce35\"",
+   "lastModified": "Mon, 21 Dec 2026 09:03:00 GMT",
+   "contentType": "text/css"
+  },
+  {
+   "url": "/modules/form/styles.css",
+   "status": 200,
+   "cacheControlCount": 1,
+   "cacheControl": "no-cache",
+   "etag": "\"6b28eb31-1ce05\"",
+   "lastModified": "Mon, 21 Dec 2026 09:02:41 GMT",
+   "contentType": "text/css"
+  },
+  {
+   "url": "/modules/attendance/styles.css",
+   "status": 200,
+   "cacheControlCount": 1,
+   "cacheControl": "no-cache",
+   "etag": "\"6b28eb5a-1d54f\"",
+   "lastModified": "Mon, 21 Dec 2026 09:03:22 GMT",
+   "contentType": "text/css"
+  },
+  {
+   "url": "/modules/inventory/i18n/vi.json",
+   "status": 200,
+   "cacheControlCount": 1,
+   "cacheControl": "no-cache",
+   "etag": "\"6b28ec12-11923\"",
+   "lastModified": "Mon, 21 Dec 2026 09:06:26 GMT",
+   "contentType": "application/json"
+  },
+  {
+   "url": "/modules/inventory/chunk-BPBwX2jw.js",
+   "status": 200,
+   "cacheControlCount": 1,
+   "cacheControl": "no-cache",
+   "etag": "\"6b28ec12-b00\"",
+   "lastModified": "Mon, 21 Dec 2026 09:06:26 GMT",
+   "contentType": "application/javascript"
+  },
+  {
+   "url": "/modules/nonexistent/styles.css",
+   "status": 404,
+   "cacheControlCount": 1,
+   "cacheControl": "no-cache",
+   "etag": null,
+   "lastModified": null,
+   "contentType": "text/html",
+   "notFoundIsSpaHtml": false
+  },
+  {
+   "url": "/i18n/vi.json",
+   "status": 200,
+   "cacheControlCount": 1,
+   "cacheControl": "no-cache",
+   "etag": "\"6b263f26-49071\"",
+   "lastModified": "Sat, 19 Dec 2026 08:24:06 GMT",
+   "contentType": "application/json"
+  },
+  {
+   "url": "/i18n-inventory/vi.json",
+   "status": 200,
+   "cacheControlCount": 1,
+   "cacheControl": "no-cache",
+   "etag": "\"6b28a4e3-11923\"",
+   "lastModified": "Mon, 21 Dec 2026 04:02:43 GMT",
+   "contentType": "application/json"
+  },
+  {
+   "url": "/favicon.ico",
+   "status": 200,
+   "cacheControlCount": 1,
+   "cacheControl": "no-cache",
+   "etag": "\"6afd6488-3aee\"",
+   "lastModified": "Wed, 18 Nov 2026 08:40:40 GMT",
+   "contentType": "image/x-icon"
+  },
+  {
+   "url": "/word-calibration/manifest.json",
+   "status": 200,
+   "cacheControlCount": 1,
+   "cacheControl": "no-cache",
+   "etag": "\"6b0bc635-62\"",
+   "lastModified": "Sun, 29 Nov 2026 06:29:09 GMT",
+   "contentType": "application/json"
+  },
+  {
+   "url": "/healthz",
+   "status": 200,
+   "cacheControlCount": 0,
+   "cacheControl": null,
+   "etag": null,
+   "lastModified": null,
+   "contentType": "application/octet-stream"
+  },
+  {
+   "url": "/api/v1/deployment/context",
+   "status": 200,
+   "cacheControlCount": 1,
+   "cacheControl": "no-transform, no-store",
+   "etag": null,
+   "lastModified": null,
+   "contentType": "application/json;charset=UTF-8"
+  }
+ ],
+ "rootHashed": {
+  "total": 57,
+  "ok": 57,
+  "fail": [],
+  "files": [
+   "chunk-5_t4nGp-2.js",
+   "chunk-B2TSY3SQ.js",
+   "chunk-B4YL16ZP2.js",
+   "chunk-B5hNmmog.js",
+   "chunk-B6JFsefE.js",
+   "chunk-B7xsqJJT2.js",
+   "chunk-B9hbGpW2.js",
+   "chunk-BF1AghKJ2.js",
+   "chunk-BIVL4UVW2.js",
+   "chunk-BiZQJOFY2.js",
+   "chunk-Bj8_8iCF2.js",
+   "chunk-BlDLoTYv.js",
+   "chunk-BlUM4Gx12.js",
+   "chunk-Bm2uT-4m.js",
+   "chunk-Bn8TPiag2.js",
+   "chunk-BnUqrivj.js",
+   "chunk-Bok4tWu0.js",
+   "chunk-BQbIHSFV.js",
+   "chunk-BYrurXcP2.js",
+   "chunk-C9bnEEpw.js",
+   "chunk-CBBQeCDf2.js",
+   "chunk-CcAUzva0.js",
+   "chunk-CCLkJ8T3.js",
+   "chunk-CDaAY-Yd.js",
+   "chunk-CHX68bsC2.js",
+   "chunk-CjinoQFH.js",
+   "chunk-CR-vjuDv.js",
+   "chunk-Cs8s7d-_.js",
+   "chunk-CTuiEFh_.js",
+   "chunk-Cv9IX6IA.js",
+   "chunk-D-TU00uy.js",
+   "chunk-D22LyCWf.js",
+   "chunk-D2gnTOtN.js",
+   "chunk-D57wkbRu.js",
+   "chunk-DdWjvVFt.js",
+   "chunk-DeJKb-hH.js",
+   "chunk-DG7rxxNz2.js",
+   "chunk-DHRBa2rl2.js",
+   "chunk-DKbEsJit.js",
+   "chunk-DlENl68D.js",
+   "chunk-DmRBMpKi.js",
+   "chunk-DnncSg-L2.js",
+   "chunk-DRgVZyiN.js",
+   "chunk-DVF7VyMo.js",
+   "chunk-DwRImd4W.js",
+   "chunk-DyzmrRRE.js",
+   "chunk-DzZsz_fd2.js",
+   "chunk-Ej0hbgOW2.js",
+   "chunk-FHnggMze.js",
+   "chunk-lCM4WVH9.js",
+   "chunk-PCFWg9aA.js",
+   "chunk-s4opnRa8.js",
+   "chunk-sUPG8Cic2.js",
+   "chunk-ua5LcqRY.js",
+   "chunk-VLWx3IPc2.js",
+   "main-MHKFRJJM.js",
+   "styles-SY2HTSRP.css"
+  ]
+ },
+ "rootStatic": {
+  "total": 19,
+  "ok": 19,
+  "fail": [],
+  "overriddenByImmutable": 0
+ },
+ "modulesAll": {
+  "total": 306,
+  "ok": 306,
+  "fail": [],
+  "failCount": 0,
+  "immutableCount": 0
+ },
+ "token": {
+  "servedMetaTokenPresent": true,
+  "servedMetaTokenLength": 16,
+  "servedTokenValue": "3c5e34933c9c6bf3",
+  "recomputedServedToken": "3c5e34933c9c6bf3",
+  "servedMetaMatchesRecompute": true,
+  "localMetaToken": "1785d224db13ead8",
+  "localRecomputedToken": "1785d224db13ead8",
+  "localMetaMatchesLocalRecompute": true,
+  "servedVsLocalTokenDiffers": true,
+  "servedStylesVsLocal": {
+   "catalog": {
+    "servedMd5": "77b9b344a3c51220efe11f4febec0d27",
+    "localMd5": "e1fa839c44a992e03cd7257cce963adf",
+    "equal": false,
+    "onlyServed": 0,
+    "onlyLocal": 36
+   },
+   "org-structure": {
+    "servedMd5": "4235401b4030862c38987a96197ffb78",
+    "localMd5": "a5fbb852f3c05679c7a9382475911010",
+    "equal": false,
+    "onlyServed": 0,
+    "onlyLocal": 36
+   },
+   "employee": {
+    "servedMd5": "4235401b4030862c38987a96197ffb78",
+    "localMd5": "a5fbb852f3c05679c7a9382475911010",
+    "equal": false,
+    "onlyServed": 0,
+    "onlyLocal": 36
+   },
+   "form": {
+    "servedMd5": "a550f6125d46abf28c8e2fee85fad6f3",
+    "localMd5": "864c6b409a3c41754414cb0c137c6149",
+    "equal": false,
+    "onlyServed": 0,
+    "onlyLocal": 36
+   },
+   "workflow": {
+    "servedMd5": "7a7465b6aa4be6a85e1872cc99e8f44d",
+    "localMd5": "d3854a5d148dfd8158432f4ee52d4bd3",
+    "equal": false,
+    "onlyServed": 0,
+    "onlyLocal": 36
+   },
+   "attendance": {
+    "servedMd5": "268c79c26b4a351ae10affe4b30cf5a4",
+    "localMd5": "d98754aeca0dd23419184a3a018141f4",
+    "equal": false,
+    "onlyServed": 0,
+    "onlyLocal": 36
+   },
+   "document-template": {
+    "servedMd5": "9a2353cb8f3d3836cab5ae8a2f0d0a11",
+    "localMd5": "640943a6dbf68ac8fd848e455cb2962e",
+    "equal": false,
+    "onlyServed": 0,
+    "onlyLocal": 35
+   },
+   "in-app-notification": {
+    "servedMd5": "4235401b4030862c38987a96197ffb78",
+    "localMd5": "a5fbb852f3c05679c7a9382475911010",
+    "equal": false,
+    "onlyServed": 0,
+    "onlyLocal": 36
+   },
+   "office-webapp": {
+    "servedMd5": "be35d485182fe379294a17adda879bb2",
+    "localMd5": "0f9b30c511c7573a00d6e674ff24eb29",
+    "equal": false,
+    "onlyServed": 0,
+    "onlyLocal": 36
+   },
+   "inventory": {
+    "servedMd5": "73860ee4a1f9e218cf71ce3ae4f3d967",
+    "localMd5": "9d35df6a436ee0017df3d9bea02a162e",
+    "equal": false,
+    "onlyServed": 0,
+    "onlyLocal": 36
+   }
+  }
+ },
+ "md5": {
+  "rootHashedJsCss": {
+   "total": 57,
+   "matched": 57,
+   "allMatch": true
+  },
+  "moduleMainJs": {
+   "total": 10,
+   "matched": 10,
+   "detail": {
+    "catalog": {
+     "servedMd5": "582e1fc85db8f613501fee6b5a4f0581",
+     "localMd5": "582e1fc85db8f613501fee6b5a4f0581",
+     "match": true,
+     "bytes": 445551
+    },
+    "org-structure": {
+     "servedMd5": "d1726b0d6e31fe01795d8ea10426a703",
+     "localMd5": "d1726b0d6e31fe01795d8ea10426a703",
+     "match": true,
+     "bytes": 353852
+    },
+    "employee": {
+     "servedMd5": "d53058a9889731cb84db01a3c503b427",
+     "localMd5": "d53058a9889731cb84db01a3c503b427",
+     "match": true,
+     "bytes": 385407
+    },
+    "form": {
+     "servedMd5": "f6166014f5c91f2300b7975714fd4bf6",
+     "localMd5": "f6166014f5c91f2300b7975714fd4bf6",
+     "match": true,
+     "bytes": 534800
+    },
+    "workflow": {
+     "servedMd5": "05a8d322d27d7fc2c78e2a3d57a2cc66",
+     "localMd5": "05a8d322d27d7fc2c78e2a3d57a2cc66",
+     "match": true,
+     "bytes": 365129
+    },
+    "attendance": {
+     "servedMd5": "725c09e724390c3f753fd81145bb7f4a",
+     "localMd5": "725c09e724390c3f753fd81145bb7f4a",
+     "match": true,
+     "bytes": 622315
+    },
+    "document-template": {
+     "servedMd5": "1a26476c12926fd46b7d13964438f0fb",
+     "localMd5": "1a26476c12926fd46b7d13964438f0fb",
+     "match": true,
+     "bytes": 671881
+    },
+    "in-app-notification": {
+     "servedMd5": "4df4dc1b095de002bf82542388bc8d9a",
+     "localMd5": "4df4dc1b095de002bf82542388bc8d9a",
+     "match": true,
+     "bytes": 282796
+    },
+    "office-webapp": {
+     "servedMd5": "b110105e2481fc0b8bc94f981251dd9e",
+     "localMd5": "b110105e2481fc0b8bc94f981251dd9e",
+     "match": true,
+     "bytes": 2859242
+    },
+    "inventory": {
+     "servedMd5": "e402d8f6950677a31ccc25fa029ea2f7",
+     "localMd5": "e402d8f6950677a31ccc25fa029ea2f7",
+     "match": true,
+     "bytes": 1168964
+    }
+   }
+  },
+  "indexHtml": {
+   "servedMd5": "ad6a0a417ea1c22babb760686295b10c",
+   "localMd5": "f9ecdc65c08b83056783ab1043204e5b",
+   "equal": false,
+   "normalizedEqualAfterTokenMask": true,
+   "servedBytes": 13521
+  },
+  "stylesServedVsLocal": {
+   "catalog": {
+    "servedMd5": "77b9b344a3c51220efe11f4febec0d27",
+    "localMd5": "e1fa839c44a992e03cd7257cce963adf",
+    "equal": false,
+    "onlyServed": 0,
+    "onlyLocal": 36
+   },
+   "org-structure": {
+    "servedMd5": "4235401b4030862c38987a96197ffb78",
+    "localMd5": "a5fbb852f3c05679c7a9382475911010",
+    "equal": false,
+    "onlyServed": 0,
+    "onlyLocal": 36
+   },
+   "employee": {
+    "servedMd5": "4235401b4030862c38987a96197ffb78",
+    "localMd5": "a5fbb852f3c05679c7a9382475911010",
+    "equal": false,
+    "onlyServed": 0,
+    "onlyLocal": 36
+   },
+   "form": {
+    "servedMd5": "a550f6125d46abf28c8e2fee85fad6f3",
+    "localMd5": "864c6b409a3c41754414cb0c137c6149",
+    "equal": false,
+    "onlyServed": 0,
+    "onlyLocal": 36
+   },
+   "workflow": {
+    "servedMd5": "7a7465b6aa4be6a85e1872cc99e8f44d",
+    "localMd5": "d3854a5d148dfd8158432f4ee52d4bd3",
+    "equal": false,
+    "onlyServed": 0,
+    "onlyLocal": 36
+   },
+   "attendance": {
+    "servedMd5": "268c79c26b4a351ae10affe4b30cf5a4",
+    "localMd5": "d98754aeca0dd23419184a3a018141f4",
+    "equal": false,
+    "onlyServed": 0,
+    "onlyLocal": 36
+   },
+   "document-template": {
+    "servedMd5": "9a2353cb8f3d3836cab5ae8a2f0d0a11",
+    "localMd5": "640943a6dbf68ac8fd848e455cb2962e",
+    "equal": false,
+    "onlyServed": 0,
+    "onlyLocal": 35
+   },
+   "in-app-notification": {
+    "servedMd5": "4235401b4030862c38987a96197ffb78",
+    "localMd5": "a5fbb852f3c05679c7a9382475911010",
+    "equal": false,
+    "onlyServed": 0,
+    "onlyLocal": 36
+   },
+   "office-webapp": {
+    "servedMd5": "be35d485182fe379294a17adda879bb2",
+    "localMd5": "0f9b30c511c7573a00d6e674ff24eb29",
+    "equal": false,
+    "onlyServed": 0,
+    "onlyLocal": 36
+   },
+   "inventory": {
+    "servedMd5": "73860ee4a1f9e218cf71ce3ae4f3d967",
+    "localMd5": "9d35df6a436ee0017df3d9bea02a162e",
+    "equal": false,
+    "onlyServed": 0,
+    "onlyLocal": 36
+   }
+  },
+  "selectedAssetMd5": {
+   "main-MHKFRJJM.js": {
+    "served": {
+     "md5": "3653a957222c2cbcd8411092829a0b58",
+     "bytes": 22914
+    },
+    "local": {
+     "md5": "3653a957222c2cbcd8411092829a0b58",
+     "bytes": 22914
+    }
+   },
+   "styles-SY2HTSRP.css": {
+    "servedMd5": "6c2c848a577e17b2b7ae8bf1f3ae91b7",
+    "localMd5": "6c2c848a577e17b2b7ae8bf1f3ae91b7",
+    "match": true
+   },
+   "chunk-DeJKb-hH.js": {
+    "servedMd5": "1956e8f6abce4a81545d598a1aecef58",
+    "localMd5": "1956e8f6abce4a81545d598a1aecef58",
+    "match": true
+   }
+  }
+ },
+ "accessLog": {
+  "newLines": [
+   "172.18.0.1 - - [21/Dec/2026:09:13:55 +0000] \"GET /modules/inventory/main.js HTTP/1.1\" 200 1168964 \"-\"",
+   "172.18.0.1 - - [21/Dec/2026:09:13:55 +0000] \"GET /main-MHKFRJJM.js HTTP/1.1\" 200 22914 \"-\"",
+   "172.18.0.1 - - [21/Dec/2026:09:13:55 +0000] \"GET /styles-SY2HTSRP.css HTTP/1.1\" 200 72164 \"-\"",
+   "172.18.0.1 - - [21/Dec/2026:09:13:55 +0000] \"GET /chunk-DeJKb-hH.js HTTP/1.1\" 200 41991 \"-\"",
+   "172.18.0.1 - - [21/Dec/2026:09:13:55 +0000] \"GET /modules/inventory/styles.css HTTP/1.1\" 200 136725 \"-\""
+  ],
+  "versionedRequestLoggedPathOnly": true,
+  "queryOrTokenInLog": false
+ },
+ "configReview": {
+  "nginxWebPolicy": [
+   "location ~* \"^/(?:main|styles|chunk|polyfills|runtime|vendor|scripts)-[a-z0-9_-]+\\.(?:js|mjs|css)$\" {",
+   "add_header Cache-Control \"public, max-age=31536000, immutable\" always;",
+   "try_files $uri =404;",
+   "location ^~ /i18n/ {",
+   "add_header Cache-Control \"no-cache\" always;",
+   "try_files $uri =404;",
+   "location ^~ /i18n-inventory/ {",
+   "add_header Cache-Control \"no-cache\" always;",
+   "try_files $uri =404;",
+   "location ^~ /word-calibration/ {",
+   "add_header Cache-Control \"no-cache\" always;",
+   "try_files $uri =404;",
+   "location = /favicon.ico {",
+   "add_header Cache-Control \"no-cache\" always;",
+   "try_files $uri =404;",
+   "location ^~ /modules/ {",
+   "add_header Cache-Control \"no-cache\" always;",
+   "try_files $uri =404;",
+   "location = /index.html {",
+   "add_header Cache-Control \"no-cache\" always;",
+   "location / {",
+   "add_header Cache-Control \"no-cache\" always;",
+   "try_files $uri $uri/ /index.html;"
+  ],
+  "nginxTlsHasCacheOverride": false,
+  "nginxTlsProxyPass": "proxy_pass http://web:8080;",
+  "ingressHasCacheAnnotation": false,
+  "smokeCachePolicyMatchesWeb": true,
+  "smokePolicy": [
+   "location ~* \"^/(?:main|styles|chunk|polyfills|runtime|vendor|scripts)-[a-z0-9_-]+\\.(?:js|mjs|css)$\" {",
+   "add_header Cache-Control \"public, max-age=31536000, immutable\" always;",
+   "try_files $uri =404;",
+   "location ^~ /i18n/ {",
+   "add_header Cache-Control \"no-cache\" always;",
+   "try_files $uri =404;",
+   "location ^~ /i18n-inventory/ {",
+   "add_header Cache-Control \"no-cache\" always;",
+   "try_files $uri =404;",
+   "location ^~ /word-calibration/ {",
+   "add_header Cache-Control \"no-cache\" always;",
+   "try_files $uri =404;",
+   "location = /favicon.ico {",
+   "add_header Cache-Control \"no-cache\" always;",
+   "try_files $uri =404;",
+   "location ^~ /modules/ {",
+   "add_header Cache-Control \"no-cache\" always;",
+   "try_files $uri =404;",
+   "location = /index.html {",
+   "add_header Cache-Control \"no-cache\" always;",
+   "location / {",
+   "add_header Cache-Control \"no-cache\" always;",
+   "try_files $uri $uri/ /index.html;"
+  ],
+  "smokeHasHealthz": false
+ },
+ "moduleSummary": {
+  "catalog": {
+   "main": {
+    "status": 200,
+    "cc": "no-cache",
+    "ccCount": 1
+   },
+   "styles": {
+    "status": 200,
+    "cc": "no-cache",
+    "ccCount": 1
+   },
+   "i18nVi": {
+    "status": 200,
+    "cc": "no-cache",
+    "ccCount": 1
+   }
+  },
+  "org-structure": {
+   "main": {
+    "status": 200,
+    "cc": "no-cache",
+    "ccCount": 1
+   },
+   "styles": {
+    "status": 200,
+    "cc": "no-cache",
+    "ccCount": 1
+   },
+   "i18nVi": {
+    "status": 200,
+    "cc": "no-cache",
+    "ccCount": 1
+   }
+  },
+  "employee": {
+   "main": {
+    "status": 200,
+    "cc": "no-cache",
+    "ccCount": 1
+   },
+   "styles": {
+    "status": 200,
+    "cc": "no-cache",
+    "ccCount": 1
+   },
+   "i18nVi": {
+    "status": 200,
+    "cc": "no-cache",
+    "ccCount": 1
+   }
+  },
+  "form": {
+   "main": {
+    "status": 200,
+    "cc": "no-cache",
+    "ccCount": 1
+   },
+   "styles": {
+    "status": 200,
+    "cc": "no-cache",
+    "ccCount": 1
+   },
+   "i18nVi": {
+    "status": 200,
+    "cc": "no-cache",
+    "ccCount": 1
+   }
+  },
+  "workflow": {
+   "main": {
+    "status": 200,
+    "cc": "no-cache",
+    "ccCount": 1
+   },
+   "styles": {
+    "status": 200,
+    "cc": "no-cache",
+    "ccCount": 1
+   },
+   "i18nVi": {
+    "status": 200,
+    "cc": "no-cache",
+    "ccCount": 1
+   }
+  },
+  "attendance": {
+   "main": {
+    "status": 200,
+    "cc": "no-cache",
+    "ccCount": 1
+   },
+   "styles": {
+    "status": 200,
+    "cc": "no-cache",
+    "ccCount": 1
+   },
+   "i18nVi": {
+    "status": 200,
+    "cc": "no-cache",
+    "ccCount": 1
+   }
+  },
+  "document-template": {
+   "main": {
+    "status": 200,
+    "cc": "no-cache",
+    "ccCount": 1
+   },
+   "styles": {
+    "status": 200,
+    "cc": "no-cache",
+    "ccCount": 1
+   },
+   "i18nVi": {
+    "status": 200,
+    "cc": "no-cache",
+    "ccCount": 1
+   }
+  },
+  "in-app-notification": {
+   "main": {
+    "status": 200,
+    "cc": "no-cache",
+    "ccCount": 1
+   },
+   "styles": {
+    "status": 200,
+    "cc": "no-cache",
+    "ccCount": 1
+   },
+   "i18nVi": {
+    "status": 200,
+    "cc": "no-cache",
+    "ccCount": 1
+   }
+  },
+  "office-webapp": {
+   "main": {
+    "status": 200,
+    "cc": "no-cache",
+    "ccCount": 1
+   },
+   "styles": {
+    "status": 200,
+    "cc": "no-cache",
+    "ccCount": 1
+   },
+   "i18nVi": {
+    "status": 200,
+    "cc": "no-cache",
+    "ccCount": 1
+   }
+  },
+  "inventory": {
+   "main": {
+    "status": 200,
+    "cc": "no-cache",
+    "ccCount": 1
+   },
+   "styles": {
+    "status": 200,
+    "cc": "no-cache",
+    "ccCount": 1
+   },
+   "i18nVi": {
+    "status": 200,
+    "cc": "no-cache",
+    "ccCount": 1
+   }
+  }
+ }
+}

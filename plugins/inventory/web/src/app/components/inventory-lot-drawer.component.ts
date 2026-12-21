@@ -9,6 +9,8 @@ import {
   SharpButtonComponent,
   SharpTextareaComponent,
   TranslatePipe,
+
+  FormActionsComponent
 } from '@shared';
 import { InventoryApiService, LotDto, SerialDto } from '../core/inventory-api.service';
 import { InventoryErrorMapper } from '../core/inventory-error.mapper';
@@ -30,6 +32,8 @@ import { InventoryToastStackComponent } from './inventory-toast-stack.component'
     SharpTextareaComponent,
     TranslatePipe,
     InventoryToastStackComponent,
+
+    FormActionsComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './inventory-lot-drawer.component.html',

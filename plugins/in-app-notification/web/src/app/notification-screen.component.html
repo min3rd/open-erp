@@ -1,12 +1,10 @@
 <section class="space-y-2 bg-surface p-2 text-xs text-ink">
-  <header class="flex flex-wrap items-center justify-between gap-2">
-    <div>
-      <h1 class="text-sm font-semibold">{{ 'PLUGIN_IN_APP_NOTIFICATION_MENU' | translate }}</h1>
-      <p class="text-[11px] text-muted">
-        {{ 'PLUGIN_IN_APP_NOTIFICATION_UNREAD' | translate:{ count: unread() } }}
-      </p>
-    </div>
-    <div class="flex gap-1">
+  <app-page-header
+    hostId="in-app-notification-screen-header"
+    titleId="in-app-notification-screen-title"
+    titleKey="PLUGIN_IN_APP_NOTIFICATION_MENU"
+  >
+    <div page-header-actions class="flex flex-wrap items-center gap-1">
       <app-sharp-button [buttonId]="'in-app-notification-notification-screen-btn-1'" variant="outline" size="sm" shape="sharp" (clicked)="load()">
         {{ 'COMMON_RETRY' | translate }}
       </app-sharp-button>
@@ -21,7 +19,10 @@
         {{ 'PLUGIN_IN_APP_NOTIFICATION_MARK_ALL_READ' | translate }}
       </app-sharp-button>
     </div>
-  </header>
+  </app-page-header>
+  <p id="in-app-notification-screen-unread" class="text-[11px] text-muted">
+    {{ 'PLUGIN_IN_APP_NOTIFICATION_UNREAD' | translate:{ count: unread() } }}
+  </p>
 
   @if (loading()) {
     <div class="h-32 animate-pulse border border-default bg-surface-muted"></div>

@@ -4,7 +4,7 @@
     <div class="w-16 h-16 border-2 border-danger text-danger flex items-center justify-center">
       <app-icon [hostId]="'attendance-screen-icon-1'" name="lock" size="lg" [decorative]="true" />
     </div>
-    <h1 class="text-lg font-bold uppercase tracking-wider text-danger">
+    <h1 id="attendance-screen-kiosk-denied-title" class="text-lg font-bold uppercase tracking-wider text-danger">
       {{ 'attendance.kiosk.access_denied_title' | translate }}
     </h1>
     <p class="max-w-lg text-sm text-muted leading-relaxed">
@@ -25,7 +25,7 @@
         </div>
         <div>
           <div class="flex items-center gap-2">
-            <h1 class="text-base font-bold text-ink tracking-wide uppercase">
+            <h1 id="attendance-screen-kiosk-title" class="text-base font-bold text-ink tracking-wide uppercase">
               {{ currentKioskBranch().name }}
             </h1>
           </div>
@@ -68,14 +68,22 @@
 
             <!-- Search input -->
             <div class="w-full md:w-80">
-              <input
-                type="text"
-                data-testid="kiosk-search-input"
-                [ngModel]="kioskSearchTerm()"
-                (ngModelChange)="onKioskSearchChange($event)"
-                [placeholder]="'attendance.kiosk.search_placeholder' | translate"
-                class="w-full text-xs py-2.5 px-3 bg-surface border border-default text-ink placeholder:text-muted focus:border-primary focus:outline-none"
-              />
+              <app-filter-field
+                fieldId="attendance-screen-kiosk-filter-search-field"
+                labelKey="COMMON_SEARCH"
+                labelId="attendance-screen-kiosk-filter-search-label"
+                forId="attendance-screen-kiosk-filter-search"
+              >
+                <app-sharp-input
+                  [inputId]="'attendance-screen-kiosk-filter-search'"
+                  [dataTestId]="'kiosk-search-input'"
+                  type="search"
+                  [placeholder]="'attendance.kiosk.search_placeholder' | translate"
+                  [value]="kioskSearchTerm()"
+                  [reserveErrorSpace]="false"
+                  (valueChange)="onKioskSearchChange($event)"
+                />
+              </app-filter-field>
             </div>
           </div>
 
@@ -384,9 +392,9 @@
     <div class="flex min-h-0 flex-1 flex-col pb-16">
       <!-- Mobile Top Bar -->
       <div class="px-3 py-2 border-b border-default bg-surface flex items-center justify-between">
-        <div class="text-sm font-bold font-mono tracking-tight text-primary">
+        <h1 id="attendance-screen-mobile-title" class="text-sm font-bold font-mono tracking-tight text-primary">
           {{ 'PLUGIN_ATTENDANCE_TITLE' | translate }}
-        </div>
+        </h1>
         <app-attendance-status-badge [hostId]="'attendance-screen-status-1'" [status]="todayStatus()"></app-attendance-status-badge>
       </div>
 
@@ -430,12 +438,13 @@
 
             <!-- Punch Note input -->
             <div class="mt-2">
-              <input
-                type="text"
-                [ngModel]="punchNote()"
-                (ngModelChange)="punchNote.set($event)"
+              <app-sharp-input
+                [inputId]="'attendance-screen-mobile-punch-note'"
+                [label]="'attendance.checkin.punch_note' | translate"
                 [placeholder]="'attendance.checkin.punch_note' | translate"
-                class="w-full text-xs font-mono p-2 border border-default rounded-none bg-surface"
+                [value]="punchNote()"
+                [reserveErrorSpace]="false"
+                (valueChange)="punchNote.set($event)"
               />
             </div>
 
@@ -617,12 +626,13 @@
                         }
                       </div>
 
-                      <input
-                        type="text"
-                        [ngModel]="approvalComment()"
-                        (ngModelChange)="approvalComment.set($event)"
+                      <app-sharp-input
+                        [inputId]="'attendance-screen-mobile-approval-comment'"
+                        [label]="'attendance.request.comment' | translate"
                         [placeholder]="'attendance.request.comment' | translate"
-                        class="w-full text-xs font-mono p-1.5 border border-default rounded-none bg-surface"
+                        [value]="approvalComment()"
+                        [reserveErrorSpace]="false"
+                        (valueChange)="approvalComment.set($event)"
                       />
                       <div class="grid grid-cols-2 gap-2">
                         <button
@@ -773,42 +783,46 @@
   <!-- Desktop View -->
   @if (!isMobile()) {
     <div class="flex min-h-0 flex-1 flex-col overflow-hidden">
-      <!-- WORKSPACE HEADER (compact, KPI only for managers) -->
-      <header class="border-b border-default bg-surface px-3 py-2 sm:px-5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex min-w-0 items-center gap-1.5">
-            <h1 class="text-base font-semibold tracking-tight text-ink">{{ 'PLUGIN_ATTENDANCE_TITLE' | translate }}</h1>
-            <span class="inline-flex cursor-help text-muted hover:text-ink" [title]="'PLUGIN_ATTENDANCE_SUBTITLE' | translate">
-              <app-icon [hostId]="'attendance-screen-icon-3'" name="help-circle" size="xs" [decorative]="true" />
-            </span>
-          </div>
-          <div class="flex flex-wrap items-center gap-1.5">
-            @if (canSeeCompanyPunches() || canApprove()) {
-              <button
-                type="button"
-                data-testid="btn-toggle-kpi"
-                (click)="kpiExpanded.set(!kpiExpanded())"
-                class="inline-flex items-center gap-1 border border-default bg-surface px-1.5 py-1 text-[10px] font-semibold uppercase text-muted hover:text-ink cursor-pointer"
-                [title]="'attendance.kpi.toggle_hint' | translate"
-              >
+      <app-page-header
+        hostId="attendance-screen-header"
+        titleId="attendance-screen-title"
+        titleKey="PLUGIN_ATTENDANCE_TITLE"
+        infoTooltipKey="PLUGIN_ATTENDANCE_SUBTITLE"
+        infoTooltipId="attendance-screen-info"
+      >
+        <div page-header-actions class="flex flex-wrap items-center gap-1">
+          @if (canSeeCompanyPunches() || canApprove()) {
+            <app-sharp-button
+              [buttonId]="'attendance-screen-btn-toggle-kpi'"
+              [dataTestId]="'btn-toggle-kpi'"
+              variant="outline"
+              size="sm"
+              shape="sharp"
+              [title]="'attendance.kpi.toggle_hint' | translate"
+              [ariaExpanded]="kpiExpanded()"
+              (clicked)="kpiExpanded.set(!kpiExpanded())"
+            >
+              <span class="inline-flex items-center gap-1">
                 <app-icon [hostId]="'attendance-screen-icon-4'" name="chevron-down" size="xs" [decorative]="true" class="transition-transform" [class.rotate-180]="kpiExpanded()" />
                 <span>{{ 'attendance.kpi.summary' | translate }}</span>
-              </button>
-            }
-            <app-sharp-button [buttonId]="'attendance-screen-btn-1'" size="sm" shape="sharp" (clicked)="openCreateRequestDrawer()">
-              <span class="inline-flex items-center gap-1"><app-icon [hostId]="'attendance-screen-icon-5'" name="plus" size="sm" [decorative]="true" />{{ 'attendance.request.new' | translate }}</span>
+              </span>
             </app-sharp-button>
-            <app-sharp-button [buttonId]="'attendance-screen-btn-2'" variant="outline" size="sm" shape="sharp" (clicked)="exportTimesheets()" *ngIf="canExportAdmin()">
-              <span class="inline-flex items-center gap-1"><app-icon [hostId]="'attendance-screen-icon-6'" name="download" size="sm" [decorative]="true" />{{ 'attendance.report.export_csv' | translate }}</span>
-            </app-sharp-button>
-            <app-sharp-button [buttonId]="'attendance-screen-btn-3'" variant="ghost" size="sm" shape="sharp" (clicked)="loadInitialData()">
-              <span class="inline-flex items-center gap-1"><app-icon [hostId]="'attendance-screen-icon-7'" name="refresh-cw" size="sm" [decorative]="true" />{{ 'COMMON_REFRESH' | translate }}</span>
-            </app-sharp-button>
-          </div>
+          }
+          <app-sharp-button [buttonId]="'attendance-screen-btn-1'" size="sm" shape="sharp" (clicked)="openCreateRequestDrawer()">
+            <span class="inline-flex items-center gap-1"><app-icon [hostId]="'attendance-screen-icon-5'" name="plus" size="sm" [decorative]="true" />{{ 'attendance.request.new' | translate }}</span>
+          </app-sharp-button>
+          <app-sharp-button [buttonId]="'attendance-screen-btn-2'" variant="outline" size="sm" shape="sharp" (clicked)="exportTimesheets()" *ngIf="canExportAdmin()">
+            <span class="inline-flex items-center gap-1"><app-icon [hostId]="'attendance-screen-icon-6'" name="download" size="sm" [decorative]="true" />{{ 'attendance.report.export_csv' | translate }}</span>
+          </app-sharp-button>
+          <app-sharp-button [buttonId]="'attendance-screen-btn-3'" variant="ghost" size="sm" shape="sharp" (clicked)="loadInitialData()">
+            <span class="inline-flex items-center gap-1"><app-icon [hostId]="'attendance-screen-icon-7'" name="refresh-cw" size="sm" [decorative]="true" />{{ 'COMMON_REFRESH' | translate }}</span>
+          </app-sharp-button>
         </div>
+      </app-page-header>
 
-        @if (kpiExpanded() && (canSeeCompanyPunches() || canApprove())) {
-          <div class="mt-2 grid grid-cols-2 gap-1.5 lg:grid-cols-4">
+      @if (kpiExpanded() && (canSeeCompanyPunches() || canApprove())) {
+        <div class="shrink-0 border-b border-default bg-surface px-2 py-2 sm:px-3">
+          <div class="grid grid-cols-2 gap-1.5 lg:grid-cols-4">
             <div class="border border-default bg-surface px-2 py-1.5">
               <div class="text-[10px] font-semibold uppercase tracking-wider text-muted">{{ 'attendance.kpi.today_status' | translate }}</div>
               <div class="mt-0.5 flex items-center justify-between gap-1">
@@ -831,8 +845,8 @@
               <div class="mt-0.5 text-sm font-semibold text-ink">{{ selectedTimesheet()?.name || '—' }}</div>
             </div>
           </div>
-        }
-      </header>
+        </div>
+      }
 
       <!-- NAVIGATION TAB STRIP (Consistent with employee & workflow plugins!) -->
       <nav class="flex flex-nowrap gap-0.5 overflow-x-auto border-b border-default bg-surface px-2 sm:px-4" [attr.aria-label]="'PLUGIN_ATTENDANCE_TITLE' | translate">
@@ -1056,33 +1070,37 @@
         @if (activeTab() === 'my-timesheet') {
           <div class="space-y-3">
             <div class="border border-default bg-surface p-3 space-y-2">
-              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-default pb-2">
+              <div class="border-b border-default pb-2">
                 <h2 class="text-sm font-bold uppercase tracking-wider text-ink" [title]="'attendance.mytimesheet.subtitle' | translate">
                   {{ 'PLUGIN_ATTENDANCE_MY_TIMESHEET' | translate }}
                 </h2>
-                <div class="flex flex-wrap items-center gap-2 text-[11px]">
-                  <label class="flex items-center gap-1">
-                    <span class="text-muted uppercase">{{ 'attendance.timesheet.period' | translate }}</span>
-                    <select
-                      [ngModel]="selectedMyPeriod()?.id || ''"
-                      (ngModelChange)="onMyPeriodChange($event)"
-                      class="border border-default bg-surface px-1.5 py-1 text-xs"
-                    >
-                      @for (period of myTimesheetPeriods(); track period.id) {
-                        <option [value]="period.id">{{ period.period_month }}/{{ period.period_year }}</option>
-                      }
-                    </select>
-                  </label>
-                  @if (selectedMyPeriod(); as period) {
+              </div>
+              <app-filter-toolbar hostId="attendance-screen-my-timesheet-filters" columns="2">
+                <app-filter-field
+                  fieldId="attendance-screen-my-timesheet-filter-period-field"
+                  labelKey="attendance.timesheet.period"
+                  labelId="attendance-screen-my-timesheet-filter-period-label"
+                  forId="attendance-screen-my-period"
+                >
+                  <app-sharp-select
+                    [inputId]="'attendance-screen-my-period'"
+                    [options]="myPeriodSelectOptions()"
+                    [value]="selectedMyPeriod()?.id || ''"
+                    [reserveErrorSpace]="false"
+                    (valueChange)="onMyPeriodChange($event)"
+                  />
+                </app-filter-field>
+                @if (selectedMyPeriod(); as period) {
+                  <div filter-actions>
                     <span class="px-1.5 py-0.5 border border-default bg-surface-muted font-bold">{{ timesheetStepKey(period.step) | translate }}</span>
                     @if (period.locked) {
                       <span class="px-1.5 py-0.5 bg-danger/10 text-danger border border-danger/30 font-bold">{{ 'attendance.timesheet.status_locked' | translate }}</span>
                     } @else {
                       <span class="px-1.5 py-0.5 bg-success/10 text-success border border-success/30 font-bold">{{ 'attendance.timesheet.status_open' | translate }}</span>
                     }
-                  }
-                </div>
-              </div>
+                  </div>
+                }
+              </app-filter-toolbar>
 
               @if (selectedMyPeriod(); as period) {
                 <div class="flex flex-wrap items-center gap-2">
@@ -1197,44 +1215,66 @@
               </button>
             </div>
 
-            <div class="flex flex-wrap items-end gap-2 text-[11px]">
-              <label class="flex flex-col gap-0.5">
-                <span class="text-muted uppercase">{{ 'attendance.request.type' | translate }}</span>
-                <select
-                  [ngModel]="requestTypeFilter()"
-                  (ngModelChange)="requestTypeFilter.set($event); myRequestsPage.set(0)"
-                  class="min-w-40 border border-default bg-surface px-1.5 py-1 text-xs"
-                >
-                  <option value="ALL">{{ 'attendance.approvals.filter_type_all' | translate }}</option>
-                  @for (type of requestTypesList(); track type.code) {
-                    <option [value]="type.code">{{ type.name }}</option>
-                  }
-                </select>
-              </label>
-              <label class="flex flex-col gap-0.5">
-                <span class="text-muted uppercase">{{ 'attendance.table.status' | translate }}</span>
-                <select
-                  [ngModel]="requestStatusFilter()"
-                  (ngModelChange)="requestStatusFilter.set($event); myRequestsPage.set(0)"
-                  class="min-w-32 border border-default bg-surface px-1.5 py-1 text-xs"
-                >
-                  <option value="ALL">{{ 'attendance.approvals.filter_type_all' | translate }}</option>
-                  <option value="PENDING">{{ 'attendance.request.status.pending' | translate }}</option>
-                  <option value="APPROVED">{{ 'attendance.request.status.approved' | translate }}</option>
-                  <option value="REJECTED">{{ 'attendance.request.status.rejected' | translate }}</option>
-                  <option value="CANCELLED">{{ 'attendance.request.status.cancelled' | translate }}</option>
-                </select>
-              </label>
-              <label class="flex flex-col gap-0.5">
-                <span class="text-muted uppercase">{{ 'attendance.request.from_date' | translate }}</span>
-                <app-date-field [inputId]="'attendance-screen-date-1'" [value]="requestDateFrom()" (valueChange)="requestDateFrom.set($event); myRequestsPage.set(0)" />
-              </label>
-              <label class="flex flex-col gap-0.5">
-                <span class="text-muted uppercase">{{ 'attendance.request.to_date' | translate }}</span>
-                <app-date-field [inputId]="'attendance-screen-date-2'" [value]="requestDateTo()" (valueChange)="requestDateTo.set($event); myRequestsPage.set(0)" />
-              </label>
-              <span class="ml-auto text-muted">{{ filteredMyRequests().length }}</span>
-            </div>
+            <app-filter-toolbar hostId="attendance-screen-requests-filters" columns="4">
+              <app-filter-field
+                fieldId="attendance-screen-requests-filter-type-field"
+                labelKey="attendance.request.type"
+                labelId="attendance-screen-requests-filter-type-label"
+                forId="attendance-screen-requests-filter-type"
+              >
+                <app-sharp-select
+                  [inputId]="'attendance-screen-requests-filter-type'"
+                  [options]="requestTypeFilterOptions()"
+                  [value]="requestTypeFilter()"
+                  [reserveErrorSpace]="false"
+                  (valueChange)="requestTypeFilter.set($event); myRequestsPage.set(0)"
+                />
+              </app-filter-field>
+              <app-filter-field
+                fieldId="attendance-screen-requests-filter-status-field"
+                labelKey="attendance.table.status"
+                labelId="attendance-screen-requests-filter-status-label"
+                forId="attendance-screen-requests-filter-status"
+              >
+                <app-sharp-select
+                  [inputId]="'attendance-screen-requests-filter-status'"
+                  [options]="requestStatusFilterOptions()"
+                  [value]="requestStatusFilter()"
+                  [reserveErrorSpace]="false"
+                  (valueChange)="requestStatusFilter.set($event); myRequestsPage.set(0)"
+                />
+              </app-filter-field>
+              <app-filter-field
+                fieldId="attendance-screen-requests-filter-from-field"
+                labelKey="attendance.request.from_date"
+                labelId="attendance-screen-requests-filter-from-label"
+                forId="attendance-screen-date-1"
+              >
+                <app-date-field
+                  [inputId]="'attendance-screen-date-1'"
+                  [value]="requestDateFrom()"
+                  [reserveErrorSpace]="false"
+                  (valueChange)="requestDateFrom.set($event); myRequestsPage.set(0)"
+                />
+              </app-filter-field>
+              <app-filter-field
+                fieldId="attendance-screen-requests-filter-to-field"
+                labelKey="attendance.request.to_date"
+                labelId="attendance-screen-requests-filter-to-label"
+                forId="attendance-screen-date-2"
+              >
+                <app-date-field
+                  [inputId]="'attendance-screen-date-2'"
+                  [value]="requestDateTo()"
+                  [reserveErrorSpace]="false"
+                  (valueChange)="requestDateTo.set($event); myRequestsPage.set(0)"
+                />
+              </app-filter-field>
+              <div filter-actions>
+                <span class="self-center font-mono text-[10px] text-muted">{{ filteredMyRequests().length }}</span>
+              </div>
+            </app-filter-toolbar>
+
 
             <div id="attendance-screen-frame-2" class="op-table-frame">
               <div id="attendance-screen-scroll-2" class="op-table-scroll">
@@ -1338,31 +1378,37 @@
                     </span>
                   </div>
 
-                  <div class="flex flex-wrap items-end gap-2 border-b border-default bg-surface-muted/30 px-2 py-1.5 text-[11px]">
-                    <label class="flex min-w-36 flex-1 flex-col gap-0.5">
-                      <span class="text-muted uppercase">{{ 'attendance.request.type' | translate }}</span>
-                      <select
-                        [ngModel]="approvalsRequestTypeFilter()"
-                        (ngModelChange)="approvalsRequestTypeFilter.set($event); inboxPage.set(0)"
-                        class="border border-default bg-surface px-1.5 py-1 text-xs"
-                      >
-                        <option value="ALL">{{ 'attendance.approvals.filter_type_all' | translate }}</option>
-                        @for (type of requestTypesList(); track type.code) {
-                          <option [value]="type.code">{{ type.name }}</option>
-                        }
-                      </select>
-                    </label>
-                    <label class="flex min-w-40 flex-[2] flex-col gap-0.5">
-                      <span class="text-muted uppercase">{{ 'COMMON_SEARCH' | translate }}</span>
-                      <input
-                        type="search"
-                        [ngModel]="inboxSearch()"
-                        (ngModelChange)="inboxSearch.set($event); inboxPage.set(0)"
-                        [placeholder]="'attendance.report.search_employee' | translate"
-                        class="border border-default bg-surface px-1.5 py-1 text-xs"
+                  <app-filter-toolbar hostId="attendance-screen-approvals-filters" columns="2">
+                    <app-filter-field
+                      fieldId="attendance-screen-approvals-filter-type-field"
+                      labelKey="attendance.request.type"
+                      labelId="attendance-screen-approvals-filter-type-label"
+                      forId="attendance-screen-approvals-filter-type"
+                    >
+                      <app-sharp-select
+                        [inputId]="'attendance-screen-approvals-filter-type'"
+                        [options]="requestTypeFilterOptions()"
+                        [value]="approvalsRequestTypeFilter()"
+                        [reserveErrorSpace]="false"
+                        (valueChange)="approvalsRequestTypeFilter.set($event); inboxPage.set(0)"
                       />
-                    </label>
-                  </div>
+                    </app-filter-field>
+                    <app-filter-field
+                      fieldId="attendance-screen-approvals-filter-search-field"
+                      labelKey="COMMON_SEARCH"
+                      labelId="attendance-screen-approvals-filter-search-label"
+                      forId="attendance-screen-approvals-filter-search"
+                    >
+                      <app-sharp-input
+                        [inputId]="'attendance-screen-approvals-filter-search'"
+                        type="search"
+                        [placeholder]="'attendance.report.search_employee' | translate"
+                        [value]="inboxSearch()"
+                        [reserveErrorSpace]="false"
+                        (valueChange)="inboxSearch.set($event); inboxPage.set(0)"
+                      />
+                    </app-filter-field>
+                  </app-filter-toolbar>
 
                   <div id="attendance-screen-frame-3" class="op-table-frame op-table-frame-fill min-h-0">
                     <div id="attendance-screen-scroll-3" class="op-table-scroll min-h-0 flex-1 border-0">
@@ -1601,16 +1647,15 @@
                       </div>
 
                       <!-- Comment Field -->
-                      <div class="space-y-1 font-mono text-xs">
-                        <label class="text-muted block text-[11px] font-bold">{{ 'attendance.request.comment' | translate }}</label>
-                        <textarea
-                          [ngModel]="approvalComment()"
-                          (ngModelChange)="approvalComment.set($event)"
-                          rows="2"
-                          class="w-full text-xs font-mono p-2 border border-default rounded-none bg-surface"
-                          [placeholder]="'attendance.request.comment_placeholder' | translate"
-                        ></textarea>
-                      </div>
+                      <app-sharp-textarea
+                        [inputId]="'attendance-screen-approval-comment'"
+                        [label]="'attendance.request.comment' | translate"
+                        [placeholder]="'attendance.request.comment_placeholder' | translate"
+                        [rows]="2"
+                        [value]="approvalComment()"
+                        [reserveErrorSpace]="false"
+                        (valueChange)="approvalComment.set($event)"
+                      />
                     </div>
 
                     <!-- Action Buttons with High Contrast -->
@@ -1947,32 +1992,40 @@
                   </div>
 
                   <!-- Integrated Timesheet Employee Rows Summary Table -->
-                  <div class="flex flex-wrap items-end gap-2 text-[11px]">
-                    <label class="flex flex-col gap-0.5">
-                      <span class="text-muted uppercase">{{ 'attendance.table.department' | translate }}</span>
-                      <select
-                        [ngModel]="timesheetDepartmentFilter()"
-                        (ngModelChange)="timesheetDepartmentFilter.set($event); timesheetSummaryPage.set(0)"
-                        class="min-w-36 border border-default bg-surface px-1.5 py-1 text-xs"
-                      >
-                        <option value="ALL">{{ 'attendance.report.all_departments' | translate }}</option>
-                        @for (department of timesheetDepartmentOptions(); track department) {
-                          <option [value]="department">{{ department }}</option>
-                        }
-                      </select>
-                    </label>
-                    <label class="flex flex-col gap-0.5">
-                      <span class="text-muted uppercase">{{ 'COMMON_SEARCH' | translate }}</span>
-                      <input
-                        type="search"
-                        [ngModel]="timesheetEmployeeSearch()"
-                        (ngModelChange)="timesheetEmployeeSearch.set($event); timesheetSummaryPage.set(0)"
-                        [placeholder]="'attendance.report.search_employee' | translate"
-                        class="min-w-44 border border-default bg-surface px-1.5 py-1 text-xs"
+                  <app-filter-toolbar hostId="attendance-screen-timesheet-summary-filters" columns="3">
+                    <app-filter-field
+                      fieldId="attendance-screen-timesheet-summary-filter-department-field"
+                      labelKey="attendance.table.department"
+                      labelId="attendance-screen-timesheet-summary-filter-department-label"
+                      forId="attendance-screen-timesheet-summary-filter-department"
+                    >
+                      <app-sharp-select
+                        [inputId]="'attendance-screen-timesheet-summary-filter-department'"
+                        [options]="timesheetDepartmentFilterOptions()"
+                        [value]="timesheetDepartmentFilter()"
+                        [reserveErrorSpace]="false"
+                        (valueChange)="timesheetDepartmentFilter.set($event); timesheetSummaryPage.set(0)"
                       />
-                    </label>
-                    <span class="ml-auto text-muted">{{ filteredTimesheetSummaries().length }} / {{ timesheetEmployeeSummaries().length }}</span>
-                  </div>
+                    </app-filter-field>
+                    <app-filter-field
+                      fieldId="attendance-screen-timesheet-summary-filter-search-field"
+                      labelKey="COMMON_SEARCH"
+                      labelId="attendance-screen-timesheet-summary-filter-search-label"
+                      forId="attendance-screen-timesheet-summary-filter-search"
+                    >
+                      <app-sharp-input
+                        [inputId]="'attendance-screen-timesheet-summary-filter-search'"
+                        type="search"
+                        [placeholder]="'attendance.report.search_employee' | translate"
+                        [value]="timesheetEmployeeSearch()"
+                        [reserveErrorSpace]="false"
+                        (valueChange)="timesheetEmployeeSearch.set($event); timesheetSummaryPage.set(0)"
+                      />
+                    </app-filter-field>
+                    <div filter-actions>
+                      <span class="self-center font-mono text-[10px] text-muted">{{ filteredTimesheetSummaries().length }} / {{ timesheetEmployeeSummaries().length }}</span>
+                    </div>
+                  </app-filter-toolbar>
                   <div id="attendance-screen-frame-4" class="op-table-frame border border-default">
                     <div id="attendance-screen-scroll-4" class="op-table-scroll">
                       <table class="w-full text-xs font-mono border-collapse">
@@ -2028,51 +2081,64 @@
             @if (timesheetView() === 'periods') {
             <!-- Timesheets Periods List -->
             <div class="border border-default bg-surface p-3 space-y-2">
-              <div class="flex flex-wrap items-end justify-between gap-2 border-b border-default pb-2">
-                <div class="flex flex-wrap items-end gap-2 text-[11px]">
-                  <label class="flex flex-col gap-0.5">
-                    <span class="text-muted uppercase">{{ 'attendance.table.period_year' | translate }}</span>
-                    <select
-                      [ngModel]="timesheetYearFilter()"
-                      (ngModelChange)="timesheetYearFilter.set($event); timesheetsPage.set(0)"
-                      class="border border-default bg-surface px-1.5 py-1 text-xs"
-                    >
-                      <option value="ALL">{{ 'attendance.report.all_years' | translate }}</option>
-                      @for (year of timesheetYearOptions(); track year) {
-                        <option [value]="year">{{ year }}</option>
-                      }
-                    </select>
-                  </label>
-                  <label class="flex flex-col gap-0.5">
-                    <span class="text-muted uppercase">{{ 'attendance.table.status' | translate }}</span>
-                    <select
-                      [ngModel]="timesheetStatusFilter()"
-                      (ngModelChange)="timesheetStatusFilter.set($event); timesheetsPage.set(0)"
-                      class="border border-default bg-surface px-1.5 py-1 text-xs"
-                    >
-                      <option value="ALL">{{ 'attendance.approvals.filter_type_all' | translate }}</option>
-                      <option value="OPEN">{{ 'attendance.timesheet.status_open' | translate }}</option>
-                      <option value="LOCKED">{{ 'attendance.timesheet.status_locked' | translate }}</option>
-                    </select>
-                  </label>
-                  <label class="flex flex-col gap-0.5">
-                    <span class="text-muted uppercase">{{ 'COMMON_SEARCH' | translate }}</span>
-                    <input
-                      type="search"
-                      [ngModel]="timesheetSearch()"
-                      (ngModelChange)="timesheetSearch.set($event); timesheetsPage.set(0)"
-                      class="min-w-40 border border-default bg-surface px-1.5 py-1 text-xs"
-                    />
-                  </label>
-                </div>
-                <button
-                  type="button"
-                  (click)="openNewTimesheetDrawer()"
-                  class="px-2.5 py-1 text-xs font-mono bg-primary text-white font-semibold rounded-none cursor-pointer"
+              <app-filter-toolbar hostId="attendance-screen-timesheets-filters" columns="3">
+                <app-filter-field
+                  fieldId="attendance-screen-timesheets-filter-year-field"
+                  labelKey="attendance.table.period_year"
+                  labelId="attendance-screen-timesheets-filter-year-label"
+                  forId="attendance-screen-timesheets-filter-year"
                 >
-                  {{ 'attendance.timesheet.create' | translate }}
-                </button>
-              </div>
+                  <app-sharp-select
+                    [inputId]="'attendance-screen-timesheets-filter-year'"
+                    [options]="timesheetYearFilterOptions()"
+                    [value]="timesheetYearFilter()"
+                    [reserveErrorSpace]="false"
+                    (valueChange)="onTimesheetYearFilterChange($event)"
+                  />
+                </app-filter-field>
+                <app-filter-field
+                  fieldId="attendance-screen-timesheets-filter-status-field"
+                  labelKey="attendance.table.status"
+                  labelId="attendance-screen-timesheets-filter-status-label"
+                  forId="attendance-screen-timesheets-filter-status"
+                >
+                  <app-sharp-select
+                    [inputId]="'attendance-screen-timesheets-filter-status'"
+                    [options]="timesheetStatusFilterOptions()"
+                    [value]="timesheetStatusFilter()"
+                    [reserveErrorSpace]="false"
+                    (valueChange)="onTimesheetStatusFilterChange($event)"
+                  />
+                </app-filter-field>
+                <app-filter-field
+                  fieldId="attendance-screen-timesheets-filter-search-field"
+                  labelKey="COMMON_SEARCH"
+                  labelId="attendance-screen-timesheets-filter-search-label"
+                  forId="attendance-screen-timesheets-filter-search"
+                >
+                  <app-sharp-input
+                    [inputId]="'attendance-screen-timesheets-filter-search'"
+                    type="search"
+                    [value]="timesheetSearch()"
+                    [reserveErrorSpace]="false"
+                    (valueChange)="timesheetSearch.set($event); timesheetsPage.set(0)"
+                  />
+                </app-filter-field>
+                <div filter-actions>
+                  <app-sharp-button
+                    [buttonId]="'attendance-screen-btn-create-timesheet'"
+                    size="sm"
+                    variant="primary"
+                    shape="sharp"
+                    (clicked)="openNewTimesheetDrawer()"
+                  >
+                    <span class="inline-flex items-center gap-1">
+                      <app-icon [hostId]="'attendance-screen-icon-create-timesheet'" name="plus" size="sm" [decorative]="true" />
+                      {{ 'attendance.timesheet.create' | translate }}
+                    </span>
+                  </app-sharp-button>
+                </div>
+              </app-filter-toolbar>
 
               <div id="attendance-screen-frame-5" class="op-table-frame border border-default">
                 <div id="attendance-screen-scroll-5" class="op-table-scroll">
@@ -2200,44 +2266,51 @@
 
               <!-- Kiosk Devices by Branch Table -->
               <div class="space-y-2">
-                <div class="flex flex-wrap items-end justify-between gap-2">
-                  <div class="font-bold text-xs uppercase text-ink">
-                    Thiết bị Kiosk theo chi nhánh
-                  </div>
-                  <div class="flex flex-wrap items-end gap-2 text-[11px]">
-                    <label class="flex flex-col gap-0.5">
-                      <span class="text-muted uppercase">{{ 'COMMON_SEARCH' | translate }}</span>
-                      <input
+                <div class="space-y-1.5">
+                  <div class="font-bold text-xs uppercase text-ink">{{ 'attendance.kiosk.admin_title' | translate }}</div>
+                  <app-filter-toolbar hostId="attendance-screen-kiosk-admin-filters" columns="3">
+                    <app-filter-field
+                      fieldId="attendance-screen-kiosk-admin-filter-search-field"
+                      labelKey="COMMON_SEARCH"
+                      labelId="attendance-screen-kiosk-admin-filter-search-label"
+                      forId="attendance-screen-kiosk-admin-filter-search"
+                    >
+                      <app-sharp-input
+                        [inputId]="'attendance-screen-kiosk-admin-filter-search'"
                         type="search"
-                        [ngModel]="kioskAdminSearch()"
-                        (ngModelChange)="kioskAdminSearch.set($event); kioskDevicesPage.set(0)"
                         [placeholder]="'attendance.kiosk.device_code' | translate"
-                        class="min-w-44 border border-default bg-surface px-1.5 py-1 text-xs"
+                        [value]="kioskAdminSearch()"
+                        [reserveErrorSpace]="false"
+                        (valueChange)="kioskAdminSearch.set($event); kioskDevicesPage.set(0)"
                       />
-                    </label>
-                    <label class="flex flex-col gap-0.5">
-                      <span class="text-muted uppercase">{{ 'attendance.table.status' | translate }}</span>
-                      <select
-                        [ngModel]="kioskAdminStatus()"
-                        (ngModelChange)="kioskAdminStatus.set($event); kioskDevicesPage.set(0)"
-                        class="border border-default bg-surface px-1.5 py-1 text-xs"
-                      >
-                        <option value="ALL">{{ 'attendance.approvals.filter_type_all' | translate }}</option>
-                        <option value="ONLINE">{{ 'attendance.kiosk.device_online' | translate }}</option>
-                        <option value="OFFLINE">{{ 'attendance.kiosk.device_offline' | translate }}</option>
-                      </select>
-                    </label>
-                    <app-table-columns
-                      [buttonId]="'attendance-screen-cols-btn-1'"
-                      [panelId]="'attendance-screen-cols-panel-1'"
-                      [itemIdPrefix]="'attendance-screen-cols-item-1'"
-                      [columns]="kioskColumnOptions"
-                      [order]="kioskColumns()"
-                      [hidden]="kioskHiddenColumns()"
-                      (orderChange)="kioskColumns.set($event)"
-                      (hiddenChange)="kioskHiddenColumns.set($event)"
-                    />
-                  </div>
+                    </app-filter-field>
+                    <app-filter-field
+                      fieldId="attendance-screen-kiosk-admin-filter-status-field"
+                      labelKey="attendance.table.status"
+                      labelId="attendance-screen-kiosk-admin-filter-status-label"
+                      forId="attendance-screen-kiosk-admin-filter-status"
+                    >
+                      <app-sharp-select
+                        [inputId]="'attendance-screen-kiosk-admin-filter-status'"
+                        [options]="kioskAdminStatusFilterOptions()"
+                        [value]="kioskAdminStatus()"
+                        [reserveErrorSpace]="false"
+                        (valueChange)="kioskAdminStatus.set($event); kioskDevicesPage.set(0)"
+                      />
+                    </app-filter-field>
+                    <div filter-actions>
+                      <app-table-columns
+                        [buttonId]="'attendance-screen-cols-btn-1'"
+                        [panelId]="'attendance-screen-cols-panel-1'"
+                        [itemIdPrefix]="'attendance-screen-cols-item-1'"
+                        [columns]="kioskColumnOptions"
+                        [order]="kioskColumns()"
+                        [hidden]="kioskHiddenColumns()"
+                        (orderChange)="kioskColumns.set($event)"
+                        (hiddenChange)="kioskHiddenColumns.set($event)"
+                      />
+                    </div>
+                  </app-filter-toolbar>
                 </div>
                 <div id="attendance-screen-frame-6" class="op-table-frame border border-default">
                   <div id="attendance-screen-scroll-6" class="op-table-scroll">
@@ -2376,48 +2449,66 @@
               <span class="text-[11px] text-muted">{{ reportPeriodLabel() }}</span>
             </div>
 
-            <div class="flex flex-wrap items-end gap-2 text-[11px]">
-              <label class="flex flex-col gap-0.5">
-                <span class="text-muted uppercase">{{ 'attendance.report.from_month' | translate }}</span>
+            <app-filter-toolbar hostId="attendance-screen-team-filters" columns="4">
+              <app-filter-field
+                fieldId="attendance-screen-team-filter-from-field"
+                labelKey="attendance.report.from_month"
+                labelId="attendance-screen-team-filter-from-label"
+                forId="attendance-screen-month-1"
+              >
                 <app-month-field
                   [inputId]="'attendance-screen-month-1'"
                   [value]="teamFrom()"
+                  [reserveErrorSpace]="false"
                   (valueChange)="teamFrom.set($event); teamPage.set(0); applyTeamRange()"
                 />
-              </label>
-              <label class="flex flex-col gap-0.5">
-                <span class="text-muted uppercase">{{ 'attendance.report.to_month' | translate }}</span>
+              </app-filter-field>
+              <app-filter-field
+                fieldId="attendance-screen-team-filter-to-field"
+                labelKey="attendance.report.to_month"
+                labelId="attendance-screen-team-filter-to-label"
+                forId="attendance-screen-month-2"
+              >
                 <app-month-field
                   [inputId]="'attendance-screen-month-2'"
                   [value]="teamTo()"
+                  [reserveErrorSpace]="false"
                   (valueChange)="teamTo.set($event); teamPage.set(0); applyTeamRange()"
                 />
-              </label>
-              <label class="flex flex-col gap-0.5">
-                <span class="text-muted uppercase">{{ 'attendance.table.department' | translate }}</span>
-                <select
-                  [ngModel]="teamDepartmentFilter()"
-                  (ngModelChange)="teamDepartmentFilter.set($event); teamPage.set(0)"
-                  class="min-w-36 border border-default bg-surface px-1.5 py-1 text-xs"
-                >
-                  <option value="ALL">{{ 'attendance.report.all_departments' | translate }}</option>
-                  @for (department of teamDepartments(); track department) {
-                    <option [value]="department">{{ department }}</option>
-                  }
-                </select>
-              </label>
-              <label class="flex flex-col gap-0.5">
-                <span class="text-muted uppercase">{{ 'COMMON_SEARCH' | translate }}</span>
-                <input
-                  type="search"
-                  [ngModel]="teamSearch()"
-                  (ngModelChange)="teamSearch.set($event); teamPage.set(0)"
-                  [placeholder]="'attendance.report.search_employee' | translate"
-                  class="min-w-44 border border-default bg-surface px-1.5 py-1 text-xs"
+              </app-filter-field>
+              <app-filter-field
+                fieldId="attendance-screen-team-filter-department-field"
+                labelKey="attendance.table.department"
+                labelId="attendance-screen-team-filter-department-label"
+                forId="attendance-screen-team-filter-department"
+              >
+                <app-sharp-select
+                  [inputId]="'attendance-screen-team-filter-department'"
+                  [options]="teamDepartmentFilterOptions()"
+                  [value]="teamDepartmentFilter()"
+                  [reserveErrorSpace]="false"
+                  (valueChange)="teamDepartmentFilter.set($event); teamPage.set(0)"
                 />
-              </label>
-              <span class="ml-auto text-muted">{{ filteredTeam().length }} / {{ teamMetricsList().length }}</span>
-            </div>
+              </app-filter-field>
+              <app-filter-field
+                fieldId="attendance-screen-team-filter-search-field"
+                labelKey="COMMON_SEARCH"
+                labelId="attendance-screen-team-filter-search-label"
+                forId="attendance-screen-team-filter-search"
+              >
+                <app-sharp-input
+                  [inputId]="'attendance-screen-team-filter-search'"
+                  type="search"
+                  [placeholder]="'attendance.report.search_employee' | translate"
+                  [value]="teamSearch()"
+                  [reserveErrorSpace]="false"
+                  (valueChange)="teamSearch.set($event); teamPage.set(0)"
+                />
+              </app-filter-field>
+              <div filter-actions>
+                <span class="self-center font-mono text-[10px] text-muted">{{ filteredTeam().length }} / {{ teamMetricsList().length }}</span>
+              </div>
+            </app-filter-toolbar>
 
             <div class="grid grid-cols-2 gap-1.5 sm:grid-cols-5">
               <div class="border border-default bg-surface-muted px-2 py-1.5">
@@ -2508,42 +2599,66 @@
               </button>
             </div>
 
-            <div class="flex flex-wrap items-end gap-2 text-[11px]">
-              <label class="flex flex-col gap-0.5">
-                <span class="text-muted uppercase">{{ 'attendance.table.source' | translate }}</span>
-                <select
-                  [ngModel]="logSourceFilter()"
-                  (ngModelChange)="logSourceFilter.set($event); adminLogsPage.set(0); loadAdminLogs()"
-                  class="border border-default bg-surface px-1.5 py-1 text-xs"
-                >
-                  <option value="ALL">{{ 'attendance.approvals.filter_type_all' | translate }}</option>
-                  <option value="WEB">WEB</option>
-                  <option value="MOBILE">MOBILE</option>
-                  <option value="KIOSK">KIOSK</option>
-                  <option value="BIOMETRIC">BIOMETRIC</option>
-                  <option value="IMPORT">IMPORT</option>
-                </select>
-              </label>
-              <label class="flex flex-col gap-0.5">
-                <span class="text-muted uppercase">{{ 'attendance.request.from_date' | translate }}</span>
-                <app-date-field [inputId]="'attendance-screen-date-3'" [value]="logFrom()" (valueChange)="logFrom.set($event); adminLogsPage.set(0); loadAdminLogs()" />
-              </label>
-              <label class="flex flex-col gap-0.5">
-                <span class="text-muted uppercase">{{ 'attendance.request.to_date' | translate }}</span>
-                <app-date-field [inputId]="'attendance-screen-date-4'" [value]="logTo()" (valueChange)="logTo.set($event); adminLogsPage.set(0); loadAdminLogs()" />
-              </label>
-              <label class="flex flex-col gap-0.5">
-                <span class="text-muted uppercase">{{ 'COMMON_SEARCH' | translate }}</span>
-                <input
-                  type="search"
-                  [ngModel]="logSearch()"
-                  (ngModelChange)="logSearch.set($event); adminLogsPage.set(0)"
-                  [placeholder]="'attendance.report.search_employee' | translate"
-                  class="min-w-44 border border-default bg-surface px-1.5 py-1 text-xs"
+            <app-filter-toolbar hostId="attendance-screen-logs-filters" columns="4">
+              <app-filter-field
+                fieldId="attendance-screen-logs-filter-source-field"
+                labelKey="attendance.table.source"
+                labelId="attendance-screen-logs-filter-source-label"
+                forId="attendance-screen-logs-filter-source"
+              >
+                <app-sharp-select
+                  [inputId]="'attendance-screen-logs-filter-source'"
+                  [options]="logSourceFilterOptions()"
+                  [value]="logSourceFilter()"
+                  [reserveErrorSpace]="false"
+                  (valueChange)="logSourceFilter.set($event); adminLogsPage.set(0); loadAdminLogs()"
                 />
-              </label>
-              <span class="ml-auto text-muted">{{ filteredLogs().length }} / {{ adminLogsTotal() }}</span>
-            </div>
+              </app-filter-field>
+              <app-filter-field
+                fieldId="attendance-screen-logs-filter-from-field"
+                labelKey="attendance.request.from_date"
+                labelId="attendance-screen-logs-filter-from-label"
+                forId="attendance-screen-date-3"
+              >
+                <app-date-field
+                  [inputId]="'attendance-screen-date-3'"
+                  [value]="logFrom()"
+                  [reserveErrorSpace]="false"
+                  (valueChange)="logFrom.set($event); adminLogsPage.set(0); loadAdminLogs()"
+                />
+              </app-filter-field>
+              <app-filter-field
+                fieldId="attendance-screen-logs-filter-to-field"
+                labelKey="attendance.request.to_date"
+                labelId="attendance-screen-logs-filter-to-label"
+                forId="attendance-screen-date-4"
+              >
+                <app-date-field
+                  [inputId]="'attendance-screen-date-4'"
+                  [value]="logTo()"
+                  [reserveErrorSpace]="false"
+                  (valueChange)="logTo.set($event); adminLogsPage.set(0); loadAdminLogs()"
+                />
+              </app-filter-field>
+              <app-filter-field
+                fieldId="attendance-screen-logs-filter-search-field"
+                labelKey="COMMON_SEARCH"
+                labelId="attendance-screen-logs-filter-search-label"
+                forId="attendance-screen-logs-filter-search"
+              >
+                <app-sharp-input
+                  [inputId]="'attendance-screen-logs-filter-search'"
+                  type="search"
+                  [placeholder]="'attendance.report.search_employee' | translate"
+                  [value]="logSearch()"
+                  [reserveErrorSpace]="false"
+                  (valueChange)="logSearch.set($event); adminLogsPage.set(0)"
+                />
+              </app-filter-field>
+              <div filter-actions>
+                <span class="self-center font-mono text-[10px] text-muted">{{ filteredLogs().length }} / {{ adminLogsTotal() }}</span>
+              </div>
+            </app-filter-toolbar>
 
             <div id="attendance-screen-frame-8" class="op-table-frame border border-default">
               <div id="attendance-screen-scroll-8" class="op-table-scroll relative">
@@ -2623,42 +2738,49 @@
                 </button>
               </div>
 
-              <div class="flex flex-wrap items-end justify-between gap-2 text-[11px]">
-                <div class="flex flex-wrap items-end gap-2">
-                  <label class="flex flex-col gap-0.5">
-                    <span class="text-muted uppercase">{{ 'COMMON_SEARCH' | translate }}</span>
-                    <input
-                      type="search"
-                      [ngModel]="workflowSearch()"
-                      (ngModelChange)="workflowSearch.set($event); workflowsPage.set(0)"
-                      [placeholder]="'attendance.workflows.type_code' | translate"
-                      class="min-w-44 border border-default bg-surface px-1.5 py-1 text-xs"
-                    />
-                  </label>
-                  <label class="flex flex-col gap-0.5">
-                    <span class="text-muted uppercase">{{ 'attendance.table.status' | translate }}</span>
-                    <select
-                      [ngModel]="workflowStatus()"
-                      (ngModelChange)="workflowStatus.set($event); workflowsPage.set(0)"
-                      class="border border-default bg-surface px-1.5 py-1 text-xs"
-                    >
-                      <option value="ALL">{{ 'attendance.approvals.filter_type_all' | translate }}</option>
-                      <option value="ACTIVE">{{ 'PLUGIN_STATUS_ACTIVE' | translate }}</option>
-                      <option value="INACTIVE">{{ 'PLUGIN_STATUS_INACTIVE' | translate }}</option>
-                    </select>
-                  </label>
+              <app-filter-toolbar hostId="attendance-screen-workflows-filters" columns="3">
+                <app-filter-field
+                  fieldId="attendance-screen-workflows-filter-search-field"
+                  labelKey="COMMON_SEARCH"
+                  labelId="attendance-screen-workflows-filter-search-label"
+                  forId="attendance-screen-workflows-filter-search"
+                >
+                  <app-sharp-input
+                    [inputId]="'attendance-screen-workflows-filter-search'"
+                    type="search"
+                    [placeholder]="'attendance.workflows.type_code' | translate"
+                    [value]="workflowSearch()"
+                    [reserveErrorSpace]="false"
+                    (valueChange)="workflowSearch.set($event); workflowsPage.set(0)"
+                  />
+                </app-filter-field>
+                <app-filter-field
+                  fieldId="attendance-screen-workflows-filter-status-field"
+                  labelKey="attendance.table.status"
+                  labelId="attendance-screen-workflows-filter-status-label"
+                  forId="attendance-screen-workflows-filter-status"
+                >
+                  <app-sharp-select
+                    [inputId]="'attendance-screen-workflows-filter-status'"
+                    [options]="workflowStatusFilterOptions()"
+                    [value]="workflowStatus()"
+                    [reserveErrorSpace]="false"
+                    (valueChange)="workflowStatus.set($event); workflowsPage.set(0)"
+                  />
+                </app-filter-field>
+                <div filter-actions>
+                  <app-table-columns
+                    [buttonId]="'attendance-screen-cols-btn-2'"
+                    [panelId]="'attendance-screen-cols-panel-2'"
+                    [itemIdPrefix]="'attendance-screen-cols-item-2'"
+                    [columns]="workflowColumnOptions"
+                    [order]="workflowColumns()"
+                    [hidden]="workflowHiddenColumns()"
+                    (orderChange)="workflowColumns.set($event)"
+                    (hiddenChange)="workflowHiddenColumns.set($event)"
+                  />
                 </div>
-                <app-table-columns
-                  [buttonId]="'attendance-screen-cols-btn-2'"
-                  [panelId]="'attendance-screen-cols-panel-2'"
-                  [itemIdPrefix]="'attendance-screen-cols-item-2'"
-                  [columns]="workflowColumnOptions"
-                  [order]="workflowColumns()"
-                  [hidden]="workflowHiddenColumns()"
-                  (orderChange)="workflowColumns.set($event)"
-                  (hiddenChange)="workflowHiddenColumns.set($event)"
-                />
-              </div>
+              </app-filter-toolbar>
 
               <div id="attendance-screen-frame-9" class="op-table-frame border border-default">
                 <div id="attendance-screen-scroll-9" class="op-table-scroll">
@@ -2757,39 +2879,53 @@
               </div>
             </div>
 
-            <div class="flex flex-wrap items-end gap-2 text-[11px]">
-              <label class="flex flex-col gap-0.5">
-                <span class="text-muted uppercase">{{ 'attendance.shifts.coverage_month' | translate }}</span>
+            <app-filter-toolbar hostId="attendance-screen-shifts-filters" columns="3">
+              <app-filter-field
+                fieldId="attendance-screen-shifts-filter-month-field"
+                labelKey="attendance.shifts.coverage_month"
+                labelId="attendance-screen-shifts-filter-month-label"
+                forId="attendance-screen-month-3"
+              >
                 <app-month-field
                   [inputId]="'attendance-screen-month-3'"
                   [value]="coverageMonth()"
+                  [reserveErrorSpace]="false"
                   (valueChange)="coverageMonth.set($event); loadShiftCoverage()"
                 />
-              </label>
-              <label class="flex flex-col gap-0.5">
-                <span class="text-muted uppercase">{{ 'attendance.table.status' | translate }}</span>
-                <select
-                  [ngModel]="shiftStatusFilter()"
-                  (ngModelChange)="shiftStatusFilter.set($event); shiftsPage.set(0)"
-                  class="border border-default bg-surface px-1.5 py-1 text-xs"
-                >
-                  <option value="ALL">{{ 'attendance.approvals.filter_type_all' | translate }}</option>
-                  <option value="ACTIVE">{{ 'PLUGIN_STATUS_ACTIVE' | translate }}</option>
-                  <option value="INACTIVE">{{ 'PLUGIN_STATUS_INACTIVE' | translate }}</option>
-                </select>
-              </label>
-              <label class="flex flex-col gap-0.5">
-                <span class="text-muted uppercase">{{ 'COMMON_SEARCH' | translate }}</span>
-                <input
-                  type="search"
-                  [ngModel]="shiftSearch()"
-                  (ngModelChange)="shiftSearch.set($event); shiftsPage.set(0)"
-                  [placeholder]="'attendance.shifts.search_placeholder' | translate"
-                  class="min-w-44 border border-default bg-surface px-1.5 py-1 text-xs"
+              </app-filter-field>
+              <app-filter-field
+                fieldId="attendance-screen-shifts-filter-status-field"
+                labelKey="attendance.table.status"
+                labelId="attendance-screen-shifts-filter-status-label"
+                forId="attendance-screen-shifts-filter-status"
+              >
+                <app-sharp-select
+                  [inputId]="'attendance-screen-shifts-filter-status'"
+                  [options]="shiftStatusFilterOptions()"
+                  [value]="shiftStatusFilter()"
+                  [reserveErrorSpace]="false"
+                  (valueChange)="shiftStatusFilter.set($event); shiftsPage.set(0)"
                 />
-              </label>
-              <span class="ml-auto text-muted">{{ filteredShifts().length }} / {{ shiftsList().length }}</span>
-            </div>
+              </app-filter-field>
+              <app-filter-field
+                fieldId="attendance-screen-shifts-filter-search-field"
+                labelKey="COMMON_SEARCH"
+                labelId="attendance-screen-shifts-filter-search-label"
+                forId="attendance-screen-shifts-filter-search"
+              >
+                <app-sharp-input
+                  [inputId]="'attendance-screen-shifts-filter-search'"
+                  type="search"
+                  [placeholder]="'attendance.shifts.search_placeholder' | translate"
+                  [value]="shiftSearch()"
+                  [reserveErrorSpace]="false"
+                  (valueChange)="shiftSearch.set($event); shiftsPage.set(0)"
+                />
+              </app-filter-field>
+              <div filter-actions>
+                <span class="self-center font-mono text-[10px] text-muted">{{ filteredShifts().length }} / {{ shiftsList().length }}</span>
+              </div>
+            </app-filter-toolbar>
 
             <div class="grid grid-cols-1 gap-2 md:grid-cols-2 xl:grid-cols-3">
               @for (shift of shiftsPaged(); track shift.id) {
@@ -2878,34 +3014,36 @@
                 </button>
               </div>
 
-              <div class="flex flex-wrap items-end gap-2 text-[11px]">
-                <label class="flex flex-col gap-0.5">
-                  <span class="text-muted uppercase">{{ 'attendance.audit.action' | translate }}</span>
-                  <select
-                    [ngModel]="auditActionFilter()"
-                    (ngModelChange)="auditActionFilter.set($event); auditPage.set(0); loadAuditLogs()"
-                    class="min-w-40 border border-default bg-surface px-1.5 py-1 text-xs"
-                  >
-                    <option value="ALL">{{ 'attendance.approvals.filter_type_all' | translate }}</option>
-                    @for (action of auditActionOptions(); track action) {
-                      <option [value]="action">{{ action }}</option>
-                    }
-                  </select>
-                </label>
-                <label class="flex flex-col gap-0.5">
-                  <span class="text-muted uppercase">{{ 'attendance.audit.target' | translate }}</span>
-                  <select
-                    [ngModel]="auditEntityFilter()"
-                    (ngModelChange)="auditEntityFilter.set($event); auditPage.set(0); loadAuditLogs()"
-                    class="min-w-40 border border-default bg-surface px-1.5 py-1 text-xs"
-                  >
-                    <option value="ALL">{{ 'attendance.approvals.filter_type_all' | translate }}</option>
-                    @for (entity of auditEntityOptions(); track entity) {
-                      <option [value]="entity">{{ entity }}</option>
-                    }
-                  </select>
-                </label>
-                <div class="ml-auto">
+              <app-filter-toolbar hostId="attendance-screen-audit-filters" columns="3">
+                <app-filter-field
+                  fieldId="attendance-screen-audit-filter-action-field"
+                  labelKey="attendance.audit.action"
+                  labelId="attendance-screen-audit-filter-action-label"
+                  forId="attendance-screen-audit-filter-action"
+                >
+                  <app-sharp-select
+                    [inputId]="'attendance-screen-audit-filter-action'"
+                    [options]="auditActionFilterOptions()"
+                    [value]="auditActionFilter()"
+                    [reserveErrorSpace]="false"
+                    (valueChange)="auditActionFilter.set($event); auditPage.set(0); loadAuditLogs()"
+                  />
+                </app-filter-field>
+                <app-filter-field
+                  fieldId="attendance-screen-audit-filter-entity-field"
+                  labelKey="attendance.audit.target"
+                  labelId="attendance-screen-audit-filter-entity-label"
+                  forId="attendance-screen-audit-filter-entity"
+                >
+                  <app-sharp-select
+                    [inputId]="'attendance-screen-audit-filter-entity'"
+                    [options]="auditEntityFilterOptions()"
+                    [value]="auditEntityFilter()"
+                    [reserveErrorSpace]="false"
+                    (valueChange)="auditEntityFilter.set($event); auditPage.set(0); loadAuditLogs()"
+                  />
+                </app-filter-field>
+                <div filter-actions>
                   <app-table-columns
                     [buttonId]="'attendance-screen-cols-btn-3'"
                     [panelId]="'attendance-screen-cols-panel-3'"
@@ -2917,7 +3055,7 @@
                     (hiddenChange)="auditHiddenColumns.set($event)"
                   />
                 </div>
-              </div>
+              </app-filter-toolbar>
 
               <div id="attendance-screen-frame-11" class="op-table-frame border border-default">
                 <div id="attendance-screen-scroll-11" class="op-table-scroll">
@@ -3013,35 +3151,53 @@
               </button>
             </div>
 
-            <div class="flex flex-wrap items-end gap-2 text-[11px]">
-              <label class="flex flex-col gap-0.5">
-                <span class="text-muted uppercase">{{ 'attendance.table.work_date' | translate }}</span>
+            <app-filter-toolbar hostId="attendance-screen-records-filters" columns="4">
+              <app-filter-field
+                fieldId="attendance-screen-records-filter-work-date-field"
+                labelKey="attendance.table.work_date"
+                labelId="attendance-screen-records-filter-work-date-label"
+                forId="attendance-screen-date-5"
+              >
                 <app-date-field
                   [inputId]="'attendance-screen-date-5'"
                   [value]="recordDate()"
+                  [reserveErrorSpace]="false"
                   (valueChange)="recordDate.set($event); adminRecordsPage.set(0); loadAdminRecords()"
                 />
-              </label>
-              <label class="flex flex-col gap-0.5">
-                <span class="text-muted uppercase">{{ 'COMMON_SEARCH' | translate }}</span>
-                <input
+              </app-filter-field>
+              <app-filter-field
+                fieldId="attendance-screen-records-filter-search-field"
+                labelKey="COMMON_SEARCH"
+                labelId="attendance-screen-records-filter-search-label"
+                forId="attendance-screen-records-filter-search"
+              >
+                <app-sharp-input
+                  [inputId]="'attendance-screen-records-filter-search'"
                   type="search"
-                  [ngModel]="recordSearch()"
-                  (ngModelChange)="recordSearch.set($event); adminRecordsPage.set(0)"
                   [placeholder]="'attendance.report.search_employee' | translate"
-                  class="min-w-44 border border-default bg-surface px-1.5 py-1 text-xs"
+                  [value]="recordSearch()"
+                  [reserveErrorSpace]="false"
+                  (valueChange)="recordSearch.set($event); adminRecordsPage.set(0)"
                 />
-              </label>
-              <label class="flex items-center gap-1 pb-1">
-                <input
-                  type="checkbox"
-                  [ngModel]="recordNeedsReviewOnly()"
-                  (ngModelChange)="recordNeedsReviewOnly.set($event); adminRecordsPage.set(0)"
+              </app-filter-field>
+              <app-filter-field
+                fieldId="attendance-screen-records-filter-needs-review-field"
+                labelKey="attendance.records.needs_review_only"
+                labelId="attendance-screen-records-filter-needs-review-label"
+                forId="attendance-screen-records-filter-needs-review"
+              >
+                <app-sharp-toggle
+                  [buttonId]="'attendance-screen-records-filter-needs-review'"
+                  [ariaLabel]="'attendance.records.needs_review_only' | translate"
+                  [checked]="recordNeedsReviewOnly()"
+                  [reserveErrorSpace]="false"
+                  (checkedChange)="recordNeedsReviewOnly.set($event); adminRecordsPage.set(0)"
                 />
-                <span class="text-muted uppercase">{{ 'attendance.records.needs_review_only' | translate }}</span>
-              </label>
-              <span class="ml-auto pb-1 text-muted">{{ filteredRecords().length }} / {{ adminRecordsTotal() }}</span>
-            </div>
+              </app-filter-field>
+              <div filter-actions>
+                <span class="self-center font-mono text-[10px] text-muted">{{ filteredRecords().length }} / {{ adminRecordsTotal() }}</span>
+              </div>
+            </app-filter-toolbar>
 
             <div id="attendance-screen-frame-12" class="op-table-frame border border-default">
               <div id="attendance-screen-scroll-12" class="op-table-scroll relative">
@@ -3154,67 +3310,76 @@
               </div>
             </div>
 
-            <div class="flex flex-wrap items-end gap-2 text-[11px]">
+            <app-filter-toolbar hostId="attendance-screen-leave-filters" columns="4">
               @if (leaveView() !== 'types') {
-                <label class="flex flex-col gap-0.5">
-                  <span class="text-muted uppercase">{{ 'attendance.request.type' | translate }}</span>
-                  <select
-                    [ngModel]="leaveTypeFilter()"
-                    (ngModelChange)="leaveTypeFilter.set($event); leaveBalancesPage.set(0); leaveLedgerPage.set(0)"
-                    class="min-w-36 border border-default bg-surface px-1.5 py-1 text-xs"
-                  >
-                    <option value="ALL">{{ 'attendance.approvals.filter_type_all' | translate }}</option>
-                    @for (type of leaveTypesList(); track type.id) {
-                      <option [value]="type.id">{{ type.name }}</option>
-                    }
-                  </select>
-                </label>
+                <app-filter-field
+                  fieldId="attendance-screen-leave-filter-type-field"
+                  labelKey="attendance.request.type"
+                  labelId="attendance-screen-leave-filter-type-label"
+                  forId="attendance-screen-leave-filter-type"
+                >
+                  <app-sharp-select
+                    [inputId]="'attendance-screen-leave-filter-type'"
+                    [options]="leaveTypeFilterOptions()"
+                    [value]="leaveTypeFilter()"
+                    [reserveErrorSpace]="false"
+                    (valueChange)="leaveTypeFilter.set($event); leaveBalancesPage.set(0); leaveLedgerPage.set(0)"
+                  />
+                </app-filter-field>
               }
               @if (leaveView() === 'types') {
-                <label class="flex flex-col gap-0.5">
-                  <span class="text-muted uppercase">{{ 'attendance.table.status' | translate }}</span>
-                  <select
-                    [ngModel]="leaveTypeStatusFilter()"
-                    (ngModelChange)="leaveTypeStatusFilter.set($event); leaveTypesPage.set(0)"
-                    class="min-w-32 border border-default bg-surface px-1.5 py-1 text-xs"
-                  >
-                    <option value="ALL">{{ 'attendance.approvals.filter_type_all' | translate }}</option>
-                    <option value="ACTIVE">{{ 'PLUGIN_STATUS_ACTIVE' | translate }}</option>
-                    <option value="INACTIVE">{{ 'PLUGIN_STATUS_INACTIVE' | translate }}</option>
-                  </select>
-                </label>
+                <app-filter-field
+                  fieldId="attendance-screen-leave-filter-status-field"
+                  labelKey="attendance.table.status"
+                  labelId="attendance-screen-leave-filter-status-label"
+                  forId="attendance-screen-leave-filter-status"
+                >
+                  <app-sharp-select
+                    [inputId]="'attendance-screen-leave-filter-status'"
+                    [options]="leaveTypeStatusFilterOptions()"
+                    [value]="leaveTypeStatusFilter()"
+                    [reserveErrorSpace]="false"
+                    (valueChange)="leaveTypeStatusFilter.set($event); leaveTypesPage.set(0)"
+                  />
+                </app-filter-field>
               }
               @if (leaveView() === 'ledger') {
-                <label class="flex flex-col gap-0.5">
-                  <span class="text-muted uppercase">{{ 'attendance.table.type' | translate }}</span>
-                  <select
-                    [ngModel]="leaveEntryFilter()"
-                    (ngModelChange)="leaveEntryFilter.set($event); leaveLedgerPage.set(0)"
-                    class="min-w-32 border border-default bg-surface px-1.5 py-1 text-xs"
-                  >
-                    <option value="ALL">{{ 'attendance.approvals.filter_type_all' | translate }}</option>
-                    <option value="GRANT">{{ 'attendance.leave.entry.GRANT' | translate }}</option>
-                    <option value="USAGE">{{ 'attendance.leave.entry.USAGE' | translate }}</option>
-                    <option value="USAGE_REVERSAL">{{ 'attendance.leave.entry.USAGE_REVERSAL' | translate }}</option>
-                    <option value="ADJUSTMENT">{{ 'attendance.leave.entry.ADJUSTMENT' | translate }}</option>
-                    <option value="EXPIRY">{{ 'attendance.leave.entry.EXPIRY' | translate }}</option>
-                  </select>
-                </label>
+                <app-filter-field
+                  fieldId="attendance-screen-leave-filter-entry-field"
+                  labelKey="attendance.table.type"
+                  labelId="attendance-screen-leave-filter-entry-label"
+                  forId="attendance-screen-leave-filter-entry"
+                >
+                  <app-sharp-select
+                    [inputId]="'attendance-screen-leave-filter-entry'"
+                    [options]="leaveEntryFilterOptions()"
+                    [value]="leaveEntryFilter()"
+                    [reserveErrorSpace]="false"
+                    (valueChange)="leaveEntryFilter.set($event); leaveLedgerPage.set(0)"
+                  />
+                </app-filter-field>
               }
-              <label class="flex flex-col gap-0.5">
-                <span class="text-muted uppercase">{{ 'COMMON_SEARCH' | translate }}</span>
-                <input
+              <app-filter-field
+                fieldId="attendance-screen-leave-filter-search-field"
+                labelKey="COMMON_SEARCH"
+                labelId="attendance-screen-leave-filter-search-label"
+                forId="attendance-screen-leave-filter-search"
+              >
+                <app-sharp-input
+                  [inputId]="'attendance-screen-leave-filter-search'"
                   type="search"
-                  [ngModel]="leaveSearch()"
-                  (ngModelChange)="leaveSearch.set($event); leaveBalancesPage.set(0); leaveLedgerPage.set(0); leaveTypesPage.set(0)"
                   [placeholder]="leaveView() === 'types' ? ('attendance.leave.type_code' | translate) : ('attendance.report.search_employee' | translate)"
-                  class="min-w-44 border border-default bg-surface px-1.5 py-1 text-xs"
+                  [value]="leaveSearch()"
+                  [reserveErrorSpace]="false"
+                  (valueChange)="leaveSearch.set($event); leaveBalancesPage.set(0); leaveLedgerPage.set(0); leaveTypesPage.set(0)"
                 />
-              </label>
-              <span class="ml-auto text-muted">
-                {{ leaveView() === 'ledger' ? filteredLeaveLedger().length : (leaveView() === 'balances' ? filteredLeaveBalances().length : filteredLeaveTypes().length) }}
-              </span>
-            </div>
+              </app-filter-field>
+              <div filter-actions>
+                <span class="self-center font-mono text-[10px] text-muted">
+                  {{ leaveView() === 'ledger' ? filteredLeaveLedger().length : (leaveView() === 'balances' ? filteredLeaveBalances().length : filteredLeaveTypes().length) }}
+                </span>
+              </div>
+            </app-filter-toolbar>
 
             @if (leaveView() === 'types') {
               <div id="attendance-screen-frame-13" class="op-table-frame border border-default">
@@ -3375,54 +3540,74 @@
               </div>
 
               <!-- Report filters -->
-              <div class="flex flex-wrap items-end gap-2 text-[11px]">
-                <label class="flex flex-col gap-0.5">
-                  <span class="text-muted uppercase">{{ 'attendance.report.from_month' | translate }}</span>
+              <app-filter-toolbar hostId="attendance-screen-report-filters" columns="4">
+                <app-filter-field
+                  fieldId="attendance-screen-report-filter-from-field"
+                  labelKey="attendance.report.from_month"
+                  labelId="attendance-screen-report-filter-from-label"
+                  forId="attendance-screen-month-4"
+                >
                   <app-month-field
                     [inputId]="'attendance-screen-month-4'"
                     [value]="reportFrom()"
+                    [reserveErrorSpace]="false"
                     (valueChange)="reportFrom.set($event); applyReportRange()"
                   />
-                </label>
-                <label class="flex flex-col gap-0.5">
-                  <span class="text-muted uppercase">{{ 'attendance.report.to_month' | translate }}</span>
+                </app-filter-field>
+                <app-filter-field
+                  fieldId="attendance-screen-report-filter-to-field"
+                  labelKey="attendance.report.to_month"
+                  labelId="attendance-screen-report-filter-to-label"
+                  forId="attendance-screen-month-5"
+                >
                   <app-month-field
                     [inputId]="'attendance-screen-month-5'"
                     [value]="reportTo()"
+                    [reserveErrorSpace]="false"
                     (valueChange)="reportTo.set($event); applyReportRange()"
                   />
-                </label>
-                <label class="flex flex-col gap-0.5">
-                  <span class="text-muted uppercase">{{ 'attendance.table.department' | translate }}</span>
-                  <select
-                    [ngModel]="reportDepartment()"
-                    (ngModelChange)="reportDepartment.set($event)"
-                    class="min-w-36 border border-default bg-surface px-1.5 py-1 text-xs"
-                  >
-                    <option value="ALL">{{ 'attendance.report.all_departments' | translate }}</option>
-                    @for (department of reportDepartments(); track department) {
-                      <option [value]="department">{{ department }}</option>
-                    }
-                  </select>
-                </label>
-                <label class="flex flex-col gap-0.5">
-                  <span class="text-muted uppercase">{{ 'COMMON_SEARCH' | translate }}</span>
-                  <input
-                    type="search"
-                    [ngModel]="reportSearch()"
-                    (ngModelChange)="reportSearch.set($event)"
-                    [placeholder]="'attendance.report.search_employee' | translate"
-                    class="min-w-44 border border-default bg-surface px-1.5 py-1 text-xs"
-                  />
-                </label>
-                <button
-                  type="button"
-                  (click)="applyReportRange()"
-                  class="px-2.5 py-1 text-xs font-mono bg-primary text-white font-semibold border border-primary cursor-pointer"
+                </app-filter-field>
+                <app-filter-field
+                  fieldId="attendance-screen-report-filter-department-field"
+                  labelKey="attendance.table.department"
+                  labelId="attendance-screen-report-filter-department-label"
+                  forId="attendance-screen-report-filter-department"
                 >
-                  {{ 'PLUGIN_ACTION_REFRESH' | translate }}
-                </button>
-              </div>
+                  <app-sharp-select
+                    [inputId]="'attendance-screen-report-filter-department'"
+                    [options]="reportDepartmentFilterOptions()"
+                    [value]="reportDepartment()"
+                    [reserveErrorSpace]="false"
+                    (valueChange)="reportDepartment.set($event)"
+                  />
+                </app-filter-field>
+                <app-filter-field
+                  fieldId="attendance-screen-report-filter-search-field"
+                  labelKey="COMMON_SEARCH"
+                  labelId="attendance-screen-report-filter-search-label"
+                  forId="attendance-screen-report-filter-search"
+                >
+                  <app-sharp-input
+                    [inputId]="'attendance-screen-report-filter-search'"
+                    type="search"
+                    [placeholder]="'attendance.report.search_employee' | translate"
+                    [value]="reportSearch()"
+                    [reserveErrorSpace]="false"
+                    (valueChange)="reportSearch.set($event)"
+                  />
+                </app-filter-field>
+                <div filter-actions>
+                  <app-sharp-button
+                    [buttonId]="'attendance-screen-btn-report-refresh'"
+                    size="sm"
+                    variant="primary"
+                    shape="sharp"
+                    (clicked)="applyReportRange()"
+                  >
+                    {{ 'PLUGIN_ACTION_REFRESH' | translate }}
+                  </app-sharp-button>
+                </div>
+              </app-filter-toolbar>
 
               <!-- Metrics cards -->
               <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -3515,69 +3700,52 @@
     [title]="'attendance.request.new' | translate"
     (close)="newRequestDrawerOpen.set(false)"
   >
-    <div class="space-y-3 font-mono text-xs">
-      <div>
-        <label class="block text-muted text-[11px] mb-1">{{ 'attendance.request.type' | translate }}</label>
-        <select
-          [ngModel]="selectedRequestTypeCode()"
-          (ngModelChange)="selectedRequestTypeCode.set($event)"
-          class="w-full p-2 border border-default bg-surface rounded-none"
-        >
-          @for (t of requestTypesList(); track t.code) {
-            <option [value]="t.code">{{ t.name }} ({{ t.code }})</option>
-          }
-        </select>
-      </div>
-
-      <div class="grid grid-cols-2 gap-2">
-        <div>
-          <label class="block text-muted text-[11px] mb-1">{{ 'attendance.request.from_date' | translate }}</label>
-          <app-date-field
-            [inputId]="'attendance-screen-date-6'"
-            [value]="requestFromDate()"
-            (valueChange)="requestFromDate.set($event)"
-          />
-        </div>
-        <div>
-          <label class="block text-muted text-[11px] mb-1">{{ 'attendance.request.to_date' | translate }}</label>
-          <app-date-field
-            [inputId]="'attendance-screen-date-7'"
-            [value]="requestToDate()"
-            (valueChange)="requestToDate.set($event)"
-          />
-        </div>
-      </div>
-
-      <div>
-        <label class="block text-muted text-[11px] mb-1">{{ 'attendance.request.reason' | translate }}</label>
-        <textarea
-          [ngModel]="requestReason()"
-          (ngModelChange)="requestReason.set($event)"
-          rows="4"
-          class="w-full p-2 border border-default bg-surface rounded-none"
-          [placeholder]="'attendance.request.reason_placeholder' | translate"
-        ></textarea>
-      </div>
-    </div>
-
-    <!-- Rule 26: No bg-surface or border-t inside drawer-footer -->
-    <div drawer-footer class="flex items-center justify-end gap-2">
-      <button
-        type="button"
-        data-testid="btn-cancel-request-drawer"
-        (click)="newRequestDrawerOpen.set(false)"
-        class="px-3.5 py-1.5 text-xs font-mono font-medium bg-surface text-ink hover:bg-surface-muted border border-default rounded-none shadow-xs cursor-pointer"
-      >
-        {{ 'PLUGIN_ACTION_CANCEL' | translate }}
-      </button>
-      <button
-        type="button"
-        (click)="submitNewRequest()"
-        [disabled]="loading() || !requestReason()"
-        class="px-4 py-1.5 text-xs font-mono font-bold bg-primary hover:opacity-90 text-white border border-primary rounded-none shadow-xs cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-      >
-        {{ 'attendance.request.submit' | translate }}
-      </button>
+    <app-form-grid gridId="attendance-screen-request-form" columns="2">
+      <app-sharp-select
+        class="sm:col-span-2"
+        [inputId]="'attendance-screen-request-type'"
+        [label]="'attendance.request.type' | translate"
+        [options]="drawerRequestTypeOptions()"
+        [value]="selectedRequestTypeCode()"
+        [required]="true"
+        [reserveErrorSpace]="false"
+        (valueChange)="selectedRequestTypeCode.set($event)"
+      />
+      <app-date-field
+        [inputId]="'attendance-screen-date-6'"
+        [label]="'attendance.request.from_date' | translate"
+        [value]="requestFromDate()"
+        [reserveErrorSpace]="false"
+        (valueChange)="requestFromDate.set($event)"
+      />
+      <app-date-field
+        [inputId]="'attendance-screen-date-7'"
+        [label]="'attendance.request.to_date' | translate"
+        [value]="requestToDate()"
+        [reserveErrorSpace]="false"
+        (valueChange)="requestToDate.set($event)"
+      />
+      <app-sharp-textarea
+        class="sm:col-span-2"
+        [inputId]="'attendance-screen-request-reason'"
+        [label]="'attendance.request.reason' | translate"
+        [placeholder]="'attendance.request.reason_placeholder' | translate"
+        [rows]="4"
+        [value]="requestReason()"
+        [required]="true"
+        [reserveErrorSpace]="false"
+        (valueChange)="requestReason.set($event)"
+      />
+    </app-form-grid>
+    <div drawer-footer>
+      <app-form-actions actionsId="attendance-screen-footer-actions-2">
+      <app-sharp-button [buttonId]="'attendance-screen-footer-btn-1'" size="sm" variant="outline" shape="sharp" [dataTestId]="'btn-cancel-request-drawer'" (clicked)="newRequestDrawerOpen.set(false)">
+          {{ 'PLUGIN_ACTION_CANCEL' | translate }}
+        </app-sharp-button>
+      <app-sharp-button [buttonId]="'attendance-screen-footer-btn-2'" size="sm" variant="primary" shape="sharp" [disabled]="loading() || !requestReason()" (clicked)="submitNewRequest()">
+          {{ 'attendance.request.submit' | translate }}
+        </app-sharp-button>
+      </app-form-actions>
     </div>
   </app-drawer>
 
@@ -3588,40 +3756,29 @@
     [title]="'attendance.timesheet.lock' | translate"
     (close)="lockDrawerOpen.set(false)"
   >
-    <div class="space-y-3 font-mono text-xs">
+    <app-form-grid gridId="attendance-screen-lock-form" columns="1">
       <div class="p-3 bg-warning/15 text-warning border border-warning/30 text-xs flex items-center gap-1.5">
         <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
         <span>{{ 'attendance.timesheet.lock_confirm' | translate }}</span>
       </div>
-      <div>
-        <label class="block text-muted text-[11px] mb-1">{{ 'attendance.timesheet.lock_audit_reason' | translate }}</label>
-        <input
-          type="text"
-          [ngModel]="lockReason()"
-          (ngModelChange)="lockReason.set($event)"
-          [placeholder]="'attendance.timesheet.lock_audit_placeholder' | translate"
-          class="w-full p-2 border border-default bg-surface rounded-none"
-        />
-      </div>
-    </div>
-
-    <!-- Rule 26: No bg-surface or border-t inside drawer-footer -->
-    <div drawer-footer class="flex items-center justify-end gap-2">
-      <button
-        type="button"
-        data-testid="btn-cancel-lock-drawer"
-        (click)="lockDrawerOpen.set(false)"
-        class="px-3.5 py-1.5 text-xs font-mono font-medium bg-surface text-ink hover:bg-surface-muted border border-default rounded-none shadow-xs cursor-pointer"
-      >
-        {{ 'PLUGIN_ACTION_CANCEL' | translate }}
-      </button>
-      <button
-        type="button"
-        (click)="confirmLockTimesheet()"
-        class="px-4 py-1.5 text-xs font-mono font-bold bg-red-600 hover:bg-red-700 active:bg-red-800 text-white border border-red-600 rounded-none shadow-xs cursor-pointer"
-      >
-        {{ 'attendance.timesheet.lock' | translate }}
-      </button>
+      <app-sharp-input
+        [inputId]="'attendance-screen-lock-reason'"
+        [label]="'attendance.timesheet.lock_audit_reason' | translate"
+        [placeholder]="'attendance.timesheet.lock_audit_placeholder' | translate"
+        [value]="lockReason()"
+        [reserveErrorSpace]="false"
+        (valueChange)="lockReason.set($event)"
+      />
+    </app-form-grid>
+    <div drawer-footer>
+      <app-form-actions actionsId="attendance-screen-footer-actions-4">
+      <app-sharp-button [buttonId]="'attendance-screen-footer-btn-3'" size="sm" variant="outline" shape="sharp" [dataTestId]="'btn-cancel-lock-drawer'" (clicked)="lockDrawerOpen.set(false)">
+          {{ 'PLUGIN_ACTION_CANCEL' | translate }}
+        </app-sharp-button>
+      <app-sharp-button [buttonId]="'attendance-screen-footer-btn-4'" size="sm" variant="danger" shape="sharp" (clicked)="confirmLockTimesheet()">
+          {{ 'attendance.timesheet.lock' | translate }}
+        </app-sharp-button>
+      </app-form-actions>
     </div>
   </app-drawer>
 
@@ -3632,64 +3789,49 @@
     [title]="'attendance.shifts.create' | translate"
     (close)="shiftDrawerOpen.set(false)"
   >
-    <div class="space-y-3 font-mono text-xs">
-      <div>
-        <label class="block text-muted uppercase text-[11px] mb-1">{{ 'attendance.shifts.code' | translate }}</label>
-        <input
-          type="text"
-          [value]="editingShift().code || ''"
-          (input)="editingShift().code = $any($event.target).value"
-          placeholder="HC, SANG, CHIEU..."
-          class="w-full p-2 border border-default bg-surface rounded-none"
-        />
-      </div>
-      <div>
-        <label class="block text-muted uppercase text-[11px] mb-1">{{ 'attendance.shifts.name' | translate }}</label>
-        <input
-          type="text"
-          [value]="editingShift().name || ''"
-          (input)="editingShift().name = $any($event.target).value"
-          placeholder="Ca hành chính, Ca sáng..."
-          class="w-full p-2 border border-default bg-surface rounded-none"
-        />
-      </div>
-      <div class="grid grid-cols-2 gap-2">
-        <div>
-          <label class="block text-muted uppercase text-[11px] mb-1">{{ 'attendance.shifts.start_time' | translate }}</label>
-          <input
-            type="time"
-            [value]="editingShift().start_time || '08:00'"
-            (input)="editingShift().start_time = $any($event.target).value"
-            class="w-full p-2 border border-default bg-surface rounded-none"
-          />
-        </div>
-        <div>
-          <label class="block text-muted uppercase text-[11px] mb-1">{{ 'attendance.shifts.end_time' | translate }}</label>
-          <input
-            type="time"
-            [value]="editingShift().end_time || '17:00'"
-            (input)="editingShift().end_time = $any($event.target).value"
-            class="w-full p-2 border border-default bg-surface rounded-none"
-          />
-        </div>
-      </div>
-    </div>
-    <div drawer-footer class="flex items-center justify-end gap-2">
-      <button
-        type="button"
-        data-testid="btn-cancel-shift-drawer"
-        (click)="shiftDrawerOpen.set(false)"
-        class="px-3.5 py-1.5 text-xs font-mono font-medium bg-surface text-ink hover:bg-surface-muted border border-default rounded-none shadow-xs cursor-pointer"
-      >
-        {{ 'PLUGIN_ACTION_CANCEL' | translate }}
-      </button>
-      <button
-        type="button"
-        (click)="saveShift()"
-        class="px-4 py-1.5 text-xs font-mono font-bold bg-primary hover:opacity-90 text-white border border-primary rounded-none shadow-xs cursor-pointer"
-      >
-        {{ 'COMMON_SAVE' | translate }}
-      </button>
+    <app-form-grid gridId="attendance-screen-shift-form" columns="2">
+      <app-sharp-input
+        [inputId]="'attendance-screen-shift-code'"
+        [label]="'attendance.shifts.code' | translate"
+        [value]="editingShift().code || ''"
+        [required]="true"
+        [reserveErrorSpace]="false"
+        (valueChange)="editingShift().code = $event"
+      />
+      <app-sharp-input
+        [inputId]="'attendance-screen-shift-name'"
+        [label]="'attendance.shifts.name' | translate"
+        [value]="editingShift().name || ''"
+        [required]="true"
+        [reserveErrorSpace]="false"
+        (valueChange)="editingShift().name = $event"
+      />
+      <app-sharp-input
+        [inputId]="'attendance-screen-shift-start-time'"
+        type="time"
+        [label]="'attendance.shifts.start_time' | translate"
+        [value]="editingShift().start_time || '08:00'"
+        [reserveErrorSpace]="false"
+        (valueChange)="editingShift().start_time = $event"
+      />
+      <app-sharp-input
+        [inputId]="'attendance-screen-shift-end-time'"
+        type="time"
+        [label]="'attendance.shifts.end_time' | translate"
+        [value]="editingShift().end_time || '17:00'"
+        [reserveErrorSpace]="false"
+        (valueChange)="editingShift().end_time = $event"
+      />
+    </app-form-grid>
+    <div drawer-footer>
+      <app-form-actions actionsId="attendance-screen-footer-actions-6">
+      <app-sharp-button [buttonId]="'attendance-screen-footer-btn-5'" size="sm" variant="outline" shape="sharp" [dataTestId]="'btn-cancel-shift-drawer'" (clicked)="shiftDrawerOpen.set(false)">
+          {{ 'PLUGIN_ACTION_CANCEL' | translate }}
+        </app-sharp-button>
+      <app-sharp-button [buttonId]="'attendance-screen-footer-btn-6'" size="sm" variant="primary" shape="sharp" (clicked)="saveShift()">
+          {{ 'COMMON_SAVE' | translate }}
+        </app-sharp-button>
+      </app-form-actions>
     </div>
   </app-drawer>
 
@@ -3700,53 +3842,43 @@
     [title]="'attendance.leave.type_create' | translate"
     (close)="newLeaveTypeDrawerOpen.set(false)"
   >
-    <div class="space-y-3 font-mono text-xs">
-      <div>
-        <label class="block text-muted uppercase text-[11px] mb-1">{{ 'attendance.leave.type_code' | translate }}</label>
-        <input
-          type="text"
-          [ngModel]="newLeaveTypeCode()"
-          (ngModelChange)="newLeaveTypeCode.set($event)"
-          class="w-full p-2 border border-default bg-surface rounded-none"
-        />
-      </div>
-      <div>
-        <label class="block text-muted uppercase text-[11px] mb-1">{{ 'attendance.leave.type_name' | translate }}</label>
-        <input
-          type="text"
-          [ngModel]="newLeaveTypeName()"
-          (ngModelChange)="newLeaveTypeName.set($event)"
-          class="w-full p-2 border border-default bg-surface rounded-none"
-        />
-      </div>
-      <div>
-        <label class="block text-muted uppercase text-[11px] mb-1">{{ 'attendance.leave.annual_grant' | translate }}</label>
-        <input
-          type="number"
-          min="0"
-          step="0.5"
-          [ngModel]="newLeaveTypeDays()"
-          (ngModelChange)="newLeaveTypeDays.set(+$event)"
-          class="w-full p-2 border border-default bg-surface rounded-none"
-        />
-      </div>
-    </div>
-    <div drawer-footer class="flex items-center justify-end gap-2">
-      <button
-        type="button"
-        (click)="newLeaveTypeDrawerOpen.set(false)"
-        class="px-3.5 py-1.5 text-xs font-mono font-medium bg-surface text-ink hover:bg-surface-muted border border-default rounded-none shadow-xs cursor-pointer"
-      >
-        {{ 'PLUGIN_ACTION_CANCEL' | translate }}
-      </button>
-      <button
-        type="button"
-        [disabled]="loading()"
-        (click)="confirmCreateLeaveType()"
-        class="px-4 py-1.5 text-xs font-mono font-bold bg-primary hover:opacity-90 text-white border border-primary rounded-none shadow-xs cursor-pointer disabled:opacity-50"
-      >
-        {{ 'COMMON_SAVE' | translate }}
-      </button>
+    <app-form-grid gridId="attendance-screen-leave-type-form" columns="2">
+      <app-sharp-input
+        [inputId]="'attendance-screen-leave-type-code'"
+        [label]="'attendance.leave.type_code' | translate"
+        [value]="newLeaveTypeCode()"
+        [required]="true"
+        [reserveErrorSpace]="false"
+        (valueChange)="newLeaveTypeCode.set($event)"
+      />
+      <app-sharp-input
+        [inputId]="'attendance-screen-leave-type-name'"
+        [label]="'attendance.leave.type_name' | translate"
+        [value]="newLeaveTypeName()"
+        [required]="true"
+        [reserveErrorSpace]="false"
+        (valueChange)="newLeaveTypeName.set($event)"
+      />
+      <app-sharp-input
+        class="sm:col-span-2"
+        [inputId]="'attendance-screen-leave-type-days'"
+        type="number"
+        [step]="'0.5'"
+        [label]="'attendance.leave.annual_grant' | translate"
+        [value]="newLeaveTypeDays().toString()"
+        [reserveErrorSpace]="false"
+        (valueChange)="newLeaveTypeDays.set(+$event)"
+      />
+    </app-form-grid>
+    <div drawer-footer>
+      <app-form-actions actionsId="attendance-screen-footer-actions-8">
+      <app-sharp-button [buttonId]="'attendance-screen-footer-btn-7'" size="sm" variant="outline" shape="sharp" (clicked)="newLeaveTypeDrawerOpen.set(false)">
+          {{ 'PLUGIN_ACTION_CANCEL' | translate }}
+        </app-sharp-button>
+      <app-sharp-button [buttonId]="'attendance-screen-footer-btn-8'" size="sm" variant="primary" shape="sharp" [disabled]="loading()" (clicked)="confirmCreateLeaveType()">
+          {{ 'COMMON_SAVE' | translate }}
+        </app-sharp-button>
+      </app-form-actions>
     </div>
   </app-drawer>
 
@@ -3757,68 +3889,52 @@
     [title]="'attendance.leave.grant_new' | translate"
     (close)="grantLeaveDrawerOpen.set(false)"
   >
-    <div class="space-y-3 font-mono text-xs">
-      <div>
-        <label class="block text-muted uppercase text-[11px] mb-1">{{ 'attendance.leave.employee' | translate }}</label>
-        <select
-          [ngModel]="grantEmployeeId()"
-          (ngModelChange)="grantEmployeeId.set($event)"
-          class="w-full p-2 border border-default bg-surface rounded-none"
-        >
-          @for (emp of employeesList(); track emp.employee_id) {
-            <option [value]="emp.employee_id">{{ emp.employee_code }} - {{ emp.full_name }}</option>
-          }
-        </select>
-      </div>
-      <div>
-        <label class="block text-muted uppercase text-[11px] mb-1">{{ 'attendance.leave.type_name' | translate }}</label>
-        <select
-          [ngModel]="grantLeaveTypeId()"
-          (ngModelChange)="grantLeaveTypeId.set($event)"
-          class="w-full p-2 border border-default bg-surface rounded-none"
-        >
-          @for (type of leaveTypesList(); track type.id) {
-            <option [value]="type.id">{{ type.code }} - {{ type.name }}</option>
-          }
-        </select>
-      </div>
-      <div>
-        <label class="block text-muted uppercase text-[11px] mb-1">{{ 'attendance.leave.days' | translate }}</label>
-        <input
-          type="number"
-          min="0.5"
-          step="0.5"
-          [ngModel]="grantDays()"
-          (ngModelChange)="grantDays.set(+$event)"
-          class="w-full p-2 border border-default bg-surface rounded-none"
-        />
-      </div>
-      <div>
-        <label class="block text-muted uppercase text-[11px] mb-1">{{ 'attendance.table.note' | translate }}</label>
-        <input
-          type="text"
-          [ngModel]="grantNote()"
-          (ngModelChange)="grantNote.set($event)"
-          class="w-full p-2 border border-default bg-surface rounded-none"
-        />
-      </div>
-    </div>
-    <div drawer-footer class="flex items-center justify-end gap-2">
-      <button
-        type="button"
-        (click)="grantLeaveDrawerOpen.set(false)"
-        class="px-3.5 py-1.5 text-xs font-mono font-medium bg-surface text-ink hover:bg-surface-muted border border-default rounded-none shadow-xs cursor-pointer"
-      >
-        {{ 'PLUGIN_ACTION_CANCEL' | translate }}
-      </button>
-      <button
-        type="button"
-        [disabled]="loading()"
-        (click)="confirmGrantLeave()"
-        class="px-4 py-1.5 text-xs font-mono font-bold bg-primary hover:opacity-90 text-white border border-primary rounded-none shadow-xs cursor-pointer disabled:opacity-50"
-      >
-        {{ 'COMMON_SAVE' | translate }}
-      </button>
+    <app-form-grid gridId="attendance-screen-grant-leave-form" columns="2">
+      <app-sharp-select
+        [inputId]="'attendance-screen-grant-employee'"
+        [label]="'attendance.leave.employee' | translate"
+        [options]="drawerGrantEmployeeOptions()"
+        [value]="grantEmployeeId()"
+        [required]="true"
+        [reserveErrorSpace]="false"
+        (valueChange)="grantEmployeeId.set($event)"
+      />
+      <app-sharp-select
+        [inputId]="'attendance-screen-grant-leave-type'"
+        [label]="'attendance.leave.type_name' | translate"
+        [options]="drawerGrantLeaveTypeOptions()"
+        [value]="grantLeaveTypeId()"
+        [required]="true"
+        [reserveErrorSpace]="false"
+        (valueChange)="grantLeaveTypeId.set($event)"
+      />
+      <app-sharp-input
+        [inputId]="'attendance-screen-grant-days'"
+        type="number"
+        [step]="'0.5'"
+        [label]="'attendance.leave.days' | translate"
+        [value]="grantDays().toString()"
+        [required]="true"
+        [reserveErrorSpace]="false"
+        (valueChange)="grantDays.set(+$event)"
+      />
+      <app-sharp-input
+        [inputId]="'attendance-screen-grant-note'"
+        [label]="'attendance.table.note' | translate"
+        [value]="grantNote()"
+        [reserveErrorSpace]="false"
+        (valueChange)="grantNote.set($event)"
+      />
+    </app-form-grid>
+    <div drawer-footer>
+      <app-form-actions actionsId="attendance-screen-footer-actions-10">
+      <app-sharp-button [buttonId]="'attendance-screen-footer-btn-9'" size="sm" variant="outline" shape="sharp" (clicked)="grantLeaveDrawerOpen.set(false)">
+          {{ 'PLUGIN_ACTION_CANCEL' | translate }}
+        </app-sharp-button>
+      <app-sharp-button [buttonId]="'attendance-screen-footer-btn-10'" size="sm" variant="primary" shape="sharp" [disabled]="loading()" (clicked)="confirmGrantLeave()">
+          {{ 'COMMON_SAVE' | translate }}
+        </app-sharp-button>
+      </app-form-actions>
     </div>
   </app-drawer>
 
@@ -3829,125 +3945,101 @@
     [title]="'attendance.shifts.bulk_assign' | translate"
     (close)="bulkAssignDrawerOpen.set(false)"
   >
-    <div class="space-y-3 font-mono text-xs">
-      <div class="grid grid-cols-2 gap-2">
-        <div>
-          <label class="block text-muted uppercase text-[11px] mb-1">{{ 'attendance.shifts.name' | translate }}</label>
-          <select
-            [ngModel]="bulkAssignShiftId()"
-            (ngModelChange)="bulkAssignShiftId.set($event)"
-            class="w-full p-2 border border-default bg-surface rounded-none"
-          >
-            @for (shift of shiftsList(); track shift.id) {
-              <option [value]="shift.id">{{ shift.code }} - {{ shift.name }}</option>
-            }
-          </select>
-        </div>
-        <div>
-          <label class="block text-muted uppercase text-[11px] mb-1">{{ 'attendance.shifts.bulk_month' | translate }}</label>
-          <app-month-field
-            [inputId]="'attendance-screen-month-6'"
-            [value]="bulkAssignMonth()"
-            (valueChange)="bulkAssignMonth.set($event)"
-          />
-        </div>
-      </div>
-
-      <div class="grid grid-cols-2 gap-2">
-        <div>
-          <label class="block text-muted uppercase text-[11px] mb-1">{{ 'attendance.table.branch' | translate }}</label>
-          <select
-            [ngModel]="bulkAssignBranch()"
-            (ngModelChange)="bulkAssignBranch.set($event)"
-            class="w-full p-2 border border-default bg-surface rounded-none"
-          >
-            <option value="ALL">{{ 'attendance.report.all_branches' | translate }}</option>
-            @for (branch of bulkBranches(); track branch) {
-              <option [value]="branch">{{ branch }}</option>
-            }
-          </select>
-        </div>
-        <div>
-          <label class="block text-muted uppercase text-[11px] mb-1">{{ 'attendance.table.department' | translate }}</label>
-          <select
-            [ngModel]="bulkAssignDepartment()"
-            (ngModelChange)="bulkAssignDepartment.set($event)"
-            class="w-full p-2 border border-default bg-surface rounded-none"
-          >
-            <option value="ALL">{{ 'attendance.report.all_departments' | translate }}</option>
-            @for (department of bulkDepartments(); track department) {
-              <option [value]="department">{{ department }}</option>
-            }
-          </select>
-        </div>
-      </div>
-
-      <div>
-        <label class="block text-muted uppercase text-[11px] mb-1">{{ 'COMMON_SEARCH' | translate }}</label>
-        <input
+    <app-form-grid gridId="attendance-screen-bulk-assign-form" columns="2">
+      <app-sharp-select
+        [inputId]="'attendance-screen-bulk-shift'"
+        [label]="'attendance.shifts.name' | translate"
+        [options]="drawerBulkShiftOptions()"
+        [value]="bulkAssignShiftId()"
+        [required]="true"
+        [reserveErrorSpace]="false"
+        (valueChange)="bulkAssignShiftId.set($event)"
+      />
+      <app-month-field
+        [inputId]="'attendance-screen-month-6'"
+        [label]="'attendance.shifts.bulk_month' | translate"
+        [value]="bulkAssignMonth()"
+        [reserveErrorSpace]="false"
+        (valueChange)="bulkAssignMonth.set($event)"
+      />
+      <app-sharp-select
+        [inputId]="'attendance-screen-bulk-branch'"
+        [label]="'attendance.table.branch' | translate"
+        [options]="drawerBulkBranchOptions()"
+        [value]="bulkAssignBranch()"
+        [reserveErrorSpace]="false"
+        (valueChange)="bulkAssignBranch.set($event)"
+      />
+      <app-sharp-select
+        [inputId]="'attendance-screen-bulk-department'"
+        [label]="'attendance.table.department' | translate"
+        [options]="drawerBulkDepartmentOptions()"
+        [value]="bulkAssignDepartment()"
+        [reserveErrorSpace]="false"
+        (valueChange)="bulkAssignDepartment.set($event)"
+      />
+      <app-filter-field
+        class="sm:col-span-2"
+        fieldId="attendance-screen-bulk-assign-filter-search-field"
+        labelKey="COMMON_SEARCH"
+        labelId="attendance-screen-bulk-assign-filter-search-label"
+        forId="attendance-screen-bulk-assign-search"
+      >
+        <app-sharp-input
+          [inputId]="'attendance-screen-bulk-assign-search'"
           type="search"
-          [ngModel]="bulkAssignSearch()"
-          (ngModelChange)="bulkAssignSearch.set($event)"
           [placeholder]="'attendance.report.search_employee' | translate"
-          class="w-full p-2 border border-default bg-surface rounded-none"
+          [value]="bulkAssignSearch()"
+          [reserveErrorSpace]="false"
+          (valueChange)="bulkAssignSearch.set($event)"
         />
-      </div>
-
-      <div class="flex items-center justify-between border-y border-default bg-surface-muted px-2 py-1.5">
-        <label class="flex items-center gap-1.5 font-semibold">
-          <input
-            type="checkbox"
-            [checked]="bulkAllSelected()"
-            (change)="toggleBulkEmployees(($any($event.target)).checked)"
-          />
-          <span>{{ 'attendance.shifts.select_all' | translate }}</span>
-        </label>
+      </app-filter-field>
+      <div class="sm:col-span-2 flex items-center justify-between border-y border-default bg-surface-muted px-2 py-1.5">
+        <app-sharp-toggle
+          [buttonId]="'attendance-screen-bulk-select-all'"
+          [label]="'attendance.shifts.select_all' | translate"
+          [checked]="bulkAllSelected()"
+          [reserveErrorSpace]="false"
+          (checkedChange)="toggleBulkEmployees($event)"
+        />
         <span class="text-muted">
           {{ 'attendance.shifts.selected_count' | translate: { count: bulkAssignSelected().size } }}
         </span>
       </div>
-
-      <div class="max-h-72 overflow-y-auto border border-default divide-y divide-default">
+      <div class="sm:col-span-2 max-h-72 overflow-y-auto border border-default divide-y divide-default">
         @for (employee of bulkEmployees(); track employee.employee_id) {
-          <label class="flex cursor-pointer items-start gap-2 px-2 py-1.5 hover:bg-surface-muted/50">
-            <input
-              type="checkbox"
-              class="mt-0.5"
+          <div class="flex cursor-pointer items-center gap-2 px-2 py-1.5 hover:bg-surface-muted/50">
+            <app-sharp-toggle
+              [buttonId]="'attendance-screen-bulk-employee-' + employee.employee_id"
+              [ariaLabel]="employee.employee_code + ' ' + employee.full_name"
               [checked]="bulkAssignSelected().has(employee.employee_id)"
-              (change)="toggleBulkEmployee(employee.employee_id, ($any($event.target)).checked)"
+              [reserveErrorSpace]="false"
+              (checkedChange)="toggleBulkEmployee(employee.employee_id, $event)"
             />
-            <span class="min-w-0 flex-1">
-              <span class="block truncate font-semibold text-ink">{{ employee.employee_code }} · {{ employee.full_name }}</span>
-              <span class="block truncate text-[10px] text-muted">
+            <div class="min-w-0 flex-1">
+              <div class="block truncate font-semibold text-ink">{{ employee.employee_code }} · {{ employee.full_name }}</div>
+              <div class="block truncate text-[10px] text-muted">
                 {{ employee.department_name || '—' }}
                 @if (employee.branch_name) {
                   · {{ employee.branch_name }}
                 }
-              </span>
-            </span>
-          </label>
+              </div>
+            </div>
+          </div>
         } @empty {
           <p class="p-3 text-center italic text-muted">{{ 'COMMON_NO_DATA' | translate }}</p>
         }
       </div>
-    </div>
-    <div drawer-footer class="flex items-center justify-end gap-2">
-      <button
-        type="button"
-        (click)="bulkAssignDrawerOpen.set(false)"
-        class="px-3.5 py-1.5 text-xs font-mono font-medium bg-surface text-ink hover:bg-surface-muted border border-default rounded-none shadow-xs cursor-pointer"
-      >
-        {{ 'PLUGIN_ACTION_CANCEL' | translate }}
-      </button>
-      <button
-        type="button"
-        data-testid="btn-confirm-bulk-assign"
-        [disabled]="loading() || bulkAssignSelected().size === 0"
-        (click)="confirmBulkAssign()"
-        class="px-4 py-1.5 text-xs font-mono font-bold bg-primary hover:opacity-90 text-white border border-primary rounded-none shadow-xs cursor-pointer disabled:opacity-50"
-      >
-        {{ 'attendance.shifts.bulk_assign' | translate }}
-      </button>
+    </app-form-grid>
+    <div drawer-footer>
+      <app-form-actions actionsId="attendance-screen-footer-actions-12">
+      <app-sharp-button [buttonId]="'attendance-screen-footer-btn-11'" size="sm" variant="outline" shape="sharp" (clicked)="bulkAssignDrawerOpen.set(false)">
+          {{ 'PLUGIN_ACTION_CANCEL' | translate }}
+        </app-sharp-button>
+      <app-sharp-button [buttonId]="'attendance-screen-footer-btn-12'" size="sm" variant="primary" shape="sharp" [dataTestId]="'btn-confirm-bulk-assign'" [disabled]="loading() || bulkAssignSelected().size === 0" (clicked)="confirmBulkAssign()">
+          {{ 'attendance.shifts.bulk_assign' | translate }}
+        </app-sharp-button>
+      </app-form-actions>
     </div>
   </app-drawer>
 
@@ -3958,48 +4050,35 @@
     [title]="'attendance.timesheet.create' | translate"
     (close)="newTimesheetDrawerOpen.set(false)"
   >
-    <div class="space-y-3 font-mono text-xs">
-      <div>
-        <label class="block text-muted uppercase text-[11px] mb-1">{{ 'attendance.timesheet.year' | translate }}</label>
-        <input
-          type="number"
-          min="2020"
-          max="2100"
-          [ngModel]="newTimesheetYear()"
-          (ngModelChange)="newTimesheetYear.set(+$event)"
-          class="w-full p-2 border border-default bg-surface rounded-none"
-        />
-      </div>
-      <div>
-        <label class="block text-muted uppercase text-[11px] mb-1">{{ 'attendance.timesheet.month' | translate }}</label>
-        <select
-          [ngModel]="newTimesheetMonth()"
-          (ngModelChange)="newTimesheetMonth.set(+$event)"
-          class="w-full p-2 border border-default bg-surface rounded-none"
-        >
-          @for (month of monthOptions; track month) {
-            <option [value]="month">{{ month }}</option>
-          }
-        </select>
-      </div>
-    </div>
-    <div drawer-footer class="flex items-center justify-end gap-2">
-      <button
-        type="button"
-        (click)="newTimesheetDrawerOpen.set(false)"
-        class="px-3.5 py-1.5 text-xs font-mono font-medium bg-surface text-ink hover:bg-surface-muted border border-default rounded-none shadow-xs cursor-pointer"
-      >
-        {{ 'PLUGIN_ACTION_CANCEL' | translate }}
-      </button>
-      <button
-        type="button"
-        data-testid="btn-confirm-create-timesheet"
-        [disabled]="loading()"
-        (click)="confirmCreateTimesheet()"
-        class="px-4 py-1.5 text-xs font-mono font-bold bg-primary hover:opacity-90 text-white border border-primary rounded-none shadow-xs cursor-pointer disabled:opacity-50"
-      >
-        {{ 'COMMON_SAVE' | translate }}
-      </button>
+    <app-form-grid gridId="attendance-screen-new-timesheet-form" columns="2">
+      <app-sharp-input
+        [inputId]="'attendance-screen-new-timesheet-year'"
+        type="number"
+        [label]="'attendance.timesheet.year' | translate"
+        [value]="newTimesheetYear().toString()"
+        [required]="true"
+        [reserveErrorSpace]="false"
+        (valueChange)="newTimesheetYear.set(+$event)"
+      />
+      <app-sharp-select
+        [inputId]="'attendance-screen-new-timesheet-month'"
+        [label]="'attendance.timesheet.month' | translate"
+        [options]="drawerTimesheetMonthOptions()"
+        [value]="newTimesheetMonth().toString()"
+        [required]="true"
+        [reserveErrorSpace]="false"
+        (valueChange)="newTimesheetMonth.set(+$event)"
+      />
+    </app-form-grid>
+    <div drawer-footer>
+      <app-form-actions actionsId="attendance-screen-footer-actions-14">
+      <app-sharp-button [buttonId]="'attendance-screen-footer-btn-13'" size="sm" variant="outline" shape="sharp" (clicked)="newTimesheetDrawerOpen.set(false)">
+          {{ 'PLUGIN_ACTION_CANCEL' | translate }}
+        </app-sharp-button>
+      <app-sharp-button [buttonId]="'attendance-screen-footer-btn-14'" size="sm" variant="primary" shape="sharp" [dataTestId]="'btn-confirm-create-timesheet'" [disabled]="loading()" (clicked)="confirmCreateTimesheet()">
+          {{ 'COMMON_SAVE' | translate }}
+        </app-sharp-button>
+      </app-form-actions>
     </div>
   </app-drawer>
 
@@ -4010,34 +4089,28 @@
     [title]="'attendance.logs.import_csv' | translate"
     (close)="importLogsDrawerOpen.set(false)"
   >
-    <div class="space-y-2 font-mono text-xs">
+    <app-form-grid gridId="attendance-screen-import-logs-form" columns="1">
       <p class="text-[11px] text-muted">{{ 'attendance.logs.import_hint' | translate }}</p>
-      <textarea
-        data-testid="import-logs-csv"
-        [ngModel]="importCsvText()"
-        (ngModelChange)="importCsvText.set($event)"
-        rows="14"
-        spellcheck="false"
-        class="w-full p-2 border border-default bg-surface text-ink font-mono text-[11px]"
+      <app-sharp-textarea
+        [inputId]="'attendance-screen-import-logs-csv'"
+        [dataTestId]="'import-logs-csv'"
+        [label]="'attendance.logs.import_csv' | translate"
         [placeholder]="'attendance.logs.import_placeholder' | translate"
-      ></textarea>
-    </div>
-    <div drawer-footer class="flex items-center justify-end gap-2">
-      <button
-        type="button"
-        (click)="importLogsDrawerOpen.set(false)"
-        class="px-3.5 py-1.5 text-xs font-mono font-medium bg-surface text-ink hover:bg-surface-muted border border-default rounded-none shadow-xs cursor-pointer"
-      >
-        {{ 'PLUGIN_ACTION_CANCEL' | translate }}
-      </button>
-      <button
-        type="button"
-        data-testid="btn-submit-import-logs"
-        (click)="submitImportLogs()"
-        class="px-4 py-1.5 text-xs font-mono font-bold bg-primary hover:opacity-90 text-white border border-primary rounded-none shadow-xs cursor-pointer"
-      >
-        {{ 'attendance.logs.import_submit' | translate }}
-      </button>
+        [rows]="14"
+        [value]="importCsvText()"
+        [reserveErrorSpace]="false"
+        (valueChange)="importCsvText.set($event)"
+      />
+    </app-form-grid>
+    <div drawer-footer>
+      <app-form-actions actionsId="attendance-screen-footer-actions-16">
+      <app-sharp-button [buttonId]="'attendance-screen-footer-btn-15'" size="sm" variant="outline" shape="sharp" (clicked)="importLogsDrawerOpen.set(false)">
+          {{ 'PLUGIN_ACTION_CANCEL' | translate }}
+        </app-sharp-button>
+      <app-sharp-button [buttonId]="'attendance-screen-footer-btn-16'" size="sm" variant="primary" shape="sharp" [dataTestId]="'btn-submit-import-logs'" (clicked)="submitImportLogs()">
+          {{ 'attendance.logs.import_submit' | translate }}
+        </app-sharp-button>
+      </app-form-actions>
     </div>
   </app-drawer>
 
@@ -4135,14 +4208,12 @@
         </div>
       </div>
     }
-    <div drawer-footer class="flex items-center justify-end gap-2">
-      <button
-        type="button"
-        (click)="myRequestDrawerOpen.set(false)"
-        class="px-3.5 py-1.5 text-xs font-mono font-medium bg-surface text-ink hover:bg-surface-muted border border-default rounded-none shadow-xs cursor-pointer"
-      >
-        {{ 'PLUGIN_ACTION_CANCEL' | translate }}
-      </button>
+    <div drawer-footer>
+      <app-form-actions actionsId="attendance-screen-footer-actions-17">
+      <app-sharp-button [buttonId]="'attendance-screen-footer-btn-17'" size="sm" variant="outline" shape="sharp" (clicked)="myRequestDrawerOpen.set(false)">
+          {{ 'PLUGIN_ACTION_CANCEL' | translate }}
+        </app-sharp-button>
+      </app-form-actions>
     </div>
   </app-drawer>
 
@@ -4153,38 +4224,40 @@
     [title]="'attendance.kiosk.set_my_pin' | translate"
     (close)="myKioskPinDrawerOpen.set(false)"
   >
-    <div class="space-y-3 font-mono text-xs">
-      <div>
-        <label class="block text-muted uppercase text-[11px] mb-1">{{ 'attendance.kiosk.new_pin' | translate }}</label>
-        <input
-          type="password"
-          inputmode="numeric"
-          maxlength="6"
-          [ngModel]="myKioskPin()"
-          (ngModelChange)="myKioskPin.set($event)"
-          class="w-full border border-default bg-surface px-2 py-1.5 text-xs"
-        />
-      </div>
-      <div>
-        <label class="block text-muted uppercase text-[11px] mb-1">{{ 'attendance.kiosk.confirm_pin' | translate }}</label>
-        <input
-          type="password"
-          inputmode="numeric"
-          maxlength="6"
-          [ngModel]="myKioskPinConfirm()"
-          (ngModelChange)="myKioskPinConfirm.set($event)"
-          class="w-full border border-default bg-surface px-2 py-1.5 text-xs"
-        />
-      </div>
-      <p class="text-[10px] text-muted">{{ 'attendance.kiosk.personal_pin_hint' | translate }}</p>
-    </div>
-    <div drawer-footer class="flex items-center justify-end gap-2">
-      <button type="button" (click)="myKioskPinDrawerOpen.set(false)" class="px-3.5 py-1.5 text-xs font-mono font-medium bg-surface text-ink hover:bg-surface-muted border border-default rounded-none cursor-pointer">
-        {{ 'PLUGIN_ACTION_CANCEL' | translate }}
-      </button>
-      <button type="button" data-testid="btn-save-my-kiosk-pin" [disabled]="loading()" (click)="saveMyKioskPin()" class="px-4 py-1.5 text-xs font-mono font-bold bg-primary text-white border border-primary rounded-none cursor-pointer disabled:opacity-50">
-        {{ 'COMMON_SAVE' | translate }}
-      </button>
+    <app-form-grid gridId="attendance-screen-my-kiosk-pin-form" columns="2">
+      <app-sharp-input
+        [inputId]="'attendance-screen-my-kiosk-pin'"
+        type="password"
+        inputmode="numeric"
+        [maxlength]="6"
+        [label]="'attendance.kiosk.new_pin' | translate"
+        [value]="myKioskPin()"
+        [required]="true"
+        [reserveErrorSpace]="false"
+        (valueChange)="myKioskPin.set($event)"
+      />
+      <app-sharp-input
+        [inputId]="'attendance-screen-my-kiosk-pin-confirm'"
+        type="password"
+        inputmode="numeric"
+        [maxlength]="6"
+        [label]="'attendance.kiosk.confirm_pin' | translate"
+        [value]="myKioskPinConfirm()"
+        [required]="true"
+        [reserveErrorSpace]="false"
+        (valueChange)="myKioskPinConfirm.set($event)"
+      />
+      <p class="sm:col-span-2 text-[10px] text-muted">{{ 'attendance.kiosk.personal_pin_hint' | translate }}</p>
+    </app-form-grid>
+    <div drawer-footer>
+      <app-form-actions actionsId="attendance-screen-footer-actions-19">
+      <app-sharp-button [buttonId]="'attendance-screen-footer-btn-18'" size="sm" variant="outline" shape="sharp" (clicked)="myKioskPinDrawerOpen.set(false)">
+          {{ 'PLUGIN_ACTION_CANCEL' | translate }}
+        </app-sharp-button>
+      <app-sharp-button [buttonId]="'attendance-screen-footer-btn-19'" size="sm" variant="primary" shape="sharp" [dataTestId]="'btn-save-my-kiosk-pin'" [disabled]="loading()" (clicked)="saveMyKioskPin()">
+          {{ 'COMMON_SAVE' | translate }}
+        </app-sharp-button>
+      </app-form-actions>
     </div>
   </app-drawer>
 
@@ -4195,58 +4268,54 @@
     [title]="'attendance.kiosk.add_device' | translate"
     (close)="kioskDrawerOpen.set(false)"
   >
-    <div class="space-y-3 font-mono text-xs">
-      <div>
-        <label class="block text-muted uppercase text-[11px] mb-1">{{ 'attendance.kiosk.device_code' | translate }}</label>
-        <input
-          type="text"
-          [ngModel]="kioskNewDeviceCode()"
-          (ngModelChange)="kioskNewDeviceCode.set($event)"
-          class="w-full border border-default bg-surface px-2 py-1.5 text-xs"
-        />
-      </div>
-      <div>
-        <label class="block text-muted uppercase text-[11px] mb-1">{{ 'attendance.kiosk.device_name' | translate }}</label>
-        <input
-          type="text"
-          [ngModel]="kioskNewDeviceName()"
-          (ngModelChange)="kioskNewDeviceName.set($event)"
-          [placeholder]="'attendance.kiosk.device_name_placeholder' | translate"
-          class="w-full border border-default bg-surface px-2 py-1.5 text-xs"
-        />
-      </div>
-      <div>
-        <label class="block text-muted uppercase text-[11px] mb-1">{{ 'attendance.table.branch' | translate }}</label>
-        <select
-          [ngModel]="kioskNewBranchId()"
-          (ngModelChange)="kioskNewBranchId.set($event)"
-          class="w-full border border-default bg-surface px-2 py-1.5 text-xs"
-        >
-          @for (branch of kioskBranchOptions(); track branch.id) {
-            <option [value]="branch.id">{{ branch.name }}</option>
-          }
-        </select>
-      </div>
-      <div>
-        <label class="block text-muted uppercase text-[11px] mb-1">{{ 'attendance.kiosk.pin' | translate }}</label>
-        <input
-          type="text"
-          inputmode="numeric"
-          maxlength="6"
-          [ngModel]="kioskNewPin()"
-          (ngModelChange)="kioskNewPin.set($event)"
-          class="w-full border border-default bg-surface px-2 py-1.5 text-xs"
-        />
-        <p class="mt-1 text-[10px] text-muted">{{ 'attendance.kiosk.pin_hint' | translate }}</p>
-      </div>
-    </div>
-    <div drawer-footer class="flex items-center justify-end gap-2">
-      <button type="button" (click)="kioskDrawerOpen.set(false)" class="px-3.5 py-1.5 text-xs font-mono font-medium bg-surface text-ink hover:bg-surface-muted border border-default rounded-none cursor-pointer">
-        {{ 'PLUGIN_ACTION_CANCEL' | translate }}
-      </button>
-      <button type="button" data-testid="btn-create-kiosk" [disabled]="loading() || !kioskNewDeviceCode().trim()" (click)="createKioskDevice()" class="px-4 py-1.5 text-xs font-mono font-bold bg-primary text-white border border-primary rounded-none cursor-pointer disabled:opacity-50">
-        {{ 'attendance.kiosk.create_and_link' | translate }}
-      </button>
+    <app-form-grid gridId="attendance-screen-kiosk-device-form" columns="2">
+      <app-sharp-input
+        [inputId]="'attendance-screen-kiosk-device-code'"
+        [label]="'attendance.kiosk.device_code' | translate"
+        [value]="kioskNewDeviceCode()"
+        [required]="true"
+        [reserveErrorSpace]="false"
+        (valueChange)="kioskNewDeviceCode.set($event)"
+      />
+      <app-sharp-input
+        [inputId]="'attendance-screen-kiosk-device-name'"
+        [label]="'attendance.kiosk.device_name' | translate"
+        [placeholder]="'attendance.kiosk.device_name_placeholder' | translate"
+        [value]="kioskNewDeviceName()"
+        [reserveErrorSpace]="false"
+        (valueChange)="kioskNewDeviceName.set($event)"
+      />
+      <app-sharp-select
+        [inputId]="'attendance-screen-kiosk-device-branch'"
+        [label]="'attendance.table.branch' | translate"
+        [options]="drawerKioskBranchOptions()"
+        [value]="kioskNewBranchId()"
+        [required]="true"
+        [reserveErrorSpace]="false"
+        (valueChange)="kioskNewBranchId.set($event)"
+      />
+      <app-sharp-input
+        [inputId]="'attendance-screen-kiosk-device-pin'"
+        type="text"
+        inputmode="numeric"
+        [maxlength]="6"
+        [label]="'attendance.kiosk.pin' | translate"
+        [hint]="'attendance.kiosk.pin_hint' | translate"
+        [value]="kioskNewPin()"
+        [required]="true"
+        [reserveErrorSpace]="false"
+        (valueChange)="kioskNewPin.set($event)"
+      />
+    </app-form-grid>
+    <div drawer-footer>
+      <app-form-actions actionsId="attendance-screen-footer-actions-21">
+      <app-sharp-button [buttonId]="'attendance-screen-footer-btn-20'" size="sm" variant="outline" shape="sharp" (clicked)="kioskDrawerOpen.set(false)">
+          {{ 'PLUGIN_ACTION_CANCEL' | translate }}
+        </app-sharp-button>
+      <app-sharp-button [buttonId]="'attendance-screen-footer-btn-21'" size="sm" variant="primary" shape="sharp" [dataTestId]="'btn-create-kiosk'" [disabled]="loading() || !kioskNewDeviceCode().trim()" (clicked)="createKioskDevice()">
+          {{ 'attendance.kiosk.create_and_link' | translate }}
+        </app-sharp-button>
+      </app-form-actions>
     </div>
   </app-drawer>
 
@@ -4307,10 +4376,12 @@
         }
       </div>
     }
-    <div drawer-footer class="flex items-center justify-end gap-2">
-      <button type="button" (click)="recordDetailDrawerOpen.set(false)" class="px-3.5 py-1.5 text-xs font-mono font-medium bg-surface text-ink hover:bg-surface-muted border border-default rounded-none shadow-xs cursor-pointer">
-        {{ 'COMMON_CLOSE' | translate }}
-      </button>
+    <div drawer-footer>
+      <app-form-actions actionsId="attendance-screen-footer-actions-22">
+      <app-sharp-button [buttonId]="'attendance-screen-footer-btn-22'" size="sm" variant="outline" shape="sharp" (clicked)="recordDetailDrawerOpen.set(false)">
+          {{ 'COMMON_CLOSE' | translate }}
+        </app-sharp-button>
+      </app-form-actions>
     </div>
   </app-drawer>
 
@@ -4353,10 +4424,12 @@
         </div>
       </div>
     }
-    <div drawer-footer class="flex items-center justify-end gap-2">
-      <button type="button" (click)="logDetailDrawerOpen.set(false)" class="px-3.5 py-1.5 text-xs font-mono font-medium bg-surface text-ink hover:bg-surface-muted border border-default rounded-none shadow-xs cursor-pointer">
-        {{ 'COMMON_CLOSE' | translate }}
-      </button>
+    <div drawer-footer>
+      <app-form-actions actionsId="attendance-screen-footer-actions-23">
+      <app-sharp-button [buttonId]="'attendance-screen-footer-btn-23'" size="sm" variant="outline" shape="sharp" (clicked)="logDetailDrawerOpen.set(false)">
+          {{ 'COMMON_CLOSE' | translate }}
+        </app-sharp-button>
+      </app-form-actions>
     </div>
   </app-drawer>
 
@@ -4439,10 +4512,12 @@
         </div>
       </div>
     }
-    <div drawer-footer class="flex items-center justify-end gap-2">
-      <button type="button" (click)="employeeRecordDrawerOpen.set(false)" class="px-3.5 py-1.5 text-xs font-mono font-medium bg-surface text-ink hover:bg-surface-muted border border-default rounded-none shadow-xs cursor-pointer">
-        {{ 'COMMON_CLOSE' | translate }}
-      </button>
+    <div drawer-footer>
+      <app-form-actions actionsId="attendance-screen-footer-actions-24">
+      <app-sharp-button [buttonId]="'attendance-screen-footer-btn-24'" size="sm" variant="outline" shape="sharp" (clicked)="employeeRecordDrawerOpen.set(false)">
+          {{ 'COMMON_CLOSE' | translate }}
+        </app-sharp-button>
+      </app-form-actions>
     </div>
   </app-drawer>
 
@@ -4488,17 +4563,15 @@
         }
       </div>
     }
-    <div drawer-footer class="flex items-center justify-end gap-2">
-      <button type="button" (click)="shiftDetailDrawerOpen.set(false)" class="px-3.5 py-1.5 text-xs font-mono font-medium bg-surface text-ink hover:bg-surface-muted border border-default rounded-none shadow-xs cursor-pointer">
-        {{ 'COMMON_CLOSE' | translate }}
-      </button>
-      <button
-        type="button"
-        (click)="editSelectedShift()"
-        class="px-3.5 py-1.5 text-xs font-mono font-bold bg-primary text-white border border-primary rounded-none cursor-pointer"
-      >
-        {{ 'COMMON_EDIT' | translate }}
-      </button>
+    <div drawer-footer>
+      <app-form-actions actionsId="attendance-screen-footer-actions-26">
+      <app-sharp-button [buttonId]="'attendance-screen-footer-btn-25'" size="sm" variant="outline" shape="sharp" (clicked)="shiftDetailDrawerOpen.set(false)">
+          {{ 'COMMON_CLOSE' | translate }}
+        </app-sharp-button>
+      <app-sharp-button [buttonId]="'attendance-screen-footer-btn-26'" size="sm" variant="primary" shape="sharp" (clicked)="editSelectedShift()">
+          {{ 'COMMON_EDIT' | translate }}
+        </app-sharp-button>
+      </app-form-actions>
     </div>
   </app-drawer>
 
@@ -4521,10 +4594,12 @@
         </tbody>
       </table>
     }
-    <div drawer-footer class="flex items-center justify-end gap-2">
-      <button type="button" (click)="leaveDetailDrawerOpen.set(false)" class="px-3.5 py-1.5 text-xs font-mono font-medium bg-surface text-ink hover:bg-surface-muted border border-default rounded-none shadow-xs cursor-pointer">
-        {{ 'COMMON_CLOSE' | translate }}
-      </button>
+    <div drawer-footer>
+      <app-form-actions actionsId="attendance-screen-footer-actions-27">
+      <app-sharp-button [buttonId]="'attendance-screen-footer-btn-27'" size="sm" variant="outline" shape="sharp" (clicked)="leaveDetailDrawerOpen.set(false)">
+          {{ 'COMMON_CLOSE' | translate }}
+        </app-sharp-button>
+      </app-form-actions>
     </div>
   </app-drawer>
 

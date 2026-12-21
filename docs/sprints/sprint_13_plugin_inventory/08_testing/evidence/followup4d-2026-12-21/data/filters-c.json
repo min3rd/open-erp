@@ -1,0 +1,4645 @@
+{
+ "at": "2026-12-21T15:07:55.421Z",
+ "reanalyzedAt": "2026-12-21T15:18:18.210Z",
+ "notes": {
+  "na": "form module desktop-only at 390x844 (MODULE_SCREEN_FORBIDDEN); attendance desktop admin tabs not rendered at 390x844 (mobile self-service UI)",
+  "waiver": "raw native input inside inventory picker plugins (app-inventory-sku-picker/warehouse-picker/lot-picker/bin-picker) is documented exception Dev handoff 0.2 §4.6; picker trigger/field alignment still measured"
+ },
+ "na": [
+  "390x844|form-forms",
+  "390x844|form-builder",
+  "390x844|attendance-self",
+  "390x844|attendance-requests",
+  "390x844|attendance-my-timesheet",
+  "390x844|attendance-team",
+  "390x844|attendance-approvals",
+  "390x844|attendance-admin-timesheets",
+  "390x844|attendance-admin-shifts",
+  "390x844|attendance-admin-records",
+  "390x844|attendance-admin-logs",
+  "390x844|attendance-admin-leave",
+  "390x844|attendance-admin-reports",
+  "390x844|attendance-admin-workflows",
+  "390x844|attendance-admin-kiosk",
+  "390x844|attendance-admin-activity"
+ ],
+ "rows": {
+  "1440x1000|inv-home": {
+   "vp": "1440x1000",
+   "key": "inv-home",
+   "path": "/settings/apps/inventory/home",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "inventory-home-filters",
+     "fieldCount": 1,
+     "actionButtons": []
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": "evidence/followup4d-2026-12-21/f02-filters-c/1440x1000/001-inv-home.png",
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|inv-warehouses": {
+   "vp": "1440x1000",
+   "key": "inv-warehouses",
+   "path": "/settings/apps/inventory/warehouses",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "inventory-warehouse-filters",
+     "fieldCount": 5,
+     "actionButtons": []
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": "evidence/followup4d-2026-12-21/f02-filters-c/1440x1000/002-inv-warehouses.png",
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|inv-skus": {
+   "vp": "1440x1000",
+   "key": "inv-skus",
+   "path": "/settings/apps/inventory/skus",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "inventory-sku-filters",
+     "fieldCount": 3,
+     "actionButtons": []
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|inv-lots": {
+   "vp": "1440x1000",
+   "key": "inv-lots",
+   "path": "/settings/apps/inventory/lots",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "inventory-lot-filters",
+     "fieldCount": 3,
+     "actionButtons": []
+    }
+   ],
+   "raw": [
+    "inventory-lot-filters: raw controls inventory-lot-filter-sku"
+   ],
+   "waived": [
+    "inventory-lot-filters: raw controls inventory-lot-filter-sku"
+   ],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|inv-stock": {
+   "vp": "1440x1000",
+   "key": "inv-stock",
+   "path": "/settings/apps/inventory/stock",
+   "na": false,
+   "toolbarCount": 2,
+   "toolbars": [
+    {
+     "id": null,
+     "fieldCount": 1,
+     "actionButtons": []
+    },
+    {
+     "id": "inventory-stock-filters",
+     "fieldCount": 4,
+     "actionButtons": []
+    }
+   ],
+   "raw": [
+    "inventory-stock-filters: raw controls inventory-stock-filter-sku"
+   ],
+   "waived": [
+    "inventory-stock-filters: raw controls inventory-stock-filter-sku"
+   ],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|inv-receipts": {
+   "vp": "1440x1000",
+   "key": "inv-receipts",
+   "path": "/settings/apps/inventory/receipts",
+   "na": false,
+   "toolbarCount": 2,
+   "toolbars": [
+    {
+     "id": null,
+     "fieldCount": 1,
+     "actionButtons": []
+    },
+    {
+     "id": "inventory-receipt-filters",
+     "fieldCount": 2,
+     "actionButtons": []
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|inv-issues": {
+   "vp": "1440x1000",
+   "key": "inv-issues",
+   "path": "/settings/apps/inventory/issues",
+   "na": false,
+   "toolbarCount": 2,
+   "toolbars": [
+    {
+     "id": null,
+     "fieldCount": 1,
+     "actionButtons": []
+    },
+    {
+     "id": "inventory-issue-filters",
+     "fieldCount": 2,
+     "actionButtons": []
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|inv-transfers": {
+   "vp": "1440x1000",
+   "key": "inv-transfers",
+   "path": "/settings/apps/inventory/transfers",
+   "na": false,
+   "toolbarCount": 2,
+   "toolbars": [
+    {
+     "id": null,
+     "fieldCount": 1,
+     "actionButtons": []
+    },
+    {
+     "id": "inventory-transfer-filters",
+     "fieldCount": 1,
+     "actionButtons": []
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|inv-stocktakes": {
+   "vp": "1440x1000",
+   "key": "inv-stocktakes",
+   "path": "/settings/apps/inventory/stocktakes",
+   "na": false,
+   "toolbarCount": 2,
+   "toolbars": [
+    {
+     "id": null,
+     "fieldCount": 1,
+     "actionButtons": []
+    },
+    {
+     "id": "inventory-stocktake-filters",
+     "fieldCount": 1,
+     "actionButtons": []
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|inv-reports": {
+   "vp": "1440x1000",
+   "key": "inv-reports",
+   "path": "/settings/apps/inventory/reports?from=2026-12-01&to=2026-12-21",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "inventory-report-filters",
+     "fieldCount": 5,
+     "actionButtons": []
+    }
+   ],
+   "raw": [
+    "inventory-report-filters: raw controls inventory-report-filter-warehouse,inventory-report-filter-sku"
+   ],
+   "waived": [
+    "inventory-report-filters: raw controls inventory-report-filter-warehouse,inventory-report-filter-sku"
+   ],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|inv-stock-card": {
+   "vp": "1440x1000",
+   "key": "inv-stock-card",
+   "path": "/settings/apps/inventory/stock-card",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "inventory-stock-card-filters",
+     "fieldCount": 4,
+     "actionButtons": []
+    }
+   ],
+   "raw": [
+    "inventory-stock-card-filters: raw controls inventory-stock-card-filter-sku,inventory-stock-card-filter-warehouse"
+   ],
+   "waived": [
+    "inventory-stock-card-filters: raw controls inventory-stock-card-filter-sku,inventory-stock-card-filter-warehouse"
+   ],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|inv-audit": {
+   "vp": "1440x1000",
+   "key": "inv-audit",
+   "path": "/settings/apps/inventory/audit",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "inventory-audit-filters",
+     "fieldCount": 3,
+     "actionButtons": []
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|inv-period-locks": {
+   "vp": "1440x1000",
+   "key": "inv-period-locks",
+   "path": "/settings/apps/inventory/period-locks",
+   "na": false,
+   "toolbarCount": 0,
+   "toolbars": [],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|inv-policy": {
+   "vp": "1440x1000",
+   "key": "inv-policy",
+   "path": "/settings/apps/inventory/policy",
+   "na": false,
+   "toolbarCount": 0,
+   "toolbars": [],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|employee": {
+   "vp": "1440x1000",
+   "key": "employee",
+   "path": "/settings/apps/employee",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "employee-list-filters",
+     "fieldCount": 3,
+     "actionButtons": []
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": "evidence/followup4d-2026-12-21/f02-filters-c/1440x1000/015-employee.png",
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|workflow-inbox": {
+   "vp": "1440x1000",
+   "key": "workflow-inbox",
+   "path": "/settings/apps/workflow",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "workflow-screen-inbox-filters",
+     "fieldCount": 2,
+     "actionButtons": [
+      {
+       "id": "workflow-screen-btn-3",
+       "h": 32
+      },
+      {
+       "id": "workflow-screen-btn-4",
+       "h": 32
+      }
+     ]
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": "evidence/followup4d-2026-12-21/f02-filters-c/1440x1000/016-workflow-inbox.png",
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|workflow-flows": {
+   "vp": "1440x1000",
+   "key": "workflow-flows",
+   "path": "/settings/apps/workflow",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "workflow-screen-flows-filters",
+     "fieldCount": 2,
+     "actionButtons": [
+      {
+       "id": "workflow-screen-btn-6",
+       "h": 32
+      }
+     ]
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|workflow-runs": {
+   "vp": "1440x1000",
+   "key": "workflow-runs",
+   "path": "/settings/apps/workflow",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "workflow-screen-runs-filters",
+     "fieldCount": 1,
+     "actionButtons": [
+      {
+       "id": "workflow-screen-btn-22",
+       "h": 32
+      }
+     ]
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|form-forms": {
+   "vp": "1440x1000",
+   "key": "form-forms",
+   "path": "/settings/apps/form",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "form-screen-list-filters",
+     "fieldCount": 2,
+     "actionButtons": [
+      {
+       "id": "form-screen-btn-3",
+       "h": 32
+      }
+     ]
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": "evidence/followup4d-2026-12-21/f02-filters-c/1440x1000/019-form-forms.png",
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|form-builder": {
+   "vp": "1440x1000",
+   "key": "form-builder",
+   "path": "/settings/apps/form",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "form-screen-list-filters",
+     "fieldCount": 2,
+     "actionButtons": [
+      {
+       "id": "form-screen-btn-3",
+       "h": 32
+      }
+     ]
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|attendance-self": {
+   "vp": "1440x1000",
+   "key": "attendance-self",
+   "path": "/settings/apps/attendance?tab=self&page=0&size=100",
+   "na": false,
+   "toolbarCount": 0,
+   "toolbars": [],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|attendance-requests": {
+   "vp": "1440x1000",
+   "key": "attendance-requests",
+   "path": "/settings/apps/attendance/requests?tab=requests&page=0&size=100",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "attendance-screen-requests-filters",
+     "fieldCount": 4,
+     "actionButtons": []
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": "evidence/followup4d-2026-12-21/f02-filters-c/1440x1000/022-attendance-requests.png",
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|attendance-my-timesheet": {
+   "vp": "1440x1000",
+   "key": "attendance-my-timesheet",
+   "path": "/settings/apps/attendance/my-timesheet?tab=my-timesheet",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "attendance-screen-my-timesheet-filters",
+     "fieldCount": 1,
+     "actionButtons": []
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|attendance-team": {
+   "vp": "1440x1000",
+   "key": "attendance-team",
+   "path": "/settings/apps/attendance/team?tab=team&page=0&size=100",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "attendance-screen-team-filters",
+     "fieldCount": 4,
+     "actionButtons": []
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|attendance-approvals": {
+   "vp": "1440x1000",
+   "key": "attendance-approvals",
+   "path": "/settings/apps/attendance/approvals?tab=approvals",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "attendance-screen-approvals-filters",
+     "fieldCount": 2,
+     "actionButtons": []
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|attendance-admin-timesheets": {
+   "vp": "1440x1000",
+   "key": "attendance-admin-timesheets",
+   "path": "/settings/apps/attendance/admin/timesheets?tab=admin-timesheets&sub=periods&page=0&size=100",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "attendance-screen-timesheets-filters",
+     "fieldCount": 3,
+     "actionButtons": [
+      {
+       "id": "attendance-screen-btn-create-timesheet",
+       "h": 32
+      }
+     ]
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": "evidence/followup4d-2026-12-21/f02-filters-c/1440x1000/026-attendance-admin-timesheets.png",
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|attendance-admin-shifts": {
+   "vp": "1440x1000",
+   "key": "attendance-admin-shifts",
+   "path": "/settings/apps/attendance/admin/shifts?tab=admin-shifts&cm=2026-12&page=0&size=100",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "attendance-screen-shifts-filters",
+     "fieldCount": 3,
+     "actionButtons": []
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|attendance-admin-records": {
+   "vp": "1440x1000",
+   "key": "attendance-admin-records",
+   "path": "/settings/apps/attendance/admin/records?tab=admin-records&work_date=2026-12-21&page=0&size=100",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "attendance-screen-records-filters",
+     "fieldCount": 3,
+     "actionButtons": []
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|attendance-admin-logs": {
+   "vp": "1440x1000",
+   "key": "attendance-admin-logs",
+   "path": "/settings/apps/attendance/admin/logs?tab=admin-logs&page=0&size=100",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "attendance-screen-logs-filters",
+     "fieldCount": 4,
+     "actionButtons": []
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|attendance-admin-leave": {
+   "vp": "1440x1000",
+   "key": "attendance-admin-leave",
+   "path": "/settings/apps/attendance/admin/leave?tab=admin-leave&lv=types&page=0&size=100",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "attendance-screen-leave-filters",
+     "fieldCount": 2,
+     "actionButtons": []
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|attendance-admin-reports": {
+   "vp": "1440x1000",
+   "key": "attendance-admin-reports",
+   "path": "/settings/apps/attendance/admin/reports?tab=admin-reports&rfm=2026-12&rtm=2026-12",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "attendance-screen-report-filters",
+     "fieldCount": 4,
+     "actionButtons": [
+      {
+       "id": "attendance-screen-btn-report-refresh",
+       "h": 32
+      }
+     ]
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|attendance-admin-workflows": {
+   "vp": "1440x1000",
+   "key": "attendance-admin-workflows",
+   "path": "/settings/apps/attendance/admin/workflows?tab=admin-workflows",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "attendance-screen-workflows-filters",
+     "fieldCount": 2,
+     "actionButtons": [
+      {
+       "id": "attendance-screen-cols-btn-2",
+       "h": 32
+      }
+     ]
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|attendance-admin-kiosk": {
+   "vp": "1440x1000",
+   "key": "attendance-admin-kiosk",
+   "path": "/settings/apps/attendance/admin/kiosk?tab=admin-kiosk&page=0&size=100",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "attendance-screen-kiosk-admin-filters",
+     "fieldCount": 2,
+     "actionButtons": [
+      {
+       "id": "attendance-screen-cols-btn-1",
+       "h": 32
+      }
+     ]
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|attendance-admin-activity": {
+   "vp": "1440x1000",
+   "key": "attendance-admin-activity",
+   "path": "/settings/apps/attendance/admin/activity?tab=admin-activity&page=0&size=100",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "attendance-screen-audit-filters",
+     "fieldCount": 2,
+     "actionButtons": [
+      {
+       "id": "attendance-screen-cols-btn-3",
+       "h": 32
+      }
+     ]
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|catalog": {
+   "vp": "1440x1000",
+   "key": "catalog",
+   "path": "/settings/apps/catalog/all/-/100/1/-/list",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "catalog-admin-filters",
+     "fieldCount": 4,
+     "actionButtons": []
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": "evidence/followup4d-2026-12-21/f02-filters-c/1440x1000/035-catalog.png",
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|doctpl-templates": {
+   "vp": "1440x1000",
+   "key": "doctpl-templates",
+   "path": "/settings/apps/document-template",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "doctpl-templates-filters",
+     "fieldCount": 3,
+     "actionButtons": [
+      {
+       "id": "doctpl-templates-btn-columns",
+       "h": 32
+      }
+     ]
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": "evidence/followup4d-2026-12-21/f02-filters-c/1440x1000/036-doctpl-templates.png",
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|doctpl-outputs": {
+   "vp": "1440x1000",
+   "key": "doctpl-outputs",
+   "path": "/settings/apps/document-template/outputs",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "doctpl-outputs-filters",
+     "fieldCount": 3,
+     "actionButtons": [
+      {
+       "id": "doctpl-outputs-btn-columns",
+       "h": 32
+      },
+      {
+       "id": "doctpl-outputs-btn-refresh",
+       "h": 32
+      }
+     ]
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|doctpl-emails": {
+   "vp": "1440x1000",
+   "key": "doctpl-emails",
+   "path": "/settings/apps/document-template/emails",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "doctpl-emails-filters",
+     "fieldCount": 3,
+     "actionButtons": [
+      {
+       "id": "doctpl-emails-btn-columns",
+       "h": 32
+      },
+      {
+       "id": "doctpl-emails-btn-refresh",
+       "h": 32
+      }
+     ]
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|doctpl-batch-jobs": {
+   "vp": "1440x1000",
+   "key": "doctpl-batch-jobs",
+   "path": "/settings/apps/document-template/batch-jobs",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "doctpl-batch-filters",
+     "fieldCount": 3,
+     "actionButtons": [
+      {
+       "id": "doctpl-batch-btn-columns",
+       "h": 32
+      },
+      {
+       "id": "doctpl-batch-btn-refresh",
+       "h": 32
+      },
+      {
+       "id": "doctpl-batch-btn-new",
+       "h": 32
+      }
+     ]
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|doctpl-settings-mail": {
+   "vp": "1440x1000",
+   "key": "doctpl-settings-mail",
+   "path": "/settings/apps/document-template/settings?settingsTab=mail",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "doctpl-settings-mail-filters",
+     "fieldCount": 4,
+     "actionButtons": [
+      {
+       "id": "doctpl-settings-mail-btn-columns",
+       "h": 32
+      },
+      {
+       "id": "doctpl-settings-mail-btn-add",
+       "h": 32
+      }
+     ]
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": "evidence/followup4d-2026-12-21/f02-filters-c/1440x1000/040-doctpl-settings-mail.png",
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|doctpl-settings-sod": {
+   "vp": "1440x1000",
+   "key": "doctpl-settings-sod",
+   "path": "/settings/apps/document-template/settings?settingsTab=sod",
+   "na": false,
+   "toolbarCount": 0,
+   "toolbars": [],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|doctpl-settings-brands": {
+   "vp": "1440x1000",
+   "key": "doctpl-settings-brands",
+   "path": "/settings/apps/document-template/settings?settingsTab=brands",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "doctpl-settings-brands-filters",
+     "fieldCount": 3,
+     "actionButtons": [
+      {
+       "id": "doctpl-settings-brands-btn-columns",
+       "h": 32
+      }
+     ]
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|doctpl-settings-params": {
+   "vp": "1440x1000",
+   "key": "doctpl-settings-params",
+   "path": "/settings/apps/document-template/settings?settingsTab=params",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "doctpl-settings-params-filters",
+     "fieldCount": 3,
+     "actionButtons": [
+      {
+       "id": "doctpl-settings-params-btn-columns",
+       "h": 32
+      }
+     ]
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|org-structure": {
+   "vp": "1440x1000",
+   "key": "org-structure",
+   "path": "/settings/apps/org-structure",
+   "na": false,
+   "toolbarCount": 0,
+   "toolbars": [],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|org-members": {
+   "vp": "1440x1000",
+   "key": "org-members",
+   "path": "/settings/apps/org-structure",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": null,
+     "fieldCount": 1,
+     "actionButtons": [
+      {
+       "id": "organization-org-members-btn-1",
+       "h": 32
+      }
+     ]
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": "evidence/followup4d-2026-12-21/f02-filters-c/1440x1000/045-org-members.png",
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|org-branch-access": {
+   "vp": "1440x1000",
+   "key": "org-branch-access",
+   "path": "/settings/apps/org-structure",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": null,
+     "fieldCount": 1,
+     "actionButtons": [
+      {
+       "id": "organization-org-branch-access-btn-1",
+       "h": 32
+      }
+     ]
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|core-roles": {
+   "vp": "1440x1000",
+   "key": "core-roles",
+   "path": "/settings/roles/all/-/100/1/-/list",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "settings-roles-filters",
+     "fieldCount": 1,
+     "actionButtons": []
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": "evidence/followup4d-2026-12-21/f02-filters-c/1440x1000/047-core-roles.png",
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|core-modules": {
+   "vp": "1440x1000",
+   "key": "core-modules",
+   "path": "/settings/modules",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": null,
+     "fieldCount": 4,
+     "actionButtons": [
+      {
+       "id": "module-admin-refresh",
+       "h": 32
+      }
+     ]
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": "evidence/followup4d-2026-12-21/f02-filters-c/1440x1000/048-core-modules.png",
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|core-system-general": {
+   "vp": "1440x1000",
+   "key": "core-system-general",
+   "path": "/settings/system",
+   "na": false,
+   "toolbarCount": 0,
+   "toolbars": [],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|core-system-notification": {
+   "vp": "1440x1000",
+   "key": "core-system-notification",
+   "path": "/settings/system?tab=notification-settings",
+   "na": false,
+   "toolbarCount": 0,
+   "toolbars": [],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|core-sample-records": {
+   "vp": "1440x1000",
+   "key": "core-sample-records",
+   "path": "/settings/sample-records/all/-/100/1/-/list",
+   "na": false,
+   "toolbarCount": 0,
+   "toolbars": [],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|office-erp": {
+   "vp": "1440x1000",
+   "key": "office-erp",
+   "path": "/settings/apps/office-webapp?drawer=erp",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "office-erp-filters",
+     "fieldCount": 2,
+     "actionButtons": [
+      {
+       "id": "office-erp-btn-columns",
+       "h": 32
+      }
+     ]
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": "evidence/followup4d-2026-12-21/f02-filters-c/1440x1000/052-office-erp.png",
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|office-recent": {
+   "vp": "1440x1000",
+   "key": "office-recent",
+   "path": "/settings/apps/office-webapp",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "office-recent-filters",
+     "fieldCount": 2,
+     "actionButtons": [
+      {
+       "id": "office-recent-btn-columns",
+       "h": 32
+      }
+     ]
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": "evidence/followup4d-2026-12-21/f02-filters-c/1440x1000/053-office-recent.png",
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "1440x1000|office-settings": {
+   "vp": "1440x1000",
+   "key": "office-settings",
+   "path": "/settings/apps/office-webapp?drawer=settings",
+   "na": false,
+   "toolbarCount": 0,
+   "toolbars": [],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "840x700|inv-home": {
+   "vp": "840x700",
+   "key": "inv-home",
+   "path": "/settings/apps/inventory/home",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "inventory-home-filters",
+     "fieldCount": 1,
+     "actionButtons": []
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "840x700|inv-warehouses": {
+   "vp": "840x700",
+   "key": "inv-warehouses",
+   "path": "/settings/apps/inventory/warehouses",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "inventory-warehouse-filters",
+     "fieldCount": 5,
+     "actionButtons": []
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "840x700|inv-skus": {
+   "vp": "840x700",
+   "key": "inv-skus",
+   "path": "/settings/apps/inventory/skus",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "inventory-sku-filters",
+     "fieldCount": 3,
+     "actionButtons": []
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "840x700|inv-lots": {
+   "vp": "840x700",
+   "key": "inv-lots",
+   "path": "/settings/apps/inventory/lots",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "inventory-lot-filters",
+     "fieldCount": 3,
+     "actionButtons": []
+    }
+   ],
+   "raw": [
+    "inventory-lot-filters: raw controls inventory-lot-filter-sku"
+   ],
+   "waived": [
+    "inventory-lot-filters: raw controls inventory-lot-filter-sku"
+   ],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "840x700|inv-stock": {
+   "vp": "840x700",
+   "key": "inv-stock",
+   "path": "/settings/apps/inventory/stock",
+   "na": false,
+   "toolbarCount": 2,
+   "toolbars": [
+    {
+     "id": null,
+     "fieldCount": 1,
+     "actionButtons": []
+    },
+    {
+     "id": "inventory-stock-filters",
+     "fieldCount": 4,
+     "actionButtons": []
+    }
+   ],
+   "raw": [
+    "inventory-stock-filters: raw controls inventory-stock-filter-sku"
+   ],
+   "waived": [
+    "inventory-stock-filters: raw controls inventory-stock-filter-sku"
+   ],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "840x700|inv-receipts": {
+   "vp": "840x700",
+   "key": "inv-receipts",
+   "path": "/settings/apps/inventory/receipts",
+   "na": false,
+   "toolbarCount": 2,
+   "toolbars": [
+    {
+     "id": null,
+     "fieldCount": 1,
+     "actionButtons": []
+    },
+    {
+     "id": "inventory-receipt-filters",
+     "fieldCount": 2,
+     "actionButtons": []
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "840x700|inv-issues": {
+   "vp": "840x700",
+   "key": "inv-issues",
+   "path": "/settings/apps/inventory/issues",
+   "na": false,
+   "toolbarCount": 2,
+   "toolbars": [
+    {
+     "id": null,
+     "fieldCount": 1,
+     "actionButtons": []
+    },
+    {
+     "id": "inventory-issue-filters",
+     "fieldCount": 2,
+     "actionButtons": []
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "840x700|inv-transfers": {
+   "vp": "840x700",
+   "key": "inv-transfers",
+   "path": "/settings/apps/inventory/transfers",
+   "na": false,
+   "toolbarCount": 2,
+   "toolbars": [
+    {
+     "id": null,
+     "fieldCount": 1,
+     "actionButtons": []
+    },
+    {
+     "id": "inventory-transfer-filters",
+     "fieldCount": 1,
+     "actionButtons": []
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "840x700|inv-stocktakes": {
+   "vp": "840x700",
+   "key": "inv-stocktakes",
+   "path": "/settings/apps/inventory/stocktakes",
+   "na": false,
+   "toolbarCount": 2,
+   "toolbars": [
+    {
+     "id": null,
+     "fieldCount": 1,
+     "actionButtons": []
+    },
+    {
+     "id": "inventory-stocktake-filters",
+     "fieldCount": 1,
+     "actionButtons": []
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "840x700|inv-reports": {
+   "vp": "840x700",
+   "key": "inv-reports",
+   "path": "/settings/apps/inventory/reports?from=2026-12-01&to=2026-12-21",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "inventory-report-filters",
+     "fieldCount": 5,
+     "actionButtons": []
+    }
+   ],
+   "raw": [
+    "inventory-report-filters: raw controls inventory-report-filter-warehouse,inventory-report-filter-sku"
+   ],
+   "waived": [
+    "inventory-report-filters: raw controls inventory-report-filter-warehouse,inventory-report-filter-sku"
+   ],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "840x700|inv-stock-card": {
+   "vp": "840x700",
+   "key": "inv-stock-card",
+   "path": "/settings/apps/inventory/stock-card",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "inventory-stock-card-filters",
+     "fieldCount": 4,
+     "actionButtons": []
+    }
+   ],
+   "raw": [
+    "inventory-stock-card-filters: raw controls inventory-stock-card-filter-sku,inventory-stock-card-filter-warehouse"
+   ],
+   "waived": [
+    "inventory-stock-card-filters: raw controls inventory-stock-card-filter-sku,inventory-stock-card-filter-warehouse"
+   ],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "840x700|inv-audit": {
+   "vp": "840x700",
+   "key": "inv-audit",
+   "path": "/settings/apps/inventory/audit",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "inventory-audit-filters",
+     "fieldCount": 3,
+     "actionButtons": []
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "840x700|inv-period-locks": {
+   "vp": "840x700",
+   "key": "inv-period-locks",
+   "path": "/settings/apps/inventory/period-locks",
+   "na": false,
+   "toolbarCount": 0,
+   "toolbars": [],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "840x700|inv-policy": {
+   "vp": "840x700",
+   "key": "inv-policy",
+   "path": "/settings/apps/inventory/policy",
+   "na": false,
+   "toolbarCount": 0,
+   "toolbars": [],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "840x700|employee": {
+   "vp": "840x700",
+   "key": "employee",
+   "path": "/settings/apps/employee",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "employee-list-filters",
+     "fieldCount": 3,
+     "actionButtons": []
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": "evidence/followup4d-2026-12-21/f02-filters-c/840x700/069-employee.png",
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "840x700|workflow-inbox": {
+   "vp": "840x700",
+   "key": "workflow-inbox",
+   "path": "/settings/apps/workflow",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "workflow-screen-inbox-filters",
+     "fieldCount": 2,
+     "actionButtons": [
+      {
+       "id": "workflow-screen-btn-3",
+       "h": 32
+      },
+      {
+       "id": "workflow-screen-btn-4",
+       "h": 32
+      }
+     ]
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "840x700|workflow-flows": {
+   "vp": "840x700",
+   "key": "workflow-flows",
+   "path": "/settings/apps/workflow",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "workflow-screen-flows-filters",
+     "fieldCount": 2,
+     "actionButtons": [
+      {
+       "id": "workflow-screen-btn-6",
+       "h": 32
+      }
+     ]
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "840x700|workflow-runs": {
+   "vp": "840x700",
+   "key": "workflow-runs",
+   "path": "/settings/apps/workflow",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "workflow-screen-runs-filters",
+     "fieldCount": 1,
+     "actionButtons": [
+      {
+       "id": "workflow-screen-btn-22",
+       "h": 32
+      }
+     ]
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "840x700|form-forms": {
+   "vp": "840x700",
+   "key": "form-forms",
+   "path": "/settings/apps/form",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "form-screen-list-filters",
+     "fieldCount": 2,
+     "actionButtons": [
+      {
+       "id": "form-screen-btn-3",
+       "h": 32
+      }
+     ]
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "840x700|form-builder": {
+   "vp": "840x700",
+   "key": "form-builder",
+   "path": "/settings/apps/form",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "form-screen-list-filters",
+     "fieldCount": 2,
+     "actionButtons": [
+      {
+       "id": "form-screen-btn-3",
+       "h": 32
+      }
+     ]
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "840x700|attendance-self": {
+   "vp": "840x700",
+   "key": "attendance-self",
+   "path": "/settings/apps/attendance?tab=self&page=0&size=100",
+   "na": false,
+   "toolbarCount": 0,
+   "toolbars": [],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "840x700|attendance-requests": {
+   "vp": "840x700",
+   "key": "attendance-requests",
+   "path": "/settings/apps/attendance/requests?tab=requests&page=0&size=100",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "attendance-screen-requests-filters",
+     "fieldCount": 4,
+     "actionButtons": []
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": "evidence/followup4d-2026-12-21/f02-filters-c/840x700/076-attendance-requests.png",
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "840x700|attendance-my-timesheet": {
+   "vp": "840x700",
+   "key": "attendance-my-timesheet",
+   "path": "/settings/apps/attendance/my-timesheet?tab=my-timesheet",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "attendance-screen-my-timesheet-filters",
+     "fieldCount": 1,
+     "actionButtons": []
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "840x700|attendance-team": {
+   "vp": "840x700",
+   "key": "attendance-team",
+   "path": "/settings/apps/attendance/team?tab=team&page=0&size=100",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "attendance-screen-team-filters",
+     "fieldCount": 4,
+     "actionButtons": []
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "840x700|attendance-approvals": {
+   "vp": "840x700",
+   "key": "attendance-approvals",
+   "path": "/settings/apps/attendance/approvals?tab=approvals",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "attendance-screen-approvals-filters",
+     "fieldCount": 2,
+     "actionButtons": []
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "840x700|attendance-admin-timesheets": {
+   "vp": "840x700",
+   "key": "attendance-admin-timesheets",
+   "path": "/settings/apps/attendance/admin/timesheets?tab=admin-timesheets&sub=periods&page=0&size=100",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "attendance-screen-timesheets-filters",
+     "fieldCount": 3,
+     "actionButtons": [
+      {
+       "id": "attendance-screen-btn-create-timesheet",
+       "h": 32
+      }
+     ]
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "840x700|attendance-admin-shifts": {
+   "vp": "840x700",
+   "key": "attendance-admin-shifts",
+   "path": "/settings/apps/attendance/admin/shifts?tab=admin-shifts&cm=2026-12&page=0&size=100",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "attendance-screen-shifts-filters",
+     "fieldCount": 3,
+     "actionButtons": []
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "840x700|attendance-admin-records": {
+   "vp": "840x700",
+   "key": "attendance-admin-records",
+   "path": "/settings/apps/attendance/admin/records?tab=admin-records&work_date=2026-12-21&page=0&size=100",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "attendance-screen-records-filters",
+     "fieldCount": 3,
+     "actionButtons": []
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "840x700|attendance-admin-logs": {
+   "vp": "840x700",
+   "key": "attendance-admin-logs",
+   "path": "/settings/apps/attendance/admin/logs?tab=admin-logs&page=0&size=100",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "attendance-screen-logs-filters",
+     "fieldCount": 4,
+     "actionButtons": []
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "840x700|attendance-admin-leave": {
+   "vp": "840x700",
+   "key": "attendance-admin-leave",
+   "path": "/settings/apps/attendance/admin/leave?tab=admin-leave&lv=types&page=0&size=100",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "attendance-screen-leave-filters",
+     "fieldCount": 2,
+     "actionButtons": []
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "840x700|attendance-admin-reports": {
+   "vp": "840x700",
+   "key": "attendance-admin-reports",
+   "path": "/settings/apps/attendance/admin/reports?tab=admin-reports&rfm=2026-12&rtm=2026-12",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "attendance-screen-report-filters",
+     "fieldCount": 4,
+     "actionButtons": [
+      {
+       "id": "attendance-screen-btn-report-refresh",
+       "h": 32
+      }
+     ]
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "840x700|attendance-admin-workflows": {
+   "vp": "840x700",
+   "key": "attendance-admin-workflows",
+   "path": "/settings/apps/attendance/admin/workflows?tab=admin-workflows",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "attendance-screen-workflows-filters",
+     "fieldCount": 2,
+     "actionButtons": [
+      {
+       "id": "attendance-screen-cols-btn-2",
+       "h": 32
+      }
+     ]
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "840x700|attendance-admin-kiosk": {
+   "vp": "840x700",
+   "key": "attendance-admin-kiosk",
+   "path": "/settings/apps/attendance/admin/kiosk?tab=admin-kiosk&page=0&size=100",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "attendance-screen-kiosk-admin-filters",
+     "fieldCount": 2,
+     "actionButtons": [
+      {
+       "id": "attendance-screen-cols-btn-1",
+       "h": 32
+      }
+     ]
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "840x700|attendance-admin-activity": {
+   "vp": "840x700",
+   "key": "attendance-admin-activity",
+   "path": "/settings/apps/attendance/admin/activity?tab=admin-activity&page=0&size=100",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "attendance-screen-audit-filters",
+     "fieldCount": 2,
+     "actionButtons": [
+      {
+       "id": "attendance-screen-cols-btn-3",
+       "h": 32
+      }
+     ]
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "840x700|catalog": {
+   "vp": "840x700",
+   "key": "catalog",
+   "path": "/settings/apps/catalog/all/-/100/1/-/list",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "catalog-admin-filters",
+     "fieldCount": 4,
+     "actionButtons": []
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "840x700|doctpl-templates": {
+   "vp": "840x700",
+   "key": "doctpl-templates",
+   "path": "/settings/apps/document-template",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "doctpl-templates-filters",
+     "fieldCount": 3,
+     "actionButtons": [
+      {
+       "id": "doctpl-templates-btn-columns",
+       "h": 32
+      }
+     ]
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": "evidence/followup4d-2026-12-21/f02-filters-c/840x700/090-doctpl-templates.png",
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "840x700|doctpl-outputs": {
+   "vp": "840x700",
+   "key": "doctpl-outputs",
+   "path": "/settings/apps/document-template/outputs",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "doctpl-outputs-filters",
+     "fieldCount": 3,
+     "actionButtons": [
+      {
+       "id": "doctpl-outputs-btn-columns",
+       "h": 32
+      },
+      {
+       "id": "doctpl-outputs-btn-refresh",
+       "h": 32
+      }
+     ]
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "840x700|doctpl-emails": {
+   "vp": "840x700",
+   "key": "doctpl-emails",
+   "path": "/settings/apps/document-template/emails",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "doctpl-emails-filters",
+     "fieldCount": 3,
+     "actionButtons": [
+      {
+       "id": "doctpl-emails-btn-columns",
+       "h": 32
+      },
+      {
+       "id": "doctpl-emails-btn-refresh",
+       "h": 32
+      }
+     ]
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "840x700|doctpl-batch-jobs": {
+   "vp": "840x700",
+   "key": "doctpl-batch-jobs",
+   "path": "/settings/apps/document-template/batch-jobs",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "doctpl-batch-filters",
+     "fieldCount": 3,
+     "actionButtons": [
+      {
+       "id": "doctpl-batch-btn-columns",
+       "h": 32
+      },
+      {
+       "id": "doctpl-batch-btn-refresh",
+       "h": 32
+      },
+      {
+       "id": "doctpl-batch-btn-new",
+       "h": 32
+      }
+     ]
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "840x700|doctpl-settings-mail": {
+   "vp": "840x700",
+   "key": "doctpl-settings-mail",
+   "path": "/settings/apps/document-template/settings?settingsTab=mail",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "doctpl-settings-mail-filters",
+     "fieldCount": 4,
+     "actionButtons": [
+      {
+       "id": "doctpl-settings-mail-btn-columns",
+       "h": 32
+      },
+      {
+       "id": "doctpl-settings-mail-btn-add",
+       "h": 32
+      }
+     ]
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "840x700|doctpl-settings-sod": {
+   "vp": "840x700",
+   "key": "doctpl-settings-sod",
+   "path": "/settings/apps/document-template/settings?settingsTab=sod",
+   "na": false,
+   "toolbarCount": 0,
+   "toolbars": [],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "840x700|doctpl-settings-brands": {
+   "vp": "840x700",
+   "key": "doctpl-settings-brands",
+   "path": "/settings/apps/document-template/settings?settingsTab=brands",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "doctpl-settings-brands-filters",
+     "fieldCount": 3,
+     "actionButtons": [
+      {
+       "id": "doctpl-settings-brands-btn-columns",
+       "h": 32
+      }
+     ]
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "840x700|doctpl-settings-params": {
+   "vp": "840x700",
+   "key": "doctpl-settings-params",
+   "path": "/settings/apps/document-template/settings?settingsTab=params",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "doctpl-settings-params-filters",
+     "fieldCount": 3,
+     "actionButtons": [
+      {
+       "id": "doctpl-settings-params-btn-columns",
+       "h": 32
+      }
+     ]
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "840x700|org-structure": {
+   "vp": "840x700",
+   "key": "org-structure",
+   "path": "/settings/apps/org-structure",
+   "na": false,
+   "toolbarCount": 0,
+   "toolbars": [],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "840x700|org-members": {
+   "vp": "840x700",
+   "key": "org-members",
+   "path": "/settings/apps/org-structure",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": null,
+     "fieldCount": 1,
+     "actionButtons": [
+      {
+       "id": "organization-org-members-btn-1",
+       "h": 32
+      }
+     ]
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "840x700|org-branch-access": {
+   "vp": "840x700",
+   "key": "org-branch-access",
+   "path": "/settings/apps/org-structure",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": null,
+     "fieldCount": 1,
+     "actionButtons": [
+      {
+       "id": "organization-org-branch-access-btn-1",
+       "h": 32
+      }
+     ]
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "840x700|core-roles": {
+   "vp": "840x700",
+   "key": "core-roles",
+   "path": "/settings/roles/all/-/100/1/-/list",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "settings-roles-filters",
+     "fieldCount": 1,
+     "actionButtons": []
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "840x700|core-modules": {
+   "vp": "840x700",
+   "key": "core-modules",
+   "path": "/settings/modules",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": null,
+     "fieldCount": 4,
+     "actionButtons": [
+      {
+       "id": "module-admin-refresh",
+       "h": 32
+      }
+     ]
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "840x700|core-system-general": {
+   "vp": "840x700",
+   "key": "core-system-general",
+   "path": "/settings/system",
+   "na": false,
+   "toolbarCount": 0,
+   "toolbars": [],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "840x700|core-system-notification": {
+   "vp": "840x700",
+   "key": "core-system-notification",
+   "path": "/settings/system?tab=notification-settings",
+   "na": false,
+   "toolbarCount": 0,
+   "toolbars": [],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "840x700|core-sample-records": {
+   "vp": "840x700",
+   "key": "core-sample-records",
+   "path": "/settings/sample-records/all/-/100/1/-/list",
+   "na": false,
+   "toolbarCount": 0,
+   "toolbars": [],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "840x700|office-erp": {
+   "vp": "840x700",
+   "key": "office-erp",
+   "path": "/settings/apps/office-webapp?drawer=erp",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "office-erp-filters",
+     "fieldCount": 2,
+     "actionButtons": [
+      {
+       "id": "office-erp-btn-columns",
+       "h": 32
+      }
+     ]
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": "evidence/followup4d-2026-12-21/f02-filters-c/840x700/106-office-erp.png",
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "840x700|office-recent": {
+   "vp": "840x700",
+   "key": "office-recent",
+   "path": "/settings/apps/office-webapp",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "office-recent-filters",
+     "fieldCount": 2,
+     "actionButtons": [
+      {
+       "id": "office-recent-btn-columns",
+       "h": 32
+      }
+     ]
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "840x700|office-settings": {
+   "vp": "840x700",
+   "key": "office-settings",
+   "path": "/settings/apps/office-webapp?drawer=settings",
+   "na": false,
+   "toolbarCount": 0,
+   "toolbars": [],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|inv-home": {
+   "vp": "390x844",
+   "key": "inv-home",
+   "path": "/settings/apps/inventory/home",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "inventory-home-filters",
+     "fieldCount": 1,
+     "actionButtons": []
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|inv-warehouses": {
+   "vp": "390x844",
+   "key": "inv-warehouses",
+   "path": "/settings/apps/inventory/warehouses?filters=1",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "inventory-warehouse-filters",
+     "fieldCount": 5,
+     "actionButtons": []
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": "evidence/followup4d-2026-12-21/f02-filters-c/390x844/110-inv-warehouses.png",
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|inv-skus": {
+   "vp": "390x844",
+   "key": "inv-skus",
+   "path": "/settings/apps/inventory/skus?filters=1",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "inventory-sku-filters",
+     "fieldCount": 3,
+     "actionButtons": []
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|inv-lots": {
+   "vp": "390x844",
+   "key": "inv-lots",
+   "path": "/settings/apps/inventory/lots?filters=1",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "inventory-lot-filters",
+     "fieldCount": 3,
+     "actionButtons": []
+    }
+   ],
+   "raw": [
+    "inventory-lot-filters: raw controls inventory-lot-filter-sku"
+   ],
+   "waived": [
+    "inventory-lot-filters: raw controls inventory-lot-filter-sku"
+   ],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|inv-stock": {
+   "vp": "390x844",
+   "key": "inv-stock",
+   "path": "/settings/apps/inventory/stock",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": null,
+     "fieldCount": 1,
+     "actionButtons": []
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|inv-receipts": {
+   "vp": "390x844",
+   "key": "inv-receipts",
+   "path": "/settings/apps/inventory/receipts",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": null,
+     "fieldCount": 1,
+     "actionButtons": []
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|inv-issues": {
+   "vp": "390x844",
+   "key": "inv-issues",
+   "path": "/settings/apps/inventory/issues",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": null,
+     "fieldCount": 1,
+     "actionButtons": []
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|inv-transfers": {
+   "vp": "390x844",
+   "key": "inv-transfers",
+   "path": "/settings/apps/inventory/transfers",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": null,
+     "fieldCount": 1,
+     "actionButtons": []
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|inv-stocktakes": {
+   "vp": "390x844",
+   "key": "inv-stocktakes",
+   "path": "/settings/apps/inventory/stocktakes",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": null,
+     "fieldCount": 1,
+     "actionButtons": []
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|inv-reports": {
+   "vp": "390x844",
+   "key": "inv-reports",
+   "path": "/settings/apps/inventory/reports?from=2026-12-01&to=2026-12-21&filters=1",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "inventory-report-filters",
+     "fieldCount": 5,
+     "actionButtons": []
+    }
+   ],
+   "raw": [
+    "inventory-report-filters: raw controls inventory-report-filter-warehouse,inventory-report-filter-sku"
+   ],
+   "waived": [
+    "inventory-report-filters: raw controls inventory-report-filter-warehouse,inventory-report-filter-sku"
+   ],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|inv-stock-card": {
+   "vp": "390x844",
+   "key": "inv-stock-card",
+   "path": "/settings/apps/inventory/stock-card?filters=1",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "inventory-stock-card-filters",
+     "fieldCount": 4,
+     "actionButtons": []
+    }
+   ],
+   "raw": [
+    "inventory-stock-card-filters: raw controls inventory-stock-card-filter-sku,inventory-stock-card-filter-warehouse"
+   ],
+   "waived": [
+    "inventory-stock-card-filters: raw controls inventory-stock-card-filter-sku,inventory-stock-card-filter-warehouse"
+   ],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|inv-audit": {
+   "vp": "390x844",
+   "key": "inv-audit",
+   "path": "/settings/apps/inventory/audit?filters=1",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "inventory-audit-filters",
+     "fieldCount": 3,
+     "actionButtons": []
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|inv-period-locks": {
+   "vp": "390x844",
+   "key": "inv-period-locks",
+   "path": "/settings/apps/inventory/period-locks",
+   "na": false,
+   "toolbarCount": 0,
+   "toolbars": [],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|inv-policy": {
+   "vp": "390x844",
+   "key": "inv-policy",
+   "path": "/settings/apps/inventory/policy",
+   "na": false,
+   "toolbarCount": 0,
+   "toolbars": [],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|employee": {
+   "vp": "390x844",
+   "key": "employee",
+   "path": "/settings/apps/employee",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "employee-list-filters",
+     "fieldCount": 3,
+     "actionButtons": []
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": "evidence/followup4d-2026-12-21/f02-filters-c/390x844/123-employee.png",
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|workflow-inbox": {
+   "vp": "390x844",
+   "key": "workflow-inbox",
+   "path": "/settings/apps/workflow",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "workflow-screen-inbox-filters",
+     "fieldCount": 2,
+     "actionButtons": [
+      {
+       "id": "workflow-screen-btn-3",
+       "h": 40
+      },
+      {
+       "id": "workflow-screen-btn-4",
+       "h": 40
+      }
+     ]
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|workflow-flows": {
+   "vp": "390x844",
+   "key": "workflow-flows",
+   "path": "/settings/apps/workflow",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "workflow-screen-flows-filters",
+     "fieldCount": 2,
+     "actionButtons": [
+      {
+       "id": "workflow-screen-btn-6",
+       "h": 40
+      }
+     ]
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|workflow-runs": {
+   "vp": "390x844",
+   "key": "workflow-runs",
+   "path": "/settings/apps/workflow",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "workflow-screen-runs-filters",
+     "fieldCount": 1,
+     "actionButtons": [
+      {
+       "id": "workflow-screen-btn-22",
+       "h": 40
+      }
+     ]
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|form-forms": {
+   "vp": "390x844",
+   "key": "form-forms",
+   "path": "/settings/apps/form",
+   "na": true,
+   "toolbarCount": 0,
+   "toolbars": [],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": null,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": "evidence/followup4d-2026-12-21/f02-filters-c/390x844/127-form-forms.png",
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|form-builder": {
+   "vp": "390x844",
+   "key": "form-builder",
+   "path": "/settings/apps/form",
+   "na": true,
+   "toolbarCount": 0,
+   "toolbars": [],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": null,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|attendance-self": {
+   "vp": "390x844",
+   "key": "attendance-self",
+   "path": "/settings/apps/attendance?tab=self&page=0&size=100&mtab=m-punch",
+   "na": true,
+   "toolbarCount": 0,
+   "toolbars": [],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": null,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|attendance-requests": {
+   "vp": "390x844",
+   "key": "attendance-requests",
+   "path": "/settings/apps/attendance/requests?tab=requests&page=0&size=100&mtab=m-punch",
+   "na": true,
+   "toolbarCount": 0,
+   "toolbars": [],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": null,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": "evidence/followup4d-2026-12-21/f02-filters-c/390x844/130-attendance-requests.png",
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|attendance-my-timesheet": {
+   "vp": "390x844",
+   "key": "attendance-my-timesheet",
+   "path": "/settings/apps/attendance/my-timesheet?tab=my-timesheet&mtab=m-punch",
+   "na": true,
+   "toolbarCount": 0,
+   "toolbars": [],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": null,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|attendance-team": {
+   "vp": "390x844",
+   "key": "attendance-team",
+   "path": "/settings/apps/attendance/team?tab=team&page=0&size=100&mtab=m-punch",
+   "na": true,
+   "toolbarCount": 0,
+   "toolbars": [],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": null,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|attendance-approvals": {
+   "vp": "390x844",
+   "key": "attendance-approvals",
+   "path": "/settings/apps/attendance/approvals?tab=approvals&mtab=m-punch",
+   "na": true,
+   "toolbarCount": 0,
+   "toolbars": [],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": null,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|attendance-admin-timesheets": {
+   "vp": "390x844",
+   "key": "attendance-admin-timesheets",
+   "path": "/settings/apps/attendance/admin/timesheets?tab=admin-timesheets&sub=periods&page=0&size=100&mtab=m-punch",
+   "na": true,
+   "toolbarCount": 0,
+   "toolbars": [],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": null,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|attendance-admin-shifts": {
+   "vp": "390x844",
+   "key": "attendance-admin-shifts",
+   "path": "/settings/apps/attendance/admin/shifts?tab=admin-shifts&cm=2026-12&page=0&size=100&mtab=m-punch",
+   "na": true,
+   "toolbarCount": 0,
+   "toolbars": [],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": null,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|attendance-admin-records": {
+   "vp": "390x844",
+   "key": "attendance-admin-records",
+   "path": "/settings/apps/attendance/admin/records?tab=admin-records&work_date=2026-12-21&page=0&size=100&mtab=m-punch",
+   "na": true,
+   "toolbarCount": 0,
+   "toolbars": [],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": null,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|attendance-admin-logs": {
+   "vp": "390x844",
+   "key": "attendance-admin-logs",
+   "path": "/settings/apps/attendance/admin/logs?tab=admin-logs&page=0&size=100&mtab=m-punch",
+   "na": true,
+   "toolbarCount": 0,
+   "toolbars": [],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": null,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|attendance-admin-leave": {
+   "vp": "390x844",
+   "key": "attendance-admin-leave",
+   "path": "/settings/apps/attendance/admin/leave?tab=admin-leave&lv=types&page=0&size=100&mtab=m-punch",
+   "na": true,
+   "toolbarCount": 0,
+   "toolbars": [],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": null,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|attendance-admin-reports": {
+   "vp": "390x844",
+   "key": "attendance-admin-reports",
+   "path": "/settings/apps/attendance/admin/reports?tab=admin-reports&rfm=2026-12&rtm=2026-12&mtab=m-punch",
+   "na": true,
+   "toolbarCount": 0,
+   "toolbars": [],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": null,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|attendance-admin-workflows": {
+   "vp": "390x844",
+   "key": "attendance-admin-workflows",
+   "path": "/settings/apps/attendance/admin/workflows?tab=admin-workflows&mtab=m-punch",
+   "na": true,
+   "toolbarCount": 0,
+   "toolbars": [],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": null,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|attendance-admin-kiosk": {
+   "vp": "390x844",
+   "key": "attendance-admin-kiosk",
+   "path": "/settings/apps/attendance/admin/kiosk?tab=admin-kiosk&page=0&size=100&mtab=m-punch",
+   "na": true,
+   "toolbarCount": 0,
+   "toolbars": [],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": null,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|attendance-admin-activity": {
+   "vp": "390x844",
+   "key": "attendance-admin-activity",
+   "path": "/settings/apps/attendance/admin/activity?tab=admin-activity&page=0&size=100&mtab=m-punch",
+   "na": true,
+   "toolbarCount": 0,
+   "toolbars": [],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": null,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|catalog": {
+   "vp": "390x844",
+   "key": "catalog",
+   "path": "/settings/apps/catalog/all/-/100/1/-/list",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "catalog-admin-filters",
+     "fieldCount": 4,
+     "actionButtons": []
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|doctpl-templates": {
+   "vp": "390x844",
+   "key": "doctpl-templates",
+   "path": "/settings/apps/document-template",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "doctpl-templates-filters",
+     "fieldCount": 3,
+     "actionButtons": [
+      {
+       "id": "doctpl-templates-btn-columns",
+       "h": 40
+      }
+     ]
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": "evidence/followup4d-2026-12-21/f02-filters-c/390x844/144-doctpl-templates.png",
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|doctpl-outputs": {
+   "vp": "390x844",
+   "key": "doctpl-outputs",
+   "path": "/settings/apps/document-template/outputs",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "doctpl-outputs-filters",
+     "fieldCount": 3,
+     "actionButtons": [
+      {
+       "id": "doctpl-outputs-btn-columns",
+       "h": 40
+      },
+      {
+       "id": "doctpl-outputs-btn-refresh",
+       "h": 40
+      }
+     ]
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|doctpl-emails": {
+   "vp": "390x844",
+   "key": "doctpl-emails",
+   "path": "/settings/apps/document-template/emails",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "doctpl-emails-filters",
+     "fieldCount": 3,
+     "actionButtons": [
+      {
+       "id": "doctpl-emails-btn-columns",
+       "h": 40
+      },
+      {
+       "id": "doctpl-emails-btn-refresh",
+       "h": 40
+      }
+     ]
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|doctpl-batch-jobs": {
+   "vp": "390x844",
+   "key": "doctpl-batch-jobs",
+   "path": "/settings/apps/document-template/batch-jobs",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "doctpl-batch-filters",
+     "fieldCount": 3,
+     "actionButtons": [
+      {
+       "id": "doctpl-batch-btn-columns",
+       "h": 40
+      },
+      {
+       "id": "doctpl-batch-btn-refresh",
+       "h": 40
+      },
+      {
+       "id": "doctpl-batch-btn-new",
+       "h": 40
+      }
+     ]
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|doctpl-settings-mail": {
+   "vp": "390x844",
+   "key": "doctpl-settings-mail",
+   "path": "/settings/apps/document-template/settings?settingsTab=mail",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "doctpl-settings-mail-filters",
+     "fieldCount": 4,
+     "actionButtons": [
+      {
+       "id": "doctpl-settings-mail-btn-columns",
+       "h": 40
+      },
+      {
+       "id": "doctpl-settings-mail-btn-add",
+       "h": 40
+      }
+     ]
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|doctpl-settings-sod": {
+   "vp": "390x844",
+   "key": "doctpl-settings-sod",
+   "path": "/settings/apps/document-template/settings?settingsTab=sod",
+   "na": false,
+   "toolbarCount": 0,
+   "toolbars": [],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|doctpl-settings-brands": {
+   "vp": "390x844",
+   "key": "doctpl-settings-brands",
+   "path": "/settings/apps/document-template/settings?settingsTab=brands",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "doctpl-settings-brands-filters",
+     "fieldCount": 3,
+     "actionButtons": [
+      {
+       "id": "doctpl-settings-brands-btn-columns",
+       "h": 40
+      }
+     ]
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|doctpl-settings-params": {
+   "vp": "390x844",
+   "key": "doctpl-settings-params",
+   "path": "/settings/apps/document-template/settings?settingsTab=params",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "doctpl-settings-params-filters",
+     "fieldCount": 3,
+     "actionButtons": [
+      {
+       "id": "doctpl-settings-params-btn-columns",
+       "h": 40
+      }
+     ]
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|org-structure": {
+   "vp": "390x844",
+   "key": "org-structure",
+   "path": "/settings/apps/org-structure",
+   "na": false,
+   "toolbarCount": 0,
+   "toolbars": [],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|org-members": {
+   "vp": "390x844",
+   "key": "org-members",
+   "path": "/settings/apps/org-structure",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": null,
+     "fieldCount": 1,
+     "actionButtons": [
+      {
+       "id": "organization-org-members-btn-1",
+       "h": 40
+      }
+     ]
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|org-branch-access": {
+   "vp": "390x844",
+   "key": "org-branch-access",
+   "path": "/settings/apps/org-structure",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": null,
+     "fieldCount": 1,
+     "actionButtons": [
+      {
+       "id": "organization-org-branch-access-btn-1",
+       "h": 40
+      }
+     ]
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|core-roles": {
+   "vp": "390x844",
+   "key": "core-roles",
+   "path": "/settings/roles/all/-/100/1/-/list",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "settings-roles-filters",
+     "fieldCount": 1,
+     "actionButtons": []
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|core-modules": {
+   "vp": "390x844",
+   "key": "core-modules",
+   "path": "/settings/modules",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": null,
+     "fieldCount": 1,
+     "actionButtons": [
+      {
+       "id": "module-admin-refresh",
+       "h": 40
+      },
+      {
+       "id": "module-admin-toolbar-mobile",
+       "h": 40
+      }
+     ]
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": "evidence/followup4d-2026-12-21/f02-filters-c/390x844/156-core-modules.png",
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|core-system-general": {
+   "vp": "390x844",
+   "key": "core-system-general",
+   "path": "/settings/system",
+   "na": false,
+   "toolbarCount": 0,
+   "toolbars": [],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|core-system-notification": {
+   "vp": "390x844",
+   "key": "core-system-notification",
+   "path": "/settings/system",
+   "na": false,
+   "toolbarCount": 0,
+   "toolbars": [],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|core-sample-records": {
+   "vp": "390x844",
+   "key": "core-sample-records",
+   "path": "/settings/sample-records/all/-/100/1/-/list",
+   "na": false,
+   "toolbarCount": 0,
+   "toolbars": [],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|office-erp": {
+   "vp": "390x844",
+   "key": "office-erp",
+   "path": "/settings/apps/office-webapp?drawer=erp",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "office-erp-filters",
+     "fieldCount": 2,
+     "actionButtons": [
+      {
+       "id": "office-erp-btn-columns",
+       "h": 40
+      }
+     ]
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": "evidence/followup4d-2026-12-21/f02-filters-c/390x844/160-office-erp.png",
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|office-recent": {
+   "vp": "390x844",
+   "key": "office-recent",
+   "path": "/settings/apps/office-webapp",
+   "na": false,
+   "toolbarCount": 1,
+   "toolbars": [
+    {
+     "id": "office-recent-filters",
+     "fieldCount": 2,
+     "actionButtons": [
+      {
+       "id": "office-recent-btn-columns",
+       "h": 40
+      }
+     ]
+    }
+   ],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "390x844|office-settings": {
+   "vp": "390x844",
+   "key": "office-settings",
+   "path": "/settings/apps/office-webapp",
+   "na": false,
+   "toolbarCount": 0,
+   "toolbars": [],
+   "raw": [],
+   "waived": [],
+   "issues": [],
+   "pass": true,
+   "cats": {
+    "btn40": 0,
+    "toggle": 0,
+    "other": 0
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  }
+ },
+ "summary": {
+  "totalRows": 162,
+  "tested": 146,
+  "na": [
+   "390x844|form-forms",
+   "390x844|form-builder",
+   "390x844|attendance-self",
+   "390x844|attendance-requests",
+   "390x844|attendance-my-timesheet",
+   "390x844|attendance-team",
+   "390x844|attendance-approvals",
+   "390x844|attendance-admin-timesheets",
+   "390x844|attendance-admin-shifts",
+   "390x844|attendance-admin-records",
+   "390x844|attendance-admin-logs",
+   "390x844|attendance-admin-leave",
+   "390x844|attendance-admin-reports",
+   "390x844|attendance-admin-workflows",
+   "390x844|attendance-admin-kiosk",
+   "390x844|attendance-admin-activity"
+  ],
+  "pass": 146,
+  "fail": 0,
+  "toolbarsMeasured": 130,
+  "fieldTotal": 319,
+  "failRows": [],
+  "waivedCount": 11,
+  "errorRows": [],
+  "shots": 26
+ }
+}

@@ -13,6 +13,7 @@ import {
   I18nService,
   IconComponent,
   TranslatePipe,
+  isValidWorkingContextId,
 } from '@shared';
 import { DoctplRouteService } from './services/doctpl-route.service';
 import { DoctplUiService } from './services/doctpl-ui.service';
@@ -73,6 +74,12 @@ export class DocumentTemplateAppComponent implements OnInit {
     if (value?.language) {
       this.i18n.setLanguage(value.language as never);
     }
+    const tenantId = value?.tenant?.id;
+    const userId = value?.user?.id;
+    this.nav.setIdentity(
+      isValidWorkingContextId(tenantId) ? tenantId : '',
+      isValidWorkingContextId(userId) ? userId : '',
+    );
   }
 
   @Input()

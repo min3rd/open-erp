@@ -1,49 +1,34 @@
 <div [id]="hostId()" class="inventory-embed flex min-h-0 flex-1 flex-col bg-surface text-ink">
-  <!-- Compact header: title + tooltip icon + action buttons; no long banners. -->
-  <div
-    [id]="hostId() + '-toolbar'"
-    class="inventory-dv-toolbar flex shrink-0 flex-wrap items-start justify-between gap-2 border-b border-default bg-surface px-2 py-1.5"
-  >
-    <div class="flex min-w-0 flex-col gap-0.5">
-      <div [id]="hostId() + '-breadcrumb'" class="inventory-dv-breadcrumb flex items-center gap-1 text-[11px] text-muted">
-        <app-icon name="package" size="xs" [decorative]="true" />
-        <span>{{ 'PLUGIN_INVENTORY_TITLE' | translate }}</span>
-      </div>
-      <div class="flex min-w-0 items-center gap-1.5">
-        <h1 [id]="hostId() + '-title'" class="text-sm font-semibold uppercase tracking-wider text-ink">
-          {{ config().titleKey | translate }}
-        </h1>
-        <span
-          [id]="hostId() + '-sticky-info'"
-          class="inline-flex items-center text-muted"
-          [title]="'inventory.tooltip.sticky' | translate"
-        >
-          <app-icon name="info" size="xs" [labelKey]="'inventory.tooltip.sticky'" />
-        </span>
-      </div>
-      <div [id]="hostId() + '-subtitle'" class="inventory-dv-subtitle text-[11px] text-muted">
-        {{ subtitleText() }}
-      </div>
-    </div>
-    <div class="flex flex-wrap items-center gap-1">
-      @if (!hideActions()) {
-        @for (action of config().actions; track action.key) {
-          @if (canAction(action)) {
-            <app-sharp-button
-              [buttonId]="hostId() + '-btn-' + action.idSuffix"
-              size="sm"
-              shape="sharp"
-              [variant]="actionVariant(action)"
-              [title]="action.labelKey | translate"
-              (clicked)="actionClick.emit(action.key)"
-            >
-              <app-icon [name]="actionIcon(action)" size="xs" [decorative]="true" class="me-1" />
-              {{ action.labelKey | translate }}
-            </app-sharp-button>
+  <!-- Shared screen header: one h1, action buttons in page-header-actions. -->
+  <div [id]="hostId() + '-toolbar'" class="inventory-dv-toolbar block shrink-0">
+    <app-page-header
+      [hostId]="hostId() + '-header'"
+      [titleId]="hostId() + '-title'"
+      [titleKey]="config().titleKey"
+    >
+      <!-- Static projection wrapper: @if/@for actions must live inside a direct
+           [page-header-actions] child so Angular projects them into the header. -->
+      <div page-header-actions class="flex shrink-0 flex-wrap items-center gap-1">
+        @if (!hideActions()) {
+          @for (action of config().actions; track action.key) {
+            @if (canAction(action)) {
+              <app-sharp-button
+                [buttonId]="hostId() + '-btn-' + action.idSuffix"
+                size="sm"
+                shape="sharp"
+                [variant]="actionVariant(action)"
+                [title]="action.labelKey | translate"
+                (clicked)="actionClick.emit(action.key)"
+              >
+                <app-icon [name]="actionIcon(action)" size="xs" [decorative]="true" class="me-1" />
+                {{ action.labelKey | translate }}
+              </app-sharp-button>
+            }
           }
         }
-      }
+      </div>
       <app-table-columns
+        page-header-actions
         [columns]="columns()"
         [order]="columnOrder()"
         [hidden]="hiddenColumns()"
@@ -54,6 +39,7 @@
         (hiddenChange)="hiddenChange.emit($event)"
       />
       <app-sharp-button
+        page-header-actions
         [buttonId]="hostId() + '-btn-reset-columns'"
         size="sm"
         shape="sharp"
@@ -66,6 +52,7 @@
         <span class="sr-only">{{ 'COMMON_RESET' | translate }}</span>
       </app-sharp-button>
       <app-sharp-button
+        page-header-actions
         [buttonId]="hostId() + '-btn-refresh'"
         size="sm"
         shape="sharp"
@@ -77,7 +64,7 @@
         <app-icon name="refresh-cw" size="xs" [decorative]="true" />
         <span class="sr-only">{{ 'COMMON_REFRESH' | translate }}</span>
       </app-sharp-button>
-    </div>
+    </app-page-header>
   </div>
 
   @if (stockStats().length) {
@@ -95,47 +82,53 @@
         </div>
       }
     </div>
-  } @else {
-    <div
-      [id]="hostId() + '-section-bar'"
-      class="inventory-section-bar shrink-0 border-b border-default px-2 py-1 text-[11px] uppercase tracking-wider text-muted"
-    >
-      {{ subtitleText() }}
-    </div>
   }
 
-  <!-- Filter row: shared controls in a responsive wrap/grid. -->
+  <!-- Shared filter toolbar: app-filter-field + standardized controls.
+       Mobile collapses the toolbar by default so the table keeps its scroll
+       budget (BUG-802); desktop always renders the filters. -->
   @if (config().filters.length) {
-    <div
-      [id]="hostId() + '-filters'"
-      class="inventory-filters grid shrink-0 grid-cols-1 gap-1.5 border-b border-default p-2 sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-end"
+    <div class="inventory-dv-filter-bar flex shrink-0 items-center justify-between gap-1 border-b border-default bg-surface px-2 py-0.5 sm:hidden">
+      <app-sharp-button
+        [buttonId]="hostId() + '-filters-toggle'"
+        size="sm"
+        shape="sharp"
+        variant="outline"
+        [ariaExpanded]="filtersOpen()"
+        [ariaControls]="hostId() + '-filters'"
+        (clicked)="filtersToggle.emit()"
+      >
+        <app-icon name="filter" size="xs" [decorative]="true" class="me-1" />
+        {{ 'inventory.filter.toggle' | translate }}
+        @if (activeFilterCount() > 0) {
+          <span class="ms-1 font-mono text-[10px]">({{ activeFilterCount() }})</span>
+        }
+      </app-sharp-button>
+    </div>
+    <app-filter-toolbar
+      class="inventory-dv-filters"
+      [class.inventory-filters-collapsed]="!filtersOpen()"
+      [hostId]="hostId() + '-filters'"
     >
       @for (filter of config().filters; track filter.key) {
         @if (filterVisible(filter)) {
-          @switch (filter.type) {
-            @case ('select') {
-              <div
-                [id]="hostId() + '-filter-' + filter.key + '-field'"
-                class="inventory-filter-field min-w-[10rem] sm:min-w-[11rem]"
-              >
-                <label
-                  [id]="hostId() + '-filter-' + filter.key + '-label'"
-                  [attr.for]="hostId() + '-filter-' + filter.key"
-                  class="inventory-filter-label block pb-0.5 text-[11px] font-medium text-ink"
-                >{{ filter.labelKey | translate }}</label>
+          <app-filter-field
+            [fieldId]="hostId() + '-filter-' + filter.key + '-field'"
+            [labelKey]="filter.labelKey"
+            [labelId]="hostId() + '-filter-' + filter.key + '-label'"
+            [forId]="hostId() + '-filter-' + filter.key"
+          >
+            @switch (filter.type) {
+              @case ('select') {
                 <app-sharp-select
                   [inputId]="hostId() + '-filter-' + filter.key"
                   [options]="optionsFor(filter)"
                   [value]="filterValue(filter.key)"
+                  [reserveErrorSpace]="false"
                   (valueChange)="onSelect(filter.key, $event)"
                 />
-              </div>
-            }
-            @case ('toggle') {
-              <div
-                [id]="hostId() + '-filter-' + filter.key + '-field'"
-                class="inventory-filter-field flex min-h-8 items-center gap-1.5"
-              >
+              }
+              @case ('toggle') {
                 <app-sharp-toggle
                   [buttonId]="hostId() + '-filter-' + filter.key"
                   [checked]="isChecked(filter.key)"
@@ -144,77 +137,54 @@
                   size="sm"
                   (checkedChange)="onToggle(filter.key, $event)"
                 />
-                <label
-                  [id]="hostId() + '-filter-' + filter.key + '-label'"
-                  [attr.for]="hostId() + '-filter-' + filter.key"
-                  class="inventory-filter-label text-[11px] text-muted"
-                >{{ filter.labelKey | translate }}</label>
-              </div>
-            }
-            @case ('date') {
-              <div
-                [id]="hostId() + '-filter-' + filter.key + '-field'"
-                class="inventory-filter-field min-w-[10rem] sm:min-w-[11rem]"
-              >
-                <label
-                  [id]="hostId() + '-filter-' + filter.key + '-label'"
-                  [attr.for]="hostId() + '-filter-' + filter.key"
-                  class="inventory-filter-label block pb-0.5 text-[11px] font-medium text-ink"
-                >{{ filter.labelKey | translate }}</label>
+              }
+              @case ('date') {
                 <app-date-field
                   [inputId]="hostId() + '-filter-' + filter.key"
                   [value]="filterValue(filter.key)"
                   [placeholder]="'dd/mm/yyyy'"
                   [ariaLabel]="filter.labelKey | translate"
+                  [reserveErrorSpace]="false"
                   (valueChange)="onSelect(filter.key, $event)"
                 />
-              </div>
-            }
-            @case ('warehouse') {
-              <div [id]="hostId() + '-filter-' + filter.key + '-field'" class="inventory-filter-field min-w-[11rem]">
+              }
+              @case ('warehouse') {
                 <app-inventory-warehouse-picker
                   [inputId]="hostId() + '-filter-' + filter.key"
-                  [labelKey]="filter.labelKey"
+                  labelKey=""
+                  [ariaLabel]="filter.labelKey | translate"
                   [placeholderKey]="filter.placeholderKey ?? 'inventory.warehouse.picker.prompt'"
                   [value]="filterValue(filter.key)"
+                  [reserveErrorSpace]="false"
                   (valueChange)="onWarehouseSelected(filter.key, $event)"
                 />
-              </div>
-            }
-            @case ('sku') {
-              <div [id]="hostId() + '-filter-' + filter.key + '-field'" class="inventory-filter-field min-w-[12rem]">
+              }
+              @case ('sku') {
                 <app-inventory-sku-picker
                   [inputId]="hostId() + '-filter-' + filter.key"
-                  [labelKey]="filter.labelKey"
+                  labelKey=""
+                  [ariaLabel]="filter.labelKey | translate"
                   [placeholderKey]="filter.placeholderKey ?? 'inventory.sku.picker.placeholder'"
                   [initialCode]="filterValue(filter.key)"
+                  [reserveErrorSpace]="false"
                   (selected)="onSkuSelected(filter.key, $event)"
                 />
-              </div>
-            }
-            @default {
-              <div
-                [id]="hostId() + '-filter-' + filter.key + '-field'"
-                class="inventory-filter-field min-w-[10rem] sm:min-w-[12rem]"
-              >
-                <label
-                  [id]="hostId() + '-filter-' + filter.key + '-label'"
-                  [attr.for]="hostId() + '-filter-' + filter.key"
-                  class="inventory-filter-label block pb-0.5 text-[11px] font-medium text-ink"
-                >{{ filter.labelKey | translate }}</label>
+              }
+              @default {
                 <app-sharp-input
                   [inputId]="hostId() + '-filter-' + filter.key"
                   type="text"
                   [placeholder]="(filter.placeholderKey ?? filter.labelKey) | translate"
                   [value]="filterValue(filter.key)"
+                  [reserveErrorSpace]="false"
                   (valueChange)="onTextInput(filter.key, $event)"
                 />
-              </div>
+              }
             }
-          }
+          </app-filter-field>
         }
       }
-    </div>
+    </app-filter-toolbar>
   }
 
   @if (tabItems().length) {

@@ -12,6 +12,9 @@ import {
   SharpInputComponent,
   SharpSelectComponent,
   TranslatePipe
+,
+  FormActionsComponent,
+  FormGridComponent
 } from '@shared';
 import {
   CatalogAdminService,
@@ -40,6 +43,9 @@ import {
     SharpInputComponent,
     SharpSelectComponent,
     TranslatePipe
+  ,
+    FormActionsComponent,
+    FormGridComponent
   ],
   templateUrl: './catalog-edge-drawer.component.html'
 })

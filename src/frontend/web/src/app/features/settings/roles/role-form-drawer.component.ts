@@ -10,6 +10,9 @@ import {
   SharpInputComponent,
   SharpTextareaComponent,
   TranslatePipe
+,
+  FormActionsComponent,
+  FormGridComponent
 } from '@shared';
 
 import { IamService } from '../../../core/services/iam.service';
@@ -25,6 +28,9 @@ import { IamService } from '../../../core/services/iam.service';
     SharpTextareaComponent,
     SharpButtonComponent,
     TranslatePipe
+  ,
+    FormActionsComponent,
+    FormGridComponent
   ],
   templateUrl: './role-form-drawer.component.html'
 })

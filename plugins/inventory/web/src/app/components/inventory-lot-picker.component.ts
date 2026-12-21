@@ -20,6 +20,7 @@ export interface LotSelection {
   imports: [CommonModule, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './inventory-lot-picker.component.html',
+  host: { class: 'block min-w-0' },
 })
 export class InventoryLotPickerComponent {
   private api = inject(InventoryApiService);
@@ -32,6 +33,7 @@ export class InventoryLotPickerComponent {
   readonly disabled = input(false);
   readonly error = input('');
   readonly errorId = input('');
+  readonly reserveErrorSpace = input(true);
   readonly valueChange = output<LotSelection>();
 
   readonly lots = signal<LotDto[]>([]);

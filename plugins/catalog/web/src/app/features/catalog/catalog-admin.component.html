@@ -1,15 +1,12 @@
 <div id="catalog-admin-screen" class="flex h-full min-h-0 flex-col overflow-hidden">
-  <!-- Header -->
-  <div class="mx-2 mt-2 flex shrink-0 flex-wrap items-start justify-between gap-2 bg-surface pb-1">
-    <div>
-      <h1 class="text-sm font-bold uppercase tracking-wider">
-        {{ (isSystemScope() ? 'PLATFORM_CATALOG_TITLE' : 'CATALOG_SECTION_TITLE') | translate }}
-      </h1>
-      @if (isSystemScope()) {
-        <p class="text-[11px] text-muted">{{ 'CATALOG_SYSTEM_NOTICE' | translate }}</p>
-      }
-    </div>
-    <div class="flex flex-wrap items-center gap-1">
+  <app-page-header
+    hostId="catalog-admin-header"
+    titleId="catalog-admin-title"
+    [titleKey]="isSystemScope() ? 'PLATFORM_CATALOG_TITLE' : 'CATALOG_SECTION_TITLE'"
+    [infoTooltipKey]="isSystemScope() ? 'CATALOG_SYSTEM_NOTICE' : ''"
+    infoTooltipId="catalog-admin-info"
+  >
+    <div page-header-actions class="flex flex-wrap items-center gap-1">
       @if (!readOnly) {
         <button
           id="catalog-admin-import-export"
@@ -41,7 +38,7 @@
         </button>
       }
     </div>
-  </div>
+  </app-page-header>
 
   <!-- Feedback banners -->
   @if (errorText()) {
@@ -87,8 +84,10 @@
       </h2>
       <app-sharp-input
         [inputId]="'catalog-admin-type-search'"
+        [label]="'COMMON_SEARCH' | translate"
         [placeholder]="'CATALOG_TYPE_SEARCH_PLACEHOLDER' | translate"
         [value]="typeSearch()"
+        [reserveErrorSpace]="false"
         (valueChange)="typeSearch.set($event)"
       />
 
@@ -171,7 +170,7 @@
             <button
               id="catalog-admin-api"
               type="button"
-              class="shrink-0 min-h-10 min-w-10 px-1.5 py-0.5 text-[10px] border border-default hover:bg-surface-muted"
+              class="shrink-0 inline-flex min-h-10 min-w-10 items-center justify-center px-1.5 py-0.5 text-[10px] border border-default hover:bg-surface-muted sm:min-h-0 sm:min-w-0 sm:h-8"
               (click)="openApiDrawer()"
             >
               {{ 'CATALOG_API_BTN' | translate }}
@@ -183,7 +182,7 @@
             <button
               [attr.id]="'catalog-admin-view-' + mode"
               type="button"
-              class="min-h-10 min-w-10 px-1.5 py-0.5 text-[10px] border"
+              class="inline-flex min-h-10 min-w-10 items-center justify-center px-1.5 py-0.5 text-[10px] border sm:min-h-0 sm:min-w-0 sm:h-8"
               [class]="viewMode() === mode ? 'bg-accent/10 border-accent/60 text-ink' : 'border-default text-muted hover:bg-surface-muted'"
               [attr.aria-pressed]="viewMode() === mode"
               (click)="setViewMode(mode)"
@@ -195,40 +194,67 @@
       </div>
 
       <!-- Filters -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-        <app-sharp-input
-          [inputId]="'catalog-admin-search'"
-          [label]="'COMMON_SEARCH' | translate"
-          [placeholder]="'CATALOG_ITEM_SEARCH_PLACEHOLDER' | translate"
-          [value]="q()"
-          (valueChange)="onSearchInput($event)"
-        />
-        <app-sharp-select
-          [inputId]="'catalog-admin-filter-status'"
-          [label]="'CATALOG_FILTER_STATUS' | translate"
-          [options]="statusOptions"
-          [value]="statusFilter()"
-          (valueChange)="onStatusChange($event)"
-        />
-        @if (selectedType()?.effective_dated) {
+      <app-filter-toolbar hostId="catalog-admin-filters" columns="4">
+        <app-filter-field
+          fieldId="catalog-admin-filter-q-field"
+          labelId="catalog-admin-filter-q-label"
+          labelKey="COMMON_SEARCH"
+          forId="catalog-admin-search"
+        >
           <app-sharp-input
-            [inputId]="'catalog-admin-filter-as-of'"
-            type="date"
-            [label]="'CATALOG_FILTER_AS_OF' | translate"
-            [value]="asOf()"
-            (valueChange)="onAsOfChange($event)"
+            inputId="catalog-admin-search"
+            [placeholder]="'CATALOG_ITEM_SEARCH_PLACEHOLDER' | translate"
+            [value]="q()"
+            [reserveErrorSpace]="false"
+            (valueChange)="onSearchInput($event)"
           />
+        </app-filter-field>
+        <app-filter-field
+          fieldId="catalog-admin-filter-status-field"
+          labelId="catalog-admin-filter-status-label"
+          labelKey="CATALOG_FILTER_STATUS"
+          forId="catalog-admin-filter-status"
+        >
+          <app-sharp-select
+            inputId="catalog-admin-filter-status"
+            [options]="statusOptions"
+            [value]="statusFilter()"
+            [reserveErrorSpace]="false"
+            (valueChange)="onStatusChange($event)"
+          />
+        </app-filter-field>
+        @if (selectedType()?.effective_dated) {
+          <app-filter-field
+            fieldId="catalog-admin-filter-as-of-field"
+            labelId="catalog-admin-filter-as-of-label"
+            labelKey="CATALOG_FILTER_AS_OF"
+            forId="catalog-admin-filter-as-of"
+          >
+            <app-date-field
+              inputId="catalog-admin-filter-as-of"
+              [value]="asOf()"
+              [reserveErrorSpace]="false"
+              (valueChange)="onAsOfChange($event)"
+            />
+          </app-filter-field>
         }
         @if (relationOptions().length > 1) {
-          <app-sharp-select
-            [inputId]="'catalog-admin-filter-relation'"
-            [label]="'CATALOG_FILTER_RELATION' | translate"
-            [options]="relationOptions()"
-            [value]="relationFilter()"
-            (valueChange)="onRelationChange($event)"
-          />
+          <app-filter-field
+            fieldId="catalog-admin-filter-relation-field"
+            labelId="catalog-admin-filter-relation-label"
+            labelKey="CATALOG_FILTER_RELATION"
+            forId="catalog-admin-filter-relation"
+          >
+            <app-sharp-select
+              inputId="catalog-admin-filter-relation"
+              [options]="relationOptions()"
+              [value]="relationFilter()"
+              [reserveErrorSpace]="false"
+              (valueChange)="onRelationChange($event)"
+            />
+          </app-filter-field>
         }
-      </div>
+      </app-filter-toolbar>
 
       <div class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden max-lg:h-[60dvh]">
       @if (!selectedType()) {

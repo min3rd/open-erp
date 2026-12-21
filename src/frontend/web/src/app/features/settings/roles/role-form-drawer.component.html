@@ -5,7 +5,7 @@
   width="w-[440px] max-w-[100vw]"
   (close)="onClose()"
 >
-  <div class="space-y-3">
+  <app-form-grid gridId="settings-roles-role-form-drawer-form" columns="1">
     <app-sharp-input
       [inputId]="'settings-roles-role-form-drawer-inp-1'"
       [label]="'IAM_ROLE_CODE' | translate"
@@ -16,16 +16,18 @@
     />
     <app-sharp-input [inputId]="'settings-roles-role-form-drawer-inp-2'" [label]="'IAM_ROLE_NAME' | translate" [required]="true" [(value)]="name" />
     <app-sharp-textarea [inputId]="'settings-roles-role-form-drawer-txt-1'" [label]="'IAM_ROLE_DESCRIPTION' | translate" [rows]="3" [(value)]="description" />
+  </app-form-grid>
 
-    @if (errorText()) {
-      <div class="rounded-container border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/40 px-2 py-1.5 text-[11px] text-red-700 dark:text-red-300">
-        {{ errorText() }}
-      </div>
-    }
-  </div>
+  @if (errorText()) {
+    <div class="rounded-container border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/40 px-2 py-1.5 text-[11px] text-red-700 dark:text-red-300">
+      {{ errorText() }}
+    </div>
+  }
 
   <div drawer-footer>
-    <app-sharp-button [buttonId]="'settings-roles-role-form-drawer-btn-1'" variant="secondary" (clicked)="onClose()">{{ 'COMMON_CANCEL' | translate }}</app-sharp-button>
-    <app-sharp-button [buttonId]="'settings-roles-role-form-drawer-btn-2'" [loading]="saving()" (clicked)="submit()">{{ 'COMMON_SAVE' | translate }}</app-sharp-button>
+    <app-form-actions actionsId="settings-roles-role-form-drawer-actions">
+      <app-sharp-button size="sm" shape="sharp" variant="outline" [buttonId]="'settings-roles-role-form-drawer-btn-1'" (clicked)="onClose()">{{ 'COMMON_CANCEL' | translate }}</app-sharp-button>
+      <app-sharp-button size="sm" shape="sharp" [buttonId]="'settings-roles-role-form-drawer-btn-2'" [loading]="saving()" (clicked)="submit()">{{ 'COMMON_SAVE' | translate }}</app-sharp-button>
+    </app-form-actions>
   </div>
 </app-drawer>

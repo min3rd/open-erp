@@ -9,6 +9,8 @@ import {
   TabItem,
   TabStripComponent,
   TranslatePipe,
+
+  PageHeaderComponent
 } from '@shared';
 import { ModuleContextService } from '../../../core/services/module-context.service';
 
@@ -26,6 +28,8 @@ interface SystemTab extends TabItem {
     TabStripComponent,
     ModuleSlotComponent,
     ModuleContributionOutletComponent,
+
+    PageHeaderComponent
   ],
   templateUrl: './system-settings.component.html',
 })

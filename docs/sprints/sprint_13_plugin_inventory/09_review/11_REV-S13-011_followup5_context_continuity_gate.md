@@ -1,0 +1,72 @@
+# [REV-S13-011] Review & Gate follow-up 5 — Sprint 13 `inventory` (Context Continuity & Minimal Actions `FEAT-87`, `AC-S13-006-01..08`, `BUG-803..809`, TR 8.10 Fail → 8.11 Pass phạm vi follow-up 5B)
+
+| Trường | Giá trị |
+| :--- | :--- |
+| ID / scope / trạng thái / phiên bản | REV-S13-011 / Sprint 13 — follow-up 5 (2026-12-21/22) / **PASS phạm vi follow-up 5 (Owner-directed; khách hàng/reviewer độc lập Pending; `BUG-809` Medium backlog + Not Run ghi rõ)** / **1.0** |
+| Ngày / owner / người quyết định | 2026-12-22 / `sdlc-pm` / **Owner-directed** theo phản hồi trực tiếp Chủ dự án 2026-12-21 (*"tối ưu và các thao tác người dùng vận hành để không bị thao tác lặp lại nhiều, ví dụ đang làm cho kho A, nhập kho, xong quay lại lại phải chọn lại kho A à? tương tự thì xử lý hết các thao tác để giúp người dùng tối giản thao tác nhất có thể"*) + chỉ thị coordinator; PM không ký thay khách hàng/reviewer độc lập |
+| Input hiện hành | [TR-S13-001](../08_testing/01_TR-S13-001_inventory_acceptance.md) **8.11** (§30, giữ §29 8.10 Fail làm lịch sử) · [TP-S13-001](../08_testing/01_TP-S13-001_inventory_test_plan.md) **5.10** (§24) · [CONF-S13-006](../04_confirmation/06_CONF-S13-006_context_continuity_minimal_actions_scope_and_ac.md) 0.1 · [ANL-S13-010](../02_analysis/10_ANL-S13-010_context_continuity_minimal_actions.md) 0.1 · [DES-UI-S13-005](../06_designs/ui/05_DES-UI-S13-005_context_continuity_minimal_actions.md) 0.1 · [HANDOFF-S13-FOLLOWUP5-DEV](../07_items/00_HANDOFF-S13-FOLLOWUP5-DEV.md) 0.3 · [HANDOFF-S13-FOLLOWUP5-QA](../07_items/00_HANDOFF-S13-FOLLOWUP5-QA.md) 0.3 · [HANDOFF-S13-FOLLOWUP5B-DEV](../07_items/00_HANDOFF-S13-FOLLOWUP5B-DEV.md) 0.2 · [HANDOFF-S13-FOLLOWUP5B-QA](../07_items/00_HANDOFF-S13-FOLLOWUP5B-QA.md) 0.1 |
+| Lịch sử trước đó | `REV-S13-009` 1.0 follow-up 3 và `REV-S13-010` 1.0 follow-up 4 giữ nguyên; `BUG-781..787`, `BUG-789`, `BUG-790..798`, `BUG-800..802` Verified — Done giữ nguyên; `BUG-788`/`BUG-799` Medium backlog giữ nguyên; `BUG-780` Reserved |
+| Baseline | Nhánh `feat/sprint-13-rework4-inventory`, HEAD `bbd537719d81b50a68de4eb83bb8dd563f85c012` + working tree follow-up 3+4B+4C+4E+5+5B (chưa commit khi review); 4 container healthy (`openerp-web` :8080, `openerp-backend` :8088, `openerp-postgres-primary`, `openerp-redis`), `/healthz` 200, backend ready 200; **served `/index.html` md5 `653fefec6870a22d12389fa82987ec85`, token `eb0ffb0ef2dfea89`**, 10/10 module `main.js` served==local (catalog `a98c19ea3a5451b2a19b956fe0a2ff3c`, attendance `5c4b015912e5ca21e1a233bc643b2792`, inventory `a24c7320d87bd2f2389b4a4dc727f75f`); cache policy BUG-789 intact |
+
+## 1. Nguồn yêu cầu & phân loại PM
+
+- **Nguồn:** phản hồi trực tiếp Chủ dự án 2026-12-21 (follow-up 5, `READ-S13-001` §16): người dùng đang làm cho kho A, nhập kho, quay lại phải chọn lại kho A → yêu cầu tối ưu/tối giản thao tác vận hành cho toàn bộ luồng; context theo tenant+user, URL-first, localStorage scoped, smart defaults an toàn, continue-create/quick actions, giữ filter/sort/page; P0 inventory, P1-A attendance/catalog/document-template/employee, P1-B core nếu khả thi.
+- **Phân loại:** feature cải thiện vận hành trong scope Sprint 13 (`FEAT-87`, `CONF-S13-006` 0.1, `DES-UI-S13-005` 0.1 — Owner-directed, BA/Architect/PM Self-reviewed/Proposed); không đổi kiến trúc API/DB/permission/RLS; localStorage scoped tenant+user là đủ; backend chỉ sửa bug phát hiện `BUG-806` (enum `relation_type` catalog).
+- **ID đã dùng:** `FEAT-87`; `TASK-795` Architect design/rules, `TASK-796` Dev, `TASK-797` QA, `TASK-798` PM gate/docs/delivery; `BUG-803` (High, `/apps/inventory` bare/trailing slash push/2 overview/Back loop), `BUG-806` (High, catalog items API 500 khi `relation_type`), `BUG-804` (Medium, đọc working context validate ≤2048/whitelist), `BUG-805` (Medium, scan ALL trùng `id` DOM), `BUG-807` (Medium, attendance route gốc không hydrate tab), `BUG-808` (Medium, catalog default route không hydrate URL), `BUG-809` (Medium, `/settings/apps/inventory` root push/2 overview/Back loop — phát hiện QA 8.11); handoff `FOLLOWUP5-BA/ARCH/DEV/QA`, `FOLLOWUP5B-DEV/QA`; `REV-S13-011`.
+
+## 2. Các vòng QA & xử lý
+
+| Vòng | Kết quả | Điểm chính | Xử lý PM/Dev |
+| :--- | :--- | :--- | :--- |
+| QA 8.10 (`followup5-2026-12-21/`, 64 file = 50 PNG + 14 dữ liệu; cross-dir md5 0) | **Fail** — 203 check 188 Pass/15 Fail; AC 2 Pass/6 Fail một phần | P0 chính `p0-main` 32/32, `forbidden-branch` 10/10, `smart-defaults-continue` 18/18, `mobile-dyad` 10/10, regression 23/23 Pass; Fail: `BUG-803` High, `BUG-806` High, `BUG-804/805/807/808` Medium; P0 before/after đạt 8→0 lần chọn kho lặp (-100%), tổng 9→1 (-88.9%) | PM gate QA **Not Accepted — Fail**; mở fix round 5B (`HANDOFF-S13-FOLLOWUP5B-DEV` 0.1) |
+| Dev 5B (`HANDOFF-S13-FOLLOWUP5B-DEV` 0.2) | Delivered | `BUG-803` legacy `/apps/inventory` bare/slash → `/home` giữ query + default emit replace + reset hydrate; `BUG-806` parse enum `CatalogRelationType` ở `CatalogItemService.page`/`CatalogImportExportService.export` + test PG/Redis thật `CatalogRelationFilterIntegrationTest`; `BUG-804` read validate ≤2048/whitelist section/field + ghi đè envelope sạch; `BUG-805` key kết quả quét thêm kho/dòng; `BUG-807` attendance retry theo identity + hydrate replace; `BUG-808` catalog default/`all` hydrate URL replace sau `types()` | Backend test `mvn -f plugins/pom.xml -pl catalog test` **4/0/0/0** (PG `openerp_test_s13_5b_catalog` + Redis thật); `web:build`/`inventory:ui:build`/`i18n:check` EXIT 0; deploy backend+web giữ DB/Redis/volume; smoke Dev 35/35 + API 7/7 + regression 23/23 |
+| QA 8.11 (`followup5b-2026-12-21/`, 89 file = 65 PNG + 24 dữ liệu; cross-dir md5 overlap **0** với 2.582 file cũ; 0 file cũ sửa; secret/PII 0) | **Pass phạm vi follow-up 5B** — 6/6 `BUG-803..808` Verified — Done; AC-S13-006 8/8 Pass; 278/278 check (15 script) + 10 Fail đều thuộc `BUG-809` | `BUG-803` 22/22 (`/apps/inventory` bare + `/` + `/home` replace 0 push, +1 history, 1 overview, Back `/account/detail`); `BUG-806` 21/21 + QA tự chạy backend 4/4 PG/Redis thật (4 enum 200, invalid 400 đúng 4 khuôn mẫu, 0 lần 500; UI 200, 0 network 500); `BUG-804` 9/9; `BUG-805` 7/7; `BUG-807` 14/14; `BUG-808` 10/10; `p0-main` 32/32, `forbidden-branch` 10/10, `smart-defaults-continue` 18/18, `home-scan-row` 21/21, `url-first-security` 22/22, `mobile-dyad` 13/13, `p1-quickwins` 51/51, regression 25/25 | `BUG-803..808` **Verified — Done**; `BUG-809` Medium **Open** (root `/settings/apps/inventory` + trailing slash: replace+push +2, 2 overview, Back kẹt home; workaround `/apps/inventory` hoặc `/settings/apps/inventory/home`; ngoài phạm vi `BUG-803`); PM gate `REV-S13-011` PASS phạm vi follow-up 5 |
+
+## 3. Đối soát `AC-S13-006-01..08` (QA 8.11)
+
+| AC | Kết quả | Bằng chứng chính / ghi chú |
+| :--- | :--- | :--- |
+| `AC-S13-006-01` Context continuity xuyên màn/F5/Back-Forward/rời module/logout-login | **Pass** | 14 màn giữ kho A; `p0-main` 32/32; logout-login UI thật + đóng/mở trình duyệt giữ A; bare/trailing slash (`BUG-803`); `BUG-809` ngoài phạm vi entry AC, ghi rõ |
+| `AC-S13-006-02` Scoped tenant+user, validate quyền/tồn tại, fallback forbidden, không dữ liệu nhạy cảm | **Pass** | key `openerp.ctx.v1.<scope>.<tenantId>.<userId>`; validate đọc ≤2048/whitelist (`BUG-804`); cross-user V1 không thấy A; NEG 0 key/0 bar; forbidden branch-limited thật 403 `INV_WAREHOUSE_FORBIDDEN` → retry 1 lần ALL, 0 request cấm sau retry |
+| `AC-S13-006-03` URL-first, replace history, deep link B thắng, ALL/forget, chip, stable ID | **Pass** | deep link B không nháy A, 1 request B, replace, memory B; `BUG-805` 6 ID kết quả duy nhất; 0 app console |
+| `AC-S13-006-04` Smart defaults an toàn | **Pass** | 18/18 (`smart-defaults-continue`); `Q-F87-04` Not Run (55 kho active) |
+| `AC-S13-006-05` Continue-create, quick actions, row SKU/lô/tồn, home/scan dùng context | **Pass** | lưu/ghi sổ thật fixture additive, "Tạo phiếu mới cùng kho" prefill A giữ filter/sort/page/cột; 4 quick action đúng quyền; row SKU/lô/tồn; scan A + "Tìm trong tất cả kho" |
+| `AC-S13-006-06` Giảm thao tác tối thiểu (before/after) | **Pass** | lần chọn kho lặp 8→0 (-100%), tổng 9→1 (-88.9%), `S-F87-11` 3→1, `S-F87-12` 9→3 |
+| `AC-S13-006-07` P1-A attendance/catalog/document-template/employee | **Pass** | attendance (`BUG-807`), catalog API+route (`BUG-806/808`), doctpl, employee; Not Run `mpy/mpm` (admin 0 bản ghi, V1–V4 403), catalog `system` (403 `PLATFORM_ACCESS_DENIED`) |
+| `AC-S13-006-08` P1-B `/settings/modules`, `/settings/sample-records`, XNT `from`/`to` | **Pass** | modules/sample-records/XNT 100%; `organization/form/workflow` URL state Not Run P2 |
+
+## 4. Đối soát gate follow-up 5
+
+| Yêu cầu / điều kiện | Thực tế (nguồn kiểm chứng) | Kết luận |
+| :--- | :--- | :--- |
+| Context kho A nhớ một lần xuyên màn/F5/rời module/logout-login + URL-first/ALL/forget/chip | QA 8.11 §30: P0 E2E Pass, `p0-main` 32/32, logout-login UI thật, `BUG-803` + `BUG-809` ghi rõ | **Đạt** (trừ `BUG-809` Medium backlog ở root path) |
+| Scoped tenant+user, validate/read ≤2048/whitelist, fallback forbidden, không dữ liệu nhạy cảm | `BUG-804` 9/9; forbidden branch-limited 10/10; cross-user/NEG Pass; real cross-tenant T2 Not Run (mô phỏng key giả) | **Đạt** (T2 Not Run ghi rõ) |
+| Smart defaults + continue-create + quick actions + row SKU/lô/tồn + home/scan + giữ filter/sort/page | `smart-defaults-continue` 18/18, `home-scan-row` 21/21, `BUG-805` 7/7, `f04/f05/f06` evidence | **Đạt** |
+| P1-A/P1-B | `p1-quickwins` 51/51; `BUG-806` backend 4/4 PG/Redis thật + `BUG-807/808`; P1-B 100% | **Đạt** (Not Run `mpy/mpm`, catalog `system` ghi rõ) |
+| 0 Critical/High mở | `BUG-803` High + `BUG-806` High Verified — Done; `BUG-804/805/807/808` Verified — Done; `BUG-809` Medium Open backlog; `BUG-788`/`BUG-799` Medium backlog | **Đạt** |
+| Regression follow-up 3/4 + cache + mobile | regression 25/25 (cache BUG-789, `?v=` 17 link/18 req, BUG-791 0 hit, header/filter/form 32px, footer 911×433, rail 840×700, map Esri/Photon, drawer tab 0 reload); `mobile-dyad` 13/13 | **Đạt** |
+| TR canonical/TP/evidence/rules/items | 1 TR canonical **8.11 §30** (giữ 1.0–8.10/§1–§29); TP **5.10** §24; evidence 65 PNG + 24 dữ liệu, cross-dir md5 0, 0 file cũ sửa, 0 secret/PII; `agent_qa.md` §2.6 checklist Context Continuity; `FEAT-87`/`TASK-796/797` Done — Verified; `BUG-803..808` Verified — Done; `BUG-809` Open | **Đạt** |
+| Trung thực QA/gate | QA 8.10 Fail → Dev 5B → QA 8.11 Pass phạm vi follow-up 5B; không Pass khống; `BUG-809` tách riêng không che; Not Run ghi rõ | **Đạt** |
+| Ký nghiệm thu khách hàng/reviewer độc lập | **Pending** — PM không tự ký thay | **Pending** |
+
+## 5. Quyết định gate, item & pending
+
+- **Quyết định:** **PASS phạm vi follow-up 5 (Owner-directed)** — `FEAT-87` Context Continuity & Minimal Actions đạt `AC-S13-006-01..08` 8/8 trên bundle served follow-up 5B với QA 8.11; 6/6 bug follow-up 5 `BUG-803..808` Verified — Done; 0 Critical/High mở; không thay thế nghiệm thu khách hàng/reviewer độc lập (**Pending**).
+- **`BUG-809` (Medium — Open backlog):** route root `/settings/apps/inventory` (và trailing slash) với memory A/ALL/none còn `replace` + `push` (+2), 2 request overview, Back kẹt tại home; workaround `/apps/inventory` hoặc `/settings/apps/inventory/home`; không phải route menu; owner `sdlc-developer`, đích **follow-up 6/backlog**; không chặn DoD (Medium), đã ghi rõ trong REV/TR/guide/logs — không che giấu.
+- **Item:** `FEAT-87` **Done — Verified** (QA TR 8.11 §30; P2 Not Run ghi rõ); `TASK-795` Done — Self-reviewed; `TASK-796` **Done — Verified** (QA verdict §5); `TASK-797` **Done — Verified**; `TASK-798` PM gate/docs/delivery (`Done — Verified (Self-reviewed)` sau delivery); `BUG-803..808` **Verified — Done**; `BUG-809` **Open — backlog Medium**; `BUG-788`/`BUG-799` **Open — backlog Medium**; `BUG-780` Reserved.
+- **Not Run / giới hạn (ghi rõ, không Pass khống):** real cross-tenant T2 (chỉ 1 tenant; mô phỏng key giả); `Q-F87-04` (55 kho active); attendance `mpy/mpm` (admin 0 bản ghi, V1–V4 403); catalog `system` (403 `PLATFORM_ACCESS_DENIED`); P2 organization/form/workflow URL state, in-app-notification, office-webapp, legacy localStorage keys, recent/presets, mobile Ionic native, server preference; backend suite ngoài catalog không re-run đợt 8.11 (đã chạy ở các đợt trước); platform `/platform/*`, kiosk runtime; local web `dist` khác bundle served do Tailwind scan `.tmp`/docs (artifact QA là served; 10/10 module `main.js` served==local).
+- **Quan sát:** `relation_type=hierarchy` lowercase được normalize → 200 (ngoài enum → 400); sau click JOB từ COMMUNE URL giữ `relation_type=HIERARCHY` (request 200 rỗng); mobile BUG-807 có 1 `ERR_ABORTED /api/v1/account/ui-preferences` do rời trang (không phải app error).
+
+## 6. Kiểm chứng cuối & delivery record
+
+- **Check-docs (QA 8.11 + PM sau cập nhật guides/reading guide/logs):** `node .agents/skills/sdlc-workflow/scripts/check-docs.mjs docs/sprints/sprint_13_plugin_inventory docs/06_user_guides/sprint_13_inventory_user_guide.md` — ghi số liệu thật sau cập nhật cuối ở bản 1.1.
+- **Secret scan:** 0 secret/PII mới trong diff/evidence/TR (QA `verify-evidence.json` secretHits 0; raw token trong `regression.json` đã thay `<build-token>`); build token public không phải credential; ngoại lệ email fixture QA local chỉ ở TR §0/§17/ảnh topbar như các đợt trước; `.tmp` không commit.
+- **Commit/push/PR #176:** gộp delivery follow-up 3+4+5(+5B) theo chỉ thị coordinator; ghi SHA/push/PR thật ở bản 1.1 sau commit/push/PR.
+- **Ghi chú:** giữ DB/Redis/volume/container; không force-push/rewrite lịch sử; không sửa evidence cũ; QA 8.10/8.11 evidence mới 100% cross-dir md5 0.
+
+## 7. Lịch sử phiên bản
+
+| Phiên bản | Ngày | Owner | Nội dung | Trạng thái |
+| :--- | :--- | :--- | :--- | :--- |
+| 1.0 | 2026-12-22 | `sdlc-pm` | Lập gate follow-up 5 sau QA 8.11 Pass phạm vi follow-up 5B: `FEAT-87` `AC-S13-006-01..08` 8/8 Pass; 6/6 `BUG-803..808` Verified — Done; 0 Critical/High mở; `BUG-809` Medium Open backlog có owner/đích/workaround; `BUG-788`/`BUG-799` backlog; TR 8.10 Fail → 8.11 §30; evidence 8.10 50 PNG + 8.11 65 PNG cross-dir overlap 0; backend catalog 4/4 PG/Redis thật; guides/rules/reading guide/logs cập nhật; khách hàng/reviewer Pending | **PASS phạm vi follow-up 5 (Owner-directed; khách hàng/reviewer Pending)** |
+| 1.1 | 2026-12-22 | `sdlc-pm` | (cập nhật sau commit/push/PR #176 gộp follow-up 3+4+5+5B: SHA, push, PR head/title/body, check-docs/secret scan cuối) | **PASS phạm vi follow-up 5** |

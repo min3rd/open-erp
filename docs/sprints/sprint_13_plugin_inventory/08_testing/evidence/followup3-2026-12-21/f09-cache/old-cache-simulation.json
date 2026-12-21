@@ -1,0 +1,189 @@
+{
+ "at": "2026-12-21T09:18:53.965Z",
+ "method": "Controlled local fixture server (127.0.0.1:18089) reproducing pre-fix headers (index without Cache-Control, styles.css immutable) and post-fix headers (index no-cache, versioned styles URL); Chromium persistent profile reused across close/reopen. Not the real app server.",
+ "stages": {
+  "run1_old_deploy": {
+   "marker": "OLD-INDEX",
+   "markerColor": "rgb(255, 0, 0)",
+   "stylesHref": "/modules/inventory/styles.css",
+   "location": "/settings/apps/inventory/warehouses",
+   "requests": [
+    {
+     "path": "/settings/apps/inventory/warehouses",
+     "ifNoneMatch": null
+    },
+    {
+     "path": "/modules/inventory/styles.css",
+     "ifNoneMatch": null
+    }
+   ],
+   "responses": [
+    {
+     "url": "http://127.0.0.1:18089/settings/apps/inventory/warehouses",
+     "status": 200,
+     "type": "Document",
+     "fromDiskCache": false,
+     "fromMemoryCache": false,
+     "cacheControl": null,
+     "etag": "\"old-index\"",
+     "lastModified": "Sat, 19 Dec 2026 09:18:53 GMT"
+    },
+    {
+     "url": "http://127.0.0.1:18089/modules/inventory/styles.css",
+     "status": 200,
+     "type": "Stylesheet",
+     "fromDiskCache": false,
+     "fromMemoryCache": false,
+     "cacheControl": "public, max-age=31536000, immutable",
+     "etag": "\"old-css\"",
+     "lastModified": null
+    }
+   ]
+  },
+  "run2_normal_nav_after_deploy1": {
+   "marker": "OLD-INDEX",
+   "markerColor": "rgb(255, 0, 0)",
+   "stylesHref": "/modules/inventory/styles.css",
+   "location": "/settings/apps/inventory/warehouses",
+   "requests": [],
+   "responses": [
+    {
+     "url": "http://127.0.0.1:18089/settings/apps/inventory/warehouses",
+     "status": 200,
+     "type": "Document",
+     "fromDiskCache": true,
+     "fromMemoryCache": false,
+     "cacheControl": null,
+     "etag": "\"old-index\"",
+     "lastModified": "Sat, 19 Dec 2026 09:18:53 GMT"
+    },
+    {
+     "url": "http://127.0.0.1:18089/modules/inventory/styles.css",
+     "status": 200,
+     "type": "Stylesheet",
+     "fromDiskCache": true,
+     "fromMemoryCache": false,
+     "cacheControl": "public, max-age=31536000, immutable",
+     "etag": "\"old-css\"",
+     "lastModified": null
+    },
+    {
+     "url": "http://127.0.0.1:18089/settings/apps/inventory/warehouses",
+     "status": 200,
+     "type": "Document",
+     "fromDiskCache": false,
+     "fromMemoryCache": false,
+     "cacheControl": "no-cache",
+     "etag": "\"new-index-1\"",
+     "lastModified": "Mon, 21 Dec 2026 09:18:58 GMT"
+    },
+    {
+     "url": "http://127.0.0.1:18089/modules/inventory/styles.css?v=tok1",
+     "status": 200,
+     "type": "Stylesheet",
+     "fromDiskCache": false,
+     "fromMemoryCache": false,
+     "cacheControl": "no-cache",
+     "etag": "\"new-css-1\"",
+     "lastModified": null
+    },
+    {
+     "url": "http://127.0.0.1:18089/settings/apps/inventory/warehouses",
+     "status": 200,
+     "type": "Document",
+     "fromDiskCache": false,
+     "fromMemoryCache": false,
+     "cacheControl": "no-cache",
+     "etag": "\"new-index-2\"",
+     "lastModified": "Mon, 21 Dec 2026 09:18:59 GMT"
+    },
+    {
+     "url": "http://127.0.0.1:18089/modules/inventory/styles.css?v=tok2",
+     "status": 200,
+     "type": "Stylesheet",
+     "fromDiskCache": false,
+     "fromMemoryCache": false,
+     "cacheControl": "no-cache",
+     "etag": "\"new-css-2\"",
+     "lastModified": null
+    }
+   ]
+  },
+  "run2_after_hard_refresh_once": {
+   "marker": "NEW-INDEX-1",
+   "markerColor": "rgb(0, 0, 255)",
+   "stylesHref": "/modules/inventory/styles.css?v=tok1",
+   "location": "/settings/apps/inventory/warehouses",
+   "requests": [
+    {
+     "path": "/settings/apps/inventory/warehouses",
+     "ifNoneMatch": null
+    },
+    {
+     "path": "/modules/inventory/styles.css?v=tok1",
+     "ifNoneMatch": null
+    }
+   ],
+   "responses": [
+    {
+     "url": "http://127.0.0.1:18089/settings/apps/inventory/warehouses",
+     "status": 200,
+     "type": "Document",
+     "fromDiskCache": false,
+     "fromMemoryCache": false,
+     "cacheControl": "no-cache",
+     "etag": "\"new-index-1\"",
+     "lastModified": "Mon, 21 Dec 2026 09:18:58 GMT"
+    },
+    {
+     "url": "http://127.0.0.1:18089/modules/inventory/styles.css?v=tok1",
+     "status": 200,
+     "type": "Stylesheet",
+     "fromDiskCache": false,
+     "fromMemoryCache": false,
+     "cacheControl": "no-cache",
+     "etag": "\"new-css-1\"",
+     "lastModified": null
+    }
+   ]
+  },
+  "run2_normal_nav_after_deploy2": {
+   "marker": "NEW-INDEX-2",
+   "markerColor": "rgb(128, 0, 128)",
+   "stylesHref": "/modules/inventory/styles.css?v=tok2",
+   "location": "/settings/apps/inventory/warehouses",
+   "requests": [
+    {
+     "path": "/settings/apps/inventory/warehouses",
+     "ifNoneMatch": "\"new-index-1\""
+    },
+    {
+     "path": "/modules/inventory/styles.css?v=tok2",
+     "ifNoneMatch": null
+    }
+   ],
+   "responses": [
+    {
+     "url": "http://127.0.0.1:18089/settings/apps/inventory/warehouses",
+     "status": 200,
+     "type": "Document",
+     "fromDiskCache": false,
+     "fromMemoryCache": false,
+     "cacheControl": "no-cache",
+     "etag": "\"new-index-2\"",
+     "lastModified": "Mon, 21 Dec 2026 09:18:59 GMT"
+    },
+    {
+     "url": "http://127.0.0.1:18089/modules/inventory/styles.css?v=tok2",
+     "status": 200,
+     "type": "Stylesheet",
+     "fromDiskCache": false,
+     "fromMemoryCache": false,
+     "cacheControl": "no-cache",
+     "etag": "\"new-css-2\"",
+     "lastModified": null
+    }
+   ]
+  }
+ }
+}

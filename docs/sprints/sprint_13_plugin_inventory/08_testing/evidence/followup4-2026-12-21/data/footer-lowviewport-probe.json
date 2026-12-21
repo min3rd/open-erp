@@ -1,0 +1,619 @@
+{
+ "at": "2026-12-21T12:37:04.985Z",
+ "note": "Low-viewport footer regression probe (BUG-783 reopen): real served bundle, read-only, no writes",
+ "cases": {
+  "stock-911x433": {
+   "path": "/settings/apps/inventory/stock",
+   "before": {
+    "viewport": {
+     "w": 911,
+     "h": 433
+    },
+    "nav": {
+     "x": 268,
+     "y": 56,
+     "w": 631,
+     "h": 51,
+     "bottom": 107,
+     "right": 899
+    },
+    "toolbar": {
+     "x": 268,
+     "y": 202,
+     "w": 631,
+     "h": 53,
+     "bottom": 255,
+     "right": 899
+    },
+    "filters": {
+     "x": 268,
+     "y": 255,
+     "w": 631,
+     "h": 175,
+     "bottom": 430,
+     "right": 899
+    },
+    "dataView": {
+     "x": 268,
+     "y": 202,
+     "w": 631,
+     "h": 219,
+     "bottom": 421,
+     "right": 899
+    },
+    "scroll": {
+     "x": 269,
+     "y": 431,
+     "w": 629,
+     "h": 48,
+     "bottom": 479,
+     "right": 898,
+     "ch": 48,
+     "sh": 1890,
+     "top": 0
+    },
+    "footer": {
+     "x": 269,
+     "y": 479,
+     "w": 629,
+     "h": 46,
+     "bottom": 525,
+     "right": 898,
+     "visible": true
+    },
+    "main": {
+     "x": 256,
+     "y": 44,
+     "w": 655,
+     "h": 389,
+     "bottom": 433,
+     "right": 911
+    },
+    "footerInMain": false,
+    "footerInViewport": false,
+    "dataViewScroll": {
+     "ch": 219,
+     "sh": 324,
+     "top": 0,
+     "oy": "auto"
+    },
+    "filtersClass": "flex min-w-0 shrink-0 flex-col gap-1.5 border-b border-default bg-surface p-2 lg:flex-row lg:items-start",
+    "hasLegacyDvToolbarClass": false,
+    "hasLegacyFiltersClass": false,
+    "maxHeight640Matches": true,
+    "overflowPx": 0
+   },
+   "afterDataViewScroll": {
+    "dataViewTop": 105,
+    "dataViewMax": 105,
+    "footer": {
+     "y": 374,
+     "bottom": 420,
+     "h": 46
+    },
+    "footerInViewport": true,
+    "scrollArea": {
+     "ch": 48,
+     "sh": 1890
+    }
+   },
+   "deepLink": null,
+   "shot": "evidence/followup4-2026-12-21/f05-regression/911x433/04-inventory-stock-footer-911x433-before-scroll.png",
+   "consoleErrors": [],
+   "pageErrors": []
+  },
+  "stock-900x450": {
+   "path": "/settings/apps/inventory/stock",
+   "before": {
+    "viewport": {
+     "w": 900,
+     "h": 450
+    },
+    "nav": {
+     "x": 268,
+     "y": 56,
+     "w": 620,
+     "h": 51,
+     "bottom": 107,
+     "right": 888
+    },
+    "toolbar": {
+     "x": 268,
+     "y": 202,
+     "w": 620,
+     "h": 53,
+     "bottom": 255,
+     "right": 888
+    },
+    "filters": {
+     "x": 268,
+     "y": 255,
+     "w": 620,
+     "h": 175,
+     "bottom": 430,
+     "right": 888
+    },
+    "dataView": {
+     "x": 268,
+     "y": 202,
+     "w": 620,
+     "h": 236,
+     "bottom": 438,
+     "right": 888
+    },
+    "scroll": {
+     "x": 269,
+     "y": 431,
+     "w": 618,
+     "h": 48,
+     "bottom": 479,
+     "right": 887,
+     "ch": 48,
+     "sh": 1890,
+     "top": 0
+    },
+    "footer": {
+     "x": 269,
+     "y": 479,
+     "w": 618,
+     "h": 46,
+     "bottom": 525,
+     "right": 887,
+     "visible": true
+    },
+    "main": {
+     "x": 256,
+     "y": 44,
+     "w": 644,
+     "h": 406,
+     "bottom": 450,
+     "right": 900
+    },
+    "footerInMain": false,
+    "footerInViewport": false,
+    "dataViewScroll": {
+     "ch": 236,
+     "sh": 324,
+     "top": 0,
+     "oy": "auto"
+    },
+    "filtersClass": "flex min-w-0 shrink-0 flex-col gap-1.5 border-b border-default bg-surface p-2 lg:flex-row lg:items-start",
+    "hasLegacyDvToolbarClass": false,
+    "hasLegacyFiltersClass": false,
+    "maxHeight640Matches": true,
+    "overflowPx": 0
+   },
+   "afterDataViewScroll": {
+    "dataViewTop": 88,
+    "dataViewMax": 88,
+    "footer": {
+     "y": 391,
+     "bottom": 437,
+     "h": 46
+    },
+    "footerInViewport": true,
+    "scrollArea": {
+     "ch": 48,
+     "sh": 1890
+    }
+   },
+   "deepLink": null,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": []
+  },
+  "stock-840x700": {
+   "path": "/settings/apps/inventory/stock",
+   "before": {
+    "viewport": {
+     "w": 840,
+     "h": 700
+    },
+    "nav": {
+     "x": 268,
+     "y": 56,
+     "w": 560,
+     "h": 63,
+     "bottom": 119,
+     "right": 828
+    },
+    "toolbar": {
+     "x": 268,
+     "y": 214,
+     "w": 560,
+     "h": 53,
+     "bottom": 267,
+     "right": 828
+    },
+    "filters": {
+     "x": 268,
+     "y": 380,
+     "w": 560,
+     "h": 175,
+     "bottom": 555,
+     "right": 828
+    },
+    "dataView": {
+     "x": 268,
+     "y": 214,
+     "w": 560,
+     "h": 474,
+     "bottom": 688,
+     "right": 828
+    },
+    "scroll": {
+     "x": 269,
+     "y": 556,
+     "w": 558,
+     "h": 73,
+     "bottom": 629,
+     "right": 827,
+     "ch": 73,
+     "sh": 1890,
+     "top": 0
+    },
+    "footer": {
+     "x": 269,
+     "y": 629,
+     "w": 558,
+     "h": 58,
+     "bottom": 687,
+     "right": 827,
+     "visible": true
+    },
+    "main": {
+     "x": 256,
+     "y": 44,
+     "w": 584,
+     "h": 656,
+     "bottom": 700,
+     "right": 840
+    },
+    "footerInMain": true,
+    "footerInViewport": true,
+    "dataViewScroll": {
+     "ch": 474,
+     "sh": 474,
+     "top": 0,
+     "oy": "auto"
+    },
+    "filtersClass": "flex min-w-0 shrink-0 flex-col gap-1.5 border-b border-default bg-surface p-2 lg:flex-row lg:items-start",
+    "hasLegacyDvToolbarClass": false,
+    "hasLegacyFiltersClass": false,
+    "maxHeight640Matches": false,
+    "overflowPx": 0
+   },
+   "afterDataViewScroll": {
+    "dataViewTop": 0,
+    "dataViewMax": 0,
+    "footer": {
+     "y": 629,
+     "bottom": 687,
+     "h": 58
+    },
+    "footerInViewport": true,
+    "scrollArea": {
+     "ch": 73,
+     "sh": 1890
+    }
+   },
+   "deepLink": null,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": []
+  },
+  "stock-1440x1000": {
+   "path": "/settings/apps/inventory/stock",
+   "before": {
+    "viewport": {
+     "w": 1440,
+     "h": 1000
+    },
+    "nav": {
+     "x": 268,
+     "y": 60,
+     "w": 1160,
+     "h": 63,
+     "bottom": 123,
+     "right": 1428
+    },
+    "toolbar": {
+     "x": 268,
+     "y": 218,
+     "w": 1160,
+     "h": 53,
+     "bottom": 271,
+     "right": 1428
+    },
+    "filters": {
+     "x": 268,
+     "y": 333,
+     "w": 1160,
+     "h": 95,
+     "bottom": 428,
+     "right": 1428
+    },
+    "dataView": {
+     "x": 268,
+     "y": 218,
+     "w": 1160,
+     "h": 770,
+     "bottom": 988,
+     "right": 1428
+    },
+    "scroll": {
+     "x": 269,
+     "y": 429,
+     "w": 1158,
+     "h": 500,
+     "bottom": 929,
+     "right": 1427,
+     "ch": 500,
+     "sh": 1890,
+     "top": 0
+    },
+    "footer": {
+     "x": 269,
+     "y": 929,
+     "w": 1158,
+     "h": 58,
+     "bottom": 987,
+     "right": 1427,
+     "visible": true
+    },
+    "main": {
+     "x": 256,
+     "y": 48,
+     "w": 1184,
+     "h": 952,
+     "bottom": 1000,
+     "right": 1440
+    },
+    "footerInMain": true,
+    "footerInViewport": true,
+    "dataViewScroll": {
+     "ch": 770,
+     "sh": 770,
+     "top": 0,
+     "oy": "auto"
+    },
+    "filtersClass": "flex min-w-0 shrink-0 flex-col gap-1.5 border-b border-default bg-surface p-2 lg:flex-row lg:items-start",
+    "hasLegacyDvToolbarClass": false,
+    "hasLegacyFiltersClass": false,
+    "maxHeight640Matches": false,
+    "overflowPx": 0
+   },
+   "afterDataViewScroll": {
+    "dataViewTop": 0,
+    "dataViewMax": 0,
+    "footer": {
+     "y": 929,
+     "bottom": 987,
+     "h": 58
+    },
+    "footerInViewport": true,
+    "scrollArea": {
+     "ch": 500,
+     "sh": 1890
+    }
+   },
+   "deepLink": null,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": []
+  },
+  "warehouses-911x433": {
+   "path": "/settings/apps/inventory/warehouses",
+   "before": {
+    "viewport": {
+     "w": 911,
+     "h": 433
+    },
+    "nav": {
+     "x": 268,
+     "y": 56,
+     "w": 631,
+     "h": 51,
+     "bottom": 107,
+     "right": 899
+    },
+    "toolbar": {
+     "x": 268,
+     "y": 107,
+     "w": 631,
+     "h": 53,
+     "bottom": 160,
+     "right": 899
+    },
+    "filters": {
+     "x": 268,
+     "y": 160,
+     "w": 631,
+     "h": 259,
+     "bottom": 419,
+     "right": 899
+    },
+    "dataView": {
+     "x": 268,
+     "y": 107,
+     "w": 631,
+     "h": 314,
+     "bottom": 421,
+     "right": 899
+    },
+    "scroll": {
+     "x": 269,
+     "y": 420,
+     "w": 629,
+     "h": 48,
+     "bottom": 468,
+     "right": 898,
+     "ch": 48,
+     "sh": 1501,
+     "top": 0
+    },
+    "footer": {
+     "x": 269,
+     "y": 468,
+     "w": 629,
+     "h": 46,
+     "bottom": 514,
+     "right": 898,
+     "visible": true
+    },
+    "main": {
+     "x": 256,
+     "y": 44,
+     "w": 655,
+     "h": 389,
+     "bottom": 433,
+     "right": 911
+    },
+    "footerInMain": false,
+    "footerInViewport": false,
+    "dataViewScroll": {
+     "ch": 314,
+     "sh": 408,
+     "top": 0,
+     "oy": "auto"
+    },
+    "filtersClass": "flex min-w-0 shrink-0 flex-col gap-1.5 border-b border-default bg-surface p-2 lg:flex-row lg:items-start",
+    "hasLegacyDvToolbarClass": false,
+    "hasLegacyFiltersClass": false,
+    "maxHeight640Matches": true,
+    "overflowPx": 0
+   },
+   "afterDataViewScroll": {
+    "dataViewTop": 94,
+    "dataViewMax": 94,
+    "footer": {
+     "y": 374,
+     "bottom": 420,
+     "h": 46
+    },
+    "footerInViewport": true,
+    "scrollArea": {
+     "ch": 48,
+     "sh": 1501
+    }
+   },
+   "deepLink": {
+    "url": "/settings/apps/inventory/warehouses?drawer=warehouse",
+    "drawerOpen": true,
+    "fields": [
+     {
+      "id": "inventory-warehouse-field-code",
+      "present": false
+     },
+     {
+      "id": "inventory-warehouse-field-name",
+      "present": false
+     }
+    ]
+   },
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": []
+  },
+  "skus-911x433": {
+   "path": "/settings/apps/inventory/skus",
+   "before": {
+    "viewport": {
+     "w": 911,
+     "h": 433
+    },
+    "nav": {
+     "x": 268,
+     "y": 56,
+     "w": 631,
+     "h": 51,
+     "bottom": 107,
+     "right": 899
+    },
+    "toolbar": {
+     "x": 268,
+     "y": 107,
+     "w": 631,
+     "h": 53,
+     "bottom": 160,
+     "right": 899
+    },
+    "filters": {
+     "x": 268,
+     "y": 160,
+     "w": 631,
+     "h": 179,
+     "bottom": 339,
+     "right": 899
+    },
+    "dataView": {
+     "x": 268,
+     "y": 107,
+     "w": 631,
+     "h": 314,
+     "bottom": 421,
+     "right": 899
+    },
+    "scroll": {
+     "x": 269,
+     "y": 340,
+     "w": 629,
+     "h": 48,
+     "bottom": 388,
+     "right": 898,
+     "ch": 48,
+     "sh": 3229,
+     "top": 0
+    },
+    "footer": {
+     "x": 269,
+     "y": 388,
+     "w": 629,
+     "h": 46,
+     "bottom": 434,
+     "right": 898,
+     "visible": true
+    },
+    "main": {
+     "x": 256,
+     "y": 44,
+     "w": 655,
+     "h": 389,
+     "bottom": 433,
+     "right": 911
+    },
+    "footerInMain": false,
+    "footerInViewport": false,
+    "dataViewScroll": {
+     "ch": 314,
+     "sh": 328,
+     "top": 0,
+     "oy": "auto"
+    },
+    "filtersClass": "flex min-w-0 shrink-0 flex-col gap-1.5 border-b border-default bg-surface p-2 lg:flex-row lg:items-start",
+    "hasLegacyDvToolbarClass": false,
+    "hasLegacyFiltersClass": false,
+    "maxHeight640Matches": true,
+    "overflowPx": 0
+   },
+   "afterDataViewScroll": {
+    "dataViewTop": 14,
+    "dataViewMax": 14,
+    "footer": {
+     "y": 374,
+     "bottom": 420,
+     "h": 46
+    },
+    "footerInViewport": true,
+    "scrollArea": {
+     "ch": 48,
+     "sh": 3229
+    }
+   },
+   "deepLink": null,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": []
+  }
+ }
+}

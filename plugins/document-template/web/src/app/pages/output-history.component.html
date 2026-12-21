@@ -1,46 +1,80 @@
 <section id="doctpl-outputs-root" class="flex min-h-0 flex-1 flex-col overflow-hidden bg-surface-muted">
-  <div class="shrink-0 border-b border-default bg-surface px-3 py-2">
-    <div class="flex flex-wrap items-center gap-2">
-      <div class="relative min-w-[180px] flex-1">
-        <app-icon [hostId]="'document-template-output-history-icon-1'" name="search" size="xs" class="pointer-events-none absolute start-2 top-1/2 -translate-y-1/2 text-muted"></app-icon>
-        <input id="doctpl-outputs-search" type="search" class="h-10 w-full border border-default bg-surface ps-7 pe-2 text-xs sm:h-8"
-               [placeholder]="'doctpl.searchOutputs' | translate" [attr.aria-label]="'doctpl.searchOutputs' | translate"
-               [value]="search()" (input)="onSearch($any($event.target).value)" (change)="onSearchCommit()">
-      </div>
-      <app-sharp-select class="w-28" [inputId]="'doctpl-outputs-filter-format'" [label]="'doctpl.table.format' | translate" [options]="formatOptions" [value]="format()"
-                        (valueChange)="onFormat($event)"></app-sharp-select>
-      <app-sharp-select class="w-40" [inputId]="'doctpl-outputs-filter-action'" [label]="'doctpl.table.action' | translate" [options]="actionOptions" [value]="actionMode()"
-                        (valueChange)="onAction($event)"></app-sharp-select>
+  <app-page-header
+    hostId="doctpl-outputs-header"
+    titleId="doctpl-output-history-title"
+    titleKey="doctpl.tab.outputs"
+  />
+  <app-filter-toolbar hostId="doctpl-outputs-filters" columns="3">
+    <app-filter-field
+      fieldId="doctpl-outputs-filter-search-field"
+      labelKey="COMMON_SEARCH"
+      labelId="doctpl-outputs-filter-search-label"
+      forId="doctpl-outputs-search"
+    >
+      <app-sharp-input
+        inputId="doctpl-outputs-search"
+        type="search"
+        [placeholder]="'doctpl.searchOutputs' | translate"
+        [value]="search()"
+        [reserveErrorSpace]="false"
+        (valueChange)="onSearch($event); onSearchCommit()"
+      />
+    </app-filter-field>
+    <app-filter-field
+      fieldId="doctpl-outputs-filter-format-field"
+      labelKey="doctpl.table.format"
+      labelId="doctpl-outputs-filter-format-label"
+      forId="doctpl-outputs-filter-format"
+    >
+      <app-sharp-select
+        inputId="doctpl-outputs-filter-format"
+        [options]="formatOptions"
+        [value]="format()"
+        [reserveErrorSpace]="false"
+        (valueChange)="onFormat($event)"
+      />
+    </app-filter-field>
+    <app-filter-field
+      fieldId="doctpl-outputs-filter-action-field"
+      labelKey="doctpl.table.action"
+      labelId="doctpl-outputs-filter-action-label"
+      forId="doctpl-outputs-filter-action"
+    >
+      <app-sharp-select
+        inputId="doctpl-outputs-filter-action"
+        [options]="actionOptions"
+        [value]="actionMode()"
+        [reserveErrorSpace]="false"
+        (valueChange)="onAction($event)"
+      />
+    </app-filter-field>
+    <div filter-actions>
       <app-table-columns [columns]="columnOptions" [order]="order()" [hidden]="hidden()"
                          [buttonId]="'doctpl-outputs-btn-columns'" [panelId]="'doctpl-outputs-columns-panel'"
                          [itemIdPrefix]="'doctpl-outputs-columns'"
                          (orderChange)="onOrder($event)" (hiddenChange)="onHidden($event)"></app-table-columns>
-      <button id="doctpl-outputs-btn-refresh" type="button"
-              class="inline-flex h-10 w-10 items-center justify-center border border-default bg-surface text-muted hover:text-ink sm:h-8 sm:w-8"
-              [title]="'doctpl.action.refresh' | translate" [attr.aria-label]="'doctpl.action.refresh' | translate"
-              (click)="load()">
+      <app-sharp-button buttonId="doctpl-outputs-btn-refresh" size="sm" variant="outline" shape="sharp"
+                        [ariaLabel]="'doctpl.action.refresh' | translate" [title]="'doctpl.action.refresh' | translate"
+                        (clicked)="load()">
         <app-icon [hostId]="'document-template-output-history-icon-2'" name="refresh-cw" size="xs"></app-icon>
-      </button>
+      </app-sharp-button>
     </div>
-    <div class="mt-1 flex items-center gap-2 text-[11px] text-muted">
-      <span>{{ total() }} {{ 'doctpl.unit.outputs' | translate }}</span>
-      <label class="ms-auto flex items-center gap-1">
-        <span>{{ 'doctpl.table.rowsPerPage' | translate }}</span>
-        <select id="doctpl-outputs-size" class="h-10 min-w-10 border border-default bg-surface px-1 text-xs text-ink sm:h-7 sm:min-w-0"
-                [value]="size()" [attr.aria-label]="'doctpl.table.rowsPerPage' | translate" (change)="onSize(+$any($event.target).value)">
-          @for (option of pageSizeOptions; track option) {
-            <option [value]="option" [selected]="option === size()">{{ option }}</option>
-          }
-        </select>
-      </label>
+  </app-filter-toolbar>
+  <div class="flex shrink-0 flex-wrap items-center gap-2 border-b border-default bg-surface px-2 py-1 text-[11px] text-muted sm:px-3">
+    <span>{{ total() }} {{ 'doctpl.unit.outputs' | translate }}</span>
+    <div class="ms-auto flex items-center gap-1">
+      <span>{{ 'doctpl.table.rowsPerPage' | translate }}</span>
+      <app-sharp-select class="w-16" [inputId]="'doctpl-outputs-size'" [ariaLabel]="'doctpl.table.rowsPerPage' | translate"
+                        [options]="pageSizeSelectOptions" [value]="size().toString()" [reserveErrorSpace]="false"
+                        (valueChange)="onSize(+$event)" />
     </div>
-    @if (error()) {
-      <div id="doctpl-outputs-error" class="mt-2 flex items-center gap-2 border border-red-300 bg-red-50 px-2 py-1 text-xs text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-200">
-        <span [title]="error()">{{ error() | doctplError }}</span>
-        <button id="doctpl-outputs-btn-retry" type="button" class="ms-auto min-h-10 underline sm:min-h-0" (click)="load()">{{ 'COMMON_RETRY' | translate }}</button>
-      </div>
-    }
   </div>
+  @if (error()) {
+    <div id="doctpl-outputs-error" class="flex shrink-0 items-center gap-2 border-b border-red-300 bg-red-50 px-3 py-1 text-xs text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-200">
+      <span [title]="error()">{{ error() | doctplError }}</span>
+      <app-sharp-button class="ms-auto" buttonId="doctpl-outputs-btn-retry" size="sm" variant="ghost" shape="sharp" (clicked)="load()">{{ 'COMMON_RETRY' | translate }}</app-sharp-button>
+    </div>
+  }
   <div class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden px-3 py-2">
     <app-table class="min-h-0 flex-1" [tableId]="'doctpl-outputs-table'" [scrollId]="'doctpl-outputs-scroll'" [footerId]="'doctpl-outputs-footer'"
                [scrollClass]="'doctpl-table-scroll'"
@@ -166,13 +200,15 @@
       </div>
     </div>
   }
-  <div drawer-footer class="bg-transparent flex items-center gap-2">
-    @if (selected(); as row) {
-      <app-sharp-button variant="primary" [buttonId]="'doctpl-outputs-drawer-download'" (clicked)="download(row)">
-        <app-icon [hostId]="'document-template-output-history-icon-7'" name="download" size="xs"></app-icon>
-        {{ 'doctpl.action.download' | translate }}
-      </app-sharp-button>
-    }
-    <app-sharp-button variant="secondary" [buttonId]="'doctpl-outputs-drawer-close'" (clicked)="closeDrawer()">{{ 'COMMON_CLOSE' | translate }}</app-sharp-button>
+  <div drawer-footer>
+    <app-form-actions actionsId="doctpl-outputs-drawer-actions">
+      <app-sharp-button variant="secondary" [buttonId]="'doctpl-outputs-drawer-close'" (clicked)="closeDrawer()">{{ 'COMMON_CLOSE' | translate }}</app-sharp-button>
+      @if (selected(); as row) {
+        <app-sharp-button variant="primary" [buttonId]="'doctpl-outputs-drawer-download'" (clicked)="download(row)">
+          <app-icon [hostId]="'document-template-output-history-icon-7'" name="download" size="xs"></app-icon>
+          {{ 'doctpl.action.download' | translate }}
+        </app-sharp-button>
+      }
+    </app-form-actions>
   </div>
 </app-drawer>

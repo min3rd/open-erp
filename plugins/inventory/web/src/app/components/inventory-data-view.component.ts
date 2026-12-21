@@ -32,6 +32,9 @@ import {
   TableComponent,
   TranslatePipe,
   entityLabel,
+  FilterFieldComponent,
+  FilterToolbarComponent,
+  PageHeaderComponent
 } from '@shared';
 import {
   InventoryActionDef,
@@ -90,6 +93,10 @@ function slug(value: string): string {
     InventoryWarehousePickerComponent,
     InventorySkuPickerComponent,
     TranslatePipe,
+
+    FilterFieldComponent,
+    FilterToolbarComponent,
+    PageHeaderComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './inventory-data-view.component.html',
@@ -145,8 +152,11 @@ export class InventoryDataViewComponent {
   readonly rowPrimaryAction = input<((row: any) => RowPrimaryAction | null) | null>(null);
   /** Period drawer reuses the toolbar action ids for its submit buttons; hide the toolbar copies while open. */
   readonly hideActions = input(false);
+  /** Mobile filter toolbar disclosure (default collapsed); mirrored to `?filters=1` by the host screen. */
+  readonly filtersOpen = input(false);
 
   readonly filterChange = output<InventoryFilterChange>();
+  readonly filtersToggle = output<void>();
   readonly sortChange = output<{ field: string; direction: 'asc' | 'desc' }>();
   readonly pageChange = output<number>();
   readonly sizeChange = output<number>();
@@ -250,6 +260,21 @@ export class InventoryDataViewComponent {
     const current = this.filterValue(rule.param);
     return rule.values.includes(current);
   }
+
+  /** Number of visible filters carrying an active value (shown on the collapsed mobile toggle). */
+  readonly activeFilterCount = computed(() => {
+    const values = this.filterValues();
+    return this.config().filters.filter((filter) => {
+      if (!this.filterVisible(filter)) {
+        return false;
+      }
+      if (filter.type === 'toggle') {
+        const raw = (values[filter.key] ?? '').trim();
+        return raw === 'true' || raw === '1';
+      }
+      return (values[filter.key] ?? '').trim().length > 0;
+    }).length;
+  });
 
   canAction(action: InventoryActionDef): boolean {
     return !action.requiresPermission || this.permission.has(action.requiresPermission);

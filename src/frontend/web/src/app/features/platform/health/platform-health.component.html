@@ -1,15 +1,18 @@
 <div class="min-h-0 flex-1 overflow-y-auto space-y-2">
-  <div class="flex flex-wrap items-center justify-between gap-2">
-    <h1 class="text-sm font-bold uppercase tracking-wider">{{ 'PLATFORM_SYSTEM_HEALTH' | translate }}</h1>
-    <div class="flex items-center gap-2 text-[10px] text-muted font-mono">
+  <app-page-header
+    hostId="platform-health-header"
+    titleId="platform-health-title"
+    titleKey="PLATFORM_SYSTEM_HEALTH"
+  >
+    <div page-header-actions class="flex items-center gap-2 text-[10px] text-muted font-mono">
       @if (lastUpdated()) {
         <span>{{ 'PLATFORM_HEALTH_LAST_UPDATED' | translate }}: {{ lastUpdated() }}</span>
       }
-      <app-sharp-button [buttonId]="'platform-health-platform-health-btn-1'" variant="secondary" size="sm" [loading]="loading()" (clicked)="load()">
+      <app-sharp-button [buttonId]="'platform-health-platform-health-btn-1'" variant="secondary" size="sm" shape="sharp" [loading]="loading()" (clicked)="load()">
         {{ 'COMMON_REFRESH' | translate }}
       </app-sharp-button>
     </div>
-  </div>
+  </app-page-header>
 
   @if (errorText()) {
     <div class="rounded-container border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/40 px-2 py-1.5 text-[11px] text-red-700 dark:text-red-300">

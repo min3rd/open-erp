@@ -1,4 +1,5 @@
 import { Injectable, signal } from '@angular/core';
+import { isValidWorkingContextId } from '@shared';
 import { CatalogScope } from './services/catalog-admin.service';
 
 /**
@@ -13,4 +14,9 @@ export class CatalogRuntimeService {
   readonly viewMode = signal('');
   /** Empty when the host proxies `/api` on the same origin. */
   readonly apiBaseUrl = signal('');
+  /** Effective session identity for the working-context store. */
+  readonly tenantId = signal('');
+  readonly userId = signal('');
+  /** True once the Core host route has been applied to the plugin router. */
+  readonly hostRouteReady = signal(false);
 }

@@ -9,6 +9,18 @@
       </app-sharp-button>
     </div>
   } @else {
+    <app-inventory-context-bar
+      hostId="inventory-audit"
+      [warehouses]="ctx.warehouses()"
+      [valueCode]="ctx.effectiveCode()"
+      [valueText]="contextValueText()"
+      [showPicker]="true"
+      [showForget]="showForgetWarehouse()"
+      [canReadWarehouse]="canReadWarehouse()"
+      (warehouseChange)="onContextWarehouseChange($event)"
+      (forget)="onForgetWarehouse()"
+    />
+
     @if (entityChipVisible() || actorChipVisible()) {
       <div id="inventory-audit-active-filters" class="flex shrink-0 flex-wrap items-center gap-1 border-b border-default px-2 py-1 text-xs">
         @if (entityChipVisible()) {
@@ -74,10 +86,12 @@
       [sortField]="sortField()"
       [sortDirection]="sortDirection()"
       [filterValues]="filterValues()"
+      [filtersOpen]="filtersOpen()"
       [columnOrder]="columnOrder()"
       [hiddenColumns]="hiddenColumns()"
       [contextMenuResolver]="contextMenuResolver"
       (filterChange)="onFilterChange($event)"
+      (filtersToggle)="toggleFilters()"
       (sortChange)="onSortChange($event)"
       (pageChange)="onPageChange($event)"
       (sizeChange)="onSizeChange($event)"
@@ -153,10 +167,12 @@
       }
     </div>
 
-    <div drawer-footer class="flex flex-wrap items-center gap-2">
+    <div drawer-footer>
+    <app-form-actions actionsId="inventory-audit-screen-actions">
       <app-sharp-button buttonId="inventory-audit-detail-close" size="sm" shape="sharp" variant="outline" (clicked)="closeDetail()">
         {{ 'COMMON_CLOSE' | translate }}
       </app-sharp-button>
-    </div>
+        </app-form-actions>
+  </div>
   </app-drawer>
 }

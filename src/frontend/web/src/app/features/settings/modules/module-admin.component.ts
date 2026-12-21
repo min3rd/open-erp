@@ -8,7 +8,7 @@ import {
   signal
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, ParamMap, Router } from '@angular/router';
 import {
   ApiErrorResponse,
   BadgeComponent,
@@ -33,6 +33,17 @@ import {
   TenantModuleStatus,
   TranslatePipe,
   formatDateTime
+,
+  FilterFieldComponent,
+  FilterToolbarComponent,
+  FormActionsComponent,
+  FormGridComponent,
+  PageHeaderComponent,
+  SkeletonComponent,
+  isSafeWorkingToken,
+  isValidWorkingContextId,
+  readWorkingContextSection,
+  writeWorkingContextSection
 } from '@shared';
 
 import { AuthService } from '../../../core/services/auth.service';
@@ -92,6 +103,22 @@ const DEFAULT_QUERY: ModuleAdminQueryState = {
 
 const MOBILE_COLUMNS = ['module', 'status', 'actions'];
 
+/** DES-UI-S13-005 §5.6 — core-settings modules working-context memory. */
+interface SettingsModulesMemory {
+  status?: string;
+  platform?: string;
+  size?: number;
+  visibleColumns?: string[];
+  columnOrder?: string[];
+}
+
+const MODULE_ADMIN_DEFAULT_ORDER = normalizeModuleAdminColumnOrder(null, QUERY_OPTIONS);
+const MODULE_ADMIN_DEFAULT_VISIBLE = normalizeModuleAdminVisibleColumns(
+  null,
+  MODULE_ADMIN_DEFAULT_ORDER,
+  QUERY_OPTIONS,
+);
+
 @Component({
   selector: 'app-module-admin',
   standalone: true,
@@ -108,6 +135,13 @@ const MOBILE_COLUMNS = ['module', 'status', 'actions'];
     SharpSelectComponent,
     SkeletonTableComponent,
     IconComponent
+  ,
+    FilterFieldComponent,
+    FilterToolbarComponent,
+    FormActionsComponent,
+    FormGridComponent,
+    PageHeaderComponent,
+    SkeletonComponent
   ],
   templateUrl: './module-admin.component.html'
 })
@@ -140,6 +174,7 @@ export class ModuleAdminComponent implements OnInit {
 
   private searchTimer: ReturnType<typeof setTimeout> | null = null;
   private loaded = false;
+  private hydratedFromMemory = false;
   private readonly mediaQuery = typeof window !== 'undefined' && typeof window.matchMedia === 'function'
     ? window.matchMedia('(max-width: 767px)')
     : null;
@@ -183,6 +218,16 @@ export class ModuleAdminComponent implements OnInit {
     this.route.queryParamMap
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((params) => {
+        if (!this.hydratedFromMemory) {
+          this.hydratedFromMemory = true;
+          const hydratePatch = this.buildHydrationPatch(params);
+          if (Object.keys(hydratePatch).length) {
+            // Apply the remembered safe defaults with replace (no history entry)
+            // before the first load; the subscription then parses the merged URL.
+            this.updateQuery(hydratePatch, true);
+            return;
+          }
+        }
         const parsed = parseModuleAdminQuery(params, QUERY_OPTIONS);
         const previous = this.query();
         const drawerChanged = previous.drawer !== parsed.drawer || previous.moduleKey !== parsed.moduleKey;
@@ -191,11 +236,166 @@ export class ModuleAdminComponent implements OnInit {
         if (drawerChanged) {
           this.drawerError.set('');
         }
+        this.syncMemoryFromQuery(params, parsed);
         if (!this.loaded) {
           this.loaded = true;
           this.load();
         }
       });
+  }
+
+  // ---------------------- working-context memory ----------------------
+
+  private settingsIdentity(): { scope: 'core-settings'; tenantId: string; userId: string } | null {
+    const user = this.auth.user();
+    const tenantId = user?.tenant_id;
+    const userId = user?.user_id ?? user?.id;
+    if (!isValidWorkingContextId(tenantId) || !isValidWorkingContextId(userId)) {
+      return null;
+    }
+    return { scope: 'core-settings', tenantId, userId };
+  }
+
+  private sanitizeModuleTokens(raw: unknown): string[] | undefined {
+    if (!Array.isArray(raw)) {
+      return undefined;
+    }
+    const allowed = new Set(QUERY_OPTIONS.columns);
+    const tokens: string[] = [];
+    for (const value of raw) {
+      if (typeof value !== 'string') {
+        continue;
+      }
+      if (isSafeWorkingToken(value, 32) && /^[a-z0-9_]{1,32}$/.test(value) && allowed.has(value) && !tokens.includes(value)) {
+        tokens.push(value);
+      }
+      if (tokens.length >= 32) {
+        break;
+      }
+    }
+    return tokens.length ? tokens : undefined;
+  }
+
+  private sanitizeModulesMemory(raw: unknown): SettingsModulesMemory | null {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+      return null;
+    }
+    const record = raw as Record<string, unknown>;
+    const result: SettingsModulesMemory = {};
+    const status = record['status'];
+    if (status === TenantModuleStatus.ACTIVE || status === TenantModuleStatus.INACTIVE) {
+      result.status = String(status);
+    }
+    const platform = record['platform'];
+    if (platform === 'desktop' || platform === 'mobile') {
+      result.platform = platform;
+    }
+    const size = record['size'];
+    if (typeof size === 'number' && (MODULE_ADMIN_PAGE_SIZES as readonly number[]).includes(size) && size !== 100) {
+      result.size = size;
+    }
+    const visibleColumns = this.sanitizeModuleTokens(record['visibleColumns']);
+    if (visibleColumns) {
+      result.visibleColumns = visibleColumns;
+    }
+    const columnOrder = this.sanitizeModuleTokens(record['columnOrder']);
+    if (columnOrder) {
+      result.columnOrder = columnOrder;
+    }
+    return result;
+  }
+
+  private readModulesMemory(): SettingsModulesMemory {
+    const identity = this.settingsIdentity();
+    if (!identity) {
+      return {};
+    }
+    return readWorkingContextSection(identity, 'modules', (raw) => this.sanitizeModulesMemory(raw)) ?? {};
+  }
+
+  private updateModulesMemory(mutator: (state: SettingsModulesMemory) => SettingsModulesMemory): void {
+    const identity = this.settingsIdentity();
+    if (!identity) {
+      return;
+    }
+    const current = this.readModulesMemory();
+    const next = this.sanitizeModulesMemory(mutator({ ...current })) ?? {};
+    writeWorkingContextSection(identity, 'modules', next, (raw) => this.sanitizeModulesMemory(raw));
+  }
+
+  private clearModulesMemory(field: keyof SettingsModulesMemory): void {
+    this.updateModulesMemory((state) => {
+      delete state[field];
+      return state;
+    });
+  }
+
+  private buildHydrationPatch(params: ParamMap): Record<string, string | null> {
+    const memory = this.readModulesMemory();
+    const patch: Record<string, string | null> = {};
+    if (!params.has('status') && memory.status) {
+      patch['status'] = memory.status;
+    }
+    if (!params.has('platform') && memory.platform) {
+      patch['platform'] = memory.platform;
+    }
+    if (!params.has('size') && memory.size && memory.size !== 100) {
+      patch['size'] = String(memory.size);
+    }
+    if (!params.has('cols') && memory.visibleColumns?.length) {
+      const normalizedOrder = normalizeModuleAdminColumnOrder(
+        memory.columnOrder?.join(',') ?? params.get('colOrder'),
+        QUERY_OPTIONS,
+      );
+      const visible = normalizeModuleAdminVisibleColumns(
+        memory.visibleColumns.join(','),
+        normalizedOrder,
+        QUERY_OPTIONS,
+      );
+      if (visible.join(',') !== MODULE_ADMIN_DEFAULT_VISIBLE.join(',')) {
+        patch['cols'] = visible.join(',');
+      }
+    }
+    if (!params.has('colOrder') && memory.columnOrder?.length) {
+      const order = normalizeModuleAdminColumnOrder(memory.columnOrder.join(','), QUERY_OPTIONS);
+      if (order.join(',') !== MODULE_ADMIN_DEFAULT_ORDER.join(',')) {
+        patch['colOrder'] = order.join(',');
+      }
+    }
+    return patch;
+  }
+
+  private syncMemoryFromQuery(
+    params: ParamMap,
+    parsed: ModuleAdminQueryState,
+  ): void {
+    if (parsed.status !== 'ALL') {
+      this.updateModulesMemory((state) => ({ ...state, status: parsed.status }));
+    } else {
+      this.clearModulesMemory('status');
+    }
+    if (parsed.platform !== 'ALL') {
+      this.updateModulesMemory((state) => ({ ...state, platform: parsed.platform }));
+    } else {
+      this.clearModulesMemory('platform');
+    }
+    if (parsed.size !== 100) {
+      this.updateModulesMemory((state) => ({ ...state, size: parsed.size }));
+    } else {
+      this.clearModulesMemory('size');
+    }
+    const isDefaultVisible = parsed.visibleColumns.join(',') === MODULE_ADMIN_DEFAULT_VISIBLE.join(',');
+    if (params.has('cols') && !isDefaultVisible) {
+      this.updateModulesMemory((state) => ({ ...state, visibleColumns: [...parsed.visibleColumns] }));
+    } else {
+      this.clearModulesMemory('visibleColumns');
+    }
+    const isDefaultOrder = parsed.columnOrder.join(',') === MODULE_ADMIN_DEFAULT_ORDER.join(',');
+    if (params.has('colOrder') && !isDefaultOrder) {
+      this.updateModulesMemory((state) => ({ ...state, columnOrder: [...parsed.columnOrder] }));
+    } else {
+      this.clearModulesMemory('columnOrder');
+    }
   }
 
   load(): void {

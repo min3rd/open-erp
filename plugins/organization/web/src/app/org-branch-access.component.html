@@ -1,13 +1,26 @@
 <section class="space-y-2">
-  <div class="flex flex-wrap items-start justify-between gap-2">
-    <div>
-      <h2 class="text-sm font-semibold">{{ 'ORGANIZATION_BRANCH_ASSIGNMENT_TITLE' | translate }}</h2>
-      <p class="mt-1 text-[11px] text-muted">{{ 'ORGANIZATION_BRANCH_ASSIGNMENT_HINT' | translate }}</p>
+  <app-filter-toolbar hostId="organization-org-branch-access-toolbar" columns="4">
+    <app-filter-field
+      fieldId="organization-org-branch-access-filter-search"
+      labelKey="COMMON_SEARCH"
+      labelId="organization-org-branch-access-filter-search-label"
+      forId="organization-org-branch-access-filter-search-input"
+    >
+      <app-sharp-input
+        inputId="organization-org-branch-access-filter-search-input"
+        type="search"
+        [placeholder]="'COMMON_SEARCH' | translate"
+        [value]="search()"
+        [reserveErrorSpace]="false"
+        (valueChange)="search.set($event)"
+      />
+    </app-filter-field>
+    <div filter-actions>
+      <app-sharp-button [buttonId]="'organization-org-branch-access-btn-1'" *appRequirePermission="'organization:branch-access:manage'" size="sm" shape="sharp" (clicked)="openCreate()">
+        + {{ 'ORGANIZATION_BRANCH_ASSIGNMENT_ASSIGN_BTN' | translate }}
+      </app-sharp-button>
     </div>
-    <app-sharp-button [buttonId]="'organization-org-branch-access-btn-1'" *appRequirePermission="'organization:branch-access:manage'" size="sm" shape="sharp" (clicked)="openCreate()">
-      + {{ 'ORGANIZATION_BRANCH_ASSIGNMENT_ASSIGN_BTN' | translate }}
-    </app-sharp-button>
-  </div>
+  </app-filter-toolbar>
 
   @if (error(); as code) {
     <div class="border border-rose-300 bg-rose-50 p-2 text-[11px] text-rose-800 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-200">
@@ -27,7 +40,7 @@
         </tr>
       </thead>
       <tbody class="divide-y divide-default">
-        @for (item of items(); track item.id) {
+        @for (item of filteredItems(); track item.id) {
           <tr class="hover:bg-surface-muted">
             <td class="p-2">
               <p class="font-medium">{{ userName(item) }}</p>
@@ -73,26 +86,30 @@
     <app-sharp-select
       [inputId]="'organization-org-branch-access-sel-2'" [label]="'ORGANIZATION_MEMBER_BRANCH' | translate" [required]="true"
       [options]="branchOptions()" [value]="form.branchId" (valueChange)="form.branchId = $event" />
-    <div class="grid gap-2 sm:grid-cols-2">
-      <label class="flex min-h-10 items-center gap-2 text-[11px] font-medium">
-        <app-sharp-toggle
-          [buttonId]="'organization-org-branch-access-tgl-1'" [checked]="form.isPrimary" size="touch" [ariaLabel]="'ORGANIZATION_BRANCH_ASSIGNMENT_PRIMARY_BRANCH' | translate"
-          (checkedChange)="form.isPrimary = $event" />
-        {{ 'ORGANIZATION_BRANCH_ASSIGNMENT_PRIMARY_BRANCH' | translate }}
-      </label>
-      <label class="flex min-h-10 items-center gap-2 text-[11px] font-medium">
-        <app-sharp-toggle
-          [buttonId]="'organization-org-branch-access-tgl-2'" [checked]="form.canManage" size="touch" [ariaLabel]="'ORGANIZATION_BRANCH_ASSIGNMENT_MANAGE_COL' | translate"
-          (checkedChange)="form.canManage = $event" />
-        {{ 'ORGANIZATION_BRANCH_ASSIGNMENT_MANAGE_COL' | translate }}
-      </label>
-    </div>
-    <div class="flex justify-end gap-2 border-t border-default pt-3">
+    <app-form-grid gridId="organization-org-branch-access-drawer-grid" columns="2">
+      <app-sharp-toggle
+        buttonId="organization-org-branch-access-tgl-1"
+        [label]="'ORGANIZATION_BRANCH_ASSIGNMENT_PRIMARY_BRANCH' | translate"
+        [checked]="form.isPrimary"
+        size="touch"
+        (checkedChange)="form.isPrimary = $event"
+      />
+      <app-sharp-toggle
+        buttonId="organization-org-branch-access-tgl-2"
+        [label]="'ORGANIZATION_BRANCH_ASSIGNMENT_MANAGE_COL' | translate"
+        [checked]="form.canManage"
+        size="touch"
+        (checkedChange)="form.canManage = $event"
+      />
+    </app-form-grid>
+  </div>
+  <div drawer-footer>
+    <app-form-actions actionsId="organization-org-branch-access-actions">
       <app-sharp-button [buttonId]="'organization-org-branch-access-btn-2'" variant="outline" size="sm" shape="sharp" (clicked)="closeDrawer()">{{ 'COMMON_CANCEL' | translate }}</app-sharp-button>
       <app-sharp-button
         [buttonId]="'organization-org-branch-access-btn-3'" size="sm" shape="sharp"
         [disabled]="saving() || !form.userId || !form.branchId"
         (clicked)="save()">{{ 'COMMON_SAVE' | translate }}</app-sharp-button>
-    </div>
+    </app-form-actions>
   </div>
 </app-drawer>

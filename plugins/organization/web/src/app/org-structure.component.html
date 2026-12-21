@@ -1,10 +1,7 @@
 <div class="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden">
-  <div class="flex shrink-0 flex-wrap items-center justify-between gap-2">
-    <h1 class="text-sm font-bold uppercase tracking-wider">{{ 'ORGANIZATION_STRUCTURE' | translate }}</h1>
-    <div class="flex gap-1">
-      <app-sharp-button [buttonId]="'organization-org-structure-btn-1'" size="sm" (clicked)="openCreateDepartment(null)">+ {{ 'ORGANIZATION_DEPARTMENT_ADD' | translate }}</app-sharp-button>
-      <app-sharp-button [buttonId]="'organization-org-structure-btn-2'" size="sm" variant="secondary" (clicked)="openCreateBranch()">+ {{ 'ORGANIZATION_BRANCH_ADD' | translate }}</app-sharp-button>
-    </div>
+  <div class="flex shrink-0 flex-wrap items-center justify-end gap-1">
+    <app-sharp-button [buttonId]="'organization-org-structure-btn-1'" size="sm" (clicked)="openCreateDepartment(null)">+ {{ 'ORGANIZATION_DEPARTMENT_ADD' | translate }}</app-sharp-button>
+    <app-sharp-button [buttonId]="'organization-org-structure-btn-2'" size="sm" variant="secondary" (clicked)="openCreateBranch()">+ {{ 'ORGANIZATION_BRANCH_ADD' | translate }}</app-sharp-button>
   </div>
 
   @if (errorText()) {
@@ -47,7 +44,7 @@
             <button
               id="organization-org-structure-view-list"
               type="button"
-              class="px-2 py-0.5 text-[10px] font-medium border-e border-default max-sm:min-h-10 max-sm:min-w-10 max-sm:inline-flex max-sm:items-center max-sm:justify-center"
+              class="inline-flex h-8 items-center justify-center border-e border-default px-2 text-[11px] font-medium max-sm:min-h-10 max-sm:min-w-10"
               [ngClass]="viewMode() === 'list' ? 'bg-accent text-accent-contrast' : 'text-ink hover:bg-surface-muted'"
               (click)="setViewMode('list')"
             >
@@ -56,7 +53,7 @@
             <button
               id="organization-org-structure-view-graph"
               type="button"
-              class="px-2 py-0.5 text-[10px] font-medium max-sm:min-h-10 max-sm:min-w-10 max-sm:inline-flex max-sm:items-center max-sm:justify-center"
+              class="inline-flex h-8 items-center justify-center px-2 text-[11px] font-medium max-sm:min-h-10 max-sm:min-w-10"
               [ngClass]="viewMode() === 'graph' ? 'bg-accent text-accent-contrast' : 'text-ink hover:bg-surface-muted'"
               (click)="setViewMode('graph')"
             >
@@ -66,7 +63,7 @@
           <button
             id="organization-org-structure-expand-all"
             type="button"
-            class="px-1.5 py-0.5 text-[10px] rounded-control border border-default hover:bg-surface-muted max-sm:min-h-10 max-sm:min-w-10 max-sm:inline-flex max-sm:items-center max-sm:justify-center"
+            class="inline-flex h-8 items-center justify-center rounded-control border border-default px-2 text-[11px] hover:bg-surface-muted max-sm:min-h-10 max-sm:min-w-10"
             (click)="expandAll()"
           >
             {{ 'ORGANIZATION_TREE_EXPAND_ALL' | translate }}
@@ -74,7 +71,7 @@
           <button
             id="organization-org-structure-collapse-all"
             type="button"
-            class="px-1.5 py-0.5 text-[10px] rounded-control border border-default hover:bg-surface-muted max-sm:min-h-10 max-sm:min-w-10 max-sm:inline-flex max-sm:items-center max-sm:justify-center"
+            class="inline-flex h-8 items-center justify-center rounded-control border border-default px-2 text-[11px] hover:bg-surface-muted max-sm:min-h-10 max-sm:min-w-10"
             (click)="collapseAll()"
           >
             {{ 'ORGANIZATION_TREE_COLLAPSE_ALL' | translate }}
@@ -103,14 +100,14 @@
                   <button
                     [attr.id]="'organization-org-structure-tree-toggle-' + node.id"
                     type="button"
-                    class="w-5 h-5 shrink-0 flex items-center justify-center rounded-control border border-default text-[10px] leading-none text-ink hover:bg-surface-muted max-sm:h-10 max-sm:w-10 max-sm:min-h-10 max-sm:min-w-10"
+                    class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-control border border-default text-[11px] leading-none text-ink hover:bg-surface-muted max-sm:h-10 max-sm:min-h-10 max-sm:min-w-10 max-sm:w-10"
                     [attr.aria-expanded]="!isCollapsed(node.id)"
                     (click)="toggleCollapse(node.id)"
                   >
                     {{ isCollapsed(node.id) ? '+' : '−' }}
                   </button>
                 } @else {
-                  <span class="w-5 h-5 shrink-0 flex items-center justify-center text-muted max-sm:h-10 max-sm:w-10">•</span>
+                  <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center text-muted max-sm:h-10 max-sm:w-10">•</span>
                 }
                 <button [attr.id]="'organization-org-structure-tree-node-' + node.id" type="button" class="min-w-0 flex-1 text-start max-sm:min-h-10 max-sm:flex max-sm:flex-col max-sm:justify-center" (click)="selectOrgNode(node)">
                   <span class="block text-[11px] font-medium truncate">{{ node.name }}</span>
@@ -134,7 +131,7 @@
                       [attr.id]="'organization-org-structure-tree-branch-edit-' + branch.id"
                       type="button"
                       *appRequirePermission="'organization:branch:manage'"
-                      class="px-1 py-0.5 text-[10px] rounded-control border border-default hover:bg-surface-muted max-sm:min-h-10 max-sm:min-w-10 max-sm:inline-flex max-sm:items-center max-sm:justify-center"
+                      class="inline-flex h-8 min-w-8 items-center justify-center rounded-control border border-default px-2 text-[11px] hover:bg-surface-muted max-sm:min-h-10 max-sm:min-w-10"
                       (click)="openEditBranch(branch)"
                     >
                       {{ 'COMMON_EDIT' | translate }}
@@ -143,7 +140,7 @@
                       [attr.id]="'organization-org-structure-tree-branch-delete-' + branch.id"
                       type="button"
                       *appRequirePermission="'organization:branch:manage'"
-                      class="px-1 py-0.5 text-[10px] rounded-control border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/40 max-sm:min-h-10 max-sm:min-w-10 max-sm:inline-flex max-sm:items-center max-sm:justify-center"
+                      class="inline-flex h-8 min-w-8 items-center justify-center rounded-control border border-rose-300 px-2 text-[11px] text-rose-700 hover:bg-rose-50 dark:border-rose-800 dark:text-rose-300 dark:hover:bg-rose-950/40 max-sm:min-h-10 max-sm:min-w-10"
                       (click)="askDeleteBranch(branch)"
                     >
                       {{ 'COMMON_DELETE' | translate }}
@@ -155,7 +152,7 @@
                       [attr.id]="'organization-org-structure-tree-department-add-child-' + department.id"
                       type="button"
                       *appRequirePermission="'organization:department:manage'"
-                      class="px-1 py-0.5 text-[10px] rounded-control border border-default hover:bg-surface-muted max-sm:min-h-10 max-sm:min-w-10 max-sm:inline-flex max-sm:items-center max-sm:justify-center"
+                      class="inline-flex h-8 min-w-8 items-center justify-center rounded-control border border-default px-2 text-[11px] hover:bg-surface-muted max-sm:min-h-10 max-sm:min-w-10"
                       (click)="openCreateDepartment(department.id)"
                     >
                       +
@@ -164,7 +161,7 @@
                       [attr.id]="'organization-org-structure-tree-department-edit-' + department.id"
                       type="button"
                       *appRequirePermission="'organization:department:manage'"
-                      class="px-1 py-0.5 text-[10px] rounded-control border border-default hover:bg-surface-muted max-sm:min-h-10 max-sm:min-w-10 max-sm:inline-flex max-sm:items-center max-sm:justify-center"
+                      class="inline-flex h-8 min-w-8 items-center justify-center rounded-control border border-default px-2 text-[11px] hover:bg-surface-muted max-sm:min-h-10 max-sm:min-w-10"
                       (click)="openEditDepartment(department)"
                     >
                       {{ 'COMMON_EDIT' | translate }}
@@ -173,7 +170,7 @@
                       [attr.id]="'organization-org-structure-tree-department-delete-' + department.id"
                       type="button"
                       *appRequirePermission="'organization:department:manage'"
-                      class="px-1 py-0.5 text-[10px] rounded-control border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/40 max-sm:min-h-10 max-sm:min-w-10 max-sm:inline-flex max-sm:items-center max-sm:justify-center"
+                      class="inline-flex h-8 min-w-8 items-center justify-center rounded-control border border-rose-300 px-2 text-[11px] text-rose-700 hover:bg-rose-50 dark:border-rose-800 dark:text-rose-300 dark:hover:bg-rose-950/40 max-sm:min-h-10 max-sm:min-w-10"
                       (click)="askDeleteDepartment(department)"
                     >
                       {{ 'COMMON_DELETE' | translate }}
@@ -206,7 +203,7 @@
             <span class="text-[10px] font-semibold uppercase tracking-wider text-muted">
               {{ 'ORGANIZATION_DEPARTMENT_DETAIL' | translate }}
             </span>
-            <button id="organization-org-structure-selection-clear" type="button" class="text-[11px] text-muted hover:text-ink max-sm:min-h-10 max-sm:min-w-10 max-sm:inline-flex max-sm:items-center max-sm:justify-center" (click)="clearSelection()">×</button>
+            <button id="organization-org-structure-selection-clear" type="button" class="inline-flex h-8 min-w-8 items-center justify-center px-1 text-[11px] text-muted hover:text-ink max-sm:min-h-10 max-sm:min-w-10" (click)="clearSelection()">×</button>
           </div>
           <div>
             <div class="text-xs font-semibold">{{ selected.name }}</div>
@@ -267,7 +264,7 @@
                   [attr.id]="'organization-org-structure-branch-row-edit-' + b.id"
                   type="button"
                   *appRequirePermission="'organization:branch:manage'"
-                  class="px-1.5 py-0.5 text-[10px] rounded-control border border-default hover:bg-surface-muted max-sm:min-h-10 max-sm:min-w-10 max-sm:inline-flex max-sm:items-center max-sm:justify-center"
+                  class="inline-flex h-8 items-center justify-center rounded-control border border-default px-2 text-[11px] hover:bg-surface-muted max-sm:min-h-10 max-sm:min-w-10"
                   (click)="openEditBranch(b)"
                 >
                   {{ 'COMMON_EDIT' | translate }}
@@ -276,7 +273,7 @@
                   [attr.id]="'organization-org-structure-branch-row-delete-' + b.id"
                   type="button"
                   *appRequirePermission="'organization:branch:manage'"
-                  class="px-1.5 py-0.5 text-[10px] rounded-control border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/40 max-sm:min-h-10 max-sm:min-w-10 max-sm:inline-flex max-sm:items-center max-sm:justify-center"
+                  class="inline-flex h-8 items-center justify-center rounded-control border border-rose-300 px-2 text-[11px] text-rose-700 hover:bg-rose-50 dark:border-rose-800 dark:text-rose-300 dark:hover:bg-rose-950/40 max-sm:min-h-10 max-sm:min-w-10"
                   (click)="askDeleteBranch(b)"
                 >
                   {{ 'COMMON_DELETE' | translate }}

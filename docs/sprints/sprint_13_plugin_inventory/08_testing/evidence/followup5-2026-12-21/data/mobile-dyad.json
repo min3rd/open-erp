@@ -1,0 +1,432 @@
+{
+ "startedAt": "2026-12-21T18:03:56.435Z",
+ "checks": {
+  "mobile.menu_opens_offcanvas_without_pushing_content": {
+   "ok": true,
+   "detail": {
+    "mainBefore": {
+     "x": 8,
+     "w": 374
+    },
+    "menuOpen": {
+     "panel": {
+      "x": 0,
+      "w": 300,
+      "h": 844
+     },
+     "main": {
+      "x": 8,
+      "w": 374
+     },
+     "links": [
+      {
+       "id": "core-mobile-nav-dashboard",
+       "h": 40,
+       "visible": true
+      },
+      {
+       "id": "core-mobile-nav-profile",
+       "h": 40,
+       "visible": true
+      },
+      {
+       "id": "core-mobile-nav-security",
+       "h": 40,
+       "visible": true
+      },
+      {
+       "id": "core-mobile-nav-sessions",
+       "h": 40,
+       "visible": true
+      }
+     ],
+     "logout": {
+      "top": 794,
+      "bottom": 834,
+      "h": 40,
+      "w": 267,
+      "visible": true
+     },
+     "overflow": false
+    }
+   }
+  },
+  "mobile.menu_touch_targets_ge_40_and_logout_visible": {
+   "ok": true,
+   "detail": {
+    "links": [
+     {
+      "id": "core-mobile-nav-dashboard",
+      "h": 40,
+      "visible": true
+     },
+     {
+      "id": "core-mobile-nav-profile",
+      "h": 40,
+      "visible": true
+     },
+     {
+      "id": "core-mobile-nav-security",
+      "h": 40,
+      "visible": true
+     },
+     {
+      "id": "core-mobile-nav-sessions",
+      "h": 40,
+      "visible": true
+     }
+    ],
+    "logout": {
+     "top": 794,
+     "bottom": 834,
+     "h": 40,
+     "w": 267,
+     "visible": true
+    }
+   }
+  },
+  "mobile.menu_link_navigates_and_closes": {
+   "ok": true,
+   "detail": {
+    "url": "/dashboard",
+    "menuPanelVisible": false
+   }
+  },
+  "mobile.home_context_A_overflow_0": {
+   "ok": true,
+   "detail": {
+    "homeM": {
+     "innerWidth": 390,
+     "innerHeight": 844,
+     "scrollWidth": 390,
+     "bodyScrollWidth": 390,
+     "overflow": false
+    },
+    "homeChip": {
+     "chip": "QA4-W1 - Kho QA4 W1 (NONE)",
+     "url": "/settings/apps/inventory/home?warehouse=QA4-W1"
+    }
+   }
+  },
+  "mobile.home_touch_targets_ge_40": {
+   "ok": true,
+   "detail": {
+    "picker": {
+     "w": 358,
+     "h": 40,
+     "visible": true
+    },
+    "quickReceipt": {
+     "w": 176,
+     "h": 48,
+     "visible": true
+    },
+    "quickScan": {
+     "w": 176,
+     "h": 48,
+     "visible": true
+    },
+    "scanInput": {
+     "w": 212,
+     "h": 40,
+     "visible": true
+    },
+    "scanSubmit": {
+     "w": 65,
+     "h": 40,
+     "visible": true
+    }
+   }
+  },
+  "mobile.receipts_context_A_hydrated_overflow_0": {
+   "ok": true,
+   "detail": {
+    "recM": {
+     "innerWidth": 390,
+     "innerHeight": 844,
+     "scrollWidth": 390,
+     "bodyScrollWidth": 390,
+     "overflow": false
+    },
+    "rec": {
+     "url": "/settings/apps/inventory/receipts?warehouse=QA4-W1",
+     "picker": "QA4-W1",
+     "chip": "QA4-W1 - Kho QA4 W1 (NONE)",
+     "rows": 46
+    }
+   }
+  },
+  "mobile.receipts_touch_targets_ge_40": {
+   "ok": true,
+   "detail": {
+    "picker": {
+     "w": 256,
+     "h": 40,
+     "visible": true
+    },
+    "createBtn": {
+     "w": 119,
+     "h": 40,
+     "visible": true
+    }
+   }
+  },
+  "mobile.create_drawer_prefill_A_overflow_0": {
+   "ok": true,
+   "detail": {
+    "drwM": {
+     "innerWidth": 390,
+     "innerHeight": 844,
+     "scrollWidth": 390,
+     "bodyScrollWidth": 390,
+     "overflow": false
+    },
+    "drw": {
+     "wh": "QA4-W1",
+     "type": "PURCHASE_IN",
+     "panel": {
+      "x": 8,
+      "w": 374,
+      "h": 686
+     },
+     "footer": {
+      "top": 786,
+      "bottom": 826
+     },
+     "btns": [
+      {
+       "s": "#inventory-create-btn-save-draft",
+       "w": 69,
+       "h": 40,
+       "top": 786,
+       "bottom": 826,
+       "visible": true
+      },
+      {
+       "s": "#inventory-create-btn-cancel",
+       "w": 58,
+       "h": 40,
+       "top": 786,
+       "bottom": 826,
+       "visible": true
+      }
+     ],
+     "innerHeight": 844
+    }
+   }
+  },
+  "mobile.create_drawer_footer_visible_touch_40": {
+   "ok": true,
+   "detail": {
+    "footer": {
+     "top": 786,
+     "bottom": 826
+    },
+    "btns": [
+     {
+      "s": "#inventory-create-btn-save-draft",
+      "w": 69,
+      "h": 40,
+      "top": 786,
+      "bottom": 826,
+      "visible": true
+     },
+     {
+      "s": "#inventory-create-btn-cancel",
+      "w": 58,
+      "h": 40,
+      "top": 786,
+      "bottom": 826,
+      "visible": true
+     }
+    ],
+    "innerHeight": 844
+   }
+  },
+  "mobile.console_clean": {
+   "ok": true,
+   "detail": {
+    "consoleErrors": [],
+    "knownExpected": 0,
+    "pageErrors": [],
+    "badResponses": [],
+    "failedRequests": []
+   }
+  }
+ },
+ "details": {
+  "menuOpen": {
+   "mainBefore": {
+    "x": 8,
+    "w": 374
+   },
+   "menuOpen": {
+    "panel": {
+     "x": 0,
+     "w": 300,
+     "h": 844
+    },
+    "main": {
+     "x": 8,
+     "w": 374
+    },
+    "links": [
+     {
+      "id": "core-mobile-nav-dashboard",
+      "h": 40,
+      "visible": true
+     },
+     {
+      "id": "core-mobile-nav-profile",
+      "h": 40,
+      "visible": true
+     },
+     {
+      "id": "core-mobile-nav-security",
+      "h": 40,
+      "visible": true
+     },
+     {
+      "id": "core-mobile-nav-sessions",
+      "h": 40,
+      "visible": true
+     }
+    ],
+    "logout": {
+     "top": 794,
+     "bottom": 834,
+     "h": 40,
+     "w": 267,
+     "visible": true
+    },
+    "overflow": false
+   }
+  },
+  "mobileHome": {
+   "homeM": {
+    "innerWidth": 390,
+    "innerHeight": 844,
+    "scrollWidth": 390,
+    "bodyScrollWidth": 390,
+    "overflow": false
+   },
+   "homeChip": {
+    "chip": "QA4-W1 - Kho QA4 W1 (NONE)",
+    "url": "/settings/apps/inventory/home?warehouse=QA4-W1"
+   },
+   "homeTouch": {
+    "picker": {
+     "w": 358,
+     "h": 40,
+     "visible": true
+    },
+    "quickReceipt": {
+     "w": 176,
+     "h": 48,
+     "visible": true
+    },
+    "quickScan": {
+     "w": 176,
+     "h": 48,
+     "visible": true
+    },
+    "scanInput": {
+     "w": 212,
+     "h": 40,
+     "visible": true
+    },
+    "scanSubmit": {
+     "w": 65,
+     "h": 40,
+     "visible": true
+    }
+   }
+  },
+  "mobileReceipts": {
+   "recM": {
+    "innerWidth": 390,
+    "innerHeight": 844,
+    "scrollWidth": 390,
+    "bodyScrollWidth": 390,
+    "overflow": false
+   },
+   "rec": {
+    "url": "/settings/apps/inventory/receipts?warehouse=QA4-W1",
+    "picker": "QA4-W1",
+    "chip": "QA4-W1 - Kho QA4 W1 (NONE)",
+    "rows": 46
+   },
+   "recTouch": {
+    "picker": {
+     "w": 256,
+     "h": 40,
+     "visible": true
+    },
+    "createBtn": {
+     "w": 119,
+     "h": 40,
+     "visible": true
+    }
+   }
+  },
+  "mobileDrawer": {
+   "drwM": {
+    "innerWidth": 390,
+    "innerHeight": 844,
+    "scrollWidth": 390,
+    "bodyScrollWidth": 390,
+    "overflow": false
+   },
+   "drw": {
+    "wh": "QA4-W1",
+    "type": "PURCHASE_IN",
+    "panel": {
+     "x": 8,
+     "w": 374,
+     "h": 686
+    },
+    "footer": {
+     "top": 786,
+     "bottom": 826
+    },
+    "btns": [
+     {
+      "s": "#inventory-create-btn-save-draft",
+      "w": 69,
+      "h": 40,
+      "top": 786,
+      "bottom": 826,
+      "visible": true
+     },
+     {
+      "s": "#inventory-create-btn-cancel",
+      "w": 58,
+      "h": 40,
+      "top": 786,
+      "bottom": 826,
+      "visible": true
+     }
+    ],
+    "innerHeight": 844
+   }
+  },
+  "console": {
+   "consoleErrors": [],
+   "knownExpected": 0,
+   "pageErrors": [],
+   "badResponses": [],
+   "failedRequests": []
+  }
+ },
+ "shots": [
+  "evidence/followup5-2026-12-21/f08-mobile/390x844/01-mobile-nav-menu-offcanvas.png",
+  "evidence/followup5-2026-12-21/f08-mobile/390x844/02-mobile-home-context-A.png",
+  "evidence/followup5-2026-12-21/f08-mobile/390x844/03-mobile-receipts-context-A.png",
+  "evidence/followup5-2026-12-21/f08-mobile/390x844/04-mobile-create-receipt-prefill-A.png"
+ ],
+ "notes": [],
+ "finishedAt": "2026-12-21T18:04:07.204Z",
+ "fail": [],
+ "passCount": 10,
+ "failCount": 0
+}

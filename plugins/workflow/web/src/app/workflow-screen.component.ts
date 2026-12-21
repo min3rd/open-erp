@@ -26,6 +26,14 @@ import {
   TableColumn,
   TableComponent,
   TranslatePipe,
+  PageHeaderComponent,
+  FilterFieldComponent,
+  FilterToolbarComponent,
+  FormActionsComponent,
+  FormFieldComponent,
+  FormGridComponent,
+  FormSectionComponent,
+  InputGroupComponent
 } from '@shared';
 import {
   FormLookupItem,
@@ -142,6 +150,15 @@ const DEFAULT_SYSTEM_ROLES: TenantRoleOption[] = [
     BadgeComponent,
     IconComponent,
     TableComponent,
+
+    PageHeaderComponent,
+    FilterFieldComponent,
+    FilterToolbarComponent,
+    FormActionsComponent,
+    FormFieldComponent,
+    FormGridComponent,
+    FormSectionComponent,
+    InputGroupComponent
   ],
   templateUrl: './workflow-screen.component.html',
 })

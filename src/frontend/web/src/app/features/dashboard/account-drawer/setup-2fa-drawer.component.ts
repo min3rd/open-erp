@@ -15,6 +15,9 @@ import {
   TwoFactorSetupData,
   TwoFactorEnableData,
   apiMessage,
+
+  FormActionsComponent,
+  InputGroupComponent
 } from '@shared';
 
 @Component({
@@ -28,6 +31,9 @@ import {
     DrawerComponent,
     SharpButtonComponent,
     PinInputComponent
+  ,
+    FormActionsComponent,
+    InputGroupComponent
   ],
   templateUrl: './setup-2fa-drawer.component.html'
 })

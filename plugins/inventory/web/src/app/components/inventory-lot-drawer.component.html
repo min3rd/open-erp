@@ -63,60 +63,62 @@
     }
   </div>
 
-  <div drawer-footer class="flex items-center gap-2">
-    @if (mode() === 'hold') {
-      <app-sharp-button
-        buttonId="inventory-lot-hold-btn-submit"
-        size="sm"
-        shape="sharp"
-        variant="primary"
-        [disabled]="!canManage() || busy()"
-        (clicked)="submitHold()"
-      >
-        {{ 'COMMON_CONFIRM' | translate }}
-      </app-sharp-button>
-      <app-sharp-button
-        buttonId="inventory-lot-hold-btn-cancel"
-        size="sm"
-        shape="sharp"
-        variant="outline"
-        (clicked)="close.emit()"
-      >
-        {{ 'COMMON_CANCEL' | translate }}
-      </app-sharp-button>
-    } @else {
-      @if (lot() && canManage()) {
-        @if (lot()?.qc_status === 'BLOCKED' || lot()?.qc_status === 'FAIL') {
-          <app-sharp-button
-            buttonId="inventory-lot-btn-unhold"
-            size="sm"
-            shape="sharp"
-            variant="outline"
-            (clicked)="requestHold.emit(false)"
-          >
-            {{ 'inventory.lot.hold.btn_release' | translate }}
-          </app-sharp-button>
-        } @else {
-          <app-sharp-button
-            buttonId="inventory-lot-btn-hold"
-            size="sm"
-            shape="sharp"
-            variant="outline"
-            (clicked)="requestHold.emit(true)"
-          >
-            {{ 'inventory.lot.hold.btn' | translate }}
-          </app-sharp-button>
+  <div drawer-footer>
+    <app-form-actions actionsId="inventory-lot-drawer-actions">
+      @if (mode() === 'hold') {
+        <app-sharp-button
+          buttonId="inventory-lot-hold-btn-cancel"
+          size="sm"
+          shape="sharp"
+          variant="outline"
+          (clicked)="close.emit()"
+        >
+          {{ 'COMMON_CANCEL' | translate }}
+        </app-sharp-button>
+        <app-sharp-button
+          buttonId="inventory-lot-hold-btn-submit"
+          size="sm"
+          shape="sharp"
+          variant="primary"
+          [disabled]="!canManage() || busy()"
+          (clicked)="submitHold()"
+        >
+          {{ 'COMMON_CONFIRM' | translate }}
+        </app-sharp-button>
+      } @else {
+        @if (lot() && canManage()) {
+          @if (lot()?.qc_status === 'BLOCKED' || lot()?.qc_status === 'FAIL') {
+            <app-sharp-button
+              buttonId="inventory-lot-btn-unhold"
+              size="sm"
+              shape="sharp"
+              variant="outline"
+              (clicked)="requestHold.emit(false)"
+            >
+              {{ 'inventory.lot.hold.btn_release' | translate }}
+            </app-sharp-button>
+          } @else {
+            <app-sharp-button
+              buttonId="inventory-lot-btn-hold"
+              size="sm"
+              shape="sharp"
+              variant="outline"
+              (clicked)="requestHold.emit(true)"
+            >
+              {{ 'inventory.lot.hold.btn' | translate }}
+            </app-sharp-button>
+          }
         }
+        <app-sharp-button
+          buttonId="inventory-lot-drawer-close"
+          size="sm"
+          shape="sharp"
+          variant="outline"
+          (clicked)="close.emit()"
+        >
+          {{ 'COMMON_CLOSE' | translate }}
+        </app-sharp-button>
       }
-      <app-sharp-button
-        buttonId="inventory-lot-drawer-close"
-        size="sm"
-        shape="sharp"
-        variant="outline"
-        (clicked)="close.emit()"
-      >
-        {{ 'COMMON_CLOSE' | translate }}
-      </app-sharp-button>
-    }
+    </app-form-actions>
   </div>
 </app-drawer>

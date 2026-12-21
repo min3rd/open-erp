@@ -19,6 +19,10 @@ import {
   TranslatePipe,
   UserStatus,
   formatDateTime
+,
+  FilterFieldComponent,
+  FilterToolbarComponent,
+  PageHeaderComponent
 } from '@shared';
 
 import { PlatformService } from '../../../core/services/platform.service';
@@ -40,6 +44,10 @@ import { BreakGlassDrawerComponent } from './break-glass-drawer.component';
     SharpSelectComponent,
     TranslatePipe,
     BreakGlassDrawerComponent
+  ,
+    FilterFieldComponent,
+    FilterToolbarComponent,
+    PageHeaderComponent
   ],
   providers: [PathListStateService],
   templateUrl: './platform-user-list.component.html'

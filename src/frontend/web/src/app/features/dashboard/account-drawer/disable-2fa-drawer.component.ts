@@ -13,6 +13,9 @@ import {
   ColorVariant,
   ButtonType,
   apiMessage,
+
+  FormActionsComponent,
+  FormGridComponent
 } from '@shared';
 
 @Component({
@@ -26,6 +29,9 @@ import {
     DrawerComponent,
     SharpButtonComponent,
     SharpInputComponent
+  ,
+    FormActionsComponent,
+    FormGridComponent
   ],
   templateUrl: './disable-2fa-drawer.component.html'
 })

@@ -543,8 +543,19 @@ app-section-nav details[open] > div {
 
   app-sharp-input input,
   app-sharp-select select,
-  app-sharp-textarea textarea {
+  app-sharp-textarea textarea,
+  app-date-field input:not([type='date']),
+  app-month-field input:not([type='month']),
+  app-catalog-picker input {
     min-height: 40px;
+  }
+
+  app-date-field button,
+  app-month-field button,
+  app-catalog-picker button,
+  app-filter-toolbar button {
+    min-height: 40px;
+    min-width: 40px;
   }
 
   app-theme-switcher .erp-switcher-label,
@@ -556,5 +567,141 @@ app-section-nav details[open] > div {
   app-theme-switcher > div,
   app-language-switcher > div {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* -------------------------------------------------------------------------
+   Office WebApp control/ribbon consistency (DES-UI-S13-004 §7.2)
+   Applies to the custom editor shell (app-office-webapp / op-office-webapp-app):
+   raw ribbon/canvas inputs keep uniform 32px desktop, >=40px mobile touch,
+   aligned rows and no horizontal overflow. Business forms/dialogs use the
+   shared @shared controls separately.
+   ------------------------------------------------------------------------- */
+.op-office-root .op-info-head h2,
+.op-office-root .op-settings-head h2 {
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.op-office-root .op-rb-row,
+.op-office-root .op-format-row,
+.op-office-root .op-rb-group-body,
+.op-office-root .op-data-toolbar,
+.op-office-root .op-mini-toolbar {
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.op-office-root .op-ribbon {
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.op-office-root input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='color']):not([type='range']),
+.op-office-root select {
+  height: 32px !important;
+  min-height: 32px !important;
+  padding: 0 8px !important;
+  border: 1px solid #d1d5db !important;
+  border-radius: 0 !important;
+  background: #ffffff !important;
+  color: #1f2937 !important;
+  font-size: 12px !important;
+  line-height: 1.25 !important;
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.op-office-root textarea {
+  min-height: 32px !important;
+  padding: 4px 8px !important;
+  border: 1px solid #d1d5db !important;
+  border-radius: 0 !important;
+  background: #ffffff !important;
+  color: #1f2937 !important;
+  font-size: 12px !important;
+  line-height: 1.35 !important;
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+.op-office-root input[type='color'] {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+.op-office-root input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+  accent-color: #2563eb;
+}
+
+.op-office-root input[type='range'] {
+  height: 32px;
+  max-width: 100%;
+}
+
+.op-office-root .op-rb-row button,
+.op-office-root .op-format-row button,
+.op-office-root .op-rb-group-body button,
+.op-office-root .op-rb-row .op-rb-select,
+.op-office-root .op-rb-row .op-rb-size,
+.op-office-root .op-rb-row .op-rb-metric-input {
+  height: 32px !important;
+  min-height: 32px !important;
+}
+
+.op-office-root .op-rb-row select,
+.op-office-root .op-rb-row input,
+.op-office-root .op-rb-row button {
+  max-width: 100%;
+}
+
+.op-office-root .op-rb-group {
+  min-width: 0;
+  max-width: 100%;
+}
+
+@media (max-width: 639px) {
+  .op-office-root input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='color']):not([type='range']),
+  .op-office-root select,
+  .op-office-root textarea {
+    height: auto !important;
+    min-height: 40px !important;
+  }
+
+  .op-office-root input[type='color'] {
+    width: 40px;
+    height: 40px;
+  }
+
+  .op-office-root .op-rb-row button,
+  .op-office-root .op-format-row button,
+  .op-office-root .op-rb-group-body button,
+  .op-office-root .op-icon-btn,
+  .op-office-root .op-text-btn,
+  .op-office-root .op-mini-toolbar button {
+    min-height: 40px !important;
+    min-width: 40px !important;
+  }
+
+  .op-office-root .op-rb-row button,
+  .op-office-root .op-format-row button,
+  .op-office-root .op-rb-group-body button {
+    height: auto !important;
   }
 }

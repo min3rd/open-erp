@@ -11,6 +11,8 @@ import {
   SharpToggleComponent,
   SkeletonComponent,
   TranslatePipe,
+
+  FormActionsComponent
 } from '@shared';
 import {
   InventoryApiService,
@@ -21,6 +23,7 @@ import {
 import { InventoryListStateService } from '../core/inventory-list-state.service';
 import { InventoryErrorMapper } from '../core/inventory-error.mapper';
 import { InventoryToastService } from '../core/inventory-toast.service';
+import { InventoryWorkingContextService } from '../core/inventory-working-context.service';
 import { formatDate, formatQty } from '../core/inventory-display.util';
 import { bindConfirmEscape, focusInventoryElement } from '../core/inventory-confirm-escape';
 import {
@@ -47,6 +50,8 @@ import { InventoryToastStackComponent } from './inventory-toast-stack.component'
     InventoryStepperComponent,
     InventoryConfirmSummaryComponent,
     InventoryToastStackComponent,
+
+    FormActionsComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './inventory-stocktake-drawer.component.html',
@@ -56,6 +61,7 @@ export class InventoryStocktakeDrawerComponent {
   private i18n = inject(I18nService);
   private errors = inject(InventoryErrorMapper);
   private toast = inject(InventoryToastService);
+  private ctx = inject(InventoryWorkingContextService);
   private state = inject(InventoryListStateService);
   private destroyRef = inject(DestroyRef);
 
@@ -63,11 +69,13 @@ export class InventoryStocktakeDrawerComponent {
   readonly canManage = input(false);
   readonly canApprove = input(false);
   readonly canAudit = input(false);
+  readonly canCreate = input(false);
 
   readonly close = output<void>();
   readonly saved = output<void>();
   readonly openAudit = output<string>();
   readonly voucherOpen = output<{ voucherType: string; id: string }>();
+  readonly createNext = output<{ kind: 'stocktake'; warehouseCode: string }>();
 
   readonly sessionState = signal<StocktakeDto | null>(null);
   readonly lines = signal<StocktakeLineDto[]>([]);
@@ -655,5 +663,26 @@ export class InventoryStocktakeDrawerComponent {
   private rawParams(err: ApiErrorResponse): Record<string, unknown> {
     const params = err?.params;
     return params && typeof params === 'object' ? (params as Record<string, unknown>) : {};
+  }
+
+  private createNextEmitted = false;
+
+  /** DES-UI-S13-005 §4.4 — warehouse code for "new voucher for the same warehouse". */
+  createNextWarehouseCode(): string {
+    const data = this.sessionState() ?? this.session();
+    const raw = String((data as any)?.warehouse_code || this.ctx.effectiveCode() || '').trim();
+    return raw;
+  }
+
+  canCreateNext(): boolean {
+    return this.canCreate() && Boolean(this.createNextWarehouseCode());
+  }
+
+  emitCreateNext(): void {
+    if (this.createNextEmitted || !this.canCreateNext()) {
+      return;
+    }
+    this.createNextEmitted = true;
+    this.createNext.emit({ kind: 'stocktake', warehouseCode: this.createNextWarehouseCode() });
   }
 }

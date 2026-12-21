@@ -9,6 +9,8 @@
 | Đọc trước / đọc tiếp | Đọc trước: [CONF-S13-005](../../04_confirmation/05_CONF-S13-005_inventory_feedback_scope_and_ac.md), [SOL-S13-003](../../05_solutions/10_SOL-S13-003_inventory_feedback_solution.md), [ADR-S13-008](../../05_solutions/11_ADR-S13-008_map_grid_migration_and_third_party.md), [ADR-S13-009](../../05_solutions/12_ADR-S13-009_session_refresh_sliding_rotation.md), [ADR-S13-010](../../05_solutions/13_ADR-S13-010_shared_ui_table_error_detail_page_size.md), [DES-API-S13-004](../api/04_DES-API-S13-004_inventory_feedback_api.md), [DES-ARCH-S13-003](../architecture/03_DES-ARCH-S13-003_inventory_feedback_architecture.md), [DES-UI-S13-002](./02_DES-UI-S13-002_inventory_rework4_ux_ui.md). Đọc tiếp: [TRACE-S13-001](../01_TRACE-S13-001_ac_traceability.md) 0.3 |
 
 > Tài liệu là **thiết kế** (chưa triển khai/kiểm chứng). Mọi hành vi Desktop `1440×1000` / Mobile `390×844`, `overflow=0`, touch `>=40px`, 0 `console.error`, ảnh TR sẽ do Dev/QA kiểm chứng sau PM gate DES. Không sửa code/rule/item/TR trong bước Architect.
+>
+> **Addendum 2026-12-21:** quy chuẩn dùng chung Screen Header / Information Copy / Filter & Toolbar / Form Layout cho `BUG-790..793` (Follow-up 4) được thiết kế tại [DES-UI-S13-004](./04_DES-UI-S13-004_shared_screen_header_filter_toolbar_form_layout.md); tài liệu này giữ nguyên lịch sử và phạm vi Rework 5, không thay đổi các quyết định đã nêu.
 
 ---
 

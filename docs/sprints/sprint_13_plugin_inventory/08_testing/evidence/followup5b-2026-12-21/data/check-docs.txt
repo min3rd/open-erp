@@ -1,0 +1,8 @@
+# QA Sprint 13 follow-up 5B/TR 8.11 — 2026-12-22 — sdlc-qa — node .agents/skills/sdlc-workflow/scripts/check-docs.mjs docs/sprints/sprint_13_plugin_inventory docs/06_user_guides/sprint_13_inventory_user_guide.md — EXIT 0
+{
+  "markdownFiles": 305,
+  "checkedLinks": 6370,
+  "checkedItems": 922,
+  "checkedDocumentIds": 242,
+  "errors": []
+}

@@ -17,6 +17,11 @@ import {
   SharpTextareaComponent,
   SharpToggleComponent,
   TranslatePipe
+,
+  FormActionsComponent,
+  FormGridComponent,
+  FormSectionComponent,
+  InputGroupComponent
 } from '@shared';
 import {
   CatalogAdminService,
@@ -48,6 +53,11 @@ import {
     SharpTextareaComponent,
     SharpToggleComponent,
     TranslatePipe
+  ,
+    FormActionsComponent,
+    FormGridComponent,
+    FormSectionComponent,
+    InputGroupComponent
   ],
   templateUrl: './catalog-item-drawer.component.html'
 })

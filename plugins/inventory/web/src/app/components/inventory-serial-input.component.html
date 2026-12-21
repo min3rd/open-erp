@@ -1,6 +1,6 @@
 <div class="inventory-serial flex min-w-0 flex-col gap-1">
-  <label [for]="inputId()" class="text-[11px] font-medium text-muted">{{ 'inventory.col.serial' | translate }}</label>
-  <div class="flex min-w-0 flex-wrap items-center gap-1">
+  <label [for]="inputId()" class="flex h-4 items-center gap-1 text-[11px] font-medium leading-4 text-muted">{{ 'inventory.col.serial' | translate }}</label>
+  <div class="flex min-w-0 items-stretch gap-1.5">
     <input
       [id]="inputId()"
       type="text"
@@ -9,9 +9,11 @@
       [attr.placeholder]="'inventory.field.serial_scan_placeholder' | translate"
       [value]="query()"
       [disabled]="disabled()"
+      [attr.aria-invalid]="(internalError() || error()) ? true : null"
+      [attr.aria-describedby]="(internalError() || error()) ? inputId() + '-error' : null"
       (input)="onInput($event)"
       (keydown)="onKeydown($event)"
-      class="h-8 min-w-[8rem] flex-1 rounded-none border border-default bg-surface px-1.5 py-1 text-xs text-ink"
+      class="h-10 min-w-0 flex-1 rounded-none border border-default bg-surface px-1.5 py-1 text-xs text-ink sm:h-8"
     />
     <app-sharp-button
       [buttonId]="inputId() + '-add'"

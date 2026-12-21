@@ -1,0 +1,130 @@
+{
+ "at": "2026-12-21T12:40:06.667Z",
+ "checks": {
+  "workflow_scroll_840x560": {
+   "viewport": "840x560",
+   "path": "/settings/apps/workflow",
+   "initial": {
+    "ch": 251,
+    "sh": 474,
+    "oy": "auto",
+    "top": 0,
+    "max": 223,
+    "rect": {
+     "x": 268,
+     "y": 297,
+     "w": 560,
+     "h": 251
+    }
+   },
+   "wheelSteps": [
+    {
+     "top": 223,
+     "max": 223
+    }
+   ],
+   "after": {
+    "main": {
+     "ch": 251,
+     "sh": 474,
+     "oy": "auto",
+     "top": 120,
+     "max": 223,
+     "rect": {
+      "x": 268,
+      "y": 297,
+      "w": 560,
+      "h": 251
+     }
+    },
+    "overflowPx": 0,
+    "extra": {
+     "scrollCh": 254,
+     "scrollSh": 254,
+     "oy": "auto",
+     "rows": 1
+    }
+   },
+   "links": {
+    "count": 2,
+    "allVersioned": true,
+    "unversioned": 0
+   },
+   "reqs": {
+    "count": 2,
+    "versioned": true,
+    "unversioned": 0
+   },
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "failedRequests": [],
+   "writes": [],
+   "pass": true
+  },
+  "form_scroll_840x560": {
+   "viewport": "840x560",
+   "path": "/settings/apps/form",
+   "initial": {
+    "ch": 251,
+    "sh": 449,
+    "oy": "auto",
+    "top": 0,
+    "max": 198,
+    "rect": {
+     "x": 268,
+     "y": 297,
+     "w": 560,
+     "h": 251
+    }
+   },
+   "wheelSteps": [
+    {
+     "top": 198,
+     "max": 198
+    }
+   ],
+   "after": {
+    "main": {
+     "ch": 251,
+     "sh": 449,
+     "oy": "auto",
+     "top": 100,
+     "max": 198,
+     "rect": {
+      "x": 268,
+      "y": 297,
+      "w": 560,
+      "h": 251
+     }
+    },
+    "overflowPx": 0,
+    "extra": {
+     "scrollCh": 254,
+     "scrollSh": 411,
+     "oy": "auto"
+    }
+   },
+   "links": {
+    "count": 2,
+    "allVersioned": true,
+    "unversioned": 0
+   },
+   "reqs": {
+    "count": 2,
+    "versioned": true,
+    "unversioned": 0
+   },
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "failedRequests": [],
+   "writes": [],
+   "pass": true
+  }
+ },
+ "shots": [
+  "evidence/followup4-2026-12-21/f05-regression/840x560/06-workflow-scroll-840x560.png",
+  "evidence/followup4-2026-12-21/f05-regression/840x560/07-form-scroll-840x560.png"
+ ]
+}

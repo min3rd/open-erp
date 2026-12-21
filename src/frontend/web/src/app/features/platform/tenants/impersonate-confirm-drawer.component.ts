@@ -11,6 +11,10 @@ import {
   SharpInputComponent,
   SharpTextareaComponent,
   TranslatePipe
+,
+  FormActionsComponent,
+  FormGridComponent,
+  SharpToggleComponent
 } from '@shared';
 
 import { PlatformService } from '../../../core/services/platform.service';
@@ -26,6 +30,10 @@ import { PlatformService } from '../../../core/services/platform.service';
     SharpTextareaComponent,
     SharpButtonComponent,
     TranslatePipe
+  ,
+    FormActionsComponent,
+    FormGridComponent,
+    SharpToggleComponent
   ],
   templateUrl: './impersonate-confirm-drawer.component.html'
 })

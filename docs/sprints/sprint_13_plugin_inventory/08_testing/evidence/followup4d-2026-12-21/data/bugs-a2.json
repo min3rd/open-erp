@@ -1,0 +1,182 @@
+{
+ "at": "2026-12-21T15:05:42.581Z",
+ "cases": {
+  "1440x1000": {
+   "vp": "1440x1000",
+   "trigger": "add-source",
+   "tabState": {
+    "url": "/settings/apps/document-template/studio/b6b44a4a-1a33-42b7-9494-c7a63c2436e5?studioTab=sources",
+    "addVisible": true,
+    "editVisible": false,
+    "sourceItems": [],
+    "bodyTextSample": "ERP OPEN-ERP / QA S22 Demo TENANT_ADMIN Q QA Admin CÀI ĐẶT QUẢN TRỊ Quản Lý Vai Trò & Phân Quyền DỮ LIỆU HỆ THỐNG Chấm công & Bảng công Danh mục Thiết kế & Kết xuất Tài liệu Nhân sự Biểu mẫu động Thông báo QUẢN LÝ KHO Of",
+    "textHasUndefined": false,
+    "overflowPx": 0
+   },
+   "opened": {
+    "url": "/settings/apps/document-template/studio/b6b44a4a-1a33-42b7-9494-c7a63c2436e5?studioTab=sources&drawer=source-editor&step=1",
+    "drawerPresent": true,
+    "visible": true,
+    "inputs": 1,
+    "buttons": 17,
+    "under40": 14,
+    "sizes": [
+     32,
+     24,
+     28,
+     28,
+     28,
+     28,
+     28,
+     32,
+     82,
+     82,
+     82,
+     82
+    ],
+    "overflowPx": 0,
+    "textHasUndefined": false,
+    "textSample": "THÊM NGUỒN DỮ LIỆU 1 Chọn nguồn 2 Định danh 3 Ánh xạ trường 4 Liên kết & giới hạn 5 Kiểm tra Nhân viên MỘT BẢN GHI Thực thể Quá trình công tác NHIỀU BẢN GHI Thực thể Chi nhánh NHIỀU BẢN GHI Thực thể P",
+    "calls": [],
+    "rawCalls": [],
+    "shot": "evidence/followup4d-2026-12-21/f06-bug-verify/1440x1000/795-source-editor-drawer.png"
+   },
+   "dataSourcesCalls": [
+    {
+     "s": 200,
+     "path": "/api/v1/doctpl/templates/<id>/versions/<id>/data-sources",
+     "q": "?size=200"
+    },
+    {
+     "s": 200,
+     "path": "/api/v1/doctpl/templates/<id>/versions/<id>/data-sources",
+     "q": "?size=200"
+    }
+   ],
+   "badVersionCalls": 0,
+   "calls405": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "pass": true
+  },
+  "840x700": {
+   "vp": "840x700",
+   "trigger": "add-source",
+   "tabState": {
+    "url": "/settings/apps/document-template/studio/b6b44a4a-1a33-42b7-9494-c7a63c2436e5?studioTab=sources",
+    "addVisible": true,
+    "editVisible": false,
+    "sourceItems": [],
+    "bodyTextSample": "ERP OPEN-ERP CÀI ĐẶT QUẢN TRỊ Quản Lý Vai Trò & Phân Quyền DỮ LIỆU HỆ THỐNG Chấm công & Bảng công Danh mục Thiết kế & Kết xuất Tài liệu Nhân sự Biểu mẫu động Thông báo QUẢN LÝ KHO Office WebApp Cơ Cấu Tổ Chức Quy trình p",
+    "textHasUndefined": false,
+    "overflowPx": 0
+   },
+   "opened": {
+    "url": "/settings/apps/document-template/studio/b6b44a4a-1a33-42b7-9494-c7a63c2436e5?studioTab=sources&drawer=source-editor&step=1",
+    "drawerPresent": true,
+    "visible": true,
+    "inputs": 1,
+    "buttons": 17,
+    "under40": 14,
+    "sizes": [
+     32,
+     24,
+     28,
+     28,
+     28,
+     28,
+     28,
+     32,
+     82,
+     82,
+     82,
+     82
+    ],
+    "overflowPx": 0,
+    "textHasUndefined": false,
+    "textSample": "THÊM NGUỒN DỮ LIỆU 1 Chọn nguồn 2 Định danh 3 Ánh xạ trường 4 Liên kết & giới hạn 5 Kiểm tra Nhân viên MỘT BẢN GHI Thực thể Quá trình công tác NHIỀU BẢN GHI Thực thể Chi nhánh NHIỀU BẢN GHI Thực thể P",
+    "calls": [],
+    "rawCalls": [],
+    "shot": "evidence/followup4d-2026-12-21/f06-bug-verify/840x700/795-source-editor-drawer.png"
+   },
+   "dataSourcesCalls": [
+    {
+     "s": 200,
+     "path": "/api/v1/doctpl/templates/<id>/versions/<id>/data-sources",
+     "q": "?size=200"
+    },
+    {
+     "s": 200,
+     "path": "/api/v1/doctpl/templates/<id>/versions/<id>/data-sources",
+     "q": "?size=200"
+    }
+   ],
+   "badVersionCalls": 0,
+   "calls405": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "pass": true
+  },
+  "390x844": {
+   "vp": "390x844",
+   "trigger": "mobile-add-source",
+   "tabState": {
+    "url": "/settings/apps/document-template/studio/b6b44a4a-1a33-42b7-9494-c7a63c2436e5?studioTab=sources",
+    "addVisible": false,
+    "editVisible": false,
+    "sourceItems": [],
+    "bodyTextSample": "ERP Menu MẪU QA S22 Trình duyệt DOANH NGHIỆP ĐÃ PHÁT HÀNH QA_S22_TEMPLATE v1 · A4 v1 · Đã phát hành Nguồn dữ liệu Thêm nguồn Chưa có nguồn dữ liệu",
+    "textHasUndefined": false,
+    "overflowPx": 0
+   },
+   "opened": {
+    "url": "/settings/apps/document-template/studio/b6b44a4a-1a33-42b7-9494-c7a63c2436e5?studioTab=sources&drawer=source-editor&step=1",
+    "drawerPresent": true,
+    "visible": true,
+    "inputs": 1,
+    "buttons": 17,
+    "under40": 0,
+    "sizes": [
+     40,
+     40,
+     40,
+     40,
+     40,
+     40,
+     40,
+     40,
+     57,
+     57,
+     57,
+     57
+    ],
+    "overflowPx": 0,
+    "textHasUndefined": false,
+    "textSample": "THÊM NGUỒN DỮ LIỆU 1 2 3 4 5 Nhân viên MỘT BẢN GHI Thực thể Quá trình công tác NHIỀU BẢN GHI Thực thể Chi nhánh NHIỀU BẢN GHI Thực thể Phản hồi biểu mẫu MỘT BẢN GHI Biểu mẫu Tệp đính kèm biểu mẫu NHIỀ",
+    "calls": [],
+    "rawCalls": [],
+    "shot": "evidence/followup4d-2026-12-21/f06-bug-verify/390x844/795-source-editor-drawer.png"
+   },
+   "dataSourcesCalls": [
+    {
+     "s": 200,
+     "path": "/api/v1/doctpl/templates/<id>/versions/<id>/data-sources",
+     "q": "?size=200"
+    },
+    {
+     "s": 200,
+     "path": "/api/v1/doctpl/templates/<id>/versions/<id>/data-sources",
+     "q": "?size=200"
+    }
+   ],
+   "badVersionCalls": 0,
+   "calls405": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "pass": true
+  }
+ }
+}

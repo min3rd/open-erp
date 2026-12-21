@@ -11,6 +11,11 @@ import {
   SharpInputComponent,
   SharpSelectComponent,
   TranslatePipe,
+
+  FormActionsComponent,
+  FormGridComponent,
+  FormSectionComponent,
+  InputGroupComponent
 } from '@shared';
 import {
   InventoryApiService,
@@ -18,6 +23,8 @@ import {
   SkuUomDto,
 } from '../core/inventory-api.service';
 import { InventoryListStateService } from '../core/inventory-list-state.service';
+import { InventoryWorkingContextService } from '../core/inventory-working-context.service';
+import { sanitizeBaseUomCode } from '../core/inventory-working-context';
 import { InventoryErrorMapper } from '../core/inventory-error.mapper';
 import { InventoryToastService } from '../core/inventory-toast.service';
 import { formatQty } from '../core/inventory-display.util';
@@ -47,6 +54,11 @@ interface ExtraUomRow {
     TranslatePipe,
     InventoryConfirmSummaryComponent,
     InventoryToastStackComponent,
+
+    FormActionsComponent,
+    FormGridComponent,
+    FormSectionComponent,
+    InputGroupComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './inventory-sku-drawer.component.html',
@@ -57,6 +69,7 @@ export class InventorySkuDrawerComponent {
   private errors = inject(InventoryErrorMapper);
   private toast = inject(InventoryToastService);
   private state = inject(InventoryListStateService);
+  private ctx = inject(InventoryWorkingContextService);
   private destroyRef = inject(DestroyRef);
 
   readonly mode = input<'create' | 'detail'>('detail');
@@ -149,6 +162,10 @@ export class InventorySkuDrawerComponent {
     this.minQty.set('0');
     this.maxQty.set('');
     this.safetyStock.set('0');
+    const remembered = sanitizeBaseUomCode(this.ctx.readDefaults().baseUomCode);
+    if (remembered) {
+      this.baseUomCode.set(remembered);
+    }
   }
 
   private loadUoms(skuId: string): void {
@@ -357,6 +374,7 @@ export class InventorySkuDrawerComponent {
     }).subscribe({
       next: (res) => {
         this.busy.set(false);
+        this.ctx.recordSkuCreated(this.baseUomCode().trim());
         this.toast.notify('success', 'inventory.toast.sku_saved');
         this.saved.emit();
         const id = res.data?.id;

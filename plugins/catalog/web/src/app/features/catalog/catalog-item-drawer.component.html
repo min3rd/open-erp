@@ -50,7 +50,7 @@
     }
 
     @if (activeTab() === 'info') {
-      <div class="grid grid-cols-2 gap-2">
+      <app-form-grid gridId="catalog-item-drawer-grid-1" columns="2">
         <app-sharp-input
           [inputId]="'catalog-item-drawer-inp-1'"
           [label]="'CATALOG_ITEM_FIELD_CODE' | translate"
@@ -86,7 +86,7 @@
           [value]="status()"
           (valueChange)="status.set($any($event))"
         />
-      </div>
+      </app-form-grid>
 
       <app-sharp-textarea
         [inputId]="'catalog-item-drawer-txt-1'"
@@ -97,20 +97,17 @@
       />
 
       @if (fields().length) {
-        <div class="space-y-2 border-t border-default pt-2">
-          <h3 class="text-[10px] font-semibold uppercase tracking-wider text-muted">{{ 'CATALOG_ITEM_ATTRIBUTES_TITLE' | translate }}</h3>
-          <div class="grid grid-cols-2 gap-2">
+        <app-form-section sectionId="catalog-item-drawer-attributes" titleKey="CATALOG_ITEM_ATTRIBUTES_TITLE" class="border-t border-default pt-2">
+          <app-form-grid gridId="catalog-item-drawer-grid-2" columns="2">
             @for (field of fields(); track field.key) {
               @if (field.type === 'BOOLEAN') {
-                <label class="flex items-center gap-1.5 px-1.5 py-1 border border-default text-[11px]">
-                  <app-sharp-toggle
-                    [buttonId]="'catalog-item-drawer-tgl-' + field.key + '-1'"
-                    [checked]="attrBoolean(field.key)"
-                    [ariaLabel]="field.label_key | translate"
-                    (checkedChange)="setAttrBoolean(field.key, $event)"
-                  />
-                  {{ field.label_key | translate }}
-                </label>
+                <app-sharp-toggle
+                  [buttonId]="'catalog-item-drawer-tgl-' + field.key + '-1'"
+                  [label]="field.label_key | translate"
+                  [checked]="attrBoolean(field.key)"
+                  size="touch"
+                  (checkedChange)="setAttrBoolean(field.key, $event)"
+                />
               } @else {
                 <app-sharp-input
                   [inputId]="'catalog-item-drawer-inp-' + field.key + '-5'"
@@ -122,8 +119,8 @@
                 />
               }
             }
-          </div>
-        </div>
+          </app-form-grid>
+        </app-form-section>
       }
     } @else if (activeRelation(); as relation) {
       @if (relationError()) {
@@ -132,25 +129,28 @@
         </div>
       }
 
-      <section class="space-y-1 border border-default p-1.5">
-        <h3 class="text-[10px] font-semibold uppercase tracking-wider text-muted">{{ 'CATALOG_DETAIL_PARENTS' | translate }}</h3>
-        <div class="flex flex-wrap items-end gap-1 border-b border-default pb-1">
+      <app-form-section sectionId="catalog-item-drawer-parents" titleKey="CATALOG_DETAIL_PARENTS" class="border border-default p-1.5">
+        <app-input-group hostId="catalog-item-drawer-parent-new-group">
           <app-sharp-input
+            class="min-w-0 flex-1"
             [inputId]="'catalog-item-drawer-inp-6'"
             [label]="'CATALOG_TYPE_ADD' | translate"
             [value]="parentNewCode()"
+            [reserveErrorSpace]="false"
             (valueChange)="parentNewCode.set($event)"
           />
           <app-sharp-input
+            class="min-w-0 flex-1"
             [inputId]="'catalog-item-drawer-inp-7'"
             [label]="'CATALOG_ITEM_FIELD_NAME' | translate"
             [value]="parentNewName()"
+            [reserveErrorSpace]="false"
             (valueChange)="parentNewName.set($event)"
           />
-          <app-sharp-button [buttonId]="'catalog-item-drawer-btn-1'" size="sm" variant="secondary" [loading]="relationBusy()" (clicked)="requestParentType(relation)">
+          <app-sharp-button input-group-action [buttonId]="'catalog-item-drawer-btn-1'" size="sm" variant="secondary" shape="sharp" [loading]="relationBusy()" (clicked)="requestParentType(relation)">
             {{ 'CATALOG_TYPE_ADD_PARENT' | translate }}
           </app-sharp-button>
-        </div>
+        </app-input-group>
         @if (parentsFor(relation).length) {
           <table class="w-full text-[11px]">
             <tbody>
@@ -159,9 +159,15 @@
                   <td class="px-1 py-0.5 font-mono">{{ parent.code }}</td>
                   <td class="px-1 py-0.5">{{ parent.name }}</td>
                   <td class="px-1 py-0.5 text-end">
-                    <button type="button" class="text-[10px] underline text-rose-600" (click)="removeLink(parent)">
+                    <app-sharp-button
+                      [buttonId]="'catalog-item-drawer-btn-remove-parent-' + parent.edge_id"
+                      size="sm"
+                      variant="ghost"
+                      shape="sharp"
+                      (clicked)="removeLink(parent)"
+                    >
                       {{ 'CATALOG_DETAIL_REMOVE_RELATION' | translate }}
-                    </button>
+                    </app-sharp-button>
                   </td>
                 </tr>
               }
@@ -170,9 +176,10 @@
         } @else {
           <p class="text-[11px] text-muted">{{ 'CATALOG_DETAIL_NO_PARENTS' | translate }}</p>
         }
-        <div class="flex flex-wrap items-end gap-1 pt-1">
+        <app-input-group hostId="catalog-item-drawer-parent-add-group">
           @if (parentOptions(relation).length > 1) {
             <app-sharp-select
+              class="min-w-0 flex-1"
               [inputId]="'catalog-item-drawer-sel-2'"
               [label]="'CATALOG_EDGE_FIELD_PARENT_TYPE' | translate"
               [options]="parentOptions(relation)"
@@ -182,38 +189,44 @@
           }
           @if (parentTypeOf(relation)) {
             <app-catalog-picker
+              class="min-w-0 flex-1"
               [inputId]="'catalog-item-drawer-picker-1'"
               [typeCode]="parentTypeOf(relation)"
               [mode]="'single'"
+              [label]="'CATALOG_EDGE_FIELD_PARENT' | translate"
               [placeholderKey]="'CATALOG_EDGE_SELECT_PARENT'"
+              [reserveErrorSpace]="false"
               (selectionChange)="onParentPicked($event)"
             />
           }
-          <app-sharp-button [buttonId]="'catalog-item-drawer-btn-2'" size="sm" [loading]="relationBusy()" (clicked)="addParent(relation)">
+          <app-sharp-button input-group-action [buttonId]="'catalog-item-drawer-btn-2'" size="sm" shape="sharp" [loading]="relationBusy()" (clicked)="addParent(relation)">
             {{ 'CATALOG_DETAIL_ADD_PARENT' | translate }}
           </app-sharp-button>
-        </div>
-      </section>
+        </app-input-group>
+      </app-form-section>
 
-      <section class="space-y-1 border border-default p-1.5">
-        <h3 class="text-[10px] font-semibold uppercase tracking-wider text-muted">{{ 'CATALOG_DETAIL_CHILDREN' | translate }}</h3>
-        <div class="flex flex-wrap items-end gap-1 border-b border-default pb-1">
+      <app-form-section sectionId="catalog-item-drawer-children" titleKey="CATALOG_DETAIL_CHILDREN" class="border border-default p-1.5">
+        <app-input-group hostId="catalog-item-drawer-child-new-group">
           <app-sharp-input
+            class="min-w-0 flex-1"
             [inputId]="'catalog-item-drawer-inp-8'"
             [label]="'CATALOG_TYPE_ADD' | translate"
             [value]="childNewCode()"
+            [reserveErrorSpace]="false"
             (valueChange)="childNewCode.set($event)"
           />
           <app-sharp-input
+            class="min-w-0 flex-1"
             [inputId]="'catalog-item-drawer-inp-9'"
             [label]="'CATALOG_ITEM_FIELD_NAME' | translate"
             [value]="childNewName()"
+            [reserveErrorSpace]="false"
             (valueChange)="childNewName.set($event)"
           />
-          <app-sharp-button [buttonId]="'catalog-item-drawer-btn-3'" size="sm" variant="secondary" [loading]="relationBusy()" (clicked)="requestChildType(relation)">
+          <app-sharp-button input-group-action [buttonId]="'catalog-item-drawer-btn-3'" size="sm" variant="secondary" shape="sharp" [loading]="relationBusy()" (clicked)="requestChildType(relation)">
             {{ 'CATALOG_TYPE_ADD_CHILD' | translate }}
           </app-sharp-button>
-        </div>
+        </app-input-group>
 
         @for (group of childGroups(relation); track group.typeCode) {
           @let gkey = groupKey(relation, group.typeCode);
@@ -229,24 +242,31 @@
               </button>
             </div>
             @if (quickOpen(gkey)) {
-              <div class="flex flex-wrap items-end gap-1 border-t border-default p-1">
-                <app-sharp-input
-                  [inputId]="'catalog-item-drawer-inp-' + group.typeCode + '-10'"
-                  [label]="'CATALOG_ITEM_FIELD_CODE' | translate"
-                  [value]="quickCode(gkey)"
-                  (valueChange)="setQuick(gkey, 'code', $event)"
-                />
-                <app-sharp-input
-                  [inputId]="'catalog-item-drawer-inp-' + group.typeCode + '-11'"
-                  [label]="'CATALOG_ITEM_FIELD_NAME' | translate"
-                  [value]="quickName(gkey)"
-                  (valueChange)="setQuick(gkey, 'name', $event)"
-                />
-                <app-sharp-button
-                  [buttonId]="'catalog-item-drawer-btn-' + group.typeCode + '-4'" size="sm" variant="secondary" [loading]="relationBusy()"
-                  (clicked)="quickCreateGroupChild(relation, group.typeCode, gkey)">
-                  {{ 'CATALOG_ITEM_QUICK_ADD' | translate }}
-                </app-sharp-button>
+              <div class="border-t border-default p-1">
+                <app-input-group [hostId]="'catalog-item-drawer-quick-group-' + group.typeCode">
+                  <app-sharp-input
+                    class="min-w-0 flex-1"
+                    [inputId]="'catalog-item-drawer-inp-' + group.typeCode + '-10'"
+                    [label]="'CATALOG_ITEM_FIELD_CODE' | translate"
+                    [value]="quickCode(gkey)"
+                    [reserveErrorSpace]="false"
+                    (valueChange)="setQuick(gkey, 'code', $event)"
+                  />
+                  <app-sharp-input
+                    class="min-w-0 flex-1"
+                    [inputId]="'catalog-item-drawer-inp-' + group.typeCode + '-11'"
+                    [label]="'CATALOG_ITEM_FIELD_NAME' | translate"
+                    [value]="quickName(gkey)"
+                    [reserveErrorSpace]="false"
+                    (valueChange)="setQuick(gkey, 'name', $event)"
+                  />
+                  <app-sharp-button
+                    input-group-action
+                    [buttonId]="'catalog-item-drawer-btn-' + group.typeCode + '-4'" size="sm" variant="secondary" shape="sharp" [loading]="relationBusy()"
+                    (clicked)="quickCreateGroupChild(relation, group.typeCode, gkey)">
+                    {{ 'CATALOG_ITEM_QUICK_ADD' | translate }}
+                  </app-sharp-button>
+                </app-input-group>
               </div>
             }
             @if (!groupStateFor(gkey).collapsed) {
@@ -258,9 +278,15 @@
                         <td class="px-1 py-0.5 font-mono">{{ child.code }}</td>
                         <td class="px-1 py-0.5">{{ child.name }}</td>
                         <td class="px-1 py-0.5 text-end">
-                          <button type="button" class="text-[10px] underline text-rose-600" (click)="removeLink(child)">
+                          <app-sharp-button
+                            [buttonId]="'catalog-item-drawer-btn-remove-child-' + child.edge_id"
+                            size="sm"
+                            variant="ghost"
+                            shape="sharp"
+                            (clicked)="removeLink(child)"
+                          >
                             {{ 'CATALOG_DETAIL_REMOVE_RELATION' | translate }}
-                          </button>
+                          </app-sharp-button>
                         </td>
                       </tr>
                     }
@@ -283,9 +309,10 @@
           </div>
         }
 
-        <div class="flex flex-wrap items-end gap-1 pt-1">
+        <app-input-group hostId="catalog-item-drawer-child-add-group">
           @if (childOptions(relation).length > 1) {
             <app-sharp-select
+              class="min-w-0 flex-1"
               [inputId]="'catalog-item-drawer-sel-3'"
               [label]="'CATALOG_EDGE_FIELD_CHILD_TYPE' | translate"
               [options]="childOptions(relation)"
@@ -295,27 +322,32 @@
           }
           @if (childTypeOf(relation)) {
             <app-catalog-picker
+              class="min-w-0 flex-1"
               [inputId]="'catalog-item-drawer-picker-2'"
               [typeCode]="childTypeOf(relation)"
               [mode]="'single'"
+              [label]="'CATALOG_EDGE_FIELD_CHILD' | translate"
               [placeholderKey]="'CATALOG_EDGE_SELECT_CHILD'"
+              [reserveErrorSpace]="false"
               (selectionChange)="onChildPicked($event)"
             />
           }
-          <app-sharp-button [buttonId]="'catalog-item-drawer-btn-5'" size="sm" [loading]="relationBusy()" (clicked)="addChild(relation)">
+          <app-sharp-button input-group-action [buttonId]="'catalog-item-drawer-btn-5'" size="sm" shape="sharp" [loading]="relationBusy()" (clicked)="addChild(relation)">
             {{ 'CATALOG_EDGE_ADD_CHILD' | translate }}
           </app-sharp-button>
-        </div>
-      </section>
+        </app-input-group>
+      </app-form-section>
     }
   </div>
 
-  <div drawer-footer class="flex items-center gap-2">
+  <div drawer-footer>
+    <app-form-actions actionsId="catalog-item-drawer-actions">
     <app-sharp-button [buttonId]="'catalog-item-drawer-btn-6'" variant="secondary" size="sm" (clicked)="close.emit()">
       {{ 'COMMON_CANCEL' | translate }}
     </app-sharp-button>
     <app-sharp-button [buttonId]="'catalog-item-drawer-btn-7'" size="sm" [loading]="saving()" (clicked)="save()">
       {{ 'COMMON_SAVE' | translate }}
     </app-sharp-button>
+      </app-form-actions>
   </div>
 </app-drawer>

@@ -1,0 +1,44 @@
+{
+ "at": "2026-12-21T20:05:05.334Z",
+ "command": "mvn -f plugins/pom.xml -pl catalog test",
+ "exitCode": 0,
+ "build": "BUILD SUCCESS",
+ "testsRun": 4,
+ "failures": 0,
+ "errors": 0,
+ "skipped": 0,
+ "testClasses": [
+  {
+   "name": "com.vn9melody.openerp.plugins.catalog.CatalogRelationFilterIntegrationTest",
+   "tests": 1,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "seconds": 73.15
+  },
+  {
+   "name": "com.vn9melody.openerp.plugins.catalog.CatalogCrossPluginManifestTest",
+   "tests": 3,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "seconds": 0.152
+  }
+ ],
+ "database": "PostgreSQL thật — DB riêng openerp_test_s13_5b_catalog (recreate + Flyway migrate từ src/backend/src/main/resources/db/migration; không chạm DB openerp của app)",
+ "redis": "Redis thật — localhost:6379 DB 1",
+ "h2Mock": false,
+ "assertionCoverageReadFromTestSource": [
+  "4 enum HIERARCHY/CLASSIFICATION/ALLOCATION/CUSTOM -> 200 success CATALOG_ITEM_FETCH_SUCCESS, page=0 size=10 total_pages>=1",
+  "HIERARCHY -> total_items=2 items=[HA-*, HI-*]",
+  "status=ACTIVE -> total_items=1 items=[HA-*]; status=INACTIVE -> total_items=1 items=[HI-*]",
+  "relation_type=HIERARCHY&status=ACTIVE&page=0&size=1 -> 1 item HA-*, total_items=1, total_pages=1",
+  "invalid NOT_A_RELATION -> 400 success=false code=VALIDATION_FAILED errors[0].field=relation_type code=VALIDATION_INVALID params.field=relation_type timestamp present, no localized \"Không\"",
+  "invalid BOGUS + status=ACTIVE -> 400 VALIDATION_FAILED errors[0].field=relation_type"
+ ],
+ "notes": [
+  "QA tự chạy lại lệnh trên, không chỉ đọc báo cáo Dev.",
+  "Log có 1 dòng boot harness \"Tenant-scoped connection requires an active JTA transaction\" (Log4j2/SimpleLogger + Flyway extension already exists warning); không làm fail assertion nào.",
+  "Test harness dùng DB test riêng, không xóa/reset DB app/Redis app."
+ ]
+}

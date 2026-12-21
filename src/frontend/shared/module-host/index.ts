@@ -1,4 +1,5 @@
 export * from './module-key';
+export * from './module-build-token';
 export * from './module-host.model';
 export * from './module-host.service';
 export * from './module-host.tokens';

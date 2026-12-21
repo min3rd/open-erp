@@ -95,7 +95,8 @@
     }
   </div>
 
-  <div drawer-footer class="flex items-center gap-2">
+  <div drawer-footer>
+    <app-form-actions actionsId="inventory-audit-drawer-actions">
     <app-sharp-button
       [buttonId]="idPrefix() + '-close'"
       size="sm"
@@ -105,5 +106,6 @@
     >
       {{ 'COMMON_CLOSE' | translate }}
     </app-sharp-button>
+      </app-form-actions>
   </div>
 </app-drawer>

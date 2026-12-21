@@ -1,15 +1,39 @@
 <div class="space-y-1">
-  @if (label()) {
-    <label [attr.for]="controlId()" class="block text-[11px] font-medium text-ink">
-      {{ label() }}
-      @if (required()) {
-        <span class="text-red-500">*</span>
+  @if (label() || hint() || infoTooltipKey()) {
+    <div class="flex h-4 min-w-0 items-center justify-between gap-1">
+      <div class="flex min-w-0 flex-1 items-center gap-1">
+        @if (label()) {
+          <label
+            [attr.for]="controlId()"
+            class="min-w-0 truncate text-[11px] font-medium leading-4 text-ink"
+            [attr.title]="label()"
+          >
+            {{ label() }}
+            @if (required()) {
+              <span class="text-danger" aria-hidden="true">*</span>
+            }
+          </label>
+        }
+        @if (infoTooltipKey()) {
+          <app-info-tooltip
+            [infoId]="infoTooltipId()"
+            [tooltipKey]="infoTooltipKey()"
+          />
+        }
+      </div>
+      @if (hint()) {
+        <span
+          class="max-w-[55%] shrink-0 truncate text-[10px] leading-4 text-muted"
+          [attr.title]="hint()"
+        >{{ hint() }}</span>
       }
-    </label>
+    </div>
   }
   <textarea
     [attr.id]="controlId()"
     [attr.name]="controlId()"
+    [attr.aria-label]="ariaLabel() || null"
+    [attr.data-testid]="dataTestId() || null"
     [rows]="rows()"
     [placeholder]="placeholder()"
     [attr.maxlength]="maxlength() ?? null"
@@ -19,8 +43,8 @@
     [attr.aria-describedby]="hasError() && errorElementId() ? errorElementId() : null"
     [(ngModel)]="value"
     [ngModelOptions]="{ standalone: true }"
-    class="w-full px-2.5 py-1.5 text-xs bg-surface border rounded-control text-ink placeholder:text-muted focus:outline-none focus:ring-1 focus:ring-accent transition-colors resize-y"
-    [class.border-red-500]="hasError()"
+    class="min-h-10 w-full px-2.5 py-1.5 text-xs bg-surface border rounded-control text-ink placeholder:text-muted focus:outline-none focus:ring-1 focus:ring-accent transition-colors resize-y"
+    [class.border-danger]="hasError()"
     [class.border-default]="!hasError()"
     [class.opacity-60]="disabled()"
   ></textarea>

@@ -9,6 +9,9 @@ import {
   SharpButtonComponent,
   SharpInputComponent,
   TranslatePipe
+,
+  FormActionsComponent,
+  FormGridComponent
 } from '@shared';
 
 import { OrgService } from './org.service';
@@ -16,7 +19,10 @@ import { OrgService } from './org.service';
 @Component({
   selector: 'app-branch-form-drawer',
   standalone: true,
-  imports: [CommonModule, FormsModule, DrawerComponent, SharpInputComponent, SharpButtonComponent, TranslatePipe],
+  imports: [CommonModule, FormsModule, DrawerComponent, SharpInputComponent, SharpButtonComponent, TranslatePipe,
+    FormActionsComponent,
+    FormGridComponent
+  ],
   templateUrl: './branch-form-drawer.component.html'
 })
 export class BranchFormDrawerComponent {

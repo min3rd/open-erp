@@ -1,0 +1,333 @@
+{
+ "startedAt": "2026-12-21T17:46:01.566Z",
+ "checks": {
+  "fixture.branch_limited_server_guard_active": {
+   "ok": true,
+   "detail": {
+    "warehouseListStatus": 200,
+    "warehouseListed": true,
+    "forbiddenStatus": 403,
+    "forbiddenCode": "INV_WAREHOUSE_FORBIDDEN",
+    "allStatus": 200
+   }
+  },
+  "forbidden.memory_set_on_warehouses_screen": {
+   "ok": true,
+   "detail": {
+    "stored": "QA7-W-LIM-161566",
+    "urlAtSelect": "/settings/apps/inventory/warehouses?warehouse=QA7-W-LIM-161566"
+   }
+  },
+  "forbidden_memory.no_error_banner_or_message": {
+   "ok": true,
+   "detail": {
+    "ui": {
+     "url": "/settings/apps/inventory/home",
+     "chip": "Tất cả kho",
+     "picker": "",
+     "errorBanner": false,
+     "errorText": "",
+     "forbiddenBanner": false,
+     "bodyHasForbiddenMsg": false,
+     "bodyHasForbiddenCode": false,
+     "overviewCards": true
+    }
+   }
+  },
+  "forbidden_memory.fallback_ALL_clears_memory_url": {
+   "ok": true,
+   "detail": {
+    "url": "/settings/apps/inventory/home",
+    "chip": "Tất cả kho",
+    "stored": null
+   }
+  },
+  "forbidden_memory.one_trigger_403_then_single_retry_ALL": {
+   "ok": true,
+   "detail": {
+    "seq": [
+     "403:INV_WAREHOUSE_FORBIDDEN",
+     "200:INV_WORKSPACE_OVERVIEW_SUCCESS"
+    ],
+    "requests": [
+     {
+      "m": "GET",
+      "path": "/api/v1/inventory/workspace/overview",
+      "search": "?warehouse_id=64f4587a-91f7-4dba-8102-01fc7c0d80df"
+     },
+     {
+      "m": "GET",
+      "path": "/api/v1/inventory/workspace/overview",
+      "search": ""
+     }
+    ]
+   }
+  },
+  "forbidden_memory.no_further_requests_forbidden_warehouse": {
+   "ok": true,
+   "detail": {
+    "afterFb": {
+     "url": "/settings/apps/inventory/receipts",
+     "picker": "",
+     "error": false
+    },
+    "afterFbReqs": []
+   }
+  },
+  "url_forbidden_direct.banner_kept_not_fallback": {
+   "ok": true,
+   "detail": {
+    "ui": {
+     "url": "/settings/apps/inventory/home?warehouse=QA7-W-LIM-161566",
+     "picker": "QA7-W-LIM-161566",
+     "errorBanner": false,
+     "forbiddenBanner": true,
+     "resetBtn": true
+    },
+    "resp": [
+     "403:INV_WAREHOUSE_FORBIDDEN"
+    ]
+   }
+  },
+  "url_forbidden_direct.reset_clears_memory_url_all": {
+   "ok": true,
+   "detail": {
+    "ui": {
+     "url": "/settings/apps/inventory/home",
+     "picker": "",
+     "chip": "Tất cả kho",
+     "banner": false
+    },
+    "stored": null
+   }
+  },
+  "url_forbidden_direct.next_screen_all_no_forbidden_request": {
+   "ok": true,
+   "detail": {
+    "afterReset": {
+     "url": "/settings/apps/inventory/home",
+     "picker": ""
+    },
+    "afterResetReqs": []
+   }
+  },
+  "forbidden.console_clean": {
+   "ok": true,
+   "detail": {
+    "raw": [
+     {
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+      "url": "/api/v1/inventory/workspace/overview?warehouse_id=64f4587a-91f7-4dba-8102-01fc7c0d80df",
+      "line": 0
+     },
+     {
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+      "url": "/api/v1/inventory/workspace/overview?warehouse_id=64f4587a-91f7-4dba-8102-01fc7c0d80df",
+      "line": 0
+     }
+    ],
+    "expectedNetwork403": 2,
+    "appErrors": 0,
+    "pageErrors": []
+   }
+  }
+ },
+ "fixture": {
+  "branch": {
+   "code": "QA7-BR-LIM-161566",
+   "id": "90c69f92-de1a-41e4-b0ff-f5c135f5d7a4",
+   "status": 200,
+   "codeResponse": "ORGANIZATION_BRANCH_CREATED"
+  },
+  "warehouse": {
+   "code": "QA7-W-LIM-161566",
+   "id": "64f4587a-91f7-4dba-8102-01fc7c0d80df",
+   "status": 201,
+   "codeResponse": "INV_WAREHOUSE_CREATED"
+  },
+  "scopeProjectionFixture": {
+   "beforeCount": 0,
+   "afterForV4": 1,
+   "limitedBranchId": "47b1feed-53d6-4847-9643-6f1bf654d38a"
+  },
+  "invalidation": {
+   "ok": true,
+   "roleId": "2a5e52bb-e399-48f1-9daa-e4a8a809c4fc",
+   "assign": {
+    "status": 200,
+    "code": "IAM_USER_ROLES_ASSIGNED"
+   },
+   "remove": {
+    "status": 200,
+    "code": "IAM_USER_ROLE_REMOVED"
+   },
+   "delStatus": 200
+  },
+  "apiProof": {
+   "warehouseListStatus": 200,
+   "warehouseListed": true,
+   "forbiddenStatus": 403,
+   "forbiddenCode": "INV_WAREHOUSE_FORBIDDEN",
+   "allStatus": 200
+  }
+ },
+ "cleanup": {
+  "scopeRowsAfter": 0,
+  "invalidationAfter": {
+   "ok": true,
+   "roleId": "ac3c9115-34b9-4c20-b1a6-aa1c3fbdc6d1",
+   "assign": {
+    "status": 200,
+    "code": "IAM_USER_ROLES_ASSIGNED"
+   },
+   "remove": {
+    "status": 200,
+    "code": "IAM_USER_ROLE_REMOVED"
+   },
+   "delStatus": 200
+  },
+  "v4ApiAfterCleanup": {
+   "status": 200,
+   "code": "INV_WORKSPACE_OVERVIEW_SUCCESS"
+  },
+  "keptAdditive": {
+   "branch": {
+    "code": "QA7-BR-LIM-161566",
+    "id": "90c69f92-de1a-41e4-b0ff-f5c135f5d7a4",
+    "status": 200,
+    "codeResponse": "ORGANIZATION_BRANCH_CREATED"
+   },
+   "warehouse": {
+    "code": "QA7-W-LIM-161566",
+    "id": "64f4587a-91f7-4dba-8102-01fc7c0d80df",
+    "status": 201,
+    "codeResponse": "INV_WAREHOUSE_CREATED"
+   }
+  }
+ },
+ "shots": [
+  "evidence/followup5-2026-12-21/f03-security-storage/1440x1000/02-branch-forbidden-memory-fallback-ALL.png",
+  "evidence/followup5-2026-12-21/f03-security-storage/1440x1000/03-branch-forbidden-url-direct-error.png"
+ ],
+ "notes": [],
+ "writes": [
+  {
+   "kind": "branch+warehouse additive fixture",
+   "branchCode": "QA7-BR-LIM-161566",
+   "warehouseCode": "QA7-W-LIM-161566",
+   "warehouseId": "64f4587a-91f7-4dba-8102-01fc7c0d80df"
+  },
+  {
+   "kind": "core_user_scope fixture row (removed in cleanup)",
+   "tenantId": "28482da4-16b0-4c2f-8f3f-f0f2cc9a8c78",
+   "userId": "a4d00000-0000-4000-8000-000000000004",
+   "memberBranchIds": [
+    "47b1feed-53d6-4847-9643-6f1bf654d38a"
+   ]
+  }
+ ],
+ "memoryBefore": {
+  "stored": "QA7-W-LIM-161566",
+  "urlAtSelect": "/settings/apps/inventory/warehouses?warehouse=QA7-W-LIM-161566"
+ },
+ "fallback": {
+  "ui": {
+   "url": "/settings/apps/inventory/home",
+   "chip": "Tất cả kho",
+   "picker": "",
+   "errorBanner": false,
+   "errorText": "",
+   "forbiddenBanner": false,
+   "bodyHasForbiddenMsg": false,
+   "bodyHasForbiddenCode": false,
+   "overviewCards": true
+  },
+  "requests": [
+   {
+    "m": "GET",
+    "path": "/api/v1/inventory/workspace/overview",
+    "search": "?warehouse_id=64f4587a-91f7-4dba-8102-01fc7c0d80df"
+   },
+   {
+    "m": "GET",
+    "path": "/api/v1/inventory/workspace/overview",
+    "search": ""
+   }
+  ],
+  "responses": [
+   {
+    "s": 403,
+    "path": "/api/v1/inventory/workspace/overview",
+    "code": "INV_WAREHOUSE_FORBIDDEN"
+   },
+   {
+    "s": 200,
+    "path": "/api/v1/inventory/workspace/overview",
+    "code": "INV_WORKSPACE_OVERVIEW_SUCCESS"
+   }
+  ],
+  "storage": {
+   "warehouseCode": null,
+   "sections": []
+  }
+ },
+ "urlDirect": {
+  "ui": {
+   "url": "/settings/apps/inventory/home?warehouse=QA7-W-LIM-161566",
+   "picker": "QA7-W-LIM-161566",
+   "errorBanner": false,
+   "forbiddenBanner": true,
+   "resetBtn": true
+  },
+  "responses": [
+   {
+    "s": 403,
+    "path": "/api/v1/inventory/workspace/overview",
+    "code": "INV_WAREHOUSE_FORBIDDEN"
+   }
+  ],
+  "memoryAfter": "QA7-W-LIM-161566"
+ },
+ "tracker": {
+  "consoleErrors": [
+   {
+    "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    "url": "/api/v1/inventory/workspace/overview?warehouse_id=64f4587a-91f7-4dba-8102-01fc7c0d80df",
+    "line": 0
+   },
+   {
+    "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    "url": "/api/v1/inventory/workspace/overview?warehouse_id=64f4587a-91f7-4dba-8102-01fc7c0d80df",
+    "line": 0
+   }
+  ],
+  "knownExpected": 0,
+  "pageErrors": [],
+  "badResponses": [
+   "403 /api/v1/inventory/workspace/overview",
+   "403 /api/v1/inventory/workspace/overview"
+  ],
+  "failedRequests": []
+ },
+ "consoleClassification": {
+  "raw": [
+   {
+    "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    "url": "/api/v1/inventory/workspace/overview?warehouse_id=64f4587a-91f7-4dba-8102-01fc7c0d80df",
+    "line": 0
+   },
+   {
+    "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    "url": "/api/v1/inventory/workspace/overview?warehouse_id=64f4587a-91f7-4dba-8102-01fc7c0d80df",
+    "line": 0
+   }
+  ],
+  "expectedNetwork403": 2,
+  "appErrors": 0,
+  "pageErrors": []
+ },
+ "finishedAt": "2026-12-21T17:46:20.593Z",
+ "fail": [],
+ "passCount": 10,
+ "failCount": 0
+}

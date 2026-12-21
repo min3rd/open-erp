@@ -1,0 +1,170 @@
+{
+ "at": "2026-12-21T11:41:39.000Z",
+ "cases": {
+  "inventory_filters": {
+   "afterFill": "/settings/apps/inventory/warehouses?q=QA4&status=ACTIVE",
+   "afterF5": {
+    "url": "/settings/apps/inventory/warehouses?q=QA4&status=ACTIVE",
+    "q": "QA4",
+    "status": "ACTIVE",
+    "rows": 23
+   },
+   "afterBack": {
+    "url": "/settings/apps/inventory/warehouses?q=QA4&status=ACTIVE",
+    "q": "QA4",
+    "status": "ACTIVE"
+   },
+   "afterFwd": "/settings/apps/inventory/skus",
+   "pass": true,
+   "shot": "evidence/followup4-2026-12-21/f02-filters-c/state/01-inventory-filters-active.png"
+  },
+  "inventory_drawer_f5": {
+   "open1": {
+    "url": "/settings/apps/inventory/warehouses?drawer=warehouse&id=5adefac1-616e-446a-a1c1-b241165a9f0a",
+    "panel": true
+   },
+   "open2": {
+    "url": "/settings/apps/inventory/warehouses?drawer=warehouse&id=5adefac1-616e-446a-a1c1-b241165a9f0a",
+    "panel": true
+   },
+   "pass": true
+  },
+  "core_roles_filters": {
+   "afterFill": "/settings/roles/all/-/100/1/-/list?q=QA4",
+   "afterF5": {
+    "url": "/settings/roles/all/-/100/1/-/list?q=QA4",
+    "q": "QA4"
+   },
+   "afterBack": {
+    "url": "/settings/roles/all/-/100/1/-/list?q=QA4",
+    "q": "QA4"
+   },
+   "pass": true
+  },
+  "core_modules_filters": {
+   "afterFill": "/settings/modules?q=inventory",
+   "afterF5": {
+    "url": "/settings/modules?q=inventory",
+    "q": "inventory"
+   },
+   "pass": true
+  },
+  "attendance_tabs": {
+   "afterTab": "/settings/apps/attendance/requests?tab=requests&page=0&size=100",
+   "afterF5": "/settings/apps/attendance/requests?tab=requests&page=0&size=100",
+   "activeAfterF5": [
+    "tab-self",
+    "tab-requests",
+    "tab-my-timesheet",
+    "tab-team",
+    "tab-approvals",
+    "tab-admin-timesheets",
+    "tab-admin-shifts",
+    "tab-admin-records",
+    "tab-admin-logs",
+    "tab-admin-leave",
+    "tab-admin-reports",
+    "tab-admin-workflows",
+    "tab-admin-kiosk",
+    "tab-admin-activity"
+   ],
+   "afterBack": {
+    "url": "/settings/apps/attendance?tab=self&page=0&size=100",
+    "active": [
+     "tab-self",
+     "tab-requests",
+     "tab-my-timesheet",
+     "tab-team",
+     "tab-approvals",
+     "tab-admin-timesheets",
+     "tab-admin-shifts",
+     "tab-admin-records",
+     "tab-admin-logs",
+     "tab-admin-leave",
+     "tab-admin-reports",
+     "tab-admin-workflows",
+     "tab-admin-kiosk",
+     "tab-admin-activity"
+    ]
+   },
+   "pass": true
+  },
+  "doctpl_tabs": {
+   "afterTab": "/settings/apps/document-template/outputs",
+   "afterF5": {
+    "url": "/settings/apps/document-template/outputs",
+    "selected": "true"
+   },
+   "afterBack": {
+    "url": "/settings/apps/document-template",
+    "selected": "true"
+   },
+   "pass": true
+  },
+  "employee_search": {
+   "path": "/settings/apps/employee",
+   "afterFill": "/settings/apps/employee",
+   "afterF5": {
+    "url": "/settings/apps/employee",
+    "value": null
+   },
+   "urlDriven": false
+  },
+  "workflow_search": {
+   "path": "/settings/apps/workflow",
+   "afterFill": "/settings/apps/workflow",
+   "afterF5": {
+    "url": "/settings/apps/workflow",
+    "value": ""
+   },
+   "urlDriven": false
+  },
+  "form_search": {
+   "path": "/settings/apps/form",
+   "afterFill": "/settings/apps/form",
+   "afterF5": {
+    "url": "/settings/apps/form",
+    "value": ""
+   },
+   "urlDriven": false
+  },
+  "catalog_search": {
+   "path": "/settings/apps/catalog",
+   "afterFill": "/settings/apps/catalog/all/-/100/1/-/list?view=list&q=QA",
+   "afterF5": {
+    "url": "/settings/apps/catalog/all/-/100/1/-/list?view=list&q=QA",
+    "value": "QA"
+   },
+   "urlDriven": true
+  },
+  "org_tabs": {
+   "afterTab": "/settings/apps/org-structure",
+   "afterF5": "/settings/apps/org-structure",
+   "activeAfterF5": [
+    {
+     "k": "structure",
+     "sel": null
+    },
+    {
+     "k": "members",
+     "sel": null
+    },
+    {
+     "k": "branch-access",
+     "sel": null
+    }
+   ],
+   "urlDriven": false
+  },
+  "workflow_tabs": {
+   "afterTab": "/settings/apps/workflow",
+   "afterF5": "/settings/apps/workflow",
+   "urlDriven": false
+  },
+  "form_tabs": {
+   "afterTab": "/settings/apps/form",
+   "afterF5": "/settings/apps/form",
+   "urlDriven": false
+  }
+ }
+}

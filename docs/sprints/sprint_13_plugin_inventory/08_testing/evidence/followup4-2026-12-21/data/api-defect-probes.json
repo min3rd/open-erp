@@ -1,0 +1,79 @@
+{
+ "at": "2026-12-21T12:16:22.766Z",
+ "doctpl": {
+  "listStatus": 200,
+  "itemKeys": [
+   "templateId",
+   "templateCode",
+   "name",
+   "moduleCode",
+   "entityType",
+   "formId",
+   "scopeLevel",
+   "branchId",
+   "branchName",
+   "lang",
+   "designerMode",
+   "paperPreset",
+   "activeVersionId",
+   "activeVersionNumber",
+   "versionStatus",
+   "sourceFormat",
+   "systemReadonly",
+   "status",
+   "updatedAt"
+  ],
+  "itemSample": {
+   "templateId": "b6b44a4a-1a33-42b7-9494-c7a63c2436e5",
+   "templateCode": "QA_S22_TEMPLATE",
+   "name": "Mẫu QA S22",
+   "moduleCode": "custom",
+   "entityType": "custom_record",
+   "formId": null,
+   "scopeLevel": "TENANT",
+   "branchId": null,
+   "branchName": null,
+   "lang": "vi",
+   "designerMode": "VISUAL_PRINT",
+   "paperPreset": "A4",
+   "activeVersionId": "975f8c83-bb88-422a-946e-81a152d0ae1a",
+   "activeVersionNumber": 1,
+   "versionStatus": "PUBLISHED",
+   "sourceFormat": null,
+   "systemReadonly": false,
+   "status": "ACTIVE",
+   "updatedAt": "2026-12-17T20:50:57.889605Z"
+  },
+  "uiExpectedKeysSample": [
+   "template_id",
+   "template_code",
+   "module_code",
+   "scope_level",
+   "active_version_id",
+   "active_version_number",
+   "version_status"
+  ],
+  "resolvedTemplateId": "b6b44a4a-1a33-42b7-9494-c7a63c2436e5",
+  "listRowIdsRendered": [
+   "doctpl-templates-row-undefined",
+   "doctpl-templates-row-undefined-scope",
+   "doctpl-templates-row-undefined-status",
+   "doctpl-templates-row-undefined-open",
+   "doctpl-templates-row-undefined-actions"
+  ],
+  "studioEmptyVersionDatasourcesStatus": 405,
+  "studioEmptyVersionDatasourcesBody": "{\"success\":false,\"code\":\"METHOD_NOT_ALLOWED\",\"message\":\"Request could not be processed\",\"params\":{},\"errors\":[],\"timestamp\":\"2026-12-21T12:16:22.781059416Z\"}",
+  "studioUrlFromClick": "/settings/apps/document-template/studio/undefined"
+ },
+ "employeeDocuments": {
+  "status": 500,
+  "body": {
+   "success": false,
+   "code": "INTERNAL_SERVER_ERROR",
+   "message": "An unexpected internal error occurred",
+   "params": {},
+   "errors": [],
+   "timestamp": "2026-12-21T12:16:22.795294261Z"
+  }
+ }
+}

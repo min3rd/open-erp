@@ -144,10 +144,10 @@ export class FilterStripComponent<T = string> {
   getButtonClasses(isSelected: boolean): string {
     const sizeCls =
       this.size() === 'xs'
-        ? 'px-2 py-0.5 text-[10px] min-h-[24px]'
+        ? 'px-2 py-0.5 text-[10px] min-h-[24px] max-sm:min-h-10'
         : this.size() === 'md'
-          ? 'px-3 py-1.5 text-xs min-h-[32px]'
-          : 'px-2.5 py-1 text-xs min-h-[28px]';
+          ? 'px-3 py-1.5 text-xs min-h-[32px] max-sm:min-h-10'
+          : 'px-2.5 py-1 text-xs min-h-[28px] max-sm:min-h-10';
 
     const shapeCls = this.variant() === 'pill' ? 'rounded-sm' : 'rounded-none';
 

@@ -16,8 +16,7 @@
     }
 
     <!-- Import -->
-    <section class="space-y-2">
-      <h3 class="text-[10px] font-semibold uppercase tracking-wider text-muted">{{ 'CATALOG_IMPORT_TITLE' | translate }}</h3>
+    <app-form-section sectionId="catalog-import-export-drawer-import" titleKey="CATALOG_IMPORT_TITLE">
       <p class="text-[11px] text-muted">{{ 'CATALOG_IMPORT_HINT' | translate }}</p>
 
       <div class="flex flex-wrap items-center gap-2">
@@ -118,26 +117,27 @@
           </div>
         }
       }
-    </section>
+    </app-form-section>
 
     <!-- Export -->
-    <section class="space-y-2 border-t border-default pt-2">
-      <h3 class="text-[10px] font-semibold uppercase tracking-wider text-muted">{{ 'CATALOG_EXPORT_TITLE' | translate }}</h3>
+    <app-form-section sectionId="catalog-import-export-drawer-export" titleKey="CATALOG_EXPORT_TITLE" class="border-t border-default pt-2">
       <p class="text-[11px] text-muted">{{ 'CATALOG_EXPORT_HINT' | translate }}</p>
-      <div class="flex flex-wrap items-center gap-2">
+      <app-form-actions actionsId="catalog-import-export-drawer-export-actions" align="start">
         <app-sharp-button [buttonId]="'catalog-import-export-drawer-btn-6'" size="sm" variant="secondary" [disabled]="!type()" [loading]="exporting()" (clicked)="exportType()">
           {{ 'CATALOG_EXPORT_TYPE_BTN' | translate }}
         </app-sharp-button>
         <app-sharp-button [buttonId]="'catalog-import-export-drawer-btn-7'" size="sm" variant="outline" [loading]="exporting()" (clicked)="exportAll()">
           {{ 'CATALOG_EXPORT_ALL_BTN' | translate }}
         </app-sharp-button>
-      </div>
-    </section>
+      </app-form-actions>
+    </app-form-section>
   </div>
 
-  <div drawer-footer class="flex items-center gap-2">
+  <div drawer-footer>
+    <app-form-actions actionsId="catalog-import-export-drawer-actions">
     <app-sharp-button [buttonId]="'catalog-import-export-drawer-btn-8'" variant="secondary" size="sm" (clicked)="close.emit()">
       {{ 'COMMON_CLOSE' | translate }}
     </app-sharp-button>
+      </app-form-actions>
   </div>
 </app-drawer>

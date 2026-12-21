@@ -7,3 +7,5 @@ export * from './path-list-state';
 export * from './query.util';
 export * from './entity-display';
 export * from './focus-trap';
+export * from './working-context';
+export * from './module-navigation.service';

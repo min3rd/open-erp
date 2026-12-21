@@ -6,6 +6,9 @@
      [class.op-shell-dark]="(app() === 'word' || app() === 'excel' || app() === 'pdf') && wordChromeDark()"
      (dragover)="onDragOver($event)" (drop)="onDrop($event)">
   <header class="op-titlebar">
+    @if (doc()) {
+      <h1 id="office-webapp-title" class="sr-only">{{ doc()!.fileName }} - {{ ('office.app.' + app()) | translate }}</h1>
+    }
     @if (doc() && (app() === 'word' || app() === 'excel' || app() === 'pdf')) {
       <div class="op-title-left op-word-title-left">
         @if (app() === 'word') {
@@ -2057,7 +2060,7 @@
               </svg>
             </span>
             <div>
-              <h1>{{ 'office.workspace.title' | translate }}</h1>
+              <h1 id="office-webapp-title">{{ 'office.workspace.title' | translate }}</h1>
               <p>{{ 'office.workspace.hint' | translate }}</p>
             </div>
           </div>
@@ -2127,31 +2130,48 @@
 
         @if (recentFiles().length) {
           <div class="op-start-recent op-data-table-wrap">
-            <div class="op-data-toolbar">
+            <div class="op-data-title-row px-2 pt-2">
               <strong class="op-data-title">{{ 'office.recent.title' | translate }}</strong>
-              <input class="op-data-search" type="search" [value]="recentSearch()"
-                     (input)="recentSearch.set($any($event.target).value); recentPage.set(1)"
-                     [placeholder]="'office.table.searchPlaceholder' | translate"
-                     [attr.aria-label]="'office.table.searchPlaceholder' | translate" />
-              <select class="op-data-select" [value]="recentTypeFilter()"
-                      (change)="recentTypeFilter.set($any($event.target).value); recentPage.set(1)"
-                      [attr.aria-label]="'office.table.col.type' | translate">
-                <option value="all">{{ 'office.table.filter.all' | translate }}</option>
-                <option value="word">Word</option>
-                <option value="excel">Excel</option>
-                <option value="ppt">PowerPoint</option>
-                <option value="pdf">PDF</option>
-              </select>
-              <button type="button" class="op-icon-btn" (click)="recentColsOpen.update(v => !v)"
-                      [title]="'office.table.columns' | translate" [attr.aria-label]="'office.table.columns' | translate">
-                <span class="op-icon-svg" [innerHTML]="uiIcon('options')"></span>
-              </button>
             </div>
+            <app-filter-toolbar hostId="office-recent-filters" columns="2">
+              <app-filter-field fieldId="office-recent-filter-search-field" labelKey="office.table.searchPlaceholder" labelId="office-recent-filter-search-label" forId="office-recent-filter-search">
+                <app-sharp-input
+                  inputId="office-recent-filter-search"
+                  type="search"
+                  [placeholder]="'office.table.searchPlaceholder' | translate"
+                  [value]="$any(recentSearch()) + ''"
+                  [reserveErrorSpace]="false"
+                  (valueChange)="recentSearch.set($any($event)); recentPage.set(1)"
+                />
+              </app-filter-field>
+              <app-filter-field fieldId="office-recent-filter-type-field" labelKey="office.table.col.type" labelId="office-recent-filter-type-label" forId="office-recent-filter-type">
+                <app-sharp-select
+                  inputId="office-recent-filter-type"
+                  [options]="officeRecentTypeFilterOptions()"
+                  [value]="$any(recentTypeFilter()) + ''"
+                  [reserveErrorSpace]="false"
+                  (valueChange)="recentTypeFilter.set($any($event)); recentPage.set(1)"
+                />
+              </app-filter-field>
+              <div filter-actions>
+                <app-sharp-button
+                  [buttonId]="'office-recent-btn-columns'"
+                  variant="outline"
+                  size="sm"
+                  shape="sharp"
+                  [ariaLabel]="'office.table.columns' | translate"
+                  [title]="'office.table.columns' | translate"
+                  (clicked)="recentColsOpen.update(v => !v)"
+                >
+                  <span class="op-icon-svg" [innerHTML]="uiIcon('options')"></span>
+                </app-sharp-button>
+              </div>
+            </app-filter-toolbar>
             @if (recentColsOpen()) {
               <div class="op-col-config">
                 @for (col of recentColumns(); track col.key; let first = $first; let last = $last) {
                   <div class="op-col-config-row">
-                    <label><input type="checkbox" [checked]="col.visible" (change)="toggleRecentColumn(col.key)" /> {{ col.labelKey | translate }}</label>
+                    <app-sharp-toggle [buttonId]="'office-recent-col-' + col.key" [label]="col.labelKey | translate" [checked]="col.visible" [reserveErrorSpace]="false" (checkedChange)="toggleRecentColumn(col.key)" />
                     <span>
                       <button type="button" class="op-icon-btn" [disabled]="first" (click)="moveRecentColumn(col.key, -1)" [attr.aria-label]="'office.table.moveLeft' | translate">
                         <span class="op-icon-svg" [innerHTML]="uiIcon('chevron_left')"></span>
@@ -2212,10 +2232,15 @@
             </div>
             <div class="op-data-footer">
               <span class="op-data-count">{{ filteredRecentFiles().length }} {{ 'office.table.items' | translate }}</span>
-              <select class="op-data-select" [value]="recentPageSize()" (change)="recentPageSize.set(+$any($event.target).value); recentPage.set(1)"
-                      [attr.aria-label]="'office.table.rowsPerPage' | translate">
-                @for (n of [10, 25, 50]; track n) { <option [value]="n">{{ n }}</option> }
-              </select>
+              <app-sharp-select
+                class="w-20"
+                inputId="office-recent-page-size"
+                [ariaLabel]="'office.table.rowsPerPage' | translate"
+                [options]="officePageSizeOptions()"
+                [value]="$any(recentPageSize()) + ''"
+                [reserveErrorSpace]="false"
+                (valueChange)="recentPageSize.set(+$any($event)); recentPage.set(1)"
+              />
               <div class="op-data-pager">
                 <button type="button" class="op-icon-btn" [disabled]="recentPage() <= 1" (click)="recentPage.update(p => p - 1)" [attr.aria-label]="'office.action.prev' | translate">
                   <span class="op-icon-svg" [innerHTML]="uiIcon('chevron_left')"></span>
@@ -3081,10 +3106,8 @@
                [style.left.px]="lp.x" [style.top.px]="lp.y"
                (click)="$event.stopPropagation()" (mousedown)="$event.stopPropagation()">
             @if (lp.editing) {
-              <label class="op-hf-field"><span>{{ 'office.word.linkText' | translate }}</span>
-                <input class="op-share-input" [value]="lp.text" (input)="lp.text = $any($event.target).value" /></label>
-              <label class="op-hf-field"><span>{{ 'office.word.url' | translate }}</span>
-                <input class="op-share-input" [value]="lp.url" (input)="lp.url = $any($event.target).value" /></label>
+              <app-sharp-input inputId="office-gen-input-1" [label]="'office.word.linkText' | translate" [value]="$any(lp.text) + ''" [reserveErrorSpace]="false" (valueChange)="lp.text = $any($event)" />
+              <app-sharp-input inputId="office-gen-input-2" [label]="'office.word.url' | translate" [value]="$any(lp.url) + ''" [reserveErrorSpace]="false" (valueChange)="lp.url = $any($event)" />
               <div class="op-track-actions">
                 <button type="button" class="op-text-btn" (click)="saveActiveLinkEdit(lp.url, lp.text)">{{ 'office.word.apply' | translate }}</button>
                 <button type="button" class="op-text-btn" (click)="activeLinkPopover.set(null)">{{ 'office.action.cancel' | translate }}</button>
@@ -3408,10 +3431,8 @@
                 <div class="op-empty">{{ 'office.chart.empty' | translate }}</div>
               } @else if (chartLayout(); as layout) {
                 <div class="op-chart-form">
-                  <label class="op-hf-field"><span>{{ 'office.chart.fieldTitle' | translate }}</span>
-                    <input class="op-share-input" [value]="chartTitle()" (input)="chartTitle.set($any($event.target).value)" /></label>
-                  <label class="op-hf-field"><span>{{ 'office.chart.categories' | translate }}</span>
-                    <input class="op-share-input" [value]="chartCategories()" (input)="chartCategories.set($any($event.target).value)" /></label>
+                  <app-sharp-input inputId="office-gen-input-3" [label]="'office.chart.fieldTitle' | translate" [value]="$any(chartTitle()) + ''" [reserveErrorSpace]="false" (valueChange)="chartTitle.set($any($event))" />
+                  <app-sharp-input inputId="office-gen-input-4" [label]="'office.chart.categories' | translate" [value]="$any(chartCategories()) + ''" [reserveErrorSpace]="false" (valueChange)="chartCategories.set($any($event))" />
                   @for (series of chartSeriesList(); track $index; let s = $index) {
                     <div class="op-chart-series">
                       <input class="op-share-input" [value]="series.range" (input)="updateChartSeries(s, 'range', $any($event.target).value)" />
@@ -3421,10 +3442,9 @@
                   }
                   <div class="op-track-actions">
                     <button type="button" class="op-text-btn" (click)="addChartSeries()">{{ 'office.chart.addSeries' | translate }}</button>
-                    <label class="op-hf-check"><input type="checkbox" [checked]="chartShowLegend()" (change)="chartShowLegend.set($any($event.target).checked)" /> {{ 'office.chart.legend' | translate }}</label>
+                    <app-sharp-toggle [buttonId]="'office-gen-toggle-1'" [label]="'office.chart.legend' | translate" [checked]="chartShowLegend()" [reserveErrorSpace]="false" (checkedChange)="chartShowLegend.set($event)" />
                   </div>
-                  <label class="op-hf-field"><span>{{ 'office.chart.axisTitle' | translate }}</span>
-                    <input class="op-share-input" [value]="chartAxisTitle()" (input)="chartAxisTitle.set($any($event.target).value)" /></label>
+                  <app-sharp-input inputId="office-gen-input-5" [label]="'office.chart.axisTitle' | translate" [value]="$any(chartAxisTitle()) + ''" [reserveErrorSpace]="false" (valueChange)="chartAxisTitle.set($any($event))" />
                   <button type="button" class="op-text-btn op-btn-primary" (click)="applyChart()">{{ 'office.chart.apply' | translate }}</button>
                 </div>
                 <svg class="op-chart-svg" viewBox="0 0 480 280" role="img" [attr.aria-label]="'office.chart.title' | translate">
@@ -3478,8 +3498,7 @@
                     }
                   </select>
                 </label>
-                <label class="op-hf-field"><span>{{ 'office.pivot.source' | translate }}</span>
-                  <input class="op-share-input" [value]="pivotSource()" (change)="setPivotSource($any($event.target).value)" /></label>
+                <app-sharp-input inputId="office-gen-input-6" [label]="'office.pivot.source' | translate" [value]="$any(pivotSource()) + ''" [reserveErrorSpace]="false" (valueChange)="setPivotSource($any($event))" />
                 <div class="op-pivot-chips">
                   @for (header of pivotHeaders(); track header.column) {
                     <button type="button" class="op-pivot-chip" draggable="true"
@@ -3565,10 +3584,8 @@
             </div>
             <div class="op-excel-drawer-body">
               <div class="op-pivot-fields">
-                <label class="op-hf-field"><span>{{ 'office.pivot.source' | translate }}</span>
-                  <input class="op-share-input" [value]="tableSource()" (input)="tableSource.set($any($event.target).value)" /></label>
-                <label class="op-hf-field"><span>{{ 'office.table.name' | translate }}</span>
-                  <input class="op-share-input" [value]="tableName()" (input)="tableName.set($any($event.target).value)" /></label>
+                <app-sharp-input inputId="office-gen-input-7" [label]="'office.pivot.source' | translate" [value]="$any(tableSource()) + ''" [reserveErrorSpace]="false" (valueChange)="tableSource.set($any($event))" />
+                <app-sharp-input inputId="office-gen-input-8" [label]="'office.table.name' | translate" [value]="$any(tableName()) + ''" [reserveErrorSpace]="false" (valueChange)="tableName.set($any($event))" />
                 <button type="button" class="op-text-btn op-btn-primary" (click)="createTable()">{{ 'office.table.create' | translate }}</button>
                 <div class="op-pivot-chips">
                   @for (table of tableList(); track table.id) {
@@ -3761,10 +3778,7 @@
                 <button type="button" role="tab" class="op-text-btn" [class.op-rb-active]="excelDataTab() === 'tools'" (click)="excelDataTab.set('tools')">{{ 'office.excel.dataTools' | translate }}</button>
               </div>
               @if (excelDataTab() === 'find') {
-                <label class="op-hf-field"><span>{{ 'office.excel.find' | translate }}</span>
-                  <input class="op-share-input" [value]="excelFindQuery()" (input)="updateExcelFind($any($event.target).value)"
-                         (keydown.enter)="nextExcelFind(1)" />
-                </label>
+                <app-sharp-input inputId="office-gen-input-9" [label]="'office.excel.find' | translate" [value]="$any(excelFindQuery()) + ''" [reserveErrorSpace]="false" (valueChange)="updateExcelFind($any($event))" (keydownEnter)="nextExcelFind(1)" />
                 <div class="op-format-row">
                   <span class="op-hf-hint">{{ excelFindMatches().length }} {{ 'office.word.matches' | translate }}</span>
                   <button type="button" class="op-text-btn" (click)="nextExcelFind(-1)" [disabled]="!excelFindMatches().length">‹</button>
@@ -3794,14 +3808,8 @@
               }
               @if (excelDataTab() === 'sortFilter') {
                 <div class="op-format-row">
-                  <label class="op-hf-check">
-                    <input type="checkbox" [checked]="excelSortHasHeader()" (change)="excelSortHasHeader.set($any($event.target).checked)" />
-                    {{ 'office.excel.hasHeader' | translate }}
-                  </label>
-                  <label class="op-hf-check">
-                    <input type="checkbox" [checked]="excelAutoFilterOn()" (change)="excelAutoFilterOn.set($any($event.target).checked)" />
-                    {{ 'office.excel.autoFilter' | translate }}
-                  </label>
+                  <app-sharp-toggle [buttonId]="'office-gen-toggle-2'" [label]="'office.excel.hasHeader' | translate" [checked]="excelSortHasHeader()" [reserveErrorSpace]="false" (checkedChange)="excelSortHasHeader.set($event)" />
+                  <app-sharp-toggle [buttonId]="'office-gen-toggle-3'" [label]="'office.excel.autoFilter' | translate" [checked]="excelAutoFilterOn()" [reserveErrorSpace]="false" (checkedChange)="excelAutoFilterOn.set($event)" />
                 </div>
                 <div class="op-format-row">
                   <span class="op-ribbon-label">{{ 'office.excel.sort' | translate }} {{ selectedCell() }}</span>
@@ -3903,7 +3911,7 @@
                   <button type="button" class="op-text-btn" [disabled]="excelReadOnly()" (click)="applyTextToColumnsExcel()">{{ 'office.excel.apply' | translate }}</button>
                 </div>
                 <div class="op-format-row">
-                  <label class="op-hf-check"><input type="checkbox" [checked]="excelRmDupHasHeader()" (change)="excelRmDupHasHeader.set($any($event.target).checked)" /> {{ 'office.excel.hasHeader' | translate }}</label>
+                  <app-sharp-toggle [buttonId]="'office-gen-toggle-4'" [label]="'office.excel.hasHeader' | translate" [checked]="excelRmDupHasHeader()" [reserveErrorSpace]="false" (checkedChange)="excelRmDupHasHeader.set($event)" />
                   <button type="button" class="op-text-btn" [disabled]="excelReadOnly()" (click)="applyRemoveDuplicatesExcel()">{{ 'office.excel.removeDuplicates' | translate }}</button>
                 </div>
                 <div class="op-format-row">
@@ -3955,21 +3963,8 @@
               </button>
             </div>
             <div class="op-excel-drawer-body">
-              <label class="op-hf-field"><span>{{ 'office.cf.range' | translate }}</span>
-                <input class="op-share-input" [value]="cfRange()" (input)="cfRange.set($any($event.target).value)" /></label>
-              <label class="op-hf-field"><span>{{ 'office.cf.type' | translate }}</span>
-                <select class="op-share-select" [value]="cfType()" (change)="cfType.set($any($event.target).value)">
-                  <option value="cellIs">{{ 'office.cf.cellIs' | translate }}</option>
-                  <option value="containsText">{{ 'office.cf.containsText' | translate }}</option>
-                  <option value="duplicateValues">{{ 'office.cf.duplicateValues' | translate }}</option>
-                  <option value="uniqueValues">{{ 'office.cf.uniqueValues' | translate }}</option>
-                  <option value="top10">{{ 'office.cf.top10' | translate }}</option>
-                  <option value="aboveAverage">{{ 'office.cf.aboveAverage' | translate }}</option>
-                  <option value="dataBar">{{ 'office.cf.dataBar' | translate }}</option>
-                  <option value="colorScale">{{ 'office.cf.colorScale' | translate }}</option>
-                  <option value="iconSet">{{ 'office.cf.iconSet' | translate }}</option>
-                </select>
-              </label>
+              <app-sharp-input inputId="office-gen-input-10" [label]="'office.cf.range' | translate" [value]="$any(cfRange()) + ''" [reserveErrorSpace]="false" (valueChange)="cfRange.set($any($event))" />
+              <app-sharp-select [inputId]="'office-gen-select-1'" [label]="'office.cf.type' | translate" [options]="officeGenSelectOptions1()" [value]="$any(cfType()) + ''" [reserveErrorSpace]="false" (valueChange)="cfType.set($any($event))" />
               @if (cfType() === 'cellIs') {
                 <label class="op-hf-field"><span>{{ 'office.cf.operator' | translate }}</span>
                   <select class="op-share-select" [value]="cfOperator()" (change)="cfOperator.set($any($event.target).value)">
@@ -3978,23 +3973,19 @@
                     }
                   </select>
                 </label>
-                <label class="op-hf-field"><span>{{ 'office.cf.value' | translate }}</span>
-                  <input class="op-share-input" [value]="cfValue()" (input)="cfValue.set($any($event.target).value)" /></label>
+                <app-sharp-input inputId="office-gen-input-11" [label]="'office.cf.value' | translate" [value]="$any(cfValue()) + ''" [reserveErrorSpace]="false" (valueChange)="cfValue.set($any($event))" />
                 @if (cfOperator() === 'between') {
-                  <label class="op-hf-field"><span>{{ 'office.cf.value2' | translate }}</span>
-                    <input class="op-share-input" [value]="cfValue2()" (input)="cfValue2.set($any($event.target).value)" /></label>
+                  <app-sharp-input inputId="office-gen-input-12" [label]="'office.cf.value2' | translate" [value]="$any(cfValue2()) + ''" [reserveErrorSpace]="false" (valueChange)="cfValue2.set($any($event))" />
                 }
               }
               @if (cfType() === 'containsText') {
-                <label class="op-hf-field"><span>{{ 'office.cf.text' | translate }}</span>
-                  <input class="op-share-input" [value]="cfText()" (input)="cfText.set($any($event.target).value)" /></label>
+                <app-sharp-input inputId="office-gen-input-13" [label]="'office.cf.text' | translate" [value]="$any(cfText()) + ''" [reserveErrorSpace]="false" (valueChange)="cfText.set($any($event))" />
               }
               @if (cfType() === 'top10') {
                 <div class="op-format-row">
-                  <label class="op-hf-field"><span>{{ 'office.cf.rank' | translate }}</span>
-                    <input class="op-share-input op-compact-num" type="number" min="1" max="100" [value]="cfRank()" (input)="cfRank.set(+$any($event.target).value || 10)" /></label>
+                  <app-sharp-input inputId="office-gen-input-14" [label]="'office.cf.rank' | translate" [value]="$any(cfRank()) + ''" [reserveErrorSpace]="false" (valueChange)="cfRank.set(+$any($event) || 10)" type="number" min="1" max="100" />
                   <label class="op-hf-check"><input type="checkbox" [checked]="cfPercent()" (change)="cfPercent.set($any($event.target).checked)" /> %</label>
-                  <label class="op-hf-check"><input type="checkbox" [checked]="cfBottom()" (change)="cfBottom.set($any($event.target).checked)" /> {{ 'office.cf.bottom' | translate }}</label>
+                  <app-sharp-toggle [buttonId]="'office-gen-toggle-5'" [label]="'office.cf.bottom' | translate" [checked]="cfBottom()" [reserveErrorSpace]="false" (checkedChange)="cfBottom.set($event)" />
                 </div>
               }
               @if (cfType() === 'aboveAverage') {
@@ -4007,28 +3998,14 @@
                 <div class="op-format-row">
                   <label class="op-hf-field"><span>{{ 'office.pdf.color' | translate }}</span>
                     <input class="op-pdf-color" type="color" [value]="cfColor()" (input)="cfColor.set($any($event.target).value)" /></label>
-                  <label class="op-hf-check"><input type="checkbox" [checked]="cfGradient()" (change)="cfGradient.set($any($event.target).checked)" /> {{ 'office.cf.gradient' | translate }}</label>
+                  <app-sharp-toggle [buttonId]="'office-gen-toggle-6'" [label]="'office.cf.gradient' | translate" [checked]="cfGradient()" [reserveErrorSpace]="false" (checkedChange)="cfGradient.set($event)" />
                 </div>
               }
               @if (cfType() === 'colorScale') {
-                <label class="op-hf-field"><span>{{ 'office.cf.colorScale' | translate }}</span>
-                  <select class="op-share-select" [value]="cfColorScalePreset()" (change)="cfColorScalePreset.set($any($event.target).value)">
-                    <option value="r-y-g">Red - Yellow - Green</option>
-                    <option value="g-y-r">Green - Yellow - Red</option>
-                    <option value="r-g">Red - Green</option>
-                    <option value="b-w-r">Blue - White - Red</option>
-                  </select>
-                </label>
+                <app-sharp-select [inputId]="'office-gen-select-2'" [label]="'office.cf.colorScale' | translate" [options]="officeGenSelectOptions2()" [value]="$any(cfColorScalePreset()) + ''" [reserveErrorSpace]="false" (valueChange)="cfColorScalePreset.set($any($event))" />
               }
               @if (cfType() === 'iconSet') {
-                <label class="op-hf-field"><span>{{ 'office.cf.iconSet' | translate }}</span>
-                  <select class="op-share-select" [value]="cfIconSet()" (change)="cfIconSet.set($any($event.target).value)">
-                    <option value="3TrafficLights">3 Traffic Lights</option>
-                    <option value="3Arrows">3 Arrows</option>
-                    <option value="3Flags">3 Flags</option>
-                    <option value="3Symbols">3 Symbols</option>
-                  </select>
-                </label>
+                <app-sharp-select [inputId]="'office-gen-select-3'" [label]="'office.cf.iconSet' | translate" [options]="officeGenSelectOptions3()" [value]="$any(cfIconSet()) + ''" [reserveErrorSpace]="false" (valueChange)="cfIconSet.set($any($event))" />
               }
               <button type="button" class="op-text-btn op-btn-primary" [disabled]="excelReadOnly()" (click)="applyConditionalFormatting()">{{ 'office.cf.apply' | translate }}</button>
               <div class="op-format-row">
@@ -4065,50 +4042,16 @@
               </button>
             </div>
             <div class="op-excel-drawer-body">
-              <label class="op-hf-field"><span>{{ 'office.dv.range' | translate }}</span>
-                <input class="op-share-input" [value]="dvRange()" (input)="dvRange.set($any($event.target).value)" /></label>
-              <label class="op-hf-field"><span>{{ 'office.dv.type' | translate }}</span>
-                <select class="op-share-select" [value]="dvType()" (change)="dvType.set($any($event.target).value)">
-                  <option value="any">{{ 'office.dv.any' | translate }}</option>
-                  <option value="whole">{{ 'office.dv.whole' | translate }}</option>
-                  <option value="decimal">{{ 'office.dv.decimal' | translate }}</option>
-                  <option value="list">{{ 'office.dv.list' | translate }}</option>
-                  <option value="date">{{ 'office.dv.date' | translate }}</option>
-                  <option value="time">{{ 'office.dv.time' | translate }}</option>
-                  <option value="textLength">{{ 'office.dv.textLength' | translate }}</option>
-                  <option value="custom">{{ 'office.dv.custom' | translate }}</option>
-                </select>
-              </label>
-              <label class="op-hf-field"><span>{{ 'office.cf.operator' | translate }}</span>
-                <select class="op-share-select" [value]="dvOperator()" (change)="dvOperator.set($any($event.target).value)">
-                  <option value="between">between</option>
-                  <option value="notBetween">notBetween</option>
-                  <option value="equal">equal</option>
-                  <option value="notEqual">notEqual</option>
-                  <option value="greaterThan">greaterThan</option>
-                  <option value="lessThan">lessThan</option>
-                  <option value="greaterThanOrEqual">greaterThanOrEqual</option>
-                  <option value="lessThanOrEqual">lessThanOrEqual</option>
-                </select>
-              </label>
-              <label class="op-hf-field"><span>{{ 'office.dv.formula1' | translate }}</span>
-                <input class="op-share-input" [value]="dvFormula1()" (input)="dvFormula1.set($any($event.target).value)" /></label>
-              <label class="op-hf-field"><span>{{ 'office.dv.formula2' | translate }}</span>
-                <input class="op-share-input" [value]="dvFormula2()" (input)="dvFormula2.set($any($event.target).value)" /></label>
-              <label class="op-hf-check"><input type="checkbox" [checked]="dvAllowBlank()" (change)="dvAllowBlank.set($any($event.target).checked)" /> {{ 'office.dv.allowBlank' | translate }}</label>
-              <label class="op-hf-field"><span>{{ 'office.dv.promptTitle' | translate }}</span>
-                <input class="op-share-input" [value]="dvPromptTitle()" (input)="dvPromptTitle.set($any($event.target).value)" /></label>
-              <label class="op-hf-field"><span>{{ 'office.dv.promptMessage' | translate }}</span>
-                <input class="op-share-input" [value]="dvPromptMessage()" (input)="dvPromptMessage.set($any($event.target).value)" /></label>
-              <label class="op-hf-field"><span>{{ 'office.dv.errorStyle' | translate }}</span>
-                <select class="op-share-select" [value]="dvErrorStyle()" (change)="dvErrorStyle.set($any($event.target).value)">
-                  <option value="stop">{{ 'office.dv.errorStyleStop' | translate }}</option>
-                  <option value="warning">{{ 'office.dv.errorStyleWarning' | translate }}</option>
-                  <option value="information">{{ 'office.dv.errorStyleInfo' | translate }}</option>
-                </select>
-              </label>
-              <label class="op-hf-field"><span>{{ 'office.dv.message' | translate }}</span>
-                <input class="op-share-input" [value]="dvMessage()" (input)="dvMessage.set($any($event.target).value)" /></label>
+              <app-sharp-input inputId="office-gen-input-15" [label]="'office.dv.range' | translate" [value]="$any(dvRange()) + ''" [reserveErrorSpace]="false" (valueChange)="dvRange.set($any($event))" />
+              <app-sharp-select [inputId]="'office-gen-select-4'" [label]="'office.dv.type' | translate" [options]="officeGenSelectOptions4()" [value]="$any(dvType()) + ''" [reserveErrorSpace]="false" (valueChange)="dvType.set($any($event))" />
+              <app-sharp-select [inputId]="'office-gen-select-5'" [label]="'office.cf.operator' | translate" [options]="officeGenSelectOptions5()" [value]="$any(dvOperator()) + ''" [reserveErrorSpace]="false" (valueChange)="dvOperator.set($any($event))" />
+              <app-sharp-input inputId="office-gen-input-16" [label]="'office.dv.formula1' | translate" [value]="$any(dvFormula1()) + ''" [reserveErrorSpace]="false" (valueChange)="dvFormula1.set($any($event))" />
+              <app-sharp-input inputId="office-gen-input-17" [label]="'office.dv.formula2' | translate" [value]="$any(dvFormula2()) + ''" [reserveErrorSpace]="false" (valueChange)="dvFormula2.set($any($event))" />
+              <app-sharp-toggle [buttonId]="'office-gen-toggle-7'" [label]="'office.dv.allowBlank' | translate" [checked]="dvAllowBlank()" [reserveErrorSpace]="false" (checkedChange)="dvAllowBlank.set($event)" />
+              <app-sharp-input inputId="office-gen-input-18" [label]="'office.dv.promptTitle' | translate" [value]="$any(dvPromptTitle()) + ''" [reserveErrorSpace]="false" (valueChange)="dvPromptTitle.set($any($event))" />
+              <app-sharp-input inputId="office-gen-input-19" [label]="'office.dv.promptMessage' | translate" [value]="$any(dvPromptMessage()) + ''" [reserveErrorSpace]="false" (valueChange)="dvPromptMessage.set($any($event))" />
+              <app-sharp-select [inputId]="'office-gen-select-6'" [label]="'office.dv.errorStyle' | translate" [options]="officeGenSelectOptions6()" [value]="$any(dvErrorStyle()) + ''" [reserveErrorSpace]="false" (valueChange)="dvErrorStyle.set($any($event))" />
+              <app-sharp-input inputId="office-gen-input-20" [label]="'office.dv.message' | translate" [value]="$any(dvMessage()) + ''" [reserveErrorSpace]="false" (valueChange)="dvMessage.set($any($event))" />
               <button type="button" class="op-text-btn op-btn-primary" [disabled]="excelReadOnly()" (click)="applyDataValidation()">{{ 'office.dv.apply' | translate }}</button>
             </div>
           </div>
@@ -4170,11 +4113,7 @@
                   <button type="button" class="op-text-btn" [disabled]="excelReadOnly()" (click)="removeExcelThread()">{{ 'office.action.delete' | translate }}</button>
                   <button type="button" class="op-text-btn" (click)="nextExcelThread(1)">{{ 'office.excel.thread.next' | translate }}</button>
                 </div>
-                <label class="op-hf-field">
-                  <span>{{ 'office.excel.thread.reply' | translate }}</span>
-                  <textarea class="op-comment-input" rows="2" [value]="excelThreadReplyDraft()"
-                            (input)="excelThreadReplyDraft.set($any($event.target).value)"></textarea>
-                </label>
+                <app-sharp-textarea inputId="office-gen-textarea-1" [label]="'office.excel.thread.reply' | translate" [value]="$any(excelThreadReplyDraft())" [reserveErrorSpace]="false" (valueChange)="excelThreadReplyDraft.set($any($event))" [rows]="2" />
                 <button type="button" class="op-text-btn op-btn-primary" [disabled]="excelReadOnly() || !excelThreadReplyDraft().trim()" (click)="replyExcelThread()">{{ 'office.excel.thread.replyAction' | translate }}</button>
               } @else {
                 <label class="op-hf-field">
@@ -4254,19 +4193,14 @@
               </button>
             </div>
             <div class="op-excel-drawer-body">
-              <label class="op-hf-field">
-                <span>{{ 'office.excel.protect.password' | translate }}</span>
-                <input type="password" class="op-share-input" [value]="excelProtectPassword()"
-                       (input)="excelProtectPassword.set($any($event.target).value)"
-                       [placeholder]="'office.excel.protect.passwordHint' | translate" />
-              </label>
-              <label class="op-hf-check"><input type="checkbox" [checked]="excelProtectAllowFormat()" (change)="excelProtectAllowFormat.set($any($event.target).checked)" /> {{ 'office.excel.protect.formatCells' | translate }}</label>
-              <label class="op-hf-check"><input type="checkbox" [checked]="excelProtectAllowInsertRows()" (change)="excelProtectAllowInsertRows.set($any($event.target).checked)" /> {{ 'office.excel.protect.insertRows' | translate }}</label>
-              <label class="op-hf-check"><input type="checkbox" [checked]="excelProtectAllowInsertCols()" (change)="excelProtectAllowInsertCols.set($any($event.target).checked)" /> {{ 'office.excel.protect.insertCols' | translate }}</label>
-              <label class="op-hf-check"><input type="checkbox" [checked]="excelProtectAllowDeleteRows()" (change)="excelProtectAllowDeleteRows.set($any($event.target).checked)" /> {{ 'office.excel.protect.deleteRows' | translate }}</label>
-              <label class="op-hf-check"><input type="checkbox" [checked]="excelProtectAllowDeleteCols()" (change)="excelProtectAllowDeleteCols.set($any($event.target).checked)" /> {{ 'office.excel.protect.deleteCols' | translate }}</label>
-              <label class="op-hf-check"><input type="checkbox" [checked]="excelProtectAllowSort()" (change)="excelProtectAllowSort.set($any($event.target).checked)" /> {{ 'office.excel.protect.sort' | translate }}</label>
-              <label class="op-hf-check"><input type="checkbox" [checked]="excelProtectAllowAutoFilter()" (change)="excelProtectAllowAutoFilter.set($any($event.target).checked)" /> {{ 'office.excel.protect.autoFilter' | translate }}</label>
+              <app-sharp-input inputId="office-gen-input-21" [label]="'office.excel.protect.password' | translate" [value]="$any(excelProtectPassword()) + ''" [reserveErrorSpace]="false" (valueChange)="excelProtectPassword.set($any($event))" type="password" [placeholder]="'office.excel.protect.passwordHint' | translate" />
+              <app-sharp-toggle [buttonId]="'office-gen-toggle-8'" [label]="'office.excel.protect.formatCells' | translate" [checked]="excelProtectAllowFormat()" [reserveErrorSpace]="false" (checkedChange)="excelProtectAllowFormat.set($event)" />
+              <app-sharp-toggle [buttonId]="'office-gen-toggle-9'" [label]="'office.excel.protect.insertRows' | translate" [checked]="excelProtectAllowInsertRows()" [reserveErrorSpace]="false" (checkedChange)="excelProtectAllowInsertRows.set($event)" />
+              <app-sharp-toggle [buttonId]="'office-gen-toggle-10'" [label]="'office.excel.protect.insertCols' | translate" [checked]="excelProtectAllowInsertCols()" [reserveErrorSpace]="false" (checkedChange)="excelProtectAllowInsertCols.set($event)" />
+              <app-sharp-toggle [buttonId]="'office-gen-toggle-11'" [label]="'office.excel.protect.deleteRows' | translate" [checked]="excelProtectAllowDeleteRows()" [reserveErrorSpace]="false" (checkedChange)="excelProtectAllowDeleteRows.set($event)" />
+              <app-sharp-toggle [buttonId]="'office-gen-toggle-12'" [label]="'office.excel.protect.deleteCols' | translate" [checked]="excelProtectAllowDeleteCols()" [reserveErrorSpace]="false" (checkedChange)="excelProtectAllowDeleteCols.set($event)" />
+              <app-sharp-toggle [buttonId]="'office-gen-toggle-13'" [label]="'office.excel.protect.sort' | translate" [checked]="excelProtectAllowSort()" [reserveErrorSpace]="false" (checkedChange)="excelProtectAllowSort.set($event)" />
+              <app-sharp-toggle [buttonId]="'office-gen-toggle-14'" [label]="'office.excel.protect.autoFilter' | translate" [checked]="excelProtectAllowAutoFilter()" [reserveErrorSpace]="false" (checkedChange)="excelProtectAllowAutoFilter.set($event)" />
               <div class="op-track-actions">
                 <button type="button" class="op-text-btn op-btn-primary" (click)="applyExcelSheetProtection()">{{ 'office.dv.apply' | translate }}</button>
                 <button type="button" class="op-text-btn" (click)="removeExcelSheetProtection()">{{ 'office.excel.protect.remove' | translate }}</button>
@@ -4835,7 +4769,7 @@
     @if (draftRecoveryOpen()) {
       <aside class="op-info-drawer op-draft-drawer">
         <div class="op-info-head">
-          <strong>{{ 'office.draft.title' | translate }}</strong>
+          <h2 class="op-panel-heading">{{ 'office.draft.title' | translate }}</h2>
           <button type="button" class="op-icon-btn" (click)="draftRecoveryOpen.set(false)"
                   [title]="'office.action.close' | translate" [attr.aria-label]="'office.action.close' | translate">
             <span class="op-icon-svg" [innerHTML]="uiIcon('dismiss')"></span>
@@ -4873,7 +4807,7 @@
     @if (infoOpen() && doc()) {
       <aside class="op-info-drawer">
         <div class="op-info-head">
-          <strong>{{ 'office.menu.info' | translate }}</strong>
+          <h2 class="op-panel-heading">{{ 'office.menu.info' | translate }}</h2>
           <button type="button" class="op-icon-btn" (click)="toggleInfo()" [title]="'office.action.close' | translate" [attr.aria-label]="'office.action.close' | translate">
             <span class="op-icon-svg" [innerHTML]="uiIcon('dismiss')"></span>
           </button>
@@ -5003,7 +4937,7 @@
     @if (revisionsOpen() && app() === 'word') {
       <aside class="op-comments-panel">
         <div class="op-info-head">
-          <strong>{{ 'office.track.title' | translate }}</strong>
+          <h2 class="op-panel-heading">{{ 'office.track.title' | translate }}</h2>
           <button type="button" class="op-icon-btn" (click)="toggleRevisions()" [title]="'office.action.close' | translate" [attr.aria-label]="'office.action.close' | translate">
             <span class="op-icon-svg" [innerHTML]="uiIcon('dismiss')"></span>
           </button>
@@ -5042,17 +4976,11 @@
     @if (headerFooterOpen() && app() === 'word') {
       <aside class="op-comments-panel">
         <div class="op-info-head">
-          <strong>{{ 'office.word.headerFooter' | translate }}</strong>
+          <h2 class="op-panel-heading">{{ 'office.word.headerFooter' | translate }}</h2>
           <button type="button" class="op-text-btn" (click)="toggleHeaderFooter()">{{ 'office.action.close' | translate }}</button>
         </div>
-        <label class="op-hf-field">
-          <span>{{ 'office.word.header' | translate }}</span>
-          <textarea class="op-share-input" rows="2" [value]="headerText()" (input)="updateHeaderText($any($event.target).value)"></textarea>
-        </label>
-        <label class="op-hf-field">
-          <span>{{ 'office.word.footer' | translate }}</span>
-          <textarea class="op-share-input" rows="2" [value]="footerText()" (input)="updateFooterText($any($event.target).value)"></textarea>
-        </label>
+        <app-sharp-textarea inputId="office-gen-textarea-2" [label]="'office.word.header' | translate" [value]="$any(headerText())" [reserveErrorSpace]="false" (valueChange)="updateHeaderText($any($event))" [rows]="2" />
+        <app-sharp-textarea inputId="office-gen-textarea-3" [label]="'office.word.footer' | translate" [value]="$any(footerText())" [reserveErrorSpace]="false" (valueChange)="updateFooterText($any($event))" [rows]="2" />
         <div class="op-track-actions">
           <button type="button" class="op-text-btn" (click)="insertFooterPageNumber()" [disabled]="footerPageNumber()">{{ 'office.word.insertPageNumber' | translate }}</button>
         </div>
@@ -5064,18 +4992,11 @@
             }
           </select>
         </label>
-        <label class="op-hf-field">
-          <span>{{ 'office.word.pageStart' | translate }}</span>
-          <input class="op-share-input" type="number" min="1" [value]="pageNumberStart() ?? 1"
-                 (input)="pageNumberStart.set(+$any($event.target).value || null)" />
-        </label>
+        <app-sharp-input inputId="office-gen-input-22" [label]="'office.word.pageStart' | translate" [value]="$any(pageNumberStart() ?? 1) + ''" [reserveErrorSpace]="false" (valueChange)="pageNumberStart.set(+$any($event) || null)" type="number" min="1" />
         <div class="op-track-actions">
           <button type="button" class="op-text-btn" (click)="applyPageNumberingSettings()">{{ 'office.word.applyPageNumber' | translate }}</button>
         </div>
-        <label class="op-hf-check">
-          <input type="checkbox" [checked]="differentFirstPage()" (change)="updateDifferentFirstPage($any($event.target).checked)" />
-          <span>{{ 'office.word.differentFirst' | translate }}</span>
-        </label>
+        <app-sharp-toggle [buttonId]="'office-gen-toggle-15'" [label]="'office.word.differentFirst' | translate" [checked]="differentFirstPage()" [reserveErrorSpace]="false" (checkedChange)="updateDifferentFirstPage($event)" />
         <p class="op-hf-hint">{{ 'office.word.headerFooterHint' | translate }}</p>
       </aside>
     }
@@ -5083,7 +5004,7 @@
     @if (notesPanelOpen() && app() === 'word') {
       <aside class="op-comments-panel">
         <div class="op-info-head">
-          <strong>{{ 'office.word.notes' | translate }}</strong>
+          <h2 class="op-panel-heading">{{ 'office.word.notes' | translate }}</h2>
           <button type="button" class="op-text-btn" (click)="toggleNotes()">{{ 'office.action.close' | translate }}</button>
         </div>
         <div class="op-comment-compose">
@@ -5113,15 +5034,7 @@
             }
           </select>
         </label>
-        <label class="op-hf-field">
-          <span>{{ 'office.word.noteRestart' | translate }}</span>
-          <select class="op-share-select" [value]="wordNotes()?.footnoteRestart ?? 'continuous'"
-                  (change)="updateNoteNumbering('footnote', noteFormat(), $any($event.target).value)">
-            <option value="continuous">{{ 'office.word.restart.continuous' | translate }}</option>
-            <option value="eachSect">{{ 'office.word.restart.eachSect' | translate }}</option>
-            <option value="eachPage">{{ 'office.word.restart.eachPage' | translate }}</option>
-          </select>
-        </label>
+        <app-sharp-select [inputId]="'office-gen-select-7'" [label]="'office.word.noteRestart' | translate" [options]="officeGenSelectOptions7()" [value]="$any(wordNotes()?.footnoteRestart ?? 'continuous') + ''" [reserveErrorSpace]="false" (valueChange)="updateNoteNumbering('footnote', noteFormat(), $any($event))" />
         <div class="op-note-list">
           @for (note of footnotes(); track 'f' + note.id) {
             <div class="op-note-item">
@@ -5151,34 +5064,14 @@
     @if (citationsOpen() && app() === 'word') {
       <aside class="op-comments-panel">
         <div class="op-info-head">
-          <strong>{{ 'office.word.citations' | translate }}</strong>
+          <h2 class="op-panel-heading">{{ 'office.word.citations' | translate }}</h2>
           <button type="button" class="op-text-btn" (click)="toggleCitations()">{{ 'office.action.close' | translate }}</button>
         </div>
-        <label class="op-hf-field">
-          <span>{{ 'office.word.citationType' | translate }}</span>
-          <select class="op-share-select" [value]="citationType()" (change)="citationType.set($any($event.target).value)">
-            <option value="book">{{ 'office.word.citation.book' | translate }}</option>
-            <option value="journalArticle">{{ 'office.word.citation.journalArticle' | translate }}</option>
-            <option value="website">{{ 'office.word.citation.website' | translate }}</option>
-            <option value="report">{{ 'office.word.citation.report' | translate }}</option>
-          </select>
-        </label>
-        <label class="op-hf-field">
-          <span>{{ 'office.word.citationAuthor' | translate }}</span>
-          <input class="op-share-input" [value]="citationAuthor()" (input)="citationAuthor.set($any($event.target).value)" />
-        </label>
-        <label class="op-hf-field">
-          <span>{{ 'office.word.citationTitle' | translate }}</span>
-          <input class="op-share-input" [value]="citationTitle()" (input)="citationTitle.set($any($event.target).value)" />
-        </label>
-        <label class="op-hf-field">
-          <span>{{ 'office.word.citationYear' | translate }}</span>
-          <input class="op-share-input" type="number" [value]="citationYear()" (input)="citationYear.set($any($event.target).value)" />
-        </label>
-        <label class="op-hf-field">
-          <span>{{ 'office.word.citationPublisher' | translate }}</span>
-          <input class="op-share-input" [value]="citationPublisher()" (input)="citationPublisher.set($any($event.target).value)" />
-        </label>
+        <app-sharp-select [inputId]="'office-gen-select-8'" [label]="'office.word.citationType' | translate" [options]="officeGenSelectOptions8()" [value]="$any(citationType()) + ''" [reserveErrorSpace]="false" (valueChange)="citationType.set($any($event))" />
+        <app-sharp-input inputId="office-gen-input-23" [label]="'office.word.citationAuthor' | translate" [value]="$any(citationAuthor()) + ''" [reserveErrorSpace]="false" (valueChange)="citationAuthor.set($any($event))" />
+        <app-sharp-input inputId="office-gen-input-24" [label]="'office.word.citationTitle' | translate" [value]="$any(citationTitle()) + ''" [reserveErrorSpace]="false" (valueChange)="citationTitle.set($any($event))" />
+        <app-sharp-input inputId="office-gen-input-25" [label]="'office.word.citationYear' | translate" [value]="$any(citationYear()) + ''" [reserveErrorSpace]="false" (valueChange)="citationYear.set($any($event))" type="number" />
+        <app-sharp-input inputId="office-gen-input-26" [label]="'office.word.citationPublisher' | translate" [value]="$any(citationPublisher()) + ''" [reserveErrorSpace]="false" (valueChange)="citationPublisher.set($any($event))" />
         <div class="op-track-actions">
           <button type="button" class="op-text-btn" (click)="addCitation()" [disabled]="!citationAuthor().trim() || !citationTitle().trim()">{{ 'office.word.addCitation' | translate }}</button>
         </div>
@@ -5203,7 +5096,7 @@
     @if (mailMergeOpen() && app() === 'word') {
       <aside class="op-comments-panel">
         <div class="op-info-head">
-          <strong>{{ 'office.mailMerge.title' | translate }}</strong>
+          <h2 class="op-panel-heading">{{ 'office.mailMerge.title' | translate }}</h2>
           <button type="button" class="op-text-btn" (click)="toggleMailMerge()">{{ 'office.action.close' | translate }}</button>
         </div>
         <div class="op-merge-steps" role="tablist">
@@ -5220,14 +5113,7 @@
         </div>
         <input #mergeFileInput type="file" accept=".csv,.xlsx,.txt" hidden (change)="loadMergeData($event)" />
         @if (mergeStep() === 1) {
-        <label class="op-hf-field">
-          <span>{{ 'office.mailMerge.target' | translate }}</span>
-          <select class="op-share-select" [value]="mailMerge().target" (change)="setMergeTarget($any($event.target).value)">
-            <option value="letters">{{ 'office.mailMerge.letters' | translate }}</option>
-            <option value="envelopes">{{ 'office.mailMerge.envelopes' | translate }}</option>
-            <option value="labels">{{ 'office.mailMerge.labels' | translate }}</option>
-          </select>
-        </label>
+        <app-sharp-select [inputId]="'office-gen-select-9'" [label]="'office.mailMerge.target' | translate" [options]="officeGenSelectOptions9()" [value]="$any(mailMerge().target) + ''" [reserveErrorSpace]="false" (valueChange)="setMergeTarget($any($event))" />
         }
         @if (mergeStep() === 2) {
         <div class="op-track-actions">
@@ -5295,13 +5181,7 @@
                   (click)="mergePanelMode.set(mergePanelMode() === 'rules' ? 'main' : 'rules')">{{ 'office.mailMerge.rules' | translate }}</button>
         </div>
         @if (mergePanelMode() === 'rules') {
-          <label class="op-hf-field">
-            <span>{{ 'office.mailMerge.rules' | translate }}</span>
-            <select class="op-share-select" [value]="mergeRuleKind()" (change)="mergeRuleKind.set($any($event.target).value)">
-              <option value="next">{{ 'office.mailMerge.ruleNext' | translate }}</option>
-              <option value="if">{{ 'office.mailMerge.ruleIf' | translate }}</option>
-            </select>
-          </label>
+          <app-sharp-select [inputId]="'office-gen-select-10'" [label]="'office.mailMerge.rules' | translate" [options]="officeGenSelectOptions10()" [value]="$any(mergeRuleKind()) + ''" [reserveErrorSpace]="false" (valueChange)="mergeRuleKind.set($any($event))" />
           @if (mergeRuleKind() === 'if') {
             <label class="op-hf-field">
               <span>{{ 'office.mailMerge.ruleField' | translate }}</span>
@@ -5311,29 +5191,10 @@
                 }
               </select>
             </label>
-            <label class="op-hf-field">
-              <span>{{ 'office.mailMerge.ruleOperator' | translate }}</span>
-              <select class="op-share-select" [value]="mergeRuleOperator()" (change)="mergeRuleOperator.set($any($event.target).value)">
-                <option value="=">=</option>
-                <option value="<>">&lt;&gt;</option>
-                <option value="&gt;">&gt;</option>
-                <option value="&lt;">&lt;</option>
-                <option value="&gt;=">&gt;=</option>
-                <option value="&lt;=">&lt;=</option>
-              </select>
-            </label>
-            <label class="op-hf-field">
-              <span>{{ 'office.mailMerge.ruleValue' | translate }}</span>
-              <input class="op-share-input" [value]="mergeRuleValue()" (input)="mergeRuleValue.set($any($event.target).value)" />
-            </label>
-            <label class="op-hf-field">
-              <span>{{ 'office.mailMerge.ruleTrue' | translate }}</span>
-              <input class="op-share-input" [value]="mergeRuleTrue()" (input)="mergeRuleTrue.set($any($event.target).value)" />
-            </label>
-            <label class="op-hf-field">
-              <span>{{ 'office.mailMerge.ruleFalse' | translate }}</span>
-              <input class="op-share-input" [value]="mergeRuleFalse()" (input)="mergeRuleFalse.set($any($event.target).value)" />
-            </label>
+            <app-sharp-select [inputId]="'office-gen-select-11'" [label]="'office.mailMerge.ruleOperator' | translate" [options]="officeGenSelectOptions11()" [value]="$any(mergeRuleOperator()) + ''" [reserveErrorSpace]="false" (valueChange)="mergeRuleOperator.set($any($event))" />
+            <app-sharp-input inputId="office-gen-input-27" [label]="'office.mailMerge.ruleValue' | translate" [value]="$any(mergeRuleValue()) + ''" [reserveErrorSpace]="false" (valueChange)="mergeRuleValue.set($any($event))" />
+            <app-sharp-input inputId="office-gen-input-28" [label]="'office.mailMerge.ruleTrue' | translate" [value]="$any(mergeRuleTrue()) + ''" [reserveErrorSpace]="false" (valueChange)="mergeRuleTrue.set($any($event))" />
+            <app-sharp-input inputId="office-gen-input-29" [label]="'office.mailMerge.ruleFalse' | translate" [value]="$any(mergeRuleFalse()) + ''" [reserveErrorSpace]="false" (valueChange)="mergeRuleFalse.set($any($event))" />
           }
           <div class="op-track-actions">
             <button type="button" class="op-text-btn" (click)="insertMergeRuleNow()">{{ 'office.mailMerge.insertRule' | translate }}</button>
@@ -5342,10 +5203,7 @@
         }
         @if (mergeStep() === 2) {
         @if (mailMerge().recipients.length) {
-          <label class="op-hf-field">
-            <span>{{ 'office.mailMerge.find' | translate }}</span>
-            <input class="op-share-input" [value]="mergeFind()" (input)="mergeFind.set($any($event.target).value)" />
-          </label>
+          <app-sharp-input inputId="office-gen-input-30" [label]="'office.mailMerge.find' | translate" [value]="$any(mergeFind()) + ''" [reserveErrorSpace]="false" (valueChange)="mergeFind.set($any($event))" />
           <div class="op-track-actions">
             <button type="button" class="op-text-btn" (click)="setMergeRecipients(true)">{{ 'office.mailMerge.selectAll' | translate }}</button>
             <button type="button" class="op-text-btn" (click)="setMergeRecipients(false)">{{ 'office.mailMerge.clearAll' | translate }}</button>
@@ -5392,13 +5250,10 @@
     @if (indexOpen() && app() === 'word') {
       <aside class="op-comments-panel">
         <div class="op-info-head">
-          <strong>{{ 'office.index.title' | translate }}</strong>
+          <h2 class="op-panel-heading">{{ 'office.index.title' | translate }}</h2>
           <button type="button" class="op-text-btn" (click)="toggleIndex()">{{ 'office.action.close' | translate }}</button>
         </div>
-        <label class="op-hf-field">
-          <span>{{ 'office.index.term' | translate }}</span>
-          <input class="op-share-input" [value]="indexTerm()" (input)="indexTerm.set($any($event.target).value)" />
-        </label>
+        <app-sharp-input inputId="office-gen-input-31" [label]="'office.index.term' | translate" [value]="$any(indexTerm()) + ''" [reserveErrorSpace]="false" (valueChange)="indexTerm.set($any($event))" />
         <div class="op-track-actions">
           <button type="button" class="op-text-btn" (click)="markIndexEntryNow()" [disabled]="!indexTerm().trim()">{{ 'office.index.mark' | translate }}</button>
         </div>
@@ -5423,7 +5278,7 @@
     @if (arrangePanel() && app() === 'word') {
       <aside class="op-comments-panel">
         <div class="op-info-head">
-          <strong>{{ arrangeTitleKey() | translate }}</strong>
+          <h2 class="op-panel-heading">{{ arrangeTitleKey() | translate }}</h2>
           <button type="button" class="op-text-btn" (click)="arrangePanel.set(null)">{{ 'office.action.close' | translate }}</button>
         </div>
         @if (arrangePanel() === 'position') {
@@ -5438,14 +5293,8 @@
             <button type="button" class="op-text-btn" (click)="applyFloatAlign('center', 'bottom')">{{ 'office.arrange.bottomCenter' | translate }}</button>
             <button type="button" class="op-text-btn" (click)="applyFloatAlign('right', 'bottom')">{{ 'office.arrange.bottomRight' | translate }}</button>
           </div>
-          <label class="op-hf-field">
-            <span>{{ 'office.arrange.x' | translate }}</span>
-            <input class="op-share-input" type="number" [value]="floatX()" (input)="floatX.set(+$any($event.target).value)" />
-          </label>
-          <label class="op-hf-field">
-            <span>{{ 'office.arrange.y' | translate }}</span>
-            <input class="op-share-input" type="number" [value]="floatY()" (input)="floatY.set(+$any($event.target).value)" />
-          </label>
+          <app-sharp-input inputId="office-gen-input-32" [label]="'office.arrange.x' | translate" [value]="$any(floatX()) + ''" [reserveErrorSpace]="false" (valueChange)="floatX.set(+$any($event))" type="number" />
+          <app-sharp-input inputId="office-gen-input-33" [label]="'office.arrange.y' | translate" [value]="$any(floatY()) + ''" [reserveErrorSpace]="false" (valueChange)="floatY.set(+$any($event))" type="number" />
           <div class="op-track-actions">
             <button type="button" class="op-text-btn" (click)="applyFloatPosition(floatX(), floatY())">{{ 'office.arrange.apply' | translate }}</button>
           </div>
@@ -5511,7 +5360,7 @@
     @if (paragraphOptionsOpen() && app() === 'word') {
       <aside class="op-comments-panel">
         <div class="op-info-head">
-          <strong>{{ 'office.word.paragraphOptions' | translate }}</strong>
+          <h2 class="op-panel-heading">{{ 'office.word.paragraphOptions' | translate }}</h2>
           <button type="button" class="op-icon-btn" (click)="paragraphOptionsOpen.set(false)" [title]="'office.action.close' | translate" [attr.aria-label]="'office.action.close' | translate">
             <span class="op-icon-svg" [innerHTML]="uiIcon('dismiss')"></span>
           </button>
@@ -5540,7 +5389,7 @@
     @if (clipboardPaneOpen() && app() === 'word') {
       <aside class="op-comments-panel op-clipboard-pane">
         <div class="op-info-head">
-          <strong>{{ 'office.rb.group.clipboard' | translate }}</strong>
+          <h2 class="op-panel-heading">{{ 'office.rb.group.clipboard' | translate }}</h2>
           <button type="button" class="op-text-btn" (click)="clipboardPaneOpen.set(false)">{{ 'office.action.close' | translate }}</button>
         </div>
         <div class="op-clipboard-list">
@@ -5569,7 +5418,7 @@
     @if (stylesPaneOpen() && app() === 'word') {
       <aside class="op-comments-panel op-styles-pane">
         <div class="op-info-head">
-          <strong>{{ 'office.rb.group.styles' | translate }}</strong>
+          <h2 class="op-panel-heading">{{ 'office.rb.group.styles' | translate }}</h2>
           <button type="button" class="op-text-btn" (click)="stylesPaneOpen.set(false)">{{ 'office.action.close' | translate }}</button>
         </div>
         <div class="op-style-list">
@@ -5587,7 +5436,7 @@
     @if (emojiOpen() && app() === 'word') {
       <aside class="op-comments-panel">
         <div class="op-info-head">
-          <strong>{{ 'office.word.emojiTitle' | translate }}</strong>
+          <h2 class="op-panel-heading">{{ 'office.word.emojiTitle' | translate }}</h2>
           <button type="button" class="op-text-btn" (click)="emojiOpen.set(false)">{{ 'office.action.close' | translate }}</button>
         </div>
         <div class="op-emoji-grid">
@@ -5602,7 +5451,7 @@
     @if (tocOpen() && app() === 'word') {
       <aside class="op-comments-panel">
         <div class="op-info-head">
-          <strong>{{ 'office.word.toc' | translate }}</strong>
+          <h2 class="op-panel-heading">{{ 'office.word.toc' | translate }}</h2>
           <button type="button" class="op-text-btn" (click)="toggleToc()">{{ 'office.action.close' | translate }}</button>
         </div>
         <div class="op-track-actions">
@@ -5618,10 +5467,7 @@
             <div class="op-empty">{{ 'office.word.noHeadings' | translate }}</div>
           }
         </div>
-        <label class="op-hf-field">
-          <span>{{ 'office.word.bookmarkName' | translate }}</span>
-          <input class="op-share-input" [value]="bookmarkName()" (input)="bookmarkName.set($any($event.target).value)" />
-        </label>
+        <app-sharp-input inputId="office-gen-input-34" [label]="'office.word.bookmarkName' | translate" [value]="$any(bookmarkName()) + ''" [reserveErrorSpace]="false" (valueChange)="bookmarkName.set($any($event))" />
         <div class="op-track-actions">
           <button type="button" class="op-text-btn" (click)="addNewBookmark()" [disabled]="selectedParagraph() === null || !bookmarkName().trim()">{{ 'office.word.addBookmark' | translate }}</button>
         </div>
@@ -5642,47 +5488,25 @@
     @if (equationOpen() && app() === 'word') {
       <aside class="op-comments-panel">
         <div class="op-info-head">
-          <strong>{{ 'office.word.equation' | translate }}</strong>
+          <h2 class="op-panel-heading">{{ 'office.word.equation' | translate }}</h2>
           <button type="button" class="op-text-btn" (click)="toggleEquation()">{{ 'office.action.close' | translate }}</button>
         </div>
-        <label class="op-hf-field">
-          <span>{{ 'office.word.equationKind' | translate }}</span>
-          <select class="op-share-select" [value]="equationKind()" (change)="equationKind.set($any($event.target).value)">
-            <option value="fraction">{{ 'office.word.equation.fraction' | translate }}</option>
-            <option value="sqrt">{{ 'office.word.equation.sqrt' | translate }}</option>
-            <option value="superscript">{{ 'office.word.equation.superscript' | translate }}</option>
-            <option value="subscript">{{ 'office.word.equation.subscript' | translate }}</option>
-            <option value="sum">{{ 'office.word.equation.sum' | translate }}</option>
-            <option value="integral">{{ 'office.word.equation.integral' | translate }}</option>
-            <option value="matrix">{{ 'office.word.equation.matrix' | translate }}</option>
-            <option value="linear">{{ 'office.word.equation.linear' | translate }}</option>
-          </select>
-        </label>
+        <app-sharp-select [inputId]="'office-gen-select-12'" [label]="'office.word.equationKind' | translate" [options]="officeGenSelectOptions12()" [value]="$any(equationKind()) + ''" [reserveErrorSpace]="false" (valueChange)="equationKind.set($any($event))" />
         @if (equationKind() === 'fraction') {
-          <label class="op-hf-field"><span>{{ 'office.word.equation.numerator' | translate }}</span>
-            <input class="op-share-input" [value]="equationNumerator()" (input)="equationNumerator.set($any($event.target).value)" /></label>
-          <label class="op-hf-field"><span>{{ 'office.word.equation.denominator' | translate }}</span>
-            <input class="op-share-input" [value]="equationDenominator()" (input)="equationDenominator.set($any($event.target).value)" /></label>
+          <app-sharp-input inputId="office-gen-input-35" [label]="'office.word.equation.numerator' | translate" [value]="$any(equationNumerator()) + ''" [reserveErrorSpace]="false" (valueChange)="equationNumerator.set($any($event))" />
+          <app-sharp-input inputId="office-gen-input-36" [label]="'office.word.equation.denominator' | translate" [value]="$any(equationDenominator()) + ''" [reserveErrorSpace]="false" (valueChange)="equationDenominator.set($any($event))" />
         } @else if (equationKind() === 'superscript') {
-          <label class="op-hf-field"><span>{{ 'office.word.equation.base' | translate }}</span>
-            <input class="op-share-input" [value]="equationBase()" (input)="equationBase.set($any($event.target).value)" /></label>
-          <label class="op-hf-field"><span>{{ 'office.word.equation.exponent' | translate }}</span>
-            <input class="op-share-input" [value]="equationExponent()" (input)="equationExponent.set($any($event.target).value)" /></label>
+          <app-sharp-input inputId="office-gen-input-37" [label]="'office.word.equation.base' | translate" [value]="$any(equationBase()) + ''" [reserveErrorSpace]="false" (valueChange)="equationBase.set($any($event))" />
+          <app-sharp-input inputId="office-gen-input-38" [label]="'office.word.equation.exponent' | translate" [value]="$any(equationExponent()) + ''" [reserveErrorSpace]="false" (valueChange)="equationExponent.set($any($event))" />
         } @else if (equationKind() === 'subscript') {
-          <label class="op-hf-field"><span>{{ 'office.word.equation.base' | translate }}</span>
-            <input class="op-share-input" [value]="equationBase()" (input)="equationBase.set($any($event.target).value)" /></label>
-          <label class="op-hf-field"><span>{{ 'office.word.equation.subscriptValue' | translate }}</span>
-            <input class="op-share-input" [value]="equationSubscript()" (input)="equationSubscript.set($any($event.target).value)" /></label>
+          <app-sharp-input inputId="office-gen-input-39" [label]="'office.word.equation.base' | translate" [value]="$any(equationBase()) + ''" [reserveErrorSpace]="false" (valueChange)="equationBase.set($any($event))" />
+          <app-sharp-input inputId="office-gen-input-40" [label]="'office.word.equation.subscriptValue' | translate" [value]="$any(equationSubscript()) + ''" [reserveErrorSpace]="false" (valueChange)="equationSubscript.set($any($event))" />
         } @else if (equationKind() === 'sum' || equationKind() === 'integral') {
-          <label class="op-hf-field"><span>{{ 'office.word.equation.subscriptValue' | translate }}</span>
-            <input class="op-share-input" [value]="equationSubscript()" (input)="equationSubscript.set($any($event.target).value)" /></label>
-          <label class="op-hf-field"><span>{{ 'office.word.equation.exponent' | translate }}</span>
-            <input class="op-share-input" [value]="equationExponent()" (input)="equationExponent.set($any($event.target).value)" /></label>
-          <label class="op-hf-field"><span>{{ 'office.word.equation.text' | translate }}</span>
-            <input class="op-share-input" [value]="equationText()" (input)="equationText.set($any($event.target).value)" /></label>
+          <app-sharp-input inputId="office-gen-input-41" [label]="'office.word.equation.subscriptValue' | translate" [value]="$any(equationSubscript()) + ''" [reserveErrorSpace]="false" (valueChange)="equationSubscript.set($any($event))" />
+          <app-sharp-input inputId="office-gen-input-42" [label]="'office.word.equation.exponent' | translate" [value]="$any(equationExponent()) + ''" [reserveErrorSpace]="false" (valueChange)="equationExponent.set($any($event))" />
+          <app-sharp-input inputId="office-gen-input-43" [label]="'office.word.equation.text' | translate" [value]="$any(equationText()) + ''" [reserveErrorSpace]="false" (valueChange)="equationText.set($any($event))" />
         } @else {
-          <label class="op-hf-field"><span>{{ 'office.word.equation.text' | translate }}</span>
-            <input class="op-share-input" [value]="equationText()" (input)="equationText.set($any($event.target).value)" /></label>
+          <app-sharp-input inputId="office-gen-input-44" [label]="'office.word.equation.text' | translate" [value]="$any(equationText()) + ''" [reserveErrorSpace]="false" (valueChange)="equationText.set($any($event))" />
         }
         <div class="op-symbol-grid">
           @for (sym of mathQuickSymbols; track sym) {
@@ -5715,20 +5539,13 @@
     @if (inkOpen() && app() === 'word') {
       <aside class="op-comments-panel">
         <div class="op-info-head">
-          <strong>{{ 'office.word.ink' | translate }}</strong>
+          <h2 class="op-panel-heading">{{ 'office.word.ink' | translate }}</h2>
           <button type="button" class="op-text-btn" (click)="toggleInk()">{{ 'office.action.close' | translate }}</button>
         </div>
         <label class="op-hf-field"><span>{{ 'office.pdf.color' | translate }}</span>
           <input class="op-pdf-color" type="color" [value]="inkColor()" (input)="inkColor.set($any($event.target).value)" /></label>
-        <label class="op-hf-field"><span>{{ 'office.word.inkWidth' | translate }}</span>
-          <input class="op-share-input" type="number" min="1" max="24" [value]="inkWidth()" (input)="inkWidth.set(+$any($event.target).value || 2)" /></label>
-        <label class="op-hf-field"><span>{{ 'office.word.lineStyle' | translate }}</span>
-          <select class="op-share-select" [value]="inkLineStyle()" (change)="inkLineStyle.set($any($event.target).value)">
-            <option value="solid">{{ 'office.word.lineStyle.solid' | translate }}</option>
-            <option value="dashed">{{ 'office.word.lineStyle.dashed' | translate }}</option>
-            <option value="dotted">{{ 'office.word.lineStyle.dotted' | translate }}</option>
-          </select>
-        </label>
+        <app-sharp-input inputId="office-gen-input-45" [label]="'office.word.inkWidth' | translate" [value]="$any(inkWidth()) + ''" [reserveErrorSpace]="false" (valueChange)="inkWidth.set(+$any($event) || 2)" type="number" min="1" max="24" />
+        <app-sharp-select [inputId]="'office-gen-select-13'" [label]="'office.word.lineStyle' | translate" [options]="officeGenSelectOptions13()" [value]="$any(inkLineStyle()) + ''" [reserveErrorSpace]="false" (valueChange)="inkLineStyle.set($any($event))" />
         <div class="op-track-actions">
           <button type="button" class="op-text-btn" (click)="undoInkStroke()" [disabled]="!inkStrokes().length">{{ 'office.word.undoInk' | translate }}</button>
           <button type="button" class="op-text-btn" (click)="clearInkStrokes()" [disabled]="!inkStrokes().length">{{ 'office.word.clearInk' | translate }}</button>
@@ -5743,14 +5560,10 @@
     @if (pptNotesOpen() && app() === 'ppt') {
       <aside class="op-comments-panel">
         <div class="op-info-head">
-          <strong>{{ 'office.ppt.notes' | translate }}</strong>
+          <h2 class="op-panel-heading">{{ 'office.ppt.notes' | translate }}</h2>
           <button type="button" class="op-text-btn" (click)="togglePptNotes()">{{ 'office.action.close' | translate }}</button>
         </div>
-        <label class="op-hf-field">
-          <span>{{ 'office.ppt.notesText' | translate }}</span>
-          <textarea class="op-share-input op-ppt-notes" rows="6" [value]="pptNotesDraft()"
-                    (input)="pptNotesDraft.set($any($event.target).value)"></textarea>
-        </label>
+        <app-sharp-textarea inputId="office-gen-textarea-4" [label]="'office.ppt.notesText' | translate" [value]="$any(pptNotesDraft())" [reserveErrorSpace]="false" (valueChange)="pptNotesDraft.set($any($event))" [rows]="6" />
         <div class="op-track-actions">
           <button type="button" class="op-text-btn" (click)="savePptNotes()">{{ 'office.action.save' | translate }}</button>
         </div>
@@ -5761,7 +5574,7 @@
     @if (pptCommentsOpen() && app() === 'ppt') {
       <aside class="op-comments-panel">
         <div class="op-info-head">
-          <strong>{{ 'office.ppt.comments' | translate }} ({{ slideComments().length }})</strong>
+          <h2 class="op-panel-heading">{{ 'office.ppt.comments' | translate }} ({{ slideComments().length }})</h2>
           <button type="button" class="op-text-btn" (click)="togglePptComments()">{{ 'office.action.close' | translate }}</button>
         </div>
         <div class="op-track-actions">
@@ -5778,10 +5591,7 @@
         } @else {
           <div class="op-empty">{{ 'office.ppt.noComments' | translate }}</div>
         }
-        <label class="op-hf-field">
-          <span>{{ 'office.ppt.commentText' | translate }}</span>
-          <input class="op-share-input" [value]="pptCommentDraft()" (input)="pptCommentDraft.set($any($event.target).value)" />
-        </label>
+        <app-sharp-input inputId="office-gen-input-46" [label]="'office.ppt.commentText' | translate" [value]="$any(pptCommentDraft()) + ''" [reserveErrorSpace]="false" (valueChange)="pptCommentDraft.set($any($event))" />
         <div class="op-track-actions">
           <button type="button" class="op-text-btn" (click)="addPptComment()">{{ 'office.ppt.addComment' | translate }}</button>
         </div>
@@ -5791,7 +5601,7 @@
     @if (pptSetupOpen() && app() === 'ppt') {
       <aside class="op-comments-panel">
         <div class="op-info-head">
-          <strong>{{ 'office.ppt.setup' | translate }}</strong>
+          <h2 class="op-panel-heading">{{ 'office.ppt.setup' | translate }}</h2>
           <button type="button" class="op-text-btn" (click)="togglePptSetup()">{{ 'office.action.close' | translate }}</button>
         </div>
         <label class="op-hf-field">
@@ -5801,13 +5611,7 @@
         <div class="op-track-actions">
           <button type="button" class="op-text-btn" (click)="clearPptBackground()">{{ 'office.ppt.clearBackground' | translate }}</button>
         </div>
-        <label class="op-hf-field">
-          <span>{{ 'office.ppt.slideSize' | translate }}</span>
-          <select class="op-share-select" [value]="pptSize()" (change)="applyPptSize($any($event.target).value)">
-            <option value="16:9">16:9</option>
-            <option value="4:3">4:3</option>
-          </select>
-        </label>
+        <app-sharp-select [inputId]="'office-gen-select-14'" [label]="'office.ppt.slideSize' | translate" [options]="officeGenSelectOptions14()" [value]="$any(pptSize()) + ''" [reserveErrorSpace]="false" (valueChange)="applyPptSize($any($event))" />
         <p class="op-hf-hint">{{ 'office.ppt.layout' | translate }}: {{ currentSlide()?.layoutName ?? '—' }}</p>
         <p class="op-hf-hint">{{ 'office.ppt.setupHint' | translate }}</p>
       </aside>
@@ -5816,7 +5620,7 @@
     @if (smartArtOpen() && app() === 'ppt') {
       <aside class="op-comments-panel">
         <div class="op-info-head">
-          <strong>{{ 'office.ppt.smartart.title' | translate }}</strong>
+          <h2 class="op-panel-heading">{{ 'office.ppt.smartart.title' | translate }}</h2>
           <button type="button" class="op-text-btn" (click)="toggleSmartArt()">{{ 'office.action.close' | translate }}</button>
         </div>
         @if (smartArtShape(); as shape) {
@@ -5841,49 +5645,21 @@
     @if (layoutOpen() && app() === 'word') {
       <aside class="op-comments-panel">
         <div class="op-info-head">
-          <strong>{{ 'office.word.layout' | translate }}</strong>
+          <h2 class="op-panel-heading">{{ 'office.word.layout' | translate }}</h2>
           <button type="button" class="op-icon-btn" (click)="toggleLayout()" [title]="'office.action.close' | translate" [attr.aria-label]="'office.action.close' | translate">
             <span class="op-icon-svg" [innerHTML]="uiIcon('dismiss')"></span>
           </button>
         </div>
         <p class="op-hf-hint">{{ 'office.word.sections' | translate }}: {{ sectionCount() }}</p>
-        <label class="op-hf-field">
-          <span>{{ 'office.word.columns' | translate }}</span>
-          <input class="op-share-input" type="number" min="1" max="4" [value]="columnCount()"
-                 (input)="columnCount.set(+$any($event.target).value || 1)" />
-        </label>
-        <label class="op-hf-field">
-          <span>{{ 'office.word.columnSpace' | translate }}</span>
-          <input class="op-share-input" type="number" min="0" step="60" [value]="columnSpace()"
-                 (input)="columnSpace.set(+$any($event.target).value || 0)" />
-        </label>
+        <app-sharp-input inputId="office-gen-input-47" [label]="'office.word.columns' | translate" [value]="$any(columnCount()) + ''" [reserveErrorSpace]="false" (valueChange)="columnCount.set(+$any($event) || 1)" type="number" min="1" max="4" />
+        <app-sharp-input inputId="office-gen-input-48" [label]="'office.word.columnSpace' | translate" [value]="$any(columnSpace()) + ''" [reserveErrorSpace]="false" (valueChange)="columnSpace.set(+$any($event) || 0)" type="number" min="0" step="60" />
         <div class="op-track-actions">
           <button type="button" class="op-text-btn" (click)="applyColumns()">{{ 'office.word.applyColumns' | translate }}</button>
           <button type="button" class="op-text-btn" (click)="addSectionBreak()">{{ 'office.word.insertSectionBreak' | translate }}</button>
         </div>
-        <label class="op-hf-field">
-          <span>{{ 'office.word.pageSize' | translate }}</span>
-          <select class="op-share-select" [value]="pageSize()" (change)="pageSize.set($any($event.target).value)">
-            <option value="A4">{{ 'office.word.pageSize.a4' | translate }}</option>
-            <option value="Letter">{{ 'office.word.pageSize.letter' | translate }}</option>
-          </select>
-        </label>
-        <label class="op-hf-field">
-          <span>{{ 'office.word.orientation' | translate }}</span>
-          <select class="op-share-select" [value]="pageOrientation()" (change)="pageOrientation.set($any($event.target).value)">
-            <option value="portrait">{{ 'office.word.portrait' | translate }}</option>
-            <option value="landscape">{{ 'office.word.landscape' | translate }}</option>
-          </select>
-        </label>
-        <label class="op-hf-field">
-          <span>{{ 'office.word.margins' | translate }}</span>
-          <select class="op-share-select" [value]="pageMargin()" (change)="setPageMarginPreset($any($event.target).value)">
-            <option value="normal">{{ 'office.word.margin.normal' | translate }}</option>
-            <option value="narrow">{{ 'office.word.margin.narrow' | translate }}</option>
-            <option value="wide">{{ 'office.word.margin.wide' | translate }}</option>
-            <option value="custom">{{ 'office.word.margin.custom' | translate }}</option>
-          </select>
-        </label>
+        <app-sharp-select [inputId]="'office-gen-select-15'" [label]="'office.word.pageSize' | translate" [options]="officeGenSelectOptions15()" [value]="$any(pageSize()) + ''" [reserveErrorSpace]="false" (valueChange)="pageSize.set($any($event))" />
+        <app-sharp-select [inputId]="'office-gen-select-16'" [label]="'office.word.orientation' | translate" [options]="officeGenSelectOptions16()" [value]="$any(pageOrientation()) + ''" [reserveErrorSpace]="false" (valueChange)="pageOrientation.set($any($event))" />
+        <app-sharp-select [inputId]="'office-gen-select-17'" [label]="'office.word.margins' | translate" [options]="officeGenSelectOptions17()" [value]="$any(pageMargin()) + ''" [reserveErrorSpace]="false" (valueChange)="setPageMarginPreset($any($event))" />
         <div class="op-hf-field">
           <span>{{ 'office.word.margin.custom' | translate }} ({{ 'office.unit.cm' | translate }})</span>
           <div class="op-margin-grid">
@@ -5901,13 +5677,7 @@
                      (input)="setCustomMargin('right', $any($event.target).value)" /></label>
           </div>
         </div>
-        <label class="op-hf-field">
-          <span>{{ 'office.word.hyphenation' | translate }}</span>
-          <select class="op-share-select" [value]="hyphenationMode()" (change)="applyWordHyphenation($any($event.target).value)">
-            <option value="none">{{ 'office.word.hyphenation.none' | translate }}</option>
-            <option value="automatic">{{ 'office.word.hyphenation.automatic' | translate }}</option>
-          </select>
-        </label>
+        <app-sharp-select [inputId]="'office-gen-select-18'" [label]="'office.word.hyphenation' | translate" [options]="officeGenSelectOptions18()" [value]="$any(hyphenationMode()) + ''" [reserveErrorSpace]="false" (valueChange)="applyWordHyphenation($any($event))" />
         <div class="op-track-actions">
           <button type="button" class="op-text-btn" (click)="applyPageSetup()">{{ 'office.word.applyPageSetup' | translate }}</button>
         </div>
@@ -5918,7 +5688,7 @@
     @if (tablePropsOpen() && app() === 'word') {
       <aside class="op-comments-panel op-table-props">
         <div class="op-info-head">
-          <strong>{{ 'office.word.table.properties' | translate }}</strong>
+          <h2 class="op-panel-heading">{{ 'office.word.table.properties' | translate }}</h2>
           <button type="button" class="op-icon-btn" (click)="tablePropsOpen.set(false)" [title]="'office.action.close' | translate" [attr.aria-label]="'office.action.close' | translate">
             <span class="op-icon-svg" [innerHTML]="uiIcon('dismiss')"></span>
           </button>
@@ -5996,7 +5766,7 @@
     @if (accessOpen() && app() === 'word') {
       <aside class="op-comments-panel">
         <div class="op-info-head">
-          <strong>{{ 'office.word.accessibility' | translate }}</strong>
+          <h2 class="op-panel-heading">{{ 'office.word.accessibility' | translate }}</h2>
           <button type="button" class="op-icon-btn" (click)="toggleAccessibility()" [title]="'office.action.close' | translate" [attr.aria-label]="'office.action.close' | translate">
             <span class="op-icon-svg" [innerHTML]="uiIcon('dismiss')"></span>
           </button>
@@ -6034,13 +5804,10 @@
     @if (altTextOpen() && app() === 'word') {
       <aside class="op-comments-panel">
         <div class="op-info-head">
-          <strong>{{ 'office.rb.altText' | translate }}</strong>
+          <h2 class="op-panel-heading">{{ 'office.rb.altText' | translate }}</h2>
           <button type="button" class="op-text-btn" (click)="altTextOpen.set(false)">{{ 'office.action.close' | translate }}</button>
         </div>
-        <label class="op-hf-field">
-          <span>{{ 'office.word.altText' | translate }}</span>
-          <input class="op-share-input" [value]="altTextDraft()" (input)="altTextDraft.set($any($event.target).value)" />
-        </label>
+        <app-sharp-input inputId="office-gen-input-49" [label]="'office.word.altText' | translate" [value]="$any(altTextDraft()) + ''" [reserveErrorSpace]="false" (valueChange)="altTextDraft.set($any($event))" />
         <div class="op-track-actions">
           <button type="button" class="op-text-btn" (click)="applyAltText()">{{ 'office.word.apply' | translate }}</button>
         </div>
@@ -6051,19 +5818,11 @@
     @if (objectSizeOpen() && app() === 'word') {
       <aside class="op-comments-panel">
         <div class="op-info-head">
-          <strong>{{ 'office.rb.objectSize' | translate }}</strong>
+          <h2 class="op-panel-heading">{{ 'office.rb.objectSize' | translate }}</h2>
           <button type="button" class="op-text-btn" (click)="objectSizeOpen.set(false)">{{ 'office.action.close' | translate }}</button>
         </div>
-        <label class="op-hf-field">
-          <span>{{ 'office.rb.objectWidth' | translate }}</span>
-          <input class="op-share-input" type="number" min="8" max="2000" [value]="objectWidthDraft()"
-                 (input)="objectWidthDraft.set(+$any($event.target).value || 0)" />
-        </label>
-        <label class="op-hf-field">
-          <span>{{ 'office.rb.objectHeight' | translate }}</span>
-          <input class="op-share-input" type="number" min="8" max="2000" [value]="objectHeightDraft()"
-                 (input)="objectHeightDraft.set(+$any($event.target).value || 0)" />
-        </label>
+        <app-sharp-input inputId="office-gen-input-50" [label]="'office.rb.objectWidth' | translate" [value]="$any(objectWidthDraft()) + ''" [reserveErrorSpace]="false" (valueChange)="objectWidthDraft.set(+$any($event) || 0)" type="number" min="8" max="2000" />
+        <app-sharp-input inputId="office-gen-input-51" [label]="'office.rb.objectHeight' | translate" [value]="$any(objectHeightDraft()) + ''" [reserveErrorSpace]="false" (valueChange)="objectHeightDraft.set(+$any($event) || 0)" type="number" min="8" max="2000" />
         <div class="op-track-actions">
           <button type="button" class="op-text-btn" (click)="applyObjectSize()">{{ 'office.word.apply' | translate }}</button>
         </div>
@@ -6073,54 +5832,58 @@
     @if (settingsOpen() && (app() === 'word' || app() === 'excel')) {
       <aside class="op-comments-panel op-settings-panel">
         <div class="op-info-head op-settings-head">
-          <strong>{{ 'office.settings.title' | translate }}</strong>
+          <h2 class="op-panel-heading">{{ 'office.settings.title' | translate }}</h2>
           <button type="button" class="op-icon-btn op-settings-close" (click)="settingsOpen.set(false)"
                   [title]="'office.action.close' | translate" [attr.aria-label]="'office.action.close' | translate">
             <span class="op-icon-svg" [innerHTML]="uiIcon('dismiss')"></span>
           </button>
         </div>
-        <div class="op-settings-section">
-          <div class="op-settings-field">
-            <span>{{ 'office.settings.theme' | translate }}</span>
-            <button type="button" class="op-text-btn" (click)="toggleWordDark()">
+        <app-form-grid gridId="office-settings-form" columns="1" class="p-2">
+          <app-input-group hostId="office-settings-theme-group" [labelRowOffset]="false">
+            <span class="self-center text-[11px] font-medium text-ink">{{ 'office.settings.theme' | translate }}</span>
+            <app-sharp-button input-group-action [buttonId]="'office-settings-btn-theme'" size="sm" variant="outline" shape="sharp" (clicked)="toggleWordDark()">
               {{ (wordChromeDark() ? 'office.settings.themeDark' : 'office.settings.themeLight') | translate }}
-            </button>
-          </div>
-          <label class="op-settings-field">
-            <span>{{ 'office.settings.rulerUnit' | translate }}</span>
-            <select class="op-share-select" [value]="rulerUnit()" (change)="setRulerUnit($any($event.target).value)">
-              <option value="cm">{{ 'office.settings.unitCm' | translate }}</option>
-              <option value="in">{{ 'office.settings.unitIn' | translate }}</option>
-            </select>
-          </label>
-          <label class="op-settings-field">
-            <span>{{ 'office.word.ribbonLayout' | translate }}</span>
-            <select class="op-share-select" [value]="ribbonMode()" (change)="setRibbonDisplay($any($event.target).value)">
-              <option value="single">{{ 'office.word.ribbonSingleLine' | translate }}</option>
-              <option value="classic">{{ 'office.word.ribbonClassic' | translate }}</option>
-              <option value="tabs">{{ 'office.word.showRibbonTabs' | translate }}</option>
-            </select>
-          </label>
-          <label class="op-settings-field">
-            <span>{{ 'office.settings.language' | translate }}</span>
-            <select class="op-share-select" [value]="currentUiLang()" (change)="setUiLanguage($any($event.target).value)">
-              @for (lang of supportedUiLangs; track lang.code) {
-                <option [value]="lang.code">{{ lang.label }}</option>
-              }
-            </select>
-          </label>
-          <label class="op-hf-check op-settings-check">
-            <input type="checkbox" [checked]="autoSaveDraft()" (change)="toggleAutoSaveDraft($any($event.target).checked)" />
-            <span>{{ 'office.settings.autoSaveDraft' | translate }}</span>
-          </label>
-        </div>
+            </app-sharp-button>
+          </app-input-group>
+          <app-sharp-select
+            [inputId]="'office-settings-ruler-unit'"
+            [label]="'office.settings.rulerUnit' | translate"
+            [options]="officeRulerUnitOptions()"
+            [value]="$any(rulerUnit()) + ''"
+            [reserveErrorSpace]="false"
+            (valueChange)="setRulerUnit($any($event))"
+          />
+          <app-sharp-select
+            [inputId]="'office-settings-ribbon-mode'"
+            [label]="'office.word.ribbonLayout' | translate"
+            [options]="officeRibbonModeOptions()"
+            [value]="$any(ribbonMode()) + ''"
+            [reserveErrorSpace]="false"
+            (valueChange)="setRibbonDisplay($any($event))"
+          />
+          <app-sharp-select
+            [inputId]="'office-settings-language'"
+            [label]="'office.settings.language' | translate"
+            [options]="officeUiLangOptions()"
+            [value]="$any(currentUiLang()) + ''"
+            [reserveErrorSpace]="false"
+            (valueChange)="setUiLanguage($any($event))"
+          />
+          <app-sharp-toggle
+            [buttonId]="'office-settings-auto-save'"
+            [label]="'office.settings.autoSaveDraft' | translate"
+            [checked]="autoSaveDraft()"
+            [reserveErrorSpace]="false"
+            (checkedChange)="toggleAutoSaveDraft($event)"
+          />
+        </app-form-grid>
       </aside>
     }
 
     @if (versionHistoryOpen() && (app() === 'word' || app() === 'excel')) {
       <aside class="op-erp-drawer">
         <div class="op-info-head">
-          <strong>{{ 'office.file.versionHistory' | translate }}</strong>
+          <h2 class="op-panel-heading">{{ 'office.file.versionHistory' | translate }}</h2>
           <button type="button" class="op-icon-btn" (click)="versionHistoryOpen.set(false)"
                   [title]="'office.action.close' | translate" [attr.aria-label]="'office.action.close' | translate">
             <span class="op-icon-svg" [innerHTML]="uiIcon('dismiss')"></span>
@@ -6155,7 +5918,7 @@
     @if (formatPictureOpen() && app() === 'word') {
       <aside class="op-comments-panel op-format-picture">
         <div class="op-info-head op-fp-head">
-          <strong>{{ 'office.word.picture.format' | translate }}</strong>
+          <h2 class="op-panel-heading">{{ 'office.word.picture.format' | translate }}</h2>
           <span class="op-fp-head-actions">
             <button type="button" class="op-icon-btn op-fp-more" (click)="fpMenuOpen.set(!fpMenuOpen())"
                     aria-haspopup="menu" [attr.aria-expanded]="fpMenuOpen()"
@@ -6269,7 +6032,7 @@
     @if (shapeFillOpen() && app() === 'word') {
       <aside class="op-comments-panel">
         <div class="op-info-head">
-          <strong>{{ 'office.rb.shapeFill' | translate }}</strong>
+          <h2 class="op-panel-heading">{{ 'office.rb.shapeFill' | translate }}</h2>
           <button type="button" class="op-text-btn" (click)="shapeFillOpen.set(false)">{{ 'office.action.close' | translate }}</button>
         </div>
         <label class="op-hf-field">
@@ -6285,7 +6048,7 @@
     @if (shapeOutlineOpen() && app() === 'word') {
       <aside class="op-comments-panel">
         <div class="op-info-head">
-          <strong>{{ 'office.rb.shapeOutline' | translate }}</strong>
+          <h2 class="op-panel-heading">{{ 'office.rb.shapeOutline' | translate }}</h2>
           <button type="button" class="op-text-btn" (click)="shapeOutlineOpen.set(false)">{{ 'office.action.close' | translate }}</button>
         </div>
         <label class="op-hf-field">
@@ -6301,7 +6064,7 @@
     @if (navPaneOpen() && app() === 'word') {
       <aside class="op-comments-panel op-word-nav">
         <div class="op-info-head op-nav-header">
-          <strong>{{ 'office.word.navigation' | translate }}</strong>
+          <h2 class="op-panel-heading">{{ 'office.word.navigation' | translate }}</h2>
           <button type="button" class="op-icon-btn" (click)="toggleNavPane()" [title]="'office.action.close' | translate" [attr.aria-label]="'office.action.close' | translate">
             <span class="op-icon-svg" [innerHTML]="uiIcon('chevron_left')"></span>
           </button>
@@ -6325,17 +6088,10 @@
             </div>
           }
           @case ('find') {
-            <div class="op-nav-search">
-              <span class="op-nav-search-icon op-icon-svg" [innerHTML]="uiIcon('search')"></span>
-              <input class="op-nav-search-input" type="search" [value]="findQuery()"
-                     [placeholder]="'office.word.searchDocument' | translate"
-                     [attr.aria-label]="'office.word.searchDocument' | translate"
-                     (input)="updateFindQuery($any($event.target).value)"
-                     (keydown.enter)="nextFind()" />
-            </div>
+            <app-sharp-input inputId="office-nav-search-1" [label]="'office.word.searchDocument' | translate" type="search" [value]="$any(findQuery()) + ''" [reserveErrorSpace]="false" (valueChange)="updateFindQuery($any($event))" [placeholder]="'office.word.searchDocument' | translate" (keydownEnter)="nextFind()" />
             <div class="op-nav-filter-row">
-              <label class="op-hf-check"><input type="checkbox" [checked]="findMatchCase()" (change)="findMatchCase.set($any($event.target).checked)" /> {{ 'office.word.matchCase' | translate }}</label>
-              <label class="op-hf-check"><input type="checkbox" [checked]="findWholeWord()" (change)="findWholeWord.set($any($event.target).checked)" /> {{ 'office.word.wholeWord' | translate }}</label>
+              <app-sharp-toggle [buttonId]="'office-gen-toggle-17'" [label]="'office.word.matchCase' | translate" [checked]="findMatchCase()" [reserveErrorSpace]="false" (checkedChange)="findMatchCase.set($event)" />
+              <app-sharp-toggle [buttonId]="'office-gen-toggle-18'" [label]="'office.word.wholeWord' | translate" [checked]="findWholeWord()" [reserveErrorSpace]="false" (checkedChange)="findWholeWord.set($event)" />
             </div>
             <div class="op-nav-match-bar">
               <span>{{ wordFindMatches().length ? ((findIndex() + 1) + ' / ' + wordFindMatches().length) : ('0 ' + ('office.word.matches' | translate)) }}</span>
@@ -6361,14 +6117,7 @@
             </div>
           }
           @case ('results') {
-            <div class="op-nav-search">
-              <span class="op-nav-search-icon op-icon-svg" [innerHTML]="uiIcon('search')"></span>
-              <input class="op-nav-search-input" type="search" [value]="findQuery()"
-                     [placeholder]="'office.word.searchDocument' | translate"
-                     [attr.aria-label]="'office.word.searchDocument' | translate"
-                     (input)="updateFindQuery($any($event.target).value)"
-                     (keydown.enter)="nextFind()" />
-            </div>
+            <app-sharp-input inputId="office-nav-search-2" [label]="'office.word.searchDocument' | translate" type="search" [value]="$any(findQuery()) + ''" [reserveErrorSpace]="false" (valueChange)="updateFindQuery($any($event))" [placeholder]="'office.word.searchDocument' | translate" (keydownEnter)="nextFind()" />
             <div class="op-note-list">
               @for (match of wordFindMatches(); track $index) {
                 <button type="button" class="op-note-item op-find-hit" [class.op-note-active]="findIndex() === $index"
@@ -6382,24 +6131,11 @@
             </div>
           }
           @case ('replace') {
-            <div class="op-nav-search">
-              <span class="op-nav-search-icon op-icon-svg" [innerHTML]="uiIcon('search')"></span>
-              <input class="op-nav-search-input" type="search" [value]="findQuery()"
-                     [placeholder]="'office.word.searchDocument' | translate"
-                     [attr.aria-label]="'office.word.find' | translate"
-                     (input)="updateFindQuery($any($event.target).value)"
-                     (keydown.enter)="nextFind()" />
-            </div>
-            <div class="op-nav-search">
-              <span class="op-nav-search-icon op-icon-svg" [innerHTML]="iconHtml('replace')"></span>
-              <input class="op-nav-search-input" type="text" [value]="findReplacement()"
-                     [placeholder]="'office.word.replaceWith' | translate"
-                     [attr.aria-label]="'office.word.replaceWith' | translate"
-                     (input)="findReplacement.set($any($event.target).value)" />
-            </div>
+            <app-sharp-input inputId="office-nav-search-3" [label]="'office.word.find' | translate" type="search" [value]="$any(findQuery()) + ''" [reserveErrorSpace]="false" (valueChange)="updateFindQuery($any($event))" [placeholder]="'office.word.searchDocument' | translate" (keydownEnter)="nextFind()" />
+            <app-sharp-input inputId="office-nav-search-4" [label]="'office.word.replaceWith' | translate" type="text" [value]="$any(findReplacement()) + ''" [reserveErrorSpace]="false" (valueChange)="findReplacement.set($any($event))" [placeholder]="'office.word.replaceWith' | translate" />
             <div class="op-nav-filter-row">
-              <label class="op-hf-check"><input type="checkbox" [checked]="findMatchCase()" (change)="findMatchCase.set($any($event.target).checked)" /> {{ 'office.word.matchCase' | translate }}</label>
-              <label class="op-hf-check"><input type="checkbox" [checked]="findWholeWord()" (change)="findWholeWord.set($any($event.target).checked)" /> {{ 'office.word.wholeWord' | translate }}</label>
+              <app-sharp-toggle [buttonId]="'office-gen-toggle-19'" [label]="'office.word.matchCase' | translate" [checked]="findMatchCase()" [reserveErrorSpace]="false" (checkedChange)="findMatchCase.set($event)" />
+              <app-sharp-toggle [buttonId]="'office-gen-toggle-20'" [label]="'office.word.wholeWord' | translate" [checked]="findWholeWord()" [reserveErrorSpace]="false" (checkedChange)="findWholeWord.set($event)" />
             </div>
             <div class="op-nav-replace-actions">
               <button type="button" class="op-text-btn" (click)="replaceFindOne()" [disabled]="!wordFindMatches().length">{{ 'office.word.replaceOne' | translate }}</button>
@@ -6429,13 +6165,7 @@
             </div>
           }
           @default {
-            <div class="op-nav-search">
-              <span class="op-nav-search-icon op-icon-svg" [innerHTML]="uiIcon('search')"></span>
-              <input class="op-nav-search-input" type="search" [value]="findQuery()"
-                     [placeholder]="'office.word.searchDocument' | translate"
-                     [attr.aria-label]="'office.word.searchDocument' | translate"
-                     (input)="onNavSearchInput($any($event.target).value)" />
-            </div>
+            <app-sharp-input inputId="office-nav-search-5" [label]="'office.word.searchDocument' | translate" type="search" [value]="$any(findQuery()) + ''" [reserveErrorSpace]="false" (valueChange)="onNavSearchInput($any($event))" [placeholder]="'office.word.searchDocument' | translate" />
             <div class="op-note-list op-nav-headings">
               @for (entry of tocList(); track entry.paragraphIndex) {
                 <button type="button" class="op-note-item op-find-hit"
@@ -6456,13 +6186,11 @@
     @if (linkOpen() && app() === 'word') {
       <aside class="op-comments-panel">
         <div class="op-info-head">
-          <strong>{{ 'office.word.link' | translate }}</strong>
+          <h2 class="op-panel-heading">{{ 'office.word.link' | translate }}</h2>
           <button type="button" class="op-text-btn" (click)="toggleLink()">{{ 'office.action.close' | translate }}</button>
         </div>
-        <label class="op-hf-field"><span>{{ 'office.word.linkText' | translate }}</span>
-          <input class="op-share-input" [value]="linkText()" (input)="linkText.set($any($event.target).value)" /></label>
-        <label class="op-hf-field"><span>{{ 'office.word.url' | translate }}</span>
-          <input class="op-share-input" [value]="linkUrl()" (input)="linkUrl.set($any($event.target).value)" /></label>
+        <app-sharp-input inputId="office-gen-input-52" [label]="'office.word.linkText' | translate" [value]="$any(linkText()) + ''" [reserveErrorSpace]="false" (valueChange)="linkText.set($any($event))" />
+        <app-sharp-input inputId="office-gen-input-53" [label]="'office.word.url' | translate" [value]="$any(linkUrl()) + ''" [reserveErrorSpace]="false" (valueChange)="linkUrl.set($any($event))" />
         <div class="op-track-actions">
           <button type="button" class="op-text-btn" (click)="applyHyperlink()">{{ 'office.word.insertLink' | translate }}</button>
         </div>
@@ -6472,7 +6200,7 @@
     @if (symbolOpen() && app() === 'word') {
       <aside class="op-comments-panel">
         <div class="op-info-head">
-          <strong>{{ 'office.word.symbol' | translate }}</strong>
+          <h2 class="op-panel-heading">{{ 'office.word.symbol' | translate }}</h2>
           <button type="button" class="op-text-btn" (click)="toggleSymbol()">{{ 'office.action.close' | translate }}</button>
         </div>
         <div class="op-symbol-grid">
@@ -6487,11 +6215,10 @@
     @if (videoOpen() && app() === 'word') {
       <aside class="op-comments-panel">
         <div class="op-info-head">
-          <strong>{{ 'office.word.videoInsert' | translate }}</strong>
+          <h2 class="op-panel-heading">{{ 'office.word.videoInsert' | translate }}</h2>
           <button type="button" class="op-text-btn" (click)="toggleVideo()">{{ 'office.action.close' | translate }}</button>
         </div>
-        <label class="op-hf-field"><span>{{ 'office.word.url' | translate }}</span>
-          <input class="op-share-input" [value]="videoUrlDraft()" (input)="videoUrlDraft.set($any($event.target).value)" /></label>
+        <app-sharp-input inputId="office-gen-input-54" [label]="'office.word.url' | translate" [value]="$any(videoUrlDraft()) + ''" [reserveErrorSpace]="false" (valueChange)="videoUrlDraft.set($any($event))" />
         <div class="op-track-actions">
           <button type="button" class="op-text-btn" (click)="applyVideo()">{{ 'office.word.insertVideo' | translate }}</button>
         </div>
@@ -6502,7 +6229,7 @@
     @if (spellOpen() && app() === 'word') {
       <aside class="op-comments-panel">
         <div class="op-info-head">
-          <strong>{{ 'office.word.spellcheck' | translate }} ({{ spellIssues().length }})</strong>
+          <h2 class="op-panel-heading">{{ 'office.word.spellcheck' | translate }} ({{ spellIssues().length }})</h2>
           <button type="button" class="op-text-btn" (click)="toggleSpell()">{{ 'office.action.close' | translate }}</button>
         </div>
         <div class="op-note-list">
@@ -6527,7 +6254,7 @@
     @if (wordCountOpen() && app() === 'word') {
       <aside class="op-comments-panel">
         <div class="op-info-head">
-          <strong>{{ 'office.rb.wordCount' | translate }}</strong>
+          <h2 class="op-panel-heading">{{ 'office.rb.wordCount' | translate }}</h2>
           <button type="button" class="op-icon-btn" (click)="toggleWordCount()" [title]="'office.action.close' | translate" [attr.aria-label]="'office.action.close' | translate">
             <span class="op-icon-svg" [innerHTML]="uiIcon('dismiss')"></span>
           </button>
@@ -6546,7 +6273,7 @@
     @if (helpOpen() && (app() === 'word' || app() === 'excel')) {
       <aside class="op-comments-panel">
         <div class="op-info-head">
-          <strong>{{ 'office.rb.help' | translate }}</strong>
+          <h2 class="op-panel-heading">{{ 'office.rb.help' | translate }}</h2>
           <button type="button" class="op-icon-btn" (click)="toggleHelp()" [title]="'office.action.close' | translate" [attr.aria-label]="'office.action.close' | translate">
             <span class="op-icon-svg" [innerHTML]="uiIcon('dismiss')"></span>
           </button>
@@ -6568,7 +6295,7 @@
     @if (shapesOpen() && app() === 'word') {
       <aside class="op-comments-panel">
         <div class="op-info-head">
-          <strong>{{ 'office.rb.shapes' | translate }}</strong>
+          <h2 class="op-panel-heading">{{ 'office.rb.shapes' | translate }}</h2>
           <button type="button" class="op-text-btn" (click)="toggleShapes()">{{ 'office.action.close' | translate }}</button>
         </div>
         <div class="op-shape-grid">
@@ -6586,14 +6313,10 @@
     @if (wordSmartArtOpen() && app() === 'word') {
       <aside class="op-comments-panel">
         <div class="op-info-head">
-          <strong>{{ 'office.rb.smartArt' | translate }}</strong>
+          <h2 class="op-panel-heading">{{ 'office.rb.smartArt' | translate }}</h2>
           <button type="button" class="op-text-btn" (click)="wordSmartArtOpen.set(false)">{{ 'office.action.close' | translate }}</button>
         </div>
-        <label class="op-hf-field">
-          <span>{{ 'office.smartArt.nodes' | translate }}</span>
-          <textarea class="op-share-input" rows="6" [value]="wordSmartArtDraft()"
-                    (input)="wordSmartArtDraft.set($any($event.target).value)"></textarea>
-        </label>
+        <app-sharp-textarea inputId="office-gen-textarea-5" [label]="'office.smartArt.nodes' | translate" [value]="$any(wordSmartArtDraft())" [reserveErrorSpace]="false" (valueChange)="wordSmartArtDraft.set($any($event))" [rows]="6" />
         <div class="op-track-actions">
           <button type="button" class="op-text-btn" (click)="applyWordSmartArt()">{{ 'office.word.apply' | translate }}</button>
         </div>
@@ -6604,7 +6327,7 @@
     @if (iconsOpen() && app() === 'word') {
       <aside class="op-comments-panel">
         <div class="op-info-head">
-          <strong>{{ 'office.rb.icons' | translate }}</strong>
+          <h2 class="op-panel-heading">{{ 'office.rb.icons' | translate }}</h2>
           <button type="button" class="op-text-btn" (click)="toggleIcons()">{{ 'office.action.close' | translate }}</button>
         </div>
         <div class="op-icon-grid">
@@ -6621,17 +6344,11 @@
     @if (wordChartOpen() && app() === 'word') {
       <aside class="op-comments-panel">
         <div class="op-info-head">
-          <strong>{{ 'office.rb.chart' | translate }}</strong>
+          <h2 class="op-panel-heading">{{ 'office.rb.chart' | translate }}</h2>
           <button type="button" class="op-text-btn" (click)="toggleWordChart()">{{ 'office.action.close' | translate }}</button>
         </div>
-        <label class="op-hf-field"><span>{{ 'office.rb.chartType' | translate }}</span>
-          <select class="op-share-select" [value]="wordChartType()" (change)="wordChartType.set($any($event.target).value)">
-            <option value="bar">{{ 'office.rb.chart.bar' | translate }}</option>
-            <option value="line">{{ 'office.rb.chart.line' | translate }}</option>
-            <option value="pie">{{ 'office.rb.chart.pie' | translate }}</option>
-          </select></label>
-        <label class="op-hf-field"><span>{{ 'office.rb.chartData' | translate }}</span>
-          <textarea class="op-share-input" rows="3" [value]="wordChartData()" (input)="wordChartData.set($any($event.target).value)"></textarea></label>
+        <app-sharp-select [inputId]="'office-gen-select-19'" [label]="'office.rb.chartType' | translate" [options]="officeGenSelectOptions19()" [value]="$any(wordChartType()) + ''" [reserveErrorSpace]="false" (valueChange)="wordChartType.set($any($event))" />
+        <app-sharp-textarea inputId="office-gen-textarea-6" [label]="'office.rb.chartData' | translate" [value]="$any(wordChartData())" [reserveErrorSpace]="false" (valueChange)="wordChartData.set($any($event))" [rows]="3" />
         <div class="op-track-actions">
           <button type="button" class="op-text-btn" (click)="insertWordChart()">{{ 'office.rb.insert' | translate }}</button>
         </div>
@@ -6642,7 +6359,7 @@
     @if (themesOpen() && app() === 'word') {
       <aside class="op-comments-panel">
         <div class="op-info-head">
-          <strong>{{ 'office.rb.themes' | translate }}</strong>
+          <h2 class="op-panel-heading">{{ 'office.rb.themes' | translate }}</h2>
           <button type="button" class="op-text-btn" (click)="toggleThemes()">{{ 'office.action.close' | translate }}</button>
         </div>
         <div class="op-theme-grid">
@@ -6660,7 +6377,7 @@
     @if (styleSetsOpen() && app() === 'word') {
       <aside class="op-comments-panel">
         <div class="op-info-head">
-          <strong>{{ 'office.rb.styleSets' | translate }}</strong>
+          <h2 class="op-panel-heading">{{ 'office.rb.styleSets' | translate }}</h2>
           <button type="button" class="op-text-btn" (click)="toggleStyleSets()">{{ 'office.action.close' | translate }}</button>
         </div>
         <div class="op-track-actions">
@@ -6675,11 +6392,10 @@
     @if (thesaurusOpen() && app() === 'word') {
       <aside class="op-comments-panel">
         <div class="op-info-head">
-          <strong>{{ 'office.rb.thesaurus' | translate }}</strong>
+          <h2 class="op-panel-heading">{{ 'office.rb.thesaurus' | translate }}</h2>
           <button type="button" class="op-text-btn" (click)="toggleThesaurus()">{{ 'office.action.close' | translate }}</button>
         </div>
-        <label class="op-hf-field"><span>{{ 'office.rb.thesaurusWord' | translate }}</span>
-          <input class="op-share-input" [value]="thesaurusQuery()" (input)="thesaurusQuery.set($any($event.target).value)" /></label>
+        <app-sharp-input inputId="office-gen-input-55" [label]="'office.rb.thesaurusWord' | translate" [value]="$any(thesaurusQuery()) + ''" [reserveErrorSpace]="false" (valueChange)="thesaurusQuery.set($any($event))" />
         <div class="op-note-list">
           @for (word of thesaurusResults(); track word) {
             <div class="op-note-item"><span class="op-note-text">{{ word }}</span></div>
@@ -6694,13 +6410,11 @@
     @if (coverOpen() && app() === 'word') {
       <aside class="op-comments-panel">
         <div class="op-info-head">
-          <strong>{{ 'office.rb.coverPage' | translate }}</strong>
+          <h2 class="op-panel-heading">{{ 'office.rb.coverPage' | translate }}</h2>
           <button type="button" class="op-text-btn" (click)="toggleCover()">{{ 'office.action.close' | translate }}</button>
         </div>
-        <label class="op-hf-field"><span>{{ 'office.rb.coverTitle' | translate }}</span>
-          <input class="op-share-input" [value]="coverTitle()" (input)="coverTitle.set($any($event.target).value)" /></label>
-        <label class="op-hf-field"><span>{{ 'office.rb.coverSubtitle' | translate }}</span>
-          <input class="op-share-input" [value]="coverSubtitle()" (input)="coverSubtitle.set($any($event.target).value)" /></label>
+        <app-sharp-input inputId="office-gen-input-56" [label]="'office.rb.coverTitle' | translate" [value]="$any(coverTitle()) + ''" [reserveErrorSpace]="false" (valueChange)="coverTitle.set($any($event))" />
+        <app-sharp-input inputId="office-gen-input-57" [label]="'office.rb.coverSubtitle' | translate" [value]="$any(coverSubtitle()) + ''" [reserveErrorSpace]="false" (valueChange)="coverSubtitle.set($any($event))" />
         <div class="op-track-actions">
           <button type="button" class="op-text-btn" (click)="applyCoverPage()">{{ 'office.rb.insertCover' | translate }}</button>
         </div>
@@ -6711,11 +6425,10 @@
     @if (textBoxOpen() && app() === 'word') {
       <aside class="op-comments-panel">
         <div class="op-info-head">
-          <strong>{{ 'office.rb.textBox' | translate }}</strong>
+          <h2 class="op-panel-heading">{{ 'office.rb.textBox' | translate }}</h2>
           <button type="button" class="op-text-btn" (click)="toggleTextBox()">{{ 'office.action.close' | translate }}</button>
         </div>
-        <label class="op-hf-field"><span>{{ 'office.rb.textBoxText' | translate }}</span>
-          <textarea class="op-share-input" rows="3" [value]="textBoxDraft()" (input)="textBoxDraft.set($any($event.target).value)"></textarea></label>
+        <app-sharp-textarea inputId="office-gen-textarea-7" [label]="'office.rb.textBoxText' | translate" [value]="$any(textBoxDraft())" [reserveErrorSpace]="false" (valueChange)="textBoxDraft.set($any($event))" [rows]="3" />
         <div class="op-track-actions">
           <button type="button" class="op-text-btn" (click)="applyTextBox()">{{ 'office.rb.insert' | translate }}</button>
         </div>
@@ -6726,16 +6439,11 @@
     @if (captionOpen() && app() === 'word') {
       <aside class="op-comments-panel">
         <div class="op-info-head">
-          <strong>{{ 'office.rb.insertCaption' | translate }}</strong>
+          <h2 class="op-panel-heading">{{ 'office.rb.insertCaption' | translate }}</h2>
           <button type="button" class="op-text-btn" (click)="toggleCaption()">{{ 'office.action.close' | translate }}</button>
         </div>
-        <label class="op-hf-field"><span>{{ 'office.rb.captionLabel' | translate }}</span>
-          <select class="op-share-select" [value]="captionLabel()" (change)="captionLabel.set($any($event.target).value)">
-            <option value="figure">{{ 'office.rb.caption.figure' | translate }}</option>
-            <option value="table">{{ 'office.rb.caption.table' | translate }}</option>
-          </select></label>
-        <label class="op-hf-field"><span>{{ 'office.rb.captionText' | translate }}</span>
-          <input class="op-share-input" [value]="captionText()" (input)="captionText.set($any($event.target).value)" /></label>
+        <app-sharp-select [inputId]="'office-gen-select-20'" [label]="'office.rb.captionLabel' | translate" [options]="officeGenSelectOptions20()" [value]="$any(captionLabel()) + ''" [reserveErrorSpace]="false" (valueChange)="captionLabel.set($any($event))" />
+        <app-sharp-input inputId="office-gen-input-58" [label]="'office.rb.captionText' | translate" [value]="$any(captionText()) + ''" [reserveErrorSpace]="false" (valueChange)="captionText.set($any($event))" />
         <div class="op-track-actions">
           <button type="button" class="op-text-btn" (click)="applyCaption()" [disabled]="!captionText().trim()">{{ 'office.rb.insert' | translate }}</button>
         </div>
@@ -6746,11 +6454,10 @@
     @if (watermarkOpen() && app() === 'word') {
       <aside class="op-comments-panel">
         <div class="op-info-head">
-          <strong>{{ 'office.rb.watermark' | translate }}</strong>
+          <h2 class="op-panel-heading">{{ 'office.rb.watermark' | translate }}</h2>
           <button type="button" class="op-text-btn" (click)="toggleWatermark()">{{ 'office.action.close' | translate }}</button>
         </div>
-        <label class="op-hf-field"><span>{{ 'office.rb.watermarkText' | translate }}</span>
-          <input class="op-share-input" [value]="watermarkDraft()" (input)="watermarkDraft.set($any($event.target).value)" /></label>
+        <app-sharp-input inputId="office-gen-input-59" [label]="'office.rb.watermarkText' | translate" [value]="$any(watermarkDraft()) + ''" [reserveErrorSpace]="false" (valueChange)="watermarkDraft.set($any($event))" />
         <div class="op-track-actions">
           <button type="button" class="op-text-btn" (click)="applyWatermark()">{{ 'office.rb.applyWatermark' | translate }}</button>
           <button type="button" class="op-text-btn" (click)="clearWatermark()">{{ 'office.rb.removeWatermark' | translate }}</button>
@@ -6762,20 +6469,12 @@
     @if (pageSetupOpen() && app() === 'word') {
       <aside class="op-comments-panel">
         <div class="op-info-head">
-          <strong>{{ 'office.word.pageSetup' | translate }}</strong>
+          <h2 class="op-panel-heading">{{ 'office.word.pageSetup' | translate }}</h2>
           <button type="button" class="op-icon-btn" (click)="togglePageSetup()" [title]="'office.action.close' | translate" [attr.aria-label]="'office.action.close' | translate">
             <span class="op-icon-svg" [innerHTML]="uiIcon('dismiss')"></span>
           </button>
         </div>
-        <label class="op-hf-field">
-          <span>{{ 'office.word.pageBorderStyle' | translate }}</span>
-          <select class="op-share-select" [value]="pageBorderStyle()" (change)="pageBorderStyle.set($any($event.target).value)">
-            <option value="single">{{ 'office.word.border.single' | translate }}</option>
-            <option value="double">{{ 'office.word.border.double' | translate }}</option>
-            <option value="dashed">{{ 'office.word.border.dashed' | translate }}</option>
-            <option value="none">{{ 'office.word.border.none' | translate }}</option>
-          </select>
-        </label>
+        <app-sharp-select [inputId]="'office-gen-select-21'" [label]="'office.word.pageBorderStyle' | translate" [options]="officeGenSelectOptions21()" [value]="$any(pageBorderStyle()) + ''" [reserveErrorSpace]="false" (valueChange)="pageBorderStyle.set($any($event))" />
         <label class="op-hf-field">
           <span>{{ 'office.word.pageBorderSize' | translate }}</span>
           <select class="op-share-select" [value]="pageBorderSize()" (change)="pageBorderSize.set(+$any($event.target).value)">
@@ -6801,15 +6500,7 @@
           <button type="button" class="op-text-btn" (click)="applyPageColor()">{{ 'office.word.apply' | translate }}</button>
           <button type="button" class="op-text-btn" (click)="clearPageColor()">{{ 'office.word.clearPageColor' | translate }}</button>
         </div>
-        <label class="op-hf-field">
-          <span>{{ 'office.word.lineNumbers' | translate }}</span>
-          <select class="op-share-select" [value]="lineNumberingMode()" (change)="lineNumberingMode.set($any($event.target).value)">
-            <option value="off">{{ 'office.word.lineNumbers.off' | translate }}</option>
-            <option value="continuous">{{ 'office.word.lineNumbers.continuous' | translate }}</option>
-            <option value="newPage">{{ 'office.word.lineNumbers.newPage' | translate }}</option>
-            <option value="newSection">{{ 'office.word.lineNumbers.newSection' | translate }}</option>
-          </select>
-        </label>
+        <app-sharp-select [inputId]="'office-gen-select-22'" [label]="'office.word.lineNumbers' | translate" [options]="officeGenSelectOptions22()" [value]="$any(lineNumberingMode()) + ''" [reserveErrorSpace]="false" (valueChange)="lineNumberingMode.set($any($event))" />
         <div class="op-track-actions">
           <button type="button" class="op-text-btn" (click)="applyLineNumbering()">{{ 'office.word.apply' | translate }}</button>
         </div>
@@ -6820,25 +6511,14 @@
     @if (findOpen() && app() === 'word') {
       <aside class="op-comments-panel">
         <div class="op-info-head">
-          <strong>{{ 'office.word.findReplace' | translate }}</strong>
+          <h2 class="op-panel-heading">{{ 'office.word.findReplace' | translate }}</h2>
           <button type="button" class="op-text-btn" (click)="toggleFind()">{{ 'office.action.close' | translate }}</button>
         </div>
-        <label class="op-hf-field">
-          <span>{{ 'office.word.find' | translate }}</span>
-          <input class="op-share-input op-word-find-input" [value]="findQuery()"
-                 (input)="updateFindQuery($any($event.target).value)"
-                 (keydown.enter)="nextFind()" />
-        </label>
-        <label class="op-hf-field">
-          <span>{{ 'office.word.replace' | translate }}</span>
-          <input class="op-share-input" [value]="findReplacement()"
-                 (input)="findReplacement.set($any($event.target).value)" />
-        </label>
+        <app-sharp-input inputId="office-gen-input-60" [label]="'office.word.find' | translate" [value]="$any(findQuery()) + ''" [reserveErrorSpace]="false" (valueChange)="updateFindQuery($any($event))" (keydownEnter)="nextFind()" />
+        <app-sharp-input inputId="office-gen-input-61" [label]="'office.word.replace' | translate" [value]="$any(findReplacement()) + ''" [reserveErrorSpace]="false" (valueChange)="findReplacement.set($any($event))" />
         <div class="op-track-actions">
-          <label class="op-hf-check"><input type="checkbox" [checked]="findMatchCase()"
-                 (change)="findMatchCase.set($any($event.target).checked)" /> {{ 'office.word.matchCase' | translate }}</label>
-          <label class="op-hf-check"><input type="checkbox" [checked]="findWholeWord()"
-                 (change)="findWholeWord.set($any($event.target).checked)" /> {{ 'office.word.wholeWord' | translate }}</label>
+          <app-sharp-toggle [buttonId]="'office-gen-toggle-21'" [label]="'office.word.matchCase' | translate" [checked]="findMatchCase()" [reserveErrorSpace]="false" (checkedChange)="findMatchCase.set($event)" />
+          <app-sharp-toggle [buttonId]="'office-gen-toggle-22'" [label]="'office.word.wholeWord' | translate" [checked]="findWholeWord()" [reserveErrorSpace]="false" (checkedChange)="findWholeWord.set($event)" />
         </div>
         <p class="op-hf-hint">{{ wordFindMatches().length }} {{ 'office.word.matches' | translate }}</p>
         <div class="op-track-actions">
@@ -6870,20 +6550,12 @@
     @if (splitCellsOpen() && app() === 'word') {
       <aside class="op-comments-panel">
         <div class="op-info-head">
-          <strong>{{ 'office.word.table.splitCells' | translate }}</strong>
+          <h2 class="op-panel-heading">{{ 'office.word.table.splitCells' | translate }}</h2>
           <button type="button" class="op-text-btn" (click)="splitCellsOpen.set(false)">{{ 'office.action.close' | translate }}</button>
         </div>
         <p class="op-hf-hint">{{ 'office.word.table.splitCellsHint' | translate }}</p>
-        <label class="op-hf-field">
-          <span>{{ 'office.word.rows' | translate }}</span>
-          <input class="op-share-input" type="number" min="1" max="10" [value]="splitCellRows()"
-                 (input)="splitCellRows.set(+$any($event.target).value || 1)" />
-        </label>
-        <label class="op-hf-field">
-          <span>{{ 'office.word.columns' | translate }}</span>
-          <input class="op-share-input" type="number" min="1" max="10" [value]="splitCellColumns()"
-                 (input)="splitCellColumns.set(+$any($event.target).value || 1)" />
-        </label>
+        <app-sharp-input inputId="office-gen-input-62" [label]="'office.word.rows' | translate" [value]="$any(splitCellRows()) + ''" [reserveErrorSpace]="false" (valueChange)="splitCellRows.set(+$any($event) || 1)" type="number" min="1" max="10" />
+        <app-sharp-input inputId="office-gen-input-63" [label]="'office.word.columns' | translate" [value]="$any(splitCellColumns()) + ''" [reserveErrorSpace]="false" (valueChange)="splitCellColumns.set(+$any($event) || 1)" type="number" min="1" max="10" />
         <div class="op-track-actions">
           <button type="button" class="op-text-btn" (click)="applyWordSplitCells()">{{ 'office.word.table.split' | translate }}</button>
         </div>
@@ -6893,19 +6565,11 @@
     @if (insertTableOpen() && app() === 'word') {
       <aside class="op-comments-panel">
         <div class="op-info-head">
-          <strong>{{ 'office.word.insertTable' | translate }}</strong>
+          <h2 class="op-panel-heading">{{ 'office.word.insertTable' | translate }}</h2>
           <button type="button" class="op-text-btn" (click)="toggleInsertTable()">{{ 'office.action.close' | translate }}</button>
         </div>
-        <label class="op-hf-field">
-          <span>{{ 'office.word.rows' | translate }}</span>
-          <input class="op-share-input" type="number" min="1" max="10" [value]="insertRows()"
-                 (input)="insertRows.set(+$any($event.target).value || 1)" />
-        </label>
-        <label class="op-hf-field">
-          <span>{{ 'office.word.columns' | translate }}</span>
-          <input class="op-share-input" type="number" min="1" max="10" [value]="insertCols()"
-                 (input)="insertCols.set(+$any($event.target).value || 1)" />
-        </label>
+        <app-sharp-input inputId="office-gen-input-64" [label]="'office.word.rows' | translate" [value]="$any(insertRows()) + ''" [reserveErrorSpace]="false" (valueChange)="insertRows.set(+$any($event) || 1)" type="number" min="1" max="10" />
+        <app-sharp-input inputId="office-gen-input-65" [label]="'office.word.columns' | translate" [value]="$any(insertCols()) + ''" [reserveErrorSpace]="false" (valueChange)="insertCols.set(+$any($event) || 1)" type="number" min="1" max="10" />
         <div class="op-track-actions">
           <button type="button" class="op-text-btn" (click)="insertTableNow()">{{ 'office.word.insert' | translate }}</button>
         </div>
@@ -6915,7 +6579,7 @@
     @if (formatOpen() && app() === 'word') {
       <aside class="op-comments-panel">
         <div class="op-info-head">
-          <strong>{{ 'office.word.format' | translate }}</strong>
+          <h2 class="op-panel-heading">{{ 'office.word.format' | translate }}</h2>
           <button type="button" class="op-icon-btn" (click)="toggleFormat()" [title]="'office.action.close' | translate" [attr.aria-label]="'office.action.close' | translate">
             <span class="op-icon-svg" [innerHTML]="uiIcon('dismiss')"></span>
           </button>
@@ -7007,15 +6671,7 @@
               <span class="op-icon-svg" [innerHTML]="iconHtml('indentInc')"></span>
             </button>
           </div>
-          <label class="op-hf-field">
-            <span>{{ 'office.word.lineSpacing' | translate }}</span>
-            <select class="op-share-select" [value]="paragraph.lineSpacing ?? 1" (change)="setWordLineSpacing(+$any($event.target).value)">
-              <option value="1">1.0</option>
-              <option value="1.15">1.15</option>
-              <option value="1.5">1.5</option>
-              <option value="2">2.0</option>
-            </select>
-          </label>
+          <app-sharp-select [inputId]="'office-gen-select-23'" [label]="'office.word.lineSpacing' | translate" [options]="officeGenSelectOptions23()" [value]="$any(paragraph.lineSpacing ?? 1) + ''" [reserveErrorSpace]="false" (valueChange)="setWordLineSpacing(+$any($event))" />
           <div class="op-format-row">
             <span class="op-ribbon-label">{{ 'office.word.list' | translate }}</span>
             <button type="button" class="op-text-btn" [class.op-ribbon-active]="paragraph.listType === 'bullet'" (click)="toggleWordList('bullet')">{{ 'office.word.list.bullet' | translate }}</button>
@@ -7031,7 +6687,7 @@
     @if (erpOpen()) {
       <aside class="op-erp-drawer op-data-drawer">
         <div class="op-info-head">
-          <strong>{{ 'office.erp.title' | translate }}</strong>
+          <h2 class="op-panel-heading">{{ 'office.erp.title' | translate }}</h2>
           <button type="button" class="op-icon-btn" (click)="erpOpen.set(false)" [title]="'office.action.close' | translate" [attr.aria-label]="'office.action.close' | translate">
             <span class="op-icon-svg" [innerHTML]="uiIcon('dismiss')"></span>
           </button>
@@ -7039,30 +6695,45 @@
         @if (erpError()) {
           <div class="op-erp-error">{{ 'office.erp.error' | translate }}</div>
         }
-        <div class="op-data-toolbar">
-          <input class="op-data-search" type="search" [value]="erpSearch()"
-                 (input)="erpSearch.set($any($event.target).value); erpPage.set(1)"
-                 [placeholder]="'office.table.searchPlaceholder' | translate"
-                 [attr.aria-label]="'office.table.searchPlaceholder' | translate" />
-          <select class="op-data-select" [value]="erpTypeFilter()"
-                  (change)="erpTypeFilter.set($any($event.target).value); erpPage.set(1)"
-                  [attr.aria-label]="'office.table.col.type' | translate">
-            <option value="all">{{ 'office.table.filter.all' | translate }}</option>
-            <option value="WORD">Word</option>
-            <option value="EXCEL">Excel</option>
-            <option value="PPT">PowerPoint</option>
-            <option value="PDF">PDF</option>
-          </select>
-          <button type="button" class="op-icon-btn" (click)="erpColsOpen.update(v => !v)"
-                  [title]="'office.table.columns' | translate" [attr.aria-label]="'office.table.columns' | translate">
-            <span class="op-icon-svg" [innerHTML]="uiIcon('options')"></span>
-          </button>
-        </div>
+        <app-filter-toolbar hostId="office-erp-filters" columns="2">
+          <app-filter-field fieldId="office-erp-filter-search-field" labelKey="office.table.searchPlaceholder" labelId="office-erp-filter-search-label" forId="office-erp-filter-search">
+            <app-sharp-input
+              inputId="office-erp-filter-search"
+              type="search"
+              [placeholder]="'office.table.searchPlaceholder' | translate"
+              [value]="$any(erpSearch()) + ''"
+              [reserveErrorSpace]="false"
+              (valueChange)="erpSearch.set($any($event)); erpPage.set(1)"
+            />
+          </app-filter-field>
+          <app-filter-field fieldId="office-erp-filter-type-field" labelKey="office.table.col.type" labelId="office-erp-filter-type-label" forId="office-erp-filter-type">
+            <app-sharp-select
+              inputId="office-erp-filter-type"
+              [options]="officeErpTypeFilterOptions()"
+              [value]="$any(erpTypeFilter()) + ''"
+              [reserveErrorSpace]="false"
+              (valueChange)="erpTypeFilter.set($any($event)); erpPage.set(1)"
+            />
+          </app-filter-field>
+          <div filter-actions>
+            <app-sharp-button
+              [buttonId]="'office-erp-btn-columns'"
+              variant="outline"
+              size="sm"
+              shape="sharp"
+              [ariaLabel]="'office.table.columns' | translate"
+              [title]="'office.table.columns' | translate"
+              (clicked)="erpColsOpen.update(v => !v)"
+            >
+              <span class="op-icon-svg" [innerHTML]="uiIcon('options')"></span>
+            </app-sharp-button>
+          </div>
+        </app-filter-toolbar>
         @if (erpColsOpen()) {
           <div class="op-col-config">
             @for (col of erpColumns(); track col.key; let first = $first; let last = $last) {
               <div class="op-col-config-row">
-                <label><input type="checkbox" [checked]="col.visible" (change)="toggleErpColumn(col.key)" /> {{ col.labelKey | translate }}</label>
+                <app-sharp-toggle [buttonId]="'office-erp-col-' + col.key" [label]="col.labelKey | translate" [checked]="col.visible" [reserveErrorSpace]="false" (checkedChange)="toggleErpColumn(col.key)" />
                 <span>
                   <button type="button" class="op-icon-btn" [disabled]="first" (click)="moveErpColumn(col.key, -1)" [attr.aria-label]="'office.table.moveLeft' | translate">
                     <span class="op-icon-svg" [innerHTML]="uiIcon('chevron_left')"></span>
@@ -7140,10 +6811,15 @@
           </div>
           <div class="op-data-footer">
             <span class="op-data-count">{{ filteredErpDocs().length }} {{ 'office.table.items' | translate }}</span>
-            <select class="op-data-select" [value]="erpPageSize()" (change)="erpPageSize.set(+$any($event.target).value); erpPage.set(1)"
-                    [attr.aria-label]="'office.table.rowsPerPage' | translate">
-              @for (n of [10, 25, 50]; track n) { <option [value]="n">{{ n }}</option> }
-            </select>
+            <app-sharp-select
+              class="w-20"
+              inputId="office-erp-page-size"
+              [ariaLabel]="'office.table.rowsPerPage' | translate"
+              [options]="officePageSizeOptions()"
+              [value]="$any(erpPageSize()) + ''"
+              [reserveErrorSpace]="false"
+              (valueChange)="erpPageSize.set(+$any($event)); erpPage.set(1)"
+            />
             <div class="op-data-pager">
               <button type="button" class="op-icon-btn" [disabled]="erpPage() <= 1" (click)="erpPage.update(p => p - 1)" [attr.aria-label]="'office.action.prev' | translate">
                 <span class="op-icon-svg" [innerHTML]="uiIcon('chevron_left')"></span>
@@ -7174,7 +6850,7 @@
     @if (shareOpen()) {
       <aside class="op-erp-drawer op-data-drawer">
         <div class="op-info-head">
-          <strong>{{ 'office.share.title' | translate }}</strong>
+          <h2 class="op-panel-heading">{{ 'office.share.title' | translate }}</h2>
           <button type="button" class="op-icon-btn" (click)="shareOpen.set(false)" [title]="'office.action.close' | translate" [attr.aria-label]="'office.action.close' | translate">
             <span class="op-icon-svg" [innerHTML]="uiIcon('dismiss')"></span>
           </button>
@@ -7182,37 +6858,69 @@
         @if (shareError()) {
           <div class="op-erp-error">{{ shareError() }}</div>
         }
-        <div class="op-share-form">
-          <input class="op-share-input" type="text" [value]="shareSubject()" (input)="shareSubject.set($any($event.target).value)"
-                 [placeholder]="'office.share.subject' | translate" />
-          <select class="op-share-select" [value]="sharePermission()" (change)="sharePermission.set($any($event.target).value)">
-            <option value="READ">{{ 'office.share.permission.read' | translate }}</option>
-            <option value="WRITE">{{ 'office.share.permission.write' | translate }}</option>
-          </select>
-          <button type="button" class="op-text-btn" (click)="addShare()" [disabled]="shareBusy()">{{ 'office.share.add' | translate }}</button>
-        </div>
-        <div class="op-data-toolbar">
-          <input class="op-data-search" type="search" [value]="shareSearch()"
-                 (input)="shareSearch.set($any($event.target).value); sharePage.set(1)"
-                 [placeholder]="'office.table.searchPlaceholder' | translate"
-                 [attr.aria-label]="'office.table.searchPlaceholder' | translate" />
-          <select class="op-data-select" [value]="shareFilterPerm()"
-                  (change)="shareFilterPerm.set($any($event.target).value); sharePage.set(1)"
-                  [attr.aria-label]="'office.table.col.permission' | translate">
-            <option value="all">{{ 'office.table.filter.all' | translate }}</option>
-            <option value="READ">{{ 'office.share.permission.read' | translate }}</option>
-            <option value="WRITE">{{ 'office.share.permission.write' | translate }}</option>
-          </select>
-          <button type="button" class="op-icon-btn" (click)="shareColsOpen.update(v => !v)"
-                  [title]="'office.table.columns' | translate" [attr.aria-label]="'office.table.columns' | translate">
-            <span class="op-icon-svg" [innerHTML]="uiIcon('options')"></span>
-          </button>
-        </div>
+        <app-form-grid gridId="office-share-add-form" columns="2" class="p-2">
+          <app-sharp-input
+            class="sm:col-span-2"
+            inputId="office-share-subject"
+            [label]="'office.share.subject' | translate"
+            [placeholder]="'office.share.subject' | translate"
+            [value]="$any(shareSubject()) + ''"
+            [reserveErrorSpace]="false"
+            (valueChange)="shareSubject.set($any($event))"
+          />
+          <app-sharp-select
+            inputId="office-share-permission"
+            [label]="'office.table.col.permission' | translate"
+            [options]="officeSharePermissionOptions()"
+            [value]="$any(sharePermission()) + ''"
+            [reserveErrorSpace]="false"
+            (valueChange)="sharePermission.set($any($event))"
+          />
+          <app-form-actions actionsId="office-share-add-actions" align="end" class="sm:col-span-1">
+            <app-sharp-button [buttonId]="'office-share-btn-add'" size="sm" variant="primary" shape="sharp" [disabled]="shareBusy()" (clicked)="addShare()">
+              {{ 'office.share.add' | translate }}
+            </app-sharp-button>
+          </app-form-actions>
+        </app-form-grid>
+        <app-filter-toolbar hostId="office-share-filters" columns="2">
+          <app-filter-field fieldId="office-share-filter-search-field" labelKey="office.table.searchPlaceholder" labelId="office-share-filter-search-label" forId="office-share-filter-search">
+            <app-sharp-input
+              inputId="office-share-filter-search"
+              type="search"
+              [placeholder]="'office.table.searchPlaceholder' | translate"
+              [value]="$any(shareSearch()) + ''"
+              [reserveErrorSpace]="false"
+              (valueChange)="shareSearch.set($any($event)); sharePage.set(1)"
+            />
+          </app-filter-field>
+          <app-filter-field fieldId="office-share-filter-perm-field" labelKey="office.table.col.permission" labelId="office-share-filter-perm-label" forId="office-share-filter-perm">
+            <app-sharp-select
+              inputId="office-share-filter-perm"
+              [options]="officeShareFilterOptions()"
+              [value]="$any(shareFilterPerm()) + ''"
+              [reserveErrorSpace]="false"
+              (valueChange)="shareFilterPerm.set($any($event)); sharePage.set(1)"
+            />
+          </app-filter-field>
+          <div filter-actions>
+            <app-sharp-button
+              [buttonId]="'office-share-btn-columns'"
+              variant="outline"
+              size="sm"
+              shape="sharp"
+              [ariaLabel]="'office.table.columns' | translate"
+              [title]="'office.table.columns' | translate"
+              (clicked)="shareColsOpen.update(v => !v)"
+            >
+              <span class="op-icon-svg" [innerHTML]="uiIcon('options')"></span>
+            </app-sharp-button>
+          </div>
+        </app-filter-toolbar>
         @if (shareColsOpen()) {
           <div class="op-col-config">
             @for (col of shareColumns(); track col.key; let first = $first; let last = $last) {
               <div class="op-col-config-row">
-                <label><input type="checkbox" [checked]="col.visible" (change)="toggleShareColumn(col.key)" /> {{ col.labelKey | translate }}</label>
+                <app-sharp-toggle [buttonId]="'office-share-col-' + col.key" [label]="col.labelKey | translate" [checked]="col.visible" [reserveErrorSpace]="false" (checkedChange)="toggleShareColumn(col.key)" />
                 <span>
                   <button type="button" class="op-icon-btn" [disabled]="first" (click)="moveShareColumn(col.key, -1)" [attr.aria-label]="'office.table.moveLeft' | translate">
                     <span class="op-icon-svg" [innerHTML]="uiIcon('chevron_left')"></span>
@@ -7275,10 +6983,15 @@
           </div>
           <div class="op-data-footer">
             <span class="op-data-count">{{ filteredShareList().length }} {{ 'office.table.items' | translate }}</span>
-            <select class="op-data-select" [value]="sharePageSize()" (change)="sharePageSize.set(+$any($event.target).value); sharePage.set(1)"
-                    [attr.aria-label]="'office.table.rowsPerPage' | translate">
-              @for (n of [10, 25, 50]; track n) { <option [value]="n">{{ n }}</option> }
-            </select>
+            <app-sharp-select
+              class="w-20"
+              inputId="office-share-page-size"
+              [ariaLabel]="'office.table.rowsPerPage' | translate"
+              [options]="officePageSizeOptions()"
+              [value]="$any(sharePageSize()) + ''"
+              [reserveErrorSpace]="false"
+              (valueChange)="sharePageSize.set(+$any($event)); sharePage.set(1)"
+            />
             <div class="op-data-pager">
               <button type="button" class="op-icon-btn" [disabled]="sharePage() <= 1" (click)="sharePage.update(p => p - 1)" [attr.aria-label]="'office.action.prev' | translate">
                 <span class="op-icon-svg" [innerHTML]="uiIcon('chevron_left')"></span>
@@ -8205,8 +7918,7 @@
         @case ('excelSparklineMenu') {
           <div class="op-popover-form" (mousedown)="$event.stopPropagation()">
             <div class="op-popover-head"><span>{{ 'office.excel.sparklines' | translate }}</span></div>
-            <label class="op-hf-field"><span>{{ 'office.excel.sparklineRange' | translate }}</span>
-              <input class="op-share-input" [value]="excelSparklineRange()" (input)="excelSparklineRange.set($any($event.target).value)" /></label>
+            <app-sharp-input inputId="office-gen-input-66" [label]="'office.excel.sparklineRange' | translate" [value]="$any(excelSparklineRange()) + ''" [reserveErrorSpace]="false" (valueChange)="excelSparklineRange.set($any($event))" />
             <div class="op-track-actions">
               <button type="button" class="op-text-btn" [class.op-rb-active]="excelSparklineType() === 'line'" (click)="excelSparklineType.set('line')">{{ 'office.excel.sparklineLine' | translate }}</button>
               <button type="button" class="op-text-btn" [class.op-rb-active]="excelSparklineType() === 'column'" (click)="excelSparklineType.set('column')">{{ 'office.excel.sparklineCol' | translate }}</button>
@@ -8221,12 +7933,9 @@
         @case ('excelHyperlinkMenu') {
           <div class="op-popover-form" (mousedown)="$event.stopPropagation()">
             <div class="op-popover-head"><span>{{ 'office.rb.link' | translate }}</span></div>
-            <label class="op-hf-field"><span>{{ 'office.excel.linkTarget' | translate }}</span>
-              <input class="op-share-input" [value]="excelLinkTarget()" (input)="excelLinkTarget.set($any($event.target).value)" /></label>
-            <label class="op-hf-field"><span>{{ 'office.excel.linkLocation' | translate }}</span>
-              <input class="op-share-input" placeholder="Sheet2!A1" [value]="excelLinkLocation()" (input)="excelLinkLocation.set($any($event.target).value)" /></label>
-            <label class="op-hf-field"><span>{{ 'office.excel.linkDisplay' | translate }}</span>
-              <input class="op-share-input" [value]="excelLinkDisplay()" (input)="excelLinkDisplay.set($any($event.target).value)" /></label>
+            <app-sharp-input inputId="office-gen-input-67" [label]="'office.excel.linkTarget' | translate" [value]="$any(excelLinkTarget()) + ''" [reserveErrorSpace]="false" (valueChange)="excelLinkTarget.set($any($event))" />
+            <app-sharp-input inputId="office-gen-input-68" [label]="'office.excel.linkLocation' | translate" [value]="$any(excelLinkLocation()) + ''" [reserveErrorSpace]="false" (valueChange)="excelLinkLocation.set($any($event))" placeholder="Sheet2!A1" />
+            <app-sharp-input inputId="office-gen-input-69" [label]="'office.excel.linkDisplay' | translate" [value]="$any(excelLinkDisplay()) + ''" [reserveErrorSpace]="false" (valueChange)="excelLinkDisplay.set($any($event))" />
             <div class="op-track-actions">
               <button type="button" class="op-text-btn op-btn-primary" (click)="applyExcelHyperlink()">{{ 'office.word.apply' | translate }}</button>
               <button type="button" class="op-text-btn" (click)="clearExcelHyperlink()">{{ 'office.word.linkRemove' | translate }}</button>
@@ -8276,10 +7985,8 @@
         @case ('excelPrintTitlesMenu') {
           <div class="op-popover-form" (mousedown)="$event.stopPropagation()">
             <div class="op-popover-head"><span>{{ 'office.excel.printTitles' | translate }}</span></div>
-            <label class="op-hf-field"><span>{{ 'office.excel.repeatRows' | translate }}</span>
-              <input class="op-share-input" placeholder="1:1" [value]="excelPrintTitleRows()" (input)="excelPrintTitleRows.set($any($event.target).value)" /></label>
-            <label class="op-hf-field"><span>{{ 'office.excel.repeatCols' | translate }}</span>
-              <input class="op-share-input" placeholder="A:A" [value]="excelPrintTitleCols()" (input)="excelPrintTitleCols.set($any($event.target).value)" /></label>
+            <app-sharp-input inputId="office-gen-input-70" [label]="'office.excel.repeatRows' | translate" [value]="$any(excelPrintTitleRows()) + ''" [reserveErrorSpace]="false" (valueChange)="excelPrintTitleRows.set($any($event))" placeholder="1:1" />
+            <app-sharp-input inputId="office-gen-input-71" [label]="'office.excel.repeatCols' | translate" [value]="$any(excelPrintTitleCols()) + ''" [reserveErrorSpace]="false" (valueChange)="excelPrintTitleCols.set($any($event))" placeholder="A:A" />
             <div class="op-track-actions">
               <button type="button" class="op-text-btn op-btn-primary" (click)="applyExcelPrintTitles()">{{ 'office.word.apply' | translate }}</button>
               <button type="button" class="op-text-btn" (click)="resetExcelPageBreaks(); closePopover()">{{ 'office.excel.resetBreaks' | translate }}</button>

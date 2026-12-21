@@ -1,20 +1,33 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input, OnDestroy, OnInit, inject, signal } from '@angular/core';
+import { Component, ElementRef, Input, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   BadgeComponent,
   ColorVariant,
+  DateFieldComponent,
   DrawerComponent,
+  FilterFieldComponent,
+  FilterToolbarComponent,
+  FormActionsComponent,
+  FormGridComponent,
+  FormSectionComponent,
   IconComponent,
+  InputGroupComponent,
   SelectOption,
   SharpButtonComponent,
   SharpInputComponent,
   SharpSelectComponent,
+  SharpTextareaComponent,
   SharpToggleComponent,
   TranslatePipe,
   I18nService,
   ModuleHostService,
   FileRowComponent,
+  PageHeaderComponent,
+  emitModuleRouteChange,
+  isValidWorkingContextId,
+  readWorkingContextSection,
+  writeWorkingContextSection
 } from '@shared';
 import { Observable, map } from 'rxjs';
 import {
@@ -46,6 +59,16 @@ type DrawerMode = 'edit' | 'request' | 'self';
 type ToolSection = 'fields' | 'onboarding' | 'campaigns' | 'privacy';
 type DrawerSection = 'profile' | 'assignments' | 'contracts' | 'documents';
 
+const EMPLOYEE_STATUS_VALUES = ['DRAFT', 'ACTIVE', 'PROBATION', 'LEAVE', 'LEFT', 'RETIRED'];
+const EMPLOYEE_TYPE_VALUES = ['EMPLOYEE', 'CONTRACTOR', 'INTERN'];
+const EMPLOYEE_MEMORY_TABS = ['list', 'requests', 'directory', 'me', 'config', 'tools'];
+
+interface EmployeeMemoryState {
+  tab?: string;
+  status?: string;
+  type?: string;
+}
+
 const EDITABLE_SELF_FIELDS = [
   'phone', 'personal_email', 'current_address', 'permanent_address',
   'emergency_contact_name', 'emergency_contact_relationship', 'emergency_contact_phone',
@@ -64,8 +87,18 @@ const EDITABLE_SELF_FIELDS = [
     IconComponent,
     SharpInputComponent,
     SharpSelectComponent,
+    SharpTextareaComponent,
     SharpToggleComponent,
+    DateFieldComponent,
+    FilterToolbarComponent,
+    FilterFieldComponent,
+    FormGridComponent,
+    FormSectionComponent,
+    FormActionsComponent,
+    InputGroupComponent,
     FileRowComponent,
+
+    PageHeaderComponent
   ],
   templateUrl: './employee-screen.component.html',
 })
@@ -73,6 +106,7 @@ export class EmployeeScreenComponent implements OnInit, OnDestroy {
   private service = inject(EmployeeService);
   private i18n = inject(I18nService);
   private moduleHost = inject(ModuleHostService);
+  private hostElement = inject(ElementRef<HTMLElement>);
 
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
@@ -145,6 +179,11 @@ export class EmployeeScreenComponent implements OnInit, OnDestroy {
   campaignName = '';
   importRows: EmployeeWriteRequest[] = [];
   private autoBootstrapFieldConfigs = false;
+  private routeQuery = new URLSearchParams();
+  private routeAssigned = false;
+  private initialized = false;
+  private contextTenantId = '';
+  private contextUserId = '';
 
   get tabs(): Array<{ key: Tab; labelKey: string; icon: string; count?: number }> {
     const items: Array<{ key: Tab; labelKey: string; icon: string; count?: number }> = [];
@@ -326,16 +365,207 @@ export class EmployeeScreenComponent implements OnInit, OnDestroy {
     if (ctx?.language) {
       this.i18n.setLanguage(ctx.language as never);
     }
+    const tenantId = ctx?.tenant?.id;
+    const userId = ctx?.user?.id;
+    this.contextTenantId = isValidWorkingContextId(tenantId) ? tenantId : '';
+    this.contextUserId = isValidWorkingContextId(userId) ? userId : '';
+  }
+
+  @Input()
+  set route(value: string | undefined) {
+    if (value === undefined || value === null) {
+      return;
+    }
+    this.routeAssigned = true;
+    const queryIndex = value.indexOf('?');
+    this.routeQuery = new URLSearchParams(queryIndex >= 0 ? value.slice(queryIndex + 1) : '');
+    if (this.initialized) {
+      const changed = this.resolveRouteState();
+      if (changed) {
+        this.load();
+      }
+    }
+  }
+
+  // ------------------------- working-context memory -------------------------
+
+  private employeeIdentity(): { scope: 'employee'; tenantId: string; userId: string } | null {
+    if (!isValidWorkingContextId(this.contextTenantId) || !isValidWorkingContextId(this.contextUserId)) {
+      return null;
+    }
+    return { scope: 'employee', tenantId: this.contextTenantId, userId: this.contextUserId };
+  }
+
+  private sanitizeEmployeeMemory(raw: unknown): EmployeeMemoryState | null {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+      return null;
+    }
+    const record = raw as Record<string, unknown>;
+    const result: EmployeeMemoryState = {};
+    const tab = record['tab'];
+    if (typeof tab === 'string' && EMPLOYEE_MEMORY_TABS.includes(tab)) {
+      result.tab = tab;
+    }
+    const status = record['status'];
+    if (typeof status === 'string' && EMPLOYEE_STATUS_VALUES.includes(status)) {
+      result.status = status;
+    }
+    const type = record['type'];
+    if (typeof type === 'string' && EMPLOYEE_TYPE_VALUES.includes(type)) {
+      result.type = type;
+    }
+    return result;
+  }
+
+  private readEmployeeMemory(): EmployeeMemoryState {
+    const identity = this.employeeIdentity();
+    if (!identity) {
+      return {};
+    }
+    return readWorkingContextSection(identity, 'state', (raw) => this.sanitizeEmployeeMemory(raw)) ?? {};
+  }
+
+  private updateEmployeeMemory(mutator: (state: EmployeeMemoryState) => EmployeeMemoryState): void {
+    const identity = this.employeeIdentity();
+    if (!identity) {
+      return;
+    }
+    const current = this.readEmployeeMemory();
+    const next = this.sanitizeEmployeeMemory(mutator({ ...current })) ?? {};
+    writeWorkingContextSection(identity, 'state', next, (raw) => this.sanitizeEmployeeMemory(raw));
+  }
+
+  private writeEmployeeMemory(patch: Partial<EmployeeMemoryState>): void {
+    this.updateEmployeeMemory((state) => ({ ...state, ...patch }));
+  }
+
+  private clearEmployeeMemory(field: keyof EmployeeMemoryState): void {
+    this.updateEmployeeMemory((state) => {
+      delete state[field];
+      return state;
+    });
+  }
+
+  private buildEmployeeQuery(tab: Tab, status: string, type: string, page: number): Record<string, string> {
+    const query: Record<string, string> = { tab };
+    if (status) {
+      query['status'] = status;
+    }
+    if (type) {
+      query['type'] = type;
+    }
+    if (tab === 'list' && page > 0) {
+      query['page'] = String(page);
+    }
+    return query;
+  }
+
+  private emitEmployeeRoute(query: Record<string, string>, history: 'push' | 'replace'): void {
+    const host = this.hostElement.nativeElement as HTMLElement & { moduleKey?: string };
+    emitModuleRouteChange(host, {
+      moduleKey: host.moduleKey ?? 'employee',
+      path: '/',
+      query,
+      source: 'web-component',
+      history,
+    });
+    this.routeQuery = new URLSearchParams(query);
+  }
+
+  private currentQueryMatches(desired: Record<string, string>): boolean {
+    for (const key of ['tab', 'status', 'type', 'page']) {
+      const raw = this.routeQuery.get(key);
+      const want = desired[key] ?? null;
+      if ((raw ?? null) !== (want ?? null)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  /** DES-UI-S13-005 §5.5 — URL-first tab/status/type/page with memory fallback. */
+  private resolveRouteState(): boolean {
+    const validTabs = this.tabs.map((item) => item.key);
+    const memory = this.readEmployeeMemory();
+    const query = this.routeQuery;
+    const urlTabRaw = query.get('tab');
+    const urlTab = urlTabRaw && validTabs.includes(urlTabRaw as Tab) ? (urlTabRaw as Tab) : null;
+    let tab: Tab;
+    if (urlTabRaw !== null) {
+      tab = urlTab ?? this.defaultTab();
+    } else {
+      const memTab = memory.tab && validTabs.includes(memory.tab as Tab) ? (memory.tab as Tab) : null;
+      tab = memTab ?? this.defaultTab();
+    }
+
+    const hasStatus = query.has('status');
+    const hasType = query.has('type');
+    const urlStatusRaw = query.get('status') ?? '';
+    const urlStatus = EMPLOYEE_STATUS_VALUES.includes(urlStatusRaw) ? urlStatusRaw : '';
+    const urlTypeRaw = query.get('type') ?? '';
+    const urlType = EMPLOYEE_TYPE_VALUES.includes(urlTypeRaw) ? urlTypeRaw : '';
+    const status = hasStatus
+      ? urlStatus
+      : (memory.status && EMPLOYEE_STATUS_VALUES.includes(memory.status) ? memory.status : '');
+    const type = hasType
+      ? urlType
+      : (memory.type && EMPLOYEE_TYPE_VALUES.includes(memory.type) ? memory.type : '');
+
+    const rawPage = Number(query.get('page'));
+    const page = tab === 'list' && query.has('page') && Number.isInteger(rawPage) && rawPage >= 0
+      ? rawPage
+      : 0;
+
+    const changed = this.tab() !== tab
+      || this.statusFilter() !== status
+      || this.typeFilter() !== type
+      || this.employeePage() !== page;
+    if (this.tab() !== tab) this.tab.set(tab);
+    if (this.statusFilter() !== status) this.statusFilter.set(status);
+    if (this.typeFilter() !== type) this.typeFilter.set(type);
+    if (this.employeePage() !== page) this.employeePage.set(page);
+
+    if (urlTabRaw !== null && urlTab) {
+      this.writeEmployeeMemory({ tab: urlTab });
+    }
+    if (hasStatus) {
+      if (urlStatus) this.writeEmployeeMemory({ status: urlStatus });
+      else this.clearEmployeeMemory('status');
+    }
+    if (hasType) {
+      if (urlType) this.writeEmployeeMemory({ type: urlType });
+      else this.clearEmployeeMemory('type');
+    }
+
+    const desired = this.buildEmployeeQuery(tab, status, type, page);
+    if (!this.currentQueryMatches(desired)) {
+      this.emitEmployeeRoute(desired, 'replace');
+    }
+    return changed;
+  }
+
+  private syncEmployeeListQuery(history: 'push' | 'replace' = 'push'): void {
+    const query = this.buildEmployeeQuery(
+      this.tab(),
+      this.statusFilter(),
+      this.typeFilter(),
+      this.employeePage(),
+    );
+    if (this.currentQueryMatches(query)) {
+      return;
+    }
+    this.emitEmployeeRoute(query, history);
   }
 
   ngOnInit(): void {
     if (!this.moduleHost.manifest()) void this.moduleHost.loadManifest();
-    this.tab.set(this.defaultTab());
     const firstTool = this.toolSections[0]?.key;
     if (firstTool) {
       this.toolSection.set(firstTool);
     }
     window.addEventListener('op:before-tenant-switch', this.guardTenantSwitch);
+    this.initialized = true;
+    this.resolveRouteState();
     this.load();
   }
 
@@ -365,7 +595,12 @@ export class EmployeeScreenComponent implements OnInit, OnDestroy {
   }
 
   selectTab(tab: Tab): void {
+    if (!this.tabs.some((item) => item.key === tab)) {
+      return;
+    }
     this.tab.set(tab);
+    this.writeEmployeeMemory({ tab });
+    this.syncEmployeeListQuery('push');
   }
 
   get canEditSelected(): boolean {
@@ -411,6 +646,14 @@ export class EmployeeScreenComponent implements OnInit, OnDestroy {
 
   get employeeTypeOptions(): SelectOption[] {
     return this.enumOptions(['EMPLOYEE', 'CONTRACTOR', 'INTERN']);
+  }
+
+  get employeeStatusFilterOptions(): SelectOption[] {
+    return [{ value: '', labelKey: 'PLUGIN_EMPLOYEE_ALL_STATUS' }, ...this.employeeStatusOptions];
+  }
+
+  get employeeTypeFilterOptions(): SelectOption[] {
+    return [{ value: '', labelKey: 'PLUGIN_EMPLOYEE_ALL_TYPES' }, ...this.employeeTypeOptions];
   }
 
   get approvalScopeOptions(): SelectOption[] {
@@ -591,6 +834,9 @@ export class EmployeeScreenComponent implements OnInit, OnDestroy {
     const page = this.pageSignal(kind);
     if (page() > 0) {
       page.set(page() - 1);
+      if (kind === 'employee') {
+        this.syncEmployeeListQuery('push');
+      }
       this.load();
     }
   }
@@ -600,6 +846,9 @@ export class EmployeeScreenComponent implements OnInit, OnDestroy {
     const total = this.totalSignal(kind);
     if (page() + 1 < this.pageCount(total())) {
       page.set(page() + 1);
+      if (kind === 'employee') {
+        this.syncEmployeeListQuery('push');
+      }
       this.load();
     }
   }
@@ -653,24 +902,45 @@ export class EmployeeScreenComponent implements OnInit, OnDestroy {
     this.statusFilter.set('');
     this.typeFilter.set('');
     this.employeePage.set(0);
+    this.clearEmployeeMemory('status');
+    this.clearEmployeeMemory('type');
+    this.syncEmployeeListQuery('push');
     this.load();
   }
 
   onSearchChange(value: string): void {
     this.search.set(value);
+    const hadPage = this.employeePage() > 0;
     this.employeePage.set(0);
+    if (hadPage) {
+      this.syncEmployeeListQuery('replace');
+    }
     this.load();
   }
 
   onStatusFilterChange(value: string): void {
-    this.statusFilter.set(value);
+    const next = EMPLOYEE_STATUS_VALUES.includes(value) ? value : '';
+    this.statusFilter.set(next);
     this.employeePage.set(0);
+    if (next) {
+      this.writeEmployeeMemory({ status: next });
+    } else {
+      this.clearEmployeeMemory('status');
+    }
+    this.syncEmployeeListQuery('push');
     this.load();
   }
 
   onTypeFilterChange(value: string): void {
-    this.typeFilter.set(value);
+    const next = EMPLOYEE_TYPE_VALUES.includes(value) ? value : '';
+    this.typeFilter.set(next);
     this.employeePage.set(0);
+    if (next) {
+      this.writeEmployeeMemory({ type: next });
+    } else {
+      this.clearEmployeeMemory('type');
+    }
+    this.syncEmployeeListQuery('push');
     this.load();
   }
 

@@ -1,6 +1,7 @@
 import { DestroyRef, Injectable, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, ParamMap, Router } from '@angular/router';
+import { InventoryNavigationService } from './inventory-navigation.service';
 
 export type StatePatchValue = string | number | boolean | null | undefined;
 
@@ -28,6 +29,7 @@ export class InventoryListStateService {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private destroyRef = inject(DestroyRef);
+  private navigation = inject(InventoryNavigationService);
 
   readonly params = signal<Record<string, string>>({});
   private storageKey = 'inventory';
@@ -39,27 +41,34 @@ export class InventoryListStateService {
     }
     this.bound = true;
     this.storageKey = storageKey;
+    // DES-UI-S13-005 §3.4 — seed the params synchronously from the snapshot so
+    // the first resolve never mistakes the URL for "no warehouse".
+    this.params.set(this.readQuery(this.route.snapshot.queryParamMap));
     this.route.queryParamMap
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((query) => {
-        const next: Record<string, string> = {};
-        for (const key of query.keys) {
-          const value = query.get(key);
-          if (value !== null) {
-            next[key] = value;
-          }
-        }
-        // Normalize aliases without dropping the canonical value.
-        for (const [alias, canonical] of Object.entries(PARAM_ALIASES)) {
-          if (alias === canonical) {
-            continue;
-          }
-          if (next[alias] !== undefined && next[canonical] === undefined) {
-            next[canonical] = next[alias];
-          }
-        }
-        this.params.set(next);
+        this.params.set(this.readQuery(query));
       });
+  }
+
+  private readQuery(query: ParamMap): Record<string, string> {
+    const next: Record<string, string> = {};
+    for (const key of query.keys) {
+      const value = query.get(key);
+      if (value !== null) {
+        next[key] = value;
+      }
+    }
+    // Normalize aliases without dropping the canonical value.
+    for (const [alias, canonical] of Object.entries(PARAM_ALIASES)) {
+      if (alias === canonical) {
+        continue;
+      }
+      if (next[alias] !== undefined && next[canonical] === undefined) {
+        next[canonical] = next[alias];
+      }
+    }
+    return next;
   }
 
   get(key: string, fallback = ''): string {
@@ -105,11 +114,20 @@ export class InventoryListStateService {
     if (!Object.keys(queryParams).length) {
       return;
     }
+    if (replace) {
+      this.navigation.markNext('replace');
+    }
     void this.router.navigate([], {
       relativeTo: this.route,
       queryParams,
       queryParamsHandling: 'merge',
       replaceUrl: replace,
+    }).then((navigated) => {
+      if (!navigated) {
+        this.navigation.clear();
+      }
+    }).catch(() => {
+      this.navigation.clear();
     });
   }
 

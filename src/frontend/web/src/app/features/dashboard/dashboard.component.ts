@@ -16,6 +16,8 @@ import {
   ModuleSlotComponent,
   ColorVariant,
   DeploymentService,
+
+  PageHeaderComponent
 } from '@shared';
 
 @Component({
@@ -31,6 +33,8 @@ import {
     BadgeComponent,
     TopbarComponent,
     ModuleSlotComponent
+  ,
+    PageHeaderComponent
   ],
   templateUrl: './dashboard.component.html'
 })

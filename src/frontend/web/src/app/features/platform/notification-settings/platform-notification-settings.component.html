@@ -1,43 +1,53 @@
 <section class="min-h-0 flex-1 overflow-y-auto space-y-2">
-  <header>
-    <h1 class="text-sm font-semibold text-ink">{{ 'PLATFORM_NOTIFICATION_SETTINGS_TITLE' | translate }}</h1>
-    <p class="text-[11px] text-muted">{{ 'PLATFORM_NOTIFICATION_SETTINGS_HINT' | translate }}</p>
-  </header>
+  <app-page-header
+    hostId="platform-notification-settings-header"
+    titleId="platform-notification-settings-title"
+    titleKey="PLATFORM_NOTIFICATION_SETTINGS_TITLE"
+    subtitleId="platform-notification-settings-subtitle"
+    subtitleKey="PLATFORM_NOTIFICATION_SETTINGS_HINT"
+  />
 
   @if (loading()) {
     <div class="h-24 animate-pulse border border-default bg-surface-muted"></div>
   } @else {
-    <div class="grid gap-2 lg:grid-cols-2">
+    <app-form-grid gridId="platform-notification-settings-form" columns="2">
       <app-sharp-input
-        [inputId]="'platform-notification-settings-platform-notification-settings-inp-1'"
+        inputId="platform-notification-settings-platform-notification-settings-inp-1"
         [label]="'PLUGIN_IN_APP_NOTIFICATION_DISPLAY_NAME' | translate"
         [value]="displayName()"
         (valueChange)="displayName.set($event)"
       />
       <app-sharp-input
-        [inputId]="'platform-notification-settings-platform-notification-settings-inp-2'"
+        inputId="platform-notification-settings-platform-notification-settings-inp-2"
         type="email"
         [label]="'PLUGIN_IN_APP_NOTIFICATION_SUPPORT_EMAIL' | translate"
         [value]="supportEmail()"
         (valueChange)="supportEmail.set($event)"
       />
-      <label class="flex min-h-10 items-center justify-between gap-2 border border-default px-2">
-        <span class="text-xs text-ink">{{ 'PLUGIN_IN_APP_NOTIFICATION_CHANNEL_IN_APP' | translate }}</span>
-        <app-sharp-toggle [buttonId]="'platform-notification-settings-platform-notification-settings-tgl-1'" [checked]="channelInApp()" (checkedChange)="channelInApp.set($event)" [ariaLabel]="'PLUGIN_IN_APP_NOTIFICATION_CHANNEL_IN_APP' | translate" />
-      </label>
-      <label class="flex min-h-10 items-center justify-between gap-2 border border-default px-2">
-        <span class="text-xs text-ink">{{ 'PLUGIN_IN_APP_NOTIFICATION_CHANNEL_EMAIL' | translate }}</span>
-        <app-sharp-toggle [buttonId]="'platform-notification-settings-platform-notification-settings-tgl-2'" [checked]="channelEmail()" (checkedChange)="channelEmail.set($event)" [ariaLabel]="'PLUGIN_IN_APP_NOTIFICATION_CHANNEL_EMAIL' | translate" />
-      </label>
-    </div>
-
-    <app-sharp-select
-      [inputId]="'platform-notification-settings-platform-notification-settings-sel-1'"
-      [label]="'PLUGIN_IN_APP_NOTIFICATION_LEVEL_MIN' | translate"
-      [options]="levels"
-      [value]="levelMin()"
-      (valueChange)="levelMin.set($event)"
-    />
+      <app-sharp-toggle
+        buttonId="platform-notification-settings-platform-notification-settings-tgl-1"
+        [label]="'PLUGIN_IN_APP_NOTIFICATION_CHANNEL_IN_APP' | translate"
+        labelId="platform-notification-settings-channel-in-app-label"
+        [checked]="channelInApp()"
+        (checkedChange)="channelInApp.set($event)"
+      />
+      <app-sharp-toggle
+        buttonId="platform-notification-settings-platform-notification-settings-tgl-2"
+        [label]="'PLUGIN_IN_APP_NOTIFICATION_CHANNEL_EMAIL' | translate"
+        labelId="platform-notification-settings-channel-email-label"
+        [checked]="channelEmail()"
+        (checkedChange)="channelEmail.set($event)"
+      />
+      <div class="sm:col-span-2">
+        <app-sharp-select
+          inputId="platform-notification-settings-platform-notification-settings-sel-1"
+          [label]="'PLUGIN_IN_APP_NOTIFICATION_LEVEL_MIN' | translate"
+          [options]="levels"
+          [value]="levelMin()"
+          (valueChange)="levelMin.set($event)"
+        />
+      </div>
+    </app-form-grid>
 
     @if (error(); as code) {
       <p class="border border-rose-300 bg-rose-50 p-2 text-[11px] text-rose-800 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-200">
@@ -45,10 +55,10 @@
       </p>
     }
 
-    <div class="flex justify-end">
+    <app-form-actions actionsId="platform-notification-settings-actions">
       <app-sharp-button [buttonId]="'platform-notification-settings-platform-notification-settings-btn-1'" variant="primary" size="sm" shape="sharp" [loading]="saving()" (clicked)="save()">
         {{ 'COMMON_SAVE' | translate }}
       </app-sharp-button>
-    </div>
+    </app-form-actions>
   }
 </section>

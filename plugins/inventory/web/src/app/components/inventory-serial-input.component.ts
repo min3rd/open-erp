@@ -1,6 +1,9 @@
 import { ChangeDetectionStrategy, Component, inject, input, output, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { SharpButtonComponent, TranslatePipe } from '@shared';
+import {
+  SharpButtonComponent,
+  TranslatePipe
+} from '@shared';
 import { InventoryApiService } from '../core/inventory-api.service';
 import { slugKey } from '../core/inventory-display.util';
 

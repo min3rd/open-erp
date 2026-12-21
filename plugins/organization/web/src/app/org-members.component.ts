@@ -14,6 +14,11 @@ import {
   SharpToggleComponent,
   TranslatePipe,
   flattenDepartments,
+  FilterFieldComponent,
+  FilterToolbarComponent,
+  SharpInputComponent,
+  FormActionsComponent,
+  FormGridComponent
 } from '@shared';
 import { OrgService, OrgUser } from './org.service';
 
@@ -30,6 +35,12 @@ import { OrgService, OrgUser } from './org.service';
     SharpSelectComponent,
     SharpToggleComponent,
     RequirePermissionDirective,
+
+    FilterFieldComponent,
+    FilterToolbarComponent,
+    SharpInputComponent,
+    FormActionsComponent,
+    FormGridComponent
   ],
   templateUrl: './org-members.component.html',
 })
@@ -45,8 +56,18 @@ export class OrgMembersComponent implements OnInit {
   readonly drawerOpen = signal(false);
   readonly editingId = signal<string | null>(null);
   readonly saving = signal(false);
+  readonly search = signal('');
 
   form = { userId: '', branchId: '', departmentId: '', managerUserId: '', isPrimary: true };
+
+  readonly filteredMembers = computed(() => {
+    const q = this.search().trim().toLowerCase();
+    if (!q) return this.members();
+    return this.members().filter((item) =>
+      [this.userName(item), item.user_email ?? '', item.branch_name ?? '', item.department_name ?? '']
+        .some((value) => value.toLowerCase().includes(q))
+    );
+  });
 
   readonly flatDepartments = computed(() => flattenDepartments(this.departments()));
   readonly userOptions = computed<SelectOption[]>(() => this.users().map((item) => ({

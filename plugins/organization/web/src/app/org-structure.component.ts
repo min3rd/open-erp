@@ -15,6 +15,8 @@ import {
   TableComponent,
   TranslatePipe,
   flattenDepartments
+,
+  SkeletonComponent
 } from '@shared';
 
 import { OrgService } from './org.service';
@@ -79,6 +81,8 @@ const GRAPH_PADDING = 24;
     BranchFormDrawerComponent,
     DepartmentGraphCanvasComponent,
     RequirePermissionDirective
+  ,
+    SkeletonComponent
   ],
   providers: [OrgListStateService],
   templateUrl: './org-structure.component.html'

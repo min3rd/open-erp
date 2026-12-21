@@ -3,7 +3,7 @@
     type="button"
     [attr.id]="buttonId() || null"
     (click)="open.set(!open())"
-    class="inline-flex min-h-10 min-w-10 items-center justify-center gap-1 border border-default bg-surface px-2 py-1 text-ink cursor-pointer sm:min-h-0"
+    class="inline-flex h-10 min-w-10 items-center justify-center gap-1 border border-default bg-surface px-2 py-1 text-ink cursor-pointer sm:h-8"
     [attr.aria-expanded]="open()"
     [attr.aria-label]="buttonLabelKey() | translate"
     [title]="buttonLabelKey() | translate"

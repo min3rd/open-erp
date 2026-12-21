@@ -1,6 +1,8 @@
 import { CommonModule } from '@angular/common';
 import { Component, Input, OnInit, inject, signal } from '@angular/core';
-import { TranslatePipe } from '@shared';
+import { TranslatePipe ,
+  PageHeaderComponent
+} from '@shared';
 import { OrgBranchAccessComponent } from './org-branch-access.component';
 import { OrgMembersComponent } from './org-members.component';
 import { OrgService } from './org.service';
@@ -11,7 +13,9 @@ type Tab = 'structure' | 'members' | 'branch-access';
 @Component({
   selector: 'app-org-screen',
   standalone: true,
-  imports: [CommonModule, TranslatePipe, OrgStructureComponent, OrgMembersComponent, OrgBranchAccessComponent],
+  imports: [CommonModule, TranslatePipe, OrgStructureComponent, OrgMembersComponent, OrgBranchAccessComponent,
+    PageHeaderComponent
+  ],
   templateUrl: './org-screen.component.html',
 })
 export class OrgScreenComponent implements OnInit {

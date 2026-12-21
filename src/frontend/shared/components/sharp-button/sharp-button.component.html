@@ -1,6 +1,7 @@
 <button
   [attr.id]="buttonId() || null"
   [attr.aria-label]="ariaLabel() || null"
+  [attr.data-testid]="dataTestId() || null"
   [attr.title]="title() || null"
   [attr.aria-expanded]="ariaExpanded() === null ? null : ariaExpanded()"
   [attr.aria-controls]="ariaControls() || null"

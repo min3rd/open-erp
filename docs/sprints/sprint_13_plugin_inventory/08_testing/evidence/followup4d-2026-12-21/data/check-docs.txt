@@ -1,0 +1,11 @@
+QA 8.8 check-docs (2026-12-21)
+command: node .agents/skills/sdlc-workflow/scripts/check-docs.mjs docs/sprints/sprint_13_plugin_inventory docs/06_user_guides/sprint_13_inventory_user_guide.md
+exit: 0
+output:
+{
+  "markdownFiles": 293,
+  "checkedLinks": 6015,
+  "checkedItems": 915,
+  "checkedDocumentIds": 234,
+  "errors": []
+}

@@ -1,10 +1,11 @@
 <section class="flex h-full min-h-0 flex-1 flex-col gap-2 overflow-hidden bg-surface p-2 text-xs text-ink">
-  <header class="flex shrink-0 flex-wrap items-center justify-between gap-2">
-    <div>
-      <h1 class="text-sm font-semibold">{{ 'ORGANIZATION_STRUCTURE' | translate }}</h1>
-      <p class="text-[11px] text-muted">{{ 'ORGANIZATION_CHART' | translate }}</p>
-    </div>
-  </header>
+  <app-page-header
+    hostId="organization-org-screen-header"
+    titleId="organization-org-screen-title"
+    titleKey="ORGANIZATION_STRUCTURE"
+    infoTooltipKey="ORGANIZATION_CHART"
+    infoTooltipId="organization-org-screen-info"
+  />
 
   <nav class="flex shrink-0 flex-wrap gap-1 border-b border-default pb-1" [attr.aria-label]="'ORGANIZATION_STRUCTURE' | translate">
     <button id="organization-org-screen-tab-structure" type="button" class="inline-flex min-h-9 items-center border-b-2 px-2 text-[11px] font-medium max-sm:min-h-10 max-sm:min-w-10 max-sm:justify-center"

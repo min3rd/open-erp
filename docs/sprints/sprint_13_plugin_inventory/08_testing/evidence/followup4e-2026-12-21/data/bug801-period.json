@@ -1,0 +1,25 @@
+{
+ "at": "2026-12-21T16:17:02.527Z",
+ "case": {
+  "before": {
+   "count": 1,
+   "inHeader": 1,
+   "inDrawer": 0
+  },
+  "after": {
+   "drawerPresent": true,
+   "count": 1,
+   "inHeaderVisible": 0,
+   "inDrawerVisible": 1,
+   "dupIds": [],
+   "h1Count": 1,
+   "overflowPx": 0,
+   "headerActionsStillInDom": 0
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "badResponses": [],
+  "pass": true,
+  "shot": null
+ }
+}

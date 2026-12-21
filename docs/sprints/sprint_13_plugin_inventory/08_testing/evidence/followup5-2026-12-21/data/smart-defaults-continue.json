@@ -1,0 +1,350 @@
+{
+ "startedAt": "2026-12-21T17:53:42.169Z",
+ "checks": {
+  "S-F87-11.sku2_baseUom_prefilled": {
+   "ok": true,
+   "detail": {
+    "baseUom": "PCS"
+   }
+  },
+  "S-F87-11.sku3_baseUom_prefilled_PCS_before_change": {
+   "ok": true,
+   "detail": {
+    "baseUom": "PCS"
+   }
+  },
+  "S-F87-11.create_3_skus_remember_baseUom": {
+   "ok": true,
+   "detail": {
+    "created": [
+     "QA7-SKU-622169-1",
+     "QA7-SKU-622169-2",
+     "QA7-SKU-622169-3"
+    ],
+    "stored": "BOX",
+    "finalPrefill": "BOX"
+   }
+  },
+  "S-F87-11.sku_storage_no_sensitive": {
+   "ok": true,
+   "detail": []
+  },
+  "S-F87-11.sku_console_clean": {
+   "ok": true,
+   "detail": {
+    "consoleErrors": [],
+    "knownExpected": 0,
+    "pageErrors": [],
+    "badResponses": [],
+    "failedRequests": []
+   }
+  },
+  "S-F87-12.wh1_defaults_type_bin_branch_from_context": {
+   "ok": true,
+   "detail": {
+    "url": "/settings/apps/inventory/warehouses?warehouse=QA4-W1&drawer=create",
+    "whCode": "",
+    "whName": "",
+    "whBranch": "47b1feed-53d6-4847-9643-6f1bf654d38a",
+    "whType": "PHYSICAL",
+    "whBin": "NONE",
+    "skuCode": null,
+    "skuName": null,
+    "baseUom": null,
+    "createWh": null,
+    "createTo": null,
+    "createType": null,
+    "createScope": null,
+    "blindChecked": null
+   }
+  },
+  "S-F87-12.create_3_warehouses_remember_type_bin_branch": {
+   "ok": true,
+   "detail": {
+    "created": [
+     "QA7-WH-622169-1",
+     "QA7-WH-622169-2",
+     "QA7-WH-622169-3"
+    ],
+    "stored": {
+     "warehouseType": "PHYSICAL",
+     "binMode": "NONE",
+     "branchCode": "QA-S22-BR"
+    },
+    "finalPrefill": {
+     "branch": "47b1feed-53d6-4847-9643-6f1bf654d38a",
+     "type": "PHYSICAL",
+     "bin": "NONE"
+    }
+   }
+  },
+  "S-F87-12.invalid_remembered_fallback_silent": {
+   "ok": true,
+   "detail": {
+    "invalidPre": {
+     "type": "PHYSICAL",
+     "bin": "NONE",
+     "branch": "47b1feed-53d6-4847-9643-6f1bf654d38a"
+    },
+    "alerts": 0
+   }
+  },
+  "S-F87-12.warehouse_storage_no_sensitive": {
+   "ok": true,
+   "detail": []
+  },
+  "S-F87-12.warehouse_console_clean": {
+   "ok": true,
+   "detail": {
+    "consoleErrors": [],
+    "knownExpected": 0,
+    "pageErrors": [],
+    "badResponses": [],
+    "failedRequests": []
+   }
+  },
+  "smart_defaults.receipt_type_remembered": {
+   "ok": true,
+   "detail": {
+    "first": "PURCHASE_IN",
+    "second": "RETURN_IN",
+    "stored": "RETURN_IN"
+   }
+  },
+  "smart_defaults.issue_type_remembered": {
+   "ok": true,
+   "detail": {
+    "first": "DELIVERY_OUT",
+    "second": "INTERNAL_ISSUE",
+    "stored": "INTERNAL_ISSUE"
+   }
+  },
+  "smart_defaults.transfer_to_warehouse_remembered": {
+   "ok": true,
+   "detail": {
+    "first": {
+     "from": "QA4-W1",
+     "to": ""
+    },
+    "second": {
+     "from": "QA4-W1",
+     "to": "QA4-W2"
+    },
+    "stored": "QA4-W2"
+   }
+  },
+  "smart_defaults.stocktake_scope_blind_remembered": {
+   "ok": true,
+   "detail": {
+    "first": {
+     "scope": "FULL",
+     "blind": "true"
+    },
+    "second": {
+     "scope": "FULL",
+     "blind": "false"
+    },
+    "stored": {
+     "scope": "FULL",
+     "blind": false
+    }
+   }
+  },
+  "smart_defaults.storage_whitelist_no_sensitive": {
+   "ok": true,
+   "detail": []
+  },
+  "smart_defaults.reverse_drawer_today": {
+   "ok": true,
+   "detail": {
+    "value": "22/12/2026",
+    "localToday": "2026-12-22",
+    "url": "/settings/apps/inventory/receipts?warehouse=QA4-W1&drawer=reverse&id=882dcac0-624f-4ceb-b6e9-7175c965084f&kind=receipt",
+    "normalized": "2026-12-22"
+   }
+  },
+  "create_next.preserves_filter_sort_page_columns": {
+   "ok": true,
+   "detail": {
+    "kept": true,
+    "before": {
+     "warehouse": "QA4-W1",
+     "q": "QA",
+     "status": "POSTED",
+     "sort": "posting_at",
+     "direction": "desc",
+     "size": "20",
+     "page": "1",
+     "order": "voucher_no,voucher_type,status,warehouse_code,reference_code,posting_at,form_version",
+     "hidden": "form_version,reference_code",
+     "drawer": "receipt",
+     "id": "882dcac0-624f-4ceb-b6e9-7175c965084f",
+     "step": "3"
+    },
+    "after": {
+     "warehouse": "QA4-W1",
+     "q": "QA",
+     "status": "POSTED",
+     "sort": "posting_at",
+     "direction": "desc",
+     "size": "20",
+     "page": "1",
+     "order": "voucher_no,voucher_type,status,warehouse_code,reference_code,posting_at,form_version",
+     "hidden": "form_version,reference_code",
+     "drawer": "create",
+     "kind": "receipt"
+    }
+   }
+  },
+  "smart_defaults.v4_console_clean": {
+   "ok": true,
+   "detail": {
+    "consoleErrors": [],
+    "knownExpected": 0,
+    "pageErrors": [],
+    "badResponses": [],
+    "failedRequests": []
+   }
+  }
+ },
+ "fixture": {},
+ "writes": [
+  {
+   "kind": "sku",
+   "codes": [
+    "QA7-SKU-622169-1",
+    "QA7-SKU-622169-2",
+    "QA7-SKU-622169-3"
+   ],
+   "created": [
+    "QA7-SKU-622169-1",
+    "QA7-SKU-622169-2",
+    "QA7-SKU-622169-3"
+   ]
+  },
+  {
+   "kind": "warehouse",
+   "codes": [
+    "QA7-WH-622169-1",
+    "QA7-WH-622169-2",
+    "QA7-WH-622169-3"
+   ],
+   "created": [
+    "QA7-WH-622169-1",
+    "QA7-WH-622169-2",
+    "QA7-WH-622169-3"
+   ]
+  },
+  {
+   "kind": "receipt-draft",
+   "id": "656c5af6-3d9e-45e3-9746-deb340e4fc94",
+   "voucherType": "RETURN_IN"
+  },
+  {
+   "kind": "issue-draft",
+   "id": "dba88b51-d392-46ae-add5-bc4be5fd8c27",
+   "voucherType": "INTERNAL_ISSUE"
+  },
+  {
+   "kind": "transfer-draft",
+   "id": "0f5aaec3-c042-455a-968b-bd2983d0f8a9",
+   "toWarehouse": "QA4-W2"
+  },
+  {
+   "kind": "stocktake-draft",
+   "id": "95ab9f79-feb6-4d17-b611-18ed3e7856cb",
+   "scope": "FULL",
+   "blind": false
+  }
+ ],
+ "shots": [
+  "evidence/followup5-2026-12-21/f04-smart-defaults/1440x1000/02-warehouse-create-prefilled-branch.png",
+  "evidence/followup5-2026-12-21/f05-continue-quick/1440x1000/03-create-next-preserves-list-state.png"
+ ],
+ "notes": [
+  "Q-F87-04 single-active-warehouse form prefill Not Run: tenant has dozens of active warehouses; isolating to exactly 1 active warehouse would alter existing fixture data (code read confirms resolveFormPrefill single branch requires stored===undefined && activeWarehouses.length===1)."
+ ],
+ "metrics": {
+  "S-F87-11": {
+   "beforeSelections": 3,
+   "afterSelections": 1,
+   "perOpen": [
+    "",
+    "PCS",
+    "PCS"
+   ],
+   "finalPrefill": "BOX"
+  },
+  "S-F87-12": {
+   "beforeSelections": 9,
+   "afterSelections": 3,
+   "prefill": [
+    {
+     "branch": "47b1feed-53d6-4847-9643-6f1bf654d38a",
+     "type": "PHYSICAL",
+     "bin": "NONE"
+    },
+    {
+     "branch": "47b1feed-53d6-4847-9643-6f1bf654d38a",
+     "type": "PHYSICAL",
+     "bin": "NONE"
+    },
+    {
+     "branch": "47b1feed-53d6-4847-9643-6f1bf654d38a",
+     "type": "PHYSICAL",
+     "bin": "NONE"
+    }
+   ],
+   "finalPrefill": {
+    "branch": "47b1feed-53d6-4847-9643-6f1bf654d38a",
+    "type": "PHYSICAL",
+    "bin": "NONE"
+   }
+  }
+ },
+ "defaultsStored": {
+  "receiptType": "RETURN_IN",
+  "issueType": "INTERNAL_ISSUE",
+  "toWarehouseCode": "QA4-W2",
+  "stocktakeScopeType": "FULL",
+  "stocktakeBlindCount": false
+ },
+ "reverseDate": {
+  "value": "22/12/2026",
+  "localToday": "2026-12-22",
+  "url": "/settings/apps/inventory/receipts?warehouse=QA4-W1&drawer=reverse&id=882dcac0-624f-4ceb-b6e9-7175c965084f&kind=receipt"
+ },
+ "continueCreateListState": {
+  "beforeState": {
+   "warehouse": "QA4-W1",
+   "q": "QA",
+   "status": "POSTED",
+   "sort": "posting_at",
+   "direction": "desc",
+   "size": "20",
+   "page": "1",
+   "order": "voucher_no,voucher_type,status,warehouse_code,reference_code,posting_at,form_version",
+   "hidden": "form_version,reference_code",
+   "drawer": "receipt",
+   "id": "882dcac0-624f-4ceb-b6e9-7175c965084f",
+   "step": "3"
+  },
+  "afterState": {
+   "warehouse": "QA4-W1",
+   "q": "QA",
+   "status": "POSTED",
+   "sort": "posting_at",
+   "direction": "desc",
+   "size": "20",
+   "page": "1",
+   "order": "voucher_no,voucher_type,status,warehouse_code,reference_code,posting_at,form_version",
+   "hidden": "form_version,reference_code",
+   "drawer": "create",
+   "kind": "receipt"
+  }
+ },
+ "finishedAt": "2026-12-21T17:54:35.829Z",
+ "fail": [],
+ "passCount": 18,
+ "failCount": 0
+}

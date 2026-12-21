@@ -1,0 +1,1062 @@
+{
+ "startedAt": "2026-12-21T19:53:37.387Z",
+ "checks": {
+  "cache.index_no_cache": {
+   "ok": true,
+   "detail": {}
+  },
+  "cache.spa_route_no_cache": {
+   "ok": true,
+   "detail": {}
+  },
+  "cache.module_main_no_cache": {
+   "ok": true,
+   "detail": {}
+  },
+  "cache.module_styles_no_cache_never_immutable": {
+   "ok": true,
+   "detail": {
+    "measure": {
+     "status": 200,
+     "cacheControl": "no-cache",
+     "contentType": "text/css"
+    }
+   }
+  },
+  "cache.root_hashed_immutable": {
+   "ok": true,
+   "detail": {}
+  },
+  "cache.missing_module_404_no_immutable": {
+   "ok": true,
+   "detail": {}
+  },
+  "cache.all_headers": {
+   "ok": true,
+   "detail": {
+    "/": {
+     "status": 200,
+     "cacheControl": "no-cache",
+     "contentType": "text/html"
+    },
+    "/index.html": {
+     "status": 200,
+     "cacheControl": "no-cache",
+     "contentType": "text/html"
+    },
+    "/settings/apps/inventory/home": {
+     "status": 200,
+     "cacheControl": "no-cache",
+     "contentType": "text/html"
+    },
+    "/settings/modules": {
+     "status": 200,
+     "cacheControl": "no-cache",
+     "contentType": "text/html"
+    },
+    "/modules/inventory/main.js": {
+     "status": 200,
+     "cacheControl": "no-cache",
+     "contentType": "application/javascript"
+    },
+    "/modules/inventory/styles.css": {
+     "status": 200,
+     "cacheControl": "no-cache",
+     "contentType": "text/css"
+    },
+    "/styles-7HG2JV2N.css": {
+     "status": 200,
+     "cacheControl": "public, max-age=31536000, immutable",
+     "contentType": "text/css"
+    },
+    "/main-KE42SJDM.js": {
+     "status": 200,
+     "cacheControl": "public, max-age=31536000, immutable",
+     "contentType": "application/javascript"
+    },
+    "/modules/inventory/styles.css?v=<build-token>": {
+     "status": 200,
+     "cacheControl": "no-cache",
+     "contentType": "text/css"
+    },
+    "/modules/inventory/i18n/vi.json": {
+     "status": 200,
+     "cacheControl": "no-cache",
+     "contentType": "application/json"
+    },
+    "/i18n/vi.json": {
+     "status": 200,
+     "cacheControl": "no-cache",
+     "contentType": "application/json"
+    },
+    "/modules/nonexistent/main.js": {
+     "status": 404,
+     "cacheControl": "no-cache",
+     "contentType": "text/html"
+    },
+    "/apps/inventory/receipts?warehouse=QA4-W1": {
+     "status": 200,
+     "cacheControl": "no-cache",
+     "contentType": "text/html"
+    }
+   }
+  },
+  "login.ui_login_success_redirect": {
+   "ok": true,
+   "detail": {
+    "path": "/dashboard",
+    "token": true,
+    "user": true
+   }
+  },
+  "login.ui_logout_clears_session": {
+   "ok": true,
+   "detail": {
+    "path": "/login",
+    "token": false
+   }
+  },
+  "login.console_clean": {
+   "ok": true,
+   "detail": {
+    "consoleErrors": [],
+    "knownExpected": 0,
+    "pageErrors": [],
+    "badResponses": [],
+    "failedRequests": []
+   }
+  },
+  "bug791.visible_technical_copy_0_hit": {
+   "ok": true,
+   "detail": {
+    "hitScreens": [],
+    "sample": {}
+   }
+  },
+  "followup4.page_header_single_h1": {
+   "ok": true,
+   "detail": {
+    "multiH1": [],
+    "zeroH1": []
+   }
+  },
+  "followup4.filter_toolbar_controls_32px_desktop": {
+   "ok": true,
+   "detail": {
+    "screensWithDeviation": [],
+    "sample": {}
+   }
+  },
+  "cache.module_styles_versioned_v_token": {
+   "ok": true,
+   "detail": {
+    "buildTokenMasked": "<build-token>",
+    "linksCount": 17,
+    "reqsCount": 18,
+    "unversionedLinks": [],
+    "unversionedReqs": []
+   }
+  },
+  "followup4.form_controls_32px_desktop": {
+   "ok": true,
+   "detail": {
+    "count": 6,
+    "bad": []
+   }
+  },
+  "desktop_regression.console_clean": {
+   "ok": true,
+   "detail": {
+    "consoleErrors": [],
+    "knownExpected": 1,
+    "pageErrors": [],
+    "badResponses": [
+     "404 /api/v1/employee/me"
+    ],
+    "failedRequests": []
+   }
+  },
+  "footer_911x433.footer_visible_not_clipped_table_area_ge_48": {
+   "ok": true,
+   "detail": {
+    "innerHeight": 433,
+    "innerWidth": 911,
+    "scrollWidth": 911,
+    "footer": {
+     "top": 374,
+     "bottom": 420,
+     "h": 46,
+     "visible": true
+    },
+    "table": {
+     "top": 247,
+     "bottom": 1991,
+     "h": 1744
+    },
+    "head": null,
+    "footerText": "Tổng: 47 bản ghi Số dòng/trang 20 50 100 200 Trước Trang 1/1 Sau",
+    "tableArea": 127
+   }
+  },
+  "footer_911x433.console_clean": {
+   "ok": true,
+   "detail": {
+    "consoleErrors": [],
+    "knownExpected": 0,
+    "pageErrors": [],
+    "badResponses": [],
+    "failedRequests": []
+   }
+  },
+  "rail_840x700.home_and_receipts_overflow_0_context_A": {
+   "ok": true,
+   "detail": {
+    "home": {
+     "overflow": false,
+     "w": 840,
+     "sw": 840,
+     "chip": "QA4-W1 - Kho QA4 W1 (NONE)"
+    },
+    "rec": {
+     "overflow": false,
+     "w": 840,
+     "sw": 840,
+     "footer": true,
+     "picker": "QA4-W1"
+    }
+   }
+  },
+  "rail_840x700.stock_overflow_0_context_A": {
+   "ok": true,
+   "detail": {
+    "overflow": false,
+    "w": 840,
+    "sw": 840,
+    "picker": "QA4-W1",
+    "chip": "QA4-W1 - Kho QA4 W1 (NONE)"
+   }
+  },
+  "rail_840x700.console_clean": {
+   "ok": true,
+   "detail": {
+    "consoleErrors": [],
+    "knownExpected": 0,
+    "pageErrors": [],
+    "badResponses": [],
+    "failedRequests": []
+   }
+  },
+  "map.map_config_esri_photon_no_osm_template": {
+   "ok": true,
+   "detail": {
+    "cfg": {
+     "status": 200,
+     "tileHost": "server.arcgisonline.com",
+     "photonHost": "photon.komoot.io"
+    },
+    "extHosts": [
+     "server.arcgisonline.com"
+    ]
+   }
+  },
+  "map.renders_or_offline_fallback_without_unhandled_error": {
+   "ok": true,
+   "detail": {
+    "section": true,
+    "canvas": true,
+    "leaflet": true,
+    "tiles": 12,
+    "offline": false,
+    "error": false,
+    "loading": false,
+    "bodyOffline": false
+   }
+  },
+  "drawer_tab.no_list_reload_and_no_page_reload": {
+   "ok": true,
+   "detail": {
+    "reqBefore": 2,
+    "reqAfter": 2,
+    "tabState": {
+     "marker": "alive",
+     "url": "/settings/apps/inventory/warehouses?drawer=warehouse&id=03a2f684-f8b4-40c9-b35f-533d324d2413&tab=locations",
+     "activeTab": "true",
+     "drawer": true
+    }
+   }
+  },
+  "map_drawer.console_clean": {
+   "ok": true,
+   "detail": {
+    "consoleErrors": [],
+    "knownExpected": 0,
+    "pageErrors": [],
+    "badResponses": [],
+    "failedRequests": []
+   }
+  }
+ },
+ "details": {
+  "cache": {
+   "tokenMasked": "<masked>",
+   "rootCss": "styles-7HG2JV2N.css",
+   "rootJs": "main-KE42SJDM.js",
+   "headers": {
+    "/": {
+     "status": 200,
+     "cacheControl": "no-cache",
+     "contentType": "text/html"
+    },
+    "/index.html": {
+     "status": 200,
+     "cacheControl": "no-cache",
+     "contentType": "text/html"
+    },
+    "/settings/apps/inventory/home": {
+     "status": 200,
+     "cacheControl": "no-cache",
+     "contentType": "text/html"
+    },
+    "/settings/modules": {
+     "status": 200,
+     "cacheControl": "no-cache",
+     "contentType": "text/html"
+    },
+    "/modules/inventory/main.js": {
+     "status": 200,
+     "cacheControl": "no-cache",
+     "contentType": "application/javascript"
+    },
+    "/modules/inventory/styles.css": {
+     "status": 200,
+     "cacheControl": "no-cache",
+     "contentType": "text/css"
+    },
+    "/styles-7HG2JV2N.css": {
+     "status": 200,
+     "cacheControl": "public, max-age=31536000, immutable",
+     "contentType": "text/css"
+    },
+    "/main-KE42SJDM.js": {
+     "status": 200,
+     "cacheControl": "public, max-age=31536000, immutable",
+     "contentType": "application/javascript"
+    },
+    "/modules/inventory/styles.css?v=<build-token>": {
+     "status": 200,
+     "cacheControl": "no-cache",
+     "contentType": "text/css"
+    },
+    "/modules/inventory/i18n/vi.json": {
+     "status": 200,
+     "cacheControl": "no-cache",
+     "contentType": "application/json"
+    },
+    "/i18n/vi.json": {
+     "status": 200,
+     "cacheControl": "no-cache",
+     "contentType": "application/json"
+    },
+    "/modules/nonexistent/main.js": {
+     "status": 404,
+     "cacheControl": "no-cache",
+     "contentType": "text/html"
+    },
+    "/apps/inventory/receipts?warehouse=QA4-W1": {
+     "status": 200,
+     "cacheControl": "no-cache",
+     "contentType": "text/html"
+    }
+   }
+  },
+  "copyScan": {
+   "inventory-home": {
+    "title": "Tổng quan kho",
+    "h1Count": 1,
+    "hits": [],
+    "attrHits": [],
+    "heights": [
+     {
+      "tag": "select",
+      "id": "inventory-home-warehouse-picker",
+      "h": 32
+     },
+     {
+      "tag": "button",
+      "id": "inventory-home-btn-forget-warehouse",
+      "h": 32
+     }
+    ],
+    "fixtureSkipped": 8,
+    "styles": [
+     "styles-7HG2JV2N.css",
+     "/modules/in-app-notification/styles.css?v=<build-token>",
+     "/modules/inventory/styles.css?v=<build-token>"
+    ]
+   },
+   "inventory-receipts": {
+    "title": "Phiếu nhập kho",
+    "h1Count": 1,
+    "hits": [],
+    "attrHits": [],
+    "heights": [
+     {
+      "tag": "select",
+      "id": "inventory-receipt-filter-status",
+      "h": 32
+     },
+     {
+      "tag": "select",
+      "id": "inventory-receipt-filter-voucher_type",
+      "h": 32
+     }
+    ],
+    "fixtureSkipped": 8,
+    "styles": [
+     "styles-7HG2JV2N.css",
+     "/modules/in-app-notification/styles.css?v=<build-token>",
+     "/modules/inventory/styles.css?v=<build-token>"
+    ]
+   },
+   "inventory-warehouses": {
+    "title": "Danh mục kho",
+    "h1Count": 1,
+    "hits": [],
+    "attrHits": [],
+    "heights": [
+     {
+      "tag": "input",
+      "id": "inventory-warehouse-filter-q",
+      "h": 32
+     },
+     {
+      "tag": "select",
+      "id": "inventory-warehouse-filter-status",
+      "h": 32
+     },
+     {
+      "tag": "select",
+      "id": "inventory-warehouse-filter-branch",
+      "h": 32
+     },
+     {
+      "tag": "button",
+      "id": "inventory-warehouse-filter-missing_bins",
+      "h": 32
+     },
+     {
+      "tag": "button",
+      "id": "inventory-warehouse-filter-has_frozen_bins",
+      "h": 32
+     }
+    ],
+    "fixtureSkipped": 24,
+    "styles": [
+     "styles-7HG2JV2N.css",
+     "/modules/in-app-notification/styles.css?v=<build-token>",
+     "/modules/inventory/styles.css?v=<build-token>"
+    ]
+   },
+   "inventory-reports": {
+    "title": "Báo cáo xuất nhập tồn",
+    "h1Count": 1,
+    "hits": [],
+    "attrHits": [],
+    "heights": [
+     {
+      "tag": "select",
+      "id": "inventory-report-filter-report",
+      "h": 32
+     },
+     {
+      "tag": "input",
+      "id": "inventory-report-filter-from",
+      "h": 32
+     },
+     {
+      "tag": "button",
+      "id": "inventory-report-filter-from-picker",
+      "h": 28
+     },
+     {
+      "tag": "input",
+      "id": "inventory-report-filter-to",
+      "h": 32
+     },
+     {
+      "tag": "button",
+      "id": "inventory-report-filter-to-picker",
+      "h": 28
+     },
+     {
+      "tag": "select",
+      "id": "inventory-report-filter-warehouse",
+      "h": 32
+     },
+     {
+      "tag": "input",
+      "id": "inventory-report-filter-sku",
+      "h": 32
+     }
+    ],
+    "fixtureSkipped": 8,
+    "styles": [
+     "styles-7HG2JV2N.css",
+     "/modules/in-app-notification/styles.css?v=<build-token>",
+     "/modules/inventory/styles.css?v=<build-token>"
+    ]
+   },
+   "attendance-admin-timesheets": {
+    "title": "Chấm công & Bảng công",
+    "h1Count": 1,
+    "hits": [],
+    "attrHits": [],
+    "heights": [
+     {
+      "tag": "select",
+      "id": "attendance-screen-timesheets-filter-year",
+      "h": 32
+     },
+     {
+      "tag": "select",
+      "id": "attendance-screen-timesheets-filter-status",
+      "h": 32
+     },
+     {
+      "tag": "input",
+      "id": "attendance-screen-timesheets-filter-search",
+      "h": 32
+     },
+     {
+      "tag": "button",
+      "id": "attendance-screen-btn-create-timesheet",
+      "h": 32
+     }
+    ],
+    "fixtureSkipped": 0,
+    "styles": [
+     "styles-7HG2JV2N.css",
+     "/modules/in-app-notification/styles.css?v=<build-token>",
+     "/modules/attendance/styles.css?v=<build-token>"
+    ]
+   },
+   "catalog-admin": {
+    "title": "Danh mục",
+    "h1Count": 1,
+    "hits": [],
+    "attrHits": [],
+    "heights": [
+     {
+      "tag": "input",
+      "id": "catalog-admin-search",
+      "h": 32
+     },
+     {
+      "tag": "select",
+      "id": "catalog-admin-filter-status",
+      "h": 32
+     },
+     {
+      "tag": "input",
+      "id": "catalog-admin-filter-as-of",
+      "h": 32
+     },
+     {
+      "tag": "button",
+      "id": "catalog-admin-filter-as-of-picker",
+      "h": 28
+     },
+     {
+      "tag": "select",
+      "id": "catalog-admin-filter-relation",
+      "h": 32
+     }
+    ],
+    "fixtureSkipped": 0,
+    "styles": [
+     "styles-7HG2JV2N.css",
+     "/modules/in-app-notification/styles.css?v=<build-token>",
+     "/modules/catalog/styles.css?v=<build-token>"
+    ]
+   },
+   "doctpl-templates": {
+    "title": "Quản lý kho mẫu",
+    "h1Count": 1,
+    "hits": [],
+    "attrHits": [],
+    "heights": [
+     {
+      "tag": "input",
+      "id": "doctpl-templates-search",
+      "h": 32
+     },
+     {
+      "tag": "select",
+      "id": "doctpl-templates-filter-module",
+      "h": 32
+     },
+     {
+      "tag": "select",
+      "id": "doctpl-templates-filter-status",
+      "h": 32
+     },
+     {
+      "tag": "button",
+      "id": "doctpl-templates-btn-columns",
+      "h": 32
+     }
+    ],
+    "fixtureSkipped": 0,
+    "styles": [
+     "styles-7HG2JV2N.css",
+     "/modules/in-app-notification/styles.css?v=<build-token>",
+     "/modules/document-template/styles.css?v=<build-token>"
+    ]
+   },
+   "employee": {
+    "title": "Nhân sự",
+    "h1Count": 1,
+    "hits": [],
+    "attrHits": [],
+    "heights": [],
+    "fixtureSkipped": 0,
+    "styles": [
+     "styles-7HG2JV2N.css",
+     "/modules/in-app-notification/styles.css?v=<build-token>"
+    ]
+   },
+   "core-modules": {
+    "title": "Quản lý phân hệ",
+    "h1Count": 1,
+    "hits": [],
+    "attrHits": [],
+    "heights": [
+     {
+      "tag": "input",
+      "id": "module-admin-search",
+      "h": 32
+     },
+     {
+      "tag": "select",
+      "id": "module-admin-filter-status",
+      "h": 32
+     },
+     {
+      "tag": "select",
+      "id": "module-admin-filter-platform",
+      "h": 32
+     },
+     {
+      "tag": "select",
+      "id": "module-admin-page-size",
+      "h": 32
+     },
+     {
+      "tag": "button",
+      "id": "module-admin-columns-toggle",
+      "h": 32
+     },
+     {
+      "tag": "button",
+      "id": "module-admin-refresh",
+      "h": 32
+     }
+    ],
+    "fixtureSkipped": 0,
+    "styles": [
+     "styles-7HG2JV2N.css",
+     "/modules/in-app-notification/styles.css?v=<build-token>"
+    ]
+   },
+   "core-sample-records": {
+    "title": "Bản Ghi Mẫu (Data Permission)",
+    "h1Count": 1,
+    "hits": [],
+    "attrHits": [],
+    "heights": [],
+    "fixtureSkipped": 0,
+    "styles": [
+     "styles-7HG2JV2N.css",
+     "/modules/in-app-notification/styles.css?v=<build-token>"
+    ]
+   }
+  },
+  "filterToolbarHeights": {
+   "inventory-home": [
+    {
+     "tag": "select",
+     "id": "inventory-home-warehouse-picker",
+     "h": 32
+    },
+    {
+     "tag": "button",
+     "id": "inventory-home-btn-forget-warehouse",
+     "h": 32
+    }
+   ],
+   "inventory-receipts": [
+    {
+     "tag": "select",
+     "id": "inventory-receipt-filter-status",
+     "h": 32
+    },
+    {
+     "tag": "select",
+     "id": "inventory-receipt-filter-voucher_type",
+     "h": 32
+    }
+   ],
+   "inventory-warehouses": [
+    {
+     "tag": "input",
+     "id": "inventory-warehouse-filter-q",
+     "h": 32
+    },
+    {
+     "tag": "select",
+     "id": "inventory-warehouse-filter-status",
+     "h": 32
+    },
+    {
+     "tag": "select",
+     "id": "inventory-warehouse-filter-branch",
+     "h": 32
+    },
+    {
+     "tag": "button",
+     "id": "inventory-warehouse-filter-missing_bins",
+     "h": 32
+    },
+    {
+     "tag": "button",
+     "id": "inventory-warehouse-filter-has_frozen_bins",
+     "h": 32
+    }
+   ],
+   "inventory-reports": [
+    {
+     "tag": "select",
+     "id": "inventory-report-filter-report",
+     "h": 32
+    },
+    {
+     "tag": "input",
+     "id": "inventory-report-filter-from",
+     "h": 32
+    },
+    {
+     "tag": "button",
+     "id": "inventory-report-filter-from-picker",
+     "h": 28
+    },
+    {
+     "tag": "input",
+     "id": "inventory-report-filter-to",
+     "h": 32
+    },
+    {
+     "tag": "button",
+     "id": "inventory-report-filter-to-picker",
+     "h": 28
+    },
+    {
+     "tag": "select",
+     "id": "inventory-report-filter-warehouse",
+     "h": 32
+    },
+    {
+     "tag": "input",
+     "id": "inventory-report-filter-sku",
+     "h": 32
+    }
+   ],
+   "attendance-admin-timesheets": [
+    {
+     "tag": "select",
+     "id": "attendance-screen-timesheets-filter-year",
+     "h": 32
+    },
+    {
+     "tag": "select",
+     "id": "attendance-screen-timesheets-filter-status",
+     "h": 32
+    },
+    {
+     "tag": "input",
+     "id": "attendance-screen-timesheets-filter-search",
+     "h": 32
+    },
+    {
+     "tag": "button",
+     "id": "attendance-screen-btn-create-timesheet",
+     "h": 32
+    }
+   ],
+   "catalog-admin": [
+    {
+     "tag": "input",
+     "id": "catalog-admin-search",
+     "h": 32
+    },
+    {
+     "tag": "select",
+     "id": "catalog-admin-filter-status",
+     "h": 32
+    },
+    {
+     "tag": "input",
+     "id": "catalog-admin-filter-as-of",
+     "h": 32
+    },
+    {
+     "tag": "button",
+     "id": "catalog-admin-filter-as-of-picker",
+     "h": 28
+    },
+    {
+     "tag": "select",
+     "id": "catalog-admin-filter-relation",
+     "h": 32
+    }
+   ],
+   "doctpl-templates": [
+    {
+     "tag": "input",
+     "id": "doctpl-templates-search",
+     "h": 32
+    },
+    {
+     "tag": "select",
+     "id": "doctpl-templates-filter-module",
+     "h": 32
+    },
+    {
+     "tag": "select",
+     "id": "doctpl-templates-filter-status",
+     "h": 32
+    },
+    {
+     "tag": "button",
+     "id": "doctpl-templates-btn-columns",
+     "h": 32
+    }
+   ],
+   "employee": [],
+   "core-modules": [
+    {
+     "tag": "input",
+     "id": "module-admin-search",
+     "h": 32
+    },
+    {
+     "tag": "select",
+     "id": "module-admin-filter-status",
+     "h": 32
+    },
+    {
+     "tag": "select",
+     "id": "module-admin-filter-platform",
+     "h": 32
+    },
+    {
+     "tag": "select",
+     "id": "module-admin-page-size",
+     "h": 32
+    },
+    {
+     "tag": "button",
+     "id": "module-admin-columns-toggle",
+     "h": 32
+    },
+    {
+     "tag": "button",
+     "id": "module-admin-refresh",
+     "h": 32
+    }
+   ],
+   "core-sample-records": []
+  },
+  "moduleStyles": {
+   "buildTokenMasked": "<build-token>",
+   "linksCount": 17,
+   "reqsCount": 18,
+   "unversionedLinks": [],
+   "unversionedReqs": []
+  },
+  "formComponents": {
+   "ctrls": [
+    {
+     "id": "inventory-create-input-warehouse",
+     "h": 32
+    },
+    {
+     "id": "inventory-create-select-voucher-type",
+     "h": 32
+    },
+    {
+     "id": "inventory-create-input-reference-code",
+     "h": 32
+    },
+    {
+     "id": "inventory-create-sku-picker-l1",
+     "h": 32
+    },
+    {
+     "id": "inventory-create-input-uom-l1",
+     "h": 32
+    },
+    {
+     "id": "inventory-create-input-qty-l1",
+     "h": 32
+    }
+   ],
+   "btns": [
+    {
+     "id": "inventory-create-btn-save-draft",
+     "x": 1214,
+     "h": 32
+    },
+    {
+     "id": "inventory-create-btn-cancel",
+     "x": 1285,
+     "h": 32
+    },
+    {
+     "id": "inventory-create-btn-save-submit",
+     "x": 1345,
+     "h": 32
+    }
+   ],
+   "footerBtnIds": "Lưu nháp\nHủy bỏ\nLưu & gửi"
+  },
+  "desktopConsole": {
+   "consoleErrors": [],
+   "knownExpected": 1,
+   "pageErrors": [],
+   "badResponses": [
+    "404 /api/v1/employee/me"
+   ],
+   "failedRequests": []
+  },
+  "footer911": {
+   "innerHeight": 433,
+   "innerWidth": 911,
+   "scrollWidth": 911,
+   "footer": {
+    "top": 374,
+    "bottom": 420,
+    "h": 46,
+    "visible": true
+   },
+   "table": {
+    "top": 247,
+    "bottom": 1991,
+    "h": 1744
+   },
+   "head": null,
+   "footerText": "Tổng: 47 bản ghi Số dòng/trang 20 50 100 200 Trước Trang 1/1 Sau"
+  },
+  "rail840": {
+   "home": {
+    "overflow": false,
+    "w": 840,
+    "sw": 840,
+    "chip": "QA4-W1 - Kho QA4 W1 (NONE)"
+   },
+   "rec": {
+    "overflow": false,
+    "w": 840,
+    "sw": 840,
+    "footer": true,
+    "picker": "QA4-W1"
+   },
+   "stock": {
+    "overflow": false,
+    "w": 840,
+    "sw": 840,
+    "picker": "QA4-W1",
+    "chip": "QA4-W1 - Kho QA4 W1 (NONE)"
+   }
+  },
+  "mapWarehouse": {
+   "code": "QA-S22-WH",
+   "id": "03a2f684-f8b4-40c9-b35f-533d324d2413"
+  },
+  "map": {
+   "mapState": {
+    "section": true,
+    "canvas": true,
+    "leaflet": true,
+    "tiles": 12,
+    "offline": false,
+    "error": false,
+    "loading": false,
+    "bodyOffline": false
+   },
+   "mapConfig": {
+    "status": 200,
+    "tileHost": "server.arcgisonline.com",
+    "photonHost": "photon.komoot.io"
+   },
+   "extHosts": [
+    "server.arcgisonline.com"
+   ],
+   "extSample": [
+    {
+     "host": "server.arcgisonline.com",
+     "status": 200
+    },
+    {
+     "host": "server.arcgisonline.com",
+     "status": 200
+    },
+    {
+     "host": "server.arcgisonline.com",
+     "status": 200
+    },
+    {
+     "host": "server.arcgisonline.com",
+     "status": 200
+    },
+    {
+     "host": "server.arcgisonline.com",
+     "status": 200
+    },
+    {
+     "host": "server.arcgisonline.com",
+     "status": 200
+    }
+   ],
+   "tileOk": true
+  },
+  "drawerTab": {
+   "reqBefore": 2,
+   "reqAfter": 2,
+   "tabState": {
+    "marker": "alive",
+    "url": "/settings/apps/inventory/warehouses?drawer=warehouse&id=03a2f684-f8b4-40c9-b35f-533d324d2413&tab=locations",
+    "activeTab": "true",
+    "drawer": true
+   }
+  },
+  "mapConsole": {
+   "consoleErrors": [],
+   "knownExpected": 0,
+   "pageErrors": [],
+   "badResponses": [],
+   "failedRequests": []
+  }
+ },
+ "shots": [
+  "evidence/followup5b-2026-12-21/f09-regression/1440x1000/01-inventory-receipts-footer-state.png",
+  "evidence/followup5b-2026-12-21/f09-regression/840x700/02-inventory-home-rail-840x700.png",
+  "evidence/followup5b-2026-12-21/f09-regression/840x700/03-inventory-receipts-rail-840x700.png",
+  "evidence/followup5b-2026-12-21/f09-regression/840x700/04-inventory-stock-rail-840x700.png",
+  "evidence/followup5b-2026-12-21/f09-regression/1366x768/04-warehouse-drawer-map-esri-1366x768.png"
+ ],
+ "notes": [],
+ "finishedAt": "2026-12-21T19:54:27.868Z",
+ "fail": [],
+ "passCount": 25,
+ "failCount": 0
+}

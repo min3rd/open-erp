@@ -20,6 +20,7 @@ export interface WarehouseSelection {
   imports: [CommonModule, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './inventory-warehouse-picker.component.html',
+  host: { class: 'block min-w-0' },
 })
 export class InventoryWarehousePickerComponent {
   private api = inject(InventoryApiService);
@@ -32,6 +33,7 @@ export class InventoryWarehousePickerComponent {
   readonly ariaLabel = input('');
   readonly error = input('');
   readonly errorId = input('');
+  readonly reserveErrorSpace = input(true);
   readonly valueChange = output<WarehouseSelection>();
 
   readonly warehouses = signal<WarehouseDto[]>([]);

@@ -17,7 +17,7 @@ import {
   DrawerComponent,
   IconComponent,
   SharpButtonComponent,
-  TranslatePipe,
+  TranslatePipe
 } from '@shared';
 import { NotificationDto } from './notification.model';
 import { NotificationService } from './notification.service';

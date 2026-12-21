@@ -11,7 +11,7 @@
 
     @if (mode() === 'create') {
       <div id="inventory-sku-detail-form" class="space-y-1.5">
-        <div class="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+        <app-form-grid gridId="inventory-sku-drawer-create-grid" columns="2">
           <app-sharp-input
             inputId="inventory-sku-drawer-input-code"
             type="text"
@@ -94,12 +94,9 @@
             [value]="safetyStock()"
             (valueChange)="safetyStock.set($event)"
           />
-        </div>
+        </app-form-grid>
 
-        <div id="inventory-sku-uom-rows" class="space-y-1.5 border border-default p-1.5">
-          <div class="text-[11px] font-semibold uppercase tracking-wider text-muted">
-            {{ 'inventory.sku.uom.title' | translate }}
-          </div>
+        <app-form-section sectionId="inventory-sku-uom-rows" titleKey="inventory.sku.uom.title" class="border border-default p-1.5">
           <div>
             <app-sharp-input
               inputId="inventory-sku-drawer-input-base-uom-code"
@@ -114,45 +111,44 @@
             />
           </div>
           @for (row of extraRows(); track row.key) {
-            <div [id]="'inventory-sku-uom-extra-' + row.key" class="grid grid-cols-1 items-end gap-1.5 sm:grid-cols-4">
-              <app-sharp-input
-                [inputId]="'inventory-sku-drawer-input-uom-code-' + row.key"
-                type="text"
-                [label]="'inventory.sku.uom.code' | translate"
-                [value]="row.uomCode"
-                (valueChange)="updateExtraRow(row.key, 'uomCode', $event)"
-              />
-              <app-sharp-input
-                [inputId]="'inventory-sku-drawer-input-uom-factor-' + row.key"
-                type="number"
-                [label]="'inventory.sku.uom.factor' | translate"
-                [value]="row.factor"
-                (valueChange)="updateExtraRow(row.key, 'factor', $event)"
-              />
-              <app-sharp-input
-                [inputId]="'inventory-sku-drawer-input-uom-barcode-' + row.key"
-                type="text"
-                [label]="'inventory.sku.uom.barcode' | translate"
-                [value]="row.barcode"
-                (valueChange)="updateExtraRow(row.key, 'barcode', $event)"
-              />
-              <div class="flex flex-col gap-0.5">
-                <app-sharp-button
-                  [buttonId]="'inventory-sku-drawer-btn-remove-uom-' + row.key"
-                  size="sm"
-                  shape="sharp"
-                  variant="outline"
-                  (clicked)="removeExtraRow(row.key)"
-                >
-                  {{ 'inventory.sku.uom.remove' | translate }}
-                </app-sharp-button>
-                @if (extraError(row.key)) {
-                  <p [id]="'inventory-sku-drawer-input-uom-code-' + row.key + '-error'" role="alert" class="text-[11px] text-danger">
-                    {{ extraError(row.key) }}
-                  </p>
-                }
+            <app-form-grid [gridId]="'inventory-sku-uom-extra-grid-' + row.key" columns="4">
+              <div [id]="'inventory-sku-uom-extra-' + row.key" class="contents">
+                <app-sharp-input
+                  [inputId]="'inventory-sku-drawer-input-uom-code-' + row.key"
+                  type="text"
+                  [label]="'inventory.sku.uom.code' | translate"
+                  [value]="row.uomCode"
+                  [error]="extraError(row.key)"
+                  [errorId]="'inventory-sku-drawer-input-uom-code-' + row.key + '-error'"
+                  (valueChange)="updateExtraRow(row.key, 'uomCode', $event)"
+                />
+                <app-sharp-input
+                  [inputId]="'inventory-sku-drawer-input-uom-factor-' + row.key"
+                  type="number"
+                  [label]="'inventory.sku.uom.factor' | translate"
+                  [value]="row.factor"
+                  (valueChange)="updateExtraRow(row.key, 'factor', $event)"
+                />
+                <app-sharp-input
+                  [inputId]="'inventory-sku-drawer-input-uom-barcode-' + row.key"
+                  type="text"
+                  [label]="'inventory.sku.uom.barcode' | translate"
+                  [value]="row.barcode"
+                  (valueChange)="updateExtraRow(row.key, 'barcode', $event)"
+                />
+                <div class="flex min-w-0 flex-col items-stretch sm:pt-5 sm:[&_button]:min-h-0 sm:[&_button]:h-8 [&_button]:min-h-10">
+                  <app-sharp-button
+                    [buttonId]="'inventory-sku-drawer-btn-remove-uom-' + row.key"
+                    size="sm"
+                    shape="sharp"
+                    variant="outline"
+                    (clicked)="removeExtraRow(row.key)"
+                  >
+                    {{ 'inventory.sku.uom.remove' | translate }}
+                  </app-sharp-button>
+                </div>
               </div>
-            </div>
+            </app-form-grid>
           }
           <app-sharp-button
             buttonId="inventory-sku-drawer-btn-add-uom-row"
@@ -163,7 +159,7 @@
           >
             {{ 'inventory.sku.uom.add' | translate }}
           </app-sharp-button>
-        </div>
+        </app-form-section>
         <div id="inventory-sku-error" role="alert" class="inventory-form-error-slot min-h-9 text-xs text-danger">
           @if (errorText()) {
             <p class="border border-danger/40 px-2 py-1">{{ errorText() }}</p>
@@ -181,7 +177,7 @@
           </div>
 
           @if (editMode()) {
-            <div class="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+            <app-form-grid gridId="inventory-sku-drawer-edit-grid" columns="2">
               <app-sharp-input inputId="inventory-sku-drawer-input-code" type="text" [label]="'inventory.sku.field.sku_code' | translate" [value]="s.sku_code" [disabled]="true" />
               <app-sharp-input
                 inputId="inventory-sku-drawer-input-name"
@@ -214,10 +210,16 @@
                 (valueChange)="maxQty.set($event)"
               />
               <app-sharp-input inputId="inventory-sku-drawer-input-safety-stock" type="number" [label]="'inventory.sku.field.safety_stock' | translate" [value]="safetyStock()" (valueChange)="safetyStock.set($event)" />
-              <div [title]="'inventory.sku.tracking.immutable_hint' | translate">
-                <app-sharp-input inputId="inventory-sku-drawer-input-tracking" type="text" [label]="'inventory.sku.field.tracking_mode' | translate" [value]="('enum.inventory.tracking_mode.' + s.tracking_mode) | translate" [disabled]="true" />
-              </div>
-            </div>
+              <app-sharp-input
+                inputId="inventory-sku-drawer-input-tracking"
+                type="text"
+                [label]="'inventory.sku.field.tracking_mode' | translate"
+                [value]="('enum.inventory.tracking_mode.' + s.tracking_mode) | translate"
+                [disabled]="true"
+                infoTooltipKey="inventory.sku.tracking.immutable_hint"
+                infoTooltipId="inventory-sku-drawer-tracking-info"
+              />
+            </app-form-grid>
           } @else {
             <div class="border border-default p-1.5">
               <app-detail-list listId="inventory-sku-detail-list" [columns]="2">
@@ -233,8 +235,7 @@
               </app-detail-list>
             </div>
 
-            <div class="space-y-1 border-t border-default pt-1">
-              <div class="text-[11px] font-semibold uppercase tracking-wider text-muted">{{ 'inventory.sku.uom.title' | translate }}</div>
+            <app-form-section sectionId="inventory-sku-detail-uom-section" titleKey="inventory.sku.uom.title" class="border-t border-default pt-1">
               @if (uomsLoading()) {
                 <span class="text-[11px] text-muted">{{ 'COMMON_LOADING' | translate }}</span>
               }
@@ -248,18 +249,27 @@
                 </div>
               }
               @if (canManage()) {
-                <div class="grid grid-cols-1 items-end gap-1.5 sm:grid-cols-3">
-                  <app-sharp-input inputId="inventory-sku-drawer-input-uom-code" type="text" [label]="'inventory.sku.uom.code' | translate" [value]="newUomCode()" (valueChange)="newUomCode.set($event)" />
-                  <app-sharp-input inputId="inventory-sku-drawer-input-uom-factor" type="number" [label]="'inventory.sku.uom.factor' | translate" [value]="newUomFactor()" (valueChange)="newUomFactor.set($event)" />
-                  <app-sharp-button buttonId="inventory-sku-drawer-btn-add-uom" size="sm" shape="sharp" variant="outline" [disabled]="busy()" (clicked)="addUom()">
+                <app-input-group hostId="inventory-sku-drawer-uom-add-group">
+                  <div class="min-w-0 flex-1">
+                    <app-sharp-input inputId="inventory-sku-drawer-input-uom-code" type="text" [label]="'inventory.sku.uom.code' | translate" [value]="newUomCode()" [error]="uomError()" errorId="inventory-sku-uom-error" (valueChange)="newUomCode.set($event)" />
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <app-sharp-input inputId="inventory-sku-drawer-input-uom-factor" type="number" [label]="'inventory.sku.uom.factor' | translate" [value]="newUomFactor()" (valueChange)="newUomFactor.set($event)" />
+                  </div>
+                  <app-sharp-button
+                    input-group-action
+                    buttonId="inventory-sku-drawer-btn-add-uom"
+                    size="sm"
+                    shape="sharp"
+                    variant="outline"
+                    [disabled]="busy()"
+                    (clicked)="addUom()"
+                  >
                     {{ 'inventory.sku.uom.add' | translate }}
                   </app-sharp-button>
-                </div>
-                @if (uomError()) {
-                  <p id="inventory-sku-uom-error" role="alert" class="text-[11px] text-danger">{{ uomError() }}</p>
-                }
+                </app-input-group>
               }
-            </div>
+            </app-form-section>
           }
         </div>
 
@@ -287,32 +297,44 @@
     }
   </div>
 
-  <div drawer-footer class="flex flex-wrap items-center gap-2">
-    @if (mode() === 'create') {
-      <app-sharp-button buttonId="inventory-sku-drawer-save" size="sm" shape="sharp" variant="primary" [disabled]="busy() || !canManage()" (clicked)="save()">
-        {{ 'PLUGIN_ACTION_SAVE' | translate }}
-      </app-sharp-button>
-    } @else if (sku(); as s) {
-      @if (editMode()) {
-        <app-sharp-button buttonId="inventory-sku-drawer-save" size="sm" shape="sharp" variant="primary" [disabled]="busy()" (clicked)="save()">
+  <div drawer-footer>
+    <app-form-actions actionsId="inventory-sku-drawer-actions">
+      @if (mode() === 'create') {
+        <app-sharp-button buttonId="inventory-sku-drawer-close" size="sm" shape="sharp" variant="outline" (clicked)="requestClose()">
+          {{ 'COMMON_CLOSE' | translate }}
+        </app-sharp-button>
+        <app-sharp-button buttonId="inventory-sku-drawer-save" size="sm" shape="sharp" variant="primary" [disabled]="busy() || !canManage()" (clicked)="save()">
           {{ 'PLUGIN_ACTION_SAVE' | translate }}
         </app-sharp-button>
-        <app-sharp-button buttonId="inventory-sku-drawer-btn-cancel-edit" size="sm" shape="sharp" variant="outline" (clicked)="cancelEdit()">
-          {{ 'COMMON_CANCEL' | translate }}
-        </app-sharp-button>
-      } @else {
-        @if (canManage()) {
-          <app-sharp-button buttonId="inventory-sku-btn-edit" size="sm" shape="sharp" variant="outline" (clicked)="openEdit()">
-            {{ 'COMMON_EDIT' | translate }}
+      } @else if (sku(); as s) {
+        @if (editMode()) {
+          <app-sharp-button buttonId="inventory-sku-drawer-btn-cancel-edit" size="sm" shape="sharp" variant="outline" (clicked)="cancelEdit()">
+            {{ 'COMMON_CANCEL' | translate }}
           </app-sharp-button>
-          <app-sharp-button buttonId="inventory-sku-btn-status-toggle" size="sm" shape="sharp" variant="outline" (clicked)="openStatusConfirm()">
-            {{ 'inventory.sku.btn.status_toggle' | translate }}
+          <app-sharp-button buttonId="inventory-sku-drawer-close" size="sm" shape="sharp" variant="outline" (clicked)="requestClose()">
+            {{ 'COMMON_CLOSE' | translate }}
+          </app-sharp-button>
+          <app-sharp-button buttonId="inventory-sku-drawer-save" size="sm" shape="sharp" variant="primary" [disabled]="busy()" (clicked)="save()">
+            {{ 'PLUGIN_ACTION_SAVE' | translate }}
+          </app-sharp-button>
+        } @else {
+          @if (canManage()) {
+            <app-sharp-button buttonId="inventory-sku-btn-edit" size="sm" shape="sharp" variant="outline" (clicked)="openEdit()">
+              {{ 'COMMON_EDIT' | translate }}
+            </app-sharp-button>
+            <app-sharp-button buttonId="inventory-sku-btn-status-toggle" size="sm" shape="sharp" variant="outline" (clicked)="openStatusConfirm()">
+              {{ 'inventory.sku.btn.status_toggle' | translate }}
+            </app-sharp-button>
+          }
+          <app-sharp-button buttonId="inventory-sku-drawer-close" size="sm" shape="sharp" variant="outline" (clicked)="requestClose()">
+            {{ 'COMMON_CLOSE' | translate }}
           </app-sharp-button>
         }
+      } @else {
+        <app-sharp-button buttonId="inventory-sku-drawer-close" size="sm" shape="sharp" variant="outline" (clicked)="requestClose()">
+          {{ 'COMMON_CLOSE' | translate }}
+        </app-sharp-button>
       }
-    }
-    <app-sharp-button buttonId="inventory-sku-drawer-close" size="sm" shape="sharp" variant="outline" (clicked)="requestClose()">
-      {{ 'COMMON_CLOSE' | translate }}
-    </app-sharp-button>
+    </app-form-actions>
   </div>
 </app-drawer>

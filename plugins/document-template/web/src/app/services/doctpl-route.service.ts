@@ -1,4 +1,5 @@
 import { Injectable, signal } from '@angular/core';
+import { emitModuleRouteChange } from '@shared';
 
 /**
  * Route-driven state for the plugin. The plugin only emits *relative* segments
@@ -10,6 +11,14 @@ import { Injectable, signal } from '@angular/core';
 export class DoctplRouteService {
   private host: HTMLElement | null = null;
   readonly path = signal('/');
+  /** Effective session identity for the doctpl working-context store. */
+  readonly tenantId = signal('');
+  readonly userId = signal('');
+
+  setIdentity(tenantId: string, userId: string): void {
+    this.tenantId.set(tenantId);
+    this.userId.set(userId);
+  }
 
   attach(host: HTMLElement): void {
     this.host = host;
@@ -19,15 +28,28 @@ export class DoctplRouteService {
     this.path.set(this.normalizeInput(value ?? ''));
   }
 
-  navigate(pathWithQuery: string): void {
+  navigate(pathWithQuery: string, options?: { history?: 'push' | 'replace' }): void {
     const next = this.normalizeInput(pathWithQuery);
     const withQuery = next.includes('?') ? next : `${next}?`;
     this.path.set(withQuery);
-    this.host?.dispatchEvent(new CustomEvent('op:route-change', { detail: { path: withQuery } }));
+    if (!this.host) {
+      return;
+    }
+    const hostElement = this.host as HTMLElement & { moduleKey?: string };
+    emitModuleRouteChange(hostElement, {
+      moduleKey: hostElement.moduleKey ?? 'document-template',
+      path: withQuery,
+      source: 'web-component',
+      history: options?.history ?? 'push',
+    });
   }
 
   /** Update only query params while keeping the current plugin path. */
-  patchQuery(patch: Record<string, string | number | null | undefined>, basePath?: string): string {
+  patchQuery(
+    patch: Record<string, string | number | null | undefined>,
+    basePath?: string,
+    options?: { history?: 'push' | 'replace' },
+  ): string {
     const current = basePath ? this.normalizeInput(basePath).split('?')[0] : this.routePath();
     const query = new URLSearchParams(this.queryString());
     for (const [key, value] of Object.entries(patch)) {
@@ -39,7 +61,7 @@ export class DoctplRouteService {
     }
     const queryString = query.toString();
     const next = `${current}${queryString ? `?${queryString}` : ''}`;
-    this.navigate(next);
+    this.navigate(next, options);
     return next;
   }
 

@@ -19,6 +19,8 @@ import {
   TableComponent,
   TranslatePipe,
   formatDateTime
+,
+  PageHeaderComponent
 } from '@shared';
 import { PlatformService } from '../../../core/services/platform.service';
 import { AuthService } from '../../../core/services/auth.service';
@@ -40,6 +42,8 @@ type AdminConfirmAction = 'DISABLE' | 'REVOKE' | 'DISABLE_2FA' | 'RESET_PASSWORD
     SharpTextareaComponent,
     TranslatePipe,
     GrantAdminDrawerComponent
+  ,
+    PageHeaderComponent
   ],
   providers: [PathListStateService],
   templateUrl: './platform-admin-list.component.html'

@@ -11,13 +11,17 @@ import {
   SystemHealthStatus,
   TranslatePipe,
   formatTime
+,
+  PageHeaderComponent
 } from '@shared';
 import { PlatformService } from '../../../core/services/platform.service';
 
 @Component({
   selector: 'app-platform-health',
   standalone: true,
-  imports: [CommonModule, BadgeComponent, SharpButtonComponent, TranslatePipe],
+  imports: [CommonModule, BadgeComponent, SharpButtonComponent, TranslatePipe,
+    PageHeaderComponent
+  ],
   templateUrl: './platform-health.component.html'
 })
 export class PlatformHealthComponent implements OnInit {

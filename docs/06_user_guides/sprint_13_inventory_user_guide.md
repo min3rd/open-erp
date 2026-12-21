@@ -1,8 +1,8 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / phạm vi / template | UG-S13-INV-001 / Sprint 13 — Rework 4 + Rework 5 (`sprint_13_plugin_inventory`) / theo [TEMPLATE](TEMPLATE.md) 1.3 |
-| Trạng thái / phiên bản / cập nhật | Draft — đối soát `TR-S13-001` **7.0 §15** (Rework 4 Pass) + **8.1 §19** (Rework 5 FIX1 retest: **12/12 AC-S13-005 Pass, 13/13 bug `BUG-767..779` Verified — Done, 0 Critical/High/Medium mở**) + **8.5 §24/§22.9** (follow-up 2 2026-12-21: **7/7 bug `BUG-781..787` Verified — Done**, 179 ảnh mới `followup2-2026-12-21/`, 0 Critical/High mở trong phạm vi); PM gate `REV-S13-006` + `REV-S13-008` Owner-directed; reviewer/khách hàng độc lập **Pending** / **3.2** / 2026-12-21 |
-| Lịch sử | 1.0 (57 ảnh TR 4.4, role cũ) → 1.1 (11 ảnh TR 4.5) → 1.2 (ảnh UI mới TR 4.7, 3 role tenant cũ) → 2.0 (Rework 4: 4 vai nhân sự V1–V4 + vai phủ định, luồng `AC-S13-004`, ảnh `TR-S13-001` 7.0 / `retest2/`) → 3.0 (bổ sung §3B Rework 5: 10 yêu cầu người dùng 2026-12-19 — 26 ảnh copy từ `TR-S13-001` 8.0 §18 / `rework5-2026-12-19/`) → **3.1** (đối soát `TR-S13-001` 8.1 §19 FIX1 retest Pass: cập nhật kết quả 13 bug Verified — Done, thay/bổ sung 9 ảnh cuối footer/phiên/off-canvas từ `rework5-fix1-2026-12-19/` tại `assets/sprint_13_inventory/r5/` — tổng 35 ảnh; giữ ảnh `r4/` và `v2/`). Bản cũ không xóa, ghi tại đây → **3.2** (follow-up 2 2026-12-21: đối soát `TR-S13-001` 8.5 §24/§22.9 — `BUG-782` rail/menu 768–1023px, `BUG-783` footer viewport thấp, `BUG-784` map Esri ArcGIS + Photon chọn trực tiếp/bỏ link OSM, `BUG-785` zero-reload drawer/tab, `BUG-786` context menu nút `...`, `BUG-787` scroll toàn màn module/core settings; thêm 18 ảnh mới copy tại `assets/sprint_13_inventory/f2/` từ `followup2-2026-12-21/`; giữ ảnh cũ làm lịch sử) |
+| Trạng thái / phiên bản / cập nhật | Draft — đối soát `TR-S13-001` **7.0 §15** (Rework 4 Pass) + **8.1 §19** (Rework 5 FIX1 retest) + **8.5 §24/§22.9** (follow-up 2 Pass) + **8.6 §25** (follow-up 3 `BUG-789` **Verified — Done**) + **8.9 §27/§28** (follow-up 4 2026-12-21: **12/12 bug follow-up 4 `BUG-790..798`, `800..802` Verified — Done + `BUG-783` Verified**, TR 8.9 Pass, evidence mới `followup4d-2026-12-21/` 364 PNG + `followup4e-2026-12-21/` 6 PNG, cross-dir 8.9 = 0) + **8.11 §30** (follow-up 5 2026-12-22: `FEAT-87` Context Continuity & Minimal Actions **Done — Verified**, `AC-S13-006-01..08` 8/8 Pass, 6/6 `BUG-803..808` Verified — Done, 0 Critical/High mở; `BUG-809` Medium backlog; TR 8.10 Fail → 8.11 Pass phạm vi follow-up 5B; evidence mới `followup5b-2026-12-21/` 65 PNG + 24 dữ liệu, cross-dir 0) — PM gate `REV-S13-006` + `REV-S13-008` + `REV-S13-009` + `REV-S13-010` + `REV-S13-011` Owner-directed; reviewer/khách hàng độc lập **Pending** / **3.5** / 2026-12-22 |
+| Lịch sử | 1.0 (57 ảnh TR 4.4, role cũ) → 1.1 (11 ảnh TR 4.5) → 1.2 (ảnh UI mới TR 4.7, 3 role tenant cũ) → 2.0 (Rework 4: 4 vai nhân sự V1–V4 + vai phủ định, luồng `AC-S13-004`, ảnh `TR-S13-001` 7.0 / `retest2/`) → 3.0 (bổ sung §3B Rework 5: 10 yêu cầu người dùng 2026-12-19 — 26 ảnh copy từ `TR-S13-001` 8.0 §18 / `rework5-2026-12-19/`) → **3.1** (đối soát `TR-S13-001` 8.1 §19 FIX1 retest Pass: cập nhật kết quả 13 bug Verified — Done, thay/bổ sung 9 ảnh cuối footer/phiên/off-canvas từ `rework5-fix1-2026-12-19/` tại `assets/sprint_13_inventory/r5/` — tổng 35 ảnh; giữ ảnh `r4/` và `v2/`). Bản cũ không xóa, ghi tại đây → **3.2** (follow-up 2 2026-12-21) → **3.3** (follow-up 3 2026-12-21: `BUG-789` static cache nginx/build token/cache-bust styles versioned; 13 ảnh mới `followup3-2026-12-21/`; hướng dẫn hard-refresh 1 lần cho client đã cache bản cũ tại §5) → **3.4** (follow-up 4 2026-12-21: đối soát `TR-S13-001` 8.9 §27/§28 — bổ sung §3C giao diện chuẩn hóa: Screen Header 1 h1, Information Copy nghiệp vụ, Filter/Toolbar căn chuẩn, Form/Drawer/Input-group/Footer chuẩn; 13 ảnh mới từ `followup4d-2026-12-21/` + `followup4e-2026-12-21/`; giữ toàn bộ ảnh lịch sử `r4/r5/f2/f3`) → **3.5** (follow-up 5 2026-12-22: đối soát `TR-S13-001` 8.11 §30 — bổ sung §3D Context Continuity & Minimal Actions `FEAT-87`: nhớ kho đang thao tác theo tenant+user, URL-first, ALL/quên ngữ cảnh, smart defaults, "Tạo phiếu mới cùng kho", quick action, home/scan, P1-A/P1-B; 18 ảnh mới từ `followup5b-2026-12-21/`; ghi rõ `BUG-809` Medium backlog/workaround; giữ toàn bộ ảnh lịch sử `r4/r5/f2/f3/f4`) |
 | Owner / reviewer | `sdlc-pm` / **Self-reviewed** (không giả lập review độc lập, không ký thay khách hàng) |
 | Đầu vào | [TR-S13-001](../sprints/sprint_13_plugin_inventory/08_testing/01_TR-S13-001_inventory_acceptance.md) **7.0 §15** (Rework 4, QA Pass, 243 PNG `retest2/`) + **8.0 §18** (Rework 5 Fail, 140 PNG `rework5-2026-12-19/`, 3 token đã PM redact) + **8.1 §19** (Rework 5 FIX1 retest Pass, 149 PNG `rework5-fix1-2026-12-19/`) · [CONF-S13-004](../sprints/sprint_13_plugin_inventory/04_confirmation/04_CONF-S13-004_inventory_rework4_scope_and_ac.md) 0.1 (20 AC P0 + 4 AC P1) · [CONF-S13-005](../sprints/sprint_13_plugin_inventory/04_confirmation/05_CONF-S13-005_inventory_feedback_scope_and_ac.md) 0.1 (`AC-S13-005-01..12`) · [ANL-S13-002..006](../sprints/sprint_13_plugin_inventory/02_analysis/) 0.1 · [ANL-S13-007..009](../sprints/sprint_13_plugin_inventory/02_analysis/) 0.1 · [DES-UI-S13-002](../sprints/sprint_13_plugin_inventory/06_designs/ui/02_DES-UI-S13-002_inventory_rework4_ux_ui.md) 0.2 · [DES-UI-S13-003](../sprints/sprint_13_plugin_inventory/06_designs/ui/03_DES-UI-S13-003_inventory_feedback_ui.md) 0.1 · [TRACE-S13-001](../sprints/sprint_13_plugin_inventory/06_designs/01_TRACE-S13-001_ac_traceability.md) 0.3 · [REV-S13-005](../sprints/sprint_13_plugin_inventory/09_review/05_REV-S13-005_inventory_rework4_gate.md) 1.0 · [REV-S13-006](../sprints/sprint_13_plugin_inventory/09_review/06_REV-S13-006_inventory_rework5_gate.md) 1.0 · [BUG-782](../sprints/sprint_13_plugin_inventory/07_items/BUG-782_settings_layout_menu_missing_768_1023.md)…[BUG-787](../sprints/sprint_13_plugin_inventory/07_items/BUG-787_module_screens_content_clipped_without_scroll.md) · [TR-S13-001](../sprints/sprint_13_plugin_inventory/08_testing/01_TR-S13-001_inventory_acceptance.md) **8.5 §24/§22.9** · [REV-S13-008](../sprints/sprint_13_plugin_inventory/09_review/08_REV-S13-008_inventory_layout_footer_gate.md) 1.0 |
 | Đọc trước / đọc tiếp | [TEMPLATE.md](TEMPLATE.md) 1.3 · [Sprint 13 reading guide](../sprints/sprint_13_plugin_inventory/00_READING_GUIDE.md) §10 · [Developer guide](../08_developer_guides/inventory_developer_guide.md) · [Deployment guide](../07_deployment_guides/inventory_deployment_guide.md) |
@@ -15,13 +15,13 @@ Hướng dẫn đi theo **công việc thực tế của 4 vai nhân sự** (Qu�
 
 | Trường | Giá trị |
 | :--- | :--- |
-| Phiên bản | Guide **3.2** / 2026-12-21; đối soát `TR-S13-001` **7.0** (Rework 4 Pass) + **8.1 §19** (Rework 5 FIX1 retest Pass — 12/12 AC-S13-005, 13/13 bug Verified) + **8.5 §24/§22.9** (follow-up 2 Pass — 7/7 bug `BUG-781..787` Verified — Done, 179 ảnh mới); PM gate `REV-S13-005`/`REV-S13-006`/`REV-S13-008` Owner-directed; khách hàng/reviewer độc lập Pending |
+| Phiên bản | Guide **3.5** / 2026-12-22; đối soát `TR-S13-001` **7.0** (Rework 4 Pass) + **8.1 §19** (Rework 5 FIX1 retest Pass — 12/12 AC-S13-005, 13/13 bug Verified) + **8.5 §24/§22.9** (follow-up 2 Pass — 7/7 bug `BUG-781..787` Verified — Done, 179 ảnh mới) + **8.6 §25** (follow-up 3 Pass — `BUG-789` cache tĩnh Verified — Done) + **8.9 §27/§28** (follow-up 4 Pass — 12/12 bug `BUG-790..798`, `800..802` + `BUG-783` Verified — Done) + **8.11 §30** (follow-up 5 Pass phạm vi follow-up 5B — `FEAT-87` `AC-S13-006-01..08` 8/8 Pass, 6/6 `BUG-803..808` Verified — Done; 0 Critical/High mở; `BUG-809` Medium backlog; Not Run P2/T2/`mpy/mpm`/catalog system ghi rõ); PM gate `REV-S13-005`/`REV-S13-006`/`REV-S13-008`/`REV-S13-009`/`REV-S13-010`/`REV-S13-011` Owner-directed; khách hàng/reviewer độc lập Pending |
 | Đối tượng / vai trò | **V1 Quản trị hệ thống**, **V2 Quản trị kho**, **V3 Quản lý vận hành kho**, **V4 Nhân sự vận hành kho**; vai phủ định **NEG** (chỉ có permission legacy `inventory:stock:write`, không hiệu lực) — chi tiết [§2.1](#21-vai-người-thực-hiện-và-phạm-vi-quyền) |
 | Prerequisite | Module `inventory` đang ACTIVE cho tenant; tài khoản có permission theo vai; route `/settings/apps/inventory/<màn>` (ví dụ `/home`, `/warehouses`, `/skus`, `/stock`, `/reports`) |
 | Tenant / CSDL | Ảnh chụp từ tenant QA `qa-s22-demo` (`28482da4-16b0-4c2f-8f3f-f0f2cc9a8c78`) trên PostgreSQL thật + Redis thật; không H2/mock. Đơn vị dùng thực tế thay tenant/kho/dữ liệu của mình |
 | Tài khoản mẫu | V1 `qa4-v1@example.com` (`QA4_V1_SYSADMIN`), V2 `qa4-v2@example.com` (`QA4_V2_WAREHOUSE_ADMIN`), V3 `qa4-v3@example.com` (`QA4_V3_OPS_MANAGER`), V4 `qa4-v4@example.com` (`QA4_V4_OPS_STAFF`), NEG `qa4-neg@example.com` (`QA4_NEG_STOCK_WRITE`). **Không ghi mật khẩu/token** |
 | Nền tảng | Desktop `1440×1000` (`>= 1280px`) là luồng chính; Mobile emulation `390×844` tại [§4](#4-hướng-dẫn-dual-mode-mobile-390844) |
-| Nguồn ảnh | Một TR canonical `TR-S13-001` 7.0 §15 (`retest2/`, 243 PNG — guide dùng 81 ảnh `r4/`), 8.0 §18 (`rework5-2026-12-19/`, 140 PNG) và 8.1 §19 (`rework5-fix1-2026-12-19/`, 149 PNG) — guide dùng 35 ảnh copy tại `assets/sprint_13_inventory/r5/` (26 ảnh 8.0 + 9 ảnh cuối 8.1) · **Follow-up 2:** 8.5 §22/§24 — `evidence/followup2-2026-12-21/` **179 PNG** (157 ảnh 8.4 + 22 ảnh f08 8.5 trên bundle cuối, cross-dir md5 0); guide dùng **18 ảnh** copy tại `assets/sprint_13_inventory/f2/` |
+| Nguồn ảnh | Một TR canonical `TR-S13-001` 7.0 §15 (`retest2/`, 243 PNG — guide dùng 81 ảnh `r4/`), 8.0 §18 (`rework5-2026-12-19/`, 140 PNG), 8.1 §19 (`rework5-fix1-2026-12-19/`, 149 PNG) — guide dùng 35 ảnh copy tại `assets/sprint_13_inventory/r5/` · **Follow-up 2:** 8.5 §22/§24 — `evidence/followup2-2026-12-21/` **179 PNG**; guide dùng **18 ảnh** copy tại `assets/sprint_13_inventory/f2/` · **Follow-up 3:** 8.6 §25 — 13 ảnh mới `followup3-2026-12-21/` (guide dẫn TR §25) · **Follow-up 4:** 8.9 §27/§28 — `evidence/followup4-2026-12-21/` 285 PNG (QA 8.7), `evidence/followup4d-2026-12-21/` **364 PNG** (QA 8.8), `evidence/followup4e-2026-12-21/` **6 PNG** (QA 8.9, cross-dir md5 0); guide §3C nhúng **13 ảnh mới** chọn lọc từ 4D/4E, toàn bộ ảnh lịch sử được giữ |
 
 ## 2. Danh sách luồng nghiệp vụ
 
@@ -497,6 +497,166 @@ Mười yêu cầu trực tiếp người dùng ngày 2026-12-19 được kiểm
   4. Kiểm nhanh các module còn lại (Chấm công, Danh mục, Tài liệu, Thông báo, Cơ cấu tổ chức), 14 màn inventory và core settings ở cùng bộ viewport: nội dung vượt khung đều có vùng cuộn; bảng inventory giữ inner scroll + footer, không double scrollbar.
      *Kết quả:* toàn bộ 28 màn đạt; màn Platform chưa kiểm do thiếu credential platform-admin (ghi rõ giới hạn).
 
+## 3C. Follow-up 4 — Giao diện chuẩn hóa toàn màn & toàn form (2026-12-21, `TR-S13-001` 8.9)
+
+Bổ sung theo phản hồi trực tiếp Chủ dự án 2026-12-21: mọi màn dùng **một Screen Header duy nhất** (1 `<h1>`, tối đa 1 subtitle hoặc 1 info tooltip nghiệp vụ), **Information Copy** chỉ giải thích nghiệp vụ (không lộ rule lập trình/kiến trúc/route/UUID), **Filter/Search Toolbar** căn chuẩn chiều cao `32px` desktop / `≥40px` mobile, **Form/Drawer** dùng chung grid/field/toggle/input-group/footer (không cắt field/nút, lỗi không xô lệch). Ảnh dưới là ảnh mới từ bundle cuối (QA 8.8/8.9); toàn bộ danh sách ảnh trong [TR-S13-001](../sprints/sprint_13_plugin_inventory/08_testing/01_TR-S13-001_inventory_acceptance.md) §27–§28.
+
+| Nhóm | Nội dung đã chuẩn hóa | Ảnh minh họa mới |
+| :--- | :--- | :--- |
+| A — Screen Header (`BUG-790`) | Mỗi màn 1 tiêu đề cấp trang; bỏ subtitle/section-bar/breadcrumb/workspace-label lặp; giữ tab phân tầng + URL/F5/Back | Kho (header + nút Tạo mới), Nhân sự, Quy trình |
+| B — Information Copy (`BUG-791`) | Tooltip/info/hint viết lại thuần nghiệp vụ; 0 chuỗi kỹ thuật; parity vi/en 100% | Chính sách kho, Kho (tooltip), Form builder |
+| C — Filter/Search Toolbar (`BUG-792/794/802`) | Control/button cùng hàng/cùng chiều cao ±1px; desktop `32px`, mobile `≥40px`; mobile inventory thu gọn filter (`?filters=1`) để bảng còn vùng cuộn | Danh mục kho (filter), Tồn kho mobile 390×844 |
+| D — Form/Drawer (`BUG-793/794/796/798/800`) | Form grid/field/toggle/input-group/section/actions dùng chung; nút phụ trước – chính cuối; footer không che field; lỗi 1 nơi không xô lệch; mobile panel trong viewport | Tạo kho (toggle + Tìm vị trí), Chi tiết SKU (Đơn vị quy đổi), Nhân sự, Chấm công, Form builder (3 toggle mới), Document template Studio, Workflow builder, Office settings, Catalog API |
+| Đối tượng đặc thù | `BUG-795` Document-template API↔UI snake_case (Kho mẫu hiển thị đủ cột, Studio mở đúng version); `BUG-797` Employee documents API 200; `BUG-801` nút Tạo mới/Xuất/Khóa kỳ header inventory hiển thị theo quyền; `BUG-783` footer bảng trong viewport thấp | Kho mẫu, Chi tiết nhân viên |
+
+![Follow-up 4 — Danh mục kho: 1 h1, nút Tạo mới hiển thị, filter toolbar căn chuẩn — ../sprints/sprint_13_plugin_inventory/08_testing/evidence/followup4d-2026-12-21/f01-matrix-ab/1440x1000/02-inventory-warehouses.png](../sprints/sprint_13_plugin_inventory/08_testing/evidence/followup4d-2026-12-21/f01-matrix-ab/1440x1000/02-inventory-warehouses.png)
+
+*Hình 3C.1 — 1440×1000 — Danh mục kho: 1 `<h1>`, nút Tạo mới/Xuất/Làm mới hiển thị; filter toolbar căn chuẩn (`BUG-790/792/801`).*
+
+![Follow-up 4 — Danh mục kho filter/search toolbar desktop 32px — ../sprints/sprint_13_plugin_inventory/08_testing/evidence/followup4d-2026-12-21/f02-filters-c/1440x1000/002-inv-warehouses.png](../sprints/sprint_13_plugin_inventory/08_testing/evidence/followup4d-2026-12-21/f02-filters-c/1440x1000/002-inv-warehouses.png)
+
+*Hình 3C.2 — 1440×1000 — Filter/search toolbar đồng nhất chiều cao control/button (`BUG-792/794`).*
+
+![Follow-up 4 — Drawer Tạo kho: toggle field chuẩn, input-group Tìm vị trí, footer Đóng trước Lưu sau — ../sprints/sprint_13_plugin_inventory/08_testing/evidence/followup4d-2026-12-21/f03-forms-d/1440x1000/001-inv-warehouse-create.png](../sprints/sprint_13_plugin_inventory/08_testing/evidence/followup4d-2026-12-21/f03-forms-d/1440x1000/001-inv-warehouse-create.png)
+
+*Hình 3C.3 — 1440×1000 — Drawer Tạo kho: toggle có label row, ô địa điểm + nút Tìm vị trí cùng hàng, footer Đóng trước – Lưu cuối (`BUG-793/794/796`).*
+
+![Follow-up 4 — Drawer Chi tiết SKU: Đơn vị quy đổi cùng hàng — ../sprints/sprint_13_plugin_inventory/08_testing/evidence/followup4d-2026-12-21/f03-forms-d/1440x1000/003-inv-sku-detail.png](../sprints/sprint_13_plugin_inventory/08_testing/evidence/followup4d-2026-12-21/f03-forms-d/1440x1000/003-inv-sku-detail.png)
+
+*Hình 3C.4 — 1440×1000 — Chi tiết SKU: Mã đơn vị/Hệ số quy đổi/nút Thêm đơn vị cùng hàng, cùng chiều cao (`BUG-793`).*
+
+![Follow-up 4 — Drawer Nhân sự: form grid/field chuẩn + tab có ID ổn định — ../sprints/sprint_13_plugin_inventory/08_testing/evidence/followup4d-2026-12-21/f03-forms-d/1440x1000/016-employee-create-drawer.png](../sprints/sprint_13_plugin_inventory/08_testing/evidence/followup4d-2026-12-21/f03-forms-d/1440x1000/016-employee-create-drawer.png)
+
+*Hình 3C.5 — 1440×1000 — Form tạo nhân sự dùng shared field/toggle/footer; tab drawer có `employee-drawer-tab-*` (`BUG-793/800`).*
+
+![Follow-up 4 — Drawer Chấm công: form grid + footer actions chuẩn — ../sprints/sprint_13_plugin_inventory/08_testing/evidence/followup4d-2026-12-21/f03-forms-d/1440x1000/018-attendance-request-drawer.png](../sprints/sprint_13_plugin_inventory/08_testing/evidence/followup4d-2026-12-21/f03-forms-d/1440x1000/018-attendance-request-drawer.png)
+
+*Hình 3C.6 — 1440×1000 — Drawer yêu cầu chấm công: form grid/input-group/footer chuẩn (`BUG-793`).*
+
+![Follow-up 4 — Form builder: 3 toggle Bắt buộc/Ngắt dòng/Ẩn mobile có label row chuẩn — ../sprints/sprint_13_plugin_inventory/08_testing/evidence/followup4e-2026-12-21/f01-form-builder/1440x1000/01-form-builder-default.png](../sprints/sprint_13_plugin_inventory/08_testing/evidence/followup4e-2026-12-21/f01-form-builder/1440x1000/01-form-builder-default.png)
+
+*Hình 3C.7 — 1440×1000 — Form builder (bundle 4E/TR 8.9): `form-screen-tgl-1/2/3` có label row 16px, control 32px, topDelta=0 với sibling (`BUG-793`).*
+
+![Follow-up 4 — Document-template Studio: header/filter/form chuẩn, dữ liệu snake_case — ../sprints/sprint_13_plugin_inventory/08_testing/evidence/followup4d-2026-12-21/f03-forms-d/1440x1000/028-doctpl-studio.png](../sprints/sprint_13_plugin_inventory/08_testing/evidence/followup4d-2026-12-21/f03-forms-d/1440x1000/028-doctpl-studio.png)
+
+*Hình 3C.8 — 1440×1000 — Document-template Studio: mở đúng active version, 0 lỗi 405 (`BUG-795`).*
+
+![Follow-up 4 — Workflow builder: form grid/section/actions chuẩn — ../sprints/sprint_13_plugin_inventory/08_testing/evidence/followup4d-2026-12-21/f03-forms-d/1440x1000/040-workflow-builder.png](../sprints/sprint_13_plugin_inventory/08_testing/evidence/followup4d-2026-12-21/f03-forms-d/1440x1000/040-workflow-builder.png)
+
+*Hình 3C.9 — 1440×1000 — Workflow builder: control 32px desktop, input-group cùng hàng, footer chuẩn (`BUG-793/794`).*
+
+![Follow-up 4 — Office WebApp: panel cài đặt dùng form/filters chuẩn — ../sprints/sprint_13_plugin_inventory/08_testing/evidence/followup4d-2026-12-21/f03-forms-d/1440x1000/045-office-settings-panel.png](../sprints/sprint_13_plugin_inventory/08_testing/evidence/followup4d-2026-12-21/f03-forms-d/1440x1000/045-office-settings-panel.png)
+
+*Hình 3C.10 — 1440×1000 — Office WebApp: panel cài đặt dùng shared control; ribbon/canvas đồng nhất 32px/≥40px (`BUG-793`).*
+
+![Follow-up 4 — Catalog API drawer: textarea/pre chuẩn mobile, không tràn — ../sprints/sprint_13_plugin_inventory/08_testing/evidence/followup4d-2026-12-21/f03-forms-d/1440x1000/049-catalog-api-drawer.png](../sprints/sprint_13_plugin_inventory/08_testing/evidence/followup4d-2026-12-21/f03-forms-d/1440x1000/049-catalog-api-drawer.png)
+
+*Hình 3C.11 — 1440×1000 — Catalog API drawer: panel mobile `x=8,w=374` trong viewport (`BUG-798`).*
+
+![Follow-up 4 — Mobile 390×844: inventory filter thu gọn, bảng còn vùng cuộn — ../sprints/sprint_13_plugin_inventory/08_testing/evidence/followup4d-2026-12-21/f01-matrix-ab/390x844/05-inventory-stock.png](../sprints/sprint_13_plugin_inventory/08_testing/evidence/followup4d-2026-12-21/f01-matrix-ab/390x844/05-inventory-stock.png)
+
+*Hình 3C.12 — 390×844 — Tồn kho mobile: filter thu gọn mặc định (nút `inventory-stock-filters-toggle` + `?filters=1`), bảng còn vùng cuộn, footer luôn hiển thị (`BUG-802`).*
+
+![Follow-up 4 — Footer bảng viewport thấp 911×433: footer nằm trong main/viewport — ../sprints/sprint_13_plugin_inventory/08_testing/evidence/followup4d-2026-12-21/f05-regression/911x433/03-inventory-stock-footer-911x433.png](../sprints/sprint_13_plugin_inventory/08_testing/evidence/followup4d-2026-12-21/f05-regression/911x433/03-inventory-stock-footer-911x433.png)
+
+*Hình 3C.13 — 911×433 — Tồn kho: footer y=374..420 trong main/viewport, chỉ vùng dữ liệu cuộn (`BUG-783`).*
+
+**Lưu ý sử dụng:** các màn inventory dùng chung mẫu trên; thao tác filter/tab/drawer vẫn giữ URL để F5/Back/Forward không mất trạng thái; `BUG-799` (Medium backlog: search Employee/Workflow/Form và tab Organization/Workflow/Form chưa đồng bộ URL) chưa xử lý trong đợt này và được ghi nhận tại backlog.
+
+## 3D. Follow-up 5 — Context Continuity & Minimal Actions (2026-12-22, `TR-S13-001` 8.11)
+
+Đợt follow-up 5 giải quyết phản hồi trực tiếp của Chủ dự án: *"tối ưu và các thao tác người dùng vận hành để không bị thao tác lặp lại nhiều, ví dụ đang làm cho kho A, nhập kho, xong quay lại lại phải chọn lại kho A à? tương tự thì xử lý hết các thao tác để giúp người dùng tối giản thao tác nhất có thể"* (`FEAT-87`, `CONF-S13-006`, `DES-UI-S13-005`; QA `TR-S13-001` 8.10 Fail → 8.11 Pass phạm vi follow-up 5B).
+
+**Người dùng thấy gì và dùng thế nào:**
+
+- **Nhớ kho đang thao tác (theo tenant + tài khoản, trên trình duyệt hiện tại):** chọn kho A một lần (ví dụ `QA4-W1`) ở Tổng quan/Danh mục kho/Tồn kho/… → mọi màn inventory (14 màn), form Tạo phiếu nhập/xuất/chuyển/kiểm kê, drawer chi tiết, thẻ kho đều tự dùng kho A; F5, Back/Forward, rời module sang Cài đặt/tài khoản rồi vào lại `/apps/inventory` hoặc `/apps/inventory/home`, đóng/mở lại trình duyệt hoặc logout-login cùng tài khoản vẫn giữ kho A — không phải chọn lại.
+- **URL luôn thắng bộ nhớ:** link chia sẻ `?warehouse=QA4-W2` mở đúng kho B (không nháy kho A), sau đó bộ nhớ ghi nhận kho B; hydrate bằng replace nên không tạo thêm lịch sử Back.
+- **"Tất cả kho" và quên ngữ cảnh:** chọn "Tất cả kho" được lưu tường minh, không tự áp lại kho A; nút quên ngữ cảnh (biểu tượng bên chip "Kho đang thao tác") xóa cả bộ nhớ và `?warehouse` trên URL; màn không lọc theo kho (ví dụ Danh mục kho, Báo cáo) chỉ hiển thị chip ngữ cảnh, không âm thầm lọc dữ liệu.
+- **An toàn:** bộ nhớ chỉ lưu mã kho/thiết lập an toàn (không lưu token, mật khẩu, email, số lượng, giá, lý do, serial, lô, từ khóa tìm kiếm); tài khoản khác cùng trình duyệt không thấy ngữ cảnh của nhau; kho bị khóa/thu hồi quyền tự bỏ về "Tất cả kho" không hiện lỗi khó hiểu; nút/ngữ cảnh không hiện với tài khoản không có quyền kho.
+- **Mặc định thông minh:** form tạo mới tự điền sẵn kho đang thao tác, loại phiếu, kho đích chuyển, loại kho, chế độ bin, chi nhánh theo kho, đơn vị cơ bản, ngày hôm nay — chỉ ở form tạo mới, không áp vào bộ lọc danh sách/Tổng quan.
+- **Tối giản thao tác:** sau khi lưu/ghi sổ có nút "Tạo phiếu mới cùng kho" (form sạch, giữ kho/loại/ngày, giữ nguyên filter/sort/page/cột của danh sách); chi tiết kho có 4 thao tác nhanh Nhập/Xuất/Kiểm kê/Xem tồn (theo quyền); bấm dòng SKU/lô/tồn mở phiếu/thẻ kho đúng SKU+kho; Tổng quan có ô quét mã ưu tiên kho đang thao tác kèm "Tìm trong tất cả kho" (kết quả mỗi kho có `id` riêng).
+- **P1-A/P1-B:** Chấm công nhớ tab/kỳ (không áp dụng ở kiosk), Danh mục (catalog) nhớ bộ lọc/status/as_of/quan hệ/view, Kho mẫu (document-template) nhớ status/scope/module, Nhân sự nhớ tab/status/type (không nhớ từ khóa tìm kiếm); Cài đặt › Module nhớ status/nền tảng/số dòng/cột, Bản ghi mẫu nhớ số dòng/trang, Báo cáo XNT nhớ kỳ `from`/`to` — tất cả đồng bộ URL (replace) và an toàn theo quyền.
+
+![Follow-up 5 — Tổng quan inventory: chip kho A và form tạo phiếu sẵn kho A — ../sprints/sprint_13_plugin_inventory/08_testing/evidence/followup5b-2026-12-21/f01-context-continuity/1440x1000/01-home-context-A-selected.png](../sprints/sprint_13_plugin_inventory/08_testing/evidence/followup5b-2026-12-21/f01-context-continuity/1440x1000/01-home-context-A-selected.png)
+
+*Hình 3D.1 — 1440×1000 — Tổng quan: chip "Kho đang thao tác" kho A (`QA4-W1`) và nút quên ngữ cảnh.*
+
+![Follow-up 5 — Form Tạo phiếu nhập prefill kho A — ../sprints/sprint_13_plugin_inventory/08_testing/evidence/followup5b-2026-12-21/f01-context-continuity/1440x1000/02-receipt-ready-to-receive-context-A.png](../sprints/sprint_13_plugin_inventory/08_testing/evidence/followup5b-2026-12-21/f01-context-continuity/1440x1000/02-receipt-ready-to-receive-context-A.png)
+
+*Hình 3D.2 — 1440×1000 — Phiếu nhập tạo mới đã prefill đúng kho A, không phải chọn lại.*
+
+![Follow-up 5 — Tồn kho giữ kho A và URL hydrate — ../sprints/sprint_13_plugin_inventory/08_testing/evidence/followup5b-2026-12-21/f01-context-continuity/1440x1000/03-stock-context-A-hydrated.png](../sprints/sprint_13_plugin_inventory/08_testing/evidence/followup5b-2026-12-21/f01-context-continuity/1440x1000/03-stock-context-A-hydrated.png)
+
+*Hình 3D.3 — 1440×1000 — Tồn kho: URL `?warehouse=QA4-W1` được hydrate bằng replace, chip kho A.*
+
+![Follow-up 5 — Rời module sang Cài đặt rồi quay lại vẫn kho A — ../sprints/sprint_13_plugin_inventory/08_testing/evidence/followup5b-2026-12-21/f01-context-continuity/1440x1000/06-return-from-settings-home-A.png](../sprints/sprint_13_plugin_inventory/08_testing/evidence/followup5b-2026-12-21/f01-context-continuity/1440x1000/06-return-from-settings-home-A.png)
+
+*Hình 3D.4 — 1440×1000 — Rời module sang `/account`, mở lại `/apps/inventory` vẫn giữ kho A (replace, 1 request).*
+
+![Follow-up 5 — Đóng/mở lại trình duyệt vẫn kho A — ../sprints/sprint_13_plugin_inventory/08_testing/evidence/followup5b-2026-12-21/f01-context-continuity/1440x1000/07-reopened-browser-receipts-A.png](../sprints/sprint_13_plugin_inventory/08_testing/evidence/followup5b-2026-12-21/f01-context-continuity/1440x1000/07-reopened-browser-receipts-A.png)
+
+*Hình 3D.5 — 1440×1000 — Mở lại trình duyệt cùng profile: danh sách Phiếu nhập vẫn giữ kho A.*
+
+![Follow-up 5 — Logout/login qua UI thật vẫn giữ kho A — ../sprints/sprint_13_plugin_inventory/08_testing/evidence/followup5b-2026-12-21/f01-context-continuity/1366x768/08-after-ui-relogin-receipts-A-1366x768.png](../sprints/sprint_13_plugin_inventory/08_testing/evidence/followup5b-2026-12-21/f01-context-continuity/1366x768/08-after-ui-relogin-receipts-A-1366x768.png)
+
+*Hình 3D.6 — 1366×768 — Đăng xuất rồi đăng nhập lại cùng tài khoản: bộ nhớ theo tenant+user vẫn khôi phục kho A.*
+
+![Follow-up 5 — Deep link kho B thắng bộ nhớ kho A — ../sprints/sprint_13_plugin_inventory/08_testing/evidence/followup5b-2026-12-21/f02-url-first-history/1366x768/01-deeplink-B-wins-over-memory-A-1366x768.png](../sprints/sprint_13_plugin_inventory/08_testing/evidence/followup5b-2026-12-21/f02-url-first-history/1366x768/01-deeplink-B-wins-over-memory-A-1366x768.png)
+
+*Hình 3D.7 — 1366×768 — Mở link `?warehouse=QA4-W2` khi đang nhớ A: URL thắng, hiển thị B, không nháy A.*
+
+![Follow-up 5 — Kho bị giới hạn chi nhánh: tự về Tất cả kho, không lỗi — ../sprints/sprint_13_plugin_inventory/08_testing/evidence/followup5b-2026-12-21/f03-security-storage/1440x1000/02-branch-forbidden-memory-fallback-ALL.png](../sprints/sprint_13_plugin_inventory/08_testing/evidence/followup5b-2026-12-21/f03-security-storage/1440x1000/02-branch-forbidden-memory-fallback-ALL.png)
+
+*Hình 3D.8 — 1440×1000 — Bộ nhớ trỏ kho bị thu hồi quyền: 1 lần retry rồi tự chuyển "Tất cả kho", không hiện banner lỗi, không gửi thêm request tới kho cấm.*
+
+![Follow-up 5 — Smart defaults: form tạo kho prefill chi nhánh — ../sprints/sprint_13_plugin_inventory/08_testing/evidence/followup5b-2026-12-21/f04-smart-defaults/1440x1000/02-warehouse-create-prefilled-branch.png](../sprints/sprint_13_plugin_inventory/08_testing/evidence/followup5b-2026-12-21/f04-smart-defaults/1440x1000/02-warehouse-create-prefilled-branch.png)
+
+*Hình 3D.9 — 1440×1000 — Form tạo kho mới: mặc định an toàn prefill chi nhánh/loại kho theo thiết lập.*
+
+![Follow-up 5 — Sau ghi sổ: nút Tạo phiếu mới cùng kho — ../sprints/sprint_13_plugin_inventory/08_testing/evidence/followup5b-2026-12-21/f05-continue-quick/1440x1000/01-receipt-posted-create-next-visible.png](../sprints/sprint_13_plugin_inventory/08_testing/evidence/followup5b-2026-12-21/f05-continue-quick/1440x1000/01-receipt-posted-create-next-visible.png)
+
+*Hình 3D.10 — 1440×1000 — Phiếu nhập sau khi ghi sổ (`POSTED`): nút "Tạo phiếu mới cùng kho".*
+
+![Follow-up 5 — Tạo phiếu mới cùng kho: form sạch prefill kho A — ../sprints/sprint_13_plugin_inventory/08_testing/evidence/followup5b-2026-12-21/f05-continue-quick/1440x1000/02-create-next-clean-prefill-A.png](../sprints/sprint_13_plugin_inventory/08_testing/evidence/followup5b-2026-12-21/f05-continue-quick/1440x1000/02-create-next-clean-prefill-A.png)
+
+*Hình 3D.11 — 1440×1000 — "Tạo phiếu mới cùng kho": form sạch, kho/loại/ngày mặc định đúng kho A.*
+
+![Follow-up 5 — Thao tác nhanh tại chi tiết kho — ../sprints/sprint_13_plugin_inventory/08_testing/evidence/followup5b-2026-12-21/f05-continue-quick/1440x1000/04-quick-receipt-from-warehouse-detail.png](../sprints/sprint_13_plugin_inventory/08_testing/evidence/followup5b-2026-12-21/f05-continue-quick/1440x1000/04-quick-receipt-from-warehouse-detail.png)
+
+*Hình 3D.12 — 1440×1000 — Chi tiết kho: 4 thao tác nhanh Nhập/Xuất/Kiểm kê/Xem tồn theo quyền.*
+
+![Follow-up 5 — Tìm trong tất cả kho từ Tổng quan — ../sprints/sprint_13_plugin_inventory/08_testing/evidence/followup5b-2026-12-21/f06-home-scan/1440x1000/02-scan-search-all-warehouses-result.png](../sprints/sprint_13_plugin_inventory/08_testing/evidence/followup5b-2026-12-21/f06-home-scan/1440x1000/02-scan-search-all-warehouses-result.png)
+
+*Hình 3D.13 — 1440×1000 — Quét mã ở Tổng quan: ưu tiên kho đang thao tác, có nút "Tìm trong tất cả kho".*
+
+![Follow-up 5 — Kết quả quét ALL có id duy nhất theo kho — ../sprints/sprint_13_plugin_inventory/08_testing/evidence/followup5b-2026-12-21/f04-bug805-scan-all/1440x1000/01-scan-all-6-unique-result-ids.png](../sprints/sprint_13_plugin_inventory/08_testing/evidence/followup5b-2026-12-21/f04-bug805-scan-all/1440x1000/01-scan-all-6-unique-result-ids.png)
+
+*Hình 3D.14 — 1440×1000 — 6 kết quả cùng mã ô kệ ở 6 kho: mỗi dòng có `id` riêng theo kho (`BUG-805`).*
+
+![Follow-up 5 — Chấm công route gốc hydrate tab đã nhớ — ../sprints/sprint_13_plugin_inventory/08_testing/evidence/followup5b-2026-12-21/f05-bug807-attendance-root/1366x768/01-attendance-root-hydrates-requests-tab-1366x768.png](../sprints/sprint_13_plugin_inventory/08_testing/evidence/followup5b-2026-12-21/f05-bug807-attendance-root/1366x768/01-attendance-root-hydrates-requests-tab-1366x768.png)
+
+*Hình 3D.15 — 1366×768 — Chấm công: mở route gốc tự áp tab "Đơn từ" đã nhớ bằng replace (`BUG-807`).*
+
+![Follow-up 5 — Nhân sự: bộ lọc tab/status/type hydrate từ URL/bộ nhớ — ../sprints/sprint_13_plugin_inventory/08_testing/evidence/followup5b-2026-12-21/f07-p1-quickwins/1366x768/06-employee-list-filters-hydrated-1366x768.png](../sprints/sprint_13_plugin_inventory/08_testing/evidence/followup5b-2026-12-21/f07-p1-quickwins/1366x768/06-employee-list-filters-hydrated-1366x768.png)
+
+*Hình 3D.16 — 1366×768 — Nhân sự: tab/status/type đồng bộ URL và bộ nhớ, không nhớ từ khóa tìm kiếm.*
+
+![Follow-up 5 — Mobile 390×844: Tổng quan giữ chip kho A — ../sprints/sprint_13_plugin_inventory/08_testing/evidence/followup5b-2026-12-21/f08-mobile/390x844/02-mobile-home-context-A.png](../sprints/sprint_13_plugin_inventory/08_testing/evidence/followup5b-2026-12-21/f08-mobile/390x844/02-mobile-home-context-A.png)
+
+*Hình 3D.17 — 390×844 — Mobile: Tổng quan giữ chip kho A, không tràn ngang, menu off-canvas.*
+
+![Follow-up 5 — Regression: footer bảng inventory vẫn hiển thị đủ — ../sprints/sprint_13_plugin_inventory/08_testing/evidence/followup5b-2026-12-21/f09-regression/1440x1000/01-inventory-receipts-footer-state.png](../sprints/sprint_13_plugin_inventory/08_testing/evidence/followup5b-2026-12-21/f09-regression/1440x1000/01-inventory-receipts-footer-state.png)
+
+*Hình 3D.18 — 1440×1000 — Hồi quy: danh sách Phiếu nhập giữ footer phân trang/trạng thái đầy đủ sau follow-up 5.*
+
+**Kết quả đo (QA TR 8.11 §30):** lần chọn kho lặp lại giảm **8 → 0 (-100%)**, tổng số lần chọn kho cho kịch bản chính giảm **9 → 1 (-88.9%)** (mục tiêu ≥80%); `S-F87-11` 3→1, `S-F87-12` 9→3; P0 chính 32/32, regression 25/25, mobile 13/13; backend catalog 4/4 test PostgreSQL/Redis thật.
+
+**Lưu ý & giới hạn (ghi nhận trung thực):**
+
+- **`BUG-809` (Medium — backlog, chưa sửa trong đợt này):** mở trực tiếp đường dẫn gốc `/settings/apps/inventory` (hoặc có `/`) khi đã có bộ nhớ kho sẽ vẫn áp dụng đúng kho A và hiển thị đúng URL `.../home?warehouse=A`, nhưng có thêm 1 bước lịch sử (Back có thể dừng ở home) và tải Tổng quan 2 lần. **Cách dùng tránh:** vào qua `/apps/inventory`, `/apps/inventory/home` hoặc menu ứng dụng — các đường này hoạt động đúng (replace, 1 lần tải, Back đúng). Owner `sdlc-developer`, đích follow-up 6/backlog.
+- **Chưa kiểm chứng (Not Run):** đăng nhập với tenant thứ hai thật trên cùng trình duyệt (đã kiểm bằng khóa giả lập + cross-user thật); kỳ Chấm công `mpy/mpm` (tài khoản admin không có bản ghi, V1–V4 không quyền); Danh mục scope `system` (yêu cầu quyền nền tảng `PLATFORM_ACCESS_DENIED`); tổ chức/form/workflow nhớ bộ lọc URL (P2), thông báo trong ứng dụng, office-webapp, khóa localStorage cũ, recent/presets, mobile Ionic native, đồng bộ tùy chọn phía server (P2); nền tảng `/platform/*` và kiosk runtime.
+- **Quyền:** không có thay đổi phân quyền/RLS/API nghiệp vụ mới; bộ nhớ chỉ là lớp gợi ý phía trình duyệt, mọi kiểm tra quyền vẫn do máy chủ quyết định.
+
 ## 4. Hướng dẫn Dual-Mode (Mobile 390×844)
 
 Ảnh mobile thật từ `retest2/mobile/` (Playwright device emulation `390×844`), mỗi ảnh là một màn/thao tác trong luồng tương ứng; không có ảnh chức năng rời rạc.
@@ -583,6 +743,7 @@ Bản cũ (ảnh minh họa UI trước Rework 4) nằm tại `assets/sprint_13_
 | Rework 5 — `BUG-767..779` | **Verified — Done (8.1)** | QA 8.0 verdict Fail (5 High/8 Medium) → FIX1 sửa 2 gói → QA retest `TR-S13-001` 8.1 §19: 13/13 Verified — Done, 0 Critical/High/Medium mở, 12/12 AC-S13-005 Pass; `BUG-776/777/778/779` pre-existing cũng được sửa để đạt `0 console.error`/stable ID/touch |
 | Follow-up 2 — `BUG-781..787` | **Verified — Done (TR 8.5 §24/§22.9)** | `BUG-781` footer trái–phải, `BUG-782` rail/menu 768–1023px, `BUG-783` footer viewport thấp, `BUG-784` map Esri/Photon + bỏ link OSM, `BUG-785` zero-reload drawer/tab, `BUG-786` context menu nút `...`, `BUG-787` scroll toàn màn module/core settings; 179 ảnh `followup2-2026-12-21/` (157 ảnh 8.4 + 22 ảnh f08 bundle cuối, cross-dir md5 0); 0 Critical/High mở trong phạm vi |
 | Follow-up 2 — OBS-8/`BUG-788` (`inventory-policy` wheel scroll chaining) | **Medium — To Do backlog** | `overscroll-behavior: contain` có sẵn từ HEAD trên `.inventory-table-scroll` khiến wheel/touch đặt trên bảng kho không chuyền cuộn ra trang policy; nội dung vẫn tới cuối bằng scrollbar/gutter 8px/keyboard `End`; không cắt nội dung, ngoài 6 file sửa `BUG-787`; owner `sdlc-developer`, đích backlog follow-up kế tiếp — [BUG-788](../sprints/sprint_13_plugin_inventory/07_items/BUG-788_inventory_policy_wheel_scroll_chaining.md) |
+| Follow-up 3 — Static cache & cập nhật bản mới (`BUG-789`) | **Verified — Done (TR 8.6 §25)** | Sau deploy, nếu trình duyệt đang mở từ bản cũ vẫn thấy giao diện cũ, cần **hard-refresh 1 lần (Ctrl+Shift+R / Empty Cache and Hard Reload hoặc cửa sổ ẩn danh)** để lấy `index.html` + CSS module mới; các deploy sau tự cập nhật (index `no-cache`, asset root có hash `immutable`, `/modules/**` `no-cache`, URL CSS module có `?v=<build token>`); 13 ảnh mới `evidence/followup3-2026-12-21/`; OBS-9 backend public form bootstrap hardcode styles không query (client cũ cần hard-refresh 1 lần như trên) |
 | Follow-up 2 — Platform screens & `form` mobile | **Not Run / Not Applicable** | Platform screens không kiểm do không có credential platform-admin local; `/settings/apps/form` tại `390×844` trả forbidden theo manifest desktop-only (N/A); quan sát 404 `GET /api/v1/employee/me` (admin, pre-existing, backend ngoài phạm vi) |
 | Rework 5 — Platform screens (tenant-list/platform-module-admin…) | **Blocked** | QA 8.1: không có credential platform admin; dùng chung cơ chế layout với settings đã kiểm; kiểm lại khi có tài khoản platform |
 | Reviewer độc lập / nghiệm thu khách hàng | **Pending** | PM không tự ký; guide Self-reviewed; gate `REV-S13-005` (Rework 4) + `REV-S13-006` (Rework 5) Owner-directed; khách hàng/reviewer độc lập Pending |

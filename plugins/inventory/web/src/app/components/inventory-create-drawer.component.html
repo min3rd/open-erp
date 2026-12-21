@@ -14,7 +14,7 @@
         <p>{{ 'inventory.create.permission_required' | translate }}</p>
       </div>
     } @else {
-      <div class="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+      <app-form-grid gridId="inventory-create-header-grid" columns="2">
         <div>
           <app-inventory-warehouse-picker
             [inputId]="'inventory-create-input-warehouse'"
@@ -67,37 +67,33 @@
             />
           </div>
         }
-      </div>
+      </app-form-grid>
 
       @if (kind() === 'transfer') {
         <p id="inventory-create-transfer-note" class="text-[11px] text-muted">{{ 'inventory.transfer.create.two_step_note' | translate }}</p>
       }
 
       @if (kind() === 'stocktake') {
-        <div class="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-          <div>
-            <app-sharp-select
-              inputId="inventory-create-select-scope"
-              [label]="'inventory.stocktake.field.scope_type' | translate"
-              [options]="scopeOptions"
-              [value]="scopeType()"
-              [error]="fieldError('scope_type')"
-              errorId="inventory-create-select-scope-error"
-              (valueChange)="onScopeChange($event)"
-            />
-          </div>
-          <div class="flex items-center gap-1.5">
-            <app-sharp-toggle
-              buttonId="inventory-create-toggle-blind"
-              [checked]="blindCount()"
-              [ariaLabel]="'inventory.stocktake.field.blind_count' | translate"
-              size="touch"
-              (checkedChange)="blindCount.set($event)"
-            />
-            <span class="text-[11px] text-muted">{{ 'inventory.stocktake.field.blind_count' | translate }}</span>
-          </div>
-        </div>
-        <p id="inventory-create-stocktake-hint" class="text-[11px] text-muted">{{ 'inventory.stocktake.create.blind_hint' | translate }}</p>
+        <app-form-grid gridId="inventory-create-stocktake-grid" columns="2">
+          <app-sharp-select
+            inputId="inventory-create-select-scope"
+            [label]="'inventory.stocktake.field.scope_type' | translate"
+            [options]="scopeOptions"
+            [value]="scopeType()"
+            [error]="fieldError('scope_type')"
+            errorId="inventory-create-select-scope-error"
+            (valueChange)="onScopeChange($event)"
+          />
+          <app-sharp-toggle
+            buttonId="inventory-create-toggle-blind"
+            labelId="inventory-create-blind-count-label"
+            [label]="'inventory.stocktake.field.blind_count' | translate"
+            [checked]="blindCount()"
+            [hint]="'inventory.stocktake.create.blind_hint' | translate"
+            size="touch"
+            (checkedChange)="blindCount.set($event)"
+          />
+        </app-form-grid>
         @if (scopeType() === 'CYCLE') {
           <div id="inventory-create-bins" class="space-y-1 border border-default p-1.5">
             <div class="text-[11px] font-semibold uppercase tracking-wider text-muted">{{ 'inventory.stocktake.create.bins' | translate }}</div>
@@ -128,54 +124,52 @@
       } @else {
         <div class="space-y-1.5">
           @for (line of lines(); track line.key) {
-            <div
-              [id]="'inventory-create-line-' + line.key"
-              class="grid grid-cols-1 items-end gap-1.5 border border-default p-1.5 sm:grid-cols-4"
-            >
-              <div class="sm:col-span-1">
-                <app-inventory-sku-picker
-                  [inputId]="'inventory-create-sku-picker-' + line.key"
-                  [initialCode]="line.sku?.skuCode ?? ''"
-                  [initialSkuId]="line.sku?.skuId ?? ''"
-                  (selected)="onSkuSelected(line.key, $event)"
-                  (rejected)="onSkuRejected(line.key)"
-                />
-              </div>
-              <div>
-                <app-sharp-select
-                  [inputId]="'inventory-create-input-uom-' + line.key"
-                  [label]="'inventory.col.uom' | translate"
-                  [options]="uomOptionsFor(line)"
-                  [value]="line.uomId"
-                  [disabled]="!line.sku"
-                  (valueChange)="updateLine(line.key, { uomId: $event })"
-                />
-              </div>
-              <div>
-                <app-sharp-input
-                  [inputId]="'inventory-create-input-qty-' + line.key"
-                  type="number"
-                  [label]="(kind() === 'receipt' ? 'inventory.receipt.field.expected_qty' : 'inventory.col.qty') | translate"
-                  [value]="line.qty"
-                  (valueChange)="updateLine(line.key, { qty: $event })"
-                />
-              </div>
-              <div class="flex flex-col gap-0.5">
-                @if (lines().length > 1) {
-                  <app-sharp-button
-                    [buttonId]="'inventory-create-btn-remove-line-' + line.key"
-                    size="sm"
-                    shape="sharp"
-                    variant="ghost"
-                    (clicked)="removeLine(line.key)"
-                  >
-                    {{ 'inventory.create.remove_line' | translate }}
-                  </app-sharp-button>
-                }
-                @if (line.error) {
-                  <p [id]="'inventory-create-line-error-' + line.key" role="alert" class="text-[11px] text-danger">{{ line.error }}</p>
-                }
-              </div>
+            <div [id]="'inventory-create-line-' + line.key" class="border border-default p-1.5">
+              <app-form-grid [gridId]="'inventory-create-line-grid-' + line.key" columns="4">
+                <div class="min-w-0">
+                  <app-inventory-sku-picker
+                    [inputId]="'inventory-create-sku-picker-' + line.key"
+                    [initialCode]="line.sku?.skuCode ?? ''"
+                    [initialSkuId]="line.sku?.skuId ?? ''"
+                    (selected)="onSkuSelected(line.key, $event)"
+                    (rejected)="onSkuRejected(line.key)"
+                  />
+                </div>
+                <div class="min-w-0">
+                  <app-sharp-select
+                    [inputId]="'inventory-create-input-uom-' + line.key"
+                    [label]="'inventory.col.uom' | translate"
+                    [options]="uomOptionsFor(line)"
+                    [value]="line.uomId"
+                    [disabled]="!line.sku"
+                    (valueChange)="updateLine(line.key, { uomId: $event })"
+                  />
+                </div>
+                <div class="min-w-0">
+                  <app-sharp-input
+                    [inputId]="'inventory-create-input-qty-' + line.key"
+                    type="number"
+                    [label]="(kind() === 'receipt' ? 'inventory.receipt.field.expected_qty' : 'inventory.col.qty') | translate"
+                    [value]="line.qty"
+                    [error]="line.error || null"
+                    [errorId]="'inventory-create-line-error-' + line.key"
+                    (valueChange)="updateLine(line.key, { qty: $event })"
+                  />
+                </div>
+                <div class="flex min-w-0 flex-col gap-1 sm:pt-5 sm:[&_button]:min-h-0 sm:[&_button]:h-8 [&_button]:min-h-10">
+                  @if (lines().length > 1) {
+                    <app-sharp-button
+                      [buttonId]="'inventory-create-btn-remove-line-' + line.key"
+                      size="sm"
+                      shape="sharp"
+                      variant="outline"
+                      (clicked)="removeLine(line.key)"
+                    >
+                      {{ 'inventory.create.remove_line' | translate }}
+                    </app-sharp-button>
+                  }
+                </div>
+              </app-form-grid>
             </div>
           }
           <app-sharp-button
@@ -212,27 +206,39 @@
     }
   </div>
 
-  <div drawer-footer class="flex flex-wrap items-center gap-2">
-    @if (canCreate()) {
-      @if (kind() === 'receipt') {
-        <app-sharp-button buttonId="inventory-create-btn-save-draft" size="sm" shape="sharp" variant="outline" [disabled]="busy()" (clicked)="saveDraft()">
-          {{ 'inventory.create.save_draft' | translate }}
-        </app-sharp-button>
-        <app-sharp-button buttonId="inventory-create-btn-save-submit" size="sm" shape="sharp" variant="primary" [disabled]="busy()" (clicked)="saveAndSubmit()">
-          {{ 'inventory.create.save_submit' | translate }}
-        </app-sharp-button>
-      } @else if (kind() === 'issue') {
-        <app-sharp-button buttonId="inventory-create-btn-save-draft" size="sm" shape="sharp" variant="primary" [disabled]="busy()" (clicked)="saveDraft()">
-          {{ 'inventory.create.save_draft' | translate }}
-        </app-sharp-button>
+  <div drawer-footer>
+    <app-form-actions actionsId="inventory-create-drawer-actions">
+      @if (canCreate()) {
+        @if (kind() === 'receipt') {
+          <app-sharp-button buttonId="inventory-create-btn-save-draft" size="sm" shape="sharp" variant="outline" [disabled]="busy()" (clicked)="saveDraft()">
+            {{ 'inventory.create.save_draft' | translate }}
+          </app-sharp-button>
+          <app-sharp-button buttonId="inventory-create-btn-cancel" size="sm" shape="sharp" variant="outline" [disabled]="busy()" (clicked)="requestCancel()">
+            {{ 'COMMON_CANCEL' | translate }}
+          </app-sharp-button>
+          <app-sharp-button buttonId="inventory-create-btn-save-submit" size="sm" shape="sharp" variant="primary" [disabled]="busy()" (clicked)="saveAndSubmit()">
+            {{ 'inventory.create.save_submit' | translate }}
+          </app-sharp-button>
+        } @else if (kind() === 'issue') {
+          <app-sharp-button buttonId="inventory-create-btn-cancel" size="sm" shape="sharp" variant="outline" [disabled]="busy()" (clicked)="requestCancel()">
+            {{ 'COMMON_CANCEL' | translate }}
+          </app-sharp-button>
+          <app-sharp-button buttonId="inventory-create-btn-save-draft" size="sm" shape="sharp" variant="primary" [disabled]="busy()" (clicked)="saveDraft()">
+            {{ 'inventory.create.save_draft' | translate }}
+          </app-sharp-button>
+        } @else {
+          <app-sharp-button buttonId="inventory-create-btn-cancel" size="sm" shape="sharp" variant="outline" [disabled]="busy()" (clicked)="requestCancel()">
+            {{ 'COMMON_CANCEL' | translate }}
+          </app-sharp-button>
+          <app-sharp-button buttonId="inventory-create-btn-save" size="sm" shape="sharp" variant="primary" [disabled]="busy()" (clicked)="saveDraft()">
+            {{ 'inventory.create.save' | translate }}
+          </app-sharp-button>
+        }
       } @else {
-        <app-sharp-button buttonId="inventory-create-btn-save" size="sm" shape="sharp" variant="primary" [disabled]="busy()" (clicked)="saveDraft()">
-          {{ 'inventory.create.save' | translate }}
+        <app-sharp-button buttonId="inventory-create-btn-cancel" size="sm" shape="sharp" variant="outline" [disabled]="busy()" (clicked)="requestCancel()">
+          {{ 'COMMON_CANCEL' | translate }}
         </app-sharp-button>
       }
-    }
-    <app-sharp-button buttonId="inventory-create-btn-cancel" size="sm" shape="sharp" variant="outline" [disabled]="busy()" (clicked)="requestCancel()">
-      {{ 'COMMON_CANCEL' | translate }}
-    </app-sharp-button>
+    </app-form-actions>
   </div>
 </app-drawer>

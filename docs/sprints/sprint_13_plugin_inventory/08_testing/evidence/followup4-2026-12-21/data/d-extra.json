@@ -1,0 +1,339 @@
+{
+ "at": "2026-12-21T12:11:11.470Z",
+ "cases": {
+  "employee-tabs-profile": {
+   "key": "employee-tabs-profile",
+   "panelFound": true,
+   "fieldCount": 9,
+   "groups": 0,
+   "footer": null,
+   "scroll": {
+    "scrollMaxed": true,
+    "body": {
+     "scrollTop": 0,
+     "scrollHeight": 879,
+     "clientHeight": 879,
+     "rect": {
+      "x": 757,
+      "y": 109,
+      "w": 671,
+      "h": 879,
+      "right": 1428,
+      "bottom": 988
+     }
+    },
+    "footer": null,
+    "last": {
+     "tag": "app-form-actions",
+     "id": null,
+     "rect": {
+      "x": 773,
+      "y": 817,
+      "w": 639,
+      "h": 40,
+      "right": 1412,
+      "bottom": 857
+     }
+    },
+    "clearance": null
+   },
+   "extra": {
+    "navButtons": [
+     {
+      "id": null,
+      "text": "Hồ sơ",
+      "h": 40,
+      "hasId": false
+     },
+     {
+      "id": null,
+      "text": "Phân công",
+      "h": 40,
+      "hasId": false
+     },
+     {
+      "id": null,
+      "text": "Hợp đồng",
+      "h": 40,
+      "hasId": false
+     },
+     {
+      "id": null,
+      "text": "Tài liệu",
+      "h": 40,
+      "hasId": false
+     }
+    ]
+   },
+   "consoleErrors": [
+    {
+     "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+     "url": "/api/v1/employee/employees/526cec43-72a4-44f7-82bc-c5615080af19/documents",
+     "line": 0
+    }
+   ],
+   "badResponses": [
+    "500 /api/v1/employee/employees/526cec43-72a4-44f7-82bc-c5615080af19/documents"
+   ],
+   "shot": "evidence/followup4-2026-12-21/f03-forms-d/extra/1440x1000/employee-drawer-profile.png"
+  },
+  "employee-tabs-assignments": {
+   "key": "employee-tabs-assignments",
+   "panelFound": true,
+   "fieldCount": 0,
+   "groups": 0,
+   "footer": null,
+   "scroll": {
+    "scrollMaxed": true,
+    "body": {
+     "scrollTop": 0,
+     "scrollHeight": 879,
+     "clientHeight": 879,
+     "rect": {
+      "x": 757,
+      "y": 109,
+      "w": 671,
+      "h": 879,
+      "right": 1428,
+      "bottom": 988
+     }
+    },
+    "footer": null,
+    "last": {
+     "tag": "button",
+     "id": "employee-drawer-assignment-page-prev",
+     "rect": {
+      "x": 1326,
+      "y": 333,
+      "w": 46,
+      "h": 36,
+      "right": 1372,
+      "bottom": 369
+     }
+    },
+    "clearance": null
+   },
+   "extra": {
+    "navButtons": [
+     {
+      "id": null,
+      "text": "Hồ sơ",
+      "h": 40,
+      "hasId": false
+     },
+     {
+      "id": null,
+      "text": "Phân công",
+      "h": 40,
+      "hasId": false
+     },
+     {
+      "id": null,
+      "text": "Hợp đồng",
+      "h": 40,
+      "hasId": false
+     },
+     {
+      "id": null,
+      "text": "Tài liệu",
+      "h": 40,
+      "hasId": false
+     }
+    ]
+   },
+   "consoleErrors": [
+    {
+     "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+     "url": "/api/v1/employee/employees/526cec43-72a4-44f7-82bc-c5615080af19/documents",
+     "line": 0
+    }
+   ],
+   "badResponses": [
+    "500 /api/v1/employee/employees/526cec43-72a4-44f7-82bc-c5615080af19/documents"
+   ],
+   "shot": "evidence/followup4-2026-12-21/f03-forms-d/extra/1440x1000/employee-drawer-assignments.png"
+  },
+  "employee-tabs-contracts": {
+   "key": "employee-tabs-contracts",
+   "panelFound": true,
+   "fieldCount": 0,
+   "groups": 0,
+   "footer": null,
+   "scroll": {
+    "scrollMaxed": true,
+    "body": {
+     "scrollTop": 0,
+     "scrollHeight": 879,
+     "clientHeight": 879,
+     "rect": {
+      "x": 757,
+      "y": 109,
+      "w": 671,
+      "h": 879,
+      "right": 1428,
+      "bottom": 988
+     }
+    },
+    "footer": null,
+    "last": {
+     "tag": "button",
+     "id": "employee-drawer-contract-page-prev",
+     "rect": {
+      "x": 1326,
+      "y": 350,
+      "w": 46,
+      "h": 36,
+      "right": 1372,
+      "bottom": 386
+     }
+    },
+    "clearance": null
+   },
+   "extra": {
+    "navButtons": [
+     {
+      "id": null,
+      "text": "Hồ sơ",
+      "h": 40,
+      "hasId": false
+     },
+     {
+      "id": null,
+      "text": "Phân công",
+      "h": 40,
+      "hasId": false
+     },
+     {
+      "id": null,
+      "text": "Hợp đồng",
+      "h": 40,
+      "hasId": false
+     },
+     {
+      "id": null,
+      "text": "Tài liệu",
+      "h": 40,
+      "hasId": false
+     }
+    ]
+   },
+   "consoleErrors": [
+    {
+     "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+     "url": "/api/v1/employee/employees/526cec43-72a4-44f7-82bc-c5615080af19/documents",
+     "line": 0
+    }
+   ],
+   "badResponses": [
+    "500 /api/v1/employee/employees/526cec43-72a4-44f7-82bc-c5615080af19/documents"
+   ],
+   "shot": "evidence/followup4-2026-12-21/f03-forms-d/extra/1440x1000/employee-drawer-contracts.png"
+  },
+  "employee-tabs-documents": {
+   "key": "employee-tabs-documents",
+   "panelFound": true,
+   "fieldCount": 1,
+   "groups": 0,
+   "footer": null,
+   "scroll": {
+    "scrollMaxed": true,
+    "body": {
+     "scrollTop": 0,
+     "scrollHeight": 879,
+     "clientHeight": 879,
+     "rect": {
+      "x": 757,
+      "y": 109,
+      "w": 671,
+      "h": 879,
+      "right": 1428,
+      "bottom": 988
+     }
+    },
+    "footer": null,
+    "last": {
+     "tag": "app-form-actions",
+     "id": null,
+     "rect": {
+      "x": 786,
+      "y": 334,
+      "w": 613,
+      "h": 40,
+      "right": 1399,
+      "bottom": 374
+     }
+    },
+    "clearance": null
+   },
+   "extra": {
+    "navButtons": [
+     {
+      "id": null,
+      "text": "Hồ sơ",
+      "h": 40,
+      "hasId": false
+     },
+     {
+      "id": null,
+      "text": "Phân công",
+      "h": 40,
+      "hasId": false
+     },
+     {
+      "id": null,
+      "text": "Hợp đồng",
+      "h": 40,
+      "hasId": false
+     },
+     {
+      "id": null,
+      "text": "Tài liệu",
+      "h": 40,
+      "hasId": false
+     }
+    ]
+   },
+   "consoleErrors": [
+    {
+     "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+     "url": "/api/v1/employee/employees/526cec43-72a4-44f7-82bc-c5615080af19/documents",
+     "line": 0
+    }
+   ],
+   "badResponses": [
+    "500 /api/v1/employee/employees/526cec43-72a4-44f7-82bc-c5615080af19/documents"
+   ],
+   "shot": "evidence/followup4-2026-12-21/f03-forms-d/extra/1440x1000/employee-drawer-documents.png"
+  },
+  "catalog-item-detail-drawer": {
+   "key": "catalog-item-detail-drawer",
+   "skipped": "no row action"
+  },
+  "catalog-edge-drawer": {
+   "key": "catalog-edge-drawer",
+   "skipped": "no row action"
+  },
+  "catalog-grants-drawer": {
+   "key": "catalog-grants-drawer",
+   "skipped": "not opened: system types have grants disabled; tenant QA type type-menu did not open in automated probe",
+   "shot": null
+  },
+  "catalog-sync-drawer": {
+   "key": "catalog-sync-drawer",
+   "skipped": "not opened: menu item absent for tested types in automated probe",
+   "shot": null
+  },
+  "office-share-popover": {
+   "key": "office-share-popover",
+   "opened": {
+    "hasPop": true,
+    "popClass": "op-share-primary op-rb-pop-trigger",
+    "popText": "Chia sẻ"
+   },
+   "shot": null,
+   "ce": 0,
+   "bad": [],
+   "note": "click on Chia sẻ did not open share menu in automated probe; screenshot removed; share panel requires ERP doc (erpDocId) for permissions list"
+  }
+ }
+}

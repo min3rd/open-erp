@@ -1,0 +1,314 @@
+{
+ "at": "2026-12-21T15:24:01.122Z",
+ "cases": {
+  "employee-tabs-profile": {
+   "key": "employee-tabs-profile",
+   "panelFound": true,
+   "fieldCount": 9,
+   "groups": 0,
+   "footer": null,
+   "scroll": {
+    "scrollMaxed": true,
+    "body": {
+     "scrollTop": 0,
+     "scrollHeight": 879,
+     "clientHeight": 879,
+     "rect": {
+      "x": 757,
+      "y": 109,
+      "w": 671,
+      "h": 879,
+      "right": 1428,
+      "bottom": 988
+     }
+    },
+    "footer": null,
+    "last": {
+     "tag": "app-form-actions",
+     "id": null,
+     "rect": {
+      "x": 773,
+      "y": 809,
+      "w": 639,
+      "h": 32,
+      "right": 1412,
+      "bottom": 841
+     }
+    },
+    "clearance": null
+   },
+   "extra": {
+    "navButtons": [
+     {
+      "id": "employee-drawer-tab-profile",
+      "text": "Hồ sơ",
+      "h": 40,
+      "hasId": true
+     },
+     {
+      "id": "employee-drawer-tab-assignments",
+      "text": "Phân công",
+      "h": 40,
+      "hasId": true
+     },
+     {
+      "id": "employee-drawer-tab-contracts",
+      "text": "Hợp đồng",
+      "h": 40,
+      "hasId": true
+     },
+     {
+      "id": "employee-drawer-tab-documents",
+      "text": "Tài liệu",
+      "h": 40,
+      "hasId": true
+     }
+    ]
+   },
+   "consoleErrors": [],
+   "badResponses": [],
+   "shot": "evidence/followup4d-2026-12-21/f03-forms-d/extra/1440x1000/employee-drawer-profile.png"
+  },
+  "employee-tabs-assignments": {
+   "key": "employee-tabs-assignments",
+   "panelFound": true,
+   "fieldCount": 0,
+   "groups": 0,
+   "footer": null,
+   "scroll": {
+    "scrollMaxed": true,
+    "body": {
+     "scrollTop": 0,
+     "scrollHeight": 879,
+     "clientHeight": 879,
+     "rect": {
+      "x": 757,
+      "y": 109,
+      "w": 671,
+      "h": 879,
+      "right": 1428,
+      "bottom": 988
+     }
+    },
+    "footer": null,
+    "last": {
+     "tag": "button",
+     "id": "employee-drawer-assignment-page-prev",
+     "rect": {
+      "x": 1326,
+      "y": 333,
+      "w": 46,
+      "h": 36,
+      "right": 1372,
+      "bottom": 369
+     }
+    },
+    "clearance": null
+   },
+   "extra": {
+    "navButtons": [
+     {
+      "id": "employee-drawer-tab-profile",
+      "text": "Hồ sơ",
+      "h": 40,
+      "hasId": true
+     },
+     {
+      "id": "employee-drawer-tab-assignments",
+      "text": "Phân công",
+      "h": 40,
+      "hasId": true
+     },
+     {
+      "id": "employee-drawer-tab-contracts",
+      "text": "Hợp đồng",
+      "h": 40,
+      "hasId": true
+     },
+     {
+      "id": "employee-drawer-tab-documents",
+      "text": "Tài liệu",
+      "h": 40,
+      "hasId": true
+     }
+    ]
+   },
+   "consoleErrors": [],
+   "badResponses": [],
+   "shot": "evidence/followup4d-2026-12-21/f03-forms-d/extra/1440x1000/employee-drawer-assignments.png"
+  },
+  "employee-tabs-contracts": {
+   "key": "employee-tabs-contracts",
+   "panelFound": true,
+   "fieldCount": 0,
+   "groups": 0,
+   "footer": null,
+   "scroll": {
+    "scrollMaxed": true,
+    "body": {
+     "scrollTop": 0,
+     "scrollHeight": 879,
+     "clientHeight": 879,
+     "rect": {
+      "x": 757,
+      "y": 109,
+      "w": 671,
+      "h": 879,
+      "right": 1428,
+      "bottom": 988
+     }
+    },
+    "footer": null,
+    "last": {
+     "tag": "button",
+     "id": "employee-drawer-contract-page-prev",
+     "rect": {
+      "x": 1326,
+      "y": 350,
+      "w": 46,
+      "h": 36,
+      "right": 1372,
+      "bottom": 386
+     }
+    },
+    "clearance": null
+   },
+   "extra": {
+    "navButtons": [
+     {
+      "id": "employee-drawer-tab-profile",
+      "text": "Hồ sơ",
+      "h": 40,
+      "hasId": true
+     },
+     {
+      "id": "employee-drawer-tab-assignments",
+      "text": "Phân công",
+      "h": 40,
+      "hasId": true
+     },
+     {
+      "id": "employee-drawer-tab-contracts",
+      "text": "Hợp đồng",
+      "h": 40,
+      "hasId": true
+     },
+     {
+      "id": "employee-drawer-tab-documents",
+      "text": "Tài liệu",
+      "h": 40,
+      "hasId": true
+     }
+    ]
+   },
+   "consoleErrors": [],
+   "badResponses": [],
+   "shot": "evidence/followup4d-2026-12-21/f03-forms-d/extra/1440x1000/employee-drawer-contracts.png"
+  },
+  "employee-tabs-documents": {
+   "key": "employee-tabs-documents",
+   "panelFound": true,
+   "fieldCount": 1,
+   "groups": 0,
+   "footer": null,
+   "scroll": {
+    "scrollMaxed": true,
+    "body": {
+     "scrollTop": 0,
+     "scrollHeight": 879,
+     "clientHeight": 879,
+     "rect": {
+      "x": 757,
+      "y": 109,
+      "w": 671,
+      "h": 879,
+      "right": 1428,
+      "bottom": 988
+     }
+    },
+    "footer": null,
+    "last": {
+     "tag": "app-form-actions",
+     "id": null,
+     "rect": {
+      "x": 786,
+      "y": 334,
+      "w": 613,
+      "h": 32,
+      "right": 1399,
+      "bottom": 366
+     }
+    },
+    "clearance": null
+   },
+   "extra": {
+    "navButtons": [
+     {
+      "id": "employee-drawer-tab-profile",
+      "text": "Hồ sơ",
+      "h": 40,
+      "hasId": true
+     },
+     {
+      "id": "employee-drawer-tab-assignments",
+      "text": "Phân công",
+      "h": 40,
+      "hasId": true
+     },
+     {
+      "id": "employee-drawer-tab-contracts",
+      "text": "Hợp đồng",
+      "h": 40,
+      "hasId": true
+     },
+     {
+      "id": "employee-drawer-tab-documents",
+      "text": "Tài liệu",
+      "h": 40,
+      "hasId": true
+     }
+    ]
+   },
+   "consoleErrors": [],
+   "badResponses": [],
+   "shot": "evidence/followup4d-2026-12-21/f03-forms-d/extra/1440x1000/employee-drawer-documents.png"
+  },
+  "catalog-item-detail-drawer": {
+   "key": "catalog-item-detail-drawer",
+   "skipped": "no row action"
+  },
+  "catalog-edge-drawer": {
+   "key": "catalog-edge-drawer",
+   "skipped": "no row action"
+  },
+  "catalog-grants-drawer": {
+   "key": "catalog-grants-drawer",
+   "panelFound": false,
+   "fieldCount": 5,
+   "groups": 0,
+   "footer": null,
+   "scroll": null,
+   "extra": {
+    "navButtons": []
+   },
+   "consoleErrors": [],
+   "badResponses": [],
+   "shot": "evidence/followup4d-2026-12-21/f03-forms-d/extra/1440x1000/catalog-grants-drawer.png"
+  },
+  "catalog-sync-drawer": {
+   "key": "catalog-sync-drawer",
+   "skipped": "no menu item"
+  },
+  "office-share-popover": {
+   "key": "office-share-popover",
+   "opened": {
+    "hasPop": true,
+    "popClass": "op-share-primary op-rb-pop-trigger",
+    "popText": "Chia sẻ"
+   },
+   "shot": "evidence/followup4d-2026-12-21/f03-forms-d/extra/1440x1000/office-share-popover.png",
+   "ce": 0,
+   "bad": []
+  }
+ }
+}

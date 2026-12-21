@@ -10,6 +10,8 @@ import {
   TabItem,
   TabStripComponent,
   TranslatePipe,
+
+  FormActionsComponent
 } from '@shared';
 import { InventoryApiService, AuditEventDto } from '../core/inventory-api.service';
 import { InventoryErrorMapper } from '../core/inventory-error.mapper';
@@ -20,7 +22,9 @@ import { formatAuditValue } from '../core/inventory-audit-format.util';
 @Component({
   selector: 'app-inventory-audit-drawer',
   standalone: true,
-  imports: [CommonModule, DrawerComponent, SharpButtonComponent, SkeletonComponent, TabStripComponent, TranslatePipe],
+  imports: [CommonModule, DrawerComponent, SharpButtonComponent, SkeletonComponent, TabStripComponent, TranslatePipe,
+    FormActionsComponent
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './inventory-audit-drawer.component.html',
 })

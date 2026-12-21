@@ -9,7 +9,10 @@ import {
   untracked,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { I18nService, SharpButtonComponent, TranslatePipe, entityLabel } from '@shared';
+import { I18nService, SelectOption, SharpButtonComponent, SharpSelectComponent, TranslatePipe, entityLabel ,
+  FilterFieldComponent,
+  FilterToolbarComponent
+} from '@shared';
 import { BinDto, RackDto, ZoneDto } from '../core/inventory-api.service';
 import { InventoryListStateService } from '../core/inventory-list-state.service';
 import { BinFreezeEventLike } from './inventory-location-grid.util';
@@ -23,7 +26,10 @@ import { BinFreezeEventLike } from './inventory-location-grid.util';
 @Component({
   selector: 'app-inventory-location-grid',
   standalone: true,
-  imports: [CommonModule, SharpButtonComponent, TranslatePipe],
+  imports: [CommonModule, SharpButtonComponent, SharpSelectComponent, TranslatePipe,
+    FilterFieldComponent,
+    FilterToolbarComponent
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './inventory-location-grid.component.html',
 })
@@ -45,6 +51,12 @@ export class InventoryLocationGridComponent {
   readonly retry = output<void>();
 
   readonly view = computed<'grid' | 'list'>(() => (this.state.get('view') === 'list' ? 'list' : 'grid'));
+
+  readonly zoneOptions = computed<SelectOption[]>(() => this.zones().map((zone) => ({
+    id: 'inventory-location-grid-filter-zone-option-' + zone.id,
+    value: zone.id,
+    label: `${zone.code}${zone.name && zone.name !== zone.code ? ' - ' + zone.name : ''}`,
+  })));
 
   readonly activeZone = computed<ZoneDto | null>(() => {
     const zones = this.zones();
@@ -152,6 +164,10 @@ export class InventoryLocationGridComponent {
 
   onZoneChange(event: Event): void {
     const value = (event.target as HTMLSelectElement).value;
+    this.state.patch({ zone: value || null, gridBin: null });
+  }
+
+  onZoneSelect(value: string): void {
     this.state.patch({ zone: value || null, gridBin: null });
   }
 

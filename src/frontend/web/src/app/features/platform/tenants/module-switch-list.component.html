@@ -1,18 +1,23 @@
 <div id="platform-tenant-modules-screen" class="space-y-2 rounded-container border border-default p-2">
-  <div class="flex flex-wrap items-end justify-between gap-1.5">
-    <div class="text-[10px] font-semibold uppercase tracking-wider text-muted">
-      {{ 'MODULE_ADMIN_TENANT_MODULES_TITLE' | translate }}
-    </div>
-    <div class="w-40 [&_select]:min-h-10 sm:[&_select]:min-h-0">
+  <div class="text-[10px] font-semibold uppercase tracking-wider text-muted">
+    {{ 'MODULE_ADMIN_TENANT_MODULES_TITLE' | translate }}
+  </div>
+  <app-filter-toolbar hostId="platform-tenant-modules-filters" columns="1">
+    <app-filter-field
+      fieldId="platform-tenant-modules-filter-status-field"
+      labelKey="MODULE_ADMIN_COL_STATUS"
+      labelId="platform-tenant-modules-filter-status-label"
+      forId="platform-tenant-modules-filter-status"
+    >
       <app-sharp-select
         [inputId]="'platform-tenant-modules-filter-status'"
-        [label]="'MODULE_ADMIN_COL_STATUS' | translate"
         [options]="statusOptions"
         [value]="statusFilter()"
+        [reserveErrorSpace]="false"
         (valueChange)="setStatusFilter($event)"
       />
-    </div>
-  </div>
+    </app-filter-field>
+  </app-filter-toolbar>
 
   @if (toastMessage()) {
     <div id="platform-tenant-modules-toast" role="status" aria-live="polite" class="flex items-center justify-between gap-2 rounded-container border border-emerald-300 bg-emerald-50 px-2 py-1.5 text-[11px] text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300">
@@ -142,18 +147,22 @@
         </div>
 
         <div drawer-footer>
-          <app-sharp-button [buttonId]="'platform-tenant-modules-drawer-cancel'" [variant]="variantSecondary" (clicked)="closeToggleDrawer()">
-            {{ 'MODULE_ADMIN_DRAWER_CANCEL' | translate }}
-          </app-sharp-button>
-          <app-sharp-button
-            [buttonId]="'platform-tenant-modules-drawer-confirm'"
-            [loading]="saving()"
-            [disabled]="!canManage()"
-            [title]="!canManage() ? ('MODULE_ADMIN_NO_PERMISSION' | translate) : ''"
-            (clicked)="confirmToggle()"
-          >
-            {{ 'MODULE_ADMIN_DRAWER_CONFIRM' | translate }}
-          </app-sharp-button>
+          <app-form-actions actionsId="platform-tenant-modules-drawer-actions">
+            <app-sharp-button size="sm" shape="sharp" variant="outline" [buttonId]="'platform-tenant-modules-drawer-cancel'" (clicked)="closeToggleDrawer()">
+              {{ 'MODULE_ADMIN_DRAWER_CANCEL' | translate }}
+            </app-sharp-button>
+            <app-sharp-button
+              size="sm"
+              shape="sharp"
+              [buttonId]="'platform-tenant-modules-drawer-confirm'"
+              [loading]="saving()"
+              [disabled]="!canManage()"
+              [title]="!canManage() ? ('MODULE_ADMIN_NO_PERMISSION' | translate) : ''"
+              (clicked)="confirmToggle()"
+            >
+              {{ 'MODULE_ADMIN_DRAWER_CONFIRM' | translate }}
+            </app-sharp-button>
+          </app-form-actions>
         </div>
       </app-drawer>
     }
@@ -198,9 +207,11 @@
         </div>
 
         <div drawer-footer>
-          <app-sharp-button [buttonId]="'platform-tenant-modules-drawer-detail-dismiss'" [variant]="variantSecondary" (clicked)="closeDetailDrawer()">
-            {{ 'MODULE_ADMIN_DRAWER_CLOSE' | translate }}
-          </app-sharp-button>
+          <app-form-actions actionsId="platform-tenant-modules-drawer-detail-actions">
+            <app-sharp-button size="sm" shape="sharp" variant="outline" [buttonId]="'platform-tenant-modules-drawer-detail-dismiss'" (clicked)="closeDetailDrawer()">
+              {{ 'MODULE_ADMIN_DRAWER_CLOSE' | translate }}
+            </app-sharp-button>
+          </app-form-actions>
         </div>
       </app-drawer>
     }

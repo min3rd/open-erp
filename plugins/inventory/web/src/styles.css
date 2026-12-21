@@ -205,24 +205,23 @@ app-inventory-plugin-shell {
     font-weight: 500;
   }
 
-  /* DES-UI §11.10.2: give the data region its height back on /stock — collapse
-     the 5 stat cards and the section bar, and make the filter row a single
-     horizontal scroll strip. /warehouses keeps its existing readable layout. */
+  /* DES-UI §11.10.2: keep the decorative data-view blocks hidden on mobile. */
   .inventory-embed .inventory-stats,
   .inventory-embed .inventory-section-bar {
     display: none;
   }
-  .inventory-embed .inventory-filters {
-    display: flex;
-    flex-wrap: nowrap;
-    align-items: flex-end;
-    gap: 0.5rem;
-    overflow-x: auto;
-    padding: 0.5rem;
+
+  /* BUG-802: mobile filters collapse by default so the table keeps a usable
+     scroll region (>=200px at 390x844); the stable toggle (?filters=1) opens
+     the same single-column filter field stack measured by matrix C/D. */
+  .inventory-embed .inventory-filters-collapsed {
+    display: none;
   }
-  .inventory-embed .inventory-filter-field {
-    flex: 0 0 auto;
-    min-width: 9rem;
+  /* Inventory toolbar fields never render inline errors; dropping the empty
+     18px message row keeps the expanded mobile toolbar compact. `app-filter-field`
+     renders its root <div> then the message <p>, so target the direct child. */
+  .inventory-embed app-filter-toolbar app-filter-field > div > p {
+    display: none;
   }
   /* Fade the right edge of the scrollable tab strip so the last tab is
      discoverable by swiping. The tab itself stays fully clickable. */
@@ -477,7 +476,10 @@ app-inventory-nav {
 /* Low viewport height (dev tools docked, landscape phone, small windows): use
    the mobile compaction pattern on every width — drop the decorative stats /
    section bar, one horizontally scrollable filter row, compact top chrome and
-   footer padding — so the sticky table + footer stay inside the Core main. */
+   footer padding — so the sticky table + footer stay inside the Core main.
+   BUG-783: the shared app-page-header/app-filter-toolbar/app-filter-field
+   components replaced the legacy .inventory-dv-toolbar/.inventory-filters
+   markup, so the selectors target the wrapper classes added in the template. */
 @media (max-height: 640px) {
   .inventory-embed .inventory-stats,
   .inventory-embed .inventory-section-bar {
@@ -490,56 +492,53 @@ app-inventory-nav {
     padding-bottom: 0;
   }
 
-  .inventory-embed .inventory-warehouse-context {
-    flex-wrap: nowrap;
-    align-items: center;
+  .inventory-embed .inventory-dv-toolbar header {
     padding-top: 0;
     padding-bottom: 0;
   }
 
-  .inventory-embed .inventory-warehouse-context > span:first-child {
-    min-width: 0;
-    flex: 1 1 auto;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+  /* Warehouse context + data-view toolbars become a single compact row. */
+  .inventory-embed app-filter-toolbar > section {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding: 0.125rem 0.5rem;
   }
 
-  .inventory-embed .inventory-warehouse-context > select {
-    flex: 0 0 auto;
-  }
-
-  .inventory-embed .inventory-dv-toolbar {
-    align-items: center;
-    padding-top: 0;
-    padding-bottom: 0;
-  }
-
-  /* Breadcrumb/subtitle repeat the title and are decorative; hide them so the
-     toolbar keeps only its title + actions on short viewports. */
-  .inventory-embed .inventory-dv-breadcrumb,
-  .inventory-embed .inventory-dv-subtitle {
+  .inventory-embed app-filter-toolbar app-filter-field > div > p {
     display: none;
   }
 
-  .inventory-embed .inventory-filters {
+  .inventory-embed .inventory-warehouse-context > section > div:first-child {
     display: flex;
     flex-wrap: nowrap;
-    align-items: flex-end;
-    gap: 0.5rem;
-    overflow-x: auto;
-    padding: 0.25rem 0.5rem;
+    align-items: flex-start;
   }
 
-  .inventory-embed .inventory-filter-field {
+  .inventory-embed .inventory-warehouse-context app-filter-field {
     flex: 0 0 auto;
+    width: 12rem;
+  }
+
+  /* Filters: one horizontally scrollable row of fixed-width fields. */
+  .inventory-embed .inventory-dv-filters > section > div:first-child {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    gap: 0.5rem;
+    overflow-x: auto;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .inventory-embed .inventory-dv-filters app-filter-field {
+    flex: 0 0 auto;
+    width: 10.5rem;
     min-width: 9rem;
   }
 
-  /* Keep filter labels readable at 12px but not 40px tall (only interactive
-     controls keep their >=40px touch floor). */
-  .inventory-embed .inventory-filter-label {
-    min-height: 1rem;
+  .inventory-embed .inventory-dv-filters > section > div:last-child {
+    padding-top: 1.25rem;
   }
 
   .inventory-embed .inventory-data-view-footer {

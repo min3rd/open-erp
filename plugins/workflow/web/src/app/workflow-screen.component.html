@@ -1,33 +1,25 @@
 <section class="flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-surface-muted text-xs text-ink">
-  <!-- Workspace Header -->
-  <header class="border-b border-default bg-surface px-4 py-4 sm:px-6">
-    <div class="flex flex-wrap items-start justify-between gap-3">
-      <div class="min-w-0">
-        <div class="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted">
-          <app-icon [hostId]="'workflow-screen-icon-1'" name="grid" size="sm" [decorative]="true" />
-          <span>{{ 'PLUGIN_WORKFLOW_WORKSPACE' | translate }}</span>
-        </div>
-        <div class="flex items-center gap-1.5">
-          <h1 class="mt-1 text-lg font-semibold tracking-tight text-ink">{{ 'PLUGIN_WORKFLOW_TITLE' | translate }}</h1>
-          <span class="inline-flex cursor-help text-muted hover:text-ink" [title]="'PLUGIN_WORKFLOW_SUBTITLE' | translate">
-            <app-icon [hostId]="'workflow-screen-icon-2'" name="help-circle" size="xs" [decorative]="true" />
-          </span>
-        </div>
-      </div>
-      <div class="flex flex-wrap items-center gap-2">
-        @if (canManageFlows()) {
-          <app-sharp-button [buttonId]="'workflow-screen-btn-1'" size="sm" shape="sharp" (clicked)="startCreateFlow()">
-            <span class="inline-flex items-center gap-1"><app-icon [hostId]="'workflow-screen-icon-3'" name="plus" size="sm" [decorative]="true" />{{ 'PLUGIN_WORKFLOW_NEW_FLOW' | translate }}</span>
-          </app-sharp-button>
-        }
-        <app-sharp-button [buttonId]="'workflow-screen-btn-2'" variant="ghost" size="sm" shape="sharp" (clicked)="loadInbox(); loadFlows(); loadRuns()">
-          <span class="inline-flex items-center gap-1"><app-icon [hostId]="'workflow-screen-icon-4'" name="refresh-cw" size="sm" [decorative]="true" />{{ 'COMMON_REFRESH' | translate }}</span>
+  <app-page-header
+    hostId="workflow-screen-header"
+    titleId="workflow-screen-title"
+    titleKey="PLUGIN_WORKFLOW_TITLE"
+    infoTooltipKey="PLUGIN_WORKFLOW_SUBTITLE"
+    infoTooltipId="workflow-screen-info"
+  >
+    <div page-header-actions class="flex flex-wrap items-center gap-1">
+      @if (canManageFlows()) {
+        <app-sharp-button [buttonId]="'workflow-screen-btn-1'" size="sm" shape="sharp" (clicked)="startCreateFlow()">
+          <span class="inline-flex items-center gap-1"><app-icon [hostId]="'workflow-screen-icon-3'" name="plus" size="sm" [decorative]="true" />{{ 'PLUGIN_WORKFLOW_NEW_FLOW' | translate }}</span>
         </app-sharp-button>
-      </div>
+      }
+      <app-sharp-button [buttonId]="'workflow-screen-btn-2'" variant="ghost" size="sm" shape="sharp" (clicked)="loadInbox(); loadFlows(); loadRuns()">
+        <span class="inline-flex items-center gap-1"><app-icon [hostId]="'workflow-screen-icon-4'" name="refresh-cw" size="sm" [decorative]="true" />{{ 'COMMON_REFRESH' | translate }}</span>
+      </app-sharp-button>
     </div>
+  </app-page-header>
 
-    <!-- 4-Card KPI Row -->
-    <div class="mt-3 grid grid-cols-2 gap-2 xl:grid-cols-4">
+  <div class="shrink-0 border-b border-default bg-surface px-2 py-2 sm:px-3">
+    <div class="grid grid-cols-2 gap-1.5 xl:grid-cols-4">
       <div class="border border-default bg-surface p-2.5" [title]="'PLUGIN_WORKFLOW_KPI_TOTAL_HINT' | translate">
         <div class="flex items-center justify-between gap-2 text-[10px] font-semibold uppercase tracking-wider text-muted">
           <span>{{ 'PLUGIN_WORKFLOW_KPI_TOTAL' | translate }}</span>
@@ -57,7 +49,7 @@
         <p class="mt-1 text-xl font-semibold leading-none text-emerald-600 dark:text-emerald-400">{{ activeFlowCount() }}</p>
       </div>
     </div>
-  </header>
+  </div>
 
   <!-- Navigation Tab Strip -->
   <nav class="flex gap-1 overflow-x-auto border-b border-default bg-surface px-3 sm:px-5" [attr.aria-label]="'PLUGIN_WORKFLOW_TITLE' | translate">
@@ -106,8 +98,37 @@
     @switch (tab()) {
       <!-- ============================ INBOX TAB ============================ -->
       @case ('inbox') {
-        <div class="flex shrink-0 flex-wrap items-center justify-between gap-2 border border-default bg-surface p-2">
-          <div class="flex flex-wrap items-center gap-2">
+        <app-filter-toolbar hostId="workflow-screen-inbox-filters" columns="3">
+          <app-filter-field
+            fieldId="workflow-screen-inbox-filter-search-field"
+            labelKey="COMMON_SEARCH"
+            labelId="workflow-screen-inbox-filter-search-label"
+            forId="workflow-screen-inp-1"
+          >
+            <app-sharp-input
+              [inputId]="'workflow-screen-inp-1'"
+              type="search"
+              [placeholder]="'PLUGIN_WORKFLOW_SEARCH_TASKS' | translate"
+              [value]="taskSearch()"
+              [reserveErrorSpace]="false"
+              (valueChange)="taskSearch.set($event)"
+            />
+          </app-filter-field>
+          <app-filter-field
+            fieldId="workflow-screen-inbox-filter-status-field"
+            labelKey="PLUGIN_WORKFLOW_STATUS"
+            labelId="workflow-screen-inbox-filter-status-label"
+            forId="workflow-screen-sel-1"
+          >
+            <app-sharp-select
+              [inputId]="'workflow-screen-sel-1'"
+              [options]="statusOptions"
+              [value]="statusFilter()"
+              [reserveErrorSpace]="false"
+              (valueChange)="statusFilter.set($event)"
+            />
+          </app-filter-field>
+          <div filter-actions>
             <div class="inline-flex">
               <app-sharp-button
                 [buttonId]="'workflow-screen-btn-3'"
@@ -128,32 +149,16 @@
                 {{ 'PLUGIN_WORKFLOW_SCOPE_ALL' | translate }}
               </app-sharp-button>
             </div>
-            <div class="w-64 max-w-full">
-              <app-sharp-input
-                [inputId]="'workflow-screen-inp-1'"
-                [placeholder]="'PLUGIN_WORKFLOW_SEARCH_TASKS' | translate"
-                [value]="taskSearch()"
-                (valueChange)="taskSearch.set($event)"
-              />
-            </div>
-            <div class="w-44">
-              <app-sharp-select
-                [inputId]="'workflow-screen-sel-1'"
-                [options]="statusOptions"
-                [value]="statusFilter()"
-                (valueChange)="statusFilter.set($event)"
-              />
-            </div>
-          </div>
-          <div class="flex items-center gap-3">
-            <span class="font-mono text-[10px] uppercase tracking-wider text-muted">
+            <span class="self-center font-mono text-[10px] uppercase tracking-wider text-muted">
               {{ filteredTasks().length }} / {{ tasks().length }}
             </span>
-            <span class="text-[10px] text-muted">
-              {{ 'PLUGIN_WORKFLOW_SIGNED_IN_AS' | translate }}:
-              <strong class="text-ink">{{ context?.user?.name || context?.user?.email || userLabel(actorId()) }}</strong>
-            </span>
           </div>
+        </app-filter-toolbar>
+        <div class="flex shrink-0 flex-wrap items-center justify-end gap-2 text-[10px] text-muted">
+          <span>
+            {{ 'PLUGIN_WORKFLOW_SIGNED_IN_AS' | translate }}:
+            <strong class="text-ink">{{ context?.user?.name || context?.user?.email || userLabel(actorId()) }}</strong>
+          </span>
         </div>
 
         <app-table
@@ -205,32 +210,45 @@
 
       <!-- ============================ FLOWS TAB ============================ -->
       @case ('flows') {
-        <div class="flex shrink-0 flex-wrap items-center justify-between gap-2 border border-default bg-surface p-2">
-          <div class="flex flex-wrap items-center gap-2">
-            <div class="w-64 max-w-full">
-              <app-sharp-input
-                [inputId]="'workflow-screen-inp-2'"
-                [placeholder]="'PLUGIN_WORKFLOW_SEARCH_FLOWS' | translate"
-                [value]="flowSearch()"
-                (valueChange)="flowSearch.set($event)"
-              />
-            </div>
-            <div class="w-44">
-              <app-sharp-select
-                [inputId]="'workflow-screen-sel-2'"
-                [options]="flowStatusOptions"
-                [value]="statusFilter()"
-                (valueChange)="statusFilter.set($event)"
-              />
-            </div>
+        <app-filter-toolbar hostId="workflow-screen-flows-filters" columns="3">
+          <app-filter-field
+            fieldId="workflow-screen-flows-filter-search-field"
+            labelKey="COMMON_SEARCH"
+            labelId="workflow-screen-flows-filter-search-label"
+            forId="workflow-screen-inp-2"
+          >
+            <app-sharp-input
+              [inputId]="'workflow-screen-inp-2'"
+              type="search"
+              [placeholder]="'PLUGIN_WORKFLOW_SEARCH_FLOWS' | translate"
+              [value]="flowSearch()"
+              [reserveErrorSpace]="false"
+              (valueChange)="flowSearch.set($event)"
+            />
+          </app-filter-field>
+          <app-filter-field
+            fieldId="workflow-screen-flows-filter-status-field"
+            labelKey="PLUGIN_WORKFLOW_STATUS"
+            labelId="workflow-screen-flows-filter-status-label"
+            forId="workflow-screen-sel-2"
+          >
+            <app-sharp-select
+              [inputId]="'workflow-screen-sel-2'"
+              [options]="flowStatusOptions"
+              [value]="statusFilter()"
+              [reserveErrorSpace]="false"
+              (valueChange)="statusFilter.set($event)"
+            />
+          </app-filter-field>
+          <div filter-actions>
+            <span class="self-center font-mono text-[10px] uppercase tracking-wider text-muted">
+              {{ filteredDefinitions().length }} / {{ definitions().length }}
+            </span>
             <app-sharp-button [buttonId]="'workflow-screen-btn-6'" size="sm" variant="ghost" [shape]="'sharp'" (clicked)="loadFlows()">
               <span class="inline-flex items-center gap-1"><app-icon [hostId]="'workflow-screen-icon-12'" name="refresh-cw" [size]="'sm'" [decorative]="true" />{{ 'COMMON_REFRESH' | translate }}</span>
             </app-sharp-button>
           </div>
-          <span class="font-mono text-[10px] uppercase tracking-wider text-muted">
-            {{ filteredDefinitions().length }} / {{ definitions().length }}
-          </span>
-        </div>
+        </app-filter-toolbar>
 
         <app-table
           class="flex min-h-0 flex-1 flex-col"
@@ -290,104 +308,104 @@
       @case ('builder') {
         <div class="op-wf-tab flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overflow-x-hidden">
           <!-- Top Studio Bar -->
-          <div class="flex shrink-0 flex-wrap items-end justify-between gap-2 border border-default bg-surface p-2">
-            <div class="flex flex-wrap items-end gap-2">
-              <div class="w-56">
-                <app-sharp-input
-                  [inputId]="'workflow-screen-inp-3'"
-                  [label]="'PLUGIN_WORKFLOW_KEY' | translate"
-                  [value]="flowKey()"
-                  (valueChange)="flowKey.set($event); dirty.set(true)"
-                />
-              </div>
-              <div class="w-44">
-                <app-sharp-select
-                  [inputId]="'workflow-screen-sel-3'"
-                  [label]="'PLUGIN_WORKFLOW_NODE_TYPE' | translate"
-                  [options]="typeOptions"
-                  [value]="addNodeType()"
-                  (valueChange)="addNodeType.set($any($event))"
-                />
-              </div>
-              <app-sharp-button [buttonId]="'workflow-screen-btn-11'" size="sm" variant="outline" [shape]="'sharp'" (clicked)="addNode(addNodeType())">
-                <span class="inline-flex items-center gap-1"><app-icon [hostId]="'workflow-screen-icon-14'" name="plus" [size]="'sm'" [decorative]="true" />{{ 'PLUGIN_WORKFLOW_ADD_NODE' | translate }}</span>
-              </app-sharp-button>
+          <div class="flex shrink-0 flex-col gap-1.5 border border-default bg-surface p-2">
+            <app-form-grid gridId="workflow-screen-builder-form-grid" columns="2">
+              <app-sharp-input
+                [inputId]="'workflow-screen-inp-3'"
+                [label]="'PLUGIN_WORKFLOW_KEY' | translate"
+                [value]="flowKey()"
+                (valueChange)="flowKey.set($event); dirty.set(true)"
+              />
+              <app-sharp-select
+                [inputId]="'workflow-screen-sel-3'"
+                [label]="'PLUGIN_WORKFLOW_NODE_TYPE' | translate"
+                [options]="typeOptions"
+                [value]="addNodeType()"
+                (valueChange)="addNodeType.set($any($event))"
+              />
+            </app-form-grid>
+            <app-form-actions actionsId="workflow-screen-builder-actions" align="between">
+              <div class="flex flex-wrap items-center gap-1">
+                <app-sharp-button [buttonId]="'workflow-screen-btn-11'" size="sm" variant="outline" [shape]="'sharp'" (clicked)="addNode(addNodeType())">
+                  <span class="inline-flex items-center gap-1"><app-icon [hostId]="'workflow-screen-icon-14'" name="plus" [size]="'sm'" [decorative]="true" />{{ 'PLUGIN_WORKFLOW_ADD_NODE' | translate }}</span>
+                </app-sharp-button>
 
-              <!-- Graph Orientation & Auto-Align Controls -->
-              <div class="inline-flex border border-default bg-surface-muted p-0.5">
-                <app-sharp-button
-                  [buttonId]="'workflow-screen-btn-12'"
-                  size="sm"
-                  [variant]="graphDirection() === 'LR' ? 'primary' : 'ghost'"
-                  [shape]="'sharp'"
-                  (clicked)="graphDirection.set('LR'); autoAlignGraph()"
-                >
-                  {{ 'PLUGIN_WORKFLOW_GRAPH_LR' | translate }}
+                <!-- Graph Orientation & Auto-Align Controls -->
+                <div class="inline-flex border border-default bg-surface-muted p-0.5">
+                  <app-sharp-button
+                    [buttonId]="'workflow-screen-btn-12'"
+                    size="sm"
+                    [variant]="graphDirection() === 'LR' ? 'primary' : 'ghost'"
+                    [shape]="'sharp'"
+                    (clicked)="graphDirection.set('LR'); autoAlignGraph()"
+                  >
+                    {{ 'PLUGIN_WORKFLOW_GRAPH_LR' | translate }}
+                  </app-sharp-button>
+                  <app-sharp-button
+                    [buttonId]="'workflow-screen-btn-13'"
+                    size="sm"
+                    [variant]="graphDirection() === 'TB' ? 'primary' : 'ghost'"
+                    [shape]="'sharp'"
+                    (clicked)="graphDirection.set('TB'); autoAlignGraph()"
+                  >
+                    {{ 'PLUGIN_WORKFLOW_GRAPH_TB' | translate }}
+                  </app-sharp-button>
+                </div>
+                <app-sharp-button [buttonId]="'workflow-screen-btn-14'" size="sm" variant="ghost" [shape]="'sharp'" (clicked)="autoAlignGraph()">
+                  <span class="inline-flex items-center gap-1"><app-icon [hostId]="'workflow-screen-icon-15'" name="refresh-cw" size="sm" [decorative]="true" />{{ 'PLUGIN_WORKFLOW_AUTO_ALIGN' | translate }}</span>
                 </app-sharp-button>
-                <app-sharp-button
-                  [buttonId]="'workflow-screen-btn-13'"
-                  size="sm"
-                  [variant]="graphDirection() === 'TB' ? 'primary' : 'ghost'"
-                  [shape]="'sharp'"
-                  (clicked)="graphDirection.set('TB'); autoAlignGraph()"
-                >
-                  {{ 'PLUGIN_WORKFLOW_GRAPH_TB' | translate }}
+
+                <!-- Undo / Redo Controls -->
+                <div class="inline-flex border border-default bg-surface-muted p-0.5">
+                  <app-sharp-button
+                    [buttonId]="'workflow-screen-btn-15'"
+                    size="sm"
+                    variant="ghost"
+                    [shape]="'sharp'"
+                    [disabled]="!canUndo()"
+                    [title]="('PLUGIN_WORKFLOW_UNDO' | translate) + ' (Ctrl+Z)'"
+                    (clicked)="undo()"
+                  >
+                    <span class="inline-flex items-center gap-1">
+                      <app-icon [hostId]="'workflow-screen-icon-16'" name="corner-up-left" size="sm" [decorative]="true" />
+                      <span class="hidden md:inline">{{ 'PLUGIN_WORKFLOW_UNDO' | translate }}</span>
+                    </span>
+                  </app-sharp-button>
+                  <app-sharp-button
+                    [buttonId]="'workflow-screen-btn-16'"
+                    size="sm"
+                    variant="ghost"
+                    [shape]="'sharp'"
+                    [disabled]="!canRedo()"
+                    [title]="('PLUGIN_WORKFLOW_REDO' | translate) + ' (Ctrl+Y)'"
+                    (clicked)="redo()"
+                  >
+                    <span class="inline-flex items-center gap-1">
+                      <app-icon [hostId]="'workflow-screen-icon-17'" name="corner-up-right" size="sm" [decorative]="true" />
+                      <span class="hidden md:inline">{{ 'PLUGIN_WORKFLOW_REDO' | translate }}</span>
+                    </span>
+                  </app-sharp-button>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-1">
+                @if (savedDefinitionId()) {
+                  <app-badge [badgeId]="'workflow-screen-badge-4'" variant="info" [shape]="'sharp'">{{ 'PLUGIN_WORKFLOW_SAVED_DRAFT' | translate }}</app-badge>
+                }
+                @if (dirty()) {
+                  <app-badge [badgeId]="'workflow-screen-badge-5'" variant="warning" [shape]="'sharp'">{{ 'PLUGIN_WORKFLOW_UNSAVED' | translate }}</app-badge>
+                }
+                <app-sharp-button [buttonId]="'workflow-screen-btn-17'" size="sm" variant="ghost" [shape]="'sharp'" (clicked)="setTab('flows')">
+                  {{ 'PLUGIN_WORKFLOW_BACK_TO_FLOWS' | translate }}
+                </app-sharp-button>
+                <app-sharp-button [buttonId]="'workflow-screen-btn-18'" size="sm" variant="primary" [shape]="'sharp'" [loading]="busy()" (clicked)="saveFlow()">
+                  <span class="inline-flex items-center gap-1"><app-icon [hostId]="'workflow-screen-icon-18'" name="check" size="sm" [decorative]="true" />{{ 'COMMON_SAVE' | translate }}</span>
+                </app-sharp-button>
+                <app-sharp-button [buttonId]="'workflow-screen-btn-19'" size="sm" variant="outline" [shape]="'sharp'" [disabled]="!savedDefinitionId()" (clicked)="publishSaved()">
+                  <span class="inline-flex items-center gap-1"><app-icon [hostId]="'workflow-screen-icon-19'" name="upload" size="sm" [decorative]="true" />{{ 'PLUGIN_WORKFLOW_PUBLISH' | translate }}</span>
                 </app-sharp-button>
               </div>
-              <app-sharp-button [buttonId]="'workflow-screen-btn-14'" size="sm" variant="ghost" [shape]="'sharp'" (clicked)="autoAlignGraph()">
-                <span class="inline-flex items-center gap-1"><app-icon [hostId]="'workflow-screen-icon-15'" name="refresh-cw" size="sm" [decorative]="true" />{{ 'PLUGIN_WORKFLOW_AUTO_ALIGN' | translate }}</span>
-              </app-sharp-button>
-
-              <!-- Undo / Redo Controls -->
-              <div class="inline-flex border border-default bg-surface-muted p-0.5">
-                <app-sharp-button
-                  [buttonId]="'workflow-screen-btn-15'"
-                  size="sm"
-                  variant="ghost"
-                  [shape]="'sharp'"
-                  [disabled]="!canUndo()"
-                  [title]="('PLUGIN_WORKFLOW_UNDO' | translate) + ' (Ctrl+Z)'"
-                  (clicked)="undo()"
-                >
-                  <span class="inline-flex items-center gap-1">
-                    <app-icon [hostId]="'workflow-screen-icon-16'" name="corner-up-left" size="sm" [decorative]="true" />
-                    <span class="hidden md:inline">{{ 'PLUGIN_WORKFLOW_UNDO' | translate }}</span>
-                  </span>
-                </app-sharp-button>
-                <app-sharp-button
-                  [buttonId]="'workflow-screen-btn-16'"
-                  size="sm"
-                  variant="ghost"
-                  [shape]="'sharp'"
-                  [disabled]="!canRedo()"
-                  [title]="('PLUGIN_WORKFLOW_REDO' | translate) + ' (Ctrl+Y)'"
-                  (clicked)="redo()"
-                >
-                  <span class="inline-flex items-center gap-1">
-                    <app-icon [hostId]="'workflow-screen-icon-17'" name="corner-up-right" size="sm" [decorative]="true" />
-                    <span class="hidden md:inline">{{ 'PLUGIN_WORKFLOW_REDO' | translate }}</span>
-                  </span>
-                </app-sharp-button>
-              </div>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-1">
-              @if (savedDefinitionId()) {
-                <app-badge [badgeId]="'workflow-screen-badge-4'" variant="info" [shape]="'sharp'">{{ 'PLUGIN_WORKFLOW_SAVED_DRAFT' | translate }}</app-badge>
-              }
-              @if (dirty()) {
-                <app-badge [badgeId]="'workflow-screen-badge-5'" variant="warning" [shape]="'sharp'">{{ 'PLUGIN_WORKFLOW_UNSAVED' | translate }}</app-badge>
-              }
-              <app-sharp-button [buttonId]="'workflow-screen-btn-17'" size="sm" variant="ghost" [shape]="'sharp'" (clicked)="setTab('flows')">
-                {{ 'PLUGIN_WORKFLOW_BACK_TO_FLOWS' | translate }}
-              </app-sharp-button>
-              <app-sharp-button [buttonId]="'workflow-screen-btn-18'" size="sm" variant="primary" [shape]="'sharp'" [loading]="busy()" (clicked)="saveFlow()">
-                <span class="inline-flex items-center gap-1"><app-icon [hostId]="'workflow-screen-icon-18'" name="check" size="sm" [decorative]="true" />{{ 'COMMON_SAVE' | translate }}</span>
-              </app-sharp-button>
-              <app-sharp-button [buttonId]="'workflow-screen-btn-19'" size="sm" variant="outline" [shape]="'sharp'" [disabled]="!savedDefinitionId()" (clicked)="publishSaved()">
-                <span class="inline-flex items-center gap-1"><app-icon [hostId]="'workflow-screen-icon-19'" name="upload" size="sm" [decorative]="true" />{{ 'PLUGIN_WORKFLOW_PUBLISH' | translate }}</span>
-              </app-sharp-button>
-            </div>
+            </app-form-actions>
           </div>
 
           <!-- Split Studio: [Visual Node Flowchart Canvas with SVG Connectors] | [Right Step Property & User/Role Picker Inspector] -->
@@ -634,20 +652,19 @@
                     (valueChange)="updateNode({ name: $event })"
                   />
 
-                  <div class="flex items-end gap-1">
-                    <div class="min-w-0 flex-1">
-                      <app-sharp-input
-                        [inputId]="'workflow-screen-inp-5'"
-                        [label]="'PLUGIN_WORKFLOW_NODE_ID' | translate"
-                        [value]="node.id"
-                        [required]="true"
-                        (valueChange)="renameNodeId(node.id, $event)"
-                      />
-                    </div>
-                    <app-sharp-button [buttonId]="'workflow-screen-btn-20'" size="sm" variant="outline" [shape]="'sharp'" (clicked)="autoGenerateNodeIdFromName()">
+                  <app-input-group hostId="workflow-screen-node-id-group">
+                    <app-sharp-input
+                      class="min-w-0 flex-1"
+                      [inputId]="'workflow-screen-inp-5'"
+                      [label]="'PLUGIN_WORKFLOW_NODE_ID' | translate"
+                      [value]="node.id"
+                      [required]="true"
+                      (valueChange)="renameNodeId(node.id, $event)"
+                    />
+                    <app-sharp-button input-group-action [buttonId]="'workflow-screen-btn-20'" size="sm" variant="outline" [shape]="'sharp'" (clicked)="autoGenerateNodeIdFromName()">
                       {{ 'PLUGIN_WORKFLOW_AUTO_ID' | translate }}
                     </app-sharp-button>
-                  </div>
+                  </app-input-group>
 
                   <app-sharp-select
                     [inputId]="'workflow-screen-sel-4'"
@@ -659,17 +676,15 @@
 
                   <!-- Interactive Next Steps Connector Picker (Chips + Select Dropdown) -->
                   @if (node.type !== 'END') {
-                    <div class="space-y-1.5 border-t border-default pt-2">
-                      <label class="block text-[10px] font-semibold uppercase tracking-wider text-muted">
-                        {{ 'PLUGIN_WORKFLOW_NEXT_NODES' | translate }}
-                      </label>
+                    <app-form-section sectionId="workflow-screen-node-next-section" titleKey="PLUGIN_WORKFLOW_NEXT_NODES" class="border-t border-default pt-2">
                       <div class="flex flex-wrap gap-1">
                         @for (targetId of nextIds(node); track targetId) {
                           <span class="inline-flex items-center gap-1 border border-accent/60 bg-surface-muted px-2 py-0.5 text-[11px] font-medium">
                             <span>→ {{ nodeLabelById(targetId) }}</span>
                             <button
                               type="button"
-                              class="text-muted hover:text-red-600"
+                              class="inline-flex h-8 w-8 items-center justify-center text-muted hover:text-red-600 max-sm:min-h-10 max-sm:min-w-10"
+                              [attr.aria-label]="'COMMON_REMOVE' | translate"
                               (click)="removeNextTargetFromSelected(targetId)"
                             >
                               ×
@@ -682,12 +697,14 @@
                       @if (nextOptions().length > 1) {
                         <app-sharp-select
                           [inputId]="'workflow-screen-sel-5'"
+                          [ariaLabel]="'PLUGIN_WORKFLOW_NEXT_NODES' | translate"
+                          [reserveErrorSpace]="false"
                           [options]="nextOptions()"
                           [value]="''"
                           (valueChange)="addNextTargetToSelected($event)"
                         />
                       }
-                    </div>
+                    </app-form-section>
                   }
 
                   @if (node.type === 'END') {
@@ -701,135 +718,144 @@
                   }
 
                   @if (isHuman(node)) {
-                    <div class="space-y-2.5 border-t border-default pt-2">
-                      @if (node.type === 'APPROVAL') {
+                    <div class="border-t border-default pt-2">
+                      <app-form-grid gridId="workflow-screen-node-human-grid" columns="1">
+                        @if (node.type === 'APPROVAL') {
+                          <app-sharp-select
+                            [inputId]="'workflow-screen-sel-7'"
+                            [label]="'PLUGIN_WORKFLOW_TASK_MODE' | translate"
+                            [options]="approvalModeOptions"
+                            [value]="node.approval_mode ?? 'ANY_ONE'"
+                            (valueChange)="updateNode({ approval_mode: $event })"
+                          />
+                          @if (node.approval_mode === 'VOTE_RATIO') {
+                            <app-sharp-input
+                              [inputId]="'workflow-screen-inp-6'"
+                              [label]="'PLUGIN_WORKFLOW_VOTE_RATIO' | translate"
+                              type="number"
+                              [value]="numText(node.vote_ratio ?? 0.5)"
+                              (valueChange)="updateNode({ vote_ratio: +$event })"
+                            />
+                          }
+                        }
+
                         <app-sharp-select
-                          [inputId]="'workflow-screen-sel-7'"
-                          [label]="'PLUGIN_WORKFLOW_TASK_MODE' | translate"
-                          [options]="approvalModeOptions"
-                          [value]="node.approval_mode ?? 'ANY_ONE'"
-                          (valueChange)="updateNode({ approval_mode: $event })"
+                          [inputId]="'workflow-screen-sel-8'"
+                          [label]="'PLUGIN_WORKFLOW_ASSIGN_KIND' | translate"
+                          [options]="assignmentKindOptions"
+                          [value]="nodeAssignment(node).kind"
+                          (valueChange)="updateAssignment({ kind: $event })"
                         />
-                        @if (node.approval_mode === 'VOTE_RATIO') {
-                          <app-sharp-input
-                            [inputId]="'workflow-screen-inp-6'"
-                            [label]="'PLUGIN_WORKFLOW_VOTE_RATIO' | translate"
-                            type="number"
-                            [value]="numText(node.vote_ratio ?? 0.5)"
-                            (valueChange)="updateNode({ vote_ratio: +$event })"
+
+                        <!-- SEARCHABLE USER PICKER (Replaces Raw UUID Input!) -->
+                        @if (nodeAssignment(node).kind === 'USER') {
+                          <app-form-field
+                            fieldId="workflow-screen-node-assign-user-field"
+                            labelKey="PLUGIN_WORKFLOW_ASSIGN_USER"
+                            labelId="workflow-screen-node-assign-user-label"
+                          >
+                            <div class="space-y-1.5 border border-default bg-surface-muted/40 p-2">
+                              <div class="flex justify-end">
+                                <app-sharp-button
+                                  buttonId="workflow-screen-btn-user-picker-toggle"
+                                  size="sm"
+                                  variant="ghost"
+                                  shape="sharp"
+                                  (clicked)="userPickerOpen.set(!userPickerOpen())"
+                                >
+                                  {{ (userPickerOpen() ? 'COMMON_CLOSE' : 'PLUGIN_WORKFLOW_CHANGE_USER') | translate }}
+                                </app-sharp-button>
+                              </div>
+
+                              <!-- Selected User Display Card -->
+                              <div class="flex items-center justify-between gap-2 border border-default bg-surface px-2.5 py-1.5">
+                                <div class="flex min-w-0 items-center gap-2">
+                                  <span class="inline-flex h-6 w-6 shrink-0 items-center justify-center bg-accent text-[10px] font-bold text-white">
+                                    <app-icon [hostId]="'workflow-screen-icon-24'" name="user" size="sm" [decorative]="true" />
+                                  </span>
+                                  <div class="min-w-0">
+                                    <p class="truncate text-[11px] font-semibold text-ink">
+                                      {{ userLabel(nodeAssignment(node).user_id) }}
+                                    </p>
+                                    <p class="truncate font-mono text-[9px] text-muted">
+                                      {{ nodeAssignment(node).user_id ? ('ID: #' + shortId(nodeAssignment(node).user_id)) : ('PLUGIN_WORKFLOW_SELECT_USER_PROMPT' | translate) }}
+                                    </p>
+                                  </div>
+                                </div>
+                              </div>
+
+                              <!-- Searchable User Directory Dropdown -->
+                              @if (userPickerOpen() || !nodeAssignment(node).user_id) {
+                                <div class="space-y-1 pt-1">
+                                  <app-sharp-input
+                                    [inputId]="'workflow-screen-inp-7'"
+                                    [ariaLabel]="'PLUGIN_WORKFLOW_ASSIGN_USER' | translate"
+                                    [placeholder]="'PLUGIN_WORKFLOW_SEARCH_USER_PLACEHOLDER' | translate"
+                                    [value]="userPickerSearch()"
+                                    [reserveErrorSpace]="false"
+                                    (valueChange)="userPickerSearch.set($event)"
+                                  />
+                                  <div class="max-h-40 overflow-y-auto border border-default bg-surface divide-y divide-default">
+                                    @for (u of filteredAssigneeUsers(); track uidOf(u)) {
+                                      <button
+                                        type="button"
+                                        class="flex min-h-10 w-full items-center justify-between gap-2 px-2 py-1.5 text-start text-[11px] hover:bg-surface-muted sm:min-h-8"
+                                        [class.bg-surface-muted]="uidOf(u) === nodeAssignment(node).user_id"
+                                        (click)="selectAssigneeUser(u)"
+                                      >
+                                        <div class="min-w-0">
+                                          <p class="truncate font-medium text-ink">{{ u.full_name || u.name || u.email }}</p>
+                                          <p class="truncate text-[10px] text-muted">{{ u.email }}</p>
+                                        </div>
+                                        @if (uidOf(u) === nodeAssignment(node).user_id) {
+                                          <app-badge [badgeId]="'workflow-screen-badge-' + $index + '-9'" variant="success" [shape]="'sharp'"><app-icon [hostId]="'workflow-screen-icon-' + $index + '-30'" name="check" size="xs" [decorative]="true" /></app-badge>
+                                        }
+                                      </button>
+                                    } @empty {
+                                      <p class="p-2 text-center text-[10px] text-muted">{{ 'COMMON_NO_DATA' | translate }}</p>
+                                    }
+                                  </div>
+                                </div>
+                              }
+                            </div>
+                          </app-form-field>
+                        } @else if (nodeAssignment(node).kind === 'ROLE') {
+                          <!-- SEARCHABLE ROLE PICKER -->
+                          <app-sharp-select
+                            [inputId]="'workflow-screen-sel-9'"
+                            [label]="'PLUGIN_WORKFLOW_ASSIGN_ROLE' | translate"
+                            [options]="roleOptions()"
+                            [value]="nodeAssignment(node).role"
+                            (valueChange)="updateAssignment({ role: $event })"
+                          />
+                        } @else if (nodeAssignment(node).kind === 'FIELD_REF') {
+                          <!-- SEARCHABLE FIELD REFERENCE PICKER -->
+                          <app-sharp-select
+                            [inputId]="'workflow-screen-sel-10'"
+                            [label]="'PLUGIN_WORKFLOW_ASSIGN_FIELD' | translate"
+                            [options]="fieldRefOptions()"
+                            [value]="nodeAssignment(node).field_ref"
+                            (valueChange)="updateAssignment({ field_ref: $event })"
                           />
                         }
-                      }
 
-                      <app-sharp-select
-                        [inputId]="'workflow-screen-sel-8'"
-                        [label]="'PLUGIN_WORKFLOW_ASSIGN_KIND' | translate"
-                        [options]="assignmentKindOptions"
-                        [value]="nodeAssignment(node).kind"
-                        (valueChange)="updateAssignment({ kind: $event })"
-                      />
-
-                      <!-- SEARCHABLE USER PICKER (Replaces Raw UUID Input!) -->
-                      @if (nodeAssignment(node).kind === 'USER') {
-                        <div class="space-y-1.5 border border-default bg-surface-muted/40 p-2">
-                          <div class="flex items-center justify-between gap-2">
-                            <span class="text-[10px] font-semibold uppercase tracking-wider text-muted">
-                              {{ 'PLUGIN_WORKFLOW_ASSIGN_USER' | translate }}
-                            </span>
-                            <button
-                              type="button"
-                              class="text-[10px] font-medium text-accent underline"
-                              (click)="userPickerOpen.set(!userPickerOpen())"
-                            >
-                              {{ (userPickerOpen() ? 'COMMON_CLOSE' : 'PLUGIN_WORKFLOW_CHANGE_USER') | translate }}
-                            </button>
-                          </div>
-
-                          <!-- Selected User Display Card -->
-                          <div class="flex items-center justify-between gap-2 border border-default bg-surface px-2.5 py-1.5">
-                            <div class="flex min-w-0 items-center gap-2">
-                              <span class="inline-flex h-6 w-6 shrink-0 items-center justify-center bg-accent text-[10px] font-bold text-white">
-                                <app-icon [hostId]="'workflow-screen-icon-24'" name="user" size="sm" [decorative]="true" />
-                              </span>
-                              <div class="min-w-0">
-                                <p class="truncate text-[11px] font-semibold text-ink">
-                                  {{ userLabel(nodeAssignment(node).user_id) }}
-                                </p>
-                                <p class="truncate font-mono text-[9px] text-muted">
-                                  {{ nodeAssignment(node).user_id ? ('ID: #' + shortId(nodeAssignment(node).user_id)) : ('PLUGIN_WORKFLOW_SELECT_USER_PROMPT' | translate) }}
-                                </p>
-                              </div>
-                            </div>
-                          </div>
-
-                          <!-- Searchable User Directory Dropdown -->
-                          @if (userPickerOpen() || !nodeAssignment(node).user_id) {
-                            <div class="space-y-1 pt-1">
-                              <app-sharp-input
-                                [inputId]="'workflow-screen-inp-7'"
-                                [placeholder]="'PLUGIN_WORKFLOW_SEARCH_USER_PLACEHOLDER' | translate"
-                                [value]="userPickerSearch()"
-                                (valueChange)="userPickerSearch.set($event)"
-                              />
-                              <div class="max-h-40 overflow-y-auto border border-default bg-surface divide-y divide-default">
-                                @for (u of filteredAssigneeUsers(); track uidOf(u)) {
-                                  <button
-                                    type="button"
-                                    class="flex w-full items-center justify-between gap-2 px-2 py-1.5 text-start text-[11px] hover:bg-surface-muted"
-                                    [class.bg-surface-muted]="uidOf(u) === nodeAssignment(node).user_id"
-                                    (click)="selectAssigneeUser(u)"
-                                  >
-                                    <div class="min-w-0">
-                                      <p class="truncate font-medium text-ink">{{ u.full_name || u.name || u.email }}</p>
-                                      <p class="truncate text-[10px] text-muted">{{ u.email }}</p>
-                                    </div>
-                                    @if (uidOf(u) === nodeAssignment(node).user_id) {
-                                      <app-badge [badgeId]="'workflow-screen-badge-' + $index + '-9'" variant="success" [shape]="'sharp'"><app-icon [hostId]="'workflow-screen-icon-' + $index + '-30'" name="check" size="xs" [decorative]="true" /></app-badge>
-                                    }
-                                  </button>
-                                } @empty {
-                                  <p class="p-2 text-center text-[10px] text-muted">{{ 'COMMON_NO_DATA' | translate }}</p>
-                                }
-                              </div>
-                            </div>
-                          }
-                        </div>
-                      } @else if (nodeAssignment(node).kind === 'ROLE') {
-                        <!-- SEARCHABLE ROLE PICKER -->
-                        <app-sharp-select
-                          [inputId]="'workflow-screen-sel-9'"
-                          [label]="'PLUGIN_WORKFLOW_ASSIGN_ROLE' | translate"
-                          [options]="roleOptions()"
-                          [value]="nodeAssignment(node).role"
-                          (valueChange)="updateAssignment({ role: $event })"
-                        />
-                      } @else if (nodeAssignment(node).kind === 'FIELD_REF') {
-                        <!-- SEARCHABLE FIELD REFERENCE PICKER -->
-                        <app-sharp-select
-                          [inputId]="'workflow-screen-sel-10'"
-                          [label]="'PLUGIN_WORKFLOW_ASSIGN_FIELD' | translate"
-                          [options]="fieldRefOptions()"
-                          [value]="nodeAssignment(node).field_ref"
-                          (valueChange)="updateAssignment({ field_ref: $event })"
-                        />
-                      }
-
-                      <div class="grid grid-cols-2 gap-2">
-                        <app-sharp-input
-                          [inputId]="'workflow-screen-inp-8'"
-                          [label]="'PLUGIN_WORKFLOW_DUE_HOURS' | translate"
-                          type="number"
-                          [value]="nodeDueHours(node)"
-                          (valueChange)="updateSla('due_hours', $event)"
-                        />
-                        <app-sharp-input
-                          [inputId]="'workflow-screen-inp-9'"
-                          [label]="'PLUGIN_WORKFLOW_REMIND_HOURS' | translate"
-                          type="number"
-                          [value]="nodeRemindHours(node)"
-                          (valueChange)="updateSla('remind_before_hours', $event)"
-                        />
-                      </div>
+                        <app-form-grid gridId="workflow-screen-node-sla-grid" columns="2">
+                          <app-sharp-input
+                            [inputId]="'workflow-screen-inp-8'"
+                            [label]="'PLUGIN_WORKFLOW_DUE_HOURS' | translate"
+                            type="number"
+                            [value]="nodeDueHours(node)"
+                            (valueChange)="updateSla('due_hours', $event)"
+                          />
+                          <app-sharp-input
+                            [inputId]="'workflow-screen-inp-9'"
+                            [label]="'PLUGIN_WORKFLOW_REMIND_HOURS' | translate"
+                            type="number"
+                            [value]="nodeRemindHours(node)"
+                            (valueChange)="updateSla('remind_before_hours', $event)"
+                          />
+                        </app-form-grid>
+                      </app-form-grid>
                     </div>
                   }
 
@@ -847,16 +873,18 @@
                       <div class="mt-1.5 space-y-1.5">
                         <app-sharp-textarea
                           [inputId]="'workflow-screen-txt-1'"
+                          [ariaLabel]="'PLUGIN_WORKFLOW_ADVANCED_JSON' | translate"
                           [rows]="6"
                           [value]="nodeJson()"
+                          [reserveErrorSpace]="false"
                           (valueChange)="nodeJson.set($event)"
                         />
-                        <div class="flex items-center justify-between gap-2">
+                        <app-form-actions actionsId="workflow-screen-node-json-actions" align="between">
                           <p class="text-[10px] text-muted">{{ 'PLUGIN_WORKFLOW_ADVANCED_HINT' | translate }}</p>
                           <app-sharp-button [buttonId]="'workflow-screen-btn-21'" size="sm" variant="outline" [shape]="'sharp'" (clicked)="applyNodeJson()">
                             {{ 'PLUGIN_WORKFLOW_APPLY_JSON' | translate }}
                           </app-sharp-button>
-                        </div>
+                        </app-form-actions>
                       </div>
                     }
                   </div>
@@ -874,24 +902,31 @@
 
       <!-- ============================ RUNS TAB ============================ -->
       @case ('runs') {
-        <div class="flex shrink-0 flex-wrap items-center justify-between gap-2 border border-default bg-surface p-2">
-          <div class="flex flex-wrap items-center gap-2">
-            <div class="w-64 max-w-full">
-              <app-sharp-input
-                [inputId]="'workflow-screen-inp-10'"
-                [placeholder]="'PLUGIN_WORKFLOW_SEARCH_RUNS' | translate"
-                [value]="runSearch()"
-                (valueChange)="runSearch.set($event)"
-              />
-            </div>
+        <app-filter-toolbar hostId="workflow-screen-runs-filters" columns="2">
+          <app-filter-field
+            fieldId="workflow-screen-runs-filter-search-field"
+            labelKey="COMMON_SEARCH"
+            labelId="workflow-screen-runs-filter-search-label"
+            forId="workflow-screen-inp-10"
+          >
+            <app-sharp-input
+              [inputId]="'workflow-screen-inp-10'"
+              type="search"
+              [placeholder]="'PLUGIN_WORKFLOW_SEARCH_RUNS' | translate"
+              [value]="runSearch()"
+              [reserveErrorSpace]="false"
+              (valueChange)="runSearch.set($event)"
+            />
+          </app-filter-field>
+          <div filter-actions>
+            <span class="self-center font-mono text-[10px] uppercase tracking-wider text-muted">
+              {{ filteredRuns().length }} / {{ instances().length }}
+            </span>
             <app-sharp-button [buttonId]="'workflow-screen-btn-22'" size="sm" variant="ghost" [shape]="'sharp'" (clicked)="loadRuns()">
               <span class="inline-flex items-center gap-1"><app-icon [hostId]="'workflow-screen-icon-26'" name="refresh-cw" [size]="'sm'" [decorative]="true" />{{ 'COMMON_REFRESH' | translate }}</span>
             </app-sharp-button>
           </div>
-          <span class="font-mono text-[10px] uppercase tracking-wider text-muted">
-            {{ filteredRuns().length }} / {{ instances().length }}
-          </span>
-        </div>
+        </app-filter-toolbar>
 
         <div class="op-wf-tab grid min-h-0 flex-1 grid-cols-1 gap-2 overflow-hidden max-xl:overflow-y-auto xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] xl:grid-rows-[minmax(0,1fr)]">
           <app-table
@@ -1043,15 +1078,15 @@
       <!-- ============================ REPORTS TAB ============================ -->
       @case ('reports') {
         <div class="op-wf-tab min-h-0 flex-1 space-y-3 overflow-y-auto">
-        <div class="flex flex-wrap items-center justify-between gap-2 border border-default bg-surface p-2">
-          <div class="flex items-center gap-2">
+        <div class="border border-default bg-surface p-2">
+          <app-form-actions actionsId="workflow-screen-reports-actions" align="between">
             <app-sharp-button [buttonId]="'workflow-screen-btn-24'" size="sm" variant="ghost" [shape]="'sharp'" (clicked)="loadReports()">
               <span class="inline-flex items-center gap-1"><app-icon [hostId]="'workflow-screen-icon-28'" name="refresh-cw" [size]="'sm'" [decorative]="true" />{{ 'COMMON_REFRESH' | translate }}</span>
             </app-sharp-button>
-          </div>
-          @if (reportsLoading()) {
-            <span class="text-[11px] text-muted">{{ 'COMMON_LOADING' | translate }}</span>
-          }
+            @if (reportsLoading()) {
+              <span class="text-[11px] text-muted">{{ 'COMMON_LOADING' | translate }}</span>
+            }
+          </app-form-actions>
         </div>
 
         <div class="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
@@ -1166,8 +1201,7 @@
         </dl>
 
         @if (taskRun(); as run) {
-          <div class="border-t border-default pt-2">
-            <h3 class="mb-1 text-[10px] font-semibold uppercase tracking-wider text-muted">{{ 'PLUGIN_WORKFLOW_TASK_PROGRESS' | translate }}</h3>
+          <app-form-section sectionId="workflow-screen-task-progress-section" titleKey="PLUGIN_WORKFLOW_TASK_PROGRESS" class="border-t border-default pt-2">
             <ol class="space-y-1 border-s-2 border-default ps-2">
               @for (event of timeline(run); track event.id) {
                 <li>
@@ -1180,23 +1214,22 @@
                 <li class="text-[11px] text-muted">{{ 'PLUGIN_WORKFLOW_NO_EVENTS' | translate }}</li>
               }
             </ol>
-          </div>
+          </app-form-section>
         }
 
-        <div class="border-t border-default pt-2">
+        <app-form-grid gridId="workflow-screen-task-comment-grid" columns="1" class="border-t border-default pt-2">
           <app-sharp-textarea
             [inputId]="'workflow-screen-txt-2'"
             [label]="'PLUGIN_WORKFLOW_COMMENT' | translate"
+            [hint]="'PLUGIN_WORKFLOW_REJECT_HINT' | translate"
             [rows]="3"
             [value]="comment()"
             (valueChange)="comment.set($event)"
           />
-          <p class="mt-0.5 text-[10px] text-muted">{{ 'PLUGIN_WORKFLOW_REJECT_HINT' | translate }}</p>
-        </div>
+        </app-form-grid>
 
-        <div class="border-t border-default pt-2">
-          <h3 class="mb-1 text-[10px] font-semibold uppercase tracking-wider text-muted">{{ 'PLUGIN_WORKFLOW_MORE_ACTIONS' | translate }}</h3>
-          <div class="grid gap-2 md:grid-cols-2">
+        <app-form-section sectionId="workflow-screen-task-more-actions-section" titleKey="PLUGIN_WORKFLOW_MORE_ACTIONS" class="border-t border-default pt-2">
+          <app-form-grid gridId="workflow-screen-task-more-actions-grid" columns="2">
             <!-- Return Step Select (No Raw Input) -->
             <div class="space-y-1.5 border border-default p-2">
               <app-sharp-select
@@ -1206,39 +1239,48 @@
                 [value]="returnTarget()"
                 (valueChange)="returnTarget.set($event)"
               />
-              <div class="pt-1">
+              <app-form-actions actionsId="workflow-screen-task-return-actions" align="start">
                 <app-sharp-button [buttonId]="'workflow-screen-btn-25'" size="sm" variant="outline" [shape]="'sharp'" [loading]="busy()" (clicked)="act('RETURN')">
                   {{ 'PLUGIN_WORKFLOW_RETURN' | translate }}
                 </app-sharp-button>
-              </div>
+              </app-form-actions>
             </div>
 
             <!-- Reassign User Searchable Picker (No Raw UUID Input) -->
             <div class="space-y-1.5 border border-default p-2">
-              <label class="block text-[11px] font-medium">{{ 'PLUGIN_WORKFLOW_REASSIGN_USER' | translate }}</label>
-              <div class="flex items-center justify-between border border-default bg-surface-muted px-2 py-1 text-[11px]">
-                <span class="truncate">{{ reassignUser() ? userLabel(reassignUser()) : ('PLUGIN_WORKFLOW_SELECT_USER_PROMPT' | translate) }}</span>
-                <button
-                  type="button"
-                  class="text-[10px] font-medium text-accent underline"
-                  (click)="reassignPickerOpen.set(!reassignPickerOpen())"
-                >
-                  {{ 'COMMON_SELECT' | translate }}
-                </button>
-              </div>
+              <app-form-field
+                fieldId="workflow-screen-reassign-user-field"
+                labelKey="PLUGIN_WORKFLOW_REASSIGN_USER"
+                labelId="workflow-screen-reassign-user-label"
+              >
+                <div class="flex items-center justify-between gap-2 border border-default bg-surface-muted px-2 py-1 text-[11px]">
+                  <span class="truncate">{{ reassignUser() ? userLabel(reassignUser()) : ('PLUGIN_WORKFLOW_SELECT_USER_PROMPT' | translate) }}</span>
+                  <app-sharp-button
+                    buttonId="workflow-screen-btn-reassign-toggle"
+                    size="sm"
+                    variant="outline"
+                    shape="sharp"
+                    (clicked)="reassignPickerOpen.set(!reassignPickerOpen())"
+                  >
+                    {{ 'COMMON_SELECT' | translate }}
+                  </app-sharp-button>
+                </div>
+              </app-form-field>
               @if (reassignPickerOpen()) {
                 <div class="space-y-1">
                   <app-sharp-input
                     [inputId]="'workflow-screen-inp-11'"
+                    [ariaLabel]="'PLUGIN_WORKFLOW_REASSIGN_USER' | translate"
                     [placeholder]="'PLUGIN_WORKFLOW_SEARCH_USER_PLACEHOLDER' | translate"
                     [value]="reassignPickerSearch()"
+                    [reserveErrorSpace]="false"
                     (valueChange)="reassignPickerSearch.set($event)"
                   />
                   <div class="max-h-32 overflow-y-auto border border-default bg-surface divide-y divide-default">
                     @for (u of filteredReassignUsers(); track uidOf(u)) {
                       <button
                         type="button"
-                        class="flex w-full items-center justify-between px-2 py-1 text-start text-[10px] hover:bg-surface-muted"
+                        class="flex min-h-10 w-full items-center justify-between px-2 py-1 text-start text-[10px] hover:bg-surface-muted sm:min-h-8"
                         (click)="selectReassignUser(u)"
                       >
                         <span class="truncate font-medium">{{ u.full_name || u.name || u.email }}</span>
@@ -1248,31 +1290,33 @@
                   </div>
                 </div>
               }
-              <div class="pt-1">
+              <app-form-actions actionsId="workflow-screen-task-reassign-actions" align="start">
                 <app-sharp-button [buttonId]="'workflow-screen-btn-26'" size="sm" variant="outline" [shape]="'sharp'" [loading]="busy()" (clicked)="act('REASSIGN')">
                   {{ 'PLUGIN_WORKFLOW_REASSIGN' | translate }}
                 </app-sharp-button>
-              </div>
+              </app-form-actions>
             </div>
-          </div>
-        </div>
+          </app-form-grid>
+        </app-form-section>
       </div>
     }
-    <div drawer-footer class="flex items-center gap-2">
-      <app-sharp-button [buttonId]="'workflow-screen-btn-27'" size="sm" variant="ghost" [shape]="'sharp'" (clicked)="closeTask()">
-        {{ 'COMMON_CLOSE' | translate }}
-      </app-sharp-button>
-      @if (selectedTask()?.status === 'PENDING') {
-        <app-sharp-button [buttonId]="'workflow-screen-btn-28'" size="sm" variant="outline" [shape]="'sharp'" [loading]="busy()" (clicked)="act('CLAIM')">
-          {{ 'PLUGIN_WORKFLOW_CLAIM' | translate }}
+    <div drawer-footer>
+      <app-form-actions actionsId="workflow-screen-task-drawer-actions">
+        <app-sharp-button [buttonId]="'workflow-screen-btn-27'" size="sm" variant="ghost" [shape]="'sharp'" (clicked)="closeTask()">
+          {{ 'COMMON_CLOSE' | translate }}
         </app-sharp-button>
-      }
-      <app-sharp-button [buttonId]="'workflow-screen-btn-29'" size="sm" variant="danger" [shape]="'sharp'" [loading]="busy()" (clicked)="act('REJECT')">
-        {{ 'PLUGIN_WORKFLOW_REJECT' | translate }}
-      </app-sharp-button>
-      <app-sharp-button [buttonId]="'workflow-screen-btn-30'" size="sm" variant="primary" [shape]="'sharp'" [loading]="busy()" (clicked)="act('APPROVE')">
-        {{ 'PLUGIN_WORKFLOW_APPROVE' | translate }}
-      </app-sharp-button>
+        @if (selectedTask()?.status === 'PENDING') {
+          <app-sharp-button [buttonId]="'workflow-screen-btn-28'" size="sm" variant="outline" [shape]="'sharp'" [loading]="busy()" (clicked)="act('CLAIM')">
+            {{ 'PLUGIN_WORKFLOW_CLAIM' | translate }}
+          </app-sharp-button>
+        }
+        <app-sharp-button [buttonId]="'workflow-screen-btn-29'" size="sm" variant="danger" [shape]="'sharp'" [loading]="busy()" (clicked)="act('REJECT')">
+          {{ 'PLUGIN_WORKFLOW_REJECT' | translate }}
+        </app-sharp-button>
+        <app-sharp-button [buttonId]="'workflow-screen-btn-30'" size="sm" variant="primary" [shape]="'sharp'" [loading]="busy()" (clicked)="act('APPROVE')">
+          {{ 'PLUGIN_WORKFLOW_APPROVE' | translate }}
+        </app-sharp-button>
+      </app-form-actions>
     </div>
   </app-drawer>
 </section>

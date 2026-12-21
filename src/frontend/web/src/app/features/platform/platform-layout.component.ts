@@ -8,7 +8,7 @@ import {
   IconName,
   SectionNavComponent,
   SectionNavItem,
-  TranslatePipe,
+  TranslatePipe
 } from '@shared';
 import { PlatformTopbarComponent } from './platform-topbar/platform-topbar.component';
 

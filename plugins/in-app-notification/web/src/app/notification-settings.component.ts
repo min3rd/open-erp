@@ -8,6 +8,10 @@ import {
   SharpSelectComponent,
   SharpToggleComponent,
   TranslatePipe,
+
+  FormActionsComponent,
+  FormGridComponent,
+  PageHeaderComponent
 } from '@shared';
 import { NotificationSettingsDto } from './notification.model';
 import { NotificationService } from './notification.service';
@@ -22,6 +26,10 @@ import { NotificationService } from './notification.service';
     SharpSelectComponent,
     SharpButtonComponent,
     SharpInputComponent,
+
+    FormActionsComponent,
+    FormGridComponent,
+    PageHeaderComponent
   ],
   templateUrl: './notification-settings.component.html',
 })

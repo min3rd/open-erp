@@ -9,6 +9,9 @@ import {
   SharpInputComponent,
   SharpSelectComponent,
   TranslatePipe,
+
+  FormActionsComponent,
+  FormGridComponent
 } from '@shared';
 import {
   BinDto,
@@ -80,6 +83,9 @@ function parsePositiveInt(raw: string): number | null {
     SharpInputComponent,
     SharpSelectComponent,
     TranslatePipe,
+
+    FormActionsComponent,
+    FormGridComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './inventory-location-grid-wizard.component.html',

@@ -1,0 +1,45 @@
+@if (canReadWarehouse()) {
+  <section
+    [id]="contextId()"
+    class="inventory-warehouse-context flex shrink-0 flex-wrap items-center gap-1 border-b border-default bg-surface px-2 py-1 text-xs"
+  >
+    <span
+      [id]="labelId()"
+      class="shrink-0 text-[11px] font-medium text-muted"
+      [title]="'inventory.tooltip.warehouse_context' | translate"
+    >
+      {{ 'inventory.context.warehouse.label' | translate }}
+    </span>
+    @if (showPicker()) {
+      <div class="min-w-[9rem] max-w-[16rem] flex-1">
+        <app-sharp-select
+          [inputId]="pickerId()"
+          [options]="options()"
+          [value]="valueCode()"
+          [ariaLabel]="'inventory.context.warehouse.label' | translate"
+          [reserveErrorSpace]="false"
+          (valueChange)="onSelect($event)"
+        />
+      </div>
+    }
+    <span
+      [id]="valueId()"
+      class="min-w-0 max-w-full truncate text-[11px] text-muted"
+      [title]="valueText()"
+    >
+      {{ valueText() }}
+    </span>
+    <app-sharp-button
+      [buttonId]="forgetId()"
+      size="sm"
+      shape="sharp"
+      variant="outline"
+      [disabled]="!showForget()"
+      [title]="'inventory.context.btn.forget_warehouse_hint' | translate"
+      [ariaLabel]="'inventory.context.btn.forget_warehouse' | translate"
+      (clicked)="onForget()"
+    >
+      {{ 'inventory.context.btn.forget_warehouse' | translate }}
+    </app-sharp-button>
+  </section>
+}

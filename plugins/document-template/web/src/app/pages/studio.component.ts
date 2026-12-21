@@ -5,15 +5,21 @@ import { firstValueFrom } from 'rxjs';
 import {
   BadgeComponent,
   ColorVariant,
-
+  FormActionsComponent,
+  FormGridComponent,
+  FormSectionComponent,
   I18nService,
   IconComponent,
+  PageHeaderComponent,
   SelectOption,
-
+  SharpButtonComponent,
+  SharpInputComponent,
   SharpSelectComponent,
+  SharpTextareaComponent,
+  SharpToggleComponent,
   TableColumn,
   TableComponent,
-  TranslatePipe,
+  TranslatePipe
 } from '@shared';
 import {
   DataSourcePreview,
@@ -63,7 +69,15 @@ interface PaletteItem {
     DoctplErrorPipe,
     BadgeComponent,
     IconComponent,
+    FormActionsComponent,
+    FormGridComponent,
+    FormSectionComponent,
+    PageHeaderComponent,
+    SharpButtonComponent,
+    SharpInputComponent,
     SharpSelectComponent,
+    SharpTextareaComponent,
+    SharpToggleComponent,
     TableComponent,
     VisualCanvasComponent,
     PreviewRendererComponent,
@@ -158,6 +172,20 @@ export class StudioComponent implements OnInit {
   }));
 
   readonly zoomOptions = [40, 50, 60, 75, 100, 125, 150];
+  readonly alignOptions: SelectOption[] = [
+    { value: 'left', labelKey: 'doctpl.align.left' },
+    { value: 'center', labelKey: 'doctpl.align.center' },
+    { value: 'right', labelKey: 'doctpl.align.right' }
+  ];
+  readonly zoomSelectOptions = computed<SelectOption[]>(() =>
+    this.zoomOptions.map((zoom) => ({ value: String(zoom), label: `${zoom}%` }))
+  );
+  readonly versionSelectOptions = computed<SelectOption[]>(() =>
+    this.versions().map((item) => ({
+      value: item.version_id,
+      label: `v${item.version_number} · ${this.i18n.t('enum.doctpl_status.' + item.version_status)}`
+    }))
+  );
 
   readonly selectedSource = computed<MergeDataSourceDescriptor | null>(() =>
     this.sources().find((source) => source.source_key === this.selectedSourceKey()) ?? this.sources()[0] ?? null);

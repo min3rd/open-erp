@@ -1,8 +1,17 @@
 <div class="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden">
-  <div class="flex flex-wrap items-center justify-between gap-2">
-    <h1 class="text-sm font-bold uppercase tracking-wider">{{ 'PLATFORM_ADMINS_TITLE' | translate }}</h1>
-    <app-sharp-button [buttonId]="'platform-admins-platform-admin-list-btn-1'" (clicked)="openGrant()">{{ 'PLATFORM_ADMIN_GRANT_BTN' | translate }}</app-sharp-button>
-  </div>
+  <app-page-header
+    hostId="platform-admin-list-header"
+    titleId="platform-admin-list-title"
+    titleKey="PLATFORM_ADMINS_TITLE"
+  >
+    <app-sharp-button
+      page-header-actions
+      size="sm"
+      shape="sharp"
+      [buttonId]="'platform-admins-platform-admin-list-btn-1'"
+      (clicked)="openGrant()"
+    >{{ 'PLATFORM_ADMIN_GRANT_BTN' | translate }}</app-sharp-button>
+  </app-page-header>
 
   @if (errorText()) {
     <div class="rounded-container border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/40 px-2 py-1.5 text-[11px] text-red-700 dark:text-red-300 flex justify-between items-center">

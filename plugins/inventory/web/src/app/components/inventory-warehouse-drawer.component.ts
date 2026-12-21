@@ -17,6 +17,10 @@ import {
   TabItem,
   TabStripComponent,
   TranslatePipe,
+
+  FormActionsComponent,
+  FormGridComponent,
+  InfoTooltipComponent
 } from '@shared';
 import {
   BinDto,
@@ -28,6 +32,10 @@ import {
   ZoneDto,
 } from '../core/inventory-api.service';
 import { InventoryListStateService } from '../core/inventory-list-state.service';
+import { Router } from '@angular/router';
+import { InventoryPermissionService } from '../core/inventory-permission.service';
+import { InventoryWorkingContextService } from '../core/inventory-working-context.service';
+import { sanitizeBinMode, sanitizeWarehouseType } from '../core/inventory-working-context';
 import { InventoryErrorMapper } from '../core/inventory-error.mapper';
 import { InventoryToastService } from '../core/inventory-toast.service';
 import {
@@ -85,6 +93,10 @@ const MAX_GRID_BINS = 10000;
     InventoryLocationGridComponent,
     InventoryLocationGridWizardComponent,
     TranslatePipe,
+
+    FormActionsComponent,
+    FormGridComponent,
+    InfoTooltipComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './inventory-warehouse-drawer.component.html',
@@ -96,6 +108,13 @@ export class InventoryWarehouseDrawerComponent {
   private toast = inject(InventoryToastService);
   readonly state = inject(InventoryListStateService);
   private destroyRef = inject(DestroyRef);
+  private router = inject(Router);
+  private perms = inject(InventoryPermissionService);
+  private ctx = inject(InventoryWorkingContextService);
+
+  readonly canQuickReceipt = computed(() => this.perms.has('inventory:voucher:manage'));
+  readonly canQuickStocktake = computed(() => this.perms.has('inventory:stocktake:manage'));
+  readonly canQuickStock = computed(() => this.perms.has('inventory:stock:read'));
 
   readonly mode = input<'create' | 'detail'>('detail');
   readonly warehouse = input<WarehouseDto | null>(null);
@@ -241,8 +260,40 @@ export class InventoryWarehouseDrawerComponent {
       || this.i18n.t('inventory.warehouse.unassigned');
   }
 
+  private createPrefilled = false;
+  private branchPrefilled = false;
+
   constructor() {
+    this.ctx.ensureWarehouses();
     this.loadBranches();
+    effect(() => {
+      if (this.mode() !== 'create') {
+        return;
+      }
+      const defaults = this.ctx.readDefaults();
+      if (!this.createPrefilled) {
+        this.createPrefilled = true;
+        this.warehouseType.set(sanitizeWarehouseType(defaults.warehouseType) ?? 'PHYSICAL');
+        this.binMode.set(sanitizeBinMode(defaults.binMode) ?? 'NONE');
+      }
+      if (this.branchesAvailable() && !this.branchPrefilled) {
+        this.branchPrefilled = true;
+        const remembered = defaults.branchCode
+          ? this.branches().find((branch) => branch.code === defaults.branchCode)
+          : undefined;
+        if (remembered) {
+          this.branchId.set(remembered.id);
+        } else {
+          const contextBranch = this.ctx.effectiveWarehouse()?.branch_code;
+          const contextMatch = contextBranch
+            ? this.branches().find((branch) => branch.code === contextBranch)
+            : undefined;
+          if (contextMatch) {
+            this.branchId.set(contextMatch.id);
+          }
+        }
+      }
+    });
     effect(() => {
       const warehouse = this.warehouse();
       if (this.mode() === 'detail' && warehouse) {
@@ -489,6 +540,12 @@ export class InventoryWarehouseDrawerComponent {
     }).subscribe({
       next: (res) => {
         this.busy.set(false);
+        const branchCode = this.branches().find((branch) => branch.id === this.branchId())?.code ?? null;
+        this.ctx.recordWarehouseCreated({
+          warehouseType: this.warehouseType(),
+          binMode: this.binMode(),
+          branchCode,
+        });
         this.toast.notify('success', 'inventory.toast.warehouse_created', { code: this.code().trim() });
         this.saved.emit();
         const id = res.data?.id;
@@ -682,6 +739,35 @@ export class InventoryWarehouseDrawerComponent {
     if (this.warehouse()?.id) {
       this.openAudit.emit(this.warehouse()!.id);
     }
+  }
+
+  /** DES-UI-S13-005 §4.5 — quick actions from warehouse detail (permission gated). */
+  quickReceipt(): void {
+    this.quickNavigate('/receipts', { drawer: 'create', kind: 'receipt' });
+  }
+
+  quickIssue(): void {
+    this.quickNavigate('/issues', { drawer: 'create', kind: 'issue' });
+  }
+
+  quickStocktake(): void {
+    this.quickNavigate('/stocktakes', { drawer: 'create', kind: 'stocktake' });
+  }
+
+  quickStock(): void {
+    this.quickNavigate('/stock', {});
+  }
+
+  private quickNavigate(path: string, query: Record<string, string>): void {
+    const warehouse = this.warehouse();
+    const code = String(warehouse?.code ?? '').trim();
+    if (!code) {
+      return;
+    }
+    this.ctx.selectWarehouse(code);
+    void this.router.navigate([path], {
+      queryParams: { warehouse: code, ...query },
+    });
   }
 
   private applyError(err: ApiErrorResponse): void {

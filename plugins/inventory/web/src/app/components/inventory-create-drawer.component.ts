@@ -10,6 +10,9 @@ import {
   SharpSelectComponent,
   SharpToggleComponent,
   TranslatePipe,
+
+  FormActionsComponent,
+  FormGridComponent
 } from '@shared';
 import {
   BinDto,
@@ -17,6 +20,12 @@ import {
   SkuUomDto,
 } from '../core/inventory-api.service';
 import { InventoryListStateService } from '../core/inventory-list-state.service';
+import { InventoryWorkingContextService } from '../core/inventory-working-context.service';
+import {
+  sanitizeIssueType,
+  sanitizeReceiptType,
+  sanitizeScopeType,
+} from '../core/inventory-working-context';
 import { InventoryErrorMapper } from '../core/inventory-error.mapper';
 import { InventoryToastService } from '../core/inventory-toast.service';
 import { bindConfirmEscape, focusFirstInventoryField, focusInventoryElement } from '../core/inventory-confirm-escape';
@@ -50,6 +59,9 @@ interface CreateLine {
     InventorySkuPickerComponent,
     InventoryWarehousePickerComponent,
     InventoryToastStackComponent,
+
+    FormActionsComponent,
+    FormGridComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './inventory-create-drawer.component.html',
@@ -60,6 +72,7 @@ export class InventoryCreateDrawerComponent {
   private errors = inject(InventoryErrorMapper);
   private toast = inject(InventoryToastService);
   private state = inject(InventoryListStateService);
+  private ctx = inject(InventoryWorkingContextService);
   private destroyRef = inject(DestroyRef);
 
   readonly kind = input<CreateKind>('receipt');
@@ -86,11 +99,27 @@ export class InventoryCreateDrawerComponent {
 
   private lineCounter = 0;
   private prefilled = false;
+  private lastKind: CreateKind | null = null;
 
-  readonly dirty = computed(() =>
-    Boolean(this.warehouseId() || this.toWarehouseId() || this.referenceCode().trim())
-    || this.lines().some((line) => line.sku !== null || line.qty.trim() !== '')
-    || this.selectedBinIds().length > 0);
+  private readonly baseline = signal({
+    warehouseId: '',
+    toWarehouseId: '',
+    voucherType: 'PURCHASE_IN',
+    scopeType: 'FULL',
+    blindCount: true,
+  });
+
+  readonly dirty = computed(() => {
+    const base = this.baseline();
+    return this.referenceCode().trim() !== ''
+      || this.lines().some((line) => line.sku !== null || line.qty.trim() !== '')
+      || this.selectedBinIds().length > 0
+      || this.warehouseId() !== base.warehouseId
+      || this.toWarehouseId() !== base.toWarehouseId
+      || this.voucherType() !== base.voucherType
+      || (this.kind() === 'stocktake'
+        && (this.scopeType() !== base.scopeType || this.blindCount() !== base.blindCount));
+  });
 
   readonly confirmDiscardOpen = computed(() => this.state.get('confirm') === 'discard');
 
@@ -128,15 +157,20 @@ export class InventoryCreateDrawerComponent {
 
   constructor() {
     this.addLine();
+    this.ctx.ensureWarehouses();
     effect(() => {
-      if (this.kind() === 'issue') {
-        this.voucherType.set('DELIVERY_OUT');
-      } else if (this.kind() === 'receipt') {
-        this.voucherType.set('PURCHASE_IN');
+      const kind = this.kind();
+      if (this.lastKind === kind) {
+        return;
       }
+      this.lastKind = kind;
+      this.applyVoucherTypeDefault(kind);
     });
     effect(() => {
       if (this.prefilled) {
+        return;
+      }
+      if (!this.ctx.warehousesReady()) {
         return;
       }
       this.prefilled = true;
@@ -149,23 +183,63 @@ export class InventoryCreateDrawerComponent {
     );
   }
 
-  private resolvePrefills(): void {
-    const warehouseCode = this.state.get('warehouse');
-    if (warehouseCode) {
-      this.api.listWarehouses({ q: warehouseCode, page: 0, size: 20 }).subscribe({
-        next: (res) => {
-          const match = (res.data?.items ?? []).find((w) => w.code === warehouseCode);
-          if (match) {
-            this.warehouseCode.set(match.code);
-            this.warehouseId.set(match.id);
-            this.onWarehouseChanged(match.id);
-          }
-        },
-        error: () => undefined,
-      });
+  private applyVoucherTypeDefault(kind: CreateKind): void {
+    if (kind === 'issue') {
+      const remembered = sanitizeIssueType(this.ctx.readDefaults().issueType);
+      this.voucherType.set(remembered ?? 'DELIVERY_OUT');
+    } else if (kind === 'receipt') {
+      const remembered = sanitizeReceiptType(this.ctx.readDefaults().receiptType);
+      this.voucherType.set(remembered ?? 'PURCHASE_IN');
     }
+  }
+
+  private captureBaseline(): void {
+    this.baseline.set({
+      warehouseId: this.warehouseId(),
+      toWarehouseId: this.toWarehouseId(),
+      voucherType: this.voucherType(),
+      scopeType: this.scopeType(),
+      blindCount: this.blindCount(),
+    });
+  }
+
+  private resolvePrefills(): void {
+    const kind = this.kind();
+    const defaults = this.ctx.readDefaults();
+
+    // Voucher type remembered per kind (validated against the enum).
+    this.applyVoucherTypeDefault(kind);
+
+    // Stocktake scope/blind defaults must be applied before warehouse bins load.
+    if (kind === 'stocktake') {
+      const scope = sanitizeScopeType(defaults.stocktakeScopeType);
+      if (scope) {
+        this.scopeType.set(scope);
+      }
+      if (typeof defaults.stocktakeBlindCount === 'boolean') {
+        this.blindCount.set(defaults.stocktakeBlindCount);
+      }
+    }
+
+    const prefill = this.ctx.resolveFormPrefill(this.state.get('warehouse'));
+    if (prefill.warehouse) {
+      this.warehouseCode.set(prefill.code);
+      this.warehouseId.set(prefill.warehouse.id);
+      this.onWarehouseChanged(prefill.warehouse.id);
+    }
+
+    if (kind === 'transfer' && defaults.toWarehouseCode && defaults.toWarehouseCode !== this.warehouseCode()) {
+      const target = this.ctx.warehouses().find((item) => item.code === defaults.toWarehouseCode);
+      if (target) {
+        this.toWarehouseId.set(target.id);
+        this.toWarehouseCode.set(target.code);
+      }
+    }
+
+    this.captureBaseline();
+
     const skuCode = this.state.get('sku');
-    if (skuCode && (this.kind() === 'receipt' || this.kind() === 'issue' || this.kind() === 'transfer')) {
+    if (skuCode && (kind === 'receipt' || kind === 'issue' || kind === 'transfer')) {
       this.api.listSkus({ q: skuCode, page: 0, size: 20 }).subscribe({
         next: (res) => {
           const match = (res.data?.items ?? []).find((s) => s.sku_code === skuCode);
@@ -447,6 +521,11 @@ export class InventoryCreateDrawerComponent {
           this.requestClose();
           return;
         }
+        this.ctx.recordVoucherCreated({
+          kind: 'receipt',
+          warehouseCode: this.warehouseCode() || this.ctx.effectiveCode(),
+          voucherType: this.voucherType(),
+        });
         if (!submit) {
           this.busy.set(false);
           this.toast.notify('success', 'inventory.toast.draft_saved', { voucher_no: res.data?.voucher_no ?? '' });
@@ -466,6 +545,11 @@ export class InventoryCreateDrawerComponent {
           error: (err: ApiErrorResponse) => {
             this.busy.set(false);
             this.applyError(err);
+            this.ctx.recordVoucherCreated({
+              kind: 'receipt',
+              warehouseCode: this.warehouseCode() || this.ctx.effectiveCode(),
+              voucherType: this.voucherType(),
+            });
             this.state.patch({ drawer: 'receipt', id, kind: null, confirm: null, step: 1 });
             this.saved.emit();
           },
@@ -490,6 +574,11 @@ export class InventoryCreateDrawerComponent {
         const id = res.data?.id;
         this.toast.notify('success', 'inventory.toast.draft_saved', { voucher_no: res.data?.voucher_no ?? '' });
         if (id) {
+          this.ctx.recordVoucherCreated({
+            kind: 'issue',
+            warehouseCode: this.warehouseCode() || this.ctx.effectiveCode(),
+            voucherType: this.voucherType(),
+          });
           this.state.patch({ drawer: 'issue', id, kind: null, confirm: null, step: 1 });
         } else {
           this.requestClose();
@@ -515,6 +604,11 @@ export class InventoryCreateDrawerComponent {
         const id = res.data?.id;
         this.toast.notify('success', 'inventory.toast.draft_saved', { voucher_no: res.data?.voucher_no ?? '' });
         if (id) {
+          this.ctx.recordVoucherCreated({
+            kind: 'transfer',
+            warehouseCode: this.warehouseCode() || this.ctx.effectiveCode(),
+            toWarehouseCode: this.toWarehouseCode(),
+          });
           this.state.patch({ drawer: 'transfer', id, kind: null, confirm: null, step: 1 });
         } else {
           this.requestClose();
@@ -542,6 +636,12 @@ export class InventoryCreateDrawerComponent {
           session_no: res.data?.session_no ?? '',
         });
         if (id) {
+          this.ctx.recordVoucherCreated({
+            kind: 'stocktake',
+            warehouseCode: this.warehouseCode() || this.ctx.effectiveCode(),
+            stocktakeScopeType: this.scopeType(),
+            stocktakeBlindCount: this.blindCount(),
+          });
           this.state.patch({ drawer: 'stocktake', id, kind: null, confirm: null, step: 1 });
         } else {
           this.requestClose();
