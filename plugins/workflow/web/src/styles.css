@@ -16,3 +16,30 @@
   width: 1px;
   background: var(--op-border);
 }
+
+/* BUG-787: on short viewports the module chrome leaves too little room for the
+   table/content area. Let the main column scroll and keep a usable minimum
+   height for tables and tab bodies instead of crushing them to a few pixels. */
+@media (max-height: 640px) {
+  .op-wf-main {
+    overflow-y: auto;
+  }
+  .op-wf-main > app-table {
+    flex-shrink: 0;
+    min-height: 16rem;
+  }
+  .op-wf-main > .op-wf-tab {
+    flex: 0 0 auto;
+    min-height: 0;
+    overflow: visible;
+  }
+}
+
+/* BUG-787: when the builder studio stacks below the xl breakpoint, let the
+   canvas/inspector rows grow to their natural height inside the scrolling tab
+   instead of squeezing the panels into a few pixels. */
+@media (max-width: 1279px) {
+  .op-wf-tab > .grid {
+    flex: 0 0 auto;
+  }
+}

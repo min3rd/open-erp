@@ -14,7 +14,7 @@
   />
 
   <!-- Mobile section menu toggle (separate from the account/apps topbar drawer). -->
-  <div class="border-b border-default bg-sidebar px-2 py-1 lg:hidden">
+  <div class="border-b border-default bg-sidebar px-2 py-1 md:hidden">
     <button
       id="settings-mobile-nav-btn"
       type="button"
@@ -34,13 +34,13 @@
        How the rail is displayed is controlled by the collapse action inside
        the menu itself, not by the layout choice. -->
   @if (navTop()) {
-    <div class="hidden border-b border-default bg-sidebar px-2 lg:block">
+    <div class="hidden border-b border-default bg-sidebar px-2 md:block">
       <app-section-nav [hostId]="'settings-layout-nav-1'" variant="bar" [items]="menuItems()" titleKey="SETTINGS_SECTION_TITLE" />
     </div>
   }
 
   @if (navDrawer()) {
-    <div class="hidden border-b border-default bg-sidebar px-2 py-1 lg:block">
+    <div class="hidden border-b border-default bg-sidebar px-2 py-1 md:block">
       <button
         id="settings-menu-drawer-btn"
         type="button"
@@ -55,11 +55,11 @@
     </div>
   }
 
-  <div [class]="'flex-1 flex flex-col min-h-0 ' + (navRight() ? 'lg:flex-row-reverse' : 'lg:flex-row')">
+  <div [class]="'flex-1 flex flex-col min-h-0 ' + (navRight() ? 'md:flex-row-reverse' : 'md:flex-row')">
     @if (navRail()) {
       <aside
-        [class]="'hidden lg:block lg:shrink-0 border-b lg:border-b-0 border-default bg-sidebar p-1.5 overflow-y-auto ' + railWidth()
-          + (navRight() ? ' lg:border-s' : ' lg:border-e')"
+        [class]="'hidden md:block md:shrink-0 border-b md:border-b-0 border-default bg-sidebar p-1.5 overflow-y-auto ' + railWidth()
+          + (navRight() ? ' md:border-s' : ' md:border-e')"
       >
         <app-section-nav
           [hostId]="'settings-layout-nav-2'"

@@ -104,26 +104,31 @@ public class InventoryWorkspaceService {
     @Inject InventoryDtoEnricher enricher;
     @Inject ReportService report;
 
-    // Rework 5 / DES-ARCH-S13-003 §7.1 — map provider configuration (env-overridable).
-    private static final String DEFAULT_TILE_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+    // Rework 5 / DES-ARCH-S13-003 §7.1 + BUG-784 — map provider configuration (env-overridable).
+    // Default provider: Esri ArcGIS World Street Map raster tiles (ArcGIS REST cache order {z}/{y}/{x})
+    // + Photon geocoder (GeoJSON FeatureCollection). Both hosts are reachable without OSM/Nominatim DNS.
+    private static final String DEFAULT_TILE_URL =
+        "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}";
 
     @ConfigProperty(name = "openerp.inventory.map.tile-url-template",
-        defaultValue = "https://tile.openstreetmap.org/{z}/{x}/{y}.png")
+        defaultValue = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}")
     String mapTileUrlTemplate;
 
     @ConfigProperty(name = "openerp.inventory.map.tile-attribution",
-        defaultValue = "© OpenStreetMap contributors")
+        defaultValue = "Tiles © Esri — Esri, HERE, Garmin, USGS, Intermap, INCREMENT P, NRCan, "
+            + "Esri Japan, METI, Esri China (Hong Kong), Esri Korea, Esri (Thailand), NGCC, "
+            + "OpenStreetMap contributors, and the GIS User Community")
     String mapTileAttribution;
 
     @ConfigProperty(name = "openerp.inventory.map.tile-attribution-url",
-        defaultValue = "https://www.openstreetmap.org/copyright")
+        defaultValue = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer")
     String mapTileAttributionUrl;
 
     @ConfigProperty(name = "openerp.inventory.map.max-zoom", defaultValue = "19")
     int mapMaxZoom;
 
     @ConfigProperty(name = "openerp.inventory.map.geocoder-url",
-        defaultValue = "https://nominatim.openstreetmap.org/search")
+        defaultValue = "https://photon.komoot.io/api/")
     String mapGeocoderUrl;
 
     @ConfigProperty(name = "openerp.inventory.map.geocoder-enabled", defaultValue = "true")

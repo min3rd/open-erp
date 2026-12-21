@@ -2,10 +2,10 @@
   <!-- Compact header: title + tooltip icon + action buttons; no long banners. -->
   <div
     [id]="hostId() + '-toolbar'"
-    class="flex shrink-0 flex-wrap items-start justify-between gap-2 border-b border-default bg-surface px-2 py-1.5"
+    class="inventory-dv-toolbar flex shrink-0 flex-wrap items-start justify-between gap-2 border-b border-default bg-surface px-2 py-1.5"
   >
     <div class="flex min-w-0 flex-col gap-0.5">
-      <div [id]="hostId() + '-breadcrumb'" class="flex items-center gap-1 text-[11px] text-muted">
+      <div [id]="hostId() + '-breadcrumb'" class="inventory-dv-breadcrumb flex items-center gap-1 text-[11px] text-muted">
         <app-icon name="package" size="xs" [decorative]="true" />
         <span>{{ 'PLUGIN_INVENTORY_TITLE' | translate }}</span>
       </div>
@@ -21,7 +21,7 @@
           <app-icon name="info" size="xs" [labelKey]="'inventory.tooltip.sticky'" />
         </span>
       </div>
-      <div [id]="hostId() + '-subtitle'" class="text-[11px] text-muted">
+      <div [id]="hostId() + '-subtitle'" class="inventory-dv-subtitle text-[11px] text-muted">
         {{ subtitleText() }}
       </div>
     </div>

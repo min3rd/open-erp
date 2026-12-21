@@ -44,12 +44,24 @@ export class ContextMenuComponent {
         this.service.close();
       }
     };
-    // Capture phase catches scrolls inside nested containers too.
-    document.addEventListener('scroll', close, true);
+    // Capture phase catches scrolls inside nested containers too. Scrolls inside
+    // the menu panel itself (mobile bottom sheet) must not close the menu.
+    const onScroll = (event: Event) => {
+      if (!this.state()) {
+        return;
+      }
+      const panel = this.panel()?.nativeElement;
+      const target = event.target;
+      if (panel && target instanceof Node && panel.contains(target)) {
+        return;
+      }
+      this.service.close();
+    };
+    document.addEventListener('scroll', onScroll, true);
     window.addEventListener('resize', close);
     window.addEventListener('blur', close);
     inject(DestroyRef).onDestroy(() => {
-      document.removeEventListener('scroll', close, true);
+      document.removeEventListener('scroll', onScroll, true);
       window.removeEventListener('resize', close);
       window.removeEventListener('blur', close);
     });
@@ -77,8 +89,12 @@ export class ContextMenuComponent {
         if (y + rect.height > window.innerHeight - VIEWPORT_MARGIN) {
           y = Math.max(VIEWPORT_MARGIN, menu.y - rect.height);
         }
-        el.style.left = `${x}px`;
-        el.style.top = `${y}px`;
+        // `position: fixed` resolves against the nearest transformed ancestor
+        // (module screens keep an identity transform from the route enter
+        // animation), so convert viewport coordinates to that containing block.
+        const origin = this.fixedContainingBlockOrigin(el);
+        el.style.left = `${x - origin.x}px`;
+        el.style.top = `${y - origin.y}px`;
       }
 
       if (menu !== this.lastMenu) {
@@ -202,7 +218,32 @@ export class ContextMenuComponent {
   private focusActive(): void {
     queueMicrotask(() => {
       const buttons = this.panel()?.nativeElement.querySelectorAll<HTMLButtonElement>('[role="menuitem"]');
-      buttons?.[this.activeIndex()]?.focus();
+      buttons?.[this.activeIndex()]?.focus({ preventScroll: true });
     });
+  }
+
+  /**
+   * Origin of the containing block used by `position: fixed` for `el`. CSS
+   * makes the nearest transformed/filtered/contained ancestor the containing
+   * block, so anchored coordinates must be relative to it, not the viewport.
+   */
+  private fixedContainingBlockOrigin(el: HTMLElement): { x: number; y: number } {
+    let ancestor = el.parentElement;
+    while (ancestor && ancestor !== document.documentElement) {
+      const style = getComputedStyle(ancestor);
+      const isContainingBlock =
+        (style.transform && style.transform !== 'none') ||
+        (style.perspective && style.perspective !== 'none') ||
+        (style.filter && style.filter !== 'none') ||
+        (style.getPropertyValue('backdrop-filter') || 'none') !== 'none' ||
+        /(paint|layout|strict|content)/.test(style.contain || '') ||
+        /(transform|perspective|filter)/.test(style.willChange || '');
+      if (isContainingBlock) {
+        const rect = ancestor.getBoundingClientRect();
+        return { x: rect.left + ancestor.clientLeft, y: rect.top + ancestor.clientTop };
+      }
+      ancestor = ancestor.parentElement;
+    }
+    return { x: 0, y: 0 };
   }
 }

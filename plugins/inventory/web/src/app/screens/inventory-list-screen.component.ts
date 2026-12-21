@@ -82,12 +82,29 @@ const SIZES = [20, 50, 100, 200];
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const WAREHOUSE_CONTEXT_SCREENS = new Set(['receipts', 'issues', 'transfers', 'stocktakes', 'stock']);
 const SKU_SCREENS = new Set(['stock', 'stock-card', 'reports', 'lots']);
-const LIST_QUERY_KEYS = [
-  'page', 'size', 'sort', 'direction', 'q', 'status', 'voucher_type', 'warehouse', 'warehouse_id',
-  'sku', 'sku_id', 'branch', 'tracking_mode', 'qc_status', 'serial_no', 'below_min', 'near_expiry',
-  'missing_bins', 'has_frozen_bins', 'parent', 'bo', 'report', 'from', 'to', 'bucket', 'tab', 'lot_id',
-  'view', 'zone', 'gridBin', 'gridWizard',
-];
+/** URL params that always affect list data on every screen (paging/sort). */
+const LIST_PAGING_QUERY_KEYS = ['page', 'size', 'sort', 'direction'] as const;
+/**
+ * List-affecting filter params per screen (BUG-785). Drawer/location-grid owned
+ * params (`tab` on screens other than lots, `view`, `zone`, `gridBin`,
+ * `gridWizard`, `drawer`, `id`, `edit`, `auditTab`, `step`, `confirm`, ...) are
+ * deliberately excluded so detail/tab interactions never reload the list.
+ * `tab` stays list-affecting for `lots` because it switches lots ↔ serials data;
+ * `report` stays list-affecting for `reports` (xnt ↔ aging).
+ */
+const SCREEN_LIST_QUERY_KEYS: Record<string, readonly string[]> = {
+  warehouses: ['q', 'status', 'branch', 'missing_bins', 'has_frozen_bins'],
+  skus: ['q', 'status', 'tracking_mode'],
+  lots: ['tab', 'q', 'sku', 'sku_id', 'qc_status', 'serial_no', 'status'],
+  stock: ['q', 'warehouse', 'warehouse_id', 'sku', 'sku_id', 'below_min', 'near_expiry'],
+  receipts: ['status', 'voucher_type', 'warehouse', 'warehouse_id', 'parent', 'bo'],
+  issues: ['status', 'voucher_type', 'warehouse', 'warehouse_id'],
+  transfers: ['status', 'warehouse', 'warehouse_id'],
+  stocktakes: ['status', 'warehouse', 'warehouse_id'],
+  'stock-card': ['sku', 'sku_id', 'warehouse', 'warehouse_id', 'lot_id', 'from', 'to'],
+  reports: ['report', 'from', 'to', 'warehouse', 'warehouse_id', 'sku', 'sku_id', 'bucket'],
+  'period-locks': [],
+};
 
 interface PageLike<T> {
   items?: T[];
@@ -575,10 +592,17 @@ export class InventoryListScreenComponent implements OnInit {
     });
   }
 
+  private listQueryKeys(): readonly string[] {
+    return [
+      ...LIST_PAGING_QUERY_KEYS,
+      ...(SCREEN_LIST_QUERY_KEYS[this.screenKey()] ?? []),
+    ];
+  }
+
   private listParamKey(): string {
     const params = this.state.params();
     const picked: Record<string, string> = {};
-    for (const key of LIST_QUERY_KEYS) {
+    for (const key of this.listQueryKeys()) {
       if (params[key] !== undefined) {
         picked[key] = params[key];
       }

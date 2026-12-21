@@ -1,17 +1,30 @@
-# [TR-S13-001] Báo cáo kiểm thử Sprint 13 — Plugin Inventory (REWORK 5 FIX1 — bản 8.2 HIỆN HÀNH 2026-12-21: follow-up tài liệu/định dạng + mục 0 tài khoản/dữ liệu test + ghi nhận BUG-781; giữ verdict 8.1 Pass Rework 5 và lịch sử 1.0–8.1)
+# [TR-S13-001] Báo cáo kiểm thử Sprint 13 — Plugin Inventory (REWORK 5 FOLLOW-UP 2 — bản 8.5 HIỆN HÀNH 2026-12-21: QA retest `BUG-787` Pass + 22 ảnh f08 mới trên bundle cuối `ba0f7cc0…`, cross-dir md5 overlap 0; 7/7 bug `BUG-781..787` Verified — Done; Ảnh nghiệm thu mới nhất đợt follow-up 2 ngày 2026-12-21: §22 — `evidence/followup2-2026-12-21/` (179 ảnh mới); verdict 8.5 Pass phạm vi follow-up 2; giữ lịch sử 1.0–8.4)
 
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | TR-S13-001 / Test Report / Sprint 13 — `sprint_13_plugin_inventory` |
-| Trạng thái / phiên bản / cập nhật | **Bản 8.2 HIỆN HÀNH (2026-12-21 — xem §21):** follow-up tài liệu/định dạng (không chạy lại QA; Docker Desktop STOPPED): sửa bảng metadata dòng 6 thành 2 cột hợp lệ, thêm `## 0. Tài khoản test và dữ liệu test (đọc trước khi test)` đầu TR, ghi nhận `BUG-781` footer bảng inventory (trạng thái thực tế §21; **browser retest Blocked/Not Run do môi trường** — chưa Verified/Done); **verdict 8.2: giữ nguyên verdict 8.1 Pass Rework 5**. **Bản 8.1 (LỊCH SỬ — 2026-12-19 — xem §19):** QA retest FIX1 Rework 5: 12 flow/183 bước (179 Pass / 0 Fail / 2 Blocked / 2 Not Run), **13/13 bug BUG-767..779 Verified — Done**, **AC-S13-005 12 Pass / 0 Fail**, 149 ảnh mới nhúng đủ §19, backend 93 tests + API 47/47, static/i18n/guide 3.0 đạt, **verdict QA Pass** (2 Blocked + 2 Not Run môi trường ghi rõ); **Bản 8.0 (LỊCH SỬ — xem §18):** QA kiểm chứng **Rework 5** (verdict Fail, 5 High mở) theo `HANDOFF-S13-REWORK5-QA` 0.1 / `CONF-S13-005` §3 (`AC-S13-005-01..12`) + 10 yêu cầu người dùng trên baseline `feat/sprint-13-rework4-inventory` HEAD `486e18f5` + working tree Rework 5 chưa commit; 12 flow `R5-F01..R5-F12`, **177 bước: 144 Pass / 28 Fail / 3 Blocked / 2 Not Run**, **140 ảnh full-viewport** mới nhúng đủ §18; **13 bug mới `BUG-767..779` (5 High, 8 Medium — Open)**; **AC-S13-005: 5 Pass / 7 Fail / 0 Blocked / 0 Not Run**; backend current run **inventory 49 + auth 36 = 85 tests, 0 failure/0 error/0 skip** PG/Redis thật; API **47/47 Pass**; static/i18n đạt; **verdict QA Fail — không sign-off/không đóng Sprint** (còn 5 High mở + 0 Critical). **Lịch sử 7.1 (2026-12-19 — xem §17):** bổ sung phụ lục tài khoản test manual QA local, không chạy lại QA, verdict Pass của 7.0 §15 giữ nguyên; **7.0 (nền tảng — xem §15):** retest FIX2 Pass (243 PNG `retest2/`); **1.0–6.0** giữ lịch sử §16. Version/ngày: **8.2 / 2026-12-21 (hiện hành)**; lịch sử: 8.1 / 2026-12-19 · 8.0 / 2026-12-19 · 7.1 / 2026-12-19 · 7.0 / 2026-12-19. |
-| Owner / tester / reviewer | `sdlc-qa` / `sdlc-qa` / PM (follow-up 8.2: `TASK-784` · gate `REV-S13-007`; Rework 5: `TASK-781` · gate `REV-S13-006` dự kiến; lịch sử: `TASK-771`/`REV-S13-005` cho Rework 4). QA xác nhận kết quả thật, **không tự ký thay PM/khách hàng**; customer acceptance/independent reviewer **Pending** ở mọi bản. |
-| Baseline | **Bản 8.2 (hiện hành, 2026-12-21 — xem §21):** branch `feat/sprint-13-rework4-inventory`, HEAD `486e18f52bc802a9e2686e60ba436b4854bab4f0` + working tree Rework 5 + FIX1 + follow-up (`BUG-781`) chưa commit (không commit/push); **Docker Desktop STOPPED** — `http://localhost:8080`/`http://localhost:8088` không phản hồi → không chạy browser/QA round mới; tenant `qa-s22-demo`; chi tiết môi trường/tài khoản manual test tại §0. **Bản 8.1 (lịch sử):** branch `feat/sprint-13-rework4-inventory`, HEAD `486e18f52bc802a9e2686e60ba436b4854bab4f0` + working tree Rework 5 + **FIX1 chưa commit** (không commit/push; baseline.json ghi 277 mục git status: 192 sửa + 85 mới); 4 container healthy: `openerp-web` :8080 (md5 served==local: inventory `95abe96f2afa64f2764146e454d55c7a`, catalog `392ef24b…`, attendance `f5816e97…`, document-template `8d5bb5bb…`, form `f31bc4bb…`, workflow `987a4962…`, org-structure `01e0b01d…`), `openerp-backend` :8088 (FIX1 healthy, Flyway `V12.13.0` không migration mới), `openerp-postgres-primary` :5432, `openerp-redis` :6379; tenant `qa-s22-demo`; không reset/xóa/restart DB/Redis/volume/container. **Bản 8.0 (lịch sử):** branch `feat/sprint-13-rework4-inventory`, HEAD `486e18f52bc802a9e2686e60ba436b4854bab4f0` + working tree Rework 5 chưa commit (không commit/push; baseline.json ghi 244 mục git status: 178 sửa + 66 mới); 4 container healthy: `openerp-web` :8080 (md5 `modules/inventory/main.js` = `a12284b5039699c5fe4dea0bd17ecb3f`, catalog `6cbb0784…`, attendance `40000a94…`, document-template `129fa4d4…`, form `ce1b022c…`, workflow `1816c9a0…`, org-structure `c23dce53…` — khớp work order), `openerp-backend` :8088 (Flyway `V12.13.0` applied, healthy), `openerp-postgres-primary` :5432, `openerp-redis` :6379; tenant `qa-s22-demo`; không reset/xóa/restart DB/Redis/volume/container; seed mới additive QA5 SKU `QA5-PAGE-001..105` (tổng 114), sample-records `QA5-SR-PAGE-001..103` + 25 (tổng 128), warehouse `QA5-MAP-780132A`/`QA5-GRID-780132` + zone wizard `QA5-WZ-*`. **Bản 7.0 (lịch sử):** `develop` HEAD `4b4bdda62dd1d89e7f59faa368e457eb61962b5a` + working tree Rework 4 + FIX2 chưa commit; Flyway `V12.12.0`; 4 container healthy. Baseline 6.0/5.0 giữ lịch sử §13/§12. |
-| Môi trường | **Bản 8.2 (2026-12-21):** Docker Desktop STOPPED — không chạy lại browser/QA; URL/tenant/tài khoản manual test hiện hành tại §0. **Bản 8.1 (lịch sử):** Windows 10 Pro, JDK 21/Maven, Node v24.15.0, PostgreSQL 16 thật, Redis thật; **không H2/mock DB**; backend test dùng DB riêng `openerp_test_s13_r4` + Redis localhost:6379 index 1; Playwright `e2e/node_modules`: Desktop `1440×1000` + Mobile emulation `390×844` (isMobile/hasTouch); selector `#id` ổn định; 0 `console.error` do app (probe âm tính phân loại expected). |
-| Tenant / tài khoản / role | Tenant `qa-s22-demo` (`28482da4-16b0-4c2f-8f3f-f0f2cc9a8c78`), 10/10 module ACTIVE gồm `inventory` (tóm tắt tài khoản/dữ liệu test để manual test ngay tại §0; bảng đầy đủ §17.2). **5 role/user QA tạo qua IAM REST + fixture-user pattern:** V1 `QA4_V1_SYSADMIN` (`qa4-v1@example.com`, 7 inventory + 6 core), V2 `QA4_V2_WAREHOUSE_ADMIN` (`qa4-v2@example.com`, 10), V3 `QA4_V3_OPS_MANAGER` (`qa4-v3@example.com`, 11), V4 `QA4_V4_OPS_STAFF` (`qa4-v4@example.com`, 8), NEG `QA4_NEG_STOCK_WRITE` (`qa4-neg@example.com`, 1 legacy `stock:write`); admin fixture `qa-admin@example.com` (`TENANT_ADMIN`, `46bc051d-…`). **Không** ghi password/token/hash vào docs/evidence/log — **ngoại lệ Owner-directed 2026-12-19:** bảng tài khoản QA local tại §17 phục vụ manual test theo chỉ thị trực tiếp Chủ dự án có ghi password fixture QA local (không ghi JWT/refresh token/hash/mật khẩu DB; repo GitHub `min3rd/open-erp` public — chỉ dùng local QA). Bản 4.7 (4 vai cũ `qa-s13-*`) giữ lịch sử §11. |
-| Đầu vào | **Rework 5 (2026-12-19):** [TP-S13-001](./01_TP-S13-001_inventory_test_plan.md) **5.0** · [HANDOFF-S13-REWORK5-QA](../07_items/00_HANDOFF-S13-REWORK5-QA.md) 0.1 · [CONF-S13-005](../04_confirmation/05_CONF-S13-005_inventory_feedback_scope_and_ac.md) §3 (`AC-S13-005-01..12`) · [SOL-S13-003](../05_solutions/10_SOL-S13-003_inventory_feedback_solution.md) 0.1 · [ADR-S13-008](../05_solutions/11_ADR-S13-008_map_grid_migration_and_third_party.md)/[009](../05_solutions/12_ADR-S13-009_session_refresh_sliding_rotation.md)/[010](../05_solutions/13_ADR-S13-010_shared_ui_table_error_detail_page_size.md) 0.1 · [DES-UI-S13-003](../06_designs/ui/03_DES-UI-S13-003_inventory_feedback_ui.md) 0.1 · [DES-API-S13-004](../06_designs/api/04_DES-API-S13-004_inventory_feedback_api.md) 0.1 · [DES-DB-S13-004](../06_designs/db/04_DES-DB-S13-004_inventory_feedback_db.md) 0.1 · [TRACE-S13-001](../06_designs/01_TRACE-S13-001_ac_traceability.md) 0.3 · [HANDOFF-S13-REWORK5-BE](../07_items/00_HANDOFF-S13-REWORK5-BE.md) 0.1 · [HANDOFF-S13-REWORK5-WEB](../07_items/00_HANDOFF-S13-REWORK5-WEB.md) 0.1 · [HANDOFF-S13-REWORK5-WEB2](../07_items/00_HANDOFF-S13-REWORK5-WEB2.md) 0.1 · [TASK-779](../07_items/TASK-779_dev_backend_rework5.md)/[TASK-780](../07_items/TASK-780_dev_web_shared_rework5.md)/[TASK-783](../07_items/TASK-783_inventory_feedback_shared_table_consumers.md) · [TASK-781](../07_items/TASK-781_qa_tr_canonical_rework5.md) · [FEAT-86](../07_items/FEAT-86_inventory_feedback_2026_12_19_rework5.md) · [BUG-761](../07_items/BUG-761_detail_label_value_spacing.md)..[BUG-766](../07_items/BUG-766_mobile_layout_menu_always_open.md) · [REFACTOR-31](../07_items/REFACTOR-31_default_page_size_100_and_rule_sync.md). **Lịch sử:** [TP-S13-001](./01_TP-S13-001_inventory_test_plan.md) **4.0** · [HANDOFF-S13-REWORK4-QA](../07_items/00_HANDOFF-S13-REWORK4-QA.md) 0.1 · [CONF-S13-004](../04_confirmation/04_CONF-S13-004_inventory_rework4_scope_and_ac.md) 0.1 (24 AC: 20 P0 + 4 P1) · [ANL-S13-006](../02_analysis/06_ANL-S13-006_cross_role_journeys_ux_and_gap.md) 0.1 · [SOL-S13-002](../05_solutions/06_SOL-S13-002_inventory_rework4_solution.md) 0.2 · [ADR-S13-005](../05_solutions/07_ADR-S13-005_permission_matrix_landing_and_read_access.md) 0.2 · [ADR-S13-006](../05_solutions/08_ADR-S13-006_transfer_read_contract_idempotency_and_audit.md) 0.2 · [ADR-S13-007](../05_solutions/09_ADR-S13-007_policy_store_and_no_schema_migration.md) 0.2 · [DES-ARCH-S13-002](../06_designs/architecture/02_DES-ARCH-S13-002_inventory_rework4_architecture.md) 0.2 · [DES-API-S13-003](../06_designs/api/03_DES-API-S13-003_inventory_rework4_api_delta.md) 0.3 · [DES-DB-S13-003](../06_designs/db/03_DES-DB-S13-003_inventory_rework4_db_delta.md) 0.2 · [DES-UI-S13-002](../06_designs/ui/02_DES-UI-S13-002_inventory_rework4_ux_ui.md) 0.2 (§8 ID, §9 QA hooks) · [TRACE-S13-001](../06_designs/01_TRACE-S13-001_ac_traceability.md) 0.2 · [HANDOFF-S13-REWORK4-DEV](../07_items/00_HANDOFF-S13-REWORK4-DEV.md) 0.1 · [HANDOFF-S13-REWORK4-BE](../07_items/00_HANDOFF-S13-REWORK4-BE.md) 0.1 · [HANDOFF-S13-REWORK4-WEB](../07_items/00_HANDOFF-S13-REWORK4-WEB.md) 0.1 · [TASK-768](../07_items/TASK-768_dev_backend_rework4.md) · [TASK-769](../07_items/TASK-769_dev_web_ui_rework4.md) · [TASK-770](../07_items/TASK-770_qa_tr_canonical_rework4_fullflow.md) · lịch sử 4.7 (§1–§11) · [HANDOFF-S13-REWORK4-FIX1](../07_items/00_HANDOFF-S13-REWORK4-FIX1.md) 0.1 · [-FIX1-BE](../07_items/00_HANDOFF-S13-REWORK4-FIX1-BE.md) 0.1 · [-FIX1-WEB](../07_items/00_HANDOFF-S13-REWORK4-FIX1-WEB.md) 0.1 · [HANDOFF-S13-REWORK4-FIX1-QA](../07_items/00_HANDOFF-S13-REWORK4-FIX1-QA.md) 0.1 · [TASK-768](../07_items/TASK-768_dev_backend_rework4.md) · [TASK-769](../07_items/TASK-769_dev_web_ui_rework4.md) · lịch sử 5.0 (§12) · **FIX2 (2026-12-19):** [TP-S13-001](./01_TP-S13-001_inventory_test_plan.md) **4.2** · [TR-S13-001](./01_TR-S13-001_inventory_acceptance.md) **6.0** · [00_HANDOFF-S13-REWORK4-FIX2-QA](../07_items/00_HANDOFF-S13-REWORK4-FIX2-QA.md) 0.1 · [00_HANDOFF-S13-REWORK4-FIX2-WEB](../07_items/00_HANDOFF-S13-REWORK4-FIX2-WEB.md) 0.1 · [BUG-744](../07_items/BUG-744_aging_duplicate_row_id.md) · [BUG-745](../07_items/BUG-745_warehouse_error_focus_not_moved.md) |
-| Báo cáo canonical | **File này là TR duy nhất của sprint**; cập nhật tại chỗ **8.1 → 8.2** (2026-12-21: follow-up tài liệu/định dạng + thêm §0 tài khoản/dữ liệu test + §21 ghi nhận `BUG-781`; giữ nguyên lịch sử 1.0–8.1 và toàn bộ §1–§20; không tạo TR thứ hai, không sửa kết quả Fail lịch sử; trước đó 8.0 → 8.1). Evidence bản 8.1 tại `08_testing/evidence/rework5-fix1-2026-12-19/` (149 PNG + results/API/static/backend/baseline/voucher/bug JSON); evidence 8.0 `rework5-2026-12-19/` và evidence cũ `rework2-2026-12-16/`, `rework4-2026-12-18/` giữ nguyên không sửa. |
+| Trạng thái / phiên bản / cập nhật | **Bản 8.5 HIỆN HÀNH (2026-12-21 — xem §24; §22.9 bổ sung nhóm ảnh f08 trên bundle cuối; §22/§23 giữ lịch sử 8.4):** QA bổ sung follow-up 2 theo `TASK-787` / `BUG-787` 0.2 / `HANDOFF-S13-FOLLOWUP2D-DEV` 0.1 / `HANDOFF-S13-FOLLOWUP2-QA` 0.1: **retest `BUG-787` Pass** trên **bundle cuối** `modules/inventory/main.js` md5 `e402d8f6950677a31ccc25fa029ea2f7` (nguồn inventory không đổi), `index.html` `ba0f7cc00b2a60848536811d73e9e02b`, `workflow/main.js` `05a8d322d27d7fc2c78e2a3d57a2cc66`, `form/main.js` `f6166014f5c91f2300b7975714fd4bf6`, core `main-RMW7C3Q5.js` `b6deed455cbc76696164fc9225e330f7` (10/10 module bundles + 12/12 index refs served == local; served CSS đủ marker BUG-787, 0 selector app thiếu); **matrix 28 màn × 5 viewport = 140 dòng: 139 Pass / 0 Fail / 1 Not Applicable** (`form@390×844` screen desktop-only), 0 tiny scroll / 0 clippedY / 0 clippedX / 0 beyondY / 0 beyondX / 0 doc overflow, 0 app `console.error` / `pageerror`, 0 write request; **tab/subpage 145 bước: 128 Pass / 0 Fail / 17 Not Run** (chỉ tab responsive không render ở viewport tương ứng); **regression `BUG-781..786` Pass** (footer 911×433/1440×1000, map Esri/Photon không link OSM, context menu `...` giữ mở, drawer tab 0 request list, mobile 390×844); **22 ảnh f08 mới** tại `evidence/followup2-2026-12-21/f08-module-scroll/` chụp trên bundle cuối (**cross-dir md5 overlap = 0**; tổng thư mục follow-up 2 = **179 PNG**: 157 ảnh 8.4 bundle `e402d8f6…` + 22 ảnh f08 8.5 bundle cuối `ba0f7cc0…`; 164 md5 duy nhất; 14 nhóm trùng nội bộ của 157 ảnh cũ, 0 nhóm liên quan ảnh mới; 157 ảnh cũ không sửa); **1 quan sát mới OBS-8** (`inventory-policy`: wheel/touch trên bảng kho lồng nhau bị `overscroll-behavior: contain` có sẵn từ HEAD chặn chuyền cuộn — không do 6 file sửa BUG-787; vùng cuộn vẫn tới cuối bằng scrollbar/keyboard/gutter; đề nghị PM cấp BUG ID nếu muốn xử lý — xem §24.8); **`BUG-787` Verified — Done → 7/7 bug `BUG-781..787` Verified — Done**; backend/i18n/static không đổi (không chạy lại; kết quả 8.3 giữ); check-docs đạt; **verdict 8.5: Pass phạm vi follow-up 2** (0 Critical/High mở trong phạm vi; QA không tự ký thay PM/khách hàng; customer/reviewer Pending). Ảnh nghiệm thu mới nhất đợt follow-up 2 ngày 2026-12-21: §22 — `evidence/followup2-2026-12-21/` (179 ảnh mới) — nơi xem: §22.9 của chính TR này (mọi ảnh nhúng đường dẫn tương đối thật) hoặc thư mục `docs/sprints/sprint_13_plugin_inventory/08_testing/evidence/followup2-2026-12-21/`. **Bản 8.4 (LỊCH SỬ — 2026-12-21 — xem §23; §22 được cập nhật/chụp lại theo 8.4):** QA bổ sung cuối follow-up 2 theo `TASK-787` / `HANDOFF-S13-FOLLOWUP2-QA` 0.1 / `BUG-786` 0.2 / `HANDOFF-S13-FOLLOWUP2C-DEV` 0.1: **retest `BUG-786` Pass 6/6 tổ hợp** (kho & SKU × Desktop `1440×1000`, `840×700` + Mobile `390×844` — menu nút `...` giữ mở >1,3s, đủ 6/7 mục, focus mục đầu, vị trí sát nút/trong viewport, chọn Xem chi tiết mở đúng drawer, Escape/click ngoài/cuộn nền/chuột phải đúng, 0 cuộn bảng, 0 console.error, 0 write) → **`BUG-786` Verified — Done**, **6/6 bug `BUG-781..786` Verified — Done**; **chụp lại toàn bộ 157 ảnh** tại `evidence/followup2-2026-12-21/` trên **bundle cuối** `modules/inventory/main.js` md5 `e402d8f6950677a31ccc25fa029ea2f7` (1,168,964 B; bản 8.3 dùng `0cea61c5…`) — thay 12 ảnh trùng md5 evidence cũ bằng trạng thái UI hợp lệ khác biệt, thêm 8 ảnh `BUG-786`, **cross-dir md5 overlap = 0** (157 PNG mới / 142 md5 duy nhất; 14 nhóm trùng trong thư mục mới do cùng trạng thái UI; 0 file lỗi/không phải PNG); 7 flow `F01..F07` 121 bước: **118 Pass / 0 Fail / 0 Observed / 3 Not Run** (F04 bước regression nút `...` chuyển Observed → Pass); backend không đổi (không chạy lại; 49/49 của 8.3 giữ); i18n/static/check-docs đạt; **verdict 8.4: Pass phạm vi follow-up 2** (0 Critical/High mở trong phạm vi; QA không tự ký thay PM/khách hàng; customer/reviewer Pending). Ảnh nghiệm thu mới nhất đợt follow-up 2 ngày 2026-12-21: §22 — `evidence/followup2-2026-12-21/` (157 ảnh mới) — nơi xem: §22.9 của chính TR này (mọi ảnh nhúng đường dẫn tương đối thật) hoặc thư mục `docs/sprints/sprint_13_plugin_inventory/08_testing/evidence/followup2-2026-12-21/`. **Bản 8.3 (LỊCH SỬ — 2026-12-21 — xem §22 + §16):** QA retest follow-up 2 theo `TASK-787` / `HANDOFF-S13-FOLLOWUP2-QA` 0.1: 7 flow `F01..F07` / 121 bước (**117 Pass / 0 Fail / 1 Observed / 3 Not Run**), **5/5 bug `BUG-781..785` Verified — Done**, **149 ảnh full-viewport mới 100%** nhúng đầy đủ §22.9 (không tái dùng ảnh cũ); backend inventory **49 tests, 0 failure / 0 error / 0 skip** trên PostgreSQL/Redis thật; i18n/static/check-docs đạt; **verdict 8.3: Pass phạm vi follow-up 2** (0 Critical/High mở trong phạm vi; QA không tự ký thay PM/khách hàng; customer/reviewer Pending). Ảnh nghiệm thu đợt follow-up 2 bản 8.3 (LỊCH SỬ — 149 ảnh cũ, đã được thay bằng 157 ảnh mới trong bản 8.4): §22 — `evidence/followup2-2026-12-21/` (149 ảnh — lịch sử) — nơi xem: §22.9 của chính TR này (mọi ảnh nhúng đường dẫn tương đối thật) hoặc thư mục `docs/sprints/sprint_13_plugin_inventory/08_testing/evidence/followup2-2026-12-21/`. **Bản 8.2 (LỊCH SỬ — 2026-12-21 — xem §21):** follow-up tài liệu/định dạng (không chạy lại QA; Docker Desktop STOPPED): sửa bảng metadata dòng 6 thành 2 cột hợp lệ, thêm `## 0. Tài khoản test và dữ liệu test (đọc trước khi test)` đầu TR, ghi nhận `BUG-781` footer bảng inventory (trạng thái thực tế §21; **browser retest Blocked/Not Run do môi trường** — chưa Verified/Done); **verdict 8.2: giữ nguyên verdict 8.1 Pass Rework 5**. **Bản 8.1 (LỊCH SỬ — 2026-12-19 — xem §19):** QA retest FIX1 Rework 5: 12 flow/183 bước (179 Pass / 0 Fail / 2 Blocked / 2 Not Run), **13/13 bug BUG-767..779 Verified — Done**, **AC-S13-005 12 Pass / 0 Fail**, 149 ảnh mới nhúng đủ §19, backend 93 tests + API 47/47, static/i18n/guide 3.0 đạt, **verdict QA Pass** (2 Blocked + 2 Not Run môi trường ghi rõ); **Bản 8.0 (LỊCH SỬ — xem §18):** QA kiểm chứng **Rework 5** (verdict Fail, 5 High mở) theo `HANDOFF-S13-REWORK5-QA` 0.1 / `CONF-S13-005` §3 (`AC-S13-005-01..12`) + 10 yêu cầu người dùng trên baseline `feat/sprint-13-rework4-inventory` HEAD `486e18f5` + working tree Rework 5 chưa commit; 12 flow `R5-F01..R5-F12`, **177 bước: 144 Pass / 28 Fail / 3 Blocked / 2 Not Run**, **140 ảnh full-viewport** mới nhúng đủ §18; **13 bug mới `BUG-767..779` (5 High, 8 Medium — Open)**; **AC-S13-005: 5 Pass / 7 Fail / 0 Blocked / 0 Not Run**; backend current run **inventory 49 + auth 36 = 85 tests, 0 failure/0 error/0 skip** PG/Redis thật; API **47/47 Pass**; static/i18n đạt; **verdict QA Fail — không sign-off/không đóng Sprint** (còn 5 High mở + 0 Critical). **Lịch sử 7.1 (2026-12-19 — xem §17):** bổ sung phụ lục tài khoản test manual QA local, không chạy lại QA, verdict Pass của 7.0 §15 giữ nguyên; **7.0 (nền tảng — xem §15):** retest FIX2 Pass (243 PNG `retest2/`); **1.0–6.0** giữ lịch sử §16. Version/ngày: **8.5 / 2026-12-21 (hiện hành)**; lịch sử: 8.4 / 2026-12-21 · 8.3 / 2026-12-21 · 8.2 / 2026-12-21 · 8.1 / 2026-12-19 · 8.0 / 2026-12-19 · 7.1 / 2026-12-19 · 7.0 / 2026-12-19. |
+| Owner / tester / reviewer | `sdlc-qa` / `sdlc-qa` / PM (follow-up 2 bản 8.5: `TASK-787` + `BUG-787` retest · bản 8.4: `TASK-787` + `BUG-786` retest · gate `TASK-788`/`REV-S13-008` dự kiến; follow-up 8.2: `TASK-784` · gate `REV-S13-007`; Rework 5: `TASK-781` · gate `REV-S13-006` dự kiến; lịch sử: `TASK-771`/`REV-S13-005` cho Rework 4). QA xác nhận kết quả thật, **không tự ký thay PM/khách hàng**; customer acceptance/independent reviewer **Pending** ở mọi bản. |
+| Baseline | **Bản 8.5 (hiện hành, 2026-12-21 — xem §24; §22.9 bổ sung nhóm ảnh f08 trên bundle cuối; §22/§23 giữ lịch sử 8.4):** branch `feat/sprint-13-rework4-inventory`, HEAD `a68f7244a3922bd5b2e317740e3a6d588665dcc2` + working tree (Dev fix `BUG-787` trong 6 file frontend/scroll: `module-web-component-loader.component.html` mount `overflow-auto`, `office-webapp` root/titlebar, `workflow`/`form` short-height + builder; cùng các fix gói 1/2/`BUG-786` chưa commit; không commit/push; QA không sửa code); 4 container healthy: `openerp-web` :8080 (served==local **bundle cuối**: inventory `main.js` `e402d8f6950677a31ccc25fa029ea2f7` (1,168,964 B), `index.html` `ba0f7cc00b2a60848536811d73e9e02b`, `modules/workflow/main.js` `05a8d322d27d7fc2c78e2a3d57a2cc66`, `modules/form/main.js` `f6166014f5c91f2300b7975714fd4bf6`, core `main-RMW7C3Q5.js` `b6deed455cbc76696164fc9225e330f7`, core CSS `styles-SY2HTSRP.css` `6c2c848a577e17b2b7ae8bf1f3ae91b7`, 12/12 index refs + 10/10 module `main.js` khớp; module `styles.css` served khác md5 local do quét Tailwind — served là tập con đầy đủ selector app, `onlyServed=0`/`onlyLocal=35`, có đủ marker BUG-787: `.op-wf-main`, `.op-wf-tab`, `.op-form-main`, `.op-form-tab`, `@media (max-height:640px)`, `@media (max-width:1279px)`, office `op-office-root`/`height:100%`/`min-width:0`/`min-height:0`; core loader chunk `chunk-DMsNgkRA.js` `1c9c2662a55b2714dfa15117314bbe94` khớp, template mount `overflow-auto` duy nhất), `openerp-backend` :8088 (`/healthz` 200, `/q/health/ready` 200; backend không đổi), `openerp-postgres-primary` :5432, `openerp-redis` :6379; tenant `qa-s22-demo`; không reset/xóa/restart DB/Redis/volume/container; dữ liệu trước → sau test 8.5 không đổi: kho 46, SKU 114, lots 39, audit 690 (QA chỉ đọc, 0 request non-GET/write); chi tiết §24.1. **Bản 8.4 (lịch sử, 2026-12-21 — xem §23; §22 cập nhật theo 8.4):** branch `feat/sprint-13-rework4-inventory`, HEAD `a68f7244a3922bd5b2e317740e3a6d588665dcc2` + working tree (Dev fix `BUG-786` trong shared context menu + toàn bộ fix gói 1/2 chưa commit; không commit/push; QA không sửa code); 4 container healthy: `openerp-web` :8080 (md5 served==local trên **bundle cuối**: inventory `main.js` `e402d8f6950677a31ccc25fa029ea2f7` (1,168,964 B), `index.html` `4f02624c3626e292a6feb3c1df0751ac`, i18n vi `ff0a5290dfc4fe1460f0290f176b229b`, core CSS `styles-SY2HTSRP.css` `6c2c848a577e17b2b7ae8bf1f3ae91b7`, settings chunk `chunk-DBIZm_dH.js` `ae308741adbda4d95e787e2a9ffaecfa`, pagination chunk `chunk-BxMWT2BN.js` `44266f8b4b2f6c246c8abd604a7e97d6`; 10/10 module bundles served==local; plugin `styles.css` served `8b60ed974d187921680d3a0168974446` khác local `7d9ef61f2f946795d3851ceeef32de6e` do quét Tailwind, đã kiểm marker đủ), `openerp-backend` :8088 (`/healthz` 200, `/q/health/ready` 200; map-config Esri ArcGIS + Photon), `openerp-postgres-primary` :5432, `openerp-redis` :6379; tenant `qa-s22-demo`; không reset/xóa/restart DB/Redis/volume/container; dữ liệu additive 8.4: +2 kho `QA6-MAP-F2D-202612210619` / `QA6-MAP-F2M-202612210619` (tổng kho 44→46), audit 687→690, SKU 114 không đổi; chi tiết §23.1. **Bản 8.3 (lịch sử, 2026-12-21 — xem §22):** branch `feat/sprint-13-rework4-inventory`, HEAD `a68f7244a3922bd5b2e317740e3a6d588665dcc2` + working tree Dev fix gói 1 (`BUG-782/783` layout/footer) + gói 2 (`BUG-784/785` map/list) chưa commit (không commit/push; QA không sửa code); 4 container healthy: `openerp-web` :8080 (md5 served==local: inventory `main.js` `0cea61c562eddf13f273eb983ee01fad`, i18n vi `ff0a5290dfc4fe1460f0290f176b229b`, settings chunk `4dbff4bc84587c250666508662633f0b`, core CSS `38f84f45d0b6d77e2f3857d91308f176`, pagination chunk `9a2a464021524c8a29ca159e2f661521`, `index.html` `18ef4ad910ccfa3fe48a42fb832b7ce5`; plugin `styles.css` served `ec27c5c042ba65bc85953ce486526dea` khác local `7af1080c97ea47b99eaf567b1875efff` do quét Tailwind, đã kiểm marker đủ), `openerp-backend` :8088 (`/healthz` 200, `/q/health/ready` 200; map-config Esri ArcGIS + Photon), `openerp-postgres-primary` :5432, `openerp-redis` :6379; tenant `qa-s22-demo`; không reset/xóa/restart DB/Redis/volume/container; dữ liệu additive 3 kho `QA6-MAP-*` (tổng kho 41→44), audit 683→687, SKU 114 không đổi; chi tiết §22.1. **Bản 8.2 (lịch sử, 2026-12-21 — xem §21):** branch `feat/sprint-13-rework4-inventory`, HEAD `486e18f52bc802a9e2686e60ba436b4854bab4f0` + working tree Rework 5 + FIX1 + follow-up (`BUG-781`) chưa commit (không commit/push); **Docker Desktop STOPPED** — `http://localhost:8080`/`http://localhost:8088` không phản hồi → không chạy browser/QA round mới; tenant `qa-s22-demo`; chi tiết môi trường/tài khoản manual test tại §0. **Bản 8.1 (lịch sử):** branch `feat/sprint-13-rework4-inventory`, HEAD `486e18f52bc802a9e2686e60ba436b4854bab4f0` + working tree Rework 5 + **FIX1 chưa commit** (không commit/push; baseline.json ghi 277 mục git status: 192 sửa + 85 mới); 4 container healthy: `openerp-web` :8080 (md5 served==local: inventory `95abe96f2afa64f2764146e454d55c7a`, catalog `392ef24b…`, attendance `f5816e97…`, document-template `8d5bb5bb…`, form `f31bc4bb…`, workflow `987a4962…`, org-structure `01e0b01d…`), `openerp-backend` :8088 (FIX1 healthy, Flyway `V12.13.0` không migration mới), `openerp-postgres-primary` :5432, `openerp-redis` :6379; tenant `qa-s22-demo`; không reset/xóa/restart DB/Redis/volume/container. **Bản 8.0 (lịch sử):** branch `feat/sprint-13-rework4-inventory`, HEAD `486e18f52bc802a9e2686e60ba436b4854bab4f0` + working tree Rework 5 chưa commit (không commit/push; baseline.json ghi 244 mục git status: 178 sửa + 66 mới); 4 container healthy: `openerp-web` :8080 (md5 `modules/inventory/main.js` = `a12284b5039699c5fe4dea0bd17ecb3f`, catalog `6cbb0784…`, attendance `40000a94…`, document-template `129fa4d4…`, form `ce1b022c…`, workflow `1816c9a0…`, org-structure `c23dce53…` — khớp work order), `openerp-backend` :8088 (Flyway `V12.13.0` applied, healthy), `openerp-postgres-primary` :5432, `openerp-redis` :6379; tenant `qa-s22-demo`; không reset/xóa/restart DB/Redis/volume/container; seed mới additive QA5 SKU `QA5-PAGE-001..105` (tổng 114), sample-records `QA5-SR-PAGE-001..103` + 25 (tổng 128), warehouse `QA5-MAP-780132A`/`QA5-GRID-780132` + zone wizard `QA5-WZ-*`. **Bản 7.0 (lịch sử):** `develop` HEAD `4b4bdda62dd1d89e7f59faa368e457eb61962b5a` + working tree Rework 4 + FIX2 chưa commit; Flyway `V12.12.0`; 4 container healthy. Baseline 6.0/5.0 giữ lịch sử §13/§12. |
+| Môi trường | **Bản 8.5 (2026-12-21):** Windows 10 Pro 10.0.19045, JDK 21/Maven, Node v24.15.0, PostgreSQL 16 thật (`openerp-postgres-primary`), Redis thật (`openerp-redis`); **không H2/mock DB**; Playwright `e2e/node_modules` Chromium headless: Desktop `1440×1000`, `1366×768`, `840×700`, viewport thấp `840×560`, Mobile emulation `390×844` (isMobile/hasTouch) + nhóm ảnh f08; selector `#id` ổn định; 0 `console.error`/`pageerror` do app toàn bộ 140 dòng matrix + 145 bước tab/subpage + 22 ca chuyên biệt (chỉ còn 1 console 404 có sẵn `GET /api/v1/employee/me` trên admin ở màn employee — observed, backend ngoài phạm vi BUG-787); evidence `08_testing/evidence/followup2-2026-12-21/` **179 PNG** (157 ảnh 8.4 bundle `e402d8f6…` + 22 ảnh f08 8.5 bundle cuối `ba0f7cc0…`; ~15.6 MB); script/log tạm `.tmp/s13-followup2e-qa/` (không commit); backend không sửa nên không chạy lại test ở 8.5 (kết quả 8.3: inventory 49 tests, 0 failure / 0 error / 0 skip, PostgreSQL/Redis thật giữ làm kiểm chứng bổ trợ). **Bản 8.4 (lịch sử, 2026-12-21):** Windows 10 Pro 10.0.19045, JDK 21/Maven, Node v24.15.0, PostgreSQL 16 thật (`openerp-postgres-primary`), Redis thật (`openerp-redis`); **không H2/mock DB**; Playwright `e2e/node_modules` Chromium headless: Desktop `1440×1000` + Mobile emulation `390×844` (isMobile/hasTouch) + `840×700` (retest `BUG-786`); các viewport còn lại chạy lại F01–F07 như 8.3; selector `#id` ổn định; 0 `console.error`/`pageerror` do app ở toàn bộ F01–F07 + retest `BUG-786`; evidence `08_testing/evidence/followup2-2026-12-21/` **157 PNG** (~15.5 MB, tạo mới 100% từ bundle cuối); script/log tạm `.tmp/s13-followup2-qa/` (không commit); backend không sửa nên không chạy lại test ở 8.4 (kết quả 8.3: inventory 49 tests, 0 failure / 0 error / 0 skip, PostgreSQL/Redis thật giữ làm kiểm chứng bổ trợ). **Bản 8.3 (lịch sử, 2026-12-21):** Windows 10 Pro 10.0.19045, JDK 21/Maven, Node v24.15.0, PostgreSQL 16 thật (`openerp-postgres-primary`), Redis thật (`openerp-redis`); **không H2/mock DB**; backend test dùng DB riêng `openerp_test_s13_r4` + Redis `localhost:6379` index 1 → **inventory 49 tests / 17 test class, 0 failure / 0 error / 0 skip, BUILD SUCCESS, EXIT 0** (3:27); Playwright `e2e/node_modules` Chromium headless: Desktop `1440×1000`, Mobile emulation `390×844` (isMobile/hasTouch), thêm `768×700`, `840×700`, `900×800`, `911×433`, `900×450`, `860×440`, `800×420`, `390×420`; selector `#id` ổn định; 0 `console.error` do app (6 lỗi tài nguyên tile khi mô phỏng offline được phân loại là môi trường, app console error = 0); evidence mới `08_testing/evidence/followup2-2026-12-21/` 149 PNG (~16 MB — lịch sử 8.3); script/log tạm `.tmp/s13-followup2-qa/` (không commit). **Bản 8.2 (lịch sử, 2026-12-21):** Docker Desktop STOPPED — không chạy lại browser/QA; URL/tenant/tài khoản manual test hiện hành tại §0. **Bản 8.1 (lịch sử):** Windows 10 Pro, JDK 21/Maven, Node v24.15.0, PostgreSQL 16 thật, Redis thật; **không H2/mock DB**; backend test dùng DB riêng `openerp_test_s13_r4` + Redis localhost:6379 index 1; Playwright `e2e/node_modules`: Desktop `1440×1000` + Mobile emulation `390×844` (isMobile/hasTouch); selector `#id` ổn định; 0 `console.error` do app (probe âm tính phân loại expected). |
+| Tenant / tài khoản / role | Tenant `qa-s22-demo` (`28482da4-16b0-4c2f-8f3f-f0f2cc9a8c78`), 10/10 module ACTIVE gồm `inventory` (tóm tắt tài khoản/dữ liệu test để manual test ngay tại §0; bảng đầy đủ §17.2). **Bản 8.5 (2026-12-21):** xác minh lại đăng nhập thật 6/6 tài khoản QA local `HTTP 200` `AUTH_LOGIN_SUCCESS` trước khi retest/chụp ảnh (không ghi token; §24.1); tenant `qa-s22-demo`, 10/10 module ACTIVE; manifest `platform=mobile` không có screen `/apps/form` (desktop-only) → `form@390×844` Not Applicable; **Bản 8.4 (lịch sử, 2026-12-21):** xác minh lại đăng nhập thật 6/6 tài khoản QA local `HTTP 200` `AUTH_LOGIN_SUCCESS` trước khi retest/chụp ảnh (không ghi token; §23.1). **Bản 8.3 (lịch sử, 2026-12-21):** xác minh lại đăng nhập thật 6/6 tài khoản QA local `HTTP 200` `AUTH_LOGIN_SUCCESS` (không ghi token; §22.1). **5 role/user QA tạo qua IAM REST + fixture-user pattern:** V1 `QA4_V1_SYSADMIN` (`qa4-v1@example.com`, 7 inventory + 6 core), V2 `QA4_V2_WAREHOUSE_ADMIN` (`qa4-v2@example.com`, 10), V3 `QA4_V3_OPS_MANAGER` (`qa4-v3@example.com`, 11), V4 `QA4_V4_OPS_STAFF` (`qa4-v4@example.com`, 8), NEG `QA4_NEG_STOCK_WRITE` (`qa4-neg@example.com`, 1 legacy `stock:write`); admin fixture `qa-admin@example.com` (`TENANT_ADMIN`, `46bc051d-…`). **Không** ghi password/token/hash vào docs/evidence/log — **ngoại lệ Owner-directed 2026-12-19:** bảng tài khoản QA local tại §17 phục vụ manual test theo chỉ thị trực tiếp Chủ dự án có ghi password fixture QA local (không ghi JWT/refresh token/hash/mật khẩu DB; repo GitHub `min3rd/open-erp` public — chỉ dùng local QA). Bản 4.7 (4 vai cũ `qa-s13-*`) giữ lịch sử §11. |
+| Đầu vào | **Follow-up 2 bổ sung 8.5 (2026-12-21):** [BUG-787](../07_items/BUG-787_module_screens_content_clipped_without_scroll.md) 0.2 · [HANDOFF-S13-FOLLOWUP2D-DEV](../07_items/00_HANDOFF-S13-FOLLOWUP2D-DEV.md) 0.1 · [TASK-787](../07_items/TASK-787_qa_retest_layout_footer_followup2.md) · [HANDOFF-S13-FOLLOWUP2-QA](../07_items/00_HANDOFF-S13-FOLLOWUP2-QA.md) 0.1 · [TR-S13-001](./01_TR-S13-001_inventory_acceptance.md) §24 · [TP-S13-001](./01_TP-S13-001_inventory_test_plan.md) **5.4**. **Follow-up 2 bổ sung 8.4 (lịch sử, 2026-12-21):** [BUG-786](../07_items/BUG-786_row_menu_button_context_menu_closes_on_scroll.md) 0.2 · [HANDOFF-S13-FOLLOWUP2C-DEV](../07_items/00_HANDOFF-S13-FOLLOWUP2C-DEV.md) 0.1 · [TASK-787](../07_items/TASK-787_qa_retest_layout_footer_followup2.md) · [TP-S13-001](./01_TP-S13-001_inventory_test_plan.md) **5.3** · [HANDOFF-S13-FOLLOWUP2-QA](../07_items/00_HANDOFF-S13-FOLLOWUP2-QA.md) 0.1 · [TR-S13-001](./01_TR-S13-001_inventory_acceptance.md) §23. **Follow-up 2 (2026-12-21, bản 8.3 — lịch sử):** [TASK-787](../07_items/TASK-787_qa_retest_layout_footer_followup2.md) · [HANDOFF-S13-FOLLOWUP2-QA](../07_items/00_HANDOFF-S13-FOLLOWUP2-QA.md) 0.1 · [HANDOFF-S13-FOLLOWUP2-DEV](../07_items/00_HANDOFF-S13-FOLLOWUP2-DEV.md) 0.1 · [HANDOFF-S13-FOLLOWUP2B-DEV](../07_items/00_HANDOFF-S13-FOLLOWUP2B-DEV.md) 0.1 · [BUG-781](../07_items/BUG-781_table_footer_pagination_left_clustered.md) · [BUG-782](../07_items/BUG-782_settings_layout_menu_missing_768_1023.md) · [BUG-783](../07_items/BUG-783_inventory_table_footer_clipped_low_viewport.md) · [BUG-784](../07_items/BUG-784_map_provider_osm_unreachable_and_external_link.md) · [BUG-785](../07_items/BUG-785_drawer_tab_interactions_reload_list.md) · [TP-S13-001](./01_TP-S13-001_inventory_test_plan.md) **5.2** · [CONF-S13-005](../04_confirmation/05_CONF-S13-005_inventory_feedback_scope_and_ac.md) · [ADR-S13-008](../05_solutions/11_ADR-S13-008_map_grid_migration_and_third_party.md) (hai file sau đang được PM/Architect cập nhật song song, ngoài write scope QA). **Rework 5 (2026-12-19):** [TP-S13-001](./01_TP-S13-001_inventory_test_plan.md) **5.0** · [HANDOFF-S13-REWORK5-QA](../07_items/00_HANDOFF-S13-REWORK5-QA.md) 0.1 · [CONF-S13-005](../04_confirmation/05_CONF-S13-005_inventory_feedback_scope_and_ac.md) §3 (`AC-S13-005-01..12`) · [SOL-S13-003](../05_solutions/10_SOL-S13-003_inventory_feedback_solution.md) 0.1 · [ADR-S13-008](../05_solutions/11_ADR-S13-008_map_grid_migration_and_third_party.md)/[009](../05_solutions/12_ADR-S13-009_session_refresh_sliding_rotation.md)/[010](../05_solutions/13_ADR-S13-010_shared_ui_table_error_detail_page_size.md) 0.1 · [DES-UI-S13-003](../06_designs/ui/03_DES-UI-S13-003_inventory_feedback_ui.md) 0.1 · [DES-API-S13-004](../06_designs/api/04_DES-API-S13-004_inventory_feedback_api.md) 0.1 · [DES-DB-S13-004](../06_designs/db/04_DES-DB-S13-004_inventory_feedback_db.md) 0.1 · [TRACE-S13-001](../06_designs/01_TRACE-S13-001_ac_traceability.md) 0.3 · [HANDOFF-S13-REWORK5-BE](../07_items/00_HANDOFF-S13-REWORK5-BE.md) 0.1 · [HANDOFF-S13-REWORK5-WEB](../07_items/00_HANDOFF-S13-REWORK5-WEB.md) 0.1 · [HANDOFF-S13-REWORK5-WEB2](../07_items/00_HANDOFF-S13-REWORK5-WEB2.md) 0.1 · [TASK-779](../07_items/TASK-779_dev_backend_rework5.md)/[TASK-780](../07_items/TASK-780_dev_web_shared_rework5.md)/[TASK-783](../07_items/TASK-783_inventory_feedback_shared_table_consumers.md) · [TASK-781](../07_items/TASK-781_qa_tr_canonical_rework5.md) · [FEAT-86](../07_items/FEAT-86_inventory_feedback_2026_12_19_rework5.md) · [BUG-761](../07_items/BUG-761_detail_label_value_spacing.md)..[BUG-766](../07_items/BUG-766_mobile_layout_menu_always_open.md) · [REFACTOR-31](../07_items/REFACTOR-31_default_page_size_100_and_rule_sync.md). **Lịch sử:** [TP-S13-001](./01_TP-S13-001_inventory_test_plan.md) **4.0** · [HANDOFF-S13-REWORK4-QA](../07_items/00_HANDOFF-S13-REWORK4-QA.md) 0.1 · [CONF-S13-004](../04_confirmation/04_CONF-S13-004_inventory_rework4_scope_and_ac.md) 0.1 (24 AC: 20 P0 + 4 P1) · [ANL-S13-006](../02_analysis/06_ANL-S13-006_cross_role_journeys_ux_and_gap.md) 0.1 · [SOL-S13-002](../05_solutions/06_SOL-S13-002_inventory_rework4_solution.md) 0.2 · [ADR-S13-005](../05_solutions/07_ADR-S13-005_permission_matrix_landing_and_read_access.md) 0.2 · [ADR-S13-006](../05_solutions/08_ADR-S13-006_transfer_read_contract_idempotency_and_audit.md) 0.2 · [ADR-S13-007](../05_solutions/09_ADR-S13-007_policy_store_and_no_schema_migration.md) 0.2 · [DES-ARCH-S13-002](../06_designs/architecture/02_DES-ARCH-S13-002_inventory_rework4_architecture.md) 0.2 · [DES-API-S13-003](../06_designs/api/03_DES-API-S13-003_inventory_rework4_api_delta.md) 0.3 · [DES-DB-S13-003](../06_designs/db/03_DES-DB-S13-003_inventory_rework4_db_delta.md) 0.2 · [DES-UI-S13-002](../06_designs/ui/02_DES-UI-S13-002_inventory_rework4_ux_ui.md) 0.2 (§8 ID, §9 QA hooks) · [TRACE-S13-001](../06_designs/01_TRACE-S13-001_ac_traceability.md) 0.2 · [HANDOFF-S13-REWORK4-DEV](../07_items/00_HANDOFF-S13-REWORK4-DEV.md) 0.1 · [HANDOFF-S13-REWORK4-BE](../07_items/00_HANDOFF-S13-REWORK4-BE.md) 0.1 · [HANDOFF-S13-REWORK4-WEB](../07_items/00_HANDOFF-S13-REWORK4-WEB.md) 0.1 · [TASK-768](../07_items/TASK-768_dev_backend_rework4.md) · [TASK-769](../07_items/TASK-769_dev_web_ui_rework4.md) · [TASK-770](../07_items/TASK-770_qa_tr_canonical_rework4_fullflow.md) · lịch sử 4.7 (§1–§11) · [HANDOFF-S13-REWORK4-FIX1](../07_items/00_HANDOFF-S13-REWORK4-FIX1.md) 0.1 · [-FIX1-BE](../07_items/00_HANDOFF-S13-REWORK4-FIX1-BE.md) 0.1 · [-FIX1-WEB](../07_items/00_HANDOFF-S13-REWORK4-FIX1-WEB.md) 0.1 · [HANDOFF-S13-REWORK4-FIX1-QA](../07_items/00_HANDOFF-S13-REWORK4-FIX1-QA.md) 0.1 · [TASK-768](../07_items/TASK-768_dev_backend_rework4.md) · [TASK-769](../07_items/TASK-769_dev_web_ui_rework4.md) · lịch sử 5.0 (§12) · **FIX2 (2026-12-19):** [TP-S13-001](./01_TP-S13-001_inventory_test_plan.md) **4.2** · [TR-S13-001](./01_TR-S13-001_inventory_acceptance.md) **6.0** · [00_HANDOFF-S13-REWORK4-FIX2-QA](../07_items/00_HANDOFF-S13-REWORK4-FIX2-QA.md) 0.1 · [00_HANDOFF-S13-REWORK4-FIX2-WEB](../07_items/00_HANDOFF-S13-REWORK4-FIX2-WEB.md) 0.1 · [BUG-744](../07_items/BUG-744_aging_duplicate_row_id.md) · [BUG-745](../07_items/BUG-745_warehouse_error_focus_not_moved.md) |
+| Báo cáo canonical | **File này là TR duy nhất của sprint**; cập nhật tại chỗ **8.4 → 8.5** (2026-12-21: QA retest `BUG-787` Pass + **22 ảnh f08 mới** tại `08_testing/evidence/followup2-2026-12-21/f08-module-scroll/` trên bundle cuối `ba0f7cc0…` nhúng đủ §22.9.8, cross-dir md5 0; tổng **179 ảnh** trong `evidence/followup2-2026-12-21/` = 157 ảnh 8.4 + 22 ảnh f08; giữ nguyên lịch sử 1.0–8.4 và toàn bộ nội dung §1–§23; không tạo TR thứ hai, không sửa kết quả Fail lịch sử; trước đó 8.3 → 8.4). Ảnh nghiệm thu mới nhất đợt follow-up 2 ngày 2026-12-21: §22 — `evidence/followup2-2026-12-21/` (179 ảnh mới) — nơi xem: §22.9 của chính TR này (mọi ảnh nhúng đường dẫn tương đối thật) hoặc thư mục `docs/sprints/sprint_13_plugin_inventory/08_testing/evidence/followup2-2026-12-21/`. Evidence 8.4/8.3/8.2/8.1/8.0 và cũ (`rework5-fix1-2026-12-19/`, `rework5-2026-12-19/`, `rework4-2026-12-18/`, `rework2-2026-12-16/`) là **lịch sử**, giữ nguyên không sửa, không dùng làm ảnh nghiệm thu hiện hành. |
 
-> **Cập nhật bản 8.2 (HIỆN HÀNH — 2026-12-21, xem §21):** Follow-up tài liệu/định dạng (Owner-directed 2026-12-21; **không chạy lại QA/browser**, Docker Desktop STOPPED) trên baseline branch `feat/sprint-13-rework4-inventory`, HEAD `486e18f5` + working tree Rework 5 + FIX1 + follow-up chưa commit: sửa định dạng bảng metadata đầu TR (dòng 6 → bảng 2 cột hợp lệ; quét toàn bộ bảng TR → 0 dòng lệch cột, số liệu §21), thêm **§0 Tài khoản test và dữ liệu test (đọc trước khi test)** ngay trước §1 (môi trường/URL/tenant, bảng 6 tài khoản QA local §17.2, fixture QA4 + additive Rework 5/FIX1 §17.3/§18.1/§19.1, seed lại, lưu ý an toàn), cập nhật §16 + §21; ghi nhận `BUG-781` footer bảng inventory (trạng thái thực tế tại §21; **browser retest Blocked/Not Run do môi trường** — chưa Verified/Done). **Verdict 8.2: giữ nguyên verdict 8.1 Pass Rework 5** (13/13 bug `BUG-767..779` Verified — Done; AC-S13-005 12/12 Pass; QA không tự ký thay PM/khách hàng; customer/reviewer Pending). Các note 8.1/8.0/7.0/6.0/5.0 dưới đây là **lịch sử**.
+> **Cập nhật bản 8.5 (HIỆN HÀNH — 2026-12-21, xem §24; §22.9 bổ sung nhóm ảnh f08 trên bundle cuối; §22/§23 giữ lịch sử 8.4):** QA bổ sung follow-up 2 trên baseline branch `feat/sprint-13-rework4-inventory`, HEAD `a68f7244` + working tree (Dev fix `BUG-787` 6 file frontend/scroll + fix gói 1/2/`BUG-786`) chưa commit; 4 container healthy; **bundle cuối** `modules/inventory/main.js` md5 `e402d8f6950677a31ccc25fa029ea2f7` (1,168,964 B; nguồn inventory không đổi) == local, `index.html` `ba0f7cc00b2a60848536811d73e9e02b` == local, `workflow/main.js` `05a8d322d27d7fc2c78e2a3d57a2cc66`, `form/main.js` `f6166014f5c91f2300b7975714fd4bf6`, core `main-RMW7C3Q5.js` `b6deed455cbc76696164fc9225e330f7`; **retest `BUG-787` Pass** — matrix **28 màn × 5 viewport = 140 dòng: 139 Pass / 0 Fail / 1 Not Applicable** (`form@390×844`), 0 tiny/clipped/beyond/doc-overflow, 0 app console.error/pageerror, 0 write; **tab/subpage 145 bước: 128 Pass / 0 Fail / 17 Not Run**; **regression `BUG-781..786` Pass**; **22 ảnh f08 mới** trên bundle cuối (`f08-module-scroll/`), **cross-dir md5 overlap = 0**, tổng `followup2-2026-12-21/` = **179 PNG** (157 ảnh 8.4 bundle `e402d8f6…` không sửa + 22 ảnh f08 8.5 bundle cuối `ba0f7cc0…`; 164 md5 duy nhất; 14 nhóm trùng nội bộ của 157 ảnh cũ; 0 nhóm liên quan ảnh mới); **`BUG-787` Verified — Done → 7/7 bug `BUG-781..787` Verified — Done**; **OBS-8 mới** (inventory-policy wheel/touch trap do `overscroll-behavior: contain` có sẵn, ngoài 6 file sửa; §24.8); backend/i18n/static không đổi (kết quả 8.3 giữ); check-docs đạt. **Verdict 8.5: Pass phạm vi follow-up 2** (0 Critical/High mở trong phạm vi; QA không tự ký thay PM/khách hàng; customer/reviewer Pending; PM gate `TASK-788`/`REV-S13-008` dự kiến).
+>
+> Ảnh nghiệm thu mới nhất đợt follow-up 2 ngày 2026-12-21: §22 — `evidence/followup2-2026-12-21/` (179 ảnh mới) — nơi xem: §22.9 của chính TR này (mọi ảnh nhúng đường dẫn tương đối thật) hoặc thư mục `docs/sprints/sprint_13_plugin_inventory/08_testing/evidence/followup2-2026-12-21/`. Trong đó: 157 ảnh 8.4 chụp trên bundle `e402d8f6…` (inventory source không đổi ở bundle cuối) + 22 ảnh f08 8.5 chụp trên bundle cuối `ba0f7cc0…` (§24). Ảnh §18/§19 và các thư mục evidence cũ là **lịch sử**, không dùng làm ảnh nghiệm thu hiện hành.
+>
+> **Cập nhật bản 8.4 (LỊCH SỬ — 2026-12-21, xem §23; §22 được cập nhật/chụp lại theo 8.4):** QA bổ sung cuối follow-up 2 trên baseline branch `feat/sprint-13-rework4-inventory`, HEAD `a68f7244` + working tree (Dev fix `BUG-786` + fix gói 1/2) chưa commit; 4 container healthy; **bundle cuối** `modules/inventory/main.js` md5 `e402d8f6950677a31ccc25fa029ea2f7` (1,168,964 B) == local, `index.html` `4f02624c3626e292a6feb3c1df0751ac`; **retest `BUG-786` Pass 6/6 tổ hợp** (kho & SKU × Desktop `1440×1000`, `840×700` + Mobile `390×844`) → **`BUG-786` Verified — Done**; **6/6 bug `BUG-781..786` Verified — Done**; **chụp lại toàn bộ 157 ảnh** trên bundle cuối (thay 12 ảnh trùng md5 cũ, thêm 8 ảnh `BUG-786`; **cross-dir md5 overlap = 0**; 157 PNG mới / 142 md5 duy nhất; 14 nhóm trùng trong thư mục mới do cùng trạng thái UI) nhúng đầy đủ §22.9; 7 flow `F01..F07` / 121 bước: **118 Pass / 0 Fail / 0 Observed / 3 Not Run**; backend không đổi (không chạy lại; 49/49 của 8.3 giữ); i18n/static/check-docs đạt. **Verdict 8.4: Pass phạm vi follow-up 2** (0 Critical/High mở trong phạm vi; QA không tự ký thay PM/khách hàng; customer/reviewer Pending; PM gate `TASK-788`/`REV-S13-008` dự kiến).
+>
+> Ảnh nghiệm thu 8.4 (LỊCH SỬ — 157 ảnh chụp trên bundle `e402d8f6…`, nay là một phần của tổng 179 ảnh trong `evidence/followup2-2026-12-21/`): §22 — `evidence/followup2-2026-12-21/` (khi đó 157 ảnh mới; hiện hành 179 ảnh tại blockquote 8.5 phía trên) — nơi xem: §22.9 của chính TR này. Ảnh §18/§19 và các thư mục evidence cũ là **lịch sử**, không dùng làm ảnh nghiệm thu hiện hành.
+>
+
+> **Cập nhật bản 8.3 (LỊCH SỬ — 2026-12-21, xem §16/§22):** QA retest follow-up 2 theo `TASK-787` / `HANDOFF-S13-FOLLOWUP2-QA` 0.1 trên baseline branch `feat/sprint-13-rework4-inventory`, HEAD `a68f7244` + working tree Dev fix gói 1 (layout/footer) + gói 2 (map/list) chưa commit; 4 container healthy: **7 flow `F01..F07` / 121 bước — 117 Pass / 0 Fail / 1 Observed / 3 Not Run**, **5/5 bug `BUG-781/782/783/784/785` Verified — Done**, **149 ảnh full-viewport mới 100%** (không tái dùng ảnh cũ) nhúng đầy đủ §22.9; backend inventory **49 tests, 0 failure / 0 error / 0 skip** trên PostgreSQL/Redis thật; i18n/static/check-docs đạt. **Verdict 8.3: Pass phạm vi follow-up 2** (0 Critical/High mở trong phạm vi 5 bug; QA không tự ký thay PM/khách hàng; customer/reviewer Pending; PM gate `TASK-788`/`REV-S13-008` dự kiến).
+>
+> Ảnh nghiệm thu đợt follow-up 2 bản 8.3 (LỊCH SỬ — 149 ảnh cũ, đã được thay bằng 157 ảnh mới trong bản 8.4): §22 — `evidence/followup2-2026-12-21/` (149 ảnh — lịch sử) — nơi xem: §22.9; ảnh hiện hành 8.4: 157 ảnh tại §22.9 + §23. Ảnh §18/§19 và các thư mục evidence cũ là **lịch sử**, không dùng làm ảnh nghiệm thu hiện hành.
+>
+> **Cập nhật bản 8.2 (LỊCH SỬ — 2026-12-21, xem §21):** Follow-up tài liệu/định dạng (Owner-directed 2026-12-21; **không chạy lại QA/browser**, Docker Desktop STOPPED) trên baseline branch `feat/sprint-13-rework4-inventory`, HEAD `486e18f5` + working tree Rework 5 + FIX1 + follow-up chưa commit: sửa định dạng bảng metadata đầu TR (dòng 6 → bảng 2 cột hợp lệ; quét toàn bộ bảng TR → 0 dòng lệch cột, số liệu §21), thêm **§0 Tài khoản test và dữ liệu test (đọc trước khi test)** ngay trước §1 (môi trường/URL/tenant, bảng 6 tài khoản QA local §17.2, fixture QA4 + additive Rework 5/FIX1 §17.3/§18.1/§19.1, seed lại, lưu ý an toàn), cập nhật §16 + §21; ghi nhận `BUG-781` footer bảng inventory (trạng thái thực tế tại §21; **browser retest Blocked/Not Run do môi trường** — chưa Verified/Done). **Verdict 8.2: giữ nguyên verdict 8.1 Pass Rework 5** (13/13 bug `BUG-767..779` Verified — Done; AC-S13-005 12/12 Pass; QA không tự ký thay PM/khách hàng; customer/reviewer Pending). Các note 8.1/8.0/7.0/6.0/5.0 dưới đây là **lịch sử**.
 >
 > **Cập nhật bản 8.1 (LỊCH SỬ — xem §19):** QA retest FIX1 Rework 5 ngày 2026-12-19 trên baseline HEAD `486e18f5` + working tree Rework 5 + FIX1 chưa commit: 12 flow/183 bước (179 Pass / 0 Fail / 2 Blocked / 2 Not Run), 149 ảnh full-viewport mới nhúng đủ §19; **13/13 bug `BUG-767..779` Verified — Done**; **AC-S13-005 12/12 Pass** (kèm Blocked/Not Run môi trường ghi rõ); backend 93 tests 0 failure/error/skip PG/Redis thật; API 47/47; static/i18n/guide 3.0 đạt; **verdict QA Pass — khuyến nghị PM/khách hàng sign-off** (0 Critical/High mở). Các note 8.0/7.0/6.0/5.0 dưới đây là **lịch sử**.
 >
@@ -26,18 +39,18 @@
 
 ## 0. Tài khoản test và dữ liệu test (đọc trước khi test)
 
-> **Bản 8.2 — mục bắt buộc ở đầu TR (2026-12-21; Owner-directed; xem §21).** Mục này tóm tắt để người đọc manual test được ngay; chi tiết gốc giữ nguyên ở phụ lục lịch sử §17 (tài khoản/fixture) và §18.1/§19.1 (dữ liệu additive). Trạng thái hiện hành: **bản 8.2 follow-up tài liệu/định dạng — giữ nguyên verdict 8.1 Pass Rework 5**; **không có phiên browser/QA mới nào ngày 2026-12-21** (Docker Desktop STOPPED; `http://localhost:8080`/`http://localhost:8088` không phản hồi). Mục §17 vẫn giữ làm phụ lục lịch sử.
+> **Bản 8.2/8.3/8.4/8.5 — mục bắt buộc ở đầu TR (2026-12-21; Owner-directed; xem §21/§23/§24).** Mục này tóm tắt để người đọc manual test được ngay; chi tiết gốc giữ nguyên ở phụ lục lịch sử §17 (tài khoản/fixture) và §18.1/§19.1 (dữ liệu additive). Trạng thái hiện hành (bản 8.5, 2026-12-21): **QA retest follow-up 2 đã chạy lại thật trên browser với bundle cuối** — 4 container healthy, retest `BUG-787` Pass (matrix 28 màn × 5 viewport: 139 Pass / 0 Fail / 1 Not Applicable; tab/subpage 145 bước: 128 Pass / 0 Fail / 17 Not Run) + 22 ảnh f08 mới trên bundle cuối `ba0f7cc0…` (tổng 179 ảnh trong `evidence/followup2-2026-12-21/`), **7/7 bug `BUG-781..787` Verified — Done**, verdict 8.5 **Pass phạm vi follow-up 2**; Ảnh nghiệm thu mới nhất đợt follow-up 2 ngày 2026-12-21: §22 — `evidence/followup2-2026-12-21/` (179 ảnh mới); 1 quan sát mới OBS-8 ghi tại §24.8 (ngoài 6 file sửa BUG-787; đề nghị PM xem xét). Ghi chú 8.4/8.3/8.2 dưới đây là **lịch sử**. Mục §17 vẫn giữ làm phụ lục lịch sử.
 
 ### 0.1. Môi trường (QA local)
 
 | Hạng mục | Giá trị |
 | :--- | :--- |
-| Web (local) | `http://localhost:8080/login` — đăng nhập; module inventory trong app: `/settings/apps/inventory/home` (route dùng trong evidence §19) |
-| Backend API (local) | `http://localhost:8088` — health `/q/health/ready`; API login `POST http://localhost:8088/api/v1/auth/login` body `{ email, password }` |
+| Web (local) | `http://localhost:8080/login` — đăng nhập; module inventory trong app: `/settings/apps/inventory/home` (route dùng trong evidence §19 lịch sử; bản 8.3 dùng `/settings/apps/inventory/warehouses`, `/skus`, `/stock`, … — xem §22) |
+| Backend API (local) | `http://localhost:8088` — health `/q/health/ready`; API login `POST http://localhost:8088/api/v1/auth/login` body `{ email, password }`; bản 8.3 (2026-12-21): `GET http://localhost:8080/healthz` = 200, `GET http://localhost:8088/q/health/ready` = 200 |
 | Tenant | `qa-s22-demo` — UUID `28482da4-16b0-4c2f-8f3f-f0f2cc9a8c78` |
 | Module ACTIVE | 10/10 module ACTIVE gồm `inventory` (kiểm `inventory` ACTIVE cho tenant `qa-s22-demo` trước khi manual test) |
-| Baseline hiện hành | branch `feat/sprint-13-rework4-inventory`, HEAD `486e18f52bc802a9e2686e60ba436b4854bab4f0` + working tree Rework 5 + FIX1 + follow-up chưa commit (không commit/push); **Docker Desktop STOPPED** ngày 2026-12-21 — không chạy browser/QA round mới |
-| Hạ tầng manual test | Khi dậy Docker local (4 container): `openerp-web` :8080, `openerp-backend` :8088, `openerp-postgres-primary` :5432, `openerp-redis` :6379; PostgreSQL/Redis thật — không H2/mock DB |
+| Baseline hiện hành | **Bản 8.4 (2026-12-21 — xem §23):** branch `feat/sprint-13-rework4-inventory`, HEAD `a68f7244a3922bd5b2e317740e3a6d588665dcc2` + working tree (Dev fix `BUG-786` + gói 1/2) chưa commit (không commit/push; QA không sửa code); 4 container healthy (`openerp-web` :8080, `openerp-backend` :8088, `openerp-postgres-primary` :5432, `openerp-redis` :6379); md5 served==local trên **bundle cuối**: inventory `main.js` `e402d8f6950677a31ccc25fa029ea2f7` (1,168,964 B), `index.html` `4f02624c3626e292a6feb3c1df0751ac` (chi tiết §23.1). Bản 8.3 (lịch sử): bundle `0cea61c5…` + toàn bộ fix gói 1/2; Bản 8.2 (lịch sử): Docker Desktop STOPPED ngày 2026-12-21 — không chạy browser/QA round mới. |
+| Hạ tầng manual test | Bản 8.3 (2026-12-21): Docker đang chạy — 4 container healthy: `openerp-web` :8080, `openerp-backend` :8088, `openerp-postgres-primary` :5432, `openerp-redis` :6379; `/healthz` 200, `/q/health/ready` 200; PostgreSQL/Redis thật — không H2/mock DB; không reset/xóa/restart DB/Redis/volume/container |
 | Cảnh báo phạm vi | Repo GitHub `min3rd/open-erp` là **public**; tài khoản/mật khẩu fixture QA local trong TR sẽ công khai trong lịch sử git. **Chỉ dùng cho local QA** — không dùng lại cho production/tài khoản thật; khuyến nghị đổi/xóa mật khẩu sau manual test (theo ngoại lệ Owner-directed §17.1). |
 
 ### 0.2. Bảng 6 tài khoản test (tenant `qa-s22-demo`, QA local)
@@ -52,6 +65,8 @@
 | 6 | `qa4-neg@example.com` | `Qa4!NEG-77391d4c88db` | `QA4_NEG_STOCK_WRITE` | Vai phủ định — chỉ permission legacy `inventory:stock:write` (không hiệu lực) | **inventory (1):** `inventory:stock:write` (legacy); **core:** — | `a4d00000-0000-4000-8000-000000000005` | `a4614860-488e-4a36-8766-a2921ca2fe61` |
 
 - **Xác minh đăng nhập thật (2026-12-19):** `POST http://localhost:8088/api/v1/auth/login` cho đủ **6/6 tài khoản** → **6/6 `HTTP 200`, `code=AUTH_LOGIN_SUCCESS`** (không ghi token; nguồn §17.1). Bảng gốc + permission đầy đủ: §17.2.
+- **Xác minh lại đăng nhập thật (bản 8.3, 2026-12-21):** `POST http://localhost:8088/api/v1/auth/login` cho đủ **6/6 tài khoản** → **6/6 `HTTP 200`, `code=AUTH_LOGIN_SUCCESS`** (không ghi token; nguồn `.tmp/s13-followup2-qa/baseline.json`, §22.1).
+- **Xác minh lại đăng nhập thật (bản 8.4, 2026-12-21):** `POST http://localhost:8088/api/v1/auth/login` cho đủ **6/6 tài khoản** → **6/6 `HTTP 200`, `code=AUTH_LOGIN_SUCCESS`** (không ghi token; nguồn `.tmp/s13-followup2-qa/baseline-84.json`, §23.1).
 
 ### 0.3. Dữ liệu test / fixture (tenant `qa-s22-demo`)
 
@@ -69,7 +84,7 @@
 
 Nghiệp vụ QA4 nền đang có trong DB QA local (không reset): lô/SKU, chứng từ POSTED, stocktake, kỳ, audit (nền 8.0 ghi nhận audit 599+ dòng — §18.1).
 
-**Dữ liệu additive Rework 5/FIX1 (tạo qua API/UI thật, không xóa; nguồn §18.1/§19.1):**
+**Dữ liệu additive Rework 5/FIX1 + follow-up 2 (tạo qua API/UI thật, không xóa; nguồn §18.1/§19.1/§22.1):**
 
 | Nhóm | Dữ liệu | Số lượng / chi tiết | Nguồn |
 | :--- | :--- | :--- | :--- |
@@ -78,20 +93,37 @@ Nghiệp vụ QA4 nền đang có trong DB QA local (không reset): lô/SKU, ch�
 | Kho map | `QA5-MAP-780132A` (`20ea9655-ff9a-4487-86b8-1d4532b9fe0d`) + `QA5-MAP-*` tạo thêm bởi F03 FIX1 | tạo bởi R5-F03 và F03 FIX1 | §18.1/§19.1 |
 | Kho grid | `QA5-GRID-780132` (`4ef33425-d3ef-4675-866b-338f96690f24`, FULL_TREE) | — | §18.1 |
 | Zone wizard | `QA5-WZ-<stamp>`, `QA5-WZ-75115` (`75a8d6f8-e18e-4323-a034-f38cb81839eb`, 6 ô), `QA5-FIX1-WZ-458321` (`938b4565-d82e-4972-a7ff-020c67d160e2`, 6 ô, Dev smoke) | additive trong kho grid | §18.1/§19.1 |
-| Audit | tổng **683** bản ghi sau Rework 5/FIX1 | nền 599+ dòng tại 8.0 (§18.1) | §19.1 |
+| Audit | tổng **683** bản ghi sau Rework 5/FIX1; **687** sau follow-up 2 (bản 8.3); **690** sau chụp lại 8.4 | nền 599+ dòng tại 8.0 (§18.1) | §19.1, §22.1, §23.1 |
+| Kho map follow-up 2 | `QA6-MAP-F2D-202612210459` (`c1c44a75-374c-405c-93e0-98b534ec344b`), `QA6-MAP-F2D-202612210500` (`fe63387b-bc61-497e-977c-8680acc76d6a`), `QA6-MAP-F2M-202612210500` (`e5256472-5431-4119-90f6-cf04702f3da4`) | 3 kho ACTIVE, lat 21.028333 / lng 105.854041 / địa chỉ "Hà Nội, Việt Nam"; tổng kho 41 → 44 | §22.1 |
+| Kho map 8.4 | `QA6-MAP-F2D-202612210619` (`68119f0b-7dd2-4f6b-a812-b694cd09ff20`), `QA6-MAP-F2M-202612210619` (`2fb772f9-8615-4251-8a85-687775d59a99`) | 2 kho ACTIVE, lat 21.028333 / lng 105.854041 / địa chỉ "Hà Nội, Việt Nam"; tổng kho 44 → 46 (tổng 5 kho `QA6-MAP-*` còn trong DB QA local) | §23.1 |
 
 - **Seed lại nếu DB QA local bị reset:** chạy `.tmp/s13-qa-rework4-setup.mjs` (script/state/credential trong `.tmp/` **không commit**); kiểm module `inventory` ACTIVE cho tenant `qa-s22-demo` trước khi manual test; hướng dẫn nhanh §17.4. Dữ liệu additive QA5 tạo bởi script/round 8.0/8.1 (`.tmp/s13-qa-rework5-seed*.mjs`, seed JSON trong `08_testing/evidence/rework5-2026-12-19/`; script tạm không commit).
-- **Round 8.2 (2026-12-21):** **không tạo dữ liệu mới** — không chạy browser/QA do Docker Desktop STOPPED. Chi tiết lịch sử: §17.3/§17.4, §18.1, §19.1.
+- **Round 8.2 (lịch sử, 2026-12-21):** **không tạo dữ liệu mới** — không chạy browser/QA do Docker Desktop STOPPED. Chi tiết lịch sử: §17.3/§17.4, §18.1, §19.1.
+- **Round 8.3 (2026-12-21):** tạo additive 3 kho `QA6-MAP-*` qua UI thật (F03) + 1 lần lưu sửa kho (F04) → audit 683 → 687; SKU 114 không đổi; **không reset/xóa DB/Redis/volume**; seed lại (nếu cần) theo hướng dẫn trên. Chi tiết §22.1.
+- **Round 8.4 (2026-12-21):** chạy lại F01–F07 + retest `BUG-786` trên bundle cuối → tạo additive 2 kho `QA6-MAP-F2D-202612210619` / `QA6-MAP-F2M-202612210619` (F03) + 1 lần lưu sửa kho `QA6-MAP-F2D-202612210619` (F04) → audit 687 → 690; SKU 114 không đổi; **không reset/xóa DB/Redis/volume**; seed lại (nếu cần) theo hướng dẫn trên. Chi tiết §23.1.
 
 ### 0.4. Lưu ý an toàn
 
 - **Không ghi JWT/refresh token/access token/hash/mật khẩu DB** vào TR/evidence/log.
 - Mật khẩu fixture QA local ở §0.2/§17.2 chỉ được ghi theo **ngoại lệ Owner-directed** (chỉ thị trực tiếp Chủ dự án; §17.1) trên repo `min3rd/open-erp` **public** → **chỉ dùng local QA**; khuyến nghị đổi/xóa mật khẩu/tài khoản fixture sau manual test; không dùng lại cho production.
-- Giới hạn 8.2: footer follow-up `BUG-781` chưa browser retest (**Blocked/Not Run** do môi trường Docker STOPPED) — xem §21; verdict 8.2 giữ nguyên Pass 8.1 Rework 5.
+- **Bản 8.4 (2026-12-21):** không ghi JWT/refresh token/access token/hash/mật khẩu DB/token vào evidence/log/docs mới; ảnh chụp ở trạng thái sau đăng nhập chỉ hiển thị email trên topbar (không có password/token). Giới hạn 8.4: 3 bước Not Run giữ như 8.3 (platform consumers do thiếu credential platform-admin; mobile Ionic roles không serve trong web 4-container; attendance mobile không render `app-pagination` — N/A) + ghi chú kỹ thuật retest `BUG-786` (panel 6/7 mục không tràn → kiểm nhánh cuộn nội bộ panel bằng sự kiện scroll phóng trên panel; desktop lệch ~5px do đo kích thước panel lúc render đầu — trong viewport, clickable) — xem §23.3/§23.6; verdict 8.4 **Pass phạm vi follow-up 2**.
+- **Bản 8.3 (2026-12-21):** không ghi JWT/refresh token/access token/hash/mật khẩu DB/token vào evidence/log/docs mới; ảnh chụp ở trạng thái sau đăng nhập chỉ hiển thị email trên topbar (không có password/token). Giới hạn 8.3: 3 bước Not Run (platform consumers do thiếu credential platform-admin; mobile Ionic roles không serve trong web 4-container; attendance mobile không render `app-pagination` — N/A) + 1 Observed chưa cấp BUG ID — xem §22.7/§22.8; verdict 8.3 **Pass phạm vi follow-up 2**.
+- **Lịch sử 8.2:** footer follow-up `BUG-781` chưa browser retest (**Blocked/Not Run** do môi trường Docker STOPPED) — xem §21; verdict 8.2 giữ nguyên Pass 8.1 Rework 5.
 
 ## 1. Tóm tắt và verdict
 
-> **Cập nhật bản 8.2 (HIỆN HÀNH — 2026-12-21, xem §21):** Follow-up tài liệu/định dạng (Owner-directed 2026-12-21; **không chạy lại QA/browser**, Docker Desktop STOPPED) trên baseline branch `feat/sprint-13-rework4-inventory`, HEAD `486e18f5` + working tree Rework 5 + FIX1 + follow-up chưa commit: sửa định dạng bảng metadata đầu TR (dòng 6 → bảng 2 cột hợp lệ; quét toàn bộ bảng TR → 0 dòng lệch cột, số liệu §21), thêm **§0 Tài khoản test và dữ liệu test (đọc trước khi test)** ngay trước §1 (môi trường/URL/tenant, bảng 6 tài khoản QA local §17.2, fixture QA4 + additive Rework 5/FIX1 §17.3/§18.1/§19.1, seed lại, lưu ý an toàn), cập nhật §16 + §21; ghi nhận `BUG-781` footer bảng inventory (trạng thái thực tế tại §21; **browser retest Blocked/Not Run do môi trường** — chưa Verified/Done). **Verdict 8.2: giữ nguyên verdict 8.1 Pass Rework 5** (13/13 bug `BUG-767..779` Verified — Done; AC-S13-005 12/12 Pass; QA không tự ký thay PM/khách hàng; customer/reviewer Pending). Các note 8.1/8.0/7.0/6.0/5.0 dưới đây là **lịch sử**.
+> **Cập nhật bản 8.5 (HIỆN HÀNH — 2026-12-21, xem §24):** QA retest `BUG-787` Pass trên bundle cuối `ba0f7cc0…` — matrix 28 màn × 5 viewport: 139 Pass / 0 Fail / 1 Not Applicable; tab/subpage 145 bước: 128 Pass / 0 Fail / 17 Not Run; regression `BUG-781..786` Pass; 22 ảnh f08 mới (tổng 179 ảnh, cross-dir md5 0); **7/7 bug `BUG-781..787` Verified — Done**; **verdict 8.5 Pass phạm vi follow-up 2**; OBS-8 mới (inventory-policy, pre-existing, §24.8).
+>
+> **Cập nhật bản 8.4 (LỊCH SỬ — 2026-12-21, xem §23; §22 được cập nhật/chụp lại theo 8.4):** QA bổ sung cuối follow-up 2 trên baseline branch `feat/sprint-13-rework4-inventory`, HEAD `a68f7244` + working tree (Dev fix `BUG-786` + fix gói 1/2) chưa commit; 4 container healthy; **bundle cuối** `modules/inventory/main.js` md5 `e402d8f6950677a31ccc25fa029ea2f7` (1,168,964 B) == local, `index.html` `4f02624c3626e292a6feb3c1df0751ac`; **retest `BUG-786` Pass 6/6 tổ hợp** (kho & SKU × Desktop `1440×1000`, `840×700` + Mobile `390×844`) → **`BUG-786` Verified — Done**; **6/6 bug `BUG-781..786` Verified — Done**; **chụp lại toàn bộ 157 ảnh** trên bundle cuối (thay 12 ảnh trùng md5 cũ, thêm 8 ảnh `BUG-786`; **cross-dir md5 overlap = 0**; 157 PNG mới / 142 md5 duy nhất; 14 nhóm trùng trong thư mục mới do cùng trạng thái UI) nhúng đầy đủ §22.9; 7 flow `F01..F07` / 121 bước: **118 Pass / 0 Fail / 0 Observed / 3 Not Run**; backend không đổi (không chạy lại; 49/49 của 8.3 giữ); i18n/static/check-docs đạt. **Verdict 8.4: Pass phạm vi follow-up 2** (0 Critical/High mở trong phạm vi; QA không tự ký thay PM/khách hàng; customer/reviewer Pending; PM gate `TASK-788`/`REV-S13-008` dự kiến).
+>
+> Ảnh nghiệm thu mới nhất đợt follow-up 2 ngày 2026-12-21: §22 — `evidence/followup2-2026-12-21/` (179 ảnh mới) — nơi xem: §22.9 của chính TR này (mọi ảnh nhúng đường dẫn tương đối thật) hoặc thư mục `docs/sprints/sprint_13_plugin_inventory/08_testing/evidence/followup2-2026-12-21/`. Trong đó 157 ảnh 8.4 chụp trên bundle `e402d8f6…` + 22 ảnh f08 8.5 chụp trên bundle cuối `ba0f7cc0…` (§22.9.8). Ảnh §18/§19 và các thư mục evidence cũ là **lịch sử**, không dùng làm ảnh nghiệm thu hiện hành.
+>
+
+> **Cập nhật bản 8.3 (LỊCH SỬ — 2026-12-21, xem §16/§22):** QA retest follow-up 2 theo `TASK-787` / `HANDOFF-S13-FOLLOWUP2-QA` 0.1 trên baseline branch `feat/sprint-13-rework4-inventory`, HEAD `a68f7244` + working tree Dev fix gói 1 (layout/footer) + gói 2 (map/list) chưa commit; 4 container healthy: **7 flow `F01..F07` / 121 bước — 117 Pass / 0 Fail / 1 Observed / 3 Not Run**, **5/5 bug `BUG-781/782/783/784/785` Verified — Done**, **149 ảnh full-viewport mới 100%** (không tái dùng ảnh cũ) nhúng đầy đủ §22.9; backend inventory **49 tests, 0 failure / 0 error / 0 skip** trên PostgreSQL/Redis thật; i18n/static/check-docs đạt. **Verdict 8.3: Pass phạm vi follow-up 2** (0 Critical/High mở trong phạm vi 5 bug; QA không tự ký thay PM/khách hàng; customer/reviewer Pending; PM gate `TASK-788`/`REV-S13-008` dự kiến).
+>
+> Ảnh nghiệm thu đợt follow-up 2 bản 8.3 (LỊCH SỬ — 149 ảnh cũ, đã được thay bằng 157 ảnh mới trong bản 8.4): §22 — `evidence/followup2-2026-12-21/` (149 ảnh — lịch sử) — nơi xem: §22.9; ảnh hiện hành 8.4: 157 ảnh tại §22.9 + §23. Ảnh §18/§19 và các thư mục evidence cũ là **lịch sử**, không dùng làm ảnh nghiệm thu hiện hành.
+>
+> **Cập nhật bản 8.2 (LỊCH SỬ — 2026-12-21, xem §21):** Follow-up tài liệu/định dạng (Owner-directed 2026-12-21; **không chạy lại QA/browser**, Docker Desktop STOPPED) trên baseline branch `feat/sprint-13-rework4-inventory`, HEAD `486e18f5` + working tree Rework 5 + FIX1 + follow-up chưa commit: sửa định dạng bảng metadata đầu TR (dòng 6 → bảng 2 cột hợp lệ; quét toàn bộ bảng TR → 0 dòng lệch cột, số liệu §21), thêm **§0 Tài khoản test và dữ liệu test (đọc trước khi test)** ngay trước §1 (môi trường/URL/tenant, bảng 6 tài khoản QA local §17.2, fixture QA4 + additive Rework 5/FIX1 §17.3/§18.1/§19.1, seed lại, lưu ý an toàn), cập nhật §16 + §21; ghi nhận `BUG-781` footer bảng inventory (trạng thái thực tế tại §21; **browser retest Blocked/Not Run do môi trường** — chưa Verified/Done). **Verdict 8.2: giữ nguyên verdict 8.1 Pass Rework 5** (13/13 bug `BUG-767..779` Verified — Done; AC-S13-005 12/12 Pass; QA không tự ký thay PM/khách hàng; customer/reviewer Pending). Các note 8.1/8.0/7.0/6.0/5.0 dưới đây là **lịch sử**.
 >
 > **Cập nhật bản 8.1 (LỊCH SỬ — xem §19):** QA retest FIX1 Rework 5 ngày 2026-12-19 trên baseline HEAD `486e18f5` + working tree Rework 5 + FIX1 chưa commit: 12 flow/183 bước (179 Pass / 0 Fail / 2 Blocked / 2 Not Run), 149 ảnh full-viewport mới nhúng đủ §19; **13/13 bug `BUG-767..779` Verified — Done**; **AC-S13-005 12/12 Pass** (kèm Blocked/Not Run môi trường ghi rõ); backend 93 tests 0 failure/error/skip PG/Redis thật; API 47/47; static/i18n/guide 3.0 đạt; **verdict QA Pass — khuyến nghị PM/khách hàng sign-off** (0 Critical/High mở). Các note 8.0/7.0/6.0/5.0 dưới đây là **lịch sử**.
 >
@@ -1474,6 +1506,24 @@ Nguồn: `.tmp/s13-rework2-browser-results.json` (4.3: 198 Pass / 0 Fail), `.tmp
 
 Ảnh/log rework 2 nằm `evidence/rework2-2026-12-16/`; ảnh/log rework 1 `evidence/rework-2026-12-15/` giữ nguyên làm lịch sử, **không còn dùng làm bằng chứng nghiệm thu** (DES-UI 0.5 §12.3).
 
+### 7.4. Ảnh nghiệm thu follow-up 2 — 2026-12-21 (179 ảnh mới, nhúng đầy đủ §22)
+
+**Bản 8.5 (HIỆN HÀNH — 2026-12-21):** toàn bộ ảnh nghiệm thu hiện hành nằm trong `evidence/followup2-2026-12-21/` và được **nhúng đầy đủ tại §22.9** — tổng **179 ảnh PNG** gồm 2 nhóm nguồn: **157 ảnh 8.4** chụp trên bundle `e402d8f6…` (inventory source không đổi ở bundle cuối; thay 12 ảnh từng trùng md5 evidence cũ, thêm 8 ảnh retest `BUG-786`; **không sửa** trong 8.5) + **22 ảnh f08 mới 8.5** chụp trên **bundle cuối** `ba0f7cc0…` (`f08-module-scroll/`, retest `BUG-787`). Kiểm md5 toàn thư mục: **164 md5 duy nhất**; 14 nhóm (29 file) trùng trong nội bộ 157 ảnh cũ do cùng trạng thái UI; **0 nhóm trùng liên quan 22 ảnh mới**; **cross-dir md5 overlap = 0** với 1,507 PNG cũ ngoài thư mục và 81 file khác; 0 non-PNG/corrupt; 179/179 đúng kích thước viewport. Bản 8.4 (lịch sử): 157 ảnh; 8.3 (lịch sử): 149 ảnh. Các bảng 7.1–7.3 và ảnh rework2/cũ dưới đây là **lịch sử**, giữ nguyên không sửa; không dùng làm ảnh nghiệm thu hiện hành.
+
+Ảnh nghiệm thu mới nhất đợt follow-up 2 ngày 2026-12-21: §22 — `evidence/followup2-2026-12-21/` (179 ảnh mới) — nơi xem: §22.9 của chính TR này (mọi ảnh nhúng đường dẫn tương đối thật) hoặc thư mục `docs/sprints/sprint_13_plugin_inventory/08_testing/evidence/followup2-2026-12-21/`.
+
+| Flow / thư mục | Viewport | Số ảnh | Nội dung | Nhúng tại |
+| :--- | :--- | :--- | :--- | :--- |
+| `f01-layout-menu/` | 1440×1000, 768×700, 840×700, 900×800, 390×844 | 16 | Layout tổng/menu layout 768–1023px + điều hướng menu → Quản lý kho → Danh mục kho/SKU → drawer + Role Matrix/settings 840px + mobile off-canvas (`BUG-782`) | §22.9.1 |
+| `f02-table-footer/` | 1440×1000, 390×844, 840×700, 911×433, 900×450, 860×440, 800×420, 390×420 | 28 | Footer bảng Tồn kho/Danh mục kho/SKU trọn main/viewport, dàn trái–phải, sticky header, phân trang (`BUG-781` + `BUG-783`) | §22.9.2 |
+| `f03-warehouse-map/` | 1440×1000, 390×844 | 19 | Bản đồ Leaflet tile Esri thật, click/chạm + kéo ghim, Photon 5 kết quả, lưu/F5 giữ tọa độ, V1 read-only, offline nhập tay (`BUG-784`) | §22.9.3 |
+| `f04-list-reload/` | 1440×1000, 390×844 | 39 | Request tracker 0 request list khi tab/view/zone/grid/wizard/đóng drawer; audit drawer; save-edit refresh; drawers khác; lots/serials; deep link/F5/Back/Forward; context menu (`BUG-785`); retest nút `...` mở context menu + Xem chi tiết (`BUG-786`, 8 ảnh: desktop 23–26, mobile 10–13) | §22.9.4 |
+| `f05-e2e-desktop/` | 1440×1000 | 26 | Luồng end-to-end Desktop: đăng nhập UI → menu layout tổng → plugin kho → lọc/F5 → chi tiết/map/grid → SKU → tồn/phân trang → chứng từ → kỳ/audit/policy | §22.9.5 |
+| `f06-e2e-mobile/` | 390×844 | 16 | Luồng end-to-end Mobile: đăng nhập UI → off-canvas → plugin nav → drawer/grid → tồn/phân trang → chứng từ → kỳ → audit context sheet/detail | §22.9.6 |
+| `f07-pagination-consumers/` | 1440×1000, 840×700, 390×844 | 13 | Hồi quy consumer `app-pagination`: module-admin, sample-records (+ phân trang), catalog, document-template, attendance (mobile N/A) | §22.9.7 |
+| `f08-module-scroll/` | 1440×1000, 911×433, 840×700, 840×560, 390×844 | 22 | Retest `BUG-787` trên bundle cuối: employee (Shadow DOM) 840×700 trước/sau cuộn tới dòng cuối bảng + 840×560 + 390×844 cuộn/vuốt cuối; office-webapp 840×700/840×560/390×844 (titlebar/`Thông tin`/`Sẵn sàng`, không tràn ngang, workspace cuộn 52/52); workflow 840×560 bảng 254px + builder 840×700 `.op-wf-tab` 326/1067; form 840×560 + builder 840×700 `.op-form-tab` 326/2328; attendance/catalog/document-template/in-app-notification/org-structure đại diện; regression inventory: footer 911×433 + 1440×1000, map Esri 6/6 không link OSM, context menu `...` giữ mở, drawer tab 0 request list, mobile 390×844 | §22.9.8 |
+
+- Tổng: **179 PNG** (~15.6 MB) trong thư mục follow-up 2 ngày 2026-12-21: **157 ảnh 8.4** (bundle `e402d8f6…`, không sửa) + **22 ảnh f08 mới 8.5** (bundle cuối `ba0f7cc00b2a60848536811d73e9e02b`); 164 md5 duy nhất; 14 nhóm trùng nội bộ (29 file) chỉ trong 157 ảnh cũ; **cross-dir md5 overlap = 0** với 1,507 PNG + 81 file ngoài thư mục; 0 non-PNG/corrupt; 0 ảnh tái sử dụng/copy từ evidence cũ; không ảnh giả; không có token/password trong ảnh/log/docs mới.
 ### 7.1. Log / artifact rework2
 
 | File | Nội dung | Nguồn |
@@ -1484,7 +1534,7 @@ Nguồn: `.tmp/s13-rework2-browser-results.json` (4.3: 198 Pass / 0 Fail), `.tmp
 | `.tmp/s13-rework2-visual-metrics.json` | Số đo §11/§12.2 (layout/sticky/resize/tab/wrapped/font/safe-area/touch/strategy) | FL-13 |
 | `evidence/rework2-2026-12-16/image-manifest.json` | Nguồn ảnh baseline/reference, viewport thật, live/historical, ảnh sai route bị loại | QA chuẩn bị 2026-12-16 |
 
-### 7.2. Ảnh nghiệm thu từng bước (198 ảnh, nhúng đầy đủ §4)
+### 7.2. Ảnh nghiệm thu từng bước — LỊCH SỬ (198 ảnh, nhúng đầy đủ §4; không còn là ảnh nghiệm thu hiện hành)
 
 Mỗi dòng dưới đây tương ứng 1 bước trong bảng flow và 2 ảnh desktop/mobile đã nhúng trong §4; file khớp 100% thư mục thật (`image-verify.log`).
 
@@ -1590,7 +1640,7 @@ Mỗi dòng dưới đây tương ứng 1 bước trong bảng flow và 2 ảnh 
 | FL-13 bước 04 — §11.3 tab strip vu tới tab cuối + safe-area/ID | `FL-13-step-04-visual-tabstrip-safearea-desktop.png` | `FL-13-step-04-visual-tabstrip-safearea-mobile.png` | Pass / Pass |
 | FL-13 bước 05 — §11.7 FEFO/FIFO labelKey + strategy vào URL F5/Back/Forward | `FL-13-step-05-visual-strategy-url-desktop.png` | `FL-13-step-05-visual-strategy-url-mobile.png` | Pass / Pass |
 
-### 7.3. Ảnh đối chứng rework 2 (trước/sau + sprint chuẩn)
+### 7.3. Ảnh đối chứng rework 2 — LỊCH SỬ (trước/sau + sprint chuẩn)
 
 Phân biệt 4 loại (DES-UI 0.5 §12.3): `baseline-*` = ảnh chẩn đoán chụp thật 2026-12-16 HEAD `f5bbe582`, route đúng số nhiều (`/stock`, `/warehouses`), dùng đối chiếu trước/sau; `after-*` = QA chụp mới sau sửa; `reference-*` S05/S07/S12 là **ảnh lịch sử, KHÔNG phải runtime hiện tại** (plugin không cài trong tenant QA); ảnh `/warehouse` số ít bị **loại** (fallback `/stock`). Ảnh TR 3.1 thật/đúng route nhưng **không còn làm bằng chứng** (assert lỏng + bỏ qua badge gập/khoảng trống).
 
@@ -7049,6 +7099,9 @@ Hình 15.271 — AC-20 (AC retest FIX2) / Mobile 390×844 / ac-20-02-skus-mobile
 | **8.0** | **2026-12-19** | **`sdlc-qa`** | **baseline `feat/sprint-13-rework4-inventory` HEAD `486e18f5` + working tree Rework 5 chưa commit; 4 container healthy; tenant `qa-s22-demo`; Flyway `V12.13.0`; không reset DB/Redis/volume/container, không sửa code** | **Rework 5 theo `HANDOFF-S13-REWORK5-QA` 0.1 / `CONF-S13-005` §3 (`AC-S13-005-01..12`) + 10 yêu cầu người dùng: 12 flow `R5-F01..R5-F12`, 177 bước (144 Pass / 28 Fail / 3 Blocked / 2 Not Run), 140 ảnh full-viewport mới nhúng đủ §18; AC-S13-005 5 Pass/7 Fail/0 Blocked/0 Not Run; phát hiện 13 bug mới `BUG-767..779` (5 High, 8 Medium — Open; 0 Critical); backend current run inventory 17 classes/49 tests + auth 4 classes/36 tests = 85 tests 0 failure/0 error/0 skip PG/Redis thật (loại 4 báo cáo cũ 24 test); API 47/47 Pass; static 0 `.spec.ts`/0 inline/0 native fetch/0 emoji inventory; i18n parity core 5011, inventory 1099, mobile 3782; evidence cũ không sửa; check-docs + scope ghi §18.9; giữ nguyên lịch sử 1.0–7.1 và §1–§17.** | **Fail — QA không sign-off/không đóng Sprint (5 High mở mới; AC 7/12 Fail); chờ PM/Dev fix + QA retest cùng TR lên 8.1** |
 | **8.1** | **2026-12-19** | **`sdlc-qa`** | **baseline `feat/sprint-13-rework4-inventory` HEAD `486e18f5` + working tree Rework 5 + FIX1 chưa commit; 4 container healthy; tenant `qa-s22-demo`; Flyway `V12.13.0`; không reset DB/Redis/volume/container, không sửa code** | **Retest FIX1 Rework 5 theo `HANDOFF-S13-REWORK5-FIX1-QA` 0.1: 12 flow `R5-F01..R5-F12`, 183 bước (179 Pass / 0 Fail / 2 Blocked / 2 Not Run), 149 ảnh full-viewport mới nhúng đủ §19; 13/13 bug `BUG-767..779` Verified — Done (5 High + 8 Medium, 0 Critical/High mở); AC-S13-005 12 Pass/0 Fail (2 Blocked + 2 Not Run môi trường ghi rõ); backend 93 tests 0 failure/error/skip PG/Redis thật (inventory 49 + auth 36 + doctpl FIX1 8); API 47/47; static 0 `.spec.ts`/inline/fetch/emoji inventory, i18n parity 5011/1099/3782; guide 3.0 AC-12(e) Pass; 0 console.error do app; 0 defect mới; evidence 8.0 không sửa; check-docs/scope ghi §19.10; giữ nguyên lịch sử 1.0–8.0 và §1–§18.** | **Pass — QA xác nhận đạt điều kiện retest FIX1 Rework 5; khuyến nghị PM/khách hàng sign-off; QA không tự ký thay PM/khách hàng; customer/reviewer Pending** |
 | **8.2** | **2026-12-21** | **`sdlc-qa`** | **branch `feat/sprint-13-rework4-inventory`, HEAD `486e18f5` + working tree Rework 5 + FIX1 + follow-up chưa commit (không commit/push); Docker Desktop STOPPED — `http://localhost:8080`/`http://localhost:8088` không phản hồi → không chạy browser/QA round mới** | **Follow-up tài liệu/định dạng (Owner-directed 2026-12-21; không chạy lại QA):** sửa lỗi bảng metadata dòng 6 → 2 cột hợp lệ (giữ thông tin lịch sử 8.1/8.0/7.1/7.0), escape pipe thô §11.9.1 + bỏ 3 dòng trống ngắt bảng §16, quét toàn bộ bảng TR 0 dòng lệch cột; thêm **§0 Tài khoản test và dữ liệu test (đọc trước khi test)** ngay trước §1 (môi trường/URL/tenant, bảng 6 tài khoản QA local §17.2, fixture QA4 + additive Rework 5/FIX1, seed lại, lưu ý an toàn); thêm §21 + ghi nhận `BUG-781` footer (trạng thái Dev/QA thực tế tại §21; browser retest Blocked/Not Run do môi trường); giữ nguyên lịch sử 1.0–8.1 và §1–§20; không tạo TR thứ hai | **Giữ nguyên Pass 8.1 Rework 5 (không chạy lại QA); footer follow-up `BUG-781` chưa browser retest — Blocked** |
+| **8.3** | **2026-12-21** | **`sdlc-qa`** | **branch `feat/sprint-13-rework4-inventory`, HEAD `a68f7244` + working tree Dev fix gói 1 (layout/footer) + gói 2 (map/list) chưa commit (không commit/push); 4 container healthy; md5 served==local inventory `main.js` `0cea61c5…`; tenant `qa-s22-demo`; không reset DB/Redis/volume** | **Retest follow-up 2 theo `TASK-787` / `HANDOFF-S13-FOLLOWUP2-QA` 0.1: 7 flow `F01..F07` / 121 bước (117 Pass / 0 Fail / 1 Observed / 3 Not Run), **149 ảnh full-viewport mới 100%** nhúng đủ §22; 5/5 bug `BUG-781..785` Verified — Done; backend inventory 49 tests 0 failure/0 error/0 skip PG/Redis thật (EXIT 0); i18n EXIT 0; static 0 `.spec.ts`/inline/emoji/selector `#id` CSS mới; check-docs `EXIT 0 — markdownFiles=245, checkedLinks=4822, checkedItems=887, checkedDocumentIds=200, errors=[] (0 lỗi)`; giữ nguyên lịch sử 1.0–8.2 và §1–§21.** | **Pass phạm vi follow-up 2 — QA không tự ký thay PM/khách hàng; PM gate `TASK-788`/`REV-S13-008` dự kiến; customer/reviewer Pending** |
+| **8.4** | **2026-12-21** | **`sdlc-qa`** | **branch `feat/sprint-13-rework4-inventory`, HEAD `a68f7244` + working tree Dev fix `BUG-786` (shared context menu) + fix gói 1/2 chưa commit (không commit/push); 4 container healthy; bundle cuối inventory `main.js` md5 `e402d8f6950677a31ccc25fa029ea2f7` (1,168,964 B) == local; `index.html` `4f02624c3626e292a6feb3c1df0751ac` == local; tenant `qa-s22-demo`; không reset DB/Redis/volume/container** | **Retest `BUG-786` (Medium) theo `HANDOFF-S13-FOLLOWUP2C-DEV` 0.1 trên bundle cuối: Pass 6/6 tổ hợp (kho & SKU × Desktop `1440×1000`, `840×700` + Mobile `390×844`; menu giữ mở >1,3s, 6/7 mục, focus mục đầu, vị trí sát nút/trong viewport, Xem chi tiết mở đúng drawer, Escape/click ngoài/cuộn nền/chuột phải đúng, 0 scroll bảng, 0 console.error, 0 write) → `BUG-786` Verified — Done, 6/6 bug `BUG-781..786` Verified — Done; chụp lại toàn bộ `followup2-2026-12-21/` trên bundle cuối: **157 ảnh mới** (thay 12 ảnh trùng md5 cũ bằng trạng thái UI hợp lệ khác biệt; thêm 8 ảnh `BUG-786`; cross-dir md5 overlap 0; 157 PNG / 142 md5 duy nhất; 14 nhóm trùng trong thư mục mới; 0 file lỗi); F01–F07 121 bước: 118 Pass / 0 Fail / 0 Observed / 3 Not Run; backend không đổi (không chạy lại; 49/49 8.3 giữ); i18n/static/check-docs đạt; giữ nguyên lịch sử 1.0–8.3 và §1–§22.** | **Pass phạm vi follow-up 2 — QA không tự ký thay PM/khách hàng; PM gate `TASK-788`/`REV-S13-008` dự kiến; customer/reviewer Pending** |
+| **8.5** | **2026-12-21** | **`sdlc-qa`** | **branch `feat/sprint-13-rework4-inventory`, HEAD `a68f7244` + working tree Dev fix `BUG-787` (6 file frontend/scroll: module host mount `overflow-auto`, office-webapp root/titlebar, workflow/form short-height + builder) + các fix gói 1/2/`BUG-786` chưa commit (không commit/push; QA không sửa code); 4 container healthy; bundle cuối served==local: inventory `main.js` `e402d8f6950677a31ccc25fa029ea2f7` (1,168,964 B; nguồn không đổi), `index.html` `ba0f7cc00b2a60848536811d73e9e02b`, `workflow/main.js` `05a8d322d27d7fc2c78e2a3d57a2cc66`, `form/main.js` `f6166014f5c91f2300b7975714fd4bf6`, 10/10 module bundles + 12/12 index refs khớp, core loader chunk `chunk-DMsNgkRA.js` `1c9c2662…` có template mount `overflow-auto`; tenant `qa-s22-demo`; không reset DB/Redis/volume/container** | **Retest `BUG-787` (High) theo `HANDOFF-S13-FOLLOWUP2D-DEV` 0.1 trên bundle cuối:** matrix **28 màn × 5 viewport (`1440×1000`, `1366×768`, `840×700`, `840×560`, `390×844`) = 140 dòng: 139 Pass / 0 Fail / 1 Not Applicable** (`form@390×844` desktop-only), 0 tiny/clippedY/clippedX/beyondY/beyondX/doc-overflow, 0 app `console.error`/`pageerror`, 0 write; **tab/subpage 145 bước: 128 Pass / 0 Fail / 17 Not Run** (employee/workflow/form/doctpl/org/catalog/attendance desktop+mobile); **regression `BUG-781..786` Pass** (footer 911×433/1440×1000, map Esri 6/6 không link OSM, context menu `...` giữ mở 6 mục, drawer tab 0 request list, mobile 390×844); **22 ảnh f08 mới** trên bundle cuối, **cross-dir md5 overlap = 0**, tổng thư mục follow-up 2 = **179 PNG** (157 ảnh 8.4 không sửa + 22 ảnh f08; 164 md5 duy nhất; 14 nhóm trùng nội bộ của 157 ảnh cũ); **`BUG-787` Verified — Done → 7/7 bug `BUG-781..787` Verified — Done**; 1 quan sát mới **OBS-8** (inventory-policy wheel/touch trap pre-existing, ngoài 6 file sửa; ghi §24.8, đề nghị PM cấp BUG ID nếu muốn xử lý); backend/i18n/static không đổi (không chạy lại; kết quả 8.3 giữ); check-docs đạt; giữ nguyên lịch sử 1.0–8.4 và §1–§23.** | **Pass phạm vi follow-up 2 — QA không tự ký thay PM/khách hàng; PM gate `TASK-788`/`REV-S13-008` dự kiến; customer/reviewer Pending** |
 
 > Giữ nguyên ID `TR-S13-001` qua mọi lần chạy; không xoá/ghi đè kết quả Fail lịch sử; không tạo TR thứ hai; không ảnh giả, không mock API/DB; không tự ký PM/khách hàng.
 
@@ -7102,7 +7155,7 @@ Nguồn: `.tmp/s13-qa-rework4-state.json` (`fixtures`, `admin`). Fixtures nằm 
 5. Nếu cần cấu hình module/vai trò/phân quyền, đăng nhập `qa-admin@example.com` hoặc `qa4-v1@example.com`.
 6. Sau khi manual test xong: đổi/xóa các tài khoản/mật khẩu fixture QA local này (đã công khai trong git history của repo public).
 
-## 18. Rework 5 — 10 yêu cầu người dùng, `AC-S13-005-01..12`, P0 regression, Dual-Mode (bản 8.0, 2026-12-19)
+## 18. Rework 5 — 10 yêu cầu người dùng, `AC-S13-005-01..12`, P0 regression, Dual-Mode (bản 8.0, 2026-12-19) — LỊCH SỬ (ảnh §18 là ảnh lịch sử, không còn là ảnh nghiệm thu hiện hành; ảnh hiện hành tại §22)
 
 > **Bản 8.0 (HIỆN HÀNH — 2026-12-19):** QA kiểm chứng Rework 5 theo `HANDOFF-S13-REWORK5-QA` 0.1 / `CONF-S13-005` §3 (`AC-S13-005-01..12`) + 10 yêu cầu người dùng trên baseline `feat/sprint-13-rework4-inventory` HEAD `486e18f5` + working tree Rework 5 chưa commit; 4 container healthy; tenant `qa-s22-demo`; Flyway `V12.13.0`. Kết quả thật: 12 flow `R5-F01..R5-F12`, **177 bước: 144 Pass / 28 Fail / 3 Blocked / 2 Not Run**, **140 ảnh full-viewport** mới trong `08_testing/evidence/rework5-2026-12-19/` nhúng đầy đủ §18; backend test current run **inventory 49 + auth 36 = 85 tests, 0 failure/0 error/0 skip** trên PostgreSQL/Redis thật (surefire reports); API cross-check **47/47 Pass**; static/i18n đạt (0 `.spec.ts`, 0 inline template, 0 native fetch, 0 emoji inventory, 3 cặp vi/en parity); **13 bug mới `BUG-767..779` (5 High, 8 Medium — Open)**; **AC-S13-005: 5 Pass / 7 Fail / 0 Blocked / 0 Not Run**; verdict QA **Fail — không sign-off/không đóng Sprint** (còn 5 High mở + 0 Critical). Giữ nguyên lịch sử 1.0–7.1, §1–§17 và evidence cũ.
 
@@ -9689,7 +9742,7 @@ Mỗi flow dưới đây ghi AC, phương pháp, trạng thái, từng bước e
 
 ---
 
-## 19. Rework 5 FIX1 retest — 13 bug `BUG-767..779`, 12 flow `R5-F01..F12`, `AC-S13-005-01..12`, hồi quy (bản 8.1, 2026-12-19)
+## 19. Rework 5 FIX1 retest — 13 bug `BUG-767..779`, 12 flow `R5-F01..F12`, `AC-S13-005-01..12`, hồi quy (bản 8.1, 2026-12-19) — LỊCH SỬ (ảnh §19 là ảnh lịch sử, không còn là ảnh nghiệm thu hiện hành; ảnh hiện hành tại §22)
 
 > **Bản 8.1 (HIỆN HÀNH — 2026-12-19):** QA retest FIX1 Rework 5 theo `HANDOFF-S13-REWORK5-FIX1-QA` 0.1 (2026-12-19) trên baseline `feat/sprint-13-rework4-inventory` HEAD `486e18f5` + working tree Rework 5 + **FIX1 chưa commit**; 4 container healthy; `openerp-web` md5 inventory `95abe96f2afa64f2764146e454d55c7a` (served==local), `openerp-backend` FIX1 healthy Flyway `V12.13.0`; tenant QA `qa-s22-demo`. Kết quả thật: 12 flow `R5-F01..R5-F12` **183 bước: 179 Pass / 0 Fail / 2 Blocked / 2 Not Run**; **13/13 bug `BUG-767..779` Verified — Done** (5 High + 8 Medium; 0 Critical/High mở); **AC-S13-005: 12/12 Pass** kèm giới hạn môi trường ghi rõ (platform screens Blocked, mobile Ionic Not Run, hồi quy UI chứng từ tạo→post đầy đủ Not Run); **149 ảnh full-viewport** mới trong `08_testing/evidence/rework5-fix1-2026-12-19/` nhúng đầy đủ §19.6; backend current run **93 tests** (inventory 49 + auth 36 + document-template FIX1 8) 0 failure/0 error/0 skip PostgreSQL/Redis thật; API **47/47 Pass**; static/i18n/guide 3.0 đạt; **verdict QA bản 8.1: Pass — khuyến nghị PM/khách hàng sign-off** (không còn Critical/High mở; QA không tự ký thay PM/khách hàng; customer/reviewer Pending). Giữ nguyên lịch sử 1.0–8.0 (8.0 **Fail**) và toàn bộ §1–§18; evidence 8.0 `rework5-2026-12-19/` không sửa.
 
@@ -11103,9 +11156,9 @@ Mỗi flow dưới đây ghi AC, tổng hợp bước, expected/actual từng b�
 
 ---
 
-## 21. Follow-up 2026-12-21 — sửa định dạng metadata, mục 0 tài khoản/dữ liệu test, trạng thái `BUG-781` (bản 8.2)
+## 21. Follow-up 2026-12-21 — sửa định dạng metadata, mục 0 tài khoản/dữ liệu test, trạng thái `BUG-781` (bản 8.2 — LỊCH SỬ; bản 8.4 hiện hành tại §22/§23)
 
-> **Bản 8.2 (HIỆN HÀNH — 2026-12-21):** Follow-up tài liệu/định dạng theo `TASK-784` / `HANDOFF-S13-REWORK5-FOLLOWUP-QA` 0.1 (Owner-directed 2026-12-21); **không chạy lại QA/browser**; giữ nguyên verdict 8.1 Pass Rework 5 và toàn bộ §1–§20; không tạo TR thứ hai. Baseline: branch `feat/sprint-13-rework4-inventory`, HEAD `486e18f52bc802a9e2686e60ba436b4854bab4f0` + working tree Rework 5 + FIX1 + follow-up chưa commit (không commit/push); **Docker Desktop STOPPED** (`http://localhost:8080`/`http://localhost:8088` không phản hồi).
+> **Bản 8.2 (LỊCH SỬ — 2026-12-21; bản 8.3 hiện hành tại §22):** Follow-up tài liệu/định dạng theo `TASK-784` / `HANDOFF-S13-REWORK5-FOLLOWUP-QA` 0.1 (Owner-directed 2026-12-21); **không chạy lại QA/browser**; giữ nguyên verdict 8.1 Pass Rework 5 và toàn bộ §1–§20; không tạo TR thứ hai. Baseline: branch `feat/sprint-13-rework4-inventory`, HEAD `486e18f52bc802a9e2686e60ba436b4854bab4f0` + working tree Rework 5 + FIX1 + follow-up chưa commit (không commit/push); **Docker Desktop STOPPED** (`http://localhost:8080`/`http://localhost:8088` không phản hồi).
 
 ### 21.1. Sửa lỗi định dạng bảng metadata và quét bảng toàn TR
 
@@ -11141,3 +11194,1412 @@ Mỗi flow dưới đây ghi AC, tổng hợp bước, expected/actual từng b�
 - **Check-docs (PM chạy lại sau cập nhật cuối, 2026-12-21 08:52 SEAST):** lệnh `node .agents/skills/sdlc-workflow/scripts/check-docs.mjs docs/sprints/sprint_13_plugin_inventory docs/06_user_guides/sprint_13_inventory_user_guide.md` → **EXIT 0**, `markdownFiles=236`, `checkedLinks=4513`, `checkedItems=881`, `checkedDocumentIds=194`, `errors=[]` (0 lỗi sau cập nhật cuối của PM). QA chạy lại xác nhận cùng lệnh lúc **2026-12-21 08:53 SEAST** → **EXIT 0**, đúng số liệu trên (`236`/`4513`/`881`/`194`, `errors=[]`). Lần chạy đầu 08:48 báo 1 lỗi broken link `./09_review/07_REV-S13-007_inventory_followup_gate.md` (PM chưa tạo file — ngoài write scope QA); sau khi PM tạo file, chạy lại 08:49 đạt EXIT 0/0 lỗi; log tạm của QA `.tmp/s13-tr82-check-docs.log` (không commit).
 - **Kiểm chứng cấu trúc/secret:** bảng 0 lệch cột; `## 0` trước `## 1`; dòng 8.2 trong §16; lịch sử 1.0–8.1 đủ; 0 JWT/refresh token/access token/hash mới (secret scan 0 finding; các `refresh_token` trong lịch sử §18 đều đã `[REDACTED_TOKEN]`).
 - **Không chạy lại:** backend/browser/API/seed — không cần cho follow-up tài liệu và môi trường Docker STOPPED; giữ nguyên kết quả 8.1.
+---
+
+## 22. Follow-up 2 retest 2026-12-21 — `BUG-781/782/783/784/785` Dual-Mode, ảnh nghiệm thu mới 100% (bản 8.3 — §22 được chụp lại/cập nhật trên bundle cuối trong bản 8.4; §22.9 bổ sung nhóm f08 trên bundle cuối trong bản 8.5 — xem §23/§24)
+
+> **Cập nhật bản 8.5 (HIỆN HÀNH — 2026-12-21, xem §24):** giữ nguyên toàn bộ kết quả/ảnh 8.4 dưới đây làm lịch sử; bổ sung §22.9.8 (22 ảnh f08 trên bundle cuối `ba0f7cc0…`) và cập nhật baseline 8.5 tại §24; tổng ảnh hiện hành `evidence/followup2-2026-12-21/` = **179 ảnh** (157 ảnh 8.4 + 22 ảnh f08); verdict 8.5 Pass phạm vi follow-up 2, 7/7 bug `BUG-781..787` Verified — Done.
+>
+> **Cập nhật bản 8.4 (LỊCH SỬ — 2026-12-21, xem §23; §22 được cập nhật/chụp lại theo 8.4):** QA bổ sung cuối follow-up 2 trên baseline branch `feat/sprint-13-rework4-inventory`, HEAD `a68f7244` + working tree (Dev fix `BUG-786` + fix gói 1/2) chưa commit; 4 container healthy; **bundle cuối** `modules/inventory/main.js` md5 `e402d8f6950677a31ccc25fa029ea2f7` (1,168,964 B) == local, `index.html` `4f02624c3626e292a6feb3c1df0751ac`; **retest `BUG-786` Pass 6/6 tổ hợp** (kho & SKU × Desktop `1440×1000`, `840×700` + Mobile `390×844`) → **`BUG-786` Verified — Done**; **6/6 bug `BUG-781..786` Verified — Done**; **chụp lại toàn bộ 157 ảnh** trên bundle cuối (thay 12 ảnh trùng md5 cũ, thêm 8 ảnh `BUG-786`; **cross-dir md5 overlap = 0**; 157 PNG mới / 142 md5 duy nhất; 14 nhóm trùng trong thư mục mới do cùng trạng thái UI) nhúng đầy đủ §22.9; 7 flow `F01..F07` / 121 bước: **118 Pass / 0 Fail / 0 Observed / 3 Not Run**; backend không đổi (không chạy lại; 49/49 của 8.3 giữ); i18n/static/check-docs đạt. **Verdict 8.4: Pass phạm vi follow-up 2** (0 Critical/High mở trong phạm vi; QA không tự ký thay PM/khách hàng; customer/reviewer Pending; PM gate `TASK-788`/`REV-S13-008` dự kiến).
+>
+> Ảnh nghiệm thu đợt follow-up 2 bản 8.4 (LỊCH SỬ — 157 ảnh 8.4 chụp trên bundle `e402d8f6…`; bản 8.5 bổ sung thêm 22 ảnh f08 trên bundle cuối → tổng 179 ảnh, xem §22.9.8/§24): §22 — `evidence/followup2-2026-12-21/` (157 ảnh — lịch sử 8.4) — nơi xem: §22.9 của chính TR này. Ảnh §18/§19 và các thư mục evidence cũ là **lịch sử**, không dùng làm ảnh nghiệm thu hiện hành.
+>
+
+> **Bản 8.3 (LỊCH SỬ — 2026-12-21; §22 được chụp lại/cập nhật trên bundle cuối trong bản 8.4 — xem §23):** QA retest follow-up 2 theo [TASK-787](../07_items/TASK-787_qa_retest_layout_footer_followup2.md) / [HANDOFF-S13-FOLLOWUP2-QA](../07_items/00_HANDOFF-S13-FOLLOWUP2-QA.md) 0.1 trên baseline branch `feat/sprint-13-rework4-inventory`, HEAD `a68f7244` + working tree Dev fix gói 1 (layout/footer) + gói 2 (map/list) chưa commit; 4 container healthy. **7 flow `F01..F07` / 121 bước: 117 Pass / 0 Fail / 1 Observed (ghi nhận, chưa cấp BUG ID) / 3 Not Run (2 do môi trường/credential, 1 N/A)**; **5/5 bug `BUG-781..785` Verified — Done**; **149 ảnh full-viewport mới 100%** nhúng đầy đủ §22.9; backend inventory **49 tests, 0 failure / 0 error / 0 skip** (PostgreSQL/Redis thật, DB `openerp_test_s13_r4`), `EXIT 0`; i18n `EXIT 0`; static 0 `.spec.ts`/inline/emoji/selector `#id` CSS mới; check-docs `EXIT 0 — markdownFiles=245, checkedLinks=4822, checkedItems=887, checkedDocumentIds=200, errors=[] (0 lỗi)` (§22.10). **Verdict QA 8.3: Pass phạm vi follow-up 2** (0 Critical/High mở trong phạm vi 5 bug; QA không tự ký thay PM/khách hàng; customer/reviewer Pending; PM gate `TASK-788`/`REV-S13-008` dự kiến).
+>
+> Ảnh nghiệm thu đợt follow-up 2 bản 8.3 (LỊCH SỬ — 149 ảnh cũ, đã được thay bằng 157 ảnh mới trong bản 8.4): §22 — `evidence/followup2-2026-12-21/` (149 ảnh — lịch sử). Ảnh §18/§19 và các thư mục evidence cũ (`rework5-2026-12-19/`, `rework5-fix1-2026-12-19/`, `rework4-2026-12-18/`, `rework2-2026-12-16/`) là **lịch sử**, giữ nguyên không sửa, không dùng làm ảnh nghiệm thu hiện hành.
+
+### 22.1. Baseline, md5, môi trường, dữ liệu additive, lệnh/script đã chạy thật
+
+> **Cập nhật bản 8.5 (2026-12-21):** baseline/đối chiếu md5 **bundle cuối** `index.html` `ba0f7cc00b2a60848536811d73e9e02b`, `workflow/main.js` `05a8d322…`, `form/main.js` `f6166014…`, `inventory/main.js` `e402d8f6…` (không đổi), core `main-RMW7C3Q5.js` `b6deed45…`, loader chunk `chunk-DMsNgkRA.js` `1c9c2662…` (mount `overflow-auto`) — bảng đầy đủ §24.1; toàn bộ 157 ảnh 8.4 (bundle `e402d8f6…`) giữ nguyên, bổ sung 22 ảnh f08 8.5 (bundle cuối) tại §22.9.8; chi tiết retest `BUG-787` §24.
+>
+> **Bản 8.4 (LỊCH SỬ — 2026-12-21):** toàn bộ ảnh §22.9 (đợt 8.4) được chụp lại trên **bundle 8.4** `e402d8f6…`; bảng md5/dữ liệu/lệnh bên dưới ghi theo 8.4, số liệu 8.3 (nếu khác) ghi chú trong ngoặc hoặc giữ ở §16; chi tiết chạy lại đầy đủ tại §23.1–§23.5.
+
+**Baseline tự kiểm chứng trước khi test/chụp ảnh (2026-12-21, `.tmp/s13-followup2-qa/baseline.json`):**
+
+- **Git:** branch `feat/sprint-13-rework4-inventory`, HEAD `a68f7244a3922bd5b2e317740e3a6d588665dcc2`; working tree chứa Dev fix gói 1 (`BUG-782/783`: `settings-layout` breakpoint `lg` → `md` + CSS viewport thấp) và gói 2 (`BUG-784/785`: map provider Esri/Photon + tách list query keys) **chưa commit**. QA **không commit/push, không sửa code**; 4 file docs đang được PM/Architect cập nhật song song ngoài write scope QA (`docs/07_deployment_guides/inventory_deployment_guide.md`, `docs/08_developer_guides/inventory_developer_guide.md`, `04_confirmation/05_CONF-S13-005_inventory_feedback_scope_and_ac.md`, `05_solutions/11_ADR-S13-008_map_grid_migration_and_third_party.md`).
+- **Hạ tầng:** Docker Desktop chạy, 4 container healthy: `openerp-web` :8080 (`GET /healthz` 200), `openerp-backend` :8088 (`GET /q/health/ready` 200), `openerp-postgres-primary` :5432, `openerp-redis` :6379. **Không reset/xóa DB/Redis/volume, không `down -v`, không restart container.**
+- **Tenant/tài khoản:** tenant `qa-s22-demo` (`28482da4-16b0-4c2f-8f3f-f0f2cc9a8c78`), 10/10 module ACTIVE; **6/6 tài khoản QA local đăng nhập thật `HTTP 200` `AUTH_LOGIN_SUCCESS`** (V1 `qa4-v1@example.com`, V2 `qa4-v2@example.com`, V3 `qa4-v3@example.com`, V4 `qa4-v4@example.com`, NEG `qa4-neg@example.com`, admin `qa-admin@example.com` — tài khoản/password theo §0/§17, không ghi token/password vào evidence/log/docs mới).
+- **Map config thật (`GET /api/v1/inventory/workspace/map-config`, V2):** HTTP 200 `success=true` `code=INV_MAP_CONFIG_SUCCESS`; `tile_url_template=https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}`; `tile_attribution` = chuỗi chính thức Esri (chuỗi có liệt kê nguồn dữ liệu "OpenStreetMap contributors" như một phần text của Esri; UI chỉ hiển thị text, không link); `tile_attribution_url=https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer`; `max_zoom=19`; `geocoder_enabled=true`; `geocoder_url=https://photon.komoot.io/api/`. V1 gọi cũng HTTP 200.
+
+**Đối chiếu md5 served == local (trước khi chụp ảnh; nguồn `baseline.json` + kiểm lại cuối phiên):**
+
+| Asset | URL served (localhost:8080) | md5 served | md5 local | Bytes | Kết luận |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Inventory bundle | `/modules/inventory/main.js` | `e402d8f6950677a31ccc25fa029ea2f7` | `e402d8f6950677a31ccc25fa029ea2f7` | 1,168,964 | **Khớp** (bundle cuối sau fix `BUG-786`; 8.3: `0cea61c5…`) |
+| Inventory i18n vi | `/modules/inventory/i18n/vi.json` | `ff0a5290dfc4fe1460f0290f176b229b` | `ff0a5290dfc4fe1460f0290f176b229b` | 71,971 | **Khớp** |
+| Web index | `/index.html` | `4f02624c3626e292a6feb3c1df0751ac` | `4f02624c3626e292a6feb3c1df0751ac` | 13,458 | **Khớp** (8.3: `18ef4ad9…`) |
+| Core CSS | `/styles-SY2HTSRP.css` | `6c2c848a577e17b2b7ae8bf1f3ae91b7` | `6c2c848a577e17b2b7ae8bf1f3ae91b7` | 72,164 | **Khớp** (8.3: `styles-XF4QTTT5.css` `38f84f45…`) |
+| Settings chunk | `/chunk-DBIZm_dH.js` | `ae308741adbda4d95e787e2a9ffaecfa` | `ae308741adbda4d95e787e2a9ffaecfa` | 9,370 | **Khớp** (8.3: `chunk-XTlCYkuA.js` `4dbff4bc…`) |
+| Pagination chunk | `/chunk-BxMWT2BN.js` | `44266f8b4b2f6c246c8abd604a7e97d6` | `44266f8b4b2f6c246c8abd604a7e97d6` | 167,490 | **Khớp** (8.3: `chunk-BkaVDcRF.js` `9a2a4640…`) |
+| Plugin CSS | `/modules/inventory/styles.css` | `8b60ed974d187921680d3a0168974446` | `7d9ef61f2f946795d3851ceeef32de6e` | 136,688 / 142,491 | **Khác** do phạm vi quét Tailwind host/Docker (local thừa utility ngoài plugin); đã kiểm nội dung served (marker bên dưới) — chấp nhận được, giống ghi nhận 8.1/Dev |
+| 10 module bundles | `/modules/<key>/main.js` (inventory, catalog, org-structure, employee, form, workflow, attendance, document-template, in-app-notification, office-webapp) | — | — | — | **10/10 Khớp** served==local (md5 inventory `e402d8f6…`, catalog `582e1fc8…`, org-structure `d1726b0d…`, employee `d53058a9…`, form `8ec68ab4…`, workflow `c0926b01…`, attendance `725c09e7…`, document-template `114ed3b9…`, in-app-notification `4df4dc1b…`, office-webapp `b110105e…`) |
+
+- **Marker trong bundle served (8.4):** `modules/inventory/main.js` (bundle cuối) có `preventScroll` (fix `BUG-786`), `inventory-warehouse-map-pick-hint`, `inventory-warehouse-map-readonly-hint`, key i18n `read_only_hint`, `Photon`, `parseSearchResults`, `inset-x-0` (mobile bottom sheet); **không** có `openstreetmap.org/copyright`. Settings chunk `chunk-DBIZm_dH.js` có `settings-layout-nav-2`, `md:flex-row`, `md:hidden`, `md:w-64`, **không** có `lg:flex-row`; core CSS `styles-SY2HTSRP.css` có utility `md:` (`md:w-64`, `md:w-12`, `md:flex-row`, `md:hidden`, `md:block`, `md:border-b-0`, `md:border-s`, `md:border-e`, `md:shrink-0`), 0 `lg:w-64`/`lg:w-12` (1 `lg:flex-row` cho platform layout); plugin CSS served có `@media(max-height:640px)`, `.inventory-dv-toolbar`, `.inventory-dv-breadcrumb`, `.inventory-dv-subtitle`, `.inventory-warehouse-context`, `min-height:6rem`/`7.5rem`, `overflow-y:auto`; 0 selector `#id`.
+
+**Dữ liệu additive (không reset/xóa; tạo qua UI thật):**
+
+| Thời điểm | Warehouses | SKUs | Audit | Ghi chú |
+| :--- | :--- | :--- | :--- | :--- |
+| Trước F03 (baseline 8.3) | 41 | 114 | 683 | Khớp §0.3 bản 8.2 (lịch sử) |
+| Sau F04 (kết thúc F01–F07 bản 8.3) | **44** (+3) | **114** (không đổi) | **687** (+4) | 3 kho tạo mới ở F03 + 1 lần lưu sửa kho ở F04 (8.3 — lịch sử) |
+| Trước 8.4 (baseline-84) | 44 | 114 | 687 | Khớp §22.1 bản 8.3 |
+| Sau 8.4 (kết thúc F01–F07 + retest `BUG-786`) | **46** (+2) | **114** (không đổi) | **690** (+3) | +2 kho F03 + 1 lần lưu sửa kho F04 (audit +3); `BUG-786` retest 0 write |
+
+- 3 kho additive (ACTIVE, lat `21.028333`, lng `105.854041`, địa chỉ `Hà Nội, Việt Nam`): `QA6-MAP-F2D-202612210459` (`c1c44a75-374c-405c-93e0-98b534ec344b` — tạo ở lần chạy F03 đầu bị dừng giữa chừng khi tap mobile cần cuộn canvas vào khung; giữ lại additive, không xóa), `QA6-MAP-F2D-202612210500` (`fe63387b-bc61-497e-977c-8680acc76d6a`), `QA6-MAP-F2M-202612210500` (`e5256472-5431-4119-90f6-cf04702f3da4`). Không xóa/không sửa dữ liệu QA4/QA5 cũ.
+- 2 kho additive 8.4 (ACTIVE, lat `21.028333`, lng `105.854041`, địa chỉ `Hà Nội, Việt Nam`): `QA6-MAP-F2D-202612210619` (`68119f0b-7dd2-4f6b-a812-b694cd09ff20` — F03 desktop, được F04 sửa/lưu 1 lần), `QA6-MAP-F2M-202612210619` (`2fb772f9-8615-4251-8a85-687775d59a99` — F03 mobile). Không xóa/không sửa dữ liệu QA4/QA5 cũ; tổng 5 kho `QA6-MAP-*` trong DB QA local.
+
+**Lệnh/script đã chạy thật (script/log tạm trong `.tmp/s13-followup2-qa/`, không commit):**
+
+| Mục đích | Lệnh / script | Kết quả thật (bản 8.4 — chạy lại trên bundle cuối) |
+| :--- | :--- | :--- |
+| Baseline 8.4, md5 served==local, 10 module bundles, health, login 6/6, map-config, đếm dữ liệu | `node .tmp/s13-followup2-qa/baseline-84.mjs` → `baseline-84.json` | HEAD `a68f7244`; 4 container healthy; `/healthz` 200, `/q/health/ready` 200; md5 served==local (bảng trên); 6/6 login 200 `AUTH_LOGIN_SUCCESS`; map-config Esri+Photon; kho 44 / SKU 114 / lots 39 / audit 687 |
+| F01 layout/menu/mobile | `node .tmp/s13-followup2-qa/run-f01.mjs` → `f01-results.json` | **14 Pass / 0 Fail**; 16 ảnh |
+| F02 footer đa viewport | `node .tmp/s13-followup2-qa/run-f02.mjs` → `f02-results.json` | **29 Pass / 0 Fail**; 28 ảnh (390×844 stock/skus chụp trạng thái bảng cuộn 120px, header sticky) |
+| F03 bản đồ Leaflet | `node .tmp/s13-followup2-qa/run-f03.mjs` + `refix-shots.mjs` → `f03-results.json`, `refix-shots.json` | **17 Pass / 0 Fail**; 19 ảnh; tạo additive `QA6-MAP-F2D-202612210619` (`68119f0b-7dd2-4f6b-a812-b694cd09ff20`) + `QA6-MAP-F2M-202612210619` (`2fb772f9-8615-4251-8a85-687775d59a99`) |
+| F04 request tracker + regression nút `...` | `node .tmp/s13-followup2-qa/run-f04.mjs` → `f04-results.json` | **21 Pass / 0 Fail** (bước `regression-row-menu-button-desktop` Pass; 8.3: 20 Pass + 1 Observed); 31 ảnh |
+| Retest `BUG-786` (chuyên biệt) | `node .tmp/s13-followup2-qa/run-bug786.mjs` → `bug786-results.json` | **6/6 Pass** (kho & SKU × `1440×1000`, `390×844`, `840×700`); 8 ảnh mới `f04-list-reload/1440x1000/23..26` + `390x844/10..13` |
+| F05 end-to-end Desktop | `node .tmp/s13-followup2-qa/run-f05.mjs` → `f05-results.json` | **16 Pass / 0 Fail**; 26 ảnh |
+| F06 end-to-end Mobile | `node .tmp/s13-followup2-qa/run-f06.mjs` → `f06-results.json` | **9 Pass / 0 Fail**; 16 ảnh (04/08 cuộn 150px; 11 drawer PN-8BA28CA7; 13 drawer kỳ 10/2026) |
+| F07 hồi quy consumer `app-pagination` | `node .tmp/s13-followup2-qa/run-f07.mjs` → `f07-results.json` | **12 Pass / 3 Not Run / 0 Fail**; 13 ảnh (catalog size 20; module-admin 1440 `q=inventory` / 390 cuộn 70px; sample-records 1440 cuộn 200px / page 2 cuộn 100px; doctpl `scope=SYSTEM`) |
+| Kiểm evidence 8.4 | `node .tmp/s13-followup2-qa/verify-84.mjs` → `verify-84.json`; `png-dims.mjs` → `png-dims.json` | **157 PNG** (0 non-PNG/corrupt, 0 stale); 142 md5 duy nhất; 14 nhóm/29 file trùng trong thư mục mới; **cross-dir overlap 0** với 1,507 PNG cũ + 81 file khác; 12/12 file từng trùng md5 8.3 đã đổi; 157/157 đúng kích thước viewport |
+| Đếm dữ liệu sau 8.4 | `node .tmp/s13-followup2-qa/after-84.mjs` → `after-84.json` | kho **46** (+2), SKU 114, lots 39, audit **690** (+3); 5 kho `QA6-MAP-*` (gồm 2 kho 8.4) |
+| Backend tests | `mvn -f plugins/pom.xml -pl inventory test` (không chạy lại ở 8.4 — backend/API/DB không đổi) | Kết quả 8.3 giữ: **EXIT 0**, `Tests run: 49, Failures: 0, Errors: 0, Skipped: 0`, `BUILD SUCCESS` (3:27); PostgreSQL/Redis thật `openerp_test_s13_r4` |
+| i18n | `npm run i18n:check` (không chạy lại ở 8.4 — không đổi i18n) | Kết quả 8.3 giữ: **EXIT 0**; `vi: 100.0% missing=0 extra=0 [OK]` |
+| Static/rule check | `node .tmp/s13-followup2-qa/static-check.mjs` (không chạy lại ở 8.4 — code sản phẩm không đổi bởi QA; thay đổi duy nhất từ Dev là 2 file shared context-menu) | Kết quả 8.3 giữ: 0 `.spec.ts` mới; 0 inline template; 0 emoji mới; 0 selector `#id` CSS mới |
+| Check-docs | `node .agents/skills/sdlc-workflow/scripts/check-docs.mjs docs/sprints/sprint_13_plugin_inventory docs/06_user_guides/sprint_13_inventory_user_guide.md` | EXIT 0 — markdownFiles=247, checkedLinks=4860, checkedItems=888, checkedDocumentIds=201, errors=[] (0 lỗi) (§22.10/§23.6) |
+
+### 22.2. Kết quả tổng hợp, truy vết và verdict bản 8.3 → 8.4
+
+**Tổng (8.4 — chạy lại trên bundle cuối):** 7 flow / **121 bước** — **118 Pass / 0 Fail / 0 Observed / 3 Not Run**; **157 ảnh mới** nhúng đủ §22.9; bổ sung **retest `BUG-786` 6/6 tổ hợp Pass** (ngoài 121 bước F01–F07). Bản 8.3 (lịch sử): 117 Pass / 1 Observed / 149 ảnh.
+
+| Flow | Nội dung | Viewport | Bước | Kết quả | Ảnh | Evidence |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| F01 | Layout tổng/menu layout 768–1023px + điều hướng menu → Quản lý kho → Danh mục kho/SKU → drawer; Role Matrix/settings 840px; mobile off-canvas (`BUG-782`; hồi quy mobile) | 1440×1000, 768×700, 840×700, 900×800, 390×844 | 14 | **14 Pass / 0 Fail** | 16 | `evidence/followup2-2026-12-21/f01-layout-menu/` |
+| F02 | Footer bảng Tồn kho/Danh mục kho/SKU trọn main/viewport; trái–phải; sticky header; 20 dòng/trang; phân trang 2/3 (`BUG-781`, `BUG-783`) | 1440×1000, 390×844, 840×700, 911×433, 900×450, 860×440, 800×420, 390×420 | 29 | **29 Pass / 0 Fail** | 28 | `evidence/followup2-2026-12-21/f02-table-footer/` |
+| F03 | Bản đồ Leaflet: tile Esri thật, click/chạm + kéo ghim, Photon 5 kết quả, lưu/F5 giữ tọa độ, V1 read-only, offline nhập tay (`BUG-784`) | 1440×1000, 390×844 | 17 | **17 Pass / 0 Fail** | 19 | `evidence/followup2-2026-12-21/f03-warehouse-map/` |
+| F04 | Request tracker: tab Thông tin ↔ Không gian & vị trí / view / zone / ô lưới / wizard / đóng drawer không lưu = 0 request list; audit drawer; save-edit refresh; drawers khác; policy/audit screen; lots/serials; deep link/F5/Back/Forward (`BUG-785`); regression nút `...` mở context menu (`BUG-786`) | 1440×1000, 390×844 | 21 | **21 Pass / 0 Fail** | 39 | `evidence/followup2-2026-12-21/f04-list-reload/` |
+| F05 | Luồng end-to-end Desktop: đăng nhập UI → menu → kho (lọc/F5/map/grid) → SKU → tồn/phân trang → chứng từ → kỳ/audit/policy | 1440×1000 | 16 | **16 Pass / 0 Fail** | 26 | `evidence/followup2-2026-12-21/f05-e2e-desktop/` |
+| F06 | Luồng end-to-end Mobile: đăng nhập UI → off-canvas → plugin nav → drawer/grid → tồn/phân trang → chứng từ → kỳ → audit context sheet/detail | 390×844 | 9 | **9 Pass / 0 Fail** | 16 | `evidence/followup2-2026-12-21/f06-e2e-mobile/` |
+| F07 | Hồi quy consumer `app-pagination`: core module-admin, sample-records (+ phân trang), catalog admin, document-template, attendance | 1440×1000, 840×700, 390×844 | 15 | **12 Pass / 3 Not Run / 0 Fail** | 13 | `evidence/followup2-2026-12-21/f07-pagination-consumers/` |
+
+**Kết quả retest 6 bug follow-up 2 (5 bug 8.3 + `BUG-786` 8.4):**
+
+| BUG | Mức | Trước retest | Kết quả retest 2026-12-21 (bản 8.3; `BUG-786`: bản 8.4) | Trạng thái sau | Evidence chính |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| [BUG-781](../07_items/BUG-781_table_footer_pagination_left_clustered.md) | Medium | Fixed — chờ QA retest (0.2) | **Pass** — desktop 1440×1000/840×700/911×433/900×450/860×440/800×420: `leftAtLeft=true`, `rightAtRight=true`, `sameRow=true`; mobile 390×844/390×420: 2 dòng giống consumer chuẩn `app-pagination` (trái trên, phải dưới), không còn dồn trái 1 dòng; host full-width | **Verified — Done** | §22.4.1; `f02-table-footer/*/01-*-footer.png`; `f07-pagination-consumers/` |
+| [BUG-782](../07_items/BUG-782_settings_layout_menu_missing_768_1023.md) | High | Fixed — chờ QA retest (0.2) | **Pass** — rail 256px + `settings-layout-nav-2` hiện tại 768×700/840×700/900×800/1440×1000; nhóm "Quản lý kho" + mục con hiển thị, điều hướng → danh sách/drawer ok; Role Matrix + `/settings/modules` 840×700 không tràn ngang; mobile 390×844 off-canvas `?settingsNav=1`/`?nav=1` giữ nguyên | **Verified — Done** | §22.4.2; `f01-layout-menu/` 16 ảnh |
+| [BUG-783](../07_items/BUG-783_inventory_table_footer_clipped_low_viewport.md) | High | Fixed — chờ QA retest (0.2) | **Pass** — footer trọn trong main + viewport tại mọi viewport thấp: 911×433 (y 374..420, h46, scroll 127/160/160), 900×450 (391..437, h46), 860×440 (381..427, h46), 800×420 (361..407, h46), 390×420 (323..411, h88, scroll 9/50/22); 1440×1000/390×844 không hồi quy; sticky header; 0 overflow | **Verified — Done** | §22.4.3; `f02-table-footer/` 28 ảnh |
+| [BUG-784](../07_items/BUG-784_map_provider_osm_unreachable_and_external_link.md) | High | Fixed — chờ QA retest (0.2) | **Pass** — tile Esri thật 6/6 desktop, 3/3 mobile; attribution 0 anchor/0 target_blank/0 link OSM; click map → 17.821916, 102.963867 + marker; kéo ghim → 15.792254, 106.040039; Photon 5 kết quả → chọn → 21.028333, 105.854041; tạo/lưu kho `QA6-MAP-*` + F5 giữ tọa độ (API 200); V1 hint read-only, không pick được; offline banner + nhập tay; 0 app console.error | **Verified — Done** | §22.4.4; `f03-warehouse-map/` 19 ảnh; `f05-e2e-desktop/07-warehouse-detail-map.png` |
+| [BUG-785](../07_items/BUG-785_drawer_tab_interactions_reload_list.md) | Medium | Fixed — chờ QA retest (0.2) | **Pass** — mở drawer → tab Thông tin ↔ Không gian & vị trí / view grid-list / chọn ô / đổi zone / wizard / quay lại tab / đóng drawer không lưu: delta `GET /api/v1/inventory/warehouses` = **0** (desktop + mobile); audit drawer (open/switch `auditTab=diff`/close) delta 0; SKU/receipt/issue/transfer/stocktake/period/policy/audit-screen delta 0; lưu/sửa kho refresh +1; lots/serials reload đúng (+1); deep link/F5/Back/Forward giữ trạng thái | **Verified — Done** | §22.5; `f04-list-reload/` 31 ảnh |
+| [BUG-786](../07_items/BUG-786_row_menu_button_context_menu_closes_on_scroll.md) | Medium | Fixed — chờ QA retest (0.2) | **Pass (8.4)** — bundle cuối `e402d8f6…`: 6/6 tổ hợp kho & SKU × Desktop `1440×1000`, `840×700` + Mobile `390×844`; nút `...` mở menu giữ mở >1,3s (đủ 6/7 mục, focus mục đầu, đúng vị trí trong viewport/host), Arrow/Escape/click ngoài/cuộn nền/chuột phải đúng, Xem chi tiết mở đúng drawer + đóng không lưu, 0 cuộn bảng, 0 console.error, 0 write | **Verified — Done** | §22.4.6, §23.3; `f04-list-reload/1440x1000/23..26`, `390x844/10..13` |
+
+**Truy vết AC/bất biến → flow/bước → kết quả → evidence:**
+
+| AC / bất biến | Nội dung kiểm | Flow / bước tiêu biểu (tên step trong results JSON) | Kết quả | Evidence |
+| :--- | :--- | :--- | :--- | :--- |
+| `AC-S13-005-03` (bản đồ Leaflet chọn vị trí) | tile thật, click/kéo marker, Photon, lưu/F5, V1 read-only, không link OSM | F03: `desktop-map-tiles-attribution`, `desktop-map-click`, `desktop-marker-drag`, `desktop-photon-search-select`, `desktop-create-save-refresh-detail`, `desktop-f5-coords-persisted`, `desktop-v1-readonly`, `desktop-offline-fallback-manual`, `mobile-map-tiles-attribution`, `mobile-map-tap`, `mobile-marker-drag`, `mobile-photon-search-select`, `mobile-create-save-refresh-detail`, `mobile-f5-coords-persisted`, `mobile-v1-readonly`, `mobile-trackers`; F05 `e2e-warehouse-detail-map` | F03 17/17 Pass; F05/F06 Pass | §22.4.4, §22.9.3 |
+| `AC-S13-005-05` (footer bảng không bị che) | footer trọn main/viewport, sticky header, phân trang | F02: `footer-{stock,warehouses,skus}-{1440x1000,390x844,840x700,911x433,900x450,860x440,800x420,390x420}`, `stock-sticky-header-scroll-1440x1000`, `stock-pagination-interaction-1440x1000`, `skus-pagination-next-1440x1000`, `stock-pagination-mobile-390x844`, `stock-mobile-390x420-detail`; F05 `e2e-stock-pagination`; F06 `e2e-mobile-stock-pagination` | F02 29/29 Pass; F05/F06 Pass | §22.4.1, §22.4.3, §22.9.2 |
+| Bất biến layout/menu (`ui_ux_standards.md` §7/§8) | rail 768–1023px, nhóm menu + mục con, Role Matrix/settings 840px, mobile off-canvas | F01: `layout-768x700`, `layout-840x700`, `layout-900x800`, `layout-1440x1000`, `menu-group-inventory-to-warehouses-840x700`, `menu-inventory-warehouse-drawer-840x700`, `menu-group-inventory-to-skus-840x700`, `menu-inventory-sku-drawer-900x800`, `settings-roles-840x700`, `settings-modules-840x700`, `mobile-offcanvas-open-390x844`, `mobile-offcanvas-navigate-skus-390x844`, `mobile-settings-roles-nav-390x844`; F05/F06 menu steps | F01 14/14 Pass; F05/F06 Pass | §22.4.2, §22.9.1 |
+| Bất biến Route-Driven State + tối ưu mạng (`ui_ux_standards.md` §7) | 0 request list khi thao tác drawer/tab; deep link/F5/Back/Forward | F04: `desktop-warehouse-tabs-no-list-reload`, `desktop-audit-drawer-auditTab-no-list-reload`, `desktop-save-edit-refreshes-list`, `desktop-sku-drawer-no-list-reload`, `desktop-receipt-drawer-no-list-reload`, `desktop-issue-drawer-no-list-reload`, `desktop-transfer-drawer-no-list-reload`, `desktop-stocktake-drawer-no-list-reload`, `desktop-period-drawer-no-list-reload`, `desktop-policy-audit-no-reload`, `desktop-audit-screen-detail-no-reload`, `desktop-lots-serials-tab-reloads`, `desktop-deeplink-f5`, `desktop-back-forward`; mobile tương ứng | 21/21 Pass (gồm regression nút `...` mở context menu `BUG-786`) | §22.5, §22.9.4, §23.3 |
+| Hồi quy consumer `app-pagination` | host full-width, trái–phải, mobile wrap không overflow, phân trang | F07: `consumer-core-module-admin-{1440x1000,840x700,390x844}`, `consumer-core-sample-records-{1440x1000,840x700,390x844}`, `consumer-catalog-admin-{1440x1000,390x844}`, `consumer-doctpl-templates-{1440x1000,390x844}`, `consumer-attendance-1440x1000`, `consumer-attendance-390x844` (Not Run — N/A), `consumer-sample-records-pagination-next` | 12 Pass / 3 Not Run | §22.6.3, §22.9.7 |
+| Hồi quy end-to-end Dual-Mode | đăng nhập UI → menu → kho/SKU/tồn/chứng từ/kỳ/audit/policy | F05 16 bước + F06 9 bước | 25/25 Pass | §22.9.5, §22.9.6 |
+| Bất biến Context Menu nút `...` trên bảng dữ liệu (`ui_ux_standards.md` §7/§8; `BUG-786`) | nút `...` mở context menu giữ mở, đúng vị trí, đủ 6/7 mục, focus/Arrow/Escape/click ngoài/cuộn nền/chuột phải, Xem chi tiết đúng drawer; 0 write/console | Retest `BUG-786`: `bug786-{warehouses,skus}-{1440x1000,390x844,840x700}` (6 tổ hợp) | 6/6 Pass | §23.3, §22.4.6; ảnh `f04-list-reload/1440x1000/23..26`, `390x844/10..13` |
+
+**Verdict QA bản 8.4:** **Pass — phạm vi follow-up 2** (6/6 bug `BUG-781..786` Verified — Done bằng browser thật Dual-Mode trên bundle cuối; 0 bước Fail; 0 Critical/High mở trong phạm vi; 118/121 bước Pass + 3 Not Run ghi rõ; retest `BUG-786` 6/6 Pass; 157 ảnh mới 100% trên bundle cuối, cross-dir md5 0; backend/i18n/static của 8.3 giữ nguyên vì không đổi code backend; check-docs đạt). Bản 8.3 (lịch sử): verdict Pass phạm vi follow-up 2 (5/5 bug `BUG-781..785` Verified — Done, 117/121 bước, 149 ảnh). QA **không tự ký thay PM/khách hàng**; customer/reviewer **Pending**; PM gate `TASK-788`/`REV-S13-008` dự kiến.
+
+### 22.3. Bảng viewport actual/expected (Dual-Mode)
+
+> **Cập nhật 8.4:** chạy lại F01–F07 trên bundle cuối cho kết quả số đo tương đương 8.3 (tất cả Pass; xem bảng theo flow §23.5); riêng ảnh 390×844 F02 stock/skus và F06 04/08 được chụp ở trạng thái bảng đã cuộn hợp lệ (header sticky, footer trọn) để md5 không trùng evidence cũ.
+
+**A. Layout tổng/menu layout + off-canvas (`BUG-782`) — measured thật:**
+
+| Viewport | Expected | Actual (aside / main / nav2 / nhóm + mục con / nút mobile / overflow / dupId / console.error) | Kết quả |
+| :--- | :--- | :--- | :--- |
+| 1440×1000 | Rail + menu layout tổng hiện đủ; không tràn ngang | aside 256px (x=0, h=952); main 1184px; `settings-layout-nav-2` hiện; nhóm "Quản lý kho" + Danh mục kho/Hàng hóa lưu kho/Tồn kho hiện; nút mobile/drawer ẩn; overflow 0; dupId 0; console 0 | **Pass** |
+| 900×800 | Rail hiện đủ, dùng được, không tràn ngang | aside 256px (h=756); main 644px; nav2 hiện; nhóm + mục con hiện; nút mobile/drawer ẩn; overflow 0; dupId 0; console 0; mở drawer SKU ok | **Pass** |
+| 840×700 | Rail/menu hiện đủ (dải 768–1023px); menu → Quản lý kho → Lưu kho/SKU → drawer; Role Matrix/settings không vỡ | aside 256px (h=656); main 584px; nav2 hiện; nhóm + mục con hiện; nút mobile/drawer ẩn; overflow 0; dupId 0; console 0; menu → Danh mục kho → drawer 560×569 (x=268); menu → SKU; `/settings/roles` + `/settings/modules` 840: main 584px, overflow 0 | **Pass** |
+| 768×700 | Biên dưới dải lỗi — rail vẫn hiện đủ | aside 256px (h=656); main 512px; nav2 hiện; nhóm + mục con hiện; nút mobile/drawer ẩn; overflow 0; dupId 0; console 0 | **Pass** |
+| 390×844 | Dưới 768px: off-canvas giữ nguyên (ẩn mặc định, mở `?settingsNav=1`/`?nav=1`) | aside ẩn, nút mobile hiện; mở `?settingsNav=1`: panel + nhóm "Quản lý kho" + mục con hiện; điều hướng SKU: panel đóng; `/settings/roles` mở `?nav=1`; overflow 0; dupId 0; touch plugin 53/0 dưới 40px, page 71/0 dưới 40px; console 0 | **Pass** |
+
+**B. Footer bảng + phân trang đa viewport (`BUG-781` + `BUG-783`) — measured thật (3 màn: Tồn kho / Danh mục kho / Hàng hóa lưu kho):**
+
+| Viewport | Expected | Actual — footer (y..bottom, h) | Trong main/viewport | Trái–phải (L/R/sameRow) | Vùng cuộn bảng client/scrollHeight (stock / warehouses / skus) | overflow / console.error | Kết quả |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| 1440×1000 | Footer trọn viewport, trái–phải cùng hàng, bảng cuộn | 929..987, h58 (main h952) | Có / Có (3/3 màn) | true / true / true (gap 772 / 772 / 766) | 548/1890 · 627/1341 · 627/3229 | 0 / 0 | **Pass** |
+| 840×700 | Footer trọn, trái–phải | 629..687, h58 (main h656) | Có / Có (3/3) | true / true / true (gap 172 / 172 / 166) | 143/1890 · 216/1341 · 254/3229 | 0 / 0 | **Pass** |
+| 911×433 | Footer trọn trong main khi viewport thấp, bảng cuộn được | 374..420, h46 (main h389) | Có / Có (3/3) | true / true / true (gap 243 / 243 / 237) | 127/1890 · 160/1341 · 160/3229 | 0 / 0 | **Pass** |
+| 900×450 | Footer trọn trong main | 391..437, h46 (main h406) | Có / Có (3/3) | true / true / true (gap 232 / 232 / 226) | 144/1890 · 177/1341 · 177/3229 | 0 / 0 | **Pass** |
+| 860×440 | Footer trọn trong main | 381..427, h46 (main h396) | Có / Có (3/3) | true / true / true (gap 192 / 192 / 186) | 134/1890 · 167/1341 · 167/3229 | 0 / 0 | **Pass** |
+| 800×420 | Footer trọn trong main | 361..407, h46 (main h376) | Có / Có (3/3) | true / true / true (gap 132 / 132 / 126) | 114/1890 · 147/1341 · 147/3229 | 0 / 0 | **Pass** |
+| 390×844 | Footer trọn, không tràn ngang, touch >= 40px | 729..835, h106 (main h751) | Có / Có (3/3) | true / false / false — wrap 2 dòng (trái trên x=18..242, phải dưới x=18..176) giống consumer chuẩn shared `app-pagination` (xem OBS-3) | 308/2323 · 393/1873 · 345/4528 | 0 / 0; touch <40 = 0 | **Pass** |
+| 390×420 | Footer trọn ở chiều cao cực thấp, ưu tiên không cắt | 323..411, h88 (main h327) | Có / Có (3/3) | true / false / false — wrap 2 dòng; touch <40 = 0 | 9/2323 · 50/1873 · 22/4528 | 0 / 0; touchCount 63, <40 = 0 | **Pass** |
+
+- **Sticky header (1440×1000, Tồn kho):** cuộn thật `scrollTop=240` trong vùng bảng (`clientHeight=548`, `scrollHeight=1890`); `thead` position `sticky`, `theadTop=381 = scrollTopY` (còn hiển thị); footer đứng yên ngoài vùng cuộn.
+- **Phân trang thật:** Tồn kho chọn 20 dòng/trang → URL `?size=20`, nhãn `Trang 1/3`, tổng `Tổng: 51 bản ghi`; bấm Trang sau → `?size=20&page=1`, nhãn `Trang 2/3`, footer trọn trong main, trái–phải true. SKU bấm Trang sau → `?page=1`, nhãn `Trang 2/2`, footer trọn, trái–phải true. Mobile 390×844: Tồn kho `?size=20&page=1`, nhãn `Trang 2/3`, footer hiển thị/trong main, overflow 0, touch <40 = 0.
+- **Kết luận BUG-781/783:** footer không còn bị cắt/che; desktop dàn trái–phải cùng hàng; mobile wrap 2 dòng là hành vi shared `app-pagination` (đối chứng F07 — §22.6.3), không phải lỗi dồn trái như trước.
+
+**C. Bản đồ Leaflet (`BUG-784`) + request tracker (`BUG-785`) theo viewport:**
+
+| Viewport | Bản đồ (actual) | Request tracker (actual) | overflow / app console.error | Kết quả |
+| :--- | :--- | :--- | :--- | :--- |
+| 1440×1000 | Tiles Esri 6/6 (create) → 12/12 (sau chọn/lưu/F5); attribution text, anchors 0, target_blank 0, link OSM 0; click map → 17.821916, 102.963867; kéo ghim → 15.792254, 106.040039 (marker rect x 989→1059); Photon 5 kết quả → chọn → 21.028333, 105.854041; lưu `QA6-MAP-F2D-202612210500` + F5 giữ; V1 hint read-only + không pick; offline banner + nhập tay 21.027764, 105.834160 | Tracker: mọi thao tác drawer/tab/view/zone/ô/wizard/đóng = delta `warehouses` **0**; audit drawer 0; SKU/phiếu/kỳ/policy/audit-screen 0; save-edit +1; lots/serials reload đúng; deep link/F5/Back/Forward đúng | 0 / 0 (offline: app 0, tile resource 6 — môi trường) | **Pass** |
+| 390×844 | Tiles Esri 3/3 (create) → 2/2 (sau chọn/lưu/F5); chạm map → 16.758523, 106.303711; kéo ghim → 15.072124, 108.720703; Photon 5 kết quả → chọn → 21.028333, 105.854041; lưu `QA6-MAP-F2M-202612210500` + F5 giữ; V1 hint read-only, không pick; attribution anchors 0/target_blank 0 | Tracker mobile: cùng deltas 0 (mở drawer, tab, view, ô, zone, wizard, đóng, audit drawer); deep link/F5/Back/Forward giữ; touch <40 = 0 | 0 / 0 | **Pass** |
+
+### 22.4. Retest từng bug — expected / actual / evidence
+
+> **Cập nhật 8.4:** cả 5 bug dưới đây được chạy lại trong F01–F07 trên bundle cuối — 0 Fail (giữ Verified — Done); bổ sung **§22.4.6 `BUG-786`** (Verified — Done 8.4; chi tiết §23.3).
+
+#### 22.4.1. `BUG-781` — Footer bảng inventory dồn hết sang trái (Medium → Verified — Done)
+
+- **Expected:** footer dàn trái–phải đúng (cụm tổng/số dòng bên trái, cụm phân trang bên phải), không dồn trái; không hồi quy consumer `app-pagination` khác (desktop + mobile).
+- **Actual (browser thật, bundle served):** desktop 1440×1000: trái x=278..491, phải x=1263..1418, gap 772, cùng hàng; 840×700/911×433/900×450/860×440/800×420: `leftAtLeft=true`, `rightAtRight=true`, `sameRow=true` (gap 126–243 tùy màn/viewport); host `app-pagination` full-width trên 3 màn inventory. Mobile 390×844/390×420: footer 2 dòng (trái trên, phải dưới), `leftAtLeft=true`; đối chứng F07 cho thấy đây đúng là hành vi wrap của shared `app-pagination` (core module-admin/sample-records: trái x=22 dòng 1, phải x=22 dòng 2; doctpl: x=34 dòng 2; catalog: x=29 dòng 2) — **không còn** hiện tượng dồn 1 hàng bên trái; ghi nhận OBS-3.
+- **Evidence:** `f02-table-footer/{1440x1000,840x700,911x433,900x450,860x440,800x420,390x844,390x420}/01-{stock,warehouses,skus}-footer.png`; `f07-pagination-consumers/` (consumer đối chứng); nhúng đủ §22.9.2/§22.9.7.
+- **Kết luận:** **Pass → Verified — Done** (Medium).
+
+#### 22.4.2. `BUG-782` — Mất menu layout tổng (settings rail) ở 768–1023px (High → Verified — Done)
+
+- **Expected:** 768–1023px rail + menu layout tổng hiện đủ, dùng được, không tràn ngang; vào plugin từ menu layout tổng → Quản lý kho → Lưu kho/SKU → drawer; Role Matrix/settings khác ở 840px không vỡ; <768px off-canvas giữ nguyên; 0 ID trùng, 0 console.error.
+- **Actual:** bảng §22.3.A — 1440×1000 (aside 256/main 1184), 900×800 (256/644), 840×700 (256/584), 768×700 (256/512): `settings-layout-nav-2` hiện, nhóm "Quản lý kho" + mục con hiện, nút mobile/drawer ẩn, overflow 0, dupId 0, console 0. Luồng menu 840×700: nhóm mở → Danh mục kho → drawer kho (panel 560×569, x=268); menu → SKU; Role Matrix `/settings/roles` 840×700 (aside 256, main 584) + `/settings/modules` 840×700 không vỡ. Mobile 390×844: off-canvas đóng mặc định, `?settingsNav=1` mở panel + nhóm/mục con, điều hướng SKU panel đóng, `/settings/roles` mở `?nav=1`, touch <40 = 0, overflow 0. 900×800 mở drawer SKU ok.
+- **Evidence:** `f01-layout-menu/` 16 ảnh (1440×1000, 900×800, 840×700, 768×700, 390×844); nhúng đủ §22.9.1; F05/F06 dùng lại menu ở 1440/390.
+- **Kết luận:** **Pass → Verified — Done** (High).
+
+#### 22.4.3. `BUG-783` — Footer bảng bị cắt/che khi viewport thấp (High → Verified — Done)
+
+- **Expected:** footer bảng `inventory-*-footer` luôn nằm trọn trong main/viewport ở 911×433, 900×450, 390×420 (+ 860×440, 800×420 nếu chạy); bảng cuộn được khi đủ chỗ; sticky header; không hồi quy 1440×1000/390×844; 0 overflow, 0 console.error.
+- **Actual:** bảng §22.3.B — 911×433: footer y 374..420 (h46) trong main bottom 433, `footerInMain=true`, `footerInViewport=true`, scroll 127/160/160; 900×450: 391..437 (h46), scroll 144/177/177; 860×440: 381..427 (h46), scroll 134/167/167; 800×420: 361..407 (h46), scroll 114/147/147; 390×420: 323..411 (h88), scroll 9/50/22, touchCount 63/0 dưới 40px; tất cả overflow 0, console 0, 3/3 màn. 1440×1000/390×844 không hồi quy (footer 58/106px, scroll 548/308, trái–phải/wrap như §22.3.B); sticky header kiểm thật `scrollTop=240` → thead sticky còn ở đỉnh vùng cuộn; phân trang thật size=20 + page 2/3 đúng.
+- **Evidence:** `f02-table-footer/` 28 ảnh (8 viewport × 3 màn + 4 ảnh sticky/phân trang); nhúng đủ §22.9.2.
+- **Kết luận:** **Pass → Verified — Done** (High). Ghi chú: tại 390×420 vùng cuộn bảng Tồn kho chỉ còn 9px (50px ở Danh mục kho, 22px ở SKU) do các khối cố định chiếm gần hết 420px — đúng như Dev ghi ở BUG-783 §6.4; ưu tiên footer trọn vẹn, không cắt (đạt).
+
+#### 22.4.4. `BUG-784` — Bản đồ OSM không truy cập được + link OSM ngoài (High → Verified — Done)
+
+- **Expected:** `img.leaflet-tile` load thật (complete/naturalWidth>0, số tile >0) desktop 1440×1000 + mobile 390×844; click map + kéo marker đổi lat/lng + marker; Photon ra kết quả chọn được; lưu/F5 giữ tọa độ; V1 read-only hint, không pick; không còn link mở OSM; `map-config` trả provider mới; fallback offline/nhập tay nếu chặn mạng.
+- **Actual — Desktop 1440×1000:** tile Esri `server.arcgisonline.com` load **6/6** (create) và **12/12** (sau chọn/lưu/F5); `offline=false`; attribution là text Esri, `anchors=0`, `drawerTargetBlank=0`, `osmLinksInDrawer=0`; hint "Bấm trên bản đồ hoặc kéo ghim để chọn vị trí."; click map → lat/lng `17.821916, 102.963867` + 1 marker (rect 989,624); kéo ghim → `15.792254, 106.040039`, marker dời (989,624) → (1059,672); tìm "Hà Nội" → **5 kết quả** Photon (đầu tiên "Hà Nội, Việt Nam 21.0283334, 105.854041"); chọn → `21.028333, 105.854041`, địa chỉ "Hà Nội, Việt Nam"; lưu kho `QA6-MAP-F2D-202612210500` (id `fe63387b-bc61-497e-977c-8680acc76d6a`), list request tăng 3→4 (refresh đúng), chi tiết hiển thị tọa độ; F5 giữ mã/tọa độ/địa chỉ + tile 12/12, API GET trả `latitude=21.028333, longitude=105.854041`; V1: hint "Chỉ xem — cần quyền warehouse:manage để chọn vị trí.", ẩn pick hint/search/clear/create/edit, `markerDraggable=false`, click map không đổi tọa độ, tile 12/12; mô phỏng offline (chặn `server.arcgisonline.com`): banner "Không tải được bản đồ (tile/mạng). Bạn vẫn có thể nhập tọa độ thủ công và lưu. Thử lại" + nút Thử lại; nhập tay `21.027764, 105.834160` + địa chỉ, status "Vị trí đã chọn: 21.027764, 105.83416", marker 1; tracker offline: app console error **0**, env tile resource error 6, page error 0.
+- **Actual — Mobile 390×844:** tile Esri **3/3** (create) / **2/2** (sau chọn/lưu/F5); chạm map (touchscreen.tap) → `16.758523, 106.303711` + marker 1; kéo ghim → `15.072124, 108.720703`; Photon 5 kết quả → chọn → `21.028333, 105.854041`; lưu kho `QA6-MAP-F2M-202612210500` (id `e5256472-5431-4119-90f6-cf04702f3da4`), list 3→4; F5 giữ tọa độ/địa chỉ, API 200; V1 hint read-only, không có nút tìm/chọn/sửa, `markerDraggable=false`, tile 2/2, overflow 0; tracker 0 console/page/bad response/failed request (online).
+- **Map-config:** §22.1 — Esri ArcGIS + Photon, `max_zoom=19`, `geocoder_enabled=true`.
+- **Evidence:** `f03-warehouse-map/` 19 ảnh (10 desktop + 9 mobile), trong đó ảnh nhập lại `05-photon-search-results.png` (hiển thị danh sách 5 kết quả) và `02-create-drawer-map-tiles-mobile.png` (hiển thị tile trên mobile) được chụp lại từ bundle live, không chỉnh sửa ảnh; `f05-e2e-desktop/07-warehouse-detail-map.png`; nhúng đủ §22.9.3.
+- **Kết luận:** **Pass → Verified — Done** (High). Ghi chú OBS-4: chuỗi attribution Esri có chữ "OpenStreetMap contributors" như một phần text nguồn dữ liệu của Esri; UI chỉ hiển thị text, không link/target_blank — đúng yêu cầu "không mở OpenStreetMap".
+
+#### 22.4.5. `BUG-785` — Thao tác tab/drawer chi tiết reload lại danh sách (Medium → Verified — Done)
+
+- **Expected:** mở danh sách kho → mở drawer → đổi tab Thông tin ↔ Không gian & vị trí, đổi view, chọn ô lưới, đổi zone, mở wizard, đóng drawer không sửa → **0 request list mới** (`GET /api/v1/inventory/warehouses` không tăng); lưu/sửa thành công refresh đúng; audit drawer `auditTab` và drawer/màn list khác không reload thừa; lots/serials vẫn reload đúng; deep link/F5/Back/Forward giữ trạng thái.
+- **Actual:** xem bảng đếm đầy đủ §22.5 — desktop + mobile đều delta `warehouses` = **0** cho toàn bộ chuỗi thao tác drawer/tab/view/zone/ô/wizard/đóng; audit drawer (mở, đổi `auditTab=diff`, đóng) delta 0 và đóng audit quay lại drawer kho cha `?drawer=warehouse&id=…&tab=info`; lưu/sửa kho `QA6-MAP-F2D-202612210500` thành công → delta `warehouses` +1 (refresh đúng), toast "Đã lưu kho", tọa độ giữ nguyên; SKU/receipt/issue/transfer/stocktake/period/policy/audit-screen delta 0; lots → serials +1 `/serials`, quay lại lots +1 `/lots`; deep link `?drawer=warehouse&id=4ef33425-d3ef-4675-866b-338f96690f24&tab=locations&view=list&zone=938b4565-d82e-4972-a7ff-020c67d160e2` mở đúng tab/locations/view list, F5 giữ nguyên, Back đóng drawer về `/warehouses`, Forward mở lại đúng drawer.
+- **Evidence:** `f04-list-reload/` 39 ảnh (22 desktop + 9 mobile của F04 gốc + 4 desktop + 4 mobile của retest `BUG-786`); nhúng đủ §22.9.4.
+- **Kết luận:** **Pass → Verified — Done** (Medium). Ghi chú 8.3 (lịch sử): OBS-1 — nút `...` trên dòng (desktop, bảng cuộn ngang) mở context menu rồi đóng ngay do listener scroll/focus của host; chuột phải mở đúng context menu 6 mục. **Cập nhật 8.4:** OBS-1 đã được cấp `BUG-786` (Medium) và retest Pass 6/6 tổ hợp trên bundle cuối → Verified — Done (§22.4.6/§23.3); F04 bước `regression-row-menu-button-desktop` Pass — lưu/sửa kho `QA6-MAP-F2D-202612210619` refresh `+1`, các delta còn lại giữ `0`.
+
+#### 22.4.6. `BUG-786` — Nút `...` trên dòng mở context menu rồi đóng ngay do focus gây scroll container (Medium → Verified — Done, 8.4)
+
+- **Expected:** bấm nút `...` trên dòng kho/SKU mở context menu và giữ mở >500ms; nằm trong viewport gần nút/đúng vị trí; đủ 6 mục kho/7 mục SKU; focus mục đầu; chọn "Xem chi tiết" mở đúng drawer; đóng drawer không lưu (0 write); Escape đóng + trả focus trigger; click ngoài đóng; cuộn nền đóng; cuộn nội bộ panel không tự đóng (nếu panel tràn); chuột phải dòng vẫn đủ mục; không cuộn bảng khi mở/đóng; 0 console.error/pageerror.
+- **Actual (bundle cuối `e402d8f6…`, script `run-bug786.mjs`):** 6/6 tổ hợp **Pass** — kho & SKU × Desktop `1440×1000`, `840×700` + Mobile `390×844`: menu mở sau 94–194 ms, giữ mở >1,3s (quan sát 120/650/1300 ms đều visible; 1 transition visible duy nhất, 0 transition ẩn); đủ **6 mục** kho (`view-detail`, `edit`, `toggle-status`, `filter-value`, `audit`, `columns`) / **7 mục** SKU (thêm `view-card`); focus mục đầu (`…-context-menu-view-detail`); vị trí desktop 1440: rect 160×166 tại x=1238..1398, y=658..824 (lật trái so với nút `...` tại x=1393..1423; lệch ~5px do đo width panel lúc render đầu; hoàn toàn trong viewport, `elementFromPoint` trúng mục menu); 840×700: rect 160×166 tại x=638..798, y=403..569 (lật trái + lên, trong viewport 840×700); mobile 390×844: bottom sheet 374×249/289 trong host (x=8..382, bottom=836 == đáy host — đúng `inset-x-0 bottom-0` theo host), ≤70vh; **không cuộn bảng/host/window** khi mở/đóng; ArrowDown chuyển focus sang mục thứ 2 (`edit`); Escape đóng + trả focus về nút trigger; click ngoài (tiêu đề màn) đóng; cuộn nền vùng bảng (+40px: desktop 531→571 kho, 0→40 SKU; mobile 993→1033 kho, 0→40 SKU) đóng; cuộn nội bộ panel: panel 6/7 mục không tràn (`scrollHeight=clientHeight`: desktop 164/164, 190/190; mobile 248/248, 288/288) nên kiểm nhánh bỏ qua scroll trong panel bằng sự kiện scroll phóng trên panel (`target=panel`) → menu **giữ mở**; chọn "Xem chi tiết" mở đúng drawer `?drawer=warehouse&id=4ef33425-…&tab=info` (mã kho `QA5-GRID-780132`) / `?drawer=sku&id=60975053-…` (SKU `QA-S22-SKU`), đóng drawer không lưu về danh sách; chuột phải trên dòng vẫn mở đủ 6/7 mục, giữ mở 650 ms, focus mục đầu, Escape đóng; **0** `console.error`/`pageerror`/badResponse/failedRequest; **0** request ghi dữ liệu (POST/PUT/PATCH/DELETE) trong toàn bộ retest.
+- **Evidence:** 8 ảnh mới trong `f04-list-reload/`: desktop `1440x1000/23-row-menu-button-open.png`, `24-row-menu-button-detail.png`, `25-sku-row-menu-button-open.png`, `26-sku-row-menu-button-detail.png`; mobile `390x844/10-row-menu-button-open-mobile.png`, `11-row-menu-button-detail-mobile.png`, `12-sku-row-menu-button-open-mobile.png`, `13-sku-row-menu-button-detail-mobile.png`; nhúng đủ §22.9.4; chi tiết §23.3.
+- **Kết luận:** **Pass → Verified — Done** (Medium). Ghi chú kỹ thuật: desktop menu đặt sát nút nhưng lệch ~5px (đo chiều rộng panel 155px ở lần render đầu trước khi layout 160px) — trong viewport, bấm được; mobile bottom sheet nằm trọn trong host (cách mép màn hình 8px theo layout mobile); nhánh cuộn nội bộ panel được kiểm bằng sự kiện scroll trên panel vì 6/7 mục chưa tràn.
+
+### 22.5. `BUG-785` — số đếm request list trước/sau (request tracker thật, Desktop + Mobile)
+
+- **Cách đo:** gắn listener `page.on('request')` lọc `/api/v1/inventory/warehouses*`; chụp `s0..s8` trước/sau từng thao tác; delta = sau − trước. **Nền tải màn ban đầu (cả desktop và mobile): 3 request `GET /api/v1/inventory/warehouses*`** = 1× `?page=0&size=200` (picker chọn kho) + 2× `?page=0&size=100&sort=code&direction=asc` giống nhau (probe `probe-initial-warehouse-requests.json`; xem OBS-2). Nền này nằm ngoài các thao tác drawer/tab.
+
+| # | Thao tác (từ `/settings/apps/inventory/warehouses`, kho `QA5-GRID-780132` FULL_TREE) | Delta `GET /api/v1/inventory/warehouses*` Desktop | Delta Mobile | Ghi chú |
+| :--- | :--- | :--- | :--- | :--- |
+| 0 | Tải màn ban đầu (baseline trước thao tác) | 3 (1× size=200 + 2× list) | 3 (1× size=200 + 2× list) | Không tính là delta thao tác (OBS-2) |
+| 1 | Mở drawer chi tiết kho | **0** | **0** | URL `?drawer=warehouse&id=…&tab=info` |
+| 2 | Đổi nhóm tab Thông tin → Không gian & vị trí (`tab=locations`) | **0** | **0** | Lưới 6 ô hiển thị (zone tự chọn) |
+| 3 | Đổi view lưới → danh sách (`view=list`) | **0** | **0** | `aria-pressed` đúng |
+| 4 | Đổi view danh sách → lưới (`view=grid`) | **0** | **0** | — |
+| 5 | Chọn ô lưới (`gridBin=…`) | **0** | **0** | Vùng selected hiển thị |
+| 6 | Đổi khu (`zone=…`) | **0** | **0** | — |
+| 7 | Mở wizard tạo vùng/ô (`gridWizard=1`) | **0** | **0** | — |
+| 8 | Quay lại tab Thông tin + đóng drawer không lưu | **0** | **0** | `totalAfterOpen` 0 |
+| 9 | Context menu → mở audit drawer | **0** | **0** | 6 mục context menu |
+| 10 | Audit drawer đổi `auditTab=diff` | **0** | **0** | `auditCalls` open 1, switchTab 1 (đúng) |
+| 11 | Đóng audit drawer | **0** | **0** | Quay lại drawer kho cha `?drawer=warehouse&id=…&tab=info` |
+| 12 | Sửa kho + Lưu thành công (kho `QA6-MAP-F2D-202612210619`) | **+1** | Không chạy (chỉ desktop) | Refresh đúng sau lưu; `open` 0, `editMode` 0, `save` +1; toast "Đã lưu kho" |
+| 13 | Mở/đóng drawer SKU | `skus`: 0 / 0 | — | Tổng delta `skus` 0 |
+| 14 | Mở/đóng drawer phiếu nhập (`receipts`) | `receipts`: 0 / 0 | — | Mở từ màn `/receipts` |
+| 15 | Mở/đóng drawer phiếu xuất (`issues`) | `issues`: 0 / 0 | — | — |
+| 16 | Mở/đóng drawer phiếu chuyển kho (`transfers`) | `transfers`: 0 / 0 | — | — |
+| 17 | Mở/đóng drawer kiểm kê (`stocktakes`) | `stocktakes`: 0 / 0 | — | — |
+| 18 | Mở/đóng drawer kỳ kho (`period-locks`) | `period-locks`: 0 / 0 | — | — |
+| 19 | Màn policy: mở drawer audit / đổi tab / đóng | `config` 0, `warehouses` 0 | — | `auditCalls` 2 (đúng) |
+| 20 | Màn audit: context menu → drawer chi tiết (detail) → đóng | `audit`: 0 / 0 | — | `rowKey=687`; 0 request list audit |
+| 21 | Lots: tab Lô hàng → Serials | `lots`: 2 nền (OBS-2), `serials` **+1** | — | Reload đúng khi đổi tab serials |
+| 22 | Lots: quay lại tab Lô hàng | `lots` **+1** | — | Reload đúng |
+| 23 | Deep link `?drawer=warehouse&id=…&tab=locations&view=list&zone=…` | Mở đúng tab/view/zone | Mở đúng, overflow 0 | Không đếm delta — kiểm trạng thái |
+| 24 | F5 trên deep link | Giữ nguyên tab/view/zone/drawer | Giữ nguyên | — |
+| 25 | Back / Forward | Back: về `/warehouses`, drawer đóng; Forward: mở lại đúng drawer | Giống desktop | — |
+
+- **Trackers khác (toàn F04):** `consoleErrors=[]`, `pageErrors=[]`, `badResponses=[]`, `failedRequests=[]` cả desktop và mobile.
+- **Kết luận:** yêu cầu "0 request list mới" đạt tuyệt đối cho toàn bộ thao tác trong phạm vi; refresh đúng ở lưu/sửa và lots/serials.
+
+- **Cập nhật 8.4 (chạy lại F04 trên bundle cuối):** toàn bộ delta `GET /api/v1/inventory/warehouses*` cho thao tác drawer/tab/view/zone/ô/wizard/đóng vẫn **0** (desktop + mobile); lưu/sửa kho `QA6-MAP-F2D-202612210619` refresh **+1**; audit drawer/đóng 0; SKU/phiếu/kỳ/policy/audit-screen 0; lots/serials reload đúng; deep link/F5/Back/Forward đúng; 0 console.error/bad response. Thư mục `f04-list-reload/` có 31 ảnh F04 + 8 ảnh `BUG-786` = 39 ảnh.
+
+### 22.6. Kiểm chứng bổ trợ
+
+> **Cập nhật 8.4:** backend/API/DB và i18n/static không thay đổi giữa 8.3 và 8.4 (thay đổi duy nhất sau 8.3 là 2 file shared context-menu do Dev sửa + rebuild web) nên QA **không chạy lại** backend tests/i18n/static; kết quả 8.3 (49 tests 0 failure/0 error/0 skip PostgreSQL/Redis thật; i18n EXIT 0; static 0 vi phạm) giữ nguyên. F07 chạy lại trên bundle cuối — 12 Pass / 3 Not Run / 0 Fail, số đo consumer không đổi (xem §23.5).
+
+#### 22.6.1. Backend tests (PostgreSQL/Redis thật)
+
+- Lệnh: `mvn -f plugins/pom.xml -pl inventory test` (log `.tmp/s13-followup2-qa/backend-test.log`, không commit); DB thật `jdbc:postgresql://localhost:5432/openerp_test_s13_r4` + Redis `redis://localhost:6379/1` (không H2/mock DB).
+- Kết quả: **`Tests run: 49, Failures: 0, Errors: 0, Skipped: 0`**, **`BUILD SUCCESS`**, **`EXIT=0`**, tổng thời gian 3:27 (kết thúc 12:27:18 +07); **17 test class**: ConfigExportAuditRework4, DtoNameEnrichment, HarnessSmoke, IssueRework4, LocationBulk, MasterDataRework4, PageSizeContract, PermissionRework4, ReceiptRework4, ReversalPeriodRework4, ScanAndBranches, StocktakeRework4, TransferRework4, WarehouseLocation (3 tests — assert default Esri/Photon), WorkspaceOverview, MapConfigOverride (1 test — override profile, 68.13s), Contract (4 tests).
+- Ghi nhận (OBS-5): log Maven có 1 dòng `ERROR SqlExceptionHelper Tenant-scoped connection requires an active JTA transaction` trong lúc chạy `InventoryMapConfigOverrideTest` (profile override); test vẫn Pass 1/1 và toàn module 49/49 — đề nghị Dev/PM xem có phải log dự kiến của test profile không, không ảnh hưởng verdict 8.3.
+
+#### 22.6.2. i18n, static/rule check
+
+- `npm run i18n:check` → **EXIT 0**; `vi: 100.0% missing=0 extra=0 [OK]`; các locale khác 98.2% thiếu key sẵn có ngoài phạm vi inventory (không đổi).
+- Static: `codeChangedCount=16` (11 file plugin inventory/web + 5 file core/shared/backend); `.spec.ts` mới **0**; inline template **0**; emoji mới **0**; selector `#id` CSS mới **0** (script `static-check.mjs`, không commit).
+
+#### 22.6.3. Hồi quy consumer `app-pagination` (F07) — measured thật
+
+| Consumer | 1440×1000 | 840×700 | 390×844 | Kết quả |
+| :--- | :--- | :--- | :--- | :--- |
+| core module-admin (`/settings/modules`, `#module-admin-pagination`) | host 1150px; trái x=282..495, phải x=1259..1414; L/R/sameRow true; minBtn 40 | host 550px; trái x=282..495, phải x=659..814; L/R/sameRow true | host 364px h101; trái x=22 dòng 1, phải x=22 dòng 2 (wrap 2 dòng); overflow 0; touch <40 = 0 | **Pass 3/3** |
+| core sample-records (`/settings/sample-records/all/-/100/1/-/list`, `#settings-sample-records-sample-record-list-pag-1`) | host 1150; trái x=282..501, phải x=1259..1414; L/R/sameRow true | host 550; trái x=282..501, phải x=659..814; L/R/sameRow true | host 364 h101; wrap 2 dòng; overflow 0; touch <40 = 0 | **Pass 3/3** |
+| catalog admin (`/apps/catalog`, `#catalog-admin-pagination`) | host 920; trái x=505..712, phải x=1252..1407; L/R/sameRow true | — | host 350 h101; wrap 2 dòng; overflow 0; touch <40 = 0 | **Pass 2/2** |
+| document-template (`/settings/apps/document-template`, `#doctpl-templates-pagination`) | host 1126; trái x=294..501, phải x=1247..1402; L/R/sameRow true | — | host 340 h101; wrap 2 dòng; overflow 0; touch <40 = 0 | **Pass 2/2** |
+| attendance (`/apps/attendance?tab=self&page=0&size=100`, `#attendance-screen-pag-1`) | host 726; trái x=302..509, phải x=855..1010; L/R/sameRow true | — | **Not Run (N/A)** — mobile dùng card tabs, không render `app-pagination`; overflow 0, dupId 0, console 0 | **Pass desktop / Not Run mobile** |
+| Phân trang thật sample-records | Bấm Trang sau → `/all/-/100/2/-/list`, nhãn "Trang 1/2" → "Trang 2/2" | — | — | **Pass** |
+| platform consumers (`/platform/*`) | **Not Run (Blocked)** — không có credential platform-admin trong QA local (tenant admin bị chặn `/platform/*`) | — | — | **Not Run** |
+| mobile Ionic roles | **Not Run** — app Ionic là build riêng, không được serve bởi web origin 4-container (QA web-only) | — | — | **Not Run** |
+
+- Kết luận: không hồi quy trên 5 consumer web đo được; mobile 390×844 cả 4 consumer có `app-pagination` đều wrap 2 dòng giống inventory — chuẩn shared hiện hành, không phải lỗi mới.
+
+### 22.7. Quan sát mới (chưa cấp BUG ID — PM xem xét) và ghi chú
+
+| Mã | Quan sát | Bằng chứng | Đề xuất mức / xử lý |
+| :--- | :--- | :--- | :--- |
+| OBS-1 → `BUG-786` | **ĐÃ XỬ LÝ 8.4 — `BUG-786` Verified — Done:** nút `...` trên dòng (desktop + mobile, kho & SKU) mở context menu giữ mở >1,3s đủ 6/7 mục, đúng vị trí, Xem chi tiết đúng drawer, Escape/click ngoài/cuộn nền/chuột phải đúng, 0 cuộn bảng, 0 write/console | §22.4.6, §23.3; ảnh `f04-list-reload/1440x1000/23..26`, `390x844/10..13` | Đã cấp `BUG-786` (Medium), Dev sửa 0.2, QA retest Pass trên bundle cuối `e402d8f6…`; xem `BUG-786` |
+| OBS-2 | Tải màn kho ban đầu phát 2 request list giống nhau (`GET /api/v1/inventory/warehouses?page=0&size=100&sort=code&direction=asc` ×2) + 1 request `size=200` cho picker; lots ban đầu 2 request list | `probe-initial-warehouse-requests.json`; F04 `countsBaseline.warehouses=3`, `desktop-lots-serials-tab-reloads` `l0.lots=2` | Đề xuất **Low** (tối ưu mạng, không sai chức năng; tồn tại trước follow-up 2; ngoài phạm vi 5 bug) |
+| OBS-3 | Mobile 390×844/390×420: footer `app-pagination` wrap 2 dòng (trái trên, phải dưới) — giống hệt consumer chuẩn core module-admin/sample-records/catalog/doctpl; desktop dàn trái–phải 1 hàng | §22.3.B, §22.6.3; ảnh `f02-table-footer/390x844/*`, `f07-pagination-consumers/390x844/*` | Không phải defect mới — hành vi shared `app-pagination` hiện hành; ghi nhận để PM/Design quyết định nếu muốn mobile 1 hàng |
+| OBS-4 | Chuỗi `tile_attribution` của Esri có liệt kê "OpenStreetMap contributors" (text nguồn dữ liệu chính thức của Esri); UI chỉ hiển thị text, 0 link, 0 `target="_blank"`, 0 link OSM | F03 `desktop-map-tiles-attribution`, `mobile-map-tiles-attribution` | Chấp nhận — đúng yêu cầu "không mở OpenStreetMap"; không cần xử lý |
+| OBS-5 | Log backend test có 1 dòng `ERROR SqlExceptionHelper Tenant-scoped connection requires an active JTA transaction` trong `InventoryMapConfigOverrideTest` (Pass 1/1; toàn module 49/49 Pass) | `.tmp/s13-followup2-qa/backend-test.log` | Đề nghị Dev/PM xác nhận là log dự kiến của profile override; không ảnh hưởng verdict |
+| OBS-6 | F03 lần chạy đầu bị dừng giữa chừng khi script mobile tap chưa cuộn canvas vào khung → tạo additive 1 kho `QA6-MAP-F2D-202612210459`; đã sửa script (cuộn canvas + touchscreen.tap/fallback) và chạy lại toàn bộ F03 Pass; giữ kho additive, không xóa | `f03-results.json`; dữ liệu §22.1 | Không phải defect sản phẩm — script QA; đã xử lý |
+| OBS-7 | **8.4 (chụp lại toàn bộ trên bundle cuối):** 157 PNG mới 100% tạo trong `followup2-2026-12-21/` — **cross-dir md5 overlap = 0** với toàn bộ 1,507 PNG cũ (và 0 với 81 file khác ngoài thư mục mới); **142 md5 duy nhất**; 14 nhóm (29 file) trùng md5 trong nội bộ thư mục mới do cùng trạng thái UI (login/dashboard 1440 giữa F01/F05, cùng drawer giữa F04/F05, F5/Back-Forward, deep link/F5, cùng trang tồn kho 20 dòng trang 2 giữa F02/F06, f05 03–04 chụp liền kề); 12 ảnh từng trùng md5 evidence cũ ở 8.3 đã được chụp ở trạng thái UI hợp lệ khác biệt — 12/12 md5 đổi (bảng §23.4) | `verify-84.json`, `md5-scan-before-84.json`, `png-dims.json`; kiểm md5 157 PNG | Chấp nhận — không tái sử dụng ảnh cũ; ảnh cùng trạng thái F5/Back-Forward là bằng chứng khôi phục trạng thái đúng |
+
+### 22.8. Giới hạn, `Not Run`, `Blocked`, rủi ro và điều chưa kiểm chứng
+
+- **Not Run (3 bước trong F07, không Pass khống):**
+  1. `platform-consumers` — **Blocked về credential/môi trường**: QA local không có tài khoản platform-admin (tenant admin bị chặn `/platform/*`); platform layout vẫn dùng breakpoint `lg` có chủ đích (theo BUG-782 §6.4), không nằm trong phạm vi lỗi follow-up 2.
+  2. `mobile-ionic-roles` — app Ionic là build riêng, không được serve bởi web 4-container; QA web-only.
+  3. `consumer-attendance-390x844` — **N/A**: màn attendance mobile dùng card tabs, không render `app-pagination` (đã ghi ảnh + overflow 0/console 0).
+- **Observed (8.4): 0** — OBS-1 đã cấp `BUG-786` (Medium) và được retest Pass 6/6 tổ hợp → Verified — Done (§22.4.6/§23.3); F04 bước regression nút `...` chuyển từ Observed (8.3) sang Pass (8.4) → 118 Pass / 0 Observed.
+- **Rủi ro/giới hạn:**
+  - **8.4 — retest `BUG-786`:** panel context menu 6/7 mục không tràn ở các viewport đã kiểm (`scrollHeight=clientHeight`), nên nhánh "cuộn nội bộ panel không tự đóng" được kiểm bằng sự kiện scroll phóng trên panel (`target=panel`, cùng nhánh code `panel.contains(target)`); nếu sau này panel tràn thật (nhiều mục hơn) cần kiểm lại bằng cuộn thật. Desktop menu lệch ~5px so với mép nút do đo width panel ở lần render đầu (155px trước layout 160px) — vẫn trong viewport, `elementFromPoint` trúng mục, bấm được; mobile bottom sheet nằm theo host (cách mép màn hình 8px theo layout mobile). Không phải lỗi chặn AC.
+  - Provider công khai Esri/Photon không SLA; đã kiểm offline fallback (banner + nhập tay + lưu) khi chặn tile; chưa kiểm Photon bị chặn (không có kịch bản chặn riêng) — fallback chung offline đã phủ.
+  - Plugin CSS served khác md5 local do quét Tailwind; đã kiểm marker nội dung, không phải vấn đề chức năng (giống ghi nhận 8.1/Dev).
+  - 390×420: vùng cuộn bảng Tồn kho chỉ 9px (ưu tiên footer trọn) — đúng thiết kế Dev đã ghi; nếu cần vùng cuộn lớn hơn cần thay đổi layout mobile ngoài phạm vi follow-up 2.
+  - Chỉ đo trên Chromium (Playwright); chưa chạy Firefox/Safari/Edge thật (Edge DevTools chỉ mô phỏng bằng viewport 840×700).
+  - Save-edit kho chỉ chạy desktop (F04); mobile chỉ kiểm deep link/F5/Back/Forward và zero-reload tab/drawer.
+  - Dữ liệu additive 3 kho `QA6-MAP-*` để lại trong DB QA local (không xóa theo quy tắc không reset DB); không đổi fixture QA4/QA5.
+  - **8.4:** chạy lại F01–F07 + retest `BUG-786` tạo additive thêm 2 kho `QA6-MAP-F2D-202612210619` / `QA6-MAP-F2M-202612210619` + 1 lần lưu sửa kho (tổng kho 46, audit 690; tổng 5 kho `QA6-MAP-*`); không reset/xóa DB/Redis/volume; backend tests/i18n/static không chạy lại (code backend/i18n/static không đổi sau 8.3).
+  - QA không sửa code/design/CONF/rules/template/reading guide/REV/guide/evidence cũ; không commit/push. 4 file docs PM/Architect cập nhật song song nằm ngoài write scope QA.
+- **Sign-off:** QA **không tự ký thay PM/khách hàng**; customer/reviewer **Pending**; PM gate `TASK-788`/`REV-S13-008` dự kiến.
+
+### 22.9. Ảnh nghiệm thu mới — follow-up 2 ngày 2026-12-21 (179 ảnh, nhúng đầy đủ)
+
+**Ảnh nghiệm thu mới nhất đợt follow-up 2 ngày 2026-12-21: §22 — `evidence/followup2-2026-12-21/` (179 ảnh mới)** — nơi xem: §22.9 của chính TR này (mọi ảnh nhúng đường dẫn tương đối thật) hoặc thư mục `docs/sprints/sprint_13_plugin_inventory/08_testing/evidence/followup2-2026-12-21/`. Tổng **179 ảnh** dưới đây gồm 2 nhóm nguồn: **157 ảnh 8.4** (§22.9.1–§22.9.7) chụp trên bundle `e402d8f6…` ngày 2026-12-21 (inventory source không đổi ở bundle cuối; thay 12 ảnh từng trùng md5 evidence cũ, thêm 8 ảnh retest `BUG-786`; **không sửa** trong 8.5) + **22 ảnh f08 mới 8.5** (§22.9.8) chụp trên **bundle cuối** `ba0f7cc00b2a60848536811d73e9e02b` (retest `BUG-787`; §24). Full-viewport, đúng route/state, không có token/password; **không tái sử dụng/dán/copy ảnh cũ**, không ảnh giả. Kiểm md5 toàn bộ 179 PNG: **164 md5 duy nhất**; 14 nhóm (29 file) trùng md5 trong nội bộ 157 ảnh cũ do cùng trạng thái UI; **0 nhóm trùng liên quan 22 ảnh mới**; **cross-dir md5 overlap = 0** với toàn bộ evidence cũ (1,507 PNG + 81 file khác); 0 file lỗi/không phải PNG; 179/179 đúng kích thước viewport. Tổng theo thư mục: `f01-layout-menu` 16 · `f02-table-footer` 28 · `f03-warehouse-map` 19 · `f04-list-reload` 39 · `f05-e2e-desktop` 26 · `f06-e2e-mobile` 16 · `f07-pagination-consumers` 13 · **`f08-module-scroll` 22** = **179 ảnh**.
+
+#### 22.9.1. F01 — Layout tổng/menu layout 768–1023px, điều hướng menu → Quản lý kho → Danh mục kho/SKU → drawer, Role Matrix/settings 840px, mobile off-canvas (`BUG-782`)
+
+Thư mục: `evidence/followup2-2026-12-21/f01-layout-menu/` — 5 viewport.
+
+##### f01-layout-menu — Desktop 1440×1000 (3 ảnh)
+
+![Hình f01-layout-menu — Desktop 1440×1000 — 01-login-page.png: Đăng nhập UI thật (V2) — trang đăng nhập trước khi vào hệ thống](evidence/followup2-2026-12-21/f01-layout-menu/1440x1000/01-login-page.png)
+
+*Hình f01-layout-menu — Desktop 1440×1000 — `01-login-page.png`: Đăng nhập UI thật (V2) — trang đăng nhập trước khi vào hệ thống.*
+
+![Hình f01-layout-menu — Desktop 1440×1000 — 01-rail-layout-inventory-warehouses.png: Rail/menu layout tổng hiển thị đầy đủ (nhóm 'Quản lý kho' + Danh mục kho/Hàng hóa lưu kho/Tồn kho…); nút mobile ẩn; không tràn ngang](evidence/followup2-2026-12-21/f01-layout-menu/1440x1000/01-rail-layout-inventory-warehouses.png)
+
+*Hình f01-layout-menu — Desktop 1440×1000 — `01-rail-layout-inventory-warehouses.png`: Rail/menu layout tổng hiển thị đầy đủ (nhóm 'Quản lý kho' + Danh mục kho/Hàng hóa lưu kho/Tồn kho…); nút mobile ẩn; không tràn ngang.*
+
+![Hình f01-layout-menu — Desktop 1440×1000 — 02-dashboard-after-login.png: Dashboard sau đăng nhập UI thật](evidence/followup2-2026-12-21/f01-layout-menu/1440x1000/02-dashboard-after-login.png)
+
+*Hình f01-layout-menu — Desktop 1440×1000 — `02-dashboard-after-login.png`: Dashboard sau đăng nhập UI thật.*
+
+##### f01-layout-menu — Desktop 900×800 (2 ảnh)
+
+![Hình f01-layout-menu — Desktop 900×800 — 01-rail-layout-inventory-warehouses.png: Rail/menu layout tổng hiển thị đầy đủ (nhóm 'Quản lý kho' + Danh mục kho/Hàng hóa lưu kho/Tồn kho…); nút mobile ẩn; không tràn ngang](evidence/followup2-2026-12-21/f01-layout-menu/900x800/01-rail-layout-inventory-warehouses.png)
+
+*Hình f01-layout-menu — Desktop 900×800 — `01-rail-layout-inventory-warehouses.png`: Rail/menu layout tổng hiển thị đầy đủ (nhóm 'Quản lý kho' + Danh mục kho/Hàng hóa lưu kho/Tồn kho…); nút mobile ẩn; không tràn ngang.*
+
+![Hình f01-layout-menu — Desktop 900×800 — 02-menu-inventory-sku-drawer.png: Mở drawer SKU từ menu layout tổng (rail hiện đủ, không tràn ngang)](evidence/followup2-2026-12-21/f01-layout-menu/900x800/02-menu-inventory-sku-drawer.png)
+
+*Hình f01-layout-menu — Desktop 900×800 — `02-menu-inventory-sku-drawer.png`: Mở drawer SKU từ menu layout tổng (rail hiện đủ, không tràn ngang).*
+
+##### f01-layout-menu — Desktop 840×700 (6 ảnh)
+
+![Hình f01-layout-menu — Desktop 840×700 — 01-rail-layout-inventory-warehouses.png: Rail/menu layout tổng hiển thị đầy đủ (nhóm 'Quản lý kho' + Danh mục kho/Hàng hóa lưu kho/Tồn kho…); nút mobile ẩn; không tràn ngang](evidence/followup2-2026-12-21/f01-layout-menu/840x700/01-rail-layout-inventory-warehouses.png)
+
+*Hình f01-layout-menu — Desktop 840×700 — `01-rail-layout-inventory-warehouses.png`: Rail/menu layout tổng hiển thị đầy đủ (nhóm 'Quản lý kho' + Danh mục kho/Hàng hóa lưu kho/Tồn kho…); nút mobile ẩn; không tràn ngang.*
+
+![Hình f01-layout-menu — Desktop 840×700 — 02-menu-inventory-warehouses-list.png: Đi qua menu layout tổng → Quản lý kho → Danh mục kho (danh sách kho hiển thị, rail 256px, main 584px)](evidence/followup2-2026-12-21/f01-layout-menu/840x700/02-menu-inventory-warehouses-list.png)
+
+*Hình f01-layout-menu — Desktop 840×700 — `02-menu-inventory-warehouses-list.png`: Đi qua menu layout tổng → Quản lý kho → Danh mục kho (danh sách kho hiển thị, rail 256px, main 584px).*
+
+![Hình f01-layout-menu — Desktop 840×700 — 03-menu-inventory-warehouse-drawer-open.png: Từ menu mở drawer chi tiết kho (panel 560px, x=268, URL ?drawer=warehouse&id=…&tab=info)](evidence/followup2-2026-12-21/f01-layout-menu/840x700/03-menu-inventory-warehouse-drawer-open.png)
+
+*Hình f01-layout-menu — Desktop 840×700 — `03-menu-inventory-warehouse-drawer-open.png`: Từ menu mở drawer chi tiết kho (panel 560px, x=268, URL ?drawer=warehouse&id=…&tab=info).*
+
+![Hình f01-layout-menu — Desktop 840×700 — 04-settings-roles-role-matrix.png: Role Matrix /settings/roles (rail 256px, main 584px) không vỡ, không tràn ngang](evidence/followup2-2026-12-21/f01-layout-menu/840x700/04-settings-roles-role-matrix.png)
+
+*Hình f01-layout-menu — Desktop 840×700 — `04-settings-roles-role-matrix.png`: Role Matrix /settings/roles (rail 256px, main 584px) không vỡ, không tràn ngang.*
+
+![Hình f01-layout-menu — Desktop 840×700 — 05-menu-inventory-skus-list.png: Đi qua menu layout tổng → Quản lý kho → Hàng hóa lưu kho (danh sách SKU)](evidence/followup2-2026-12-21/f01-layout-menu/840x700/05-menu-inventory-skus-list.png)
+
+*Hình f01-layout-menu — Desktop 840×700 — `05-menu-inventory-skus-list.png`: Đi qua menu layout tổng → Quản lý kho → Hàng hóa lưu kho (danh sách SKU).*
+
+![Hình f01-layout-menu — Desktop 840×700 — 06-settings-modules-840x700.png: /settings/modules tại 840×700 (rail 256px, main 584px) không vỡ](evidence/followup2-2026-12-21/f01-layout-menu/840x700/06-settings-modules-840x700.png)
+
+*Hình f01-layout-menu — Desktop 840×700 — `06-settings-modules-840x700.png`: /settings/modules tại 840×700 (rail 256px, main 584px) không vỡ.*
+
+##### f01-layout-menu — Desktop 768×700 (1 ảnh)
+
+![Hình f01-layout-menu — Desktop 768×700 — 01-rail-layout-inventory-warehouses.png: Rail/menu layout tổng hiển thị đầy đủ (nhóm 'Quản lý kho' + Danh mục kho/Hàng hóa lưu kho/Tồn kho…); nút mobile ẩn; không tràn ngang](evidence/followup2-2026-12-21/f01-layout-menu/768x700/01-rail-layout-inventory-warehouses.png)
+
+*Hình f01-layout-menu — Desktop 768×700 — `01-rail-layout-inventory-warehouses.png`: Rail/menu layout tổng hiển thị đầy đủ (nhóm 'Quản lý kho' + Danh mục kho/Hàng hóa lưu kho/Tồn kho…); nút mobile ẩn; không tràn ngang.*
+
+##### f01-layout-menu — Mobile 390×844 (4 ảnh)
+
+![Hình f01-layout-menu — Mobile 390×844 — 01-mobile-offcanvas-closed-inventory.png: Off-canvas đóng mặc định, nút menu layout tổng hiển thị, không tràn ngang](evidence/followup2-2026-12-21/f01-layout-menu/390x844/01-mobile-offcanvas-closed-inventory.png)
+
+*Hình f01-layout-menu — Mobile 390×844 — `01-mobile-offcanvas-closed-inventory.png`: Off-canvas đóng mặc định, nút menu layout tổng hiển thị, không tràn ngang.*
+
+![Hình f01-layout-menu — Mobile 390×844 — 02-mobile-offcanvas-open-settings-nav.png: Mở off-canvas ?settingsNav=1: thấy nhóm 'Quản lý kho' + các mục con (Danh mục kho, Hàng hóa lưu kho…)](evidence/followup2-2026-12-21/f01-layout-menu/390x844/02-mobile-offcanvas-open-settings-nav.png)
+
+*Hình f01-layout-menu — Mobile 390×844 — `02-mobile-offcanvas-open-settings-nav.png`: Mở off-canvas ?settingsNav=1: thấy nhóm 'Quản lý kho' + các mục con (Danh mục kho, Hàng hóa lưu kho…).*
+
+![Hình f01-layout-menu — Mobile 390×844 — 03-mobile-offcanvas-navigated-skus-list.png: Sau khi chọn 'Hàng hóa lưu kho' từ off-canvas: panel đóng, danh sách SKU hiển thị](evidence/followup2-2026-12-21/f01-layout-menu/390x844/03-mobile-offcanvas-navigated-skus-list.png)
+
+*Hình f01-layout-menu — Mobile 390×844 — `03-mobile-offcanvas-navigated-skus-list.png`: Sau khi chọn 'Hàng hóa lưu kho' từ off-canvas: panel đóng, danh sách SKU hiển thị.*
+
+![Hình f01-layout-menu — Mobile 390×844 — 04-mobile-settings-roles-offcanvas-nav.png: Màn /settings/roles mở off-canvas ?nav=1](evidence/followup2-2026-12-21/f01-layout-menu/390x844/04-mobile-settings-roles-offcanvas-nav.png)
+
+*Hình f01-layout-menu — Mobile 390×844 — `04-mobile-settings-roles-offcanvas-nav.png`: Màn /settings/roles mở off-canvas ?nav=1.*
+
+#### 22.9.2. F02 — Footer bảng & phân trang đa viewport: trọn main/viewport, dàn trái–phải, sticky header, 20 dòng/trang (`BUG-781` + `BUG-783`)
+
+Thư mục: `evidence/followup2-2026-12-21/f02-table-footer/` — 8 viewport.
+
+##### f02-table-footer — Desktop 1440×1000 (6 ảnh)
+
+![Hình f02-table-footer — Desktop 1440×1000 — 01-skus-footer.png: Footer bảng Hàng hóa lưu kho trọn trong main/viewport; trái 'Tổng…', phải phân trang cùng hàng (dàn trái–phải); không tràn ngang](evidence/followup2-2026-12-21/f02-table-footer/1440x1000/01-skus-footer.png)
+
+*Hình f02-table-footer — Desktop 1440×1000 — `01-skus-footer.png`: Footer bảng Hàng hóa lưu kho trọn trong main/viewport; trái 'Tổng…', phải phân trang cùng hàng (dàn trái–phải); không tràn ngang.*
+
+![Hình f02-table-footer — Desktop 1440×1000 — 01-stock-footer.png: Footer bảng Tồn kho trọn trong main/viewport; trái 'Tổng…', phải phân trang cùng hàng (dàn trái–phải); không tràn ngang](evidence/followup2-2026-12-21/f02-table-footer/1440x1000/01-stock-footer.png)
+
+*Hình f02-table-footer — Desktop 1440×1000 — `01-stock-footer.png`: Footer bảng Tồn kho trọn trong main/viewport; trái 'Tổng…', phải phân trang cùng hàng (dàn trái–phải); không tràn ngang.*
+
+![Hình f02-table-footer — Desktop 1440×1000 — 01-warehouses-footer.png: Footer bảng Danh mục kho trọn trong main/viewport; trái 'Tổng…', phải phân trang cùng hàng (dàn trái–phải); không tràn ngang](evidence/followup2-2026-12-21/f02-table-footer/1440x1000/01-warehouses-footer.png)
+
+*Hình f02-table-footer — Desktop 1440×1000 — `01-warehouses-footer.png`: Footer bảng Danh mục kho trọn trong main/viewport; trái 'Tổng…', phải phân trang cùng hàng (dàn trái–phải); không tràn ngang.*
+
+![Hình f02-table-footer — Desktop 1440×1000 — 02-stock-scrolled-sticky-header.png: Cuộn vùng bảng 240px — header sticky còn hiển thị, footer đứng yên (scrollTop 240, clientHeight 548, scrollHeight 1890, thead top = scrollTop)](evidence/followup2-2026-12-21/f02-table-footer/1440x1000/02-stock-scrolled-sticky-header.png)
+
+*Hình f02-table-footer — Desktop 1440×1000 — `02-stock-scrolled-sticky-header.png`: Cuộn vùng bảng 240px — header sticky còn hiển thị, footer đứng yên (scrollTop 240, clientHeight 548, scrollHeight 1890, thead top = scrollTop).*
+
+![Hình f02-table-footer — Desktop 1440×1000 — 03-stock-pagination-size20-page2.png: Chọn 20 dòng/trang + Trang sau → URL ?size=20&page=1, nhãn 'Trang 2/3', footer trọn trong main](evidence/followup2-2026-12-21/f02-table-footer/1440x1000/03-stock-pagination-size20-page2.png)
+
+*Hình f02-table-footer — Desktop 1440×1000 — `03-stock-pagination-size20-page2.png`: Chọn 20 dòng/trang + Trang sau → URL ?size=20&page=1, nhãn 'Trang 2/3', footer trọn trong main.*
+
+![Hình f02-table-footer — Desktop 1440×1000 — 04-skus-pagination-page2.png: SKU Trang sau → URL ?page=1, nhãn 'Trang 2/2'](evidence/followup2-2026-12-21/f02-table-footer/1440x1000/04-skus-pagination-page2.png)
+
+*Hình f02-table-footer — Desktop 1440×1000 — `04-skus-pagination-page2.png`: SKU Trang sau → URL ?page=1, nhãn 'Trang 2/2'.*
+
+##### f02-table-footer — Desktop 840×700 (3 ảnh)
+
+![Hình f02-table-footer — Desktop 840×700 — 01-skus-footer.png: Footer bảng Hàng hóa lưu kho trọn trong main/viewport; trái 'Tổng…', phải phân trang cùng hàng (dàn trái–phải); không tràn ngang](evidence/followup2-2026-12-21/f02-table-footer/840x700/01-skus-footer.png)
+
+*Hình f02-table-footer — Desktop 840×700 — `01-skus-footer.png`: Footer bảng Hàng hóa lưu kho trọn trong main/viewport; trái 'Tổng…', phải phân trang cùng hàng (dàn trái–phải); không tràn ngang.*
+
+![Hình f02-table-footer — Desktop 840×700 — 01-stock-footer.png: Footer bảng Tồn kho trọn trong main/viewport; trái 'Tổng…', phải phân trang cùng hàng (dàn trái–phải); không tràn ngang](evidence/followup2-2026-12-21/f02-table-footer/840x700/01-stock-footer.png)
+
+*Hình f02-table-footer — Desktop 840×700 — `01-stock-footer.png`: Footer bảng Tồn kho trọn trong main/viewport; trái 'Tổng…', phải phân trang cùng hàng (dàn trái–phải); không tràn ngang.*
+
+![Hình f02-table-footer — Desktop 840×700 — 01-warehouses-footer.png: Footer bảng Danh mục kho trọn trong main/viewport; trái 'Tổng…', phải phân trang cùng hàng (dàn trái–phải); không tràn ngang](evidence/followup2-2026-12-21/f02-table-footer/840x700/01-warehouses-footer.png)
+
+*Hình f02-table-footer — Desktop 840×700 — `01-warehouses-footer.png`: Footer bảng Danh mục kho trọn trong main/viewport; trái 'Tổng…', phải phân trang cùng hàng (dàn trái–phải); không tràn ngang.*
+
+##### f02-table-footer — Desktop 911×433 (3 ảnh)
+
+![Hình f02-table-footer — Desktop 911×433 — 01-skus-footer.png: Footer bảng Hàng hóa lưu kho trọn trong main/viewport; trái 'Tổng…', phải phân trang cùng hàng (dàn trái–phải); không tràn ngang](evidence/followup2-2026-12-21/f02-table-footer/911x433/01-skus-footer.png)
+
+*Hình f02-table-footer — Desktop 911×433 — `01-skus-footer.png`: Footer bảng Hàng hóa lưu kho trọn trong main/viewport; trái 'Tổng…', phải phân trang cùng hàng (dàn trái–phải); không tràn ngang.*
+
+![Hình f02-table-footer — Desktop 911×433 — 01-stock-footer.png: Footer bảng Tồn kho trọn trong main/viewport; trái 'Tổng…', phải phân trang cùng hàng (dàn trái–phải); không tràn ngang](evidence/followup2-2026-12-21/f02-table-footer/911x433/01-stock-footer.png)
+
+*Hình f02-table-footer — Desktop 911×433 — `01-stock-footer.png`: Footer bảng Tồn kho trọn trong main/viewport; trái 'Tổng…', phải phân trang cùng hàng (dàn trái–phải); không tràn ngang.*
+
+![Hình f02-table-footer — Desktop 911×433 — 01-warehouses-footer.png: Footer bảng Danh mục kho trọn trong main/viewport; trái 'Tổng…', phải phân trang cùng hàng (dàn trái–phải); không tràn ngang](evidence/followup2-2026-12-21/f02-table-footer/911x433/01-warehouses-footer.png)
+
+*Hình f02-table-footer — Desktop 911×433 — `01-warehouses-footer.png`: Footer bảng Danh mục kho trọn trong main/viewport; trái 'Tổng…', phải phân trang cùng hàng (dàn trái–phải); không tràn ngang.*
+
+##### f02-table-footer — Desktop 900×450 (3 ảnh)
+
+![Hình f02-table-footer — Desktop 900×450 — 01-skus-footer.png: Footer bảng Hàng hóa lưu kho trọn trong main/viewport; trái 'Tổng…', phải phân trang cùng hàng (dàn trái–phải); không tràn ngang](evidence/followup2-2026-12-21/f02-table-footer/900x450/01-skus-footer.png)
+
+*Hình f02-table-footer — Desktop 900×450 — `01-skus-footer.png`: Footer bảng Hàng hóa lưu kho trọn trong main/viewport; trái 'Tổng…', phải phân trang cùng hàng (dàn trái–phải); không tràn ngang.*
+
+![Hình f02-table-footer — Desktop 900×450 — 01-stock-footer.png: Footer bảng Tồn kho trọn trong main/viewport; trái 'Tổng…', phải phân trang cùng hàng (dàn trái–phải); không tràn ngang](evidence/followup2-2026-12-21/f02-table-footer/900x450/01-stock-footer.png)
+
+*Hình f02-table-footer — Desktop 900×450 — `01-stock-footer.png`: Footer bảng Tồn kho trọn trong main/viewport; trái 'Tổng…', phải phân trang cùng hàng (dàn trái–phải); không tràn ngang.*
+
+![Hình f02-table-footer — Desktop 900×450 — 01-warehouses-footer.png: Footer bảng Danh mục kho trọn trong main/viewport; trái 'Tổng…', phải phân trang cùng hàng (dàn trái–phải); không tràn ngang](evidence/followup2-2026-12-21/f02-table-footer/900x450/01-warehouses-footer.png)
+
+*Hình f02-table-footer — Desktop 900×450 — `01-warehouses-footer.png`: Footer bảng Danh mục kho trọn trong main/viewport; trái 'Tổng…', phải phân trang cùng hàng (dàn trái–phải); không tràn ngang.*
+
+##### f02-table-footer — Desktop 860×440 (3 ảnh)
+
+![Hình f02-table-footer — Desktop 860×440 — 01-skus-footer.png: Footer bảng Hàng hóa lưu kho trọn trong main/viewport; trái 'Tổng…', phải phân trang cùng hàng (dàn trái–phải); không tràn ngang](evidence/followup2-2026-12-21/f02-table-footer/860x440/01-skus-footer.png)
+
+*Hình f02-table-footer — Desktop 860×440 — `01-skus-footer.png`: Footer bảng Hàng hóa lưu kho trọn trong main/viewport; trái 'Tổng…', phải phân trang cùng hàng (dàn trái–phải); không tràn ngang.*
+
+![Hình f02-table-footer — Desktop 860×440 — 01-stock-footer.png: Footer bảng Tồn kho trọn trong main/viewport; trái 'Tổng…', phải phân trang cùng hàng (dàn trái–phải); không tràn ngang](evidence/followup2-2026-12-21/f02-table-footer/860x440/01-stock-footer.png)
+
+*Hình f02-table-footer — Desktop 860×440 — `01-stock-footer.png`: Footer bảng Tồn kho trọn trong main/viewport; trái 'Tổng…', phải phân trang cùng hàng (dàn trái–phải); không tràn ngang.*
+
+![Hình f02-table-footer — Desktop 860×440 — 01-warehouses-footer.png: Footer bảng Danh mục kho trọn trong main/viewport; trái 'Tổng…', phải phân trang cùng hàng (dàn trái–phải); không tràn ngang](evidence/followup2-2026-12-21/f02-table-footer/860x440/01-warehouses-footer.png)
+
+*Hình f02-table-footer — Desktop 860×440 — `01-warehouses-footer.png`: Footer bảng Danh mục kho trọn trong main/viewport; trái 'Tổng…', phải phân trang cùng hàng (dàn trái–phải); không tràn ngang.*
+
+##### f02-table-footer — Desktop 800×420 (3 ảnh)
+
+![Hình f02-table-footer — Desktop 800×420 — 01-skus-footer.png: Footer bảng Hàng hóa lưu kho trọn trong main/viewport; trái 'Tổng…', phải phân trang cùng hàng (dàn trái–phải); không tràn ngang](evidence/followup2-2026-12-21/f02-table-footer/800x420/01-skus-footer.png)
+
+*Hình f02-table-footer — Desktop 800×420 — `01-skus-footer.png`: Footer bảng Hàng hóa lưu kho trọn trong main/viewport; trái 'Tổng…', phải phân trang cùng hàng (dàn trái–phải); không tràn ngang.*
+
+![Hình f02-table-footer — Desktop 800×420 — 01-stock-footer.png: Footer bảng Tồn kho trọn trong main/viewport; trái 'Tổng…', phải phân trang cùng hàng (dàn trái–phải); không tràn ngang](evidence/followup2-2026-12-21/f02-table-footer/800x420/01-stock-footer.png)
+
+*Hình f02-table-footer — Desktop 800×420 — `01-stock-footer.png`: Footer bảng Tồn kho trọn trong main/viewport; trái 'Tổng…', phải phân trang cùng hàng (dàn trái–phải); không tràn ngang.*
+
+![Hình f02-table-footer — Desktop 800×420 — 01-warehouses-footer.png: Footer bảng Danh mục kho trọn trong main/viewport; trái 'Tổng…', phải phân trang cùng hàng (dàn trái–phải); không tràn ngang](evidence/followup2-2026-12-21/f02-table-footer/800x420/01-warehouses-footer.png)
+
+*Hình f02-table-footer — Desktop 800×420 — `01-warehouses-footer.png`: Footer bảng Danh mục kho trọn trong main/viewport; trái 'Tổng…', phải phân trang cùng hàng (dàn trái–phải); không tràn ngang.*
+
+##### f02-table-footer — Mobile 390×844 (4 ảnh)
+
+![Hình f02-table-footer — Mobile 390×844 — 01-skus-footer.png: Footer bảng Hàng hóa lưu kho trọn trong main/viewport; bảng đã cuộn 120px (header sticky còn hiển thị); 2 dòng (trái 'Tổng…' trên, phải phân trang dưới) theo đúng shared app-pagination; không tràn ngang](evidence/followup2-2026-12-21/f02-table-footer/390x844/01-skus-footer.png)
+
+*Hình f02-table-footer — Mobile 390×844 — `01-skus-footer.png`: Footer bảng Hàng hóa lưu kho trọn trong main/viewport; bảng đã cuộn 120px (header sticky còn hiển thị); 2 dòng (trái 'Tổng…' trên, phải phân trang dưới) theo đúng shared app-pagination; không tràn ngang.*
+
+![Hình f02-table-footer — Mobile 390×844 — 01-stock-footer.png: Footer bảng Tồn kho trọn trong main/viewport; bảng đã cuộn 120px (header sticky còn hiển thị); 2 dòng (trái 'Tổng…' trên, phải phân trang dưới) theo đúng shared app-pagination; không tràn ngang](evidence/followup2-2026-12-21/f02-table-footer/390x844/01-stock-footer.png)
+
+*Hình f02-table-footer — Mobile 390×844 — `01-stock-footer.png`: Footer bảng Tồn kho trọn trong main/viewport; bảng đã cuộn 120px (header sticky còn hiển thị); 2 dòng (trái 'Tổng…' trên, phải phân trang dưới) theo đúng shared app-pagination; không tràn ngang.*
+
+![Hình f02-table-footer — Mobile 390×844 — 01-warehouses-footer.png: Footer bảng Danh mục kho trọn trong main/viewport; 2 dòng (trái 'Tổng…' trên, phải phân trang dưới) theo đúng shared app-pagination; không tràn ngang](evidence/followup2-2026-12-21/f02-table-footer/390x844/01-warehouses-footer.png)
+
+*Hình f02-table-footer — Mobile 390×844 — `01-warehouses-footer.png`: Footer bảng Danh mục kho trọn trong main/viewport; 2 dòng (trái 'Tổng…' trên, phải phân trang dưới) theo đúng shared app-pagination; không tràn ngang.*
+
+![Hình f02-table-footer — Mobile 390×844 — 03-stock-pagination-size20-page2.png: Chọn 20 dòng/trang + Trang sau → URL ?size=20&page=1, nhãn 'Trang 2/3', footer trọn trong main (mobile)](evidence/followup2-2026-12-21/f02-table-footer/390x844/03-stock-pagination-size20-page2.png)
+
+*Hình f02-table-footer — Mobile 390×844 — `03-stock-pagination-size20-page2.png`: Chọn 20 dòng/trang + Trang sau → URL ?size=20&page=1, nhãn 'Trang 2/3', footer trọn trong main (mobile).*
+
+##### f02-table-footer — Mobile 390×420 (3 ảnh)
+
+![Hình f02-table-footer — Mobile 390×420 — 01-skus-footer.png: Footer bảng Hàng hóa lưu kho trọn trong main/viewport; 2 dòng (trái 'Tổng…' trên, phải phân trang dưới) theo đúng shared app-pagination; không tràn ngang](evidence/followup2-2026-12-21/f02-table-footer/390x420/01-skus-footer.png)
+
+*Hình f02-table-footer — Mobile 390×420 — `01-skus-footer.png`: Footer bảng Hàng hóa lưu kho trọn trong main/viewport; 2 dòng (trái 'Tổng…' trên, phải phân trang dưới) theo đúng shared app-pagination; không tràn ngang.*
+
+![Hình f02-table-footer — Mobile 390×420 — 01-stock-footer.png: Footer bảng Tồn kho trọn trong main/viewport; 2 dòng (trái 'Tổng…' trên, phải phân trang dưới) theo đúng shared app-pagination; không tràn ngang](evidence/followup2-2026-12-21/f02-table-footer/390x420/01-stock-footer.png)
+
+*Hình f02-table-footer — Mobile 390×420 — `01-stock-footer.png`: Footer bảng Tồn kho trọn trong main/viewport; 2 dòng (trái 'Tổng…' trên, phải phân trang dưới) theo đúng shared app-pagination; không tràn ngang.*
+
+![Hình f02-table-footer — Mobile 390×420 — 01-warehouses-footer.png: Footer bảng Danh mục kho trọn trong main/viewport; 2 dòng (trái 'Tổng…' trên, phải phân trang dưới) theo đúng shared app-pagination; không tràn ngang](evidence/followup2-2026-12-21/f02-table-footer/390x420/01-warehouses-footer.png)
+
+*Hình f02-table-footer — Mobile 390×420 — `01-warehouses-footer.png`: Footer bảng Danh mục kho trọn trong main/viewport; 2 dòng (trái 'Tổng…' trên, phải phân trang dưới) theo đúng shared app-pagination; không tràn ngang.*
+
+#### 22.9.3. F03 — Bản đồ kho Leaflet thật: tile Esri, click/chạm + kéo ghim, Photon, lưu/F5 giữ tọa độ, V1 read-only, offline nhập tay (`BUG-784`)
+
+Thư mục: `evidence/followup2-2026-12-21/f03-warehouse-map/` — 2 viewport.
+
+##### f03-warehouse-map — Desktop 1440×1000 (10 ảnh)
+
+![Hình f03-warehouse-map — Desktop 1440×1000 — 01-warehouses-list.png: Danh sách kho (V2) — nơi mở drawer tạo kho có bản đồ](evidence/followup2-2026-12-21/f03-warehouse-map/1440x1000/01-warehouses-list.png)
+
+*Hình f03-warehouse-map — Desktop 1440×1000 — `01-warehouses-list.png`: Danh sách kho (V2) — nơi mở drawer tạo kho có bản đồ.*
+
+![Hình f03-warehouse-map — Desktop 1440×1000 — 02-create-drawer-map-tiles.png: Drawer tạo kho: bản đồ Leaflet tile Esri thật (img.leaflet-tile load 6/6, host server.arcgisonline.com) + hint 'Bấm trên bản đồ hoặc kéo ghim để chọn vị trí.'](evidence/followup2-2026-12-21/f03-warehouse-map/1440x1000/02-create-drawer-map-tiles.png)
+
+*Hình f03-warehouse-map — Desktop 1440×1000 — `02-create-drawer-map-tiles.png`: Drawer tạo kho: bản đồ Leaflet tile Esri thật (img.leaflet-tile load 6/6, host server.arcgisonline.com) + hint 'Bấm trên bản đồ hoặc kéo ghim để chọn vị trí.'.*
+
+![Hình f03-warehouse-map — Desktop 1440×1000 — 03-map-click-coords.png: Click trên bản đồ → tọa độ 17.821916, 102.963867 + marker (1 marker)](evidence/followup2-2026-12-21/f03-warehouse-map/1440x1000/03-map-click-coords.png)
+
+*Hình f03-warehouse-map — Desktop 1440×1000 — `03-map-click-coords.png`: Click trên bản đồ → tọa độ 17.821916, 102.963867 + marker (1 marker).*
+
+![Hình f03-warehouse-map — Desktop 1440×1000 — 04-marker-dragged.png: Kéo ghim → tọa độ 15.792254, 106.040039, marker đổi vị trí](evidence/followup2-2026-12-21/f03-warehouse-map/1440x1000/04-marker-dragged.png)
+
+*Hình f03-warehouse-map — Desktop 1440×1000 — `04-marker-dragged.png`: Kéo ghim → tọa độ 15.792254, 106.040039, marker đổi vị trí.*
+
+![Hình f03-warehouse-map — Desktop 1440×1000 — 05-photon-search-results.png: Tìm 'Hà Nội' bằng Photon: 5 kết quả gợi ý (đầu tiên 'Hà Nội, Việt Nam 21.0283334, 105.854041')](evidence/followup2-2026-12-21/f03-warehouse-map/1440x1000/05-photon-search-results.png)
+
+*Hình f03-warehouse-map — Desktop 1440×1000 — `05-photon-search-results.png`: Tìm 'Hà Nội' bằng Photon: 5 kết quả gợi ý (đầu tiên 'Hà Nội, Việt Nam 21.0283334, 105.854041').*
+
+![Hình f03-warehouse-map — Desktop 1440×1000 — 06-photon-result-selected.png: Chọn kết quả Photon → 21.028333, 105.854041, địa chỉ 'Hà Nội, Việt Nam', tile load 12/12](evidence/followup2-2026-12-21/f03-warehouse-map/1440x1000/06-photon-result-selected.png)
+
+*Hình f03-warehouse-map — Desktop 1440×1000 — `06-photon-result-selected.png`: Chọn kết quả Photon → 21.028333, 105.854041, địa chỉ 'Hà Nội, Việt Nam', tile load 12/12.*
+
+![Hình f03-warehouse-map — Desktop 1440×1000 — 07-saved-detail-map.png: Lưu kho mới QA6-MAP-F2D-202612210619: chi tiết giữ tọa độ/địa chỉ, bản đồ hiển thị](evidence/followup2-2026-12-21/f03-warehouse-map/1440x1000/07-saved-detail-map.png)
+
+*Hình f03-warehouse-map — Desktop 1440×1000 — `07-saved-detail-map.png`: Lưu kho mới QA6-MAP-F2D-202612210619: chi tiết giữ tọa độ/địa chỉ, bản đồ hiển thị.*
+
+![Hình f03-warehouse-map — Desktop 1440×1000 — 08-after-f5-coords-persisted.png: F5: mã kho, tọa độ, địa chỉ giữ nguyên; tile load 12/12](evidence/followup2-2026-12-21/f03-warehouse-map/1440x1000/08-after-f5-coords-persisted.png)
+
+*Hình f03-warehouse-map — Desktop 1440×1000 — `08-after-f5-coords-persisted.png`: F5: mã kho, tọa độ, địa chỉ giữ nguyên; tile load 12/12.*
+
+![Hình f03-warehouse-map — Desktop 1440×1000 — 09-v1-readonly-map.png: V1 (chỉ warehouse:read): hint 'Chỉ xem — cần quyền warehouse:manage để chọn vị trí.', không có nút tìm/chọn/sửa, marker không kéo được](evidence/followup2-2026-12-21/f03-warehouse-map/1440x1000/09-v1-readonly-map.png)
+
+*Hình f03-warehouse-map — Desktop 1440×1000 — `09-v1-readonly-map.png`: V1 (chỉ warehouse:read): hint 'Chỉ xem — cần quyền warehouse:manage để chọn vị trí.', không có nút tìm/chọn/sửa, marker không kéo được.*
+
+![Hình f03-warehouse-map — Desktop 1440×1000 — 10-offline-fallback-manual-entry.png: Mô phỏng offline (chặn tile): banner 'Không tải được bản đồ (tile/mạng). Bạn vẫn có thể nhập tọa độ thủ công và lưu. Thử lại' + nhập tay 21.027764, 105.834160](evidence/followup2-2026-12-21/f03-warehouse-map/1440x1000/10-offline-fallback-manual-entry.png)
+
+*Hình f03-warehouse-map — Desktop 1440×1000 — `10-offline-fallback-manual-entry.png`: Mô phỏng offline (chặn tile): banner 'Không tải được bản đồ (tile/mạng). Bạn vẫn có thể nhập tọa độ thủ công và lưu. Thử lại' + nhập tay 21.027764, 105.834160.*
+
+##### f03-warehouse-map — Mobile 390×844 (9 ảnh)
+
+![Hình f03-warehouse-map — Mobile 390×844 — 01-warehouses-list-mobile.png: Danh sách kho (V2), không tràn ngang](evidence/followup2-2026-12-21/f03-warehouse-map/390x844/01-warehouses-list-mobile.png)
+
+*Hình f03-warehouse-map — Mobile 390×844 — `01-warehouses-list-mobile.png`: Danh sách kho (V2), không tràn ngang.*
+
+![Hình f03-warehouse-map — Mobile 390×844 — 02-create-drawer-map-tiles-mobile.png: Drawer tạo kho: tile Esri thật (3/3) hiển thị trên bản đồ](evidence/followup2-2026-12-21/f03-warehouse-map/390x844/02-create-drawer-map-tiles-mobile.png)
+
+*Hình f03-warehouse-map — Mobile 390×844 — `02-create-drawer-map-tiles-mobile.png`: Drawer tạo kho: tile Esri thật (3/3) hiển thị trên bản đồ.*
+
+![Hình f03-warehouse-map — Mobile 390×844 — 03-map-tap-coords-mobile.png: Chạm bản đồ (touch) → tọa độ 16.758523, 106.303711 + marker](evidence/followup2-2026-12-21/f03-warehouse-map/390x844/03-map-tap-coords-mobile.png)
+
+*Hình f03-warehouse-map — Mobile 390×844 — `03-map-tap-coords-mobile.png`: Chạm bản đồ (touch) → tọa độ 16.758523, 106.303711 + marker.*
+
+![Hình f03-warehouse-map — Mobile 390×844 — 04-marker-drag-mobile.png: Kéo ghim → tọa độ 15.072124, 108.720703](evidence/followup2-2026-12-21/f03-warehouse-map/390x844/04-marker-drag-mobile.png)
+
+*Hình f03-warehouse-map — Mobile 390×844 — `04-marker-drag-mobile.png`: Kéo ghim → tọa độ 15.072124, 108.720703.*
+
+![Hình f03-warehouse-map — Mobile 390×844 — 05-photon-search-results-mobile.png: Tìm 'Hà Nội' bằng Photon: 5 kết quả](evidence/followup2-2026-12-21/f03-warehouse-map/390x844/05-photon-search-results-mobile.png)
+
+*Hình f03-warehouse-map — Mobile 390×844 — `05-photon-search-results-mobile.png`: Tìm 'Hà Nội' bằng Photon: 5 kết quả.*
+
+![Hình f03-warehouse-map — Mobile 390×844 — 06-photon-result-selected-mobile.png: Chọn kết quả Photon → 21.028333, 105.854041, địa chỉ 'Hà Nội, Việt Nam'](evidence/followup2-2026-12-21/f03-warehouse-map/390x844/06-photon-result-selected-mobile.png)
+
+*Hình f03-warehouse-map — Mobile 390×844 — `06-photon-result-selected-mobile.png`: Chọn kết quả Photon → 21.028333, 105.854041, địa chỉ 'Hà Nội, Việt Nam'.*
+
+![Hình f03-warehouse-map — Mobile 390×844 — 07-saved-detail-map-mobile.png: Lưu kho mới QA6-MAP-F2M-202612210619: chi tiết giữ tọa độ, bản đồ hiển thị](evidence/followup2-2026-12-21/f03-warehouse-map/390x844/07-saved-detail-map-mobile.png)
+
+*Hình f03-warehouse-map — Mobile 390×844 — `07-saved-detail-map-mobile.png`: Lưu kho mới QA6-MAP-F2M-202612210619: chi tiết giữ tọa độ, bản đồ hiển thị.*
+
+![Hình f03-warehouse-map — Mobile 390×844 — 08-after-f5-coords-persisted-mobile.png: F5: tọa độ/địa chỉ giữ nguyên, không tràn ngang](evidence/followup2-2026-12-21/f03-warehouse-map/390x844/08-after-f5-coords-persisted-mobile.png)
+
+*Hình f03-warehouse-map — Mobile 390×844 — `08-after-f5-coords-persisted-mobile.png`: F5: tọa độ/địa chỉ giữ nguyên, không tràn ngang.*
+
+![Hình f03-warehouse-map — Mobile 390×844 — 09-v1-readonly-map-mobile.png: V1 read-only: hint 'Chỉ xem — cần quyền warehouse:manage để chọn vị trí.', không pick được](evidence/followup2-2026-12-21/f03-warehouse-map/390x844/09-v1-readonly-map-mobile.png)
+
+*Hình f03-warehouse-map — Mobile 390×844 — `09-v1-readonly-map-mobile.png`: V1 read-only: hint 'Chỉ xem — cần quyền warehouse:manage để chọn vị trí.', không pick được.*
+
+#### 22.9.4. F04 — Request tracker tab/view/zone/grid/wizard/đóng drawer 0 request list; audit drawer; save-edit refresh; drawers khác; lots/serials; deep link/F5/Back/Forward; context menu (`BUG-785`); retest nút `...` mở context menu + Xem chi tiết (`BUG-786`)
+
+Thư mục: `evidence/followup2-2026-12-21/f04-list-reload/` — 2 viewport.
+
+##### f04-list-reload — Desktop 1440×1000 (26 ảnh)
+
+![Hình f04-list-reload — Desktop 1440×1000 — 01-drawer-info.png: Drawer chi tiết kho QA5-GRID-780132, tab Thông tin (URL ?drawer=warehouse&id=…&tab=info)](evidence/followup2-2026-12-21/f04-list-reload/1440x1000/01-drawer-info.png)
+
+*Hình f04-list-reload — Desktop 1440×1000 — `01-drawer-info.png`: Drawer chi tiết kho QA5-GRID-780132, tab Thông tin (URL ?drawer=warehouse&id=…&tab=info).*
+
+![Hình f04-list-reload — Desktop 1440×1000 — 02-tab-locations-grid.png: Đổi nhóm tab Không gian & vị trí: lưới 6 ô (zone tự chọn), URL ?tab=locations&zone=…](evidence/followup2-2026-12-21/f04-list-reload/1440x1000/02-tab-locations-grid.png)
+
+*Hình f04-list-reload — Desktop 1440×1000 — `02-tab-locations-grid.png`: Đổi nhóm tab Không gian & vị trí: lưới 6 ô (zone tự chọn), URL ?tab=locations&zone=….*
+
+![Hình f04-list-reload — Desktop 1440×1000 — 03-grid-cell-selected.png: Chọn ô lưới (?gridBin=…): vùng 'selected' hiển thị; 0 request list mới](evidence/followup2-2026-12-21/f04-list-reload/1440x1000/03-grid-cell-selected.png)
+
+*Hình f04-list-reload — Desktop 1440×1000 — `03-grid-cell-selected.png`: Chọn ô lưới (?gridBin=…): vùng 'selected' hiển thị; 0 request list mới.*
+
+![Hình f04-list-reload — Desktop 1440×1000 — 04-grid-wizard.png: Mở wizard tạo vùng/ô (?gridWizard=1); 0 request list mới](evidence/followup2-2026-12-21/f04-list-reload/1440x1000/04-grid-wizard.png)
+
+*Hình f04-list-reload — Desktop 1440×1000 — `04-grid-wizard.png`: Mở wizard tạo vùng/ô (?gridWizard=1); 0 request list mới.*
+
+![Hình f04-list-reload — Desktop 1440×1000 — 05-drawer-closed.png: Đóng drawer không lưu: danh sách không reload](evidence/followup2-2026-12-21/f04-list-reload/1440x1000/05-drawer-closed.png)
+
+*Hình f04-list-reload — Desktop 1440×1000 — `05-drawer-closed.png`: Đóng drawer không lưu: danh sách không reload.*
+
+![Hình f04-list-reload — Desktop 1440×1000 — 06-audit-drawer-approval.png: Drawer audit (auditTab mặc định) mở từ context menu; danh sách kho không reload](evidence/followup2-2026-12-21/f04-list-reload/1440x1000/06-audit-drawer-approval.png)
+
+*Hình f04-list-reload — Desktop 1440×1000 — `06-audit-drawer-approval.png`: Drawer audit (auditTab mặc định) mở từ context menu; danh sách kho không reload.*
+
+![Hình f04-list-reload — Desktop 1440×1000 — 07-audit-drawer-diff.png: Đổi auditTab=diff (URL ?drawer=audit&id=…&auditTab=diff&auditEntityType=WAREHOUSE); 0 request list](evidence/followup2-2026-12-21/f04-list-reload/1440x1000/07-audit-drawer-diff.png)
+
+*Hình f04-list-reload — Desktop 1440×1000 — `07-audit-drawer-diff.png`: Đổi auditTab=diff (URL ?drawer=audit&id=…&auditTab=diff&auditEntityType=WAREHOUSE); 0 request list.*
+
+![Hình f04-list-reload — Desktop 1440×1000 — 08-save-edit-refreshes-list.png: Sửa + lưu kho QA6-MAP-F2D-202612210619 thành công (toast 'Đã lưu kho'), tọa độ giữ nguyên, list refresh đúng +1](evidence/followup2-2026-12-21/f04-list-reload/1440x1000/08-save-edit-refreshes-list.png)
+
+*Hình f04-list-reload — Desktop 1440×1000 — `08-save-edit-refreshes-list.png`: Sửa + lưu kho QA6-MAP-F2D-202612210619 thành công (toast 'Đã lưu kho'), tọa độ giữ nguyên, list refresh đúng +1.*
+
+![Hình f04-list-reload — Desktop 1440×1000 — 09-sku-drawer.png: Drawer SKU mở/đóng: 0 request /skus](evidence/followup2-2026-12-21/f04-list-reload/1440x1000/09-sku-drawer.png)
+
+*Hình f04-list-reload — Desktop 1440×1000 — `09-sku-drawer.png`: Drawer SKU mở/đóng: 0 request /skus.*
+
+![Hình f04-list-reload — Desktop 1440×1000 — 10-receipt-drawer.png: Drawer phiếu nhập mở: 0 request /receipts](evidence/followup2-2026-12-21/f04-list-reload/1440x1000/10-receipt-drawer.png)
+
+*Hình f04-list-reload — Desktop 1440×1000 — `10-receipt-drawer.png`: Drawer phiếu nhập mở: 0 request /receipts.*
+
+![Hình f04-list-reload — Desktop 1440×1000 — 11-issue-drawer.png: Drawer phiếu xuất mở: 0 request /issues](evidence/followup2-2026-12-21/f04-list-reload/1440x1000/11-issue-drawer.png)
+
+*Hình f04-list-reload — Desktop 1440×1000 — `11-issue-drawer.png`: Drawer phiếu xuất mở: 0 request /issues.*
+
+![Hình f04-list-reload — Desktop 1440×1000 — 12-transfer-drawer.png: Drawer phiếu chuyển kho mở: 0 request /transfers](evidence/followup2-2026-12-21/f04-list-reload/1440x1000/12-transfer-drawer.png)
+
+*Hình f04-list-reload — Desktop 1440×1000 — `12-transfer-drawer.png`: Drawer phiếu chuyển kho mở: 0 request /transfers.*
+
+![Hình f04-list-reload — Desktop 1440×1000 — 13-stocktake-drawer.png: Drawer kiểm kê mở: 0 request /stocktakes](evidence/followup2-2026-12-21/f04-list-reload/1440x1000/13-stocktake-drawer.png)
+
+*Hình f04-list-reload — Desktop 1440×1000 — `13-stocktake-drawer.png`: Drawer kiểm kê mở: 0 request /stocktakes.*
+
+![Hình f04-list-reload — Desktop 1440×1000 — 14-period-drawer.png: Drawer kỳ kho mở: 0 request /period-locks](evidence/followup2-2026-12-21/f04-list-reload/1440x1000/14-period-drawer.png)
+
+*Hình f04-list-reload — Desktop 1440×1000 — `14-period-drawer.png`: Drawer kỳ kho mở: 0 request /period-locks.*
+
+![Hình f04-list-reload — Desktop 1440×1000 — 15-policy-audit-drawer.png: Màn policy mở drawer audit: 0 request config/warehouses](evidence/followup2-2026-12-21/f04-list-reload/1440x1000/15-policy-audit-drawer.png)
+
+*Hình f04-list-reload — Desktop 1440×1000 — `15-policy-audit-drawer.png`: Màn policy mở drawer audit: 0 request config/warehouses.*
+
+![Hình f04-list-reload — Desktop 1440×1000 — 16-audit-screen-detail-drawer.png: Màn audit mở drawer chi tiết (detail) từ context menu: 0 request /audit](evidence/followup2-2026-12-21/f04-list-reload/1440x1000/16-audit-screen-detail-drawer.png)
+
+*Hình f04-list-reload — Desktop 1440×1000 — `16-audit-screen-detail-drawer.png`: Màn audit mở drawer chi tiết (detail) từ context menu: 0 request /audit.*
+
+![Hình f04-list-reload — Desktop 1440×1000 — 17-lots-serials-tab.png: Tab Lô hàng → Serials: có reload đúng (/serials +1)](evidence/followup2-2026-12-21/f04-list-reload/1440x1000/17-lots-serials-tab.png)
+
+*Hình f04-list-reload — Desktop 1440×1000 — `17-lots-serials-tab.png`: Tab Lô hàng → Serials: có reload đúng (/serials +1).*
+
+![Hình f04-list-reload — Desktop 1440×1000 — 18-deeplink-locations-list.png: Deep link ?drawer=warehouse&id=…&tab=locations&view=list&zone=… mở đúng tab locations + view list](evidence/followup2-2026-12-21/f04-list-reload/1440x1000/18-deeplink-locations-list.png)
+
+*Hình f04-list-reload — Desktop 1440×1000 — `18-deeplink-locations-list.png`: Deep link ?drawer=warehouse&id=…&tab=locations&view=list&zone=… mở đúng tab locations + view list.*
+
+![Hình f04-list-reload — Desktop 1440×1000 — 19-f5-restores-state.png: F5 giữ nguyên deep link/drawer/tab/view/zone](evidence/followup2-2026-12-21/f04-list-reload/1440x1000/19-f5-restores-state.png)
+
+*Hình f04-list-reload — Desktop 1440×1000 — `19-f5-restores-state.png`: F5 giữ nguyên deep link/drawer/tab/view/zone.*
+
+![Hình f04-list-reload — Desktop 1440×1000 — 20-back-forward-drawer.png: Back đóng drawer về /warehouses, Forward mở lại đúng drawer](evidence/followup2-2026-12-21/f04-list-reload/1440x1000/20-back-forward-drawer.png)
+
+*Hình f04-list-reload — Desktop 1440×1000 — `20-back-forward-drawer.png`: Back đóng drawer về /warehouses, Forward mở lại đúng drawer.*
+
+![Hình f04-list-reload — Desktop 1440×1000 — 21-context-menu-right-click.png: Context menu chuột phải trên dòng kho (6 mục chức năng)](evidence/followup2-2026-12-21/f04-list-reload/1440x1000/21-context-menu-right-click.png)
+
+*Hình f04-list-reload — Desktop 1440×1000 — `21-context-menu-right-click.png`: Context menu chuột phải trên dòng kho (6 mục chức năng).*
+
+![Hình f04-list-reload — Desktop 1440×1000 — 22-audit-screen-context-menu-right-click.png: Context menu chuột phải trên dòng audit (mục xem chi tiết)](evidence/followup2-2026-12-21/f04-list-reload/1440x1000/22-audit-screen-context-menu-right-click.png)
+
+*Hình f04-list-reload — Desktop 1440×1000 — `22-audit-screen-context-menu-right-click.png`: Context menu chuột phải trên dòng audit (mục xem chi tiết).*
+
+![Hình f04-list-reload — Desktop 1440×1000 — 23-row-menu-button-open.png: BUG-786 retest — nút '...' trên dòng kho QA5-GRID-780132 mở context menu (6 mục), giữ mở >1,3s, vị trí sát nút trong viewport, focus mục đầu](evidence/followup2-2026-12-21/f04-list-reload/1440x1000/23-row-menu-button-open.png)
+
+*Hình f04-list-reload — Desktop 1440×1000 — `23-row-menu-button-open.png`: BUG-786 retest — nút '...' trên dòng kho QA5-GRID-780132 mở context menu (6 mục), giữ mở >1,3s, vị trí sát nút trong viewport, focus mục đầu.*
+
+![Hình f04-list-reload — Desktop 1440×1000 — 24-row-menu-button-detail.png: BUG-786 retest — chọn 'Xem chi tiết' từ context menu nút '...' → drawer kho QA5-GRID-780132 (?drawer=warehouse&id=…&tab=info), đóng không lưu](evidence/followup2-2026-12-21/f04-list-reload/1440x1000/24-row-menu-button-detail.png)
+
+*Hình f04-list-reload — Desktop 1440×1000 — `24-row-menu-button-detail.png`: BUG-786 retest — chọn 'Xem chi tiết' từ context menu nút '...' → drawer kho QA5-GRID-780132 (?drawer=warehouse&id=…&tab=info), đóng không lưu.*
+
+![Hình f04-list-reload — Desktop 1440×1000 — 25-sku-row-menu-button-open.png: BUG-786 retest — nút '...' trên dòng SKU QA-S22-SKU mở context menu (7 mục), giữ mở >1,3s, vị trí sát nút trong viewport, focus mục đầu](evidence/followup2-2026-12-21/f04-list-reload/1440x1000/25-sku-row-menu-button-open.png)
+
+*Hình f04-list-reload — Desktop 1440×1000 — `25-sku-row-menu-button-open.png`: BUG-786 retest — nút '...' trên dòng SKU QA-S22-SKU mở context menu (7 mục), giữ mở >1,3s, vị trí sát nút trong viewport, focus mục đầu.*
+
+![Hình f04-list-reload — Desktop 1440×1000 — 26-sku-row-menu-button-detail.png: BUG-786 retest — chọn 'Xem chi tiết' từ context menu nút '...' → drawer SKU QA-S22-SKU (?drawer=sku&id=…), đóng không lưu](evidence/followup2-2026-12-21/f04-list-reload/1440x1000/26-sku-row-menu-button-detail.png)
+
+*Hình f04-list-reload — Desktop 1440×1000 — `26-sku-row-menu-button-detail.png`: BUG-786 retest — chọn 'Xem chi tiết' từ context menu nút '...' → drawer SKU QA-S22-SKU (?drawer=sku&id=…), đóng không lưu.*
+
+##### f04-list-reload — Mobile 390×844 (13 ảnh)
+
+![Hình f04-list-reload — Mobile 390×844 — 01-drawer-info-mobile.png: Drawer chi tiết kho, tab Thông tin](evidence/followup2-2026-12-21/f04-list-reload/390x844/01-drawer-info-mobile.png)
+
+*Hình f04-list-reload — Mobile 390×844 — `01-drawer-info-mobile.png`: Drawer chi tiết kho, tab Thông tin.*
+
+![Hình f04-list-reload — Mobile 390×844 — 02-tab-locations-grid-mobile.png: Tab Không gian & vị trí: lưới 6 ô, không tràn ngang](evidence/followup2-2026-12-21/f04-list-reload/390x844/02-tab-locations-grid-mobile.png)
+
+*Hình f04-list-reload — Mobile 390×844 — `02-tab-locations-grid-mobile.png`: Tab Không gian & vị trí: lưới 6 ô, không tràn ngang.*
+
+![Hình f04-list-reload — Mobile 390×844 — 03-grid-cell-selected-mobile.png: Chọn ô lưới: vùng selected hiển thị; 0 request list](evidence/followup2-2026-12-21/f04-list-reload/390x844/03-grid-cell-selected-mobile.png)
+
+*Hình f04-list-reload — Mobile 390×844 — `03-grid-cell-selected-mobile.png`: Chọn ô lưới: vùng selected hiển thị; 0 request list.*
+
+![Hình f04-list-reload — Mobile 390×844 — 04-grid-wizard-mobile.png: Mở wizard tạo vùng/ô; 0 request list](evidence/followup2-2026-12-21/f04-list-reload/390x844/04-grid-wizard-mobile.png)
+
+*Hình f04-list-reload — Mobile 390×844 — `04-grid-wizard-mobile.png`: Mở wizard tạo vùng/ô; 0 request list.*
+
+![Hình f04-list-reload — Mobile 390×844 — 05-drawer-closed-mobile.png: Đóng drawer không lưu](evidence/followup2-2026-12-21/f04-list-reload/390x844/05-drawer-closed-mobile.png)
+
+*Hình f04-list-reload — Mobile 390×844 — `05-drawer-closed-mobile.png`: Đóng drawer không lưu.*
+
+![Hình f04-list-reload — Mobile 390×844 — 06-audit-drawer-mobile.png: Drawer audit từ context menu; 0 request list](evidence/followup2-2026-12-21/f04-list-reload/390x844/06-audit-drawer-mobile.png)
+
+*Hình f04-list-reload — Mobile 390×844 — `06-audit-drawer-mobile.png`: Drawer audit từ context menu; 0 request list.*
+
+![Hình f04-list-reload — Mobile 390×844 — 07-deeplink-locations-list-mobile.png: Deep link tab locations + view list mở đúng](evidence/followup2-2026-12-21/f04-list-reload/390x844/07-deeplink-locations-list-mobile.png)
+
+*Hình f04-list-reload — Mobile 390×844 — `07-deeplink-locations-list-mobile.png`: Deep link tab locations + view list mở đúng.*
+
+![Hình f04-list-reload — Mobile 390×844 — 08-f5-restores-state-mobile.png: F5 giữ trạng thái](evidence/followup2-2026-12-21/f04-list-reload/390x844/08-f5-restores-state-mobile.png)
+
+*Hình f04-list-reload — Mobile 390×844 — `08-f5-restores-state-mobile.png`: F5 giữ trạng thái.*
+
+![Hình f04-list-reload — Mobile 390×844 — 09-back-forward-drawer-mobile.png: Back/Forward giữ đúng drawer](evidence/followup2-2026-12-21/f04-list-reload/390x844/09-back-forward-drawer-mobile.png)
+
+*Hình f04-list-reload — Mobile 390×844 — `09-back-forward-drawer-mobile.png`: Back/Forward giữ đúng drawer.*
+
+![Hình f04-list-reload — Mobile 390×844 — 10-row-menu-button-open-mobile.png: BUG-786 retest — mobile: nút '...' trên dòng kho mở context menu bottom sheet (6 mục), giữ mở >1,3s, trong viewport/host, focus mục đầu](evidence/followup2-2026-12-21/f04-list-reload/390x844/10-row-menu-button-open-mobile.png)
+
+*Hình f04-list-reload — Mobile 390×844 — `10-row-menu-button-open-mobile.png`: BUG-786 retest — mobile: nút '...' trên dòng kho mở context menu bottom sheet (6 mục), giữ mở >1,3s, trong viewport/host, focus mục đầu.*
+
+![Hình f04-list-reload — Mobile 390×844 — 11-row-menu-button-detail-mobile.png: BUG-786 retest — mobile: chọn 'Xem chi tiết' từ bottom sheet → drawer kho QA5-GRID-780132, đóng không lưu](evidence/followup2-2026-12-21/f04-list-reload/390x844/11-row-menu-button-detail-mobile.png)
+
+*Hình f04-list-reload — Mobile 390×844 — `11-row-menu-button-detail-mobile.png`: BUG-786 retest — mobile: chọn 'Xem chi tiết' từ bottom sheet → drawer kho QA5-GRID-780132, đóng không lưu.*
+
+![Hình f04-list-reload — Mobile 390×844 — 12-sku-row-menu-button-open-mobile.png: BUG-786 retest — mobile: nút '...' trên dòng SKU mở context menu bottom sheet (7 mục), giữ mở >1,3s](evidence/followup2-2026-12-21/f04-list-reload/390x844/12-sku-row-menu-button-open-mobile.png)
+
+*Hình f04-list-reload — Mobile 390×844 — `12-sku-row-menu-button-open-mobile.png`: BUG-786 retest — mobile: nút '...' trên dòng SKU mở context menu bottom sheet (7 mục), giữ mở >1,3s.*
+
+![Hình f04-list-reload — Mobile 390×844 — 13-sku-row-menu-button-detail-mobile.png: BUG-786 retest — mobile: chọn 'Xem chi tiết' từ bottom sheet → drawer SKU QA-S22-SKU, đóng không lưu](evidence/followup2-2026-12-21/f04-list-reload/390x844/13-sku-row-menu-button-detail-mobile.png)
+
+*Hình f04-list-reload — Mobile 390×844 — `13-sku-row-menu-button-detail-mobile.png`: BUG-786 retest — mobile: chọn 'Xem chi tiết' từ bottom sheet → drawer SKU QA-S22-SKU, đóng không lưu.*
+
+#### 22.9.5. F05 — Luồng end-to-end Desktop 1440×1000: đăng nhập UI → menu layout tổng → plugin kho → lọc/F5 → chi tiết/map/grid → SKU → tồn/phân trang → chứng từ → kỳ/audit/policy
+
+Thư mục: `evidence/followup2-2026-12-21/f05-e2e-desktop/` — 1 viewport.
+
+##### f05-e2e-desktop — Desktop 1440×1000 (26 ảnh)
+
+![Hình f05-e2e-desktop — Desktop 1440×1000 — 01-login-page.png: Trang đăng nhập UI thật (V2)](evidence/followup2-2026-12-21/f05-e2e-desktop/1440x1000/01-login-page.png)
+
+*Hình f05-e2e-desktop — Desktop 1440×1000 — `01-login-page.png`: Trang đăng nhập UI thật (V2).*
+
+![Hình f05-e2e-desktop — Desktop 1440×1000 — 02-dashboard-after-login.png: Dashboard sau đăng nhập UI thật](evidence/followup2-2026-12-21/f05-e2e-desktop/1440x1000/02-dashboard-after-login.png)
+
+*Hình f05-e2e-desktop — Desktop 1440×1000 — `02-dashboard-after-login.png`: Dashboard sau đăng nhập UI thật.*
+
+![Hình f05-e2e-desktop — Desktop 1440×1000 — 03-menu-layout-total-inventory-warehouses.png: Rail/menu layout tổng hiển thị nhóm 'Quản lý kho' + mục con](evidence/followup2-2026-12-21/f05-e2e-desktop/1440x1000/03-menu-layout-total-inventory-warehouses.png)
+
+*Hình f05-e2e-desktop — Desktop 1440×1000 — `03-menu-layout-total-inventory-warehouses.png`: Rail/menu layout tổng hiển thị nhóm 'Quản lý kho' + mục con.*
+
+![Hình f05-e2e-desktop — Desktop 1440×1000 — 04-warehouses-list-from-menu.png: Danh sách kho từ menu layout tổng (46 dòng)](evidence/followup2-2026-12-21/f05-e2e-desktop/1440x1000/04-warehouses-list-from-menu.png)
+
+*Hình f05-e2e-desktop — Desktop 1440×1000 — `04-warehouses-list-from-menu.png`: Danh sách kho từ menu layout tổng (46 dòng).*
+
+![Hình f05-e2e-desktop — Desktop 1440×1000 — 05-warehouses-filtered.png: Lọc q=QA6-MAP-F2D-202612210619 → còn đúng 1 dòng](evidence/followup2-2026-12-21/f05-e2e-desktop/1440x1000/05-warehouses-filtered.png)
+
+*Hình f05-e2e-desktop — Desktop 1440×1000 — `05-warehouses-filtered.png`: Lọc q=QA6-MAP-F2D-202612210619 → còn đúng 1 dòng.*
+
+![Hình f05-e2e-desktop — Desktop 1440×1000 — 06-f5-filter-preserved.png: F5 giữ filter q + input + dòng kết quả](evidence/followup2-2026-12-21/f05-e2e-desktop/1440x1000/06-f5-filter-preserved.png)
+
+*Hình f05-e2e-desktop — Desktop 1440×1000 — `06-f5-filter-preserved.png`: F5 giữ filter q + input + dòng kết quả.*
+
+![Hình f05-e2e-desktop — Desktop 1440×1000 — 07-warehouse-detail-map.png: Chi tiết kho đã tạo: bản đồ tile thật load 12/12](evidence/followup2-2026-12-21/f05-e2e-desktop/1440x1000/07-warehouse-detail-map.png)
+
+*Hình f05-e2e-desktop — Desktop 1440×1000 — `07-warehouse-detail-map.png`: Chi tiết kho đã tạo: bản đồ tile thật load 12/12.*
+
+![Hình f05-e2e-desktop — Desktop 1440×1000 — 08-warehouse-detail-locations-grid.png: Chi tiết kho QA5-GRID-780132 tab Không gian & vị trí: lưới 6 ô](evidence/followup2-2026-12-21/f05-e2e-desktop/1440x1000/08-warehouse-detail-locations-grid.png)
+
+*Hình f05-e2e-desktop — Desktop 1440×1000 — `08-warehouse-detail-locations-grid.png`: Chi tiết kho QA5-GRID-780132 tab Không gian & vị trí: lưới 6 ô.*
+
+![Hình f05-e2e-desktop — Desktop 1440×1000 — 09-skus-list.png: Danh sách SKU từ menu layout tổng (114 dòng)](evidence/followup2-2026-12-21/f05-e2e-desktop/1440x1000/09-skus-list.png)
+
+*Hình f05-e2e-desktop — Desktop 1440×1000 — `09-skus-list.png`: Danh sách SKU từ menu layout tổng (114 dòng).*
+
+![Hình f05-e2e-desktop — Desktop 1440×1000 — 10-sku-drawer.png: Drawer SKU](evidence/followup2-2026-12-21/f05-e2e-desktop/1440x1000/10-sku-drawer.png)
+
+*Hình f05-e2e-desktop — Desktop 1440×1000 — `10-sku-drawer.png`: Drawer SKU.*
+
+![Hình f05-e2e-desktop — Desktop 1440×1000 — 11-stock-list.png: Danh sách Tồn kho](evidence/followup2-2026-12-21/f05-e2e-desktop/1440x1000/11-stock-list.png)
+
+*Hình f05-e2e-desktop — Desktop 1440×1000 — `11-stock-list.png`: Danh sách Tồn kho.*
+
+![Hình f05-e2e-desktop — Desktop 1440×1000 — 12-stock-pagination-page2.png: Tồn kho ?size=20&page=1, nhãn 'Trang 2/3', footer trọn và dàn trái–phải](evidence/followup2-2026-12-21/f05-e2e-desktop/1440x1000/12-stock-pagination-page2.png)
+
+*Hình f05-e2e-desktop — Desktop 1440×1000 — `12-stock-pagination-page2.png`: Tồn kho ?size=20&page=1, nhãn 'Trang 2/3', footer trọn và dàn trái–phải.*
+
+![Hình f05-e2e-desktop — Desktop 1440×1000 — 13-issues-list.png: Danh sách phiếu xuất](evidence/followup2-2026-12-21/f05-e2e-desktop/1440x1000/13-issues-list.png)
+
+*Hình f05-e2e-desktop — Desktop 1440×1000 — `13-issues-list.png`: Danh sách phiếu xuất.*
+
+![Hình f05-e2e-desktop — Desktop 1440×1000 — 13-receipts-list.png: Danh sách phiếu nhập](evidence/followup2-2026-12-21/f05-e2e-desktop/1440x1000/13-receipts-list.png)
+
+*Hình f05-e2e-desktop — Desktop 1440×1000 — `13-receipts-list.png`: Danh sách phiếu nhập.*
+
+![Hình f05-e2e-desktop — Desktop 1440×1000 — 13-stocktakes-list.png: Danh sách kiểm kê](evidence/followup2-2026-12-21/f05-e2e-desktop/1440x1000/13-stocktakes-list.png)
+
+*Hình f05-e2e-desktop — Desktop 1440×1000 — `13-stocktakes-list.png`: Danh sách kiểm kê.*
+
+![Hình f05-e2e-desktop — Desktop 1440×1000 — 13-transfers-list.png: Danh sách phiếu chuyển kho](evidence/followup2-2026-12-21/f05-e2e-desktop/1440x1000/13-transfers-list.png)
+
+*Hình f05-e2e-desktop — Desktop 1440×1000 — `13-transfers-list.png`: Danh sách phiếu chuyển kho.*
+
+![Hình f05-e2e-desktop — Desktop 1440×1000 — 14-issue-drawer.png: Drawer phiếu xuất](evidence/followup2-2026-12-21/f05-e2e-desktop/1440x1000/14-issue-drawer.png)
+
+*Hình f05-e2e-desktop — Desktop 1440×1000 — `14-issue-drawer.png`: Drawer phiếu xuất.*
+
+![Hình f05-e2e-desktop — Desktop 1440×1000 — 14-receipt-drawer.png: Drawer phiếu nhập](evidence/followup2-2026-12-21/f05-e2e-desktop/1440x1000/14-receipt-drawer.png)
+
+*Hình f05-e2e-desktop — Desktop 1440×1000 — `14-receipt-drawer.png`: Drawer phiếu nhập.*
+
+![Hình f05-e2e-desktop — Desktop 1440×1000 — 14-stocktake-drawer.png: Drawer kiểm kê](evidence/followup2-2026-12-21/f05-e2e-desktop/1440x1000/14-stocktake-drawer.png)
+
+*Hình f05-e2e-desktop — Desktop 1440×1000 — `14-stocktake-drawer.png`: Drawer kiểm kê.*
+
+![Hình f05-e2e-desktop — Desktop 1440×1000 — 14-transfer-drawer.png: Drawer phiếu chuyển kho](evidence/followup2-2026-12-21/f05-e2e-desktop/1440x1000/14-transfer-drawer.png)
+
+*Hình f05-e2e-desktop — Desktop 1440×1000 — `14-transfer-drawer.png`: Drawer phiếu chuyển kho.*
+
+![Hình f05-e2e-desktop — Desktop 1440×1000 — 15-period-locks-list.png: Danh sách kỳ kho](evidence/followup2-2026-12-21/f05-e2e-desktop/1440x1000/15-period-locks-list.png)
+
+*Hình f05-e2e-desktop — Desktop 1440×1000 — `15-period-locks-list.png`: Danh sách kỳ kho.*
+
+![Hình f05-e2e-desktop — Desktop 1440×1000 — 16-period-drawer.png: Drawer kỳ kho](evidence/followup2-2026-12-21/f05-e2e-desktop/1440x1000/16-period-drawer.png)
+
+*Hình f05-e2e-desktop — Desktop 1440×1000 — `16-period-drawer.png`: Drawer kỳ kho.*
+
+![Hình f05-e2e-desktop — Desktop 1440×1000 — 17-audit-list.png: Danh sách audit](evidence/followup2-2026-12-21/f05-e2e-desktop/1440x1000/17-audit-list.png)
+
+*Hình f05-e2e-desktop — Desktop 1440×1000 — `17-audit-list.png`: Danh sách audit.*
+
+![Hình f05-e2e-desktop — Desktop 1440×1000 — 18-audit-context-menu.png: Context menu chuột phải dòng audit](evidence/followup2-2026-12-21/f05-e2e-desktop/1440x1000/18-audit-context-menu.png)
+
+*Hình f05-e2e-desktop — Desktop 1440×1000 — `18-audit-context-menu.png`: Context menu chuột phải dòng audit.*
+
+![Hình f05-e2e-desktop — Desktop 1440×1000 — 19-audit-detail-drawer.png: Drawer chi tiết audit](evidence/followup2-2026-12-21/f05-e2e-desktop/1440x1000/19-audit-detail-drawer.png)
+
+*Hình f05-e2e-desktop — Desktop 1440×1000 — `19-audit-detail-drawer.png`: Drawer chi tiết audit.*
+
+![Hình f05-e2e-desktop — Desktop 1440×1000 — 20-policy-screen.png: Màn chính sách kho (policy)](evidence/followup2-2026-12-21/f05-e2e-desktop/1440x1000/20-policy-screen.png)
+
+*Hình f05-e2e-desktop — Desktop 1440×1000 — `20-policy-screen.png`: Màn chính sách kho (policy).*
+
+#### 22.9.6. F06 — Luồng end-to-end Mobile 390×844: đăng nhập UI → off-canvas → plugin nav → drawer/grid → tồn/phân trang → chứng từ → kỳ → audit context sheet/detail
+
+Thư mục: `evidence/followup2-2026-12-21/f06-e2e-mobile/` — 1 viewport.
+
+##### f06-e2e-mobile — Mobile 390×844 (16 ảnh)
+
+![Hình f06-e2e-mobile — Mobile 390×844 — 01-login-page-mobile.png: Trang đăng nhập UI thật (V2)](evidence/followup2-2026-12-21/f06-e2e-mobile/390x844/01-login-page-mobile.png)
+
+*Hình f06-e2e-mobile — Mobile 390×844 — `01-login-page-mobile.png`: Trang đăng nhập UI thật (V2).*
+
+![Hình f06-e2e-mobile — Mobile 390×844 — 02-dashboard-after-login-mobile.png: Dashboard sau đăng nhập, không tràn ngang](evidence/followup2-2026-12-21/f06-e2e-mobile/390x844/02-dashboard-after-login-mobile.png)
+
+*Hình f06-e2e-mobile — Mobile 390×844 — `02-dashboard-after-login-mobile.png`: Dashboard sau đăng nhập, không tràn ngang.*
+
+![Hình f06-e2e-mobile — Mobile 390×844 — 03-settings-offcanvas-inventory-menu-mobile.png: Off-canvas ?settingsNav=1: nhóm 'Quản lý kho' + mục con](evidence/followup2-2026-12-21/f06-e2e-mobile/390x844/03-settings-offcanvas-inventory-menu-mobile.png)
+
+*Hình f06-e2e-mobile — Mobile 390×844 — `03-settings-offcanvas-inventory-menu-mobile.png`: Off-canvas ?settingsNav=1: nhóm 'Quản lý kho' + mục con.*
+
+![Hình f06-e2e-mobile — Mobile 390×844 — 04-skus-list-mobile.png: Danh sách SKU sau khi chọn từ off-canvas; bảng đã cuộn 150px (header sticky còn hiển thị)](evidence/followup2-2026-12-21/f06-e2e-mobile/390x844/04-skus-list-mobile.png)
+
+*Hình f06-e2e-mobile — Mobile 390×844 — `04-skus-list-mobile.png`: Danh sách SKU sau khi chọn từ off-canvas; bảng đã cuộn 150px (header sticky còn hiển thị).*
+
+![Hình f06-e2e-mobile — Mobile 390×844 — 05-warehouses-list-from-plugin-nav-mobile.png: Danh sách kho sau khi điều hướng bằng plugin nav (panel đã đóng)](evidence/followup2-2026-12-21/f06-e2e-mobile/390x844/05-warehouses-list-from-plugin-nav-mobile.png)
+
+*Hình f06-e2e-mobile — Mobile 390×844 — `05-warehouses-list-from-plugin-nav-mobile.png`: Danh sách kho sau khi điều hướng bằng plugin nav (panel đã đóng).*
+
+![Hình f06-e2e-mobile — Mobile 390×844 — 06-warehouse-drawer-info-mobile.png: Drawer chi tiết kho, tab Thông tin](evidence/followup2-2026-12-21/f06-e2e-mobile/390x844/06-warehouse-drawer-info-mobile.png)
+
+*Hình f06-e2e-mobile — Mobile 390×844 — `06-warehouse-drawer-info-mobile.png`: Drawer chi tiết kho, tab Thông tin.*
+
+![Hình f06-e2e-mobile — Mobile 390×844 — 07-warehouse-drawer-locations-grid-mobile.png: Drawer kho tab Không gian & vị trí: lưới 6 ô](evidence/followup2-2026-12-21/f06-e2e-mobile/390x844/07-warehouse-drawer-locations-grid-mobile.png)
+
+*Hình f06-e2e-mobile — Mobile 390×844 — `07-warehouse-drawer-locations-grid-mobile.png`: Drawer kho tab Không gian & vị trí: lưới 6 ô.*
+
+![Hình f06-e2e-mobile — Mobile 390×844 — 08-stock-list-mobile.png: Danh sách Tồn kho; bảng đã cuộn 150px (header sticky còn hiển thị)](evidence/followup2-2026-12-21/f06-e2e-mobile/390x844/08-stock-list-mobile.png)
+
+*Hình f06-e2e-mobile — Mobile 390×844 — `08-stock-list-mobile.png`: Danh sách Tồn kho; bảng đã cuộn 150px (header sticky còn hiển thị).*
+
+![Hình f06-e2e-mobile — Mobile 390×844 — 09-stock-pagination-page2-mobile.png: Tồn kho ?size=20&page=1, nhãn 'Trang 2/3', footer trọn trong main, không tràn ngang](evidence/followup2-2026-12-21/f06-e2e-mobile/390x844/09-stock-pagination-page2-mobile.png)
+
+*Hình f06-e2e-mobile — Mobile 390×844 — `09-stock-pagination-page2-mobile.png`: Tồn kho ?size=20&page=1, nhãn 'Trang 2/3', footer trọn trong main, không tràn ngang.*
+
+![Hình f06-e2e-mobile — Mobile 390×844 — 10-receipts-list-mobile.png: Danh sách phiếu nhập](evidence/followup2-2026-12-21/f06-e2e-mobile/390x844/10-receipts-list-mobile.png)
+
+*Hình f06-e2e-mobile — Mobile 390×844 — `10-receipts-list-mobile.png`: Danh sách phiếu nhập.*
+
+![Hình f06-e2e-mobile — Mobile 390×844 — 11-receipt-drawer-mobile.png: Drawer phiếu nhập PN-8BA28CA7 (bản ghi thứ 3, trạng thái Đã ghi sổ)](evidence/followup2-2026-12-21/f06-e2e-mobile/390x844/11-receipt-drawer-mobile.png)
+
+*Hình f06-e2e-mobile — Mobile 390×844 — `11-receipt-drawer-mobile.png`: Drawer phiếu nhập PN-8BA28CA7 (bản ghi thứ 3, trạng thái Đã ghi sổ).*
+
+![Hình f06-e2e-mobile — Mobile 390×844 — 12-period-locks-list-mobile.png: Danh sách kỳ kho](evidence/followup2-2026-12-21/f06-e2e-mobile/390x844/12-period-locks-list-mobile.png)
+
+*Hình f06-e2e-mobile — Mobile 390×844 — `12-period-locks-list-mobile.png`: Danh sách kỳ kho.*
+
+![Hình f06-e2e-mobile — Mobile 390×844 — 13-period-drawer-mobile.png: Drawer kỳ kho kỳ (tháng) 10/2026 (bản ghi thứ 2, Đã mở khóa)](evidence/followup2-2026-12-21/f06-e2e-mobile/390x844/13-period-drawer-mobile.png)
+
+*Hình f06-e2e-mobile — Mobile 390×844 — `13-period-drawer-mobile.png`: Drawer kỳ kho kỳ (tháng) 10/2026 (bản ghi thứ 2, Đã mở khóa).*
+
+![Hình f06-e2e-mobile — Mobile 390×844 — 14-audit-list-mobile.png: Danh sách audit](evidence/followup2-2026-12-21/f06-e2e-mobile/390x844/14-audit-list-mobile.png)
+
+*Hình f06-e2e-mobile — Mobile 390×844 — `14-audit-list-mobile.png`: Danh sách audit.*
+
+![Hình f06-e2e-mobile — Mobile 390×844 — 15-audit-context-sheet-mobile.png: Context menu dạng bottom sheet (nút cao 40px)](evidence/followup2-2026-12-21/f06-e2e-mobile/390x844/15-audit-context-sheet-mobile.png)
+
+*Hình f06-e2e-mobile — Mobile 390×844 — `15-audit-context-sheet-mobile.png`: Context menu dạng bottom sheet (nút cao 40px).*
+
+![Hình f06-e2e-mobile — Mobile 390×844 — 16-audit-detail-drawer-mobile.png: Drawer chi tiết audit](evidence/followup2-2026-12-21/f06-e2e-mobile/390x844/16-audit-detail-drawer-mobile.png)
+
+*Hình f06-e2e-mobile — Mobile 390×844 — `16-audit-detail-drawer-mobile.png`: Drawer chi tiết audit.*
+
+#### 22.9.7. F07 — Hồi quy consumer `app-pagination`: core module-admin, sample-records (+ phân trang), catalog admin, document-template, attendance (mobile N/A)
+
+Thư mục: `evidence/followup2-2026-12-21/f07-pagination-consumers/` — 3 viewport.
+
+##### f07-pagination-consumers — Desktop 1440×1000 (6 ảnh)
+
+![Hình f07-pagination-consumers — Desktop 1440×1000 — 01-attendance-footer.png: Attendance dùng app-pagination (trái–phải, host full-width)](evidence/followup2-2026-12-21/f07-pagination-consumers/1440x1000/01-attendance-footer.png)
+
+*Hình f07-pagination-consumers — Desktop 1440×1000 — `01-attendance-footer.png`: Attendance dùng app-pagination (trái–phải, host full-width).*
+
+![Hình f07-pagination-consumers — Desktop 1440×1000 — 01-catalog-admin-footer.png: Catalog admin dùng app-pagination (trái–phải); đổi kích thước trang 20 (QA_S22_TYPE, 'Tổng: 1 bản ghi', Trang 1/1)](evidence/followup2-2026-12-21/f07-pagination-consumers/1440x1000/01-catalog-admin-footer.png)
+
+*Hình f07-pagination-consumers — Desktop 1440×1000 — `01-catalog-admin-footer.png`: Catalog admin dùng app-pagination (trái–phải); đổi kích thước trang 20 (QA_S22_TYPE, 'Tổng: 1 bản ghi', Trang 1/1).*
+
+![Hình f07-pagination-consumers — Desktop 1440×1000 — 01-core-module-admin-footer.png: Core module-admin dùng app-pagination (trái–phải, host full-width 1150px); lọc tìm kiếm 'inventory' (q=inventory, 'Tổng: 1 bản ghi')](evidence/followup2-2026-12-21/f07-pagination-consumers/1440x1000/01-core-module-admin-footer.png)
+
+*Hình f07-pagination-consumers — Desktop 1440×1000 — `01-core-module-admin-footer.png`: Core module-admin dùng app-pagination (trái–phải, host full-width 1150px); lọc tìm kiếm 'inventory' (q=inventory, 'Tổng: 1 bản ghi').*
+
+![Hình f07-pagination-consumers — Desktop 1440×1000 — 01-core-sample-records-footer.png: Core sample-records dùng app-pagination (trái–phải); bảng đã cuộn 200px (header sticky, Tổng: 128 bản ghi, Trang 1/2)](evidence/followup2-2026-12-21/f07-pagination-consumers/1440x1000/01-core-sample-records-footer.png)
+
+*Hình f07-pagination-consumers — Desktop 1440×1000 — `01-core-sample-records-footer.png`: Core sample-records dùng app-pagination (trái–phải); bảng đã cuộn 200px (header sticky, Tổng: 128 bản ghi, Trang 1/2).*
+
+![Hình f07-pagination-consumers — Desktop 1440×1000 — 01-doctpl-templates-footer.png: Document-template templates dùng app-pagination (trái–phải); lọc phạm vi 'Hệ thống' (scope=SYSTEM, 'Tổng: 0 bản ghi')](evidence/followup2-2026-12-21/f07-pagination-consumers/1440x1000/01-doctpl-templates-footer.png)
+
+*Hình f07-pagination-consumers — Desktop 1440×1000 — `01-doctpl-templates-footer.png`: Document-template templates dùng app-pagination (trái–phải); lọc phạm vi 'Hệ thống' (scope=SYSTEM, 'Tổng: 0 bản ghi').*
+
+![Hình f07-pagination-consumers — Desktop 1440×1000 — 02-core-sample-records-page2.png: Sample-records Trang sau → /all/-/100/2/-/list, nhãn 'Trang 1/2' → 'Trang 2/2'; cuộn bảng 100px (header sticky)](evidence/followup2-2026-12-21/f07-pagination-consumers/1440x1000/02-core-sample-records-page2.png)
+
+*Hình f07-pagination-consumers — Desktop 1440×1000 — `02-core-sample-records-page2.png`: Sample-records Trang sau → /all/-/100/2/-/list, nhãn 'Trang 1/2' → 'Trang 2/2'; cuộn bảng 100px (header sticky).*
+
+##### f07-pagination-consumers — Desktop 840×700 (2 ảnh)
+
+![Hình f07-pagination-consumers — Desktop 840×700 — 01-core-module-admin-footer.png: Core module-admin dùng app-pagination (trái–phải, host full-width 1150px); lọc tìm kiếm 'inventory' (q=inventory, 'Tổng: 1 bản ghi')](evidence/followup2-2026-12-21/f07-pagination-consumers/840x700/01-core-module-admin-footer.png)
+
+*Hình f07-pagination-consumers — Desktop 840×700 — `01-core-module-admin-footer.png`: Core module-admin dùng app-pagination (trái–phải, host full-width 1150px); lọc tìm kiếm 'inventory' (q=inventory, 'Tổng: 1 bản ghi').*
+
+![Hình f07-pagination-consumers — Desktop 840×700 — 01-core-sample-records-footer.png: Core sample-records dùng app-pagination (trái–phải); bảng đã cuộn 200px (header sticky, Tổng: 128 bản ghi, Trang 1/2)](evidence/followup2-2026-12-21/f07-pagination-consumers/840x700/01-core-sample-records-footer.png)
+
+*Hình f07-pagination-consumers — Desktop 840×700 — `01-core-sample-records-footer.png`: Core sample-records dùng app-pagination (trái–phải); bảng đã cuộn 200px (header sticky, Tổng: 128 bản ghi, Trang 1/2).*
+
+##### f07-pagination-consumers — Mobile 390×844 (5 ảnh)
+
+![Hình f07-pagination-consumers — Mobile 390×844 — 01-attendance-mobile-no-pagination.png: Attendance mobile dùng card tabs, không render app-pagination (N/A cho hồi quy consumer trên mobile)](evidence/followup2-2026-12-21/f07-pagination-consumers/390x844/01-attendance-mobile-no-pagination.png)
+
+*Hình f07-pagination-consumers — Mobile 390×844 — `01-attendance-mobile-no-pagination.png`: Attendance mobile dùng card tabs, không render app-pagination (N/A cho hồi quy consumer trên mobile).*
+
+![Hình f07-pagination-consumers — Mobile 390×844 — 01-catalog-admin-footer.png: Mobile — Catalog admin dùng app-pagination (trái–phải); đổi kích thước trang 20 (QA_S22_TYPE, 'Tổng: 1 bản ghi') (2 dòng trái/dưới, trọn trong main/viewport, host full-width)](evidence/followup2-2026-12-21/f07-pagination-consumers/390x844/01-catalog-admin-footer.png)
+
+*Hình f07-pagination-consumers — Mobile 390×844 — `01-catalog-admin-footer.png`: Mobile — Catalog admin dùng app-pagination (trái–phải); đổi kích thước trang 20 (QA_S22_TYPE, 'Tổng: 1 bản ghi') (2 dòng trái/dưới, trọn trong main/viewport, host full-width).*
+
+![Hình f07-pagination-consumers — Mobile 390×844 — 01-core-module-admin-footer.png: Mobile — Core module-admin dùng app-pagination (trái–phải, host full-width 1150px); bảng đã cuộn 70px (header sticky) (2 dòng trái/dưới, trọn trong main/viewport, host full-width)](evidence/followup2-2026-12-21/f07-pagination-consumers/390x844/01-core-module-admin-footer.png)
+
+*Hình f07-pagination-consumers — Mobile 390×844 — `01-core-module-admin-footer.png`: Mobile — Core module-admin dùng app-pagination (trái–phải, host full-width 1150px); bảng đã cuộn 70px (header sticky) (2 dòng trái/dưới, trọn trong main/viewport, host full-width).*
+
+![Hình f07-pagination-consumers — Mobile 390×844 — 01-core-sample-records-footer.png: Mobile — Core sample-records dùng app-pagination (trái–phải) (2 dòng trái/dưới, trọn trong main/viewport, host full-width)](evidence/followup2-2026-12-21/f07-pagination-consumers/390x844/01-core-sample-records-footer.png)
+
+*Hình f07-pagination-consumers — Mobile 390×844 — `01-core-sample-records-footer.png`: Mobile — Core sample-records dùng app-pagination (trái–phải) (2 dòng trái/dưới, trọn trong main/viewport, host full-width).*
+
+![Hình f07-pagination-consumers — Mobile 390×844 — 01-doctpl-templates-footer.png: Mobile — Document-template templates dùng app-pagination (trái–phải); lọc phạm vi 'Hệ thống' (scope=SYSTEM, 'Tổng: 0 bản ghi') (2 dòng trái/dưới, trọn trong main/viewport, host full-width)](evidence/followup2-2026-12-21/f07-pagination-consumers/390x844/01-doctpl-templates-footer.png)
+
+*Hình f07-pagination-consumers — Mobile 390×844 — `01-doctpl-templates-footer.png`: Mobile — Document-template templates dùng app-pagination (trái–phải); lọc phạm vi 'Hệ thống' (scope=SYSTEM, 'Tổng: 0 bản ghi') (2 dòng trái/dưới, trọn trong main/viewport, host full-width).*
+
+
+#### 22.9.8. f08 — Retest `BUG-787` màn module cuộn được trên bundle cuối `ba0f7cc0…` (22 ảnh mới, 8.5)
+
+Thư mục: `evidence/followup2-2026-12-21/f08-module-scroll/` — 5 viewport (`1440x1000` 4 · `911x433` 1 · `840x700` 8 · `840x560` 4 · `390x844` 5 = 22 ảnh). Tất cả chụp mới trên bundle cuối `index.html` `ba0f7cc0…`, `workflow/main.js` `05a8d322…`, `form/main.js` `f6166014…`, `inventory/main.js` `e402d8f6…`; 22/22 unique md5, cross-dir md5 overlap 0; nhúng đầy đủ dưới đây (đúng 1 lần mỗi ảnh).
+
+##### f08-module-scroll — Desktop 840×700 (8 ảnh)
+
+![Hình f08-module-scroll — 840x700 — 01-employee-top-840x700.png: Employee 840×700 — trạng thái ban đầu (mount 632/706; phần phân trang dưới bị cắt 74px trước khi cuộn; sau fix mount `overflow-auto`)](evidence/followup2-2026-12-21/f08-module-scroll/840x700/01-employee-top-840x700.png)
+
+*Hình f08-module-scroll — 840x700 — 01-employee-top-840x700.png: Employee 840×700 — trạng thái ban đầu (mount 632/706; phần phân trang dưới bị cắt 74px trước khi cuộn; sau fix mount `overflow-auto`).*
+
+![Hình f08-module-scroll — 840x700 — 02-employee-table-bottom-840x700.png: Employee 840×700 — sau khi cuộn chuột hết 74/74px: dòng cuối bảng nhân viên + phân trang "Trang 1/1 · 1" hiển thị đầy đủ (Shadow DOM)](evidence/followup2-2026-12-21/f08-module-scroll/840x700/02-employee-table-bottom-840x700.png)
+
+*Hình f08-module-scroll — 840x700 — 02-employee-table-bottom-840x700.png: Employee 840×700 — sau khi cuộn chuột hết 74/74px: dòng cuối bảng nhân viên + phân trang "Trang 1/1 · 1" hiển thị đầy đủ (Shadow DOM).*
+
+##### f08-module-scroll — Desktop 840×560 (4 ảnh)
+
+![Hình f08-module-scroll — 840x560 — 03-employee-bottom-840x560.png: Employee 840×560 — sau khi cuộn 214/214px (mount 492/706): dòng cuối bảng nhân viên + phân trang hiển thị trong mount/viewport](evidence/followup2-2026-12-21/f08-module-scroll/840x560/03-employee-bottom-840x560.png)
+
+*Hình f08-module-scroll — 840x560 — 03-employee-bottom-840x560.png: Employee 840×560 — sau khi cuộn 214/214px (mount 492/706): dòng cuối bảng nhân viên + phân trang hiển thị trong mount/viewport.*
+
+##### f08-module-scroll — Mobile 390×844 (5 ảnh)
+
+![Hình f08-module-scroll — 390x844 — 04-employee-bottom-390x844.png: Employee 390×844 (mobile) — sau khi vuốt/chạm cuộn 92/92px (mount 735/827) tới cuối: dòng cuối bảng nhân viên + phân trang; overflow ngang 0](evidence/followup2-2026-12-21/f08-module-scroll/390x844/04-employee-bottom-390x844.png)
+
+*Hình f08-module-scroll — 390x844 — 04-employee-bottom-390x844.png: Employee 390×844 (mobile) — sau khi vuốt/chạm cuộn 92/92px (mount 735/827) tới cuối: dòng cuối bảng nhân viên + phân trang; overflow ngang 0.*
+
+##### f08-module-scroll — Desktop 840×700 (8 ảnh)
+
+![Hình f08-module-scroll — 840x700 — 05-office-ready-info-840x700.png: Office WebApp 840×700 — titlebar + nút "Thông tin" (x 750..819) và thanh trạng thái "Sẵn sàng" (y 668..685) hiển thị trong viewport; root khớp khung, không tràn ngang](evidence/followup2-2026-12-21/f08-module-scroll/840x700/05-office-ready-info-840x700.png)
+
+*Hình f08-module-scroll — 840x700 — 05-office-ready-info-840x700.png: Office WebApp 840×700 — titlebar + nút "Thông tin" (x 750..819) và thanh trạng thái "Sẵn sàng" (y 668..685) hiển thị trong viewport; root khớp khung, không tràn ngang.*
+
+##### f08-module-scroll — Desktop 840×560 (4 ảnh)
+
+![Hình f08-module-scroll — 840x560 — 06-office-workspace-bottom-840x560.png: Office WebApp 840×560 — workspace cuộn hết 52/52px; titlebar/"Thông tin"/"Sẵn sàng" vẫn hiển thị, không cắt, không tràn ngang](evidence/followup2-2026-12-21/f08-module-scroll/840x560/06-office-workspace-bottom-840x560.png)
+
+*Hình f08-module-scroll — 840x560 — 06-office-workspace-bottom-840x560.png: Office WebApp 840×560 — workspace cuộn hết 52/52px; titlebar/"Thông tin"/"Sẵn sàng" vẫn hiển thị, không cắt, không tràn ngang.*
+
+##### f08-module-scroll — Mobile 390×844 (5 ảnh)
+
+![Hình f08-module-scroll — 390x844 — 07-office-mobile-390x844.png: Office WebApp 390×844 (mobile) — root 374×735 khớp khung; "Sẵn sàng" hiển thị; nút "Thông tin" ẩn theo CSS mobile hiện có; overflow 0](evidence/followup2-2026-12-21/f08-module-scroll/390x844/07-office-mobile-390x844.png)
+
+*Hình f08-module-scroll — 390x844 — 07-office-mobile-390x844.png: Office WebApp 390×844 (mobile) — root 374×735 khớp khung; "Sẵn sàng" hiển thị; nút "Thông tin" ẩn theo CSS mobile hiện có; overflow 0.*
+
+##### f08-module-scroll — Desktop 840×560 (4 ảnh)
+
+![Hình f08-module-scroll — 840x560 — 08-workflow-table-bottom-840x560.png: Workflow 840×560 — `main.op-wf-main` 226/463 cuộn hết 237/237; vùng bảng 254/254 (trước fix 17px) hiển thị đầy đủ nội dung + tab](evidence/followup2-2026-12-21/f08-module-scroll/840x560/08-workflow-table-bottom-840x560.png)
+
+*Hình f08-module-scroll — 840x560 — 08-workflow-table-bottom-840x560.png: Workflow 840×560 — `main.op-wf-main` 226/463 cuộn hết 237/237; vùng bảng 254/254 (trước fix 17px) hiển thị đầy đủ nội dung + tab.*
+
+##### f08-module-scroll — Desktop 840×700 (8 ảnh)
+
+![Hình f08-module-scroll — 840x700 — 09-workflow-builder-bottom-840x700.png: Workflow builder (Thiết kế) 840×700 — `.op-wf-tab` 326/1067 cuộn hết 741/741 tới phần "Mã bước/Loại bước/Bước kế tiếp/JSON nâng cao"](evidence/followup2-2026-12-21/f08-module-scroll/840x700/09-workflow-builder-bottom-840x700.png)
+
+*Hình f08-module-scroll — 840x700 — 09-workflow-builder-bottom-840x700.png: Workflow builder (Thiết kế) 840×700 — `.op-wf-tab` 326/1067 cuộn hết 741/741 tới phần "Mã bước/Loại bước/Bước kế tiếp/JSON nâng cao".*
+
+##### f08-module-scroll — Desktop 840×560 (4 ảnh)
+
+![Hình f08-module-scroll — 840x560 — 10-form-table-bottom-840x560.png: Form 840×560 — `main.op-form-main` 226/435 cuộn hết 209/209 + vùng bảng `#form-screen-scroll-1` 254/411 cuộn hết 157/157; dòng cuối bảng biểu mẫu hiển thị](evidence/followup2-2026-12-21/f08-module-scroll/840x560/10-form-table-bottom-840x560.png)
+
+*Hình f08-module-scroll — 840x560 — 10-form-table-bottom-840x560.png: Form 840×560 — `main.op-form-main` 226/435 cuộn hết 209/209 + vùng bảng `#form-screen-scroll-1` 254/411 cuộn hết 157/157; dòng cuối bảng biểu mẫu hiển thị.*
+
+##### f08-module-scroll — Desktop 840×700 (8 ảnh)
+
+![Hình f08-module-scroll — 840x700 — 11-form-builder-bottom-840x700.png: Form builder (Thiết kế) 840×700 — `.op-form-tab` 326/2328 cuộn hết 2002/2002 tới khối "Bố cục cột, hàng & responsive mobile" / "Ảnh xa dữ liệu thực thể"](evidence/followup2-2026-12-21/f08-module-scroll/840x700/11-form-builder-bottom-840x700.png)
+
+*Hình f08-module-scroll — 840x700 — 11-form-builder-bottom-840x700.png: Form builder (Thiết kế) 840×700 — `.op-form-tab` 326/2328 cuộn hết 2002/2002 tới khối "Bố cục cột, hàng & responsive mobile" / "Ảnh xa dữ liệu thực thể".*
+
+![Hình f08-module-scroll — 840x700 — 12-attendance-840x700.png: Attendance 840×700 — màn desktop hiển thị đủ, vùng cuộn main/tab hoạt động, không cắt/không tràn ngang](evidence/followup2-2026-12-21/f08-module-scroll/840x700/12-attendance-840x700.png)
+
+*Hình f08-module-scroll — 840x700 — 12-attendance-840x700.png: Attendance 840×700 — màn desktop hiển thị đủ, vùng cuộn main/tab hoạt động, không cắt/không tràn ngang.*
+
+![Hình f08-module-scroll — 840x700 — 13-catalog-840x700.png: Catalog 840×700 — màn danh mục hiển thị đủ, không cắt/không tràn ngang](evidence/followup2-2026-12-21/f08-module-scroll/840x700/13-catalog-840x700.png)
+
+*Hình f08-module-scroll — 840x700 — 13-catalog-840x700.png: Catalog 840×700 — màn danh mục hiển thị đủ, không cắt/không tràn ngang.*
+
+##### f08-module-scroll — Mobile 390×844 (5 ảnh)
+
+![Hình f08-module-scroll — 390x844 — 14-document-template-390x844.png: Document-template 390×844 (mobile) — màn danh sách mẫu + bảng cuộn ngang trong khung, không cắt, overflow 0](evidence/followup2-2026-12-21/f08-module-scroll/390x844/14-document-template-390x844.png)
+
+*Hình f08-module-scroll — 390x844 — 14-document-template-390x844.png: Document-template 390×844 (mobile) — màn danh sách mẫu + bảng cuộn ngang trong khung, không cắt, overflow 0.*
+
+##### f08-module-scroll — Desktop 840×700 (8 ảnh)
+
+![Hình f08-module-scroll — 840x700 — 15-in-app-notification-840x700.png: In-app-notification 840×700 — màn thông báo hiển thị đủ, có vùng cuộn dọc khi nội dung vượt khung](evidence/followup2-2026-12-21/f08-module-scroll/840x700/15-in-app-notification-840x700.png)
+
+*Hình f08-module-scroll — 840x700 — 15-in-app-notification-840x700.png: In-app-notification 840×700 — màn thông báo hiển thị đủ, có vùng cuộn dọc khi nội dung vượt khung.*
+
+##### f08-module-scroll — Mobile 390×844 (5 ảnh)
+
+![Hình f08-module-scroll — 390x844 — 16-org-structure-390x844.png: Org-structure 390×844 (mobile) — màn cơ cấu tổ chức hiển thị đủ, vùng cuộn dọc hoạt động, overflow 0](evidence/followup2-2026-12-21/f08-module-scroll/390x844/16-org-structure-390x844.png)
+
+*Hình f08-module-scroll — 390x844 — 16-org-structure-390x844.png: Org-structure 390×844 (mobile) — màn cơ cấu tổ chức hiển thị đủ, vùng cuộn dọc hoạt động, overflow 0.*
+
+##### f08-module-scroll — Desktop 911×433 (1 ảnh)
+
+![Hình f08-module-scroll — 911x433 — 17-inventory-stock-footer-911x433.png: Regression inventory 911×433 — bảng Tồn kho cuộn 80px (header sticky); footer y 374..420 (h46) trọn main/viewport, trái–phải cùng hàng (gap 243), vùng bảng 127/1890](evidence/followup2-2026-12-21/f08-module-scroll/911x433/17-inventory-stock-footer-911x433.png)
+
+*Hình f08-module-scroll — 911x433 — 17-inventory-stock-footer-911x433.png: Regression inventory 911×433 — bảng Tồn kho cuộn 80px (header sticky); footer y 374..420 (h46) trọn main/viewport, trái–phải cùng hàng (gap 243), vùng bảng 127/1890.*
+
+##### f08-module-scroll — Desktop 1440×1000 (4 ảnh)
+
+![Hình f08-module-scroll — 1440x1000 — 18-inventory-stock-footer-1440x1000.png: Regression inventory 1440×1000 — footer y 929..987 (h58) trọn main/viewport, dàn trái–phải (gap 772), vùng bảng 548/1890 (không double scrollbar)](evidence/followup2-2026-12-21/f08-module-scroll/1440x1000/18-inventory-stock-footer-1440x1000.png)
+
+*Hình f08-module-scroll — 1440x1000 — 18-inventory-stock-footer-1440x1000.png: Regression inventory 1440×1000 — footer y 929..987 (h58) trọn main/viewport, dàn trái–phải (gap 772), vùng bảng 548/1890 (không double scrollbar).*
+
+![Hình f08-module-scroll — 1440x1000 — 19-inventory-warehouse-map-tiles-1440x1000.png: Regression bản đồ 1440×1000 — drawer Tạo kho mới (không lưu): tile Esri thật 6/6 (`server.arcgisonline.com`), attribution text không link, 0 `target="_blank"`, 0 link OSM](evidence/followup2-2026-12-21/f08-module-scroll/1440x1000/19-inventory-warehouse-map-tiles-1440x1000.png)
+
+*Hình f08-module-scroll — 1440x1000 — 19-inventory-warehouse-map-tiles-1440x1000.png: Regression bản đồ 1440×1000 — drawer Tạo kho mới (không lưu): tile Esri thật 6/6 (`server.arcgisonline.com`), attribution text không link, 0 `target="_blank"`, 0 link OSM.*
+
+![Hình f08-module-scroll — 1440x1000 — 20-inventory-context-menu-open-1440x1000.png: Regression context menu 1440×1000 — bấm nút `...` dòng kho QA5-GRID-780132, menu giữ mở sau 1,1s: 6 mục, focus "Xem chi tiết", rect 160×166 trong viewport](evidence/followup2-2026-12-21/f08-module-scroll/1440x1000/20-inventory-context-menu-open-1440x1000.png)
+
+*Hình f08-module-scroll — 1440x1000 — 20-inventory-context-menu-open-1440x1000.png: Regression context menu 1440×1000 — bấm nút `...` dòng kho QA5-GRID-780132, menu giữ mở sau 1,1s: 6 mục, focus "Xem chi tiết", rect 160×166 trong viewport.*
+
+![Hình f08-module-scroll — 1440x1000 — 21-inventory-drawer-tab-locations-1440x1000.png: Regression zero-reload drawer 1440×1000 — mở drawer kho + đổi tab "Không gian & vị trí" (lưới 6 ô): delta request list = 0 (0/0); URL `?drawer=warehouse&id=…&tab=locations&zone=…`](evidence/followup2-2026-12-21/f08-module-scroll/1440x1000/21-inventory-drawer-tab-locations-1440x1000.png)
+
+*Hình f08-module-scroll — 1440x1000 — 21-inventory-drawer-tab-locations-1440x1000.png: Regression zero-reload drawer 1440×1000 — mở drawer kho + đổi tab "Không gian & vị trí" (lưới 6 ô): delta request list = 0 (0/0); URL `?drawer=warehouse&id=…&tab=locations&zone=…`.*
+
+##### f08-module-scroll — Mobile 390×844 (5 ảnh)
+
+![Hình f08-module-scroll — 390x844 — 22-inventory-stock-mobile-390x844.png: Regression inventory mobile 390×844 — bảng Tồn kho cuộn 180px (header sticky), footer 2 dòng trọn main/viewport; overflow 0, touch dưới 40px = 0](evidence/followup2-2026-12-21/f08-module-scroll/390x844/22-inventory-stock-mobile-390x844.png)
+
+*Hình f08-module-scroll — 390x844 — 22-inventory-stock-mobile-390x844.png: Regression inventory mobile 390×844 — bảng Tồn kho cuộn 180px (header sticky), footer 2 dòng trọn main/viewport; overflow 0, touch dưới 40px = 0.*
+
+
+---
+
+---
+### 22.10. Check-docs, scope check, secret scan và verdict cuối
+
+- **Cập nhật bản 8.5 (2026-12-21):** check-docs sau cập nhật 8.5 → `EXIT 0 — markdownFiles=249, checkedLinks=4926, checkedItems=889, checkedDocumentIds=202, errors=[] (0 lỗi)`; scope 8.5: `TR-S13-001` (8.4 → 8.5), `TP-S13-001` (5.3 → 5.4), `evidence/followup2-2026-12-21/f08-module-scroll/**` (22 PNG mới; 157 ảnh cũ không sửa), `BUG-787` (Verified — Done), `BUG-781..786` (tham chiếu 8.5 nhẹ), `TASK-787`, `00_HANDOFF-S13-FOLLOWUP2-QA.md` §5; kiểm evidence 8.5: **179 PNG** trong `followup2-2026-12-21/` (157 cũ không đổi + 22 f08 mới), 164 md5 duy nhất, 14 nhóm trùng nội bộ của 157 ảnh cũ, 0 nhóm liên quan ảnh mới, **cross-dir md5 overlap = 0** (1,507 PNG + 81 file ngoài thư mục), 22/22 ảnh f08 đúng kích thước viewport/đủ chữ ký PNG, 0 non-PNG/corrupt (§24.7). Verdict 8.5: **Pass phạm vi follow-up 2** — `BUG-787` Verified — Done, 7/7 bug `BUG-781..787` Verified — Done; 140 dòng matrix: 139 Pass / 0 Fail / 1 N/A; 145 bước tab/subpage: 128 Pass / 0 Fail / 17 Not Run; 22 ca chuyên biệt Pass; 1 OBS-8 ghi §24.8. Chi tiết đầy đủ §24.
+
+- **Check-docs (QA chạy thật, 2026-12-21 bản 8.4, sau khi cập nhật TR/TP/bug/TASK/handoff):** lệnh `node .agents/skills/sdlc-workflow/scripts/check-docs.mjs docs/sprints/sprint_13_plugin_inventory docs/06_user_guides/sprint_13_inventory_user_guide.md` (từ `D:/Projects/open-erp`) → EXIT 0 — markdownFiles=247, checkedLinks=4860, checkedItems=888, checkedDocumentIds=201, errors=[] (0 lỗi) (chi tiết log tạm `.tmp/s13-followup2-qa/check-docs.log`, không commit). Bản 8.3 (lịch sử): `EXIT 0 — markdownFiles=245, checkedLinks=4822, checkedItems=887, checkedDocumentIds=200, errors=[] (0 lỗi)`.
+- **Scope check (8.4):** QA chỉ sửa trong write scope: `08_testing/01_TR-S13-001_inventory_acceptance.md` (8.3 → 8.4), `08_testing/01_TP-S13-001_inventory_test_plan.md` (5.2 → 5.3), `08_testing/evidence/followup2-2026-12-21/**` (chụp lại 149 ảnh + thêm 8 ảnh `BUG-786` = 157 PNG; không sửa/xóa thư mục evidence cũ), `07_items/BUG-786` (Verified — Done), `07_items/BUG-781..785` (ghi nhận 8.4 nhẹ), `07_items/TASK-787`, `07_items/00_HANDOFF-S13-FOLLOWUP2-QA.md` §5; script/log tạm trong `.tmp/s13-followup2-qa/` (không commit). **Không sửa** code, rules, template, guides, reading guide, REV, evidence cũ; **không commit/push**; không tạo TR thứ hai.
+- **Kiểm evidence 8.4 (`verify-84.json`, `png-dims.json`):** **157/157 PNG** tồn tại thật, mỗi ảnh nhúng đúng 1 lần trong §22.9 (đường dẫn tương đối `evidence/followup2-2026-12-21/...`); 0 ảnh trùng tên/thư mục cũ; 0 non-PNG/corrupt; 0 file có mtime trước thời điểm chụp lại; 0 file evidence ngoài thư mục mới bị sửa sau khi bắt đầu chụp lại; **142 md5 duy nhất**; 14 nhóm (29 file) trùng md5 trong thư mục mới do cùng trạng thái UI; **cross-dir md5 overlap = 0**; 12/12 file từng trùng md5 evidence cũ ở 8.3 đã đổi md5 (bảng §23.4); 157/157 ảnh đúng kích thước viewport.
+- **Secret scan văn bản mới:** 0 JWT/refresh token/access token/hash/password trong nội dung thêm mới/ảnh mới (trạng thái sau đăng nhập chỉ hiển thị email trên topbar); không in token ra log/JSON kết quả.
+- **Verdict QA bản 8.4:** **Pass — phạm vi follow-up 2** (6/6 bug `BUG-781..786` Verified — Done; 0 Fail; 0 Critical/High mở trong phạm vi; 118/121 bước Pass, 0 Observed, 3 Not Run ghi rõ; retest `BUG-786` 6/6 tổ hợp Pass; 157 ảnh mới 100% chụp lại trên bundle cuối, cross-dir md5 0; backend/i18n/static 8.3 giữ nguyên; check-docs đạt). QA không tự ký thay PM/khách hàng; customer/reviewer Pending; PM gate `TASK-788`/`REV-S13-008` dự kiến. Bản 8.3 (lịch sử): verdict Pass phạm vi follow-up 2 (5/5 bug, 117/121 bước, 149 ảnh, bundle `0cea61c5…`).
+
+---
+
+## 23. Addendum 8.4 — retest `BUG-786` + chụp lại toàn bộ ảnh follow-up 2 trên bundle cuối (2026-12-21) — LỊCH SỬ (bản 8.4; bản 8.5 hiện hành tại §24)
+
+> **Bản 8.4 (LỊCH SỬ — 2026-12-21; addendum bổ sung cho §22; bản 8.5 hiện hành tại §24):** QA retest `BUG-786` (Medium, `Fixed — chờ QA retest` 0.2) trên **bundle cuối** `e402d8f6950677a31ccc25fa029ea2f7` — **Pass 6/6 tổ hợp** (kho & SKU × Desktop `1440×1000`, `840×700` + Mobile `390×844`) → **`BUG-786` Verified — Done**, **6/6 bug `BUG-781..786` Verified — Done**; đồng thời **chụp lại toàn bộ 157 ảnh** trong `08_testing/evidence/followup2-2026-12-21/` từ bundle cuối (thay 12 ảnh trùng md5 evidence cũ bằng trạng thái UI hợp lệ khác biệt, thêm 8 ảnh `BUG-786`) — **cross-dir md5 overlap = 0**; 7 flow `F01..F07` 121 bước: **118 Pass / 0 Fail / 0 Observed / 3 Not Run**; verdict 8.4 **Pass phạm vi follow-up 2** (QA không tự ký thay PM/khách hàng; customer/reviewer Pending).
+
+### 23.1. Baseline, đối chiếu md5 bundle cuối, môi trường và dữ liệu additive
+
+- **Thời điểm:** 2026-12-21 (06:14Z bắt đầu baseline → kết thúc chụp lại 06:35Z; giờ local SEAST +07). **Git:** branch `feat/sprint-13-rework4-inventory`, HEAD `a68f7244a3922bd5b2e317740e3a6d588665dcc2` + working tree (Dev sửa `BUG-786` trong 2 file shared context-menu + toàn bộ fix gói 1/2 chưa commit); QA không sửa code/không commit/push. **Không reset/xóa DB/Redis/volume/container.**
+- **Hạ tầng:** 4 container healthy: `openerp-web` :8080, `openerp-backend` :8088, `openerp-postgres-primary` :5432, `openerp-redis` :6379; `GET http://localhost:8080/healthz` = **200**; `GET http://localhost:8088/q/health/ready` = **200**; PostgreSQL/Redis thật (không H2/mock DB).
+- **Tenant/tài khoản:** tenant `qa-s22-demo` (`28482da4-16b0-4c2f-8f3f-f0f2cc9a8c78`); **6/6 tài khoản QA local đăng nhập thật `HTTP 200` `AUTH_LOGIN_SUCCESS`** (không ghi token; nguồn `.tmp/s13-followup2-qa/baseline-84.json`). Map-config V2: HTTP 200 `INV_MAP_CONFIG_SUCCESS`, tile Esri ArcGIS World Street Map `{z}/{y}/{x}`, Photon `https://photon.komoot.io/api/`, `max_zoom=19`, `geocoder_enabled=true`.
+
+**Đối chiếu md5 served == local trên bundle cuối (`.tmp/s13-followup2-qa/baseline-84.json`, kiểm trước khi test/chụp ảnh):**
+
+| Asset | md5 served | md5 local | Bytes | Khớp |
+| :--- | :--- | :--- | :--- | :--- |
+| `/modules/inventory/main.js` | `e402d8f6950677a31ccc25fa029ea2f7` | `e402d8f6950677a31ccc25fa029ea2f7` | 1,168,964 | **Có** (8.3: `0cea61c5…`) |
+| `/index.html` | `4f02624c3626e292a6feb3c1df0751ac` | `4f02624c3626e292a6feb3c1df0751ac` | 13,458 | **Có** (8.3: `18ef4ad9…`) |
+| `/modules/inventory/i18n/vi.json` | `ff0a5290dfc4fe1460f0290f176b229b` | `ff0a5290dfc4fe1460f0290f176b229b` | 71,971 | **Có** |
+| `/styles-SY2HTSRP.css` | `6c2c848a577e17b2b7ae8bf1f3ae91b7` | `6c2c848a577e17b2b7ae8bf1f3ae91b7` | 72,164 | **Có** |
+| `/chunk-DBIZm_dH.js` (settings) | `ae308741adbda4d95e787e2a9ffaecfa` | `ae308741adbda4d95e787e2a9ffaecfa` | 9,370 | **Có** |
+| `/chunk-BxMWT2BN.js` (pagination) | `44266f8b4b2f6c246c8abd604a7e97d6` | `44266f8b4b2f6c246c8abd604a7e97d6` | 167,490 | **Có** |
+| 11 chunk/entry còn lại trong `index.html` | khớp từng file | khớp từng file | — | **Có (11/11)** |
+| `/modules/inventory/styles.css` | `8b60ed974d187921680d3a0168974446` | `7d9ef61f2f946795d3851ceeef32de6e` | 136,688 / 142,491 | **Khác** do quét Tailwind host/Docker; đã kiểm marker (`max-height:640px`, `inventory-dv-toolbar`, `inventory-warehouse-context`, `6rem`/`7.5rem`, `overflow-y:auto`, 0 selector `#id`) |
+| 10/10 module bundles `/modules/<key>/main.js` | khớp 10/10 | khớp 10/10 | — | **Có** (inventory `e402d8f6…`, catalog `582e1fc8…`, org-structure `d1726b0d…`, employee `d53058a9…`, form `8ec68ab4…`, workflow `c0926b01…`, attendance `725c09e7…`, document-template `114ed3b9…`, in-app-notification `4df4dc1b…`, office-webapp `b110105e…`) |
+
+- **Marker bundle cuối:** `inventory/main.js` có `preventScroll` (fix `BUG-786`), `inventory-warehouse-map-pick-hint`, `inventory-warehouse-map-readonly-hint`, `read_only_hint`, `Photon`, `parseSearchResults`, `inset-x-0`; 0 `openstreetmap.org/copyright`; settings chunk có `settings-layout-nav-2`, `md:flex-row`, `md:hidden`, `md:w-64`, 0 `lg:flex-row`; core CSS có đủ utility `md:` (0 `lg:w-64`/`lg:w-12`, 1 `lg:flex-row` platform layout).
+- **Dữ liệu trước → sau 8.4 (API thật, `baseline-84.json` / `after-84.json`):** kho **44 → 46** (+2), SKU 114 (không đổi), lots 39 (không đổi), audit **687 → 690** (+3 = 2 tạo kho F03 + 1 lần lưu sửa kho F04). 2 kho additive 8.4 (ACTIVE, lat `21.028333`, lng `105.854041`, địa chỉ `Hà Nội, Việt Nam`): `QA6-MAP-F2D-202612210619` (`68119f0b-7dd2-4f6b-a812-b694cd09ff20`) và `QA6-MAP-F2M-202612210619` (`2fb772f9-8615-4251-8a85-687775d59a99`); 3 kho additive 8.3 (`QA6-MAP-F2D-202612210459`, `QA6-MAP-F2D-202612210500`, `QA6-MAP-F2M-202612210500`) giữ nguyên — tổng 5 kho `QA6-MAP-*` trong DB QA local. Không reset/xóa DB/Redis/volume; `BUG-786` retest 0 request ghi dữ liệu.
+
+### 23.2. Lệnh / script đã chạy thật (đều trong `.tmp/s13-followup2-qa/`, không commit)
+
+| Bước | Script / lệnh | Kết quả |
+| :--- | :--- | :--- |
+| Baseline + md5 + data | `node baseline-84.mjs` → `baseline-84.json` | OK (số liệu §23.1) |
+| F01 | `node run-f01.mjs` → `f01-results.json`, `f01-84.log` | 14 Pass / 0 Fail; 16 ảnh |
+| F02 | `node run-f02.mjs` → `f02-results.json`, `f02-84.log` | 29 Pass / 0 Fail; 28 ảnh (390×844 stock/skus cuộn 120px, sticky header) |
+| F03 | `node run-f03.mjs` → `f03-results.json`; `node refix-shots.mjs` → `refix-shots.json` | 17 Pass / 0 Fail; 19 ảnh; tạo 2 kho additive 8.4 |
+| F04 | `node run-f04.mjs` → `f04-results.json`, `f04-84.log` | 21 Pass / 0 Fail (gồm `regression-row-menu-button-desktop` Pass); 31 ảnh |
+| Retest `BUG-786` | `node run-bug786.mjs` → `bug786-results.json`, `bug786-84-run4.log` | 6/6 Pass; 8 ảnh |
+| F05 | `node run-f05.mjs` → `f05-results.json`, `f05-84.log` | 16 Pass / 0 Fail; 26 ảnh |
+| F06 | `node run-f06.mjs` → `f06-results.json`, `f06-84.log` | 9 Pass / 0 Fail; 16 ảnh |
+| F07 | `node run-f07.mjs` → `f07-results.json`, `f07-84.log` | 12 Pass / 3 Not Run / 0 Fail; 13 ảnh |
+| Kiểm evidence | `node verify-84.mjs` → `verify-84.json`; `node png-dims.mjs` → `png-dims.json` | 157 PNG; 142 md5 duy nhất; cross-dir overlap 0; 0 lỗi; 157/157 đúng viewport |
+| Dữ liệu sau chạy | `node after-84.mjs` → `after-84.json` | kho 46 / SKU 114 / lots 39 / audit 690 |
+
+**Ghi nhận thay đổi script QA để 12 ảnh không trùng md5 evidence cũ (không giả ảnh, chỉ chọn trạng thái UI hợp lệ):** F02 chụp 390×844 stock/skus sau khi cuộn bảng 120px (header sticky, footer trọn); F03 dùng code additive mới `QA6-MAP-*-202612210619`; F04 thay bước Observed bằng regression nút `...` + `run-bug786.mjs` chụp 8 ảnh; F06 cuộn bảng SKU/tồn kho 150px, mở drawer phiếu nhập thứ 3 `PN-8BA28CA7` (Đã ghi sổ) và kỳ tháng `10/2026` (thứ 2); F07 catalog chọn 20 dòng/trang, module-admin 1440 lọc `q=inventory` / 390 cuộn 70px, sample-records 1440 cuộn 200px / page 2 cuộn 100px, doctpl lọc phạm vi `scope=SYSTEM`.
+
+### 23.3. Retest `BUG-786` — kết quả theo viewport/màn (bundle cuối `e402d8f6…`)
+
+**Script:** `node .tmp/s13-followup2-qa/run-bug786.mjs` (Playwright Chromium, V2 `qa4-v2@example.com`, selector `#id` ổn định: `#inventory-warehouse-row-menu-4ef33425-…`, `#inventory-sku-row-menu-60975053-…`, `#inventory-context-menu`, `#inventory-<host>-context-menu-*`). **6/6 tổ hợp Pass:**
+
+| Viewport | Màn / dòng | Mở bằng nút `...` — giữ mở | Vị trí menu | Mục / focus | Cuộn nội bộ panel | Arrow / Escape / click ngoài | Xem chi tiết → drawer | Đóng drawer / cuộn nền / chuột phải | Console / write | Kết quả |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `1440×1000` | Kho `QA5-GRID-780132` (`4ef33425-…`) | Mở ~116 ms; visible tại 120/650/1300 ms; 1 transition, 0 ẩn | Rect 160×166 tại x=1238..1398, y=658..824; nút x=1393..1423 → lật trái, lệch 5px, trong viewport; `elementFromPoint` trúng menu | 6/6 mục (`view-detail`, `edit`, `toggle-status`, `filter-value`, `audit`, `columns`); focus `view-detail` | Không tràn (164/164) → scroll event trên panel: giữ mở | ArrowDown → `edit`; Escape đóng, focus về nút; click tiêu đề đóng | `?drawer=warehouse&id=4ef33425-…&tab=info`, mã `QA5-GRID-780132`; đóng về `/warehouses` | Cuộn nền 531→571 đóng; chuột phải 6 mục, giữ mở 650 ms, Escape đóng; 0 cuộn bảng khi mở/đóng | 0 console/pageerror; 0 write | **Pass** |
+| `1440×1000` | SKU `QA-S22-SKU` (`60975053-…`) | Mở ~125 ms; giữ mở >1,3 s | Rect 160×192 tại x=1238..1398, y=357..549; trong viewport; hit trúng menu | 7/7 mục (thêm `view-card`); focus `view-detail` | Không tràn (190/190) → synthetic scroll trên panel: giữ mở | ArrowDown → `edit`; Escape đóng, focus về nút; click tiêu đề đóng | `?drawer=sku&id=60975053-…`, tên `Sản phẩm QA S22`; đóng về `/skus` | Cuộn nền 0→40 đóng; chuột phải 7 mục, giữ mở 650 ms; 0 cuộn bảng | 0 console/pageerror; 0 write | **Pass** |
+| `390×844` | Kho `QA5-GRID-780132` | Mở ~118 ms; giữ mở >1,3 s | Bottom sheet 374×249 tại x=8..382, y=587..836 (đáy = đáy host `app-module-screen-host`, cách mép màn hình 8px theo layout mobile); ≤70vh; hit trúng menu | 6/6 mục; focus `view-detail` | Không tràn (248/248) → synthetic scroll trên panel: giữ mở | ArrowDown → `edit`; Escape đóng, focus về nút; click tiêu đề đóng | `?drawer=warehouse&id=4ef33425-…&tab=info`, mã `QA5-GRID-780132`; đóng về `/warehouses` | Cuộn nền 993→1033 đóng; chuột phải 6 mục, giữ mở 650 ms; 0 cuộn bảng | 0 console/pageerror; 0 write | **Pass** |
+| `390×844` | SKU `QA-S22-SKU` | Mở ~194 ms; giữ mở >1,3 s | Bottom sheet 374×289 tại x=8..382, y=547..836; ≤70vh; hit trúng menu | 7/7 mục; focus `view-detail` | Không tràn (288/288) → synthetic scroll trên panel: giữ mở | ArrowDown → `edit`; Escape đóng, focus về nút; click tiêu đề đóng | `?drawer=sku&id=60975053-…`, tên `Sản phẩm QA S22`; đóng về `/skus` | Cuộn nền 0→40 đóng; chuột phải 7 mục, giữ mở 650 ms; 0 cuộn bảng | 0 console/pageerror; 0 write | **Pass** |
+| `840×700` | Kho `QA5-GRID-780132` | Mở ~94 ms; giữ mở >1,3 s | Rect 160×166 tại x=638..798, y=403..569 (lật trái + lên so với nút x=793..823, y=542..564; lệch 5px; trong viewport 840×700); hit trúng menu | 6/6 mục; focus `view-detail` | Không tràn (164/164) → synthetic scroll trên panel: giữ mở | ArrowDown → `edit`; Escape đóng, focus về nút; click tiêu đề đóng | `?drawer=warehouse&id=4ef33425-…&tab=info`, mã `QA5-GRID-780132`; đóng về `/warehouses` | Cuộn nền 736→776 đóng; chuột phải 6 mục, giữ mở 650 ms; 0 cuộn bảng | 0 console/pageerror; 0 write | **Pass** |
+| `840×700` | SKU `QA-S22-SKU` | Mở ~132 ms; giữ mở >1,3 s | Rect 160×192 tại x=638..798, y=430..622 (lật trái, lệch 5px; trong viewport); hit trúng menu | 7/7 mục; focus `view-detail` | Không tràn (190/190) → synthetic scroll trên panel: giữ mở | ArrowDown → `edit`; Escape đóng, focus về nút; click tiêu đề đóng | `?drawer=sku&id=60975053-…`, tên `Sản phẩm QA S22`; đóng về `/skus` | Cuộn nền 0→40 đóng; chuột phải 7 mục, giữ mở 650 ms; 0 cuộn bảng | 0 console/pageerror; 0 write | **Pass** |
+
+- **Ảnh nghiệm thu mới (8 ảnh, nhúng đủ §22.9.4):** desktop `f04-list-reload/1440x1000/23-row-menu-button-open.png`, `24-row-menu-button-detail.png`, `25-sku-row-menu-button-open.png`, `26-sku-row-menu-button-detail.png`; mobile `f04-list-reload/390x844/10-row-menu-button-open-mobile.png`, `11-row-menu-button-detail-mobile.png`, `12-sku-row-menu-button-open-mobile.png`, `13-sku-row-menu-button-detail-mobile.png`. Cũng đã cập nhật bước regression trong `run-f04.mjs` (`regression-row-menu-button-desktop` Pass: 6 mục, focus `view-detail`, Escape về nút, scroll bảng 531→531).
+- **Kết luận:** **`BUG-786` Pass → Verified — Done** (Medium). Ghi chú kỹ thuật trung thực: (1) panel 6/7 mục không tràn nội dung ở các viewport đã kiểm nên nhánh "cuộn trong panel không đóng" được kiểm bằng sự kiện scroll phóng trên panel (`target=panel`) — cùng nhánh xử lý `panel.contains(target)` trong `context-menu.component.ts`; (2) desktop menu đặt sát nút nhưng lệch ~5px do chiều rộng panel lúc `afterRenderEffect` đo được 155px trước layout 160px — vẫn trong viewport, `elementFromPoint` trúng mục, mọi mục bấm được; (3) mobile bottom sheet nằm theo containing block `app-module-screen-host` (cách mép màn hình 8px theo layout mobile), trọn trong viewport. Không ảnh hưởng AC; không mở defect mới.
+
+### 23.4. Chụp lại toàn bộ ảnh follow-up 2 trên bundle cuối — 157 ảnh, cross-dir overlap 0
+
+- **Cách thực hiện:** backup thư mục 8.3 (149 ảnh) vào `.tmp/s13-followup2-qa/evidence-8.3-backup/` (ngoài repo, không commit); xóa 149 PNG cũ **trong phạm vi** `followup2-2026-12-21/`; chạy lại F01–F07 + retest `BUG-786` trên bundle cuối để tạo mới 100% ảnh; **không sửa/xóa** thư mục evidence cũ (`rework5-fix1-2026-12-19/`, `rework5-2026-12-19/`, `rework4-2026-12-18/`, `rework2-2026-12-16/`, …) — kiểm tra 0 file ngoài thư mục mới có mtime sau thời điểm bắt đầu chụp lại.
+- **Kết quả kiểm (`verify-84.json`, `png-dims.json`, log `verify-84`):**
+  - Tổng **157 PNG** (~15.52 MB), 7 thư mục flow; **0** file không phải PNG; **0** PNG lỗi signature/size; **0** file có mtime trước 06:17:03Z (đều tạo mới trong đợt chụp lại); **157/157** kích thước ảnh khớp viewport thư mục (1440×1000, 840×700, 911×433, 900×450, 860×440, 800×420, 390×420, 390×844, 900×800, 768×700).
+  - Phân bố: `f01-layout-menu` 16 · `f02-table-footer` 28 · `f03-warehouse-map` 19 · `f04-list-reload` 39 (31 F04 + 8 `BUG-786`) · `f05-e2e-desktop` 26 · `f06-e2e-mobile` 16 · `f07-pagination-consumers` 13 = **157** (tên file giữ nguyên như 8.3 + thêm 8 file mới; không đổi tên file cũ).
+  - **md5:** 157 file có **142 md5 duy nhất**; 14 nhóm (29 file) trùng md5 **trong nội bộ thư mục mới** do chụp cùng trạng thái UI (login/dashboard 1440 giữa F01/F05; cùng drawer giữa F04/F05: receipt/issue/transfer/stocktake/audit detail; F5/Back-Forward/back về cùng drawer; deep link/F5; cùng trang tồn kho 20 dòng trang 2 giữa F02/F06; f05 03–04 chụp liền kề; cùng drawer kho mobile giữa F04/F06) — không phải copy ảnh cũ.
+  - **Cross-directory overlap = 0:** không md5 nào của 157 ảnh trùng với **1,507 PNG** hiện có trong các thư mục evidence cũ (và cũng 0 trùng với 81 file không phải PNG ngoài thư mục mới).
+- **12 file từng trùng md5 evidence cũ ở 8.3 — đã chụp lại ở trạng thái UI hợp lệ khác biệt (12/12 md5 đổi, cross-dir 0):**
+
+| # | File trong `followup2-2026-12-21/` | md5 8.3 (cũ) | md5 8.4 (mới) | Trạng thái UI 8.4 |
+| :--- | :--- | :--- | :--- | :--- |
+| 1 | `f02-table-footer/390x844/01-skus-footer.png` | `34f4dbdc2b074bb692976c227db8059e` | `6e51bc03086f519cb62de1a3419f26c5` | Bảng SKU cuộn 120px (header sticky), footer 2 dòng trọn main |
+| 2 | `f02-table-footer/390x844/01-stock-footer.png` | `796d335b5bf840e02811dc161e324f08` | `7d1c65880789d066f3fa167c336e1e8f` | Bảng Tồn kho cuộn 120px (header sticky), footer 2 dòng trọn main |
+| 3 | `f06-e2e-mobile/390x844/04-skus-list-mobile.png` | `34f4dbdc2b074bb692976c227db8059e` | `d827514fe561d1345179b45726340494` | Danh sách SKU mobile sau khi cuộn bảng 150px (header sticky) |
+| 4 | `f06-e2e-mobile/390x844/08-stock-list-mobile.png` | `796d335b5bf840e02811dc161e324f08` | `b1e15c27e3bbc7455bc3b82895ff50af` | Danh sách Tồn kho mobile sau khi cuộn bảng 150px (header sticky) |
+| 5 | `f06-e2e-mobile/390x844/11-receipt-drawer-mobile.png` | `3cb240597b052cfc7253f5f2eb8a50bb` | `37e322a523e9ae6e2701dcc3ea44062f` | Drawer phiếu nhập `PN-8BA28CA7` (bản ghi thứ 3, Đã ghi sổ) |
+| 6 | `f06-e2e-mobile/390x844/13-period-drawer-mobile.png` | `4185e4ddddfc5ec1c187033aea7f3dcf` | `aa1f7a26fd5386ac1cc9178e7fc06e97` | Drawer kỳ kho kỳ (tháng) `10/2026` (bản ghi thứ 2) |
+| 7 | `f07-pagination-consumers/1440x1000/01-catalog-admin-footer.png` | `f9c57002e01c77d955ecd5fb9f27776d` | `ddbaa4a4644b6dde75bc2344224dba0b` | Catalog `QA_S22_TYPE` chọn 20 dòng/trang (`Tổng: 1 bản ghi`, Trang 1/1) |
+| 8 | `f07-pagination-consumers/1440x1000/01-core-sample-records-footer.png` | `6f662490f7c3a5e674726c6557e81c3b` | `b66cead8ccb04d099b9a6b303cfa18a7` | Sample-records cuộn bảng 200px (header sticky, Tổng: 128 bản ghi, Trang 1/2) |
+| 9 | `f07-pagination-consumers/1440x1000/02-core-sample-records-page2.png` | `9b230f4330c1cd401fd86476adebd8cd` | `8f7ab9bc914f37352ca0998b26eb37a0` | Trang 2/2 sau khi bấm Trang sau; cuộn bảng 100px |
+| 10 | `f07-pagination-consumers/390x844/01-catalog-admin-footer.png` | `a1d19e13ba6dc38b1aec9cc03a3b92cf` | `c90de197e02b542127b9a5cc0e18bdea` | Mobile — catalog chọn 20 dòng/trang, footer 2 dòng trọn main |
+| 11 | `f07-pagination-consumers/390x844/01-core-module-admin-footer.png` | `6bbc37b326a2057adfbcc2fcfbf98ca0` | `c0993a8d1d74dc4b9101fbd6aa3a75fa` | Mobile — module-admin cuộn bảng 70px (header sticky), footer 2 dòng trọn main |
+| 12 | `f07-pagination-consumers/390x844/01-doctpl-templates-footer.png` | `b60f25289999da4d7f6f792be270f56e` | `177d0ba87ebb595087672aeba2927dfe` | Mobile — doctpl lọc phạm vi `Hệ thống` (`scope=SYSTEM`, 0 mẫu), footer 2 dòng trọn main |
+
+- Hai file khác từng suýt trùng sau khi chụp lại lần đầu (`f07-pagination-consumers/1440x1000/01-core-module-admin-footer.png` và `01-doctpl-templates-footer.png`) đã được chụp lại với trạng thái hợp lệ tương ứng (module-admin lọc `q=inventory`; doctpl lọc `scope=SYSTEM`) để đảm bảo cross-dir overlap 0 — kiểm lại sau lần chạy F07 thứ hai.
+- Toàn bộ 157 ảnh được nhúng **đúng 1 lần** trong §22.9 (kiểm `157/157` đường dẫn tồn tại; xem §22.9 và §22.10).
+
+### 23.5. Kết quả F01–F07 trên bundle cuối (7 flow / 121 bước)
+
+| Flow | Bước | Kết quả | Ảnh | Ghi chú 8.4 |
+| :--- | :--- | :--- | :--- | :--- |
+| F01 layout/menu/mobile | 14 | **14 Pass / 0 Fail** | 16 | Không hồi quy `BUG-782` (rail 256px, menu + mục con, Role Matrix/settings 840px, mobile off-canvas) |
+| F02 footer đa viewport | 29 | **29 Pass / 0 Fail** | 28 | Không hồi quy `BUG-781`/`BUG-783`; 390×844 stock/skus chụp trạng thái cuộn 120px |
+| F03 bản đồ Leaflet | 17 | **17 Pass / 0 Fail** | 19 | Không hồi quy `BUG-784`; tạo `QA6-MAP-F2D-202612210619` / `QA6-MAP-F2M-202612210619`; tile Esri 6/6→12/12 desktop, 3/3→2/2 mobile; Photon 5 kết quả; lưu/F5/V1/offline Pass |
+| F04 request tracker + regression nút `...` | 21 | **21 Pass / 0 Fail** | 39 | Không hồi quy `BUG-785`: delta list 0 cho mọi thao tác drawer/tab/view/zone/ô/wizard/đóng; save-edit `+1`; audit/policy/audit-screen 0; lots/serials reload đúng; deep link/F5/Back/Forward đúng; `regression-row-menu-button-desktop` Pass; 8 ảnh `BUG-786` |
+| F05 end-to-end Desktop | 16 | **16 Pass / 0 Fail** | 26 | Danh sách kho 46 dòng; lọc `q=QA6-MAP-F2D-202612210619`; map 12/12; tồn kho trang 2/3; drawers/chứng từ/kỳ/audit/policy Pass |
+| F06 end-to-end Mobile | 9 | **9 Pass / 0 Fail** | 16 | Off-canvas/plugin nav/drawers; tồn kho trang 2/3; drawer phiếu nhập `PN-8BA28CA7`; drawer kỳ `10/2026`; audit context sheet nút 40px; 0 console.error |
+| F07 hồi quy consumer `app-pagination` | 15 | **12 Pass / 3 Not Run / 0 Fail** | 13 | core module-admin/sample-records/catalog/doctpl Pass; attendance desktop Pass, mobile N/A (Not Run); platform consumers Not Run (thiếu credential platform-admin); mobile Ionic roles Not Run (không serve trong web 4-container) |
+| **Tổng** | **121** | **118 Pass / 0 Fail / 0 Observed / 3 Not Run** | **157** | `BUG-786` retest chuyên biệt 6/6 Pass ngoài 121 bước |
+
+### 23.6. Check-docs, scope, secret scan, verdict và giới hạn
+
+- **Check-docs (QA chạy thật sau khi cập nhật TR/TP/bug/TASK/handoff):** `node .agents/skills/sdlc-workflow/scripts/check-docs.mjs docs/sprints/sprint_13_plugin_inventory docs/06_user_guides/sprint_13_inventory_user_guide.md` → EXIT 0 — markdownFiles=247, checkedLinks=4860, checkedItems=888, checkedDocumentIds=201, errors=[] (0 lỗi) (log tạm `.tmp/s13-followup2-qa/check-docs.log`, không commit).
+- **Scope check:** chỉ sửa `08_testing/01_TR-S13-001_inventory_acceptance.md`, `08_testing/01_TP-S13-001_inventory_test_plan.md`, `08_testing/evidence/followup2-2026-12-21/**` (157 PNG), `07_items/BUG-786`, `07_items/BUG-781..785` (ghi nhận 8.4 nhẹ), `07_items/TASK-787`, `07_items/00_HANDOFF-S13-FOLLOWUP2-QA.md` §5; script/log tạm `.tmp/s13-followup2-qa/`. Không sửa code/PM guides/reading guide/REV/ADR/CONF/evidence cũ; không commit/push.
+- **Secret scan:** 0 JWT/refresh token/access token/hash/password trong văn bản thêm mới, log tạm, JSON kết quả và ảnh mới (ảnh chỉ hiển thị email trên topbar).
+- **Verdict QA bản 8.4:** **Pass — phạm vi follow-up 2** (6/6 bug `BUG-781..786` Verified — Done; retest `BUG-786` Pass 6/6 tổ hợp trên bundle cuối; 0 Fail; 0 Critical/High mở trong phạm vi; 118/121 bước Pass, 0 Observed, 3 Not Run ghi rõ; 157 ảnh mới 100% chụp lại trên bundle cuối, cross-dir md5 overlap 0; backend/i18n/static 8.3 giữ nguyên vì không đổi code backend; check-docs đạt). QA không tự ký thay PM/khách hàng; customer/reviewer Pending; PM gate `TASK-788`/`REV-S13-008` dự kiến.
+- **Giới hạn 8.4:** (1) nhánh cuộn nội bộ panel context menu kiểm bằng sự kiện scroll trên panel vì panel 6/7 mục không tràn; (2) desktop menu lệch ~5px do đo width panel lúc render đầu — trong viewport, clickable; (3) mobile bottom sheet theo host (cách mép 8px); (4) backend tests/i18n/static không chạy lại ở 8.4 (không đổi code backend/i18n/static; kết quả 8.3 giữ); (5) 3 bước Not Run giữ nguyên lý do như 8.3; (6) chạy lại trên Chromium Playwright headless (chưa chạy Firefox/Safari/Edge thật); (7) additive thêm 2 kho `QA6-MAP-*-202612210619` + 1 lần lưu sửa kho (kho 46, audit 690) — không reset/xóa DB/Redis/volume.
+
+
+---
+
+## 24. Addendum 8.5 — retest `BUG-787` (màn module bị cắt nội dung không scroll) + 22 ảnh f08 trên bundle cuối (2026-12-21)
+
+> **Bản 8.5 (HIỆN HÀNH — 2026-12-21; addendum bổ sung cho §22):** QA retest `BUG-787` (High, `Fixed — chờ QA retest` 0.2) trên **bundle cuối** `ba0f7cc0…` (inventory source không đổi `e402d8f6…`) — **Pass**: matrix **28 màn × 5 viewport = 140 dòng: 139 Pass / 0 Fail / 1 Not Applicable** (`form@390×844` screen desktop-only), 0 tiny/clippedY/clippedX/beyondY/beyondX/doc-overflow, 0 app `console.error`/`pageerror`, 0 write; tab/subpage **145 bước: 128 Pass / 0 Fail / 17 Not Run**; regression `BUG-781..786` Pass; **22 ảnh f08 mới** (cross-dir md5 overlap **0**; tổng `followup2-2026-12-21/` = **179 PNG**); **`BUG-787` Verified — Done → 7/7 bug `BUG-781..787` Verified — Done**; 1 quan sát mới **OBS-8** (inventory-policy wheel/touch trap do `overscroll-behavior: contain` có sẵn — ngoài 6 file sửa BUG-787; §24.8); **verdict 8.5: Pass phạm vi follow-up 2** (QA không tự ký thay PM/khách hàng; customer/reviewer Pending).
+
+### 24.1. Baseline, đối chiếu md5 bundle cuối, CSS/loader marker, môi trường và dữ liệu
+
+- **Thời điểm:** 2026-12-21 (07:41Z baseline → 08:10Z kết thúc đếm dữ liệu sau test; giờ local SEAST +07). **Git:** branch `feat/sprint-13-rework4-inventory`, HEAD `a68f7244a3922bd5b2e317740e3a6d588665dcc2` + working tree (Dev fix `BUG-787` 6 file frontend/scroll + các fix gói 1/2/`BUG-786` chưa commit); QA không sửa code/không commit/push. **Không reset/xóa DB/Redis/volume/container.**
+- **Hạ tầng:** 4 container healthy: `openerp-web` :8080, `openerp-backend` :8088, `openerp-postgres-primary` :5432, `openerp-redis` :6379; `GET http://localhost:8080/healthz` = **200**; `GET http://localhost:8088/q/health/ready` = **200**; PostgreSQL/Redis thật (không H2/mock DB).
+- **Tenant/tài khoản:** tenant `qa-s22-demo` (`28482da4-16b0-4c2f-8f3f-f0f2cc9a8c78`); **6/6 tài khoản QA local đăng nhập thật `HTTP 200` `AUTH_LOGIN_SUCCESS`** (không ghi token; nguồn `.tmp/s13-followup2e-qa/baseline-85.json`). Manifest `GET /api/v1/modules/ui-manifest?platform=desktop` có screen `/apps/form` (`platforms:["desktop"]`), `platform=mobile` **không có** screen form (module form vẫn ACTIVE cho mobile) → `form@390×844` trả `module-screen-forbidden` theo hợp đồng hiện có = **Not Applicable**, không phải lỗi BUG-787.
+- **Map-config V2:** HTTP 200 `INV_MAP_CONFIG_SUCCESS`, tile Esri ArcGIS World Street Map `{z}/{y}/{x}`, Photon `https://photon.komoot.io/api/`, `max_zoom=19`, `geocoder_enabled=true`.
+
+**Đối chiếu md5 served == local trên bundle cuối (`.tmp/s13-followup2e-qa/baseline-85.json`, kiểm trước khi test/chụp ảnh):**
+
+| Asset | URL served | md5 served | md5 local | Bytes | Khớp |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Inventory bundle | `/modules/inventory/main.js` | `e402d8f6950677a31ccc25fa029ea2f7` | `e402d8f6950677a31ccc25fa029ea2f7` | 1,168,964 | **Có** (nguồn inventory không đổi; 8.4 dùng same) |
+| Web index | `/index.html` | `ba0f7cc00b2a60848536811d73e9e02b` | `ba0f7cc00b2a60848536811d73e9e02b` | 13,458 | **Có** (8.4: `4f02624c…`) |
+| Inventory i18n vi | `/modules/inventory/i18n/vi.json` | `ff0a5290dfc4fe1460f0290f176b229b` | `ff0a5290dfc4fe1460f0290f176b229b` | 71,971 | **Có** |
+| Core entry | `/main-RMW7C3Q5.js` | `b6deed455cbc76696164fc9225e330f7` | `b6deed455cbc76696164fc9225e330f7` | 22,915 | **Có** |
+| Core CSS | `/styles-SY2HTSRP.css` | `6c2c848a577e17b2b7ae8bf1f3ae91b7` | `6c2c848a577e17b2b7ae8bf1f3ae91b7` | 72,164 | **Có** |
+| Loader chunk | `/chunk-DMsNgkRA.js` | `1c9c2662a55b2714dfa15117314bbe94` | `1c9c2662a55b2714dfa15117314bbe94` | 167,488 | **Có** — template mount duy nhất `flex min-h-0 min-w-0 flex-1 flex-col overflow-auto` (`consts:[[host],[1,...,overflow-auto]]` + id `…-mount`) |
+| 11 chunk còn lại trong `index.html` | `/chunk-*.js` (12/12 refs) | khớp từng file | khớp từng file | — | **Có (12/12)** |
+| 10/10 module bundles | `/modules/<key>/main.js` | khớp 10/10 | khớp 10/10 | — | **Có**: inventory `e402d8f6…`, catalog `582e1fc8…`, org-structure `d1726b0d…`, employee `d53058a9…`, form `f6166014…`, workflow `05a8d322…`, attendance `725c09e7…`, document-template `114ed3b9…`, in-app-notification `4df4dc1b…`, office-webapp `b110105e…` (8.4: form `8ec68ab4…`, workflow `c0926b01…`) |
+| 4 module `styles.css` (workflow/form/office-webapp/inventory) | `/modules/<key>/styles.css` | workflow `7a7465b6aa4be6a85e1872cc99e8f44d` (118,325 B) · form `a550f6125d46abf28c8e2fee85fad6f3` (118,277 B) · office-webapp `be35d485182fe379294a17adda879bb2` (331,005 B) · inventory `73860ee4a1f9e218cf71ce3ae4f3d967` (136,725 B) | workflow `7036f649…` (124,091 B) · form `0071e7e9…` (124,043 B) · office `af8667a4…` (336,771 B) · inventory `7d9ef61f…` (142,491 B) | — | **Khác md5** do Tailwind quét thêm `docs/`/`scripts` local còn `.dockerignore` loại — **served là tập con đầy đủ selector app**: `onlyServed=0` (0 selector served thiếu ở local/đích), `onlyLocal=35` utility ngoài plugin; **đủ marker BUG-787** bên dưới; không kết luận lỗi md5 CSS |
+
+- **Marker CSS served (8.5 — kiểm nội dung thực tế, không chỉ md5):** `workflow`: `.op-wf-main` ×3, `.op-wf-tab` ×2, `@media (max-height:640px)` ×1, `@media (max-width:1279px)` ×1, `overflow-y:auto` ×3; `form`: `.op-form-main` ×3, `.op-form-tab` ×2, `@media (max-height:640px)` ×1, `@media (max-width:1279px)` ×1, `overflow-y:auto` ×3; `office-webapp`: `.op-office-root` ×57, `height:100%` ×37 (root `height:100%` thay `100dvh`), `min-width:0` ×31 (titlebar/title-left/center/right/command-wrap), `min-height:0` ×29, `.op-title-left/center/right` ×3/5/5, `.op-command-wrap` ×2; `inventory`: `.inventory-dv-toolbar` ×1, `.inventory-warehouse-context` ×3, `@media (max-height:640px)` ×1, `overflow-y:auto` ×3; 4/4 file 0 selector CSS dạng `#id`. Loader chunk served (== local) xác nhận thay đổi `overflow-hidden` → `overflow-auto` duy nhất ở `#module-screen-host-mount`.
+- **Dữ liệu trước → sau 8.5 (`baseline-85.json` / `after-85.json`):** kho **46 → 46**, SKU **114 → 114**, lots **39 → 39**, audit **690 → 690** — **không đổi** (QA 8.5 chỉ đọc, mở/đóng drawer/tab/context menu/map create rồi Escape không lưu; 0 request non-GET/write trên toàn bộ matrix + tab/subpage + ca chuyên biệt). Không tạo additive mới; giữ nguyên các kho `QA6-MAP-*` của 8.3/8.4. Không reset/xóa DB/Redis/volume/container.
+
+### 24.2. Lệnh / script đã chạy thật (script/log tạm `.tmp/s13-followup2e-qa/`, không commit)
+
+| Bước | Script / lệnh | Kết quả thật |
+| :--- | :--- | :--- |
+| Baseline 8.5, md5 served==local, CSS/loader marker, health, login 6/6, manifest desktop/mobile, map-config, đếm dữ liệu | `node .tmp/s13-followup2e-qa/baseline-85.mjs` → `baseline-85.json` | HEAD `a68f7244`; 4 container healthy; `/healthz` 200, `/q/health/ready` 200; 12/12 index refs + 10/10 module main.js khớp; CSS marker đủ, `onlyServed=0`; loader chunk khớp, mount `overflow-auto`; 6/6 login 200 `AUTH_LOGIN_SUCCESS`; manifest mobile không có screen form; map-config Esri+Photon; kho 46 / SKU 114 / lots 39 / audit 690 |
+| Matrix BUG-787 (28 màn × 5 viewport) | `node run-f08-matrix.mjs modules 1440x1000,1366x768,840x700` → `matrix-85-modules-a.json` (27 dòng: 27 Pass) · `... modules 840x560,390x844` → `modules-b.json` (18 dòng: 17 Pass + 1 N/A) · `... inventory` → `matrix-85-inventory.json` (70 dòng: 65 Pass + 5 dòng policy bị runner gắn cờ do OBS-8 → xử lý §24.8) · `... core` → `matrix-85-core.json` (25 dòng: 23 Pass + 2 dòng core-roles bị heuristic nested-box gắn cờ → kiểm lại §24.3) | Tổng **140 dòng**: **139 Pass / 0 Fail / 1 Not Applicable** sau đối chiếu; 0 tiny/clipped/beyond/doc-overflow; 0 app console.error/pageerror; 0 write; `known404` `GET /api/v1/employee/me` = 5 (employee × 5 viewport, có sẵn) |
+| Tổng hợp matrix | `node .tmp/s13-followup2e-qa/summarize-matrix.mjs` → `matrix-85-summary.json` | 140 dòng/28 màn; bảng §24.3 |
+| Tab/subpage | `node .tmp/s13-followup2e-qa/run-f08-tabs.mjs` → `tabs-85.json` | **145 bước: 128 Pass / 0 Fail / 17 Not Run**; 0 console.error/pageerror/write |
+| Ca chuyên biệt + 22 ảnh f08 | `node .tmp/s13-followup2e-qa/run-f08-cases.mjs` → `cases-85.json` | **21/21 Pass**; 22 ảnh f08; 0 write; `known404` employee/me 1 ở mỗi ca employee |
+| Chụp lại 2 ảnh tránh trùng md5 | `node .tmp/s13-followup2e-qa/recapture-85.mjs` | 17 (911×433) chụp bảng Tồn kho cuộn 80px; 22 (390×844) chụp bảng Tồn kho cuộn 180px; cả 2 Pass và unique md5 |
+| Kiểm evidence | `node .tmp/s13-followup2e-qa/verify-85.mjs` → `verify-85.json` | **179 PNG** trong `followup2-2026-12-21/` (157 cũ không đổi + 22 f08 mới); 164 md5 duy nhất; 14 nhóm/29 file trùng nội bộ (chỉ 157 ảnh cũ); **cross-dir overlap 0** (1,507 PNG + 81 file ngoài thư mục); 0 non-PNG/corrupt; 22/22 đúng kích thước viewport |
+| Đếm dữ liệu sau 8.5 | `node .tmp/s13-followup2e-qa/after-85.mjs` → `after-85.json` | kho 46, SKU 114, lots 39, audit 690 — không đổi (0 write) |
+| Probe hành vi policy/roles | `probe-policy.mjs`, `probe-policy2.mjs`, `probe-policy3.mjs`, `probe-policy4.mjs`, `probe-roles.mjs` | Chẩn đoán OBS-8 (overscroll-behavior contain) và xác nhận core-roles outer/inner cuộn được; không ghi dữ liệu |
+| Backend / i18n / static | không chạy lại — code backend/i18n/static không đổi so với 8.3 | Kết quả 8.3 giữ: backend inventory 49 tests 0 failure/0 error/0 skip PostgreSQL/Redis thật EXIT 0; i18n EXIT 0 `vi 100%`; static 0 `.spec.ts`/inline/emoji/selector `#id` CSS mới (6 file Dev sửa là HTML/CSS layout) |
+| Check-docs | `node .agents/skills/sdlc-workflow/scripts/check-docs.mjs docs/sprints/sprint_13_plugin_inventory docs/06_user_guides/sprint_13_inventory_user_guide.md` | `EXIT 0 — markdownFiles=249, checkedLinks=4926, checkedItems=889, checkedDocumentIds=202, errors=[] (0 lỗi)` |
+
+### 24.3. Retest `BUG-787` — matrix 28 màn × 5 viewport = 140 dòng (bundle cuối `ba0f7cc0…`)
+
+**Phương pháp đo độc lập (không dùng lại số liệu Dev; `f08-lib.mjs`):** mở từng màn bằng Playwright (admin tenant cho module + core; V2 cho đối chứng inventory), chờ `#module-screen-host-mount` + hết `#module-screen-loading` (employee/document-template/office chờ thêm root trong Shadow DOM/light DOM), settle 1,4–2,2 s; đo: `doc.scrollWidth <= innerWidth` (overflow ngang trang), mount/root/main `clientHeight/scrollHeight × clientWidth/scrollWidth` + `overflowY/X`, liệt kê **mọi** vùng cuộn trong scope (mount nếu có, else `main`; duyệt cả Shadow DOM lồng nhau), phát hiện phần tử `overflow:hidden/clip` có nội dung vượt khung **không có ancestor cuộn** (bỏ qua `truncate`/ellipsis/`sr-only`/SVG/ẩn), cờ vùng cuộn dọc `< 80px` (tiny), wheel thật từng vùng + wheel lặp tới cuối vùng chính, rồi đặt tất cả vùng cuộn về max và kiểm nội dung có vượt khung không có scroll ancestor (`beyondY/X`), dòng cuối `app-table` trong vùng cuộn; ghi console.error/pageerror/request non-GET; không ghi dữ liệu. Ngưỡng: vùng cuộn dọc dùng được yêu cầu `clientHeight >= 80px`; nội dung cuối phải tới được bằng wheel (hoặc touch ở mobile) tới `scrollTop = scrollHeight - clientHeight`; bảng `app-table` phải có `lastRowInScroll = true`.
+
+| Màn (28) | 1440×1000 | 1366×768 | 840×700 | 840×560 | 390×844 | Ghi chú đo chính |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `employee` | Pass | Pass | Pass | Pass | Pass | Shadow DOM; 404 `/api/v1/employee/me` có sẵn (observed); 840x700: mount 632/706, wheel 74/74; 840x560: mount 492/706, wheel 214/214; 390x844: mount 735/827, wheel 92/92 |
+| `attendance` | Pass | Pass | Pass | Pass | Pass | 840x700: wheel 177/177; 840x560: wheel 317/317 |
+| `form` | Pass | Pass | Pass | Pass | **N/A** | 390×844: màn desktop-only (manifest mobile không có screen /apps/form); 840x700: wheel 226/226; 840x560: wheel 209/209 |
+| `workflow` | Pass | Pass | Pass | Pass | Pass | 840x560: wheel 237/237 |
+| `catalog` | Pass | Pass | Pass | Pass | Pass | 390x844: wheel 225/225 |
+| `document-template` | Pass | Pass | Pass | Pass | Pass |  |
+| `in-app-notification` | Pass | Pass | Pass | Pass | Pass |  |
+| `org-structure` | Pass | Pass | Pass | Pass | Pass |  |
+| `office-webapp` | Pass | Pass | Pass | Pass | Pass | 840x560: wheel 52/52 |
+| `inventory-home` | Pass | Pass | Pass | Pass | Pass | 1440x1000: wheel 518/518; 1366x768: wheel 765/765; 840x700: wheel 1290/1290; 840x560: wheel 1418/1418; 390x844: wheel 1268/1269 |
+| `inventory-warehouses` | Pass | Pass | Pass | Pass | Pass | inner scroll + footer trọn main, không double scrollbar; 1440x1000: wheel 874/874; 1366x768: wheel 1106/1106; 840x700: wheel 1285/1285; 840x560: wheel 1214/1214; 390x844: wheel 1705/1705 |
+| `inventory-skus` | Pass | Pass | Pass | Pass | Pass | 1440x1000: wheel 2602/2602; 1366x768: wheel 2834/2834; 840x700: wheel 2975/2975; 840x560: wheel 2942/2942; 390x844: wheel 4183/4183 |
+| `inventory-lots` | Pass | Pass | Pass | Pass | Pass | 1440x1000: wheel 728/728; 1366x768: wheel 960/960; 840x700: wheel 1100/1101; 840x560: wheel 1068/1068; 390x844: wheel 1472/1472 |
+| `inventory-stock` | Pass | Pass | Pass | Pass | Pass | inner scroll + footer trọn main, không double scrollbar; 1440x1000: wheel 1342/1342; 1366x768: wheel 1574/1574; 840x700: wheel 1747/1747; 840x560: wheel 1636/1636; 390x844: wheel 2015/2015 |
+| `inventory-receipts` | Pass | Pass | Pass | Pass | Pass | 1440x1000: wheel 2212/2212; 1366x768: wheel 2444/2444; 840x700: wheel 2529/2529; 840x560: wheel 2544/2544; 390x844: wheel 3188/3188 |
+| `inventory-issues` | Pass | Pass | Pass | Pass | Pass | 1440x1000: wheel 464/464; 1366x768: wheel 696/696; 840x700: wheel 781/781; 840x560: wheel 796/796; 390x844: wheel 1028/1028 |
+| `inventory-transfers` | Pass | Pass | Pass | Pass | Pass | 1366x768: wheel 185/185; 840x700: wheel 270/270; 840x560: wheel 285/285; 390x844: wheel 398/398 |
+| `inventory-stocktakes` | Pass | Pass | Pass | Pass | Pass | 1440x1000: wheel 147/147; 1366x768: wheel 379/379; 840x700: wheel 464/464; 840x560: wheel 479/479; 390x844: wheel 710/710 |
+| `inventory-reports` | Pass | Pass | Pass | Pass | Pass | 1440x1000: wheel 2680/2680; 1366x768: wheel 2981/2981; 840x700: wheel 3119/3119; 840x560: wheel 3020/3020; 390x844: wheel 4265/4265 |
+| `inventory-stock-card` | Pass | Pass | Pass | Pass | Pass |  |
+| `inventory-period-locks` | Pass | Pass | Pass | Pass | Pass |  |
+| `inventory-policy` | Pass* | Pass* | Pass* | Pass* | Pass* | OBS-8 (wheel/touch trên bảng kho lồng nhau); vùng cuộn 1930/2086/2924, gutter/keyboard/scrollbar tới cuối; 1440x1000: wheel 500/1100; 1366x768: wheel 500/1332; 840x700: wheel 1025/1552; 840x560: wheel 1089/1680; 390x844: wheel 1457/2287 |
+| `inventory-audit` | Pass | Pass | Pass | Pass | Pass | 1440x1000: wheel 2602/2602; 1366x768: wheel 2834/2834; 840x700: wheel 2965/2965; 840x560: wheel 2942/2942; 390x844: wheel 4135/4135 |
+| `core-dashboard` | Pass | Pass | Pass | Pass | Pass |  |
+| `core-roles` | Pass | Pass | Pass | Pass† | Pass† | nested scroll boxes; outer + inner cuộn được, primary max; 1440x1000: wheel 4165/4166; 1366x768: wheel 4165/4166; 840x700: wheel 4166/4166; 840x560: wheel 4166/4166; 390x844: wheel 5194/5194 |
+| `core-modules` | Pass | Pass | Pass | Pass | Pass | 840x700: wheel 271/271; 840x560: wheel 411/411; 390x844: wheel 110/110 |
+| `core-system` | Pass | Pass | Pass | Pass | Pass |  |
+| `core-sample-records` | Pass | Pass | Pass | Pass | Pass | 1440x1000: wheel 2536/2536; 1366x768: wheel 2768/2768; 840x700: wheel 7199/7199; 840x560: wheel 7339/7339; 390x844: wheel 7186/7186 |
+
+- **Chú giải:** `Pass*` = không có nội dung bị cắt/không có vùng cuộn; riêng `inventory-policy` có **OBS-8** (wheel/touch trên bảng kho lồng nhau bị chặn chuyền cuộn bởi `overscroll-behavior: contain` có sẵn — chi tiết §24.8; vùng cuộn tồn tại, nội dung tới cuối bằng gutter/scrollbar/keyboard/programmatic). `Pass†` = runner gắn cờ heuristic 1-lần-wheel trên `core-roles` do có 2 hộp cuộn lồng nhau (`max-h-[520px]` 614/520 và `max-h-[460px]` 4626/460 bên trong `#settings-roles-screen` 1497/492–735); đã kiểm lại bằng probe: wheel ở gutter trái đưa outer tới max (840×560: 1000/1005; 390×844: 830/830), wheel trên hộp trong cuộn hộp trong, primary đạt max; 0 clipping/tiny. **`N/A`** = `form@390×844` — screen desktop-only theo manifest mobile (module form vẫn ACTIVE); `#module-screen-forbidden` hiển thị đúng hợp đồng hiện có.
+- **Tổng theo viewport:** 140 dòng = 5 viewport × 28 màn; **0 tiny** (vùng cuộn dọc nhỏ nhất đo được trong toàn matrix: workflow/form 840×560 bảng 254px, employee 632/492/735px, inventory inner scroll 127–548px tại viewport thấp, policy 406/534/637/830px); **0 clippedY / 0 clippedX** (không còn phần tử `overflow-hidden` cắt nội dung thiếu scroll thay thế); **0 beyondY / 0 beyondX** sau khi cuộn hết; **0 doc overflow** (`scrollWidth <= innerWidth` 140/140); **0 app console.error / 0 pageerror / 0 write / 0 bad response do app**; `known404` `GET /api/v1/employee/me` = 5 (employee × 5 viewport — có sẵn trên admin, backend ngoài phạm vi BUG-787, đã ghi nhận từ 8.4/Dev).
+- **Kết luận matrix:** **139 Pass / 0 Fail / 1 Not Applicable** — không còn màn nào bị cắt nội dung không cuộn được; module host mount `overflow-auto` mở vùng cuộn duy nhất cho các màn dùng chiều cao tự nhiên (employee, attendance, v.v.), các màn tự quản inner scroll (inventory) vẫn giữ inner scroll/footer, không double scrollbar; office/workflow/form khớp khung và cuộn đúng theo bản sửa.
+
+**Các ca người dùng phản hồi — actual đo thật (bundle cuối):**
+
+| Ca | Viewport | Expected | Actual (đo thật) | Kết quả |
+| :--- | :--- | :--- | :--- | :--- |
+| `employee` (Shadow DOM) — cuộn tới dòng cuối bảng nhân viên | 840×700 | mount cuộn được tới cuối, dòng cuối bảng hiển thị | mount `overflow-y:auto`, `632/706`, wheel 1 bước `0→74/74`; ban đầu dòng cuối nằm trong mount nhưng phân trang dưới bị cắt 74px → sau cuộn dòng cuối + `Trang 1/1 · 1` hiển thị trọn (in viewport); overflow 0 | **Pass** |
+| `employee` | 840×560 | cuộn tới dòng cuối bảng | mount `492/706`; ban đầu dòng cuối bị cắt ngoài mount; wheel `0→214/214`, dòng cuối hiển thị trong mount + viewport; overflow 0 | **Pass** |
+| `employee` | 390×844 | vuốt/chạm cuộn tới cuối | mount `735/827`; ban đầu dòng cuối bị cắt; 1 lần vuốt touch (CDP) `0→92/92` (max); dòng cuối hiển thị trong mount + viewport; overflow 0 | **Pass** |
+| `office-webapp` | 840×700 | không cắt titlebar/"Sẵn sàng"/"Thông tin", không tràn ngang, workspace cuộn được | root `560×632` tại (268,56) bottom 688 ≤ 700; `.op-title-right` "Thông tin" x 750..819 (trong viewport); `.op-status-hint` "Sẵn sàng" y 668..685; root scrollWidth 558 = clientWidth 558; doc overflow 0; workspace `566/566` (không cần cuộn) | **Pass** |
+| `office-webapp` | 840×560 | không cắt titlebar/status, workspace cuộn được | root `560×492` bottom 548 ≤ 560; "Thông tin" 750..819; "Sẵn sàng" y 528..545; workspace `426/478` — wheel `0→52/52`; root/doc horizontal overflow 0 | **Pass** |
+| `office-webapp` | 390×844 | mobile không cắt/không tràn ngang | root `374×735` tại (8,101) bottom 836 ≤ 844; "Sẵn sàng" y 806..821 hiển thị; "Thông tin" ẩn theo CSS mobile hiện có; workspace `641/641`; overflow 0 | **Pass** |
+| `workflow` bảng | 840×560 | vùng bảng không còn 17px; cuộn được | `main.op-wf-main` `226/463` `overflow-y:auto`; wheel `0→237/237` (max); vùng bảng `#workflow-screen-scroll-1` `254/254` (trước fix 17px); `#workflow-screen-tbl-1` dòng cuối trong vùng cuộn; overflow 0 | **Pass** |
+| `workflow` builder | 840×700 | tab builder 840×700 có vùng cuộn | tab Thiết kế: `.op-wf-tab` `326/1067` `overflow-y:auto`; wheel `0→741/741` (max) tới "Mã bước/Loại bước/Bước kế tiếp/JSON nâng cao"; canvas ngang `420/420` có cuộn ngang; overflow 0 | **Pass** |
+| `form` bảng | 840×560 | vùng bảng không còn 45px; cuộn được | `main.op-form-main` `226/435` `overflow-y:auto` — wheel `0→209/209`; `#form-screen-scroll-1` `254/411` (trước fix 45px) — wheel `0→157/157`; dòng cuối bảng (4 dòng) trong vùng cuộn; overflow 0 | **Pass** |
+| `form` builder | 840×700 | mở form → builder 840×700 có vùng cuộn | mở form đầu tiên (`form-screen-btn-open-*`) → `.op-form-tab` `326/2328` `overflow-y:auto`; wheel `0→2002/2002` (max) tới "Bố cục cột, hàng & responsive mobile"/"Ảnh xa dữ liệu thực thể"; overflow 0 | **Pass** |
+| `attendance`, `catalog`, `document-template`, `in-app-notification`, `org-structure` | 5 viewport | không cắt; cuộn được khi vượt khung | matrix 5 màn × 5 viewport = 25/25 Pass (0 clip/tiny); ca chuyên biệt 840×700 (attendance/catalog/notification) + 390×844 (document-template/org) Pass; attendance 840×560 `main 384/701` wheel 317/317; catalog 390×844 wheel 225/225 | **Pass** |
+| 14 route inventory | 5 viewport | giữ inner scroll + footer, không double scrollbar/cắt | 14×5 = 70 dòng: 65 Pass + 5 `Pass*` policy (OBS-8); 13 route còn lại: mount `ch/sh` bằng nhau (`632/632`, `492/492`, `735/735`…) → không double scrollbar; vùng bảng cuộn tới cuối (wheel tới max từng route; stock 548/1890 tại 1440×1000, 127/1890 tại 911×433); footer trọn main/viewport | **Pass** (`policy`: Pass* + OBS-8) |
+| Core `/settings/roles`, `/settings/modules`, `/settings/system`, `/settings/sample-records`, `/dashboard` | 5 viewport | không cắt; cuộn được | 25 dòng: 23 Pass + 2 `Pass†` core-roles (nested scroll boxes, outer tới 1000/1005 & 830/830 bằng wheel gutter; inner max 4166/5194); core-modules 840×700 wheel 271/271, 840×560 411/411, 390×844 110/110; sample-records 840×700 7199/7199; dashboard/system không tràn | **Pass** |
+
+### 24.4. Tab / subpage (145 bước — 128 Pass / 0 Fail / 17 Not Run)
+
+| Bộ tab / view | Viewport | Bước | Pass | Not Run | Ghi chú đo chính |
+| :--- | :--- | :---: | :---: | :---: | :--- |
+| employee tabs (`requests, directory, me, config, tools, list`) | 840×700, 840×560, 390×844 | 21 | 21 | 0 | Mọi tab 0 clip/tiny; 390×844 `tab-me` mount 735/974, `tab-config` 735/930, `tab-tools` 735/947 đều cuộn tới max; overflow 0; `known404` employee/me 1/phiên |
+| workflow tabs (`inbox, flows, builder, runs, reports`) | 840×560, 840×700, 390×844 | 18 | 18 | 0 | 840×700 builder `.op-wf-tab` 326/1067 wheel max 741; 840×560 builder `main` 226/1107 wheel max 881; runs 840×560 table `workflow-screen-tbl-3` 3 dòng lastRow ok; reports/inbox/flows 0 clip |
+| form tabs (mở form → builder, `responses, summary, forms`) | 840×560, 840×700 | 10 | 10 | 0 | 840×700 builder `.op-form-tab` 326/2328 wheel max 2002; 840×560 builder `main` 226/2368 wheel max 2142; responses table 1 dòng lastRow ok; summary/forms 0 clip |
+| document-template tabs (outputs, emails, batch-jobs, settings + sub-tabs sod/brands/params/mail, templates) | 840×560, 840×700, 390×844 | 30 | 30 | 0 | 10 bước × 3 viewport; bảng templates/outputs/emails/batch/settings/mail/brands/params `lastRowInScroll` ok, cuộn ngang trong khung (vd 390×844 templates 348/360); 0 clip/tiny/overflow |
+| org-structure tabs (members, branch-access, structure) | 840×560, 840×700, 390×844 | 12 | 12 | 0 | 4 bước × 3 viewport; tab members/branch-access có vùng cuộn dọc; structure table 1 dòng ok; 0 clip |
+| catalog views (chọn type, tree, multi, list) | 840×560, 840×700, 390×844 | 15 | 15 | 0 | 5 bước × 3 viewport; 390×844 scroll wheel max 225/225; desktop không cần cuộn, 0 clip |
+| attendance tabs desktop (`tab-requests, approvals, admin-timesheets, admin-records, admin-leave, admin-reports, self`) + mobile (`m-tab-schedule, requests, approvals, confirm, punch`) | 840×560, 840×700, 390×844 | 39 | 22 | 17 | 840×560: 7 tab desktop Pass (`main` 384/701, wheel max 317; tab-requests 0 scroll), 5 `m-tab-*` **Not Run** (không render ở desktop); 840×700: 8 Pass, 5 `m-tab-*` Not Run; 390×844: 6 Pass (default + 5 `m-tab-*` card layout, 0 scroll cần), 7 tab desktop **Not Run** (không render ở mobile) — đúng responsive, không phải thiếu UI; 0 clip/tiny/overflow |
+| **Tổng** | — | **145** | **128** | **17** | 0 Fail; 0 console.error/pageerror/write |
+
+### 24.5. Ca chuyên biệt + ảnh f08 mới (22 ảnh — nhúng đầy đủ §22.9.8)
+
+- `cases-85.json`: **21/21 Pass** — employee 840×700/840×560/390×844 (3), office-webapp 840×700/840×560/390×844 (3), workflow 840×560 + builder 840×700 (2), form 840×560 + builder 840×700 (2), attendance/catalog/document-template/in-app-notification/org-structure (5), inventory footer 911×433/1440×1000 (2), map 1440×1000 (1), context menu 1440×1000 (1), drawer tab zero-reload 1440×1000 (1), mobile inventory 390×844 (1). 0 write, 0 app console.error/pageerror.
+- Ảnh f08: xem **§22.9.8** (22 ảnh, mỗi ảnh nhúng đúng 1 lần, caption đầy đủ) — gồm employee trước/sau cuộn 840×700, employee 840×560 + 390×844 cuối, office-webapp 840×700/840×560/390×844, workflow 840×560 + builder 840×700, form 840×560 + builder 840×700, 5 màn đại diện (attendance/catalog/document-template/in-app-notification/org-structure), regression inventory (footer 911×433 + 1440×1000, map Esri, context menu, drawer tab, mobile stock). Ảnh 17 và 22 được chụp ở trạng thái bảng Tồn kho cuộn 80px/180px (header sticky) để đảm bảo unique md5 và thể hiện đồng thời footer/sticky header.
+
+### 24.6. Regression `BUG-781..786` trên bundle cuối
+
+| Bug | Kiểm trên bundle cuối `ba0f7cc0…` | Kết quả |
+| :--- | :--- | :--- |
+| `BUG-781` footer trái–phải | `inventory-stock` 1440×1000: footer y 929..987 (h58), `leftAtLeft=true`, `rightAtRight=true`, `sameRow=true`, `clusterGap=772`, `footerInMain/Viewport=true`, `overflowPx=0`; 840×700 và các viewport khác trong matrix 0 clip/clipped | **Pass** (giữ Verified — Done) |
+| `BUG-783` footer viewport thấp | 911×433: footer y 374..420 (h46) trong main (h389)/viewport, trái–phải `gap=243`, bảng cuộn 127/1890 (cuộn 80px header sticky ở ảnh 17) | **Pass** (giữ Verified — Done) |
+| `BUG-782` rail/menu 768–1023px | matrix core/inventory tại 840×700: 0 overflow/clip; settings roles/modules/scripts không cắt (core matrix 840×700 5/5 Pass) | **Pass** (giữ Verified — Done) |
+| `BUG-784` map Esri/Photon không link OSM | drawer Tạo kho mới 1440×1000: tile Esri thật **6/6** (`server.arcgisonline.com`), `offline=false`, `#inventory-warehouse-map-attribution` `anchors=0`, `drawerTargetBlank=0`, `osmLinks=0`; map-config Esri ArcGIS + Photon (baseline §24.1) | **Pass** (giữ Verified — Done) |
+| `BUG-785` drawer tab zero-reload | mở drawer kho `QA5-GRID-780132` + đổi tab "Không gian & vị trí" (6 ô lưới, URL `?drawer=warehouse&id=4ef33425-…&tab=locations&zone=938b4565-…`): request `GET /api/v1/inventory/warehouses` delta **0** khi mở drawer và **0** khi đổi tab; đóng drawer không lưu | **Pass** (giữ Verified — Done) |
+| `BUG-786` context menu nút `...` | bấm `#inventory-warehouse-row-menu-4ef33425-…` → `#inventory-context-menu` giữ mở sau **1,1 s**, 6 mục (`view-detail, edit, toggle-status, filter-value, audit, columns`), focus `…-view-detail`, rect 160×166 tại x 1238..1398, y 658..824 trong viewport; Escape đóng; 0 cuộn bảng; 0 console/write | **Pass** (giữ Verified — Done) |
+| Mobile 390×844 | `inventory-stock`: mount 735/735 (không double scroll), vùng bảng 308/2323 `overflow-y:auto`, footer trọn main/viewport, `overflowPx=0`, touch target <40px = **0** (63 phần tử đo); module mobile: employee/office/document-template/org-structure 0 clip + `overflowPx=0` | **Pass** |
+
+### 24.7. Evidence mới — 22 ảnh f08, tổng 179 ảnh, cross-dir md5 overlap 0
+
+- **Thư mục mới (trong cùng `followup2-2026-12-21/`):** `f08-module-scroll/` — **22 PNG** (~1.04 MB): `840x700` 8 · `840x560` 4 · `390x844` 5 · `1440x1000` 4 · `911x433` 1. Toàn bộ chụp mới từ bundle cuối bằng Playwright (full viewport, `fullPage:false`), không crop, không chỉnh sửa; 22/22 đúng chữ ký PNG, đúng kích thước viewport thư mục (chữ ký + IHDR đọc thật), 0 non-PNG/corrupt.
+- **Không sửa 157 ảnh cũ:** đối chiếu md5 + danh sách 157 file 8.4 với snapshot trước khi chụp (`.tmp/s13-followup2e-qa/evidence-baseline-85.json`): **0 file thay đổi, 0 file thiếu/thừa**; không sửa/xóa thư mục evidence cũ ngoài `followup2-2026-12-21/`.
+- **Kiểm md5 toàn thư mục (`verify-85.json`):** **179 PNG** = 157 ảnh 8.4 (bundle `e402d8f6…`, không sửa) + 22 ảnh f08 mới (bundle cuối `ba0f7cc0…`); **164 md5 duy nhất**; **14 nhóm (29 file) trùng md5 trong nội bộ 157 ảnh cũ** do cùng trạng thái UI (giữ nguyên từ 8.4); **0 nhóm trùng liên quan 22 ảnh mới (22/22 unique)**; **cross-dir md5 overlap = 0** với toàn bộ **1,507 PNG** ngoài `followup2-2026-12-21/` và **81 file khác** ngoài thư mục; 0 file ngoài thư mục bị sửa.
+- **Ghi chú chỉnh 2 ảnh trong quá trình kiểm:** sau lần chụp đầu, ảnh `911x433/17-inventory-stock-footer-911x433.png` trùng md5 nội bộ với `f02-table-footer/911x433/01-stock-footer.png` (8.4) và `390x844/22-inventory-stock-mobile-390x844.png` trùng md5 với evidence cũ ngoài thư mục `rework5-fix1-2026-12-19/R5-F08/mobile/10-mobile-stock-code-name.png`; QA đã chụp lại 2 ảnh ở trạng thái UI hợp lệ khác biệt (bảng Tồn kho cuộn 80px/180px, header sticky) — kiểm lại md5 mới unique hoàn toàn, cross-dir overlap 0. Không tái sử dụng/copy ảnh cũ; không ảnh giả; không token/password trong ảnh/log/docs mới (chỉ email tài khoản fixture trên topbar như các đợt trước).
+
+### 24.8. OBS-8 (mới, chưa cấp BUG ID — PM xem xét) — `inventory/policy` wheel/touch trên bảng kho lồng nhau bị chặn chuyền cuộn
+
+- **Hiện tượng (đo thật, V2, bundle cuối):** màn `/settings/apps/inventory/policy` có vùng cuộn dọc `div.min-h-0.flex-1.overflow-y-auto` (`1930/830` tại 1440×1000; `2086/534` tại 840×700; `2924/637` tại 390×844) chứa form policy + bảng 46 kho `div.inventory-table-scroll.overflow-x-auto` (cao 1574px tại desktop / 2280px tại mobile, có cuộn ngang 98px tại 840 / 284px tại 390). Khi con trỏ/ngón tay nằm trên **bảng kho**, wheel dọc/touch vuốt dọc **không** chuyển cuộn cho vùng dọc bên ngoài: wheel bắt đầu `0→500/600` rồi dừng (1440: dừng 600/1100; 840×700: 1025/1552; 840×560: 1089/1680; 390×844: 1457/2287); touch mobile vuốt trên form `0→335` rồi vuốt trên bảng dừng ở 335/2287.
+- **Nguyên nhân (chẩn đoán):** `.inventory-table-scroll { overflow:auto; overscroll-behavior: contain; }` (`plugins/inventory/web/src/styles.css` ~dòng 77) — thuộc tính `overscroll-behavior: contain` ngăn scroll chaining từ khung bảng (chỉ cuộn ngang, không cuộn dọc) lên vùng cuộn dọc cha. Diagnostic trong bộ nhớ (không sửa file/không commit): đặt tạm `overscroll-behavior:auto` trên bảng → wheel trên bảng đạt 1100/1100 (1440), 1552/1552 (840×700), 2287/2287 (390). CSS này **có sẵn từ HEAD trước fix BUG-787**; màn policy và `.inventory-table-scroll` không nằm trong 6 file Dev sửa BUG-787 → **không phải hồi quy của fix BUG-787**.
+- **Nội dung vẫn tới được cuối (có phương án thay thế):** wheel ở dải padding trái 8px (`x = rect.x + 3`) hoặc form phía trên cuộn vùng dọc tới **max** (1440: 1100/1100; 840×700: 1552/1552; 390×844: 2287/2287); bàn phím `End` → max; scrollbar dọc của `.overflow-y-auto` (desktop Windows hiển thị); cuộn ngang bảng bằng wheel ngang đạt 98/98 (840) & 284/284 (390); không phần tử nào bị cắt bởi `overflow-hidden` thiếu scroll; nội dung không bị ẩn. Chỉ 1 màn trong 28 có cấu trúc bảng lồng trong scroller dọc (`inventory-table-scroll` chỉ dùng ở `inventory-data-view` với inner scroll chính và bảng policy này).
+- **Đề xuất:** **Medium** (usability, pre-existing; không chặn AC BUG-787 vì vùng cuộn tồn tại + tới cuối bằng scrollbar/keyboard/gutter/ngang; nhưng trên mobile bảng chiếm gần hết chiều rộng nên cảm giác "không cuộn được" dễ xảy ra). PM cấp BUG ID mới (ví dụ `BUG-788`) và giao Dev cân nhắc bỏ/nới `overscroll-behavior: contain` cho policy hoặc đưa bảng kho policy ra khỏi scroller dọc (dùng layout `app-table`/footer chuẩn) ở vòng sau. QA không tự sửa code.
+
+### 24.9. Check-docs, scope, secret scan, verdict và giới hạn
+
+- **Check-docs (QA chạy thật sau khi cập nhật TR/TP/bug/TASK/handoff):** `node .agents/skills/sdlc-workflow/scripts/check-docs.mjs docs/sprints/sprint_13_plugin_inventory docs/06_user_guides/sprint_13_inventory_user_guide.md` → `EXIT 0 — markdownFiles=249, checkedLinks=4926, checkedItems=889, checkedDocumentIds=202, errors=[] (0 lỗi)` (log tạm `.tmp/s13-followup2e-qa/check-docs.log`, không commit).
+- **Scope check:** chỉ sửa `08_testing/01_TR-S13-001_inventory_acceptance.md` (8.4 → 8.5), `08_testing/01_TP-S13-001_inventory_test_plan.md` (5.3 → 5.4), `08_testing/evidence/followup2-2026-12-21/f08-module-scroll/**` (22 PNG mới; 157 ảnh cũ không sửa), `07_items/BUG-787_module_screens_content_clipped_without_scroll.md` (Verified — Done), `07_items/BUG-781..786_*.md` (tham chiếu 8.5 nhẹ), `07_items/TASK-787_qa_retest_layout_footer_followup2.md`, `07_items/00_HANDOFF-S13-FOLLOWUP2-QA.md` §5; script/log tạm `.tmp/s13-followup2e-qa/` (không commit). **Không sửa** code, rules, template, guides, reading guide, REV, ADR, CONF, evidence cũ; **không commit/push**; không tạo TR thứ hai.
+- **Secret scan:** 0 JWT/refresh token/access token/hash/password trong văn bản thêm mới, log tạm, JSON kết quả và 22 ảnh mới (ảnh chỉ hiển thị email tài khoản fixture trên topbar).
+- **Verdict QA bản 8.5:** **Pass — phạm vi follow-up 2** — retest `BUG-787` Pass trên bundle cuối (matrix 139 Pass / 0 Fail / 1 N/A; tab/subpage 128 Pass / 0 Fail / 17 Not Run; 21/21 ca chuyên biệt Pass; regression `BUG-781..786` Pass; 22 ảnh f08 mới, tổng 179 ảnh, cross-dir md5 0; **`BUG-787` Verified — Done → 7/7 bug `BUG-781..787` Verified — Done**; 0 Critical/High mở trong phạm vi; backend/i18n/static 8.3 giữ nguyên vì không đổi code backend; check-docs đạt; 1 quan sát mới OBS-8 ngoài 6 file sửa BUG-787 — đề nghị PM cấp BUG ID/xem xét, không chặn verdict phạm vi follow-up 2). QA không tự ký thay PM/khách hàng; customer/reviewer Pending; PM gate `TASK-788`/`REV-S13-008` dự kiến.
+- **Giới hạn / Not Run / observed:** (1) **Not Run:** màn Platform (`/platform/*`) — không có credential platform-admin local, không claim; (2) **Not Applicable:** `form@390×844` (screen desktop-only theo manifest mobile); (3) **Not Run (17 bước responsive):** các tab desktop không render ở 390×844 (attendance desktop tabs) và `m-tab-*` không render ở desktop (840×560/700) — đúng thiết kế responsive; (4) **Observed:** console 404 có sẵn `GET /api/v1/employee/me` trên admin ở màn employee (5/5 viewport; backend ngoài phạm vi BUG-787 — ghi nhận quan sát từ 8.4/Dev; dùng V2 không có 404 này) + **OBS-8** inventory-policy wheel/touch trap pre-existing (§24.8); (5) chạy Chromium Playwright headless, chưa chạy Firefox/Safari/Edge thật; (6) backend tests/i18n/static không chạy lại ở 8.5 (6 file Dev sửa là HTML/CSS layout frontend; kết quả 8.3 giữ); (7) không kiểm sâu thao tác ghi/lưu trong office editor, workflow/form save/publish (chỉ đọc/mở tab/drawer/context menu, đóng bằng Escape, 0 write — đúng phạm vi retest layout); (8) 8.5 không tạo dữ liệu additive (kho 46/SKU 114/lots 39/audit 690 giữ nguyên); không reset/xóa DB/Redis/volume/container.

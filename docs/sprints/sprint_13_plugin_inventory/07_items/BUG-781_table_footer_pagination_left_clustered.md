@@ -3,10 +3,10 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | BUG-781 / Bug UI layout (inventory + shared pagination) / Sprint 13 — follow-up 2026-12-21 |
-| Severity / trạng thái | **Medium** / **To Do** → Developer cập nhật sau khi sửa (không tự Done/Verified; browser retest QA cần môi trường Docker) |
+| Severity / trạng thái | **Medium** / **Verified — Done** (QA retest browser thật Pass 2026-12-21 — TR 8.3 §22.4.1) |
 | Reporter / owner-agent | Chủ dự án (phản hồi trực tiếp 2026-12-21; ảnh QA 8.1 xác nhận) / `sdlc-developer` sửa; `sdlc-qa` retest khi môi trường cho phép |
 | AC / flow / mức | Liên quan `AC-S13-005-05` (footer bảng dính/không bị che) + bất biến Data View/Footer trong [ui_ux_standards.md](../../../../.agents/rules/ui_ux_standards.md) §7.2 · **Medium** (chức năng phân trang vẫn dùng được; lỗi bố cục thấy rõ) |
-| Cập nhật / input version | 2026-12-21 / [READ-S13-001](../00_READING_GUIDE.md) 3.3 · [TR-S13-001 **8.2**](../08_testing/01_TR-S13-001_inventory_acceptance.md) · [HANDOFF-S13-REWORK5-FOLLOWUP-DEV](./00_HANDOFF-S13-REWORK5-FOLLOWUP-DEV.md) 0.1 |
+| Cập nhật / input version | 2026-12-21 / [READ-S13-001](../00_READING_GUIDE.md) 3.3 · [TR-S13-001 **8.2**](../08_testing/01_TR-S13-001_inventory_acceptance.md) · [HANDOFF-S13-REWORK5-FOLLOWUP-DEV](./00_HANDOFF-S13-REWORK5-FOLLOWUP-DEV.md) 0.1 · [TR-S13-001 **8.3 §22.4.1**](../08_testing/01_TR-S13-001_inventory_acceptance.md) (QA retest Pass 2026-12-21) · [HANDOFF-S13-FOLLOWUP2-QA](./00_HANDOFF-S13-FOLLOWUP2-QA.md) 0.1 |
 | Input / baseline | Nhánh `feat/sprint-13-rework4-inventory`, HEAD `486e18f52bc802a9e2686e60ba436b4854bab4f0` + working tree Rework 5 + FIX1 + follow-up chưa commit; Docker Desktop đang STOPPED (không browser retest được trong phiên này) |
 | depends / blocks / parent | parent: [FEAT-86](./FEAT-86_inventory_feedback_2026_12_19_rework5.md); blocks: không chặn tài liệu; QA browser retest **Blocked — môi trường** cho tới khi dậy Docker |
 
@@ -99,3 +99,33 @@ Không thêm thư viện, không tạo/sửa `.spec.ts`, không sửa selector `
 | :--- | :--- | :--- | :--- | :--- |
 | 0.1 | 2026-12-21 | `sdlc-pm` | **To Do** | Cấp ID theo phản hồi trực tiếp Chủ dự án 2026-12-21; chẩn đoán CSS host `app-pagination` trong wrapper flex; giao `sdlc-developer` qua `HANDOFF-S13-REWORK5-FOLLOWUP-DEV` 0.1 |
 | 0.2 | 2026-12-21 | `sdlc-developer` | **Fixed — chờ QA retest (browser retest Blocked do môi trường Docker STOPPED)** | Thêm host class `block w-full min-w-0` cho `app-pagination`; bỏ `flex flex-wrap items-center` thừa ở wrapper footer inventory, thêm `w-full min-w-0`; rà consumer không xung đột; `inventory:ui:build` EXIT 0, `web:build` EXIT 0, bundle inventory md5 `dae0ab1081c9ed0f18ca31590a01799f`; 0 `.spec.ts`/emoji/inline template/`#id` CSS mới; browser retest chờ QA khi dậy Docker |
+| 1.0 | 2026-12-21 | `sdlc-qa` | **Verified — Done** | Retest follow-up 2 theo [TR-S13-001 **8.3 §22**](../08_testing/01_TR-S13-001_inventory_acceptance.md) (§22.4.1, ảnh §22.9.2): QA browser thật Dual-Mode trên bundle served md5 `0cea61c5…` == local — Pass; evidence mới 100% `08_testing/evidence/followup2-2026-12-21/`; không sửa code; xem §9. |
+
+## 9. Kết quả QA retest (2026-12-21 — follow-up 2) — **Pass → Verified — Done**
+
+- **Thời điểm/baseline:** 2026-12-21, branch `feat/sprint-13-rework4-inventory`, HEAD `a68f7244` + working tree fix gói 1+2 chưa commit; 4 container healthy; tenant `qa-s22-demo`; md5 served==local inventory `main.js` `0cea61c562eddf13f273eb983ee01fad`; không reset DB/Redis/volume; QA không sửa code.
+- **Nguồn:** [TR-S13-001 **8.3 §22**](../08_testing/01_TR-S13-001_inventory_acceptance.md) — §22.4.1 (kết quả retest từng bug) và §22.9.2 (ảnh nhúng đầy đủ); evidence `08_testing/evidence/followup2-2026-12-21/` (149 ảnh mới 100%).
+- **Expected:** giữ nguyên kỳ vọng §2 của bug này.
+- **Actual:** Desktop 1440×1000: cụm trái `Tổng: …` x=278..491, cụm phải phân trang x=1263..1418, cùng hàng (gap 772); 840×700/911×433/900×450/860×440/800×420: `leftAtLeft=true`, `rightAtRight=true`, `sameRow=true` (gap 126–243); host `app-pagination` full-width (`block w-full min-w-0`). Mobile 390×844/390×420: footer wrap 2 dòng (trái trên, phải dưới) giống consumer chuẩn shared `app-pagination` (F07: core module-admin/sample-records trái x=22 dòng 1, phải x=22 dòng 2; catalog x=29; doctpl x=34) — không còn dồn 1 hàng bên trái; ghi nhận OBS-3 (không phải defect mới). 0 overflow, 0 console.error; consumer khác không hồi quy (F07 12 Pass / 3 Not Run).
+- **Kết luận:** **Pass → Verified — Done** (Medium); QA không sửa code; không tự ký thay PM/khách hàng.
+
+![BUG-781 — 1440×1000 — Danh mục kho: footer dàn trái–phải cùng hàng — ../08_testing/evidence/followup2-2026-12-21/f02-table-footer/1440x1000/01-warehouses-footer.png](../08_testing/evidence/followup2-2026-12-21/f02-table-footer/1440x1000/01-warehouses-footer.png)
+
+*Hình 781.1 — 1440×1000 — Danh mục kho: footer dàn trái–phải cùng hàng.*
+
+![BUG-781 — 840×700 — Hàng hóa lưu kho: footer trái–phải, trọn main — ../08_testing/evidence/followup2-2026-12-21/f02-table-footer/840x700/01-skus-footer.png](../08_testing/evidence/followup2-2026-12-21/f02-table-footer/840x700/01-skus-footer.png)
+
+*Hình 781.2 — 840×700 — Hàng hóa lưu kho: footer trái–phải, trọn main.*
+
+![BUG-781 — 390×844 — Tồn kho: footer 2 dòng (wrap shared app-pagination), trọn main — ../08_testing/evidence/followup2-2026-12-21/f02-table-footer/390x844/01-stock-footer.png](../08_testing/evidence/followup2-2026-12-21/f02-table-footer/390x844/01-stock-footer.png)
+
+*Hình 781.3 — 390×844 — Tồn kho: footer 2 dòng (wrap shared app-pagination), trọn main.*
+
+![BUG-781 — 390×844 — consumer chuẩn core module-admin: wrap 2 dòng giống inventory — ../08_testing/evidence/followup2-2026-12-21/f07-pagination-consumers/390x844/01-core-module-admin-footer.png](../08_testing/evidence/followup2-2026-12-21/f07-pagination-consumers/390x844/01-core-module-admin-footer.png)
+
+*Hình 781.4 — 390×844 — consumer chuẩn core module-admin: wrap 2 dòng giống inventory.*
+
+- **Tham chiếu đầy đủ:** [TR-S13-001 **8.3 §22**](../08_testing/01_TR-S13-001_inventory_acceptance.md) (toàn bộ viewport, số đếm request, ảnh 149 mới); bug không còn mở.
+- **Bổ sung 8.4 (2026-12-21, QA — chạy lại + chụp lại ảnh trên bundle cuối):** baseline bundle cuối `modules/inventory/main.js` md5 `e402d8f6950677a31ccc25fa029ea2f7` (served == local), 4 container healthy, 6/6 login 200; bug **giữ Verified — Done** (0 hồi quy). Ghi chú ảnh 8.4: các ảnh 390×844 `f02-table-footer/390x844/01-stock-footer.png`, `01-skus-footer.png` và `f07-pagination-consumers/390x844/01-core-module-admin-footer.png`, `01-doctpl-templates-footer.png` mà file này nhúng (cùng đường dẫn) đã được chụp lại trên bundle cuối ở trạng thái hợp lệ khác biệt (bảng cuộn 120px/70px, header sticky; doctpl lọc `scope=SYSTEM`) — footer vẫn trọn main/viewport, trái–phải/wrap đúng. Toàn bộ 157 ảnh evidence follow-up 2 ngày 2026-12-21 được chụp lại mới 100% trên bundle cuối (thay 12 ảnh trùng md5 evidence cũ bằng trạng thái UI hợp lệ khác biệt; **cross-dir md5 overlap = 0**; 157 PNG / 142 md5 duy nhất); xem [TR-S13-001 **8.4 §22**](../08_testing/01_TR-S13-001_inventory_acceptance.md) (đã cập nhật/chụp lại) + §23 (addendum retest `BUG-786` + chụp lại ảnh).
+
+- **Bổ sung 8.5 (2026-12-21, QA — regression trên bundle cuối):** baseline bundle cuối `index.html` `ba0f7cc00b2a60848536811d73e9e02b`, `workflow/main.js` `05a8d322…`, `form/main.js` `f6166014…`, `inventory/main.js` `e402d8f6…` (served==local), 4 container healthy, 6/6 login 200; bug **giữ Verified — Done** (0 hồi quy). Trên bundle cuối: footer Tồn kho 1440×1000 y 929..987 (h58), trái–phải `gap=772`, `footerInMain/Viewport=true`; 911×433 y 374..420 (h46), `gap=243`; 840×700 và các viewport khác trong matrix 28 màn × 5 viewport 0 clip/clipped/beyond; ảnh f08 17/18; xem [TR-S13-001 **8.5 §24**](../08_testing/01_TR-S13-001_inventory_acceptance.md) (§24.6 regression, §22.9.8 22 ảnh f08) + [TR-S13-001 **8.5 §22.9**](../08_testing/01_TR-S13-001_inventory_acceptance.md).

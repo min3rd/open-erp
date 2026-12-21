@@ -51,7 +51,7 @@ export class ContextMenuService {
     const state = this.stateSignal();
     this.stateSignal.set(null);
     if (state?.trigger && document.contains(state.trigger)) {
-      state.trigger.focus();
+      state.trigger.focus({ preventScroll: true });
     }
   }
 }

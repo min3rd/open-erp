@@ -118,8 +118,8 @@ export class SettingsLayoutComponent implements OnInit {
   /** Menu markup for the current placement: vertical rail or horizontal bar. */
   readonly navVariant = computed<SectionNavVariant>(() => this.navTop() ? 'bar' : 'rail');
 
-  /** Rail width: full labels or the icon-only strip. */
-  readonly railWidth = computed(() => this.railCollapsed() ? 'lg:w-12' : 'lg:w-64');
+  /** Rail width: full labels or the icon-only strip (md = 768px, same breakpoint as the rail). */
+  readonly railWidth = computed(() => this.railCollapsed() ? 'md:w-12' : 'md:w-64');
 
   ngOnInit(): void {
     void this.moduleHost.loadManifest(true);

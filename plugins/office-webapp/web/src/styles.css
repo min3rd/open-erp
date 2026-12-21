@@ -33,7 +33,7 @@
   --op-z-present: 100;
   display: flex;
   flex-direction: column;
-  height: 100dvh;
+  height: 100%;
   min-height: 0;
   overflow: hidden;
   background: var(--op-surface);
@@ -48,6 +48,7 @@
   align-items: center;
   gap: 8px;
   height: 42px;
+  min-width: 0;
   padding: 0 8px;
   border-bottom: 1px solid var(--op-border);
   background: var(--op-subtle);
@@ -65,9 +66,9 @@
 .op-autosave-switch { position: relative; width: 26px; height: 14px; border-radius: 7px; background: #c8c6c4; }
 .op-autosave-switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 10px; height: 10px; border-radius: 50%; background: #fff; }
 
-.op-title-left { min-width: 320px; }
-.op-title-center { flex: 1; display: flex; justify-content: center; }
-.op-title-right { min-width: 120px; justify-content: flex-end; }
+.op-title-left { min-width: 0; flex: 0 1 auto; overflow: hidden; }
+.op-title-center { flex: 1 1 0%; min-width: 0; display: flex; justify-content: center; }
+.op-title-right { min-width: 0; flex: 0 0 auto; justify-content: flex-end; }
 
 .op-app-badge,
 .op-app-letter {
@@ -110,7 +111,7 @@
   font-size: 12px;
 }
 
-.op-command-wrap { position: relative; width: min(420px, 48vw); }
+.op-command-wrap { position: relative; width: min(420px, 100%); min-width: 0; }
 .op-command-wrap .op-command-search { width: 100%; }
 .op-command-results {
   position: absolute;
@@ -3581,7 +3582,7 @@ input.op-name-box { box-sizing: border-box; width: 92px; height: 24px; }
   .op-excel-ribbon-quick-actions { display: none; }
 }
 @media (max-width: 640px), (max-height: 500px) and (max-width: 1000px) {
-  .op-office-root { min-height: 100dvh; }
+  .op-office-root { min-height: 0; }
   .op-workspace-nav,
   .op-shell-word .op-workspace-nav { padding-left: 0; }
   .op-workspace-comments,
