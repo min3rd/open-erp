@@ -48,6 +48,15 @@ public class InventoryWorkspaceResource {
     }
 
     @GET
+    @Path("/workspace/map-config")
+    @RequirePermission("inventory:warehouse:read")
+    public Response mapConfig() {
+        return Response.ok(ApiResponse.success(InventoryErrorCode.INV_MAP_CONFIG_SUCCESS,
+            "Map configuration retrieved successfully.",
+            service.mapConfig())).build();
+    }
+
+    @GET
     @Path("/scan")
     @RequirePermission("inventory:stock:read")
     public Response scan(@QueryParam("q") String q, @QueryParam("warehouse_id") String warehouseId) {

@@ -1,49 +1,62 @@
-<div class="rounded-container border border-default bg-surface" [attr.id]="tableId() ? tableId() + '-wrapper' : null">
-  <table class="w-full text-xs border-collapse" [attr.id]="tableId() || null">
-    <thead class="sticky top-0 z-10 rounded-t-container bg-surface-muted">
-      <tr>
-        @for (column of columns(); track column.key) {
-          <th
-            [attr.id]="columnId(column.key)"
-            [class]="headerClasses(column) + (column.sortable ? ' cursor-pointer select-none hover:text-ink' : '')"
-            [style.width]="column.width || 'auto'"
-            [attr.aria-sort]="column.sortable && sortField() === column.key
-              ? (sortDirection() === 'asc' ? 'ascending' : 'descending')
-              : null"
-            (click)="sortColumn(column)"
-          >
-            <span class="inline-flex items-center gap-1">
-              {{ column.labelKey | translate }}
-              @if (sortIndicator(column); as indicator) {
-                <app-icon [name]="indicator === 'asc' ? 'chevron-up' : 'chevron-down'" size="xs" [decorative]="true"></app-icon>
-              }
-            </span>
-          </th>
-        }
-      </tr>
-    </thead>
-    <tbody
-      class="divide-y divide-default"
-      [class.op-stagger]="!loading() && rows().length > 0"
-      (contextmenu)="onRowContextMenu($event)"
-    >
-      @if (loading()) {
+<div
+  class="flex min-h-0 flex-1 flex-col overflow-hidden rounded-container border border-default bg-surface"
+  [attr.id]="tableId() ? tableId() + '-wrapper' : null"
+>
+  <div [attr.id]="scrollId() || null" [class]="'min-h-0 flex-1 overflow-auto app-table-scroll ' + scrollClass()">
+    <table class="w-full text-xs border-collapse" [attr.id]="tableId() || null">
+      <thead class="sticky top-0 z-10 rounded-t-container bg-surface-muted">
         <tr>
-          <td [attr.id]="tableId() ? tableId() + '-loading' : null" [attr.colspan]="columns().length" class="px-2 py-6 text-center text-muted">
-            {{ 'COMMON_LOADING' | translate }}
-          </td>
+          @for (column of columns(); track column.key) {
+            <th
+              [attr.id]="columnId(column.key)"
+              [class]="headerClasses(column) + (column.sortable ? ' cursor-pointer select-none hover:text-ink' : '')"
+              [style.width]="column.width || 'auto'"
+              [attr.aria-sort]="column.sortable && sortField() === column.key
+                ? (sortDirection() === 'asc' ? 'ascending' : 'descending')
+                : null"
+              (click)="sortColumn(column)"
+            >
+              <span class="inline-flex items-center gap-1">
+                {{ column.labelKey | translate }}
+                @if (sortIndicator(column); as indicator) {
+                  <app-icon [name]="indicator === 'asc' ? 'chevron-up' : 'chevron-down'" size="xs" [decorative]="true"></app-icon>
+                }
+              </span>
+            </th>
+          }
         </tr>
-      } @else if (!rows().length) {
-        <tr>
-          <td [attr.id]="tableId() ? tableId() + '-empty' : null" [attr.colspan]="columns().length" class="px-2 py-6 text-center text-muted">
-            {{ emptyKey() | translate }}
-          </td>
-        </tr>
-      } @else {
-        @for (row of rows(); track $index) {
-          <ng-container *ngTemplateOutlet="rowTemplate(); context: { $implicit: row, index: $index }" />
+      </thead>
+      <tbody
+        class="divide-y divide-default"
+        [class.op-stagger]="!loading() && rows().length > 0"
+        (contextmenu)="onRowContextMenu($event)"
+      >
+        @if (loading()) {
+          <tr>
+            <td [attr.id]="tableId() ? tableId() + '-loading' : null" [attr.colspan]="columns().length" class="px-2 py-6 text-center text-muted">
+              {{ 'COMMON_LOADING' | translate }}
+            </td>
+          </tr>
+        } @else if (!rows().length) {
+          <tr>
+            <td [attr.id]="tableId() ? tableId() + '-empty' : null" [attr.colspan]="columns().length" class="px-2 py-6 text-center text-muted">
+              {{ emptyKey() | translate }}
+            </td>
+          </tr>
+        } @else {
+          @for (row of rows(); track $index) {
+            <ng-container *ngTemplateOutlet="rowTemplate(); context: { $implicit: row, index: $index }" />
+          }
         }
-      }
-    </tbody>
-  </table>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Projected footer slot (pagination / totals) stays fixed below the scroll region. -->
+  <div
+    [attr.id]="footerId() || null"
+    class="shrink-0 has-[[table-footer]]:border-t has-[[table-footer]]:border-default has-[[table-footer]]:bg-surface-muted"
+  >
+    <ng-content select="[table-footer]"></ng-content>
+  </div>
 </div>

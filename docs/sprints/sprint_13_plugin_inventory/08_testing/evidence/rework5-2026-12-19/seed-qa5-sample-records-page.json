@@ -1,0 +1,12 @@
+{
+ "at": "2026-12-19T11:39:20.612Z",
+ "tenant": "qa-s22-demo",
+ "endpoint": "/api/v1/core/sample-records",
+ "totalBefore": 25,
+ "target": 128,
+ "requested": 103,
+ "created": 103,
+ "failed": 0,
+ "totalAfter": 128,
+ "names": "QA5-SR-PAGE-001..103"
+}

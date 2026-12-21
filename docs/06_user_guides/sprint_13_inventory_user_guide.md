@@ -1,10 +1,10 @@
 | Trường | Giá trị |
 | :--- | :--- |
-| ID / phạm vi / template | UG-S13-INV-001 / Sprint 13 — Rework 4 (`sprint_13_plugin_inventory`) / theo [TEMPLATE](TEMPLATE.md) 1.3 |
-| Trạng thái / phiên bản / cập nhật | Draft — đối soát `TR-S13-001` **7.0** (QA Pass); gate Owner-directed; reviewer/khách hàng độc lập **Pending** / **2.0** / 2026-12-19 |
-| Lịch sử | 1.0 (57 ảnh TR 4.4, role cũ) → 1.1 (11 ảnh TR 4.5) → 1.2 (ảnh UI mới TR 4.7, 3 role tenant cũ) → **2.0** (viết lại theo Rework 4: 4 vai nhân sự V1–V4 + vai phủ định, luồng `AC-S13-004`, ảnh `TR-S13-001` 7.0 / `retest2/`, giữ ảnh bản cũ tại `assets/sprint_13_inventory/v2/`). Bản cũ không xóa, ghi tại đây |
+| ID / phạm vi / template | UG-S13-INV-001 / Sprint 13 — Rework 4 + Rework 5 (`sprint_13_plugin_inventory`) / theo [TEMPLATE](TEMPLATE.md) 1.3 |
+| Trạng thái / phiên bản / cập nhật | Draft — đối soát `TR-S13-001` **7.0 §15** (Rework 4 Pass) + **8.1 §19** (Rework 5 FIX1 retest: **12/12 AC-S13-005 Pass, 13/13 bug `BUG-767..779` Verified — Done, 0 Critical/High/Medium mở**); PM gate `REV-S13-006` Owner-directed; reviewer/khách hàng độc lập **Pending** / **3.1** / 2026-12-19 |
+| Lịch sử | 1.0 (57 ảnh TR 4.4, role cũ) → 1.1 (11 ảnh TR 4.5) → 1.2 (ảnh UI mới TR 4.7, 3 role tenant cũ) → 2.0 (Rework 4: 4 vai nhân sự V1–V4 + vai phủ định, luồng `AC-S13-004`, ảnh `TR-S13-001` 7.0 / `retest2/`) → 3.0 (bổ sung §3B Rework 5: 10 yêu cầu người dùng 2026-12-19 — 26 ảnh copy từ `TR-S13-001` 8.0 §18 / `rework5-2026-12-19/`) → **3.1** (đối soát `TR-S13-001` 8.1 §19 FIX1 retest Pass: cập nhật kết quả 13 bug Verified — Done, thay/bổ sung 9 ảnh cuối footer/phiên/off-canvas từ `rework5-fix1-2026-12-19/` tại `assets/sprint_13_inventory/r5/` — tổng 35 ảnh; giữ ảnh `r4/` và `v2/`). Bản cũ không xóa, ghi tại đây |
 | Owner / reviewer | `sdlc-pm` / **Self-reviewed** (không giả lập review độc lập, không ký thay khách hàng) |
-| Đầu vào | [TR-S13-001](../sprints/sprint_13_plugin_inventory/08_testing/01_TR-S13-001_inventory_acceptance.md) **7.0 §15** (QA Pass, 243 PNG mới `retest2/`) · [CONF-S13-004](../sprints/sprint_13_plugin_inventory/04_confirmation/04_CONF-S13-004_inventory_rework4_scope_and_ac.md) 0.1 (20 AC P0 + 4 AC P1) · [ANL-S13-002..006](../sprints/sprint_13_plugin_inventory/02_analysis/) 0.1 · [DES-UI-S13-002](../sprints/sprint_13_plugin_inventory/06_designs/ui/02_DES-UI-S13-002_inventory_rework4_ux_ui.md) 0.2 · [TRACE-S13-001](../sprints/sprint_13_plugin_inventory/06_designs/01_TRACE-S13-001_ac_traceability.md) 0.2 · [REV-S13-005](../sprints/sprint_13_plugin_inventory/09_review/05_REV-S13-005_inventory_rework4_gate.md) 1.0 |
+| Đầu vào | [TR-S13-001](../sprints/sprint_13_plugin_inventory/08_testing/01_TR-S13-001_inventory_acceptance.md) **7.0 §15** (Rework 4, QA Pass, 243 PNG `retest2/`) + **8.0 §18** (Rework 5 Fail, 140 PNG `rework5-2026-12-19/`, 3 token đã PM redact) + **8.1 §19** (Rework 5 FIX1 retest Pass, 149 PNG `rework5-fix1-2026-12-19/`) · [CONF-S13-004](../sprints/sprint_13_plugin_inventory/04_confirmation/04_CONF-S13-004_inventory_rework4_scope_and_ac.md) 0.1 (20 AC P0 + 4 AC P1) · [CONF-S13-005](../sprints/sprint_13_plugin_inventory/04_confirmation/05_CONF-S13-005_inventory_feedback_scope_and_ac.md) 0.1 (`AC-S13-005-01..12`) · [ANL-S13-002..006](../sprints/sprint_13_plugin_inventory/02_analysis/) 0.1 · [ANL-S13-007..009](../sprints/sprint_13_plugin_inventory/02_analysis/) 0.1 · [DES-UI-S13-002](../sprints/sprint_13_plugin_inventory/06_designs/ui/02_DES-UI-S13-002_inventory_rework4_ux_ui.md) 0.2 · [DES-UI-S13-003](../sprints/sprint_13_plugin_inventory/06_designs/ui/03_DES-UI-S13-003_inventory_feedback_ui.md) 0.1 · [TRACE-S13-001](../sprints/sprint_13_plugin_inventory/06_designs/01_TRACE-S13-001_ac_traceability.md) 0.3 · [REV-S13-005](../sprints/sprint_13_plugin_inventory/09_review/05_REV-S13-005_inventory_rework4_gate.md) 1.0 · [REV-S13-006](../sprints/sprint_13_plugin_inventory/09_review/06_REV-S13-006_inventory_rework5_gate.md) 1.0 |
 | Đọc trước / đọc tiếp | [TEMPLATE.md](TEMPLATE.md) 1.3 · [Sprint 13 reading guide](../sprints/sprint_13_plugin_inventory/00_READING_GUIDE.md) §10 · [Developer guide](../08_developer_guides/inventory_developer_guide.md) · [Deployment guide](../07_deployment_guides/inventory_deployment_guide.md) |
 
 # Hướng dẫn sử dụng Phân hệ Quản lý Kho (`inventory`) — Sprint 13 Rework 4
@@ -15,13 +15,13 @@ Hướng dẫn đi theo **công việc thực tế của 4 vai nhân sự** (Qu�
 
 | Trường | Giá trị |
 | :--- | :--- |
-| Phiên bản | Guide **2.0** / 2026-12-19; đối soát `TR-S13-001` **7.0** (QA verdict Pass; PM gate `REV-S13-005` Owner-directed; khách hàng/reviewer độc lập Pending) |
+| Phiên bản | Guide **3.1** / 2026-12-19; đối soát `TR-S13-001` **7.0** (Rework 4 Pass) + **8.1 §19** (Rework 5 FIX1 retest Pass — 12/12 AC-S13-005, 13/13 bug Verified); PM gate `REV-S13-005`/`REV-S13-006` Owner-directed; khách hàng/reviewer độc lập Pending |
 | Đối tượng / vai trò | **V1 Quản trị hệ thống**, **V2 Quản trị kho**, **V3 Quản lý vận hành kho**, **V4 Nhân sự vận hành kho**; vai phủ định **NEG** (chỉ có permission legacy `inventory:stock:write`, không hiệu lực) — chi tiết [§2.1](#21-vai-người-thực-hiện-và-phạm-vi-quyền) |
 | Prerequisite | Module `inventory` đang ACTIVE cho tenant; tài khoản có permission theo vai; route `/settings/apps/inventory/<màn>` (ví dụ `/home`, `/warehouses`, `/skus`, `/stock`, `/reports`) |
 | Tenant / CSDL | Ảnh chụp từ tenant QA `qa-s22-demo` (`28482da4-16b0-4c2f-8f3f-f0f2cc9a8c78`) trên PostgreSQL thật + Redis thật; không H2/mock. Đơn vị dùng thực tế thay tenant/kho/dữ liệu của mình |
 | Tài khoản mẫu | V1 `qa4-v1@example.com` (`QA4_V1_SYSADMIN`), V2 `qa4-v2@example.com` (`QA4_V2_WAREHOUSE_ADMIN`), V3 `qa4-v3@example.com` (`QA4_V3_OPS_MANAGER`), V4 `qa4-v4@example.com` (`QA4_V4_OPS_STAFF`), NEG `qa4-neg@example.com` (`QA4_NEG_STOCK_WRITE`). **Không ghi mật khẩu/token** |
 | Nền tảng | Desktop `1440×1000` (`>= 1280px`) là luồng chính; Mobile emulation `390×844` tại [§4](#4-hướng-dẫn-dual-mode-mobile-390844) |
-| Nguồn ảnh | Một TR canonical `TR-S13-001` 7.0, evidence `08_testing/evidence/rework4-2026-12-18/retest2/` (243 PNG); guide dùng 81 ảnh đã copy + khung đỏ tại `assets/sprint_13_inventory/r4/` |
+| Nguồn ảnh | Một TR canonical `TR-S13-001` 7.0 §15 (`retest2/`, 243 PNG — guide dùng 81 ảnh `r4/`), 8.0 §18 (`rework5-2026-12-19/`, 140 PNG) và 8.1 §19 (`rework5-fix1-2026-12-19/`, 149 PNG) — guide dùng 35 ảnh copy tại `assets/sprint_13_inventory/r5/` (26 ảnh 8.0 + 9 ảnh cuối 8.1) |
 
 ## 2. Danh sách luồng nghiệp vụ
 
@@ -332,6 +332,147 @@ Bốn vai và vai phủ định được tạo bằng IAM REST API và fixture u
    ![V4 luồng 10 bước 8 — báo cáo khoảng ngày sai](assets/sprint_13_inventory/r4/annot-v4-fl10-step08-bao-cao-khoang-ngay-sai-desktop.png)
    *Kết quả:* lỗi inline + API 400 `INV_DATE_RANGE_INVALID`, không hiển thị dữ liệu sai. ID: `#inventory-report-filter-from-error`.
 
+## 3B. Rework 5 — 10 cải tiến theo phản hồi người dùng (Desktop 1440×1000, 2026-12-19)
+
+Mười yêu cầu trực tiếp người dùng ngày 2026-12-19 được kiểm chứng theo `AC-S13-005-01..12`: QA 8.0 §18 phát hiện 13 bug `BUG-767..779`, FIX1 xử lý và **retest Pass tại `TR-S13-001` 8.1 §19** (13/13 bug Verified — Done, 12/12 AC Pass, 183 bước: 179 Pass / 0 Fail / 2 Blocked / 2 Not Run do môi trường). Ảnh dưới đây copy từ evidence `rework5-2026-12-19/` và `rework5-fix1-2026-12-19/` (bản gốc trong TR §18/§19, không sửa); ảnh cuối footer/phiên/off-canvas lấy từ 8.1.
+
+### 3B.1. Điều hướng 2 tầng, phân nhóm và tab nội màn (`AC-S13-005-01`)
+
+- **Vai / quyền:** mọi vai được cấp màn; mỗi nhóm chỉ hiện mục được phép (V2 đầy đủ, V4 rút gọn).
+- **Mục đích:** 14 màn không còn dàn phẳng; nhóm cấp 1 + mục cấp 2 desktop; accordion mobile `?nav=1`; tab nội màn 2 tầng (Thông tin/Không gian & vị trí, Lịch sử/Chi tiết, Lô/Serial, Báo cáo) đồng bộ URL F5/Back/Forward.
+- **Bằng chứng:** `TR-S13-001` 8.0 §18 `R5-F01` (20/20 Pass), `R5-F06`/`R5-F07`; `BUG-769` aria và `BUG-767` xung đột `?nav=1`/`?settingsNav=1` đã Verified — Done (8.1). Trên route plugin settings dùng `?settingsNav=1`, inventory giữ `?nav=1`, route settings thường vẫn `?nav=1`.
+- **Bước chính:**
+  1. Mở `/settings/apps/inventory/home` bằng V2: thanh nav có 5 nhóm cấp 1 (`Tổng quan`, `Danh mục`, `Chứng từ`, `Tồn & Báo cáo`, `Kiểm soát`), nhóm đang mở mới hiện mục cấp 2; nhóm rỗng bị ẩn. ID: `#inventory-nav-group-btn-<group>`, `#inventory-navbar-items`.
+     ![Rework 5 — nav 5 nhóm desktop](assets/sprint_13_inventory/r5/r5-01-nav-5-groups-desktop.png)
+     *Kết quả:* 5 nhóm rõ ràng, mục active có highlight + `aria-current="page"`, nhóm có `aria-expanded`/`aria-controls` (đã kiểm 8.1), không dàn phẳng 14 tab.
+  2. Bấm nhóm `Danh mục`: tầng 2 hiện `Kho & vị trí`, `SKU & UoM`, `Lô & Serial`; chọn `Kho & vị trí`. ID: `#inventory-navbar-tab-warehouses`.
+     ![Rework 5 — nhóm Danh mục active](assets/sprint_13_inventory/r5/r5-02-nav-group-catalog-desktop.png)
+     *Kết quả:* URL `/warehouses`, nhóm `Danh mục` là nhóm active, chỉ mục của nhóm hiển thị.
+  3. Mở drawer kho và chuyển tab 2 tầng `Không gian & vị trí`/`Thông tin` bằng chuột hoặc bàn phím (`Arrow`/`Home`/`End`): URL `?drawer=warehouse&id=...&tab=locations`; F5 giữ tab. ID: `#inventory-warehouse-tabs-group-general`, `#inventory-warehouse-tabs-group-space`, `#inventory-warehouse-tab-info`.
+     ![Rework 5 — tab nội màn 2 tầng](assets/sprint_13_inventory/r5/r5-03-warehouse-tabs-2-tier.png)
+     *Kết quả:* tab 2 tầng gọn, đúng URL, không tạo route mới; tab `Lịch sử`/`Chi tiết` của audit và `Lô`/`Serial`, `Báo cáo` áp dụng cùng chuẩn.
+
+### 3B.2. Màn tổng quan bố cục theo vai (`AC-S13-005-02`)
+
+- **Vai / quyền:** V4 Nhân sự vận hành kho (ưu tiên nút lớn), V3 Quản lý vận hành kho, V2 Quản trị kho, V1 Quản trị hệ thống (ưu tiên số liệu), fallback khi nhiều/không khớp vai.
+- **Mục đích:** Nhân viên vận hành thấy nút hành động lớn highlight lên đầu; quản lý thấy số liệu/sức khỏe module trước.
+- **Bằng chứng:** `TR-S13-001` 8.0 §18 `R5-F02` (11 bước, 4 biến thể + fallback); `BUG-768` nút V4 mobile 40px <48px (FIX1).
+- **Bước chính:**
+  1. Đăng nhập V4 mở `/home`: biến thể `data-home-variant="action-first"`, khối nút lớn `#inventory-home-v4-actions` (Nhập/Xuất/Chuyển/Kiểm kê/Tra cứu/Quét) nằm trên cùng, nút `>=48px` mobile/`>=56px` desktop, tiếp theo là “Việc của tôi” (`#inventory-home-section-task`).
+     ![Rework 5 — home V4 action-first](assets/sprint_13_inventory/r5/r5-04-home-v4-action-first.png)
+     *Kết quả:* nút lớn dễ bấm, không lẫn nhiều số liệu phía trên; bấm nút mở drawer đúng quyền.
+  2. Đăng nhập V3 mở home: `data-home-variant="data-ops"`, khối việc cần xử lý/duyệt & chênh lệch lên đầu, không có khối quản trị hệ thống.
+     ![Rework 5 — home V3 data-ops](assets/sprint_13_inventory/r5/r5-05-home-v3-data-ops.png)
+     *Kết quả:* ưu tiên việc vận hành cần xử lý; kiểm kê/điều chuyển mở đúng filter.
+  3. Đăng nhập V2 mở home: `data-master`, ưu tiên danh mục/setup và số liệu kho; bấm thẻ `#inventory-home-card-master-warehouses_without_bins` mở danh sách có filter `?missing_bins=1` (giữ `warehouse` nếu chọn kho).
+     ![Rework 5 — home V2 data-master](assets/sprint_13_inventory/r5/r5-06-home-v2-data-master.png)
+     *Kết quả:* thẻ số liệu mở đúng filter; không số liệu giả.
+  4. Đăng nhập V1 mở home: `data-admin`, khối “Sức khỏe module” (`#inventory-home-v1-health-title`) + quản trị module/vai trò/policy/audit.
+     ![Rework 5 — home V1 data-admin](assets/sprint_13_inventory/r5/r5-07-home-v1-data-admin.png)
+     *Kết quả:* quản lý thấy số liệu tổng quan trước khi xuống setup.
+
+### 3B.3. Vị trí kho trên bản đồ Leaflet/OSM (`AC-S13-005-03`)
+
+- **Vai / quyền:** V2/V3 quản trị kho (`inventory:warehouse:manage`) được chọn/lưu; V1/nhân sự chỉ đọc (`inventory:warehouse:read`) thấy marker; thiếu quyền API trả 403.
+- **Mục đích:** Chọn vị trí kho bằng bản đồ hoặc nhập tay/tìm địa chỉ, lưu tọa độ/địa chỉ; hoạt động cả khi tile/geocoder ngoài không truy cập được; không gửi token ra dịch vụ ngoài.
+- **Bằng chứng:** `TR-S13-001` 8.0 §18 `R5-F03` (15/15 bước + 14 API checks Pass); giới hạn online OSM Not Run do DNS môi trường.
+- **Bước chính:**
+  1. Mở drawer tạo kho: khung bản đồ Leaflet (bundle same-origin) + attribution `© OpenStreetMap contributors`; khi tile lỗi/offline hiện banner offline + nút thử lại, form nhập `latitude`/`longitude`/`address` vẫn dùng được. ID: `#inventory-warehouse-drawer-input-latitude`, `#inventory-warehouse-drawer-input-longitude`, `#inventory-warehouse-drawer-input-address`.
+     ![Rework 5 — bản đồ kho offline fallback](assets/sprint_13_inventory/r5/r5-09-map-create-offline.png)
+     *Kết quả:* không chặn lưu khi thiếu tile; attribution đúng chuẩn OSM.
+  2. Nhập tay tọa độ (ví dụ `21.027764` / `105.83416`) + địa chỉ, bấm ghim trên bản đồ hoặc kéo marker; nhập ngoài miền (`latitude=95`) thấy lỗi inline 1 nơi tại trường, `aria-invalid=true`, dữ liệu giữ nguyên. ID: `#inventory-warehouse-map`, `#inventory-warehouse-drawer-btn-search-location`, `#inventory-warehouse-drawer-btn-clear-location`.
+     ![Rework 5 — nhập tọa độ thủ công](assets/sprint_13_inventory/r5/r5-10-map-manual-coords.png)
+     *Kết quả:* lưu gửi `latitude`/`longitude`/`address`; xóa vị trí gửi `clear_location=true`; validate cặp tọa độ/miền/độ dài địa chỉ.
+  3. Lưu kho và mở lại chi tiết (kể cả F5): marker, tọa độ 6 chữ số và địa chỉ hiển thị đúng; V1 chỉ đọc không có nút chọn/kéo/tìm/xóa; mobile `390×844` bản đồ vừa khung, không tràn ngang. ID: `#inventory-warehouse-location-panel`.
+     ![Rework 5 — chi tiết vị trí đã lưu](assets/sprint_13_inventory/r5/r5-11-map-detail-saved.png)
+     ![Rework 5 — V1 chỉ đọc vị trí](assets/sprint_13_inventory/r5/r5-12-map-readonly-v1.png)
+     *Kết quả:* dữ liệu bền qua F5; read-only đúng quyền; tìm kiếm Nominatim (khi môi trường cho phép) chỉ chạy 1 request thủ công, không autocomplete.
+
+### 3B.4. Lưới cấu hình khu/kệ/ô (`AC-S13-005-04`)
+
+- **Vai / quyền:** V2 quản trị kho tạo khu/kệ/ô, khóa/mở khóa, đặt mặc định; V1/V4 chỉ xem theo quyền.
+- **Mục đích:** Cấu hình vị trí kho bằng lưới kệ × ô trực quan, tạo hàng loạt bằng wizard có xem trước, dữ liệu cũ vẫn fallback danh sách.
+- **Bằng chứng:** `TR-S13-001` 8.0 §18 `R5-F04` (21/21 bước, API bulk Pass); `BUG-770` chọn khu mới sau wizard đã Verified — Done (8.1).
+- **Bước chính:**
+  1. Mở tab `Không gian & vị trí` của kho: mặc định `?view=grid`, chọn khu `?zone=...`; lưới kệ × ô hiển thị trạng thái ô, chọn ô xem chi tiết, khóa/mở khóa qua drawer khóa bin, đặt mặc định qua confirm summary. ID: `#inventory-location-grid`, `#inventory-location-grid-cell-<row>-<col>[-<level>]`.
+     ![Rework 5 — lưới khu/kệ/ô](assets/sprint_13_inventory/r5/r5-14-grid-view-zone.png)
+     *Kết quả:* URL giữ `view/zone/gridBin/gridWizard`; F5/Back/Forward giữ trạng thái; `view=list` giữ danh sách phẳng cũ.
+  2. Khóa ô: drawer khóa hiện validate lý do inline, sau khi lưu ô đổi trạng thái; “Đặt mặc định” mở confirm summary. ID: `#inventory-location-grid-btn-freeze`, `#inventory-location-grid-confirm-default`.
+     ![Rework 5 — khóa ô và validate](assets/sprint_13_inventory/r5/r5-15-grid-freeze-validation.png)
+     ![Rework 5 — xác nhận đặt mặc định](assets/sprint_13_inventory/r5/r5-16-grid-default-confirm.png)
+     *Kết quả:* thao tác ghi qua API chuẩn, lỗi 1 nơi, không mất trạng thái lọc.
+  3. Tạo lưới bằng wizard `?gridWizard=1`: chọn khu hiện có hoặc tạo khu mới, khai báo kệ/ô + token mẫu mã, xem trước (kiểm trùng, giới hạn 100 kệ/2.000 ô), lưu bulk all-or-nothing; sau khi lưu chọn khu mới `zone=<newId>` (đã kiểm 8.1 `BUG-770`).
+     ![Rework 5 — wizard lưới xem trước](assets/sprint_13_inventory/r5/r5-17-grid-wizard-preview.png)
+     *Kết quả:* 6 ô mới hiện đúng lưới; khu cũ không mất; lỗi field `zone.code`/`zone.name` inline, lỗi khác global ≤5 + more.
+
+### 3B.5. Khoảng cách label–giá trị chi tiết (`AC-S13-005-05`)
+
+- **Vai / quyền:** mọi vai xem chi tiết theo quyền.
+- **Mục đích:** Nhãn và giá trị tách rõ ràng (nhãn 11px muted, giá trị 12px ink, gutter 12/16px, cách dòng 6px), rỗng hiển thị `—`, mobile không tràn.
+- **Bằng chứng:** `TR-S13-001` 8.0 §18 `R5-F05` (24 bước Pass — 12 drawer desktop + 12 mobile).
+- **Bước chính:** mở chi tiết kho/SKU/tồn/thẻ kho/phiếu/kỳ/lô/audit/confirm-summary; kiểm nhãn không dính giá trị, chuỗi dài wrap/tooltip, giá trị rỗng `—`. ID shared `app-detail-list` (`listId`), `app-detail-item` (`valueId`).
+  ![Rework 5 — chi tiết tồn kho](assets/sprint_13_inventory/r5/r5-19-detail-stock.png)
+  ![Rework 5 — chi tiết thẻ kho](assets/sprint_13_inventory/r5/r5-20-detail-stock-card.png)
+  ![Rework 5 — confirm summary](assets/sprint_13_inventory/r5/r5-21-detail-confirm-summary.png)
+  *Kết quả:* khoảng cách đồng nhất mọi drawer, mobile không tràn ngang.
+
+### 3B.6. Footer bảng luôn hiển thị, chỉ cuộn dữ liệu (`AC-S13-005-06`)
+
+- **Vai / quyền:** mọi màn danh sách/bảng (inventory + core + 6 module UI khác).
+- **Mục đích:** Header và footer (phân trang/tổng) cố định trong khung; chỉ vùng dữ liệu cuộn; footer không bị che; áp dụng cả desktop và mobile.
+- **Bằng chứng:** `TR-S13-001` 8.1 §19 `R5-F06` (23 Pass + 1 Blocked platform screens do thiếu credential platform admin) + `R5-F07`; QA 8.0 phát hiện `BUG-771` (đứt chuỗi height) + `BUG-776/777/778/779` pre-existing — FIX1 sửa và QA retest **Verified — Done**, 0 `console.error` do app.
+- **Bước chính:** mở bảng Tồn kho/Audit/SKU/core sample-records/doc-template/catalog/attendance; cuộn đến hết dòng và đổi trang: footer phân trang luôn trong viewport, header sticky, `overflow=0`; desktop + mobile footer trong khung 390×844; context menu/ẩn cột/đổi thứ tự cột vẫn hoạt động; đổi trang 2 vẫn thấy footer. ID: `#inventory-stock-scroll`, `#inventory-stock-table-footer`, `#inventory-stock-pagination-size`.
+  ![Rework 5 — footer tồn kho sau cuộn](assets/sprint_13_inventory/r5/r5-27-footer-stock-desktop.png)
+  ![Rework 5 — footer audit sau cuộn](assets/sprint_13_inventory/r5/r5-28-footer-audit-desktop.png)
+  ![Rework 5 — footer core sample-records](assets/sprint_13_inventory/r5/r5-29-footer-sample-records-desktop.png)
+  ![Rework 5 — footer tồn kho mobile](assets/sprint_13_inventory/r5/r5-30-footer-stock-mobile.png)
+  *Kết quả:* footer luôn hiển thị trong khung, chỉ vùng dữ liệu cuộn; consumer doctpl/catalog/attendance cũng đạt (trừ platform screens Blocked do môi trường).
+
+### 3B.7. Mặc định 100 bản ghi/trang và đồng bộ rule (`AC-S13-005-07`)
+
+- **Mục đích:** Mọi màn danh sách mở mặc định **100 bản ghi/trang**, tùy chọn `[20, 50, 100, 200]`, `size` lưu URL; backend API vẫn mặc định 20/MAX 200 (`size=100` hợp lệ).
+- **Bằng chứng:** `TR-S13-001` 8.0 §18 `R5-F07` (11 bước Pass); rule `.agents/rules/ui_ux_standards.md` §7.1 + `AGENTS.md` (Data View & Sticky Scroll Table) — phân biệt rõ với điều 25 cấm fix cứng `size=100` trong service/`pageThrough`.
+- **Bước chính:** mở danh sách SKU/Audit/core sample-records: request `size=100`, label `Trang 1/N`, `Tổng: ... bản ghi`; đổi cỡ 20/50/200 lưu URL F5/Back; bấm trang 2 reload đúng. ID: `#inventory-sku-pagination-size`, `#inventory-audit-pagination-size`, `#settings-sample-records-pagination-size`.
+  ![Rework 5 — mặc định 100 SKU](assets/sprint_13_inventory/r5/r5-23-default-100-skus.png)
+  *Kết quả:* mặc định 100 thật trên mọi bảng; không cắt dữ liệu; tổng và số trang chính xác.
+
+### 3B.8. Hiển thị mã + tên, không chỉ mã (`AC-S13-005-08`)
+
+- **Mục đích:** Mọi nơi tham chiếu kho/SKU/bin/lô hiển thị `mã - tên` (hoặc 2 dòng mã/tên) thay vì chỉ mã/UUID/enum thô; fallback khi tên rỗng; không lặp `code - code`.
+- **Bằng chứng:** `TR-S13-001` 8.0 §18 `R5-F08` (16 bước Pass — 16 ảnh desktop + mobile) + backend DTO enrichment `InventoryDtoEnricher` (batch, không N+1).
+- **Bước chính:** kiểm bảng tồn, serial, aging, XNT, thẻ kho, phiếu nhập/xuất/chuyển/kiểm kê, lô, bin, picker kho/SKU/lô/bin, recent audit home; tooltip hiển thị đầy đủ `mã - tên`. ID shared `entityLabel`; cột `code_name`.
+  ![Rework 5 — mã + tên tồn kho](assets/sprint_13_inventory/r5/r5-22-code-name-stock.png)
+  ![Rework 5 — mã + tên mobile](assets/sprint_13_inventory/r5/r5-26-mobile-code-name.png)
+  *Kết quả:* người dùng hiểu ngay bản ghi là kho/SKU nào; không còn UUID thô.
+
+### 3B.9. Một lỗi một nơi, form không xô lệch (`AC-S13-005-09`)
+
+- **Mục đích:** Mỗi lỗi chỉ hiển thị 1 nơi (inline dưới trường hoặc global slot), slot lỗi cố định 18px nên form không nhảy; focus trường lỗi đầu; `aria-invalid`/`aria-describedby`; không toast trùng/không ID lỗi trùng.
+- **Bằng chứng:** `TR-S13-001` 8.0 §18 `R5-F09` (7 bước Pass); shared `sharp-input/select/textarea/date/month` `reserveErrorSpace=true`.
+- **Bước chính:** submit kho/SKU/vị trí thiếu trường hoặc trùng mã (server 400/409): lỗi inline tại trường, đo chiều cao/vị trí trường trước-sau không đổi, không toast lỗi trùng, dữ liệu giữ, focus đúng trường đầu; lỗi không map field hiện global slot cố định. ID: `#inventory-warehouse-drawer-input-code-error`, `#inventory-sku-drawer-input-code-error`, `#inventory-location-drawer-input-code-error`.
+  ![Rework 5 — một lỗi một nơi, không xô lệch](assets/sprint_13_inventory/r5/r5-24-validation-single-inline.png)
+  *Kết quả:* form ổn định, dễ đọc, không lặp lỗi.
+
+### 3B.10. Phiên đăng nhập không bị thoát sau 15 phút (`AC-S13-005-10`)
+
+- **Mục đích:** Access token vẫn 15 phút nhưng khi hết hạn, client tự refresh single-flight **1 lần** và retry request gốc, không bắt người dùng đăng nhập lại; phiên idle trượt 8 giờ, tối đa tuyệt đối 7 ngày, refresh token xoay vòng; refresh sai/reuse mới về `/login?expired=true` một lần.
+- **Bằng chứng:** `TR-S13-001` 8.1 §19 `R5-F10` s1–s5 Pass (plugin inventory + core web 401 → 1 refresh 200 → retry 200 ở lại màn; 2 request đồng thời chỉ 1 refresh; refresh token sai → 401 → xóa 4 key + `/login?expired=true` 1 lần + `AUTH_SESSION_EXPIRED`; API 10/10 checks rotation/sliding/absolute/grace/reuse/logout; backend auth 36 test) — `BUG-772` do Angular 22 FetchBackend `HttpEventType.Sent` làm abort refresh đã Verified — Done; mobile Ionic Not Run do không có server mobile trong cụm 4 container (`npm run mobile:build` EXIT 0).
+- **Bước chính:** mở core web/module inventory khi access token hết hạn → 1 `POST /api/v1/auth/refresh` 200, token mới + refresh token xoay vòng được lưu, request 401 cũ được retry 200, giữ màn/dữ liệu; nhiều request đồng thời vẫn chỉ 1 refresh; refresh token sai → xóa storage + `/login?expired=true` một lần + thông báo `AUTH_SESSION_EXPIRED` (mobile đọc `expired=true`).
+  ![Rework 5 — tự refresh và retry, ở lại màn](assets/sprint_13_inventory/r5/r5-31-session-refresh-retry.png)
+  ![Rework 5 — refresh token sai về login một lần](assets/sprint_13_inventory/r5/r5-32-session-expired-login.png)
+  *Kết quả:* không còn bị thoát sau 15 phút; phiên idle trượt 8 giờ, tối đa 7 ngày; cấu hình TTL ở deployment guide §8.2.
+
+### 3B.11. Mobile off-canvas cho layout settings/platform (`AC-S13-005-11`)
+
+- **Mục đích:** Trên mobile `390×844`, sidebar settings/platform ẩn hoàn toàn mặc định (nội dung bắt đầu ngay đầu viewport); bấm nút menu mở off-canvas `?nav=1`, đóng bằng chọn mục/Esc/overlay, F5/Back/Forward giữ trạng thái, không mở nhầm drawer tài khoản, không xung đột với nav inventory.
+- **Bằng chứng:** `TR-S13-001` 8.1 §19 `R5-F11` (14 Pass + 1 Blocked platform layout mobile do không có credential platform admin: đóng mặc định, Esc, backdrop, F5/Back/Forward, summary/link bằng stable ID `settings-nav-mobile-*`, 0 ID trùng, control `>=40px`, desktop regression Pass) — `BUG-767/773/774/775` đã Verified — Done.
+- **Bước chính:** mở `/settings/roles` mobile: không thấy sidebar, nút `#settings-mobile-nav-btn` `>=40px`; bấm mở panel `#settings-mobile-nav-panel` (`?nav=1`), chọn mục điều hướng đúng và panel tự đóng; trên `/settings/apps/inventory/home`, nút inventory chỉ mở panel inventory (`?nav=1`), nút settings chỉ mở panel settings (`?settingsNav=1`); 0 ID trùng, control `>=40px`.
+  ![Rework 5 — mobile settings ẩn sidebar mặc định](assets/sprint_13_inventory/r5/r5-25-mobile-settings-closed.png)
+  ![Rework 5 — mobile settings panel off-canvas](assets/sprint_13_inventory/r5/r5-33-mobile-settings-panel-open.png)
+  ![Rework 5 — plugin route: chỉ settings panel](assets/sprint_13_inventory/r5/r5-34-mobile-settings-only-plugin-route.png)
+  ![Rework 5 — plugin route: chỉ inventory panel](assets/sprint_13_inventory/r5/r5-35-mobile-inventory-only-plugin-route.png)
+  *Kết quả:* nội dung không bị menu đẩy xuống; panel off-canvas gọn, route-driven, không xung đột settings/inventory.
+
 ## 4. Hướng dẫn Dual-Mode (Mobile 390×844)
 
 Ảnh mobile thật từ `retest2/mobile/` (Playwright device emulation `390×844`), mỗi ảnh là một màn/thao tác trong luồng tương ứng; không có ảnh chức năng rời rạc.
@@ -370,6 +511,21 @@ Bốn vai và vai phủ định được tạo bằng IAM REST API và fixture u
     ![Mobile — toast đầu màn](assets/sprint_13_inventory/r4/annot-mob-11-toast-dau-man-mobile.png)
     *Kết quả:* toast top, tự ẩn, không che nút thao tác chính; 0 console.error. ID: `#inventory-toast-success`.
 
+### 4.1. Bổ sung Rework 5 trên mobile (390×844)
+
+1. **V4 mở home mobile:** khối nút hành động lớn `#inventory-home-v4-actions` lên đầu, nút `>=48px` (đã kiểm 8.1, `BUG-768` Verified — Done), “Việc của tôi” tiếp sau; `overflow=0`.
+   ![Rework 5 mobile — V4 home](assets/sprint_13_inventory/r5/r5-08-home-v4-mobile.png)
+   *Kết quả:* nhân viên vận hành bấm nhanh Nhập/Xuất/Chuyển/Kiểm kê trên điện thoại, chữ rõ, không tràn.
+2. **Tạo kho có bản đồ offline trên mobile:** mở drawer tạo kho, thấy khung bản đồ + banner offline + ô nhập tay tọa độ/địa chỉ, cuộn dọc trong drawer, `overflow=0`, touch `>=40px`.
+   ![Rework 5 mobile — bản đồ tạo kho](assets/sprint_13_inventory/r5/r5-13-map-mobile-create.png)
+   *Kết quả:* lưu được vị trí khi không có tile; attribution OSM hiển thị.
+3. **Lưới khu/kệ/ô mobile:** chuyển `?view=grid`, chọn ô, mở wizard tạo lưới; lưới cuộn trong khung, không tràn ngang.
+   ![Rework 5 mobile — lưới vị trí](assets/sprint_13_inventory/r5/r5-18-grid-mobile.png)
+   *Kết quả:* thao tác lưới đầy đủ trên mobile, URL giữ `view/zone/gridBin/gridWizard`.
+4. **Bảng mã + tên trên mobile:** cột hiển thị mã và tên, cuộn ngang trong khung, footer phân trang luôn thấy (đã kiểm 8.1, `BUG-771` Verified — Done).
+   ![Rework 5 mobile — mã + tên](assets/sprint_13_inventory/r5/r5-26-mobile-code-name.png)
+   *Kết quả:* đọc được tên kho/SKU ngay trên mobile, không cắt chữ.
+
 ## 4A. Đối chiếu v1.2 → v2.0 (không dùng làm luồng hướng dẫn)
 
 | Thay đổi Rework 4 | Ảnh bản cũ (v1.2, giữ tham chiếu) | Ảnh bản mới (v2.0) |
@@ -392,11 +548,17 @@ Bản cũ (ảnh minh họa UI trước Rework 4) nằm tại `assets/sprint_13_
 | Nút `Xuất CSV` vẫn bật khi khoảng ngày sai | Ghi chú UX | Đã có lỗi inline + API 400 `INV_DATE_RANGE_INVALID`; cải thiện disable nút vòng sau |
 | Mobile là emulation web `390×844` trong module shell | Phạm vi kiểm thử | Không phải bản Ionic native riêng; bảng rộng cuộn ngang trong khung |
 | `TASK-666` (môi trường Chủ dự án), `BUG-377` (font nút Core 16px), `TASK-685`/`TASK-683` (Core/catalog/IAM) | Ngoài scope Rework 4 | Giữ trạng thái lịch sử; owner Core/shared |
-| Reviewer độc lập / nghiệm thu khách hàng | **Pending** | PM không tự ký; guide Self-reviewed; gate `REV-S13-005` Owner-directed |
+| Rework 5 — OSM tile/geocoder online | **Not Run/Blocked do môi trường** | Shell QA không resolve `tile.openstreetmap.org`/`nominatim.openstreetmap.org`; đã kiểm fallback offline + nhập tay + validate + lưu/xóa + read-only; khi triển khai thật cần mạng ra OSM hoặc cấu hình tile/geocoder nội bộ (deployment guide §8) |
+| Rework 5 — Platform mobile `/platform/*` | Blocked | Không có credential platform admin trong QA local; dùng chung cơ chế `platform-mobile-nav-btn`/`?nav=1` với settings (kiểm lại khi có tài khoản platform) |
+| Rework 5 — Mobile Ionic app | Not Run | Cụm 4 container SME không phục vụ mobile app; đã build `npm run mobile:build` EXIT 0 và sửa refresh/login expired; kiểm device thật khi có môi trường |
+| Rework 5 — Hồi quy chứng từ P0 UI đầy đủ | Not Run (một phần) | QA 8.1: luồng tạo→post đầy đủ trên UI Not Run; đã bù bằng luồng đại diện đọc V4 4/4 Pass + backend voucher tests 49 + API 47/47; full UI Pass ở TR 7.1 |
+| Rework 5 — `BUG-767..779` | **Verified — Done (8.1)** | QA 8.0 verdict Fail (5 High/8 Medium) → FIX1 sửa 2 gói → QA retest `TR-S13-001` 8.1 §19: 13/13 Verified — Done, 0 Critical/High/Medium mở, 12/12 AC-S13-005 Pass; `BUG-776/777/778/779` pre-existing cũng được sửa để đạt `0 console.error`/stable ID/touch |
+| Rework 5 — Platform screens (tenant-list/platform-module-admin…) | **Blocked** | QA 8.1: không có credential platform admin; dùng chung cơ chế layout với settings đã kiểm; kiểm lại khi có tài khoản platform |
+| Reviewer độc lập / nghiệm thu khách hàng | **Pending** | PM không tự ký; guide Self-reviewed; gate `REV-S13-005` (Rework 4) + `REV-S13-006` (Rework 5) Owner-directed; khách hàng/reviewer độc lập Pending |
 
 ## 6. Tra cứu ID phần tử
 
-ID lấy từ source `plugins/inventory/web/src/app/` (không bịa): shell `#inventory-shell`; nav tab `#inventory-navbar-tab-<screenKey>` (ví dụ `warehouses`, `skus`, `lots`, `receipts`, `issues`, `transfers`, `stocktakes`, `reports`, `stock-card`, `period-locks`, `policy`, `audit`); mobile menu `#inventory-navbar-btn-mobile-menu`; bảng `<module>-<prefix>-list-table` (`#inventory-warehouse-list-table`, `#inventory-sku-list-table`, `#inventory-stock-list-table`, `#inventory-report-list-table`, `#inventory-audit-list-table`); form/drawer `<module>-<domain>-drawer-panel` (ví dụ `#inventory-warehouse-drawer-panel`, `#inventory-sku-drawer-panel`, `#inventory-issue-drawer-panel`, `#inventory-receipt-drawer-panel`, `#inventory-transfer-drawer-panel`, `#inventory-stocktake-drawer-panel`, `#inventory-period-drawer-panel`); nút `#inventory-<domain>-btn-<action>`; toast `#inventory-toast-{success|error|warning}`; home `#inventory-home` cùng `#inventory-home-section-*`/`#inventory-home-quick-*`. Màn quản trị module dùng prefix `platform-modules-*`/`platform-tenant-modules-*`. Chuẩn đặt tên tại [UI/UX Mục 8](../../.agents/rules/ui_ux_standards.md).
+ID lấy từ source `plugins/inventory/web/src/app/` (không bịa): shell `#inventory-shell`; nav tab `#inventory-navbar-tab-<screenKey>` (ví dụ `warehouses`, `skus`, `lots`, `receipts`, `issues`, `transfers`, `stocktakes`, `reports`, `stock-card`, `period-locks`, `policy`, `audit`); mobile menu `#inventory-navbar-btn-mobile-menu`; bảng `<module>-<prefix>-list-table` (`#inventory-warehouse-list-table`, `#inventory-sku-list-table`, `#inventory-stock-list-table`, `#inventory-report-list-table`, `#inventory-audit-list-table`); form/drawer `<module>-<domain>-drawer-panel` (ví dụ `#inventory-warehouse-drawer-panel`, `#inventory-sku-drawer-panel`, `#inventory-issue-drawer-panel`, `#inventory-receipt-drawer-panel`, `#inventory-transfer-drawer-panel`, `#inventory-stocktake-drawer-panel`, `#inventory-period-drawer-panel`); nút `#inventory-<domain>-btn-<action>`; toast `#inventory-toast-{success|error|warning}`; home `#inventory-home` cùng `#inventory-home-section-*`/`#inventory-home-quick-*`. Màn quản trị module dùng prefix `platform-modules-*`/`platform-tenant-modules-*`. Chuẩn đặt tên tại [UI/UX Mục 8](../../.agents/rules/ui_ux_standards.md). **Bổ sung Rework 5:** nav nhóm `#inventory-nav-group-btn-<group>` + `#inventory-navbar-mobile-panel`/`#inventory-navbar-mobile-group-toggle-<group>`; home `#inventory-home-v4-actions`/`#inventory-home-v4-hint`/`#inventory-home-quick-*`/`#inventory-home-v1-health-title`; tab 2 tầng `#inventory-warehouse-tabs-group-<general|space>`/`#inventory-warehouse-tab-<info|locations>`, `#inventory-audit-tabs-group-<history|detail>`/`#inventory-audit-tab-<timeline|approval|diff|lineage>`; bản đồ `#inventory-warehouse-map`, `#inventory-warehouse-drawer-input-latitude|-longitude|-address`, `#inventory-warehouse-drawer-btn-search-location|-btn-clear-location`; lưới `#inventory-location-grid`, `#inventory-location-grid-cell-<row>-<col>[-<level>]`, `#inventory-location-grid-btn-freeze`, `#inventory-location-grid-confirm-default`, `#inventory-location-grid-wizard-*`; bảng `#inventory-<screen>-table-footer`/`-scroll`/`-pagination-size`; mobile layout `#settings-mobile-nav-btn`/`#settings-mobile-nav-panel`/`#platform-mobile-nav-btn`/`#platform-mobile-nav-panel`.
 
 ## 7. Checklist tự kiểm tra
 
@@ -420,5 +582,11 @@ ID lấy từ source `plugins/inventory/web/src/app/` (không bịa): shell `#in
 | 16 | Thông báo không nằm dưới chân bảng/không chắn footer; có phân loại + tự ẩn | [x] | [ ] |
 | 17 | Chọn hàng qua picker danh mục, không nhập tay mã tự do | [x] | [ ] |
 | 18 | Có ảnh before/after cùng viewport cho cải tiến giao diện (§4A) | [x] | [ ] |
-| 19 | Đối soát `TR-S13-001` 7.0: 20/20 AC P0 Pass, 0 Critical/High mở; P1 Not Run khung ghi rõ | [x] | [ ] |
+| 19 | Đối soát `TR-S13-001` 7.0 (Rework 4: 20/20 AC P0) + 8.1 §19 (Rework 5: 12/12 AC-S13-005 Pass, 13/13 bug Verified, 0 Critical/High/Medium mở, 2 Blocked/2 Not Run ghi rõ) | [x] | [ ] |
 | 20 | Gate Owner-directed ghi nguồn; khách hàng/reviewer độc lập Pending; không tự ký thay | [x] | [ ] |
+| 21 | Rework 5: đủ 10 yêu cầu người dùng → §3B (nav, home vai, bản đồ, lưới, spacing, footer, 100, mã+tên, lỗi 1 nơi, phiên, mobile off-canvas) | [x] | [ ] |
+| 22 | Rework 5: ảnh thật từ `TR-S13-001` 8.0 §18 + 8.1 §19, copy 35 ảnh `r5/` (gồm 9 ảnh cuối footer/phiên/off-canvas), link tồn tại, không ảnh lỗi gây hiểu nhầm | [x] | [ ] |
+| 23 | Rework 5: rule mặc định 100/footer/lỗi form/detail/mã+tên đã đồng bộ `ui_ux_standards.md` + `AGENTS.md` (phân biệt điều 25) | [x] | [ ] |
+| 24 | Rework 5: ghi rõ giới hạn (OSM online Not Run, platform screens/mobile Blocked, mobile Ionic Not Run, hồi quy chứng từ UI Not Run) và kết quả FIX1/retest TR 8.1 | [x] | [ ] |
+| 25 | Rework 5: ID mới ghi đúng source (map/grid/tab/footer/mobile nav), không bịa | [x] | [ ] |
+| 26 | Rework 5: không chứa secret/token/password; dùng tài khoản mẫu không kèm mật khẩu | [x] | [ ] |

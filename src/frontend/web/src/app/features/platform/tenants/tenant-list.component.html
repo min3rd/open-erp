@@ -1,4 +1,4 @@
-<div id="platform-tenant-list-screen" class="space-y-2">
+<div id="platform-tenant-list-screen" class="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden">
   <div class="flex flex-wrap items-end justify-between gap-2">
     <h1 class="text-sm font-bold uppercase tracking-wider">{{ 'PLATFORM_TENANT_MANAGEMENT' | translate }}</h1>
     <div class="flex flex-wrap items-end gap-2">
@@ -39,7 +39,7 @@
     </div>
   }
 
-  <app-table [tableId]="'platform-tenant-list-table'" [columns]="columns" [rows]="tenants()" [loading]="loading()" [contextMenuItems]="tenantContextMenu">
+  <app-table [tableId]="'platform-tenant-list-table'" [columns]="columns" [rows]="tenants()" [loading]="loading()" [contextMenuItems]="tenantContextMenu" [footerId]="'platform-tenant-list-footer'">
     <ng-template let-t>
       <tr [attr.id]="'platform-tenant-list-row-' + t.tenant_id" class="hover:bg-surface-muted align-top">
         <td class="px-2 py-1.5">
@@ -159,16 +159,19 @@
         }
       }
     </ng-template>
+    <div table-footer class="p-1">
+    <app-pagination
+        [paginationId]="'platform-tenant-list-pagination'"
+        [page]="page()"
+        [size]="size()"
+        [totalItems]="totalItems()"
+        [totalPages]="totalPages()"
+        (pageChange)="changePage($event)"
+      />
+  </div>
   </app-table>
 
-  <app-pagination
-    [paginationId]="'platform-tenant-list-pagination'"
-    [page]="page()"
-    [size]="size()"
-    [totalItems]="totalItems()"
-    [totalPages]="totalPages()"
-    (pageChange)="changePage($event)"
-  />
+
 
   <app-tenant-quota-drawer
     panelId="platform-tenant-list-drawer-quota"

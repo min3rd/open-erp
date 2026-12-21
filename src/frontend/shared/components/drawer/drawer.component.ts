@@ -1,16 +1,8 @@
 import { Component, DestroyRef, ElementRef, HostListener, effect, inject, input, output, signal, viewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslatePipe } from '../../i18n';
+import { focusFirstElement, getFocusableElements, trapTabKey } from '../../utils/focus-trap';
 import { IconComponent } from '../icon/icon.component';
-
-const FOCUSABLE_SELECTOR = [
-  'a[href]',
-  'button:not([disabled])',
-  'textarea:not([disabled])',
-  'input:not([disabled]):not([type="hidden"])',
-  'select:not([disabled])',
-  '[tabindex]:not([tabindex="-1"])'
-].join(', ');
 
 @Component({
   selector: 'app-drawer',
@@ -122,20 +114,14 @@ export class DrawerComponent {
   }
 
   private getFocusableElements(): HTMLElement[] {
-    const panel = this.panel()?.nativeElement;
-    if (!panel) {
-      return [];
-    }
-    return Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR))
-      .filter(element => !element.hasAttribute('disabled') && element.tabIndex !== -1);
+    return getFocusableElements(this.panel()?.nativeElement);
   }
 
   private focusFirstElement() {
     if (!this.isOpen()) {
       return;
     }
-    const [first] = this.getFocusableElements();
-    first?.focus();
+    focusFirstElement(this.panel()?.nativeElement);
   }
 
   private trapTab(event: KeyboardEvent) {
@@ -143,28 +129,7 @@ export class DrawerComponent {
     if (!panel) {
       return;
     }
-
-    const focusables = this.getFocusableElements();
-    if (focusables.length === 0) {
-      event.preventDefault();
-      panel.focus();
-      return;
-    }
-
-    const first = focusables[0];
-    const last = focusables[focusables.length - 1];
-    const active = document.activeElement as HTMLElement | null;
-    const inside = !!active && panel.contains(active);
-
-    if (event.shiftKey) {
-      if (!inside || active === first) {
-        event.preventDefault();
-        last.focus();
-      }
-    } else if (!inside || active === last) {
-      event.preventDefault();
-      first.focus();
-    }
+    trapTabKey(event, panel);
   }
 
   private restoreFocus() {

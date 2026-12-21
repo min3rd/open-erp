@@ -1,0 +1,36 @@
+{
+ "startedAt": "2026-12-19T14:42:59.906Z",
+ "bug": "BUG-776",
+ "checks": {
+  "branches": {
+   "path": "/api/v1/org/branches",
+   "status": 200,
+   "code": "ORGANIZATION_BRANCH_LIST_SUCCESS",
+   "success": true,
+   "itemsCount": 1
+  },
+  "departments": {
+   "path": "/api/v1/org/departments",
+   "status": 200,
+   "code": "ORGANIZATION_DEPARTMENT_LIST_SUCCESS",
+   "success": true,
+   "itemsCount": 1
+  },
+  "membershipsAll": {
+   "path": "/api/v1/org/memberships?all=true",
+   "status": 200,
+   "code": "ORGANIZATION_MEMBERSHIP_LIST_SUCCESS",
+   "success": true,
+   "itemsCount": 0
+  },
+  "iamUsers": {
+   "path": "/api/v1/iam/users?page=0&size=200",
+   "status": 200,
+   "code": "IAM_USER_LIST_SUCCESS",
+   "success": true,
+   "itemsCount": 6
+  }
+ },
+ "status": "Pass",
+ "finishedAt": "2026-12-19T14:43:00.011Z"
+}

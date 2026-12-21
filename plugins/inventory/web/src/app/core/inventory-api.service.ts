@@ -45,6 +45,9 @@ export interface WarehouseDto {
   is_active?: boolean;
   status: InventoryActiveStatus;
   bins_count?: number;
+  latitude?: number | null;
+  longitude?: number | null;
+  address?: string | null;
 }
 
 export interface ZoneDto {
@@ -59,6 +62,8 @@ export interface RackDto {
   zone_id?: string | null;
   code: string;
   name?: string | null;
+  sort_order?: number | null;
+  grid_row?: number | null;
 }
 
 export interface BinDto {
@@ -70,10 +75,63 @@ export interface BinDto {
   rack_id?: string | null;
   zone_code?: string | null;
   rack_code?: string | null;
+  zone_name?: string | null;
+  rack_name?: string | null;
+  is_active?: boolean;
+  grid_row?: number | null;
+  grid_col?: number | null;
+  grid_level?: number | null;
   is_frozen: boolean;
   is_default: boolean;
   freeze_reason?: string | null;
   frozen_at?: string | null;
+}
+
+export interface MapConfigDto {
+  tile_url_template: string;
+  tile_attribution: string;
+  tile_attribution_url?: string | null;
+  max_zoom: number;
+  geocoder_enabled: boolean;
+  geocoder_url?: string | null;
+}
+
+export interface BulkZoneRequest {
+  code: string;
+  name?: string | null;
+  sort_order?: number | null;
+}
+
+export interface BulkRackRequest {
+  code: string;
+  name?: string | null;
+  sort_order?: number | null;
+  grid_row?: number | null;
+}
+
+export interface BulkBinRequest {
+  rack_id?: string | null;
+  rack_code?: string | null;
+  code: string;
+  name?: string | null;
+  grid_row?: number | null;
+  grid_col?: number | null;
+  grid_level?: number | null;
+}
+
+export interface BulkLocationRequest {
+  idempotency_key: string;
+  zone_id?: string | null;
+  zone?: BulkZoneRequest | null;
+  racks: BulkRackRequest[];
+  bins: BulkBinRequest[];
+}
+
+export interface BulkLocationResultDto {
+  zone: ZoneDto;
+  racks: RackDto[];
+  racks_created: number;
+  bins_created: number;
 }
 
 export interface SkuDto {
@@ -122,12 +180,14 @@ export interface SerialDto {
   status: InventorySerialStatus | string;
   warehouse_id?: string | null;
   current_warehouse_code?: string | null;
+  current_warehouse_name?: string | null;
 }
 
 export interface StockBalanceDto {
   id?: string;
   warehouse_id: string;
   warehouse_code?: string | null;
+  warehouse_name?: string | null;
   sku_id: string;
   sku_code?: string | null;
   sku_name?: string | null;
@@ -135,6 +195,7 @@ export interface StockBalanceDto {
   lot_no?: string | null;
   bin_id?: string | null;
   bin_code?: string | null;
+  bin_name?: string | null;
   serial_no?: string | null;
   on_hand_qty: number;
   reserved_qty: number;
@@ -164,6 +225,7 @@ export interface VoucherLineDto {
   expiry_date?: string | null;
   bin_id?: string | null;
   bin_code?: string | null;
+  bin_name?: string | null;
   serial_ids?: string[] | null;
   status?: string | null;
   qc_status?: string | null;
@@ -178,6 +240,7 @@ export interface VoucherDto {
   status: InventoryVoucherStatus | string;
   warehouse_id?: string | null;
   warehouse_code?: string | null;
+  warehouse_name?: string | null;
   reference_code?: string | null;
   from_warehouse_id?: string | null;
   to_warehouse_id?: string | null;
@@ -202,6 +265,7 @@ export interface TransferDiscrepancyDto {
   line_no?: number | null;
   sku_id?: string | null;
   sku_code?: string | null;
+  sku_name?: string | null;
   lot_id?: string | null;
   lot_no?: string | null;
   dispatched_qty: number;
@@ -237,6 +301,7 @@ export interface PickingSuggestionDto {
   sku_name?: string | null;
   lot_no?: string | null;
   bin_code?: string | null;
+  bin_name?: string | null;
 }
 
 export interface TransferDto extends VoucherDto {
@@ -272,6 +337,7 @@ export interface StocktakeLineDto {
   lot_no?: string | null;
   bin_id?: string | null;
   bin_code?: string | null;
+  bin_name?: string | null;
   counted_qty?: number | null;
   system_qty?: number | null;
   variance_qty?: number | null;
@@ -287,6 +353,13 @@ export interface StockCardLineDto {
   balance_before: number;
   balance_after: number;
   unit_cost?: number | null;
+  sku_code?: string | null;
+  sku_name?: string | null;
+  warehouse_code?: string | null;
+  warehouse_name?: string | null;
+  bin_code?: string | null;
+  bin_name?: string | null;
+  lot_no?: string | null;
 }
 
 export interface ReportLineDto {
@@ -404,6 +477,8 @@ export interface ScanMatchDto {
   bin_code?: string | null;
   warehouse_id?: string | null;
   warehouse_code?: string | null;
+  warehouse_name?: string | null;
+  bin_name?: string | null;
 }
 
 export interface ScanResultDto {
@@ -422,6 +497,9 @@ export interface CreateWarehouseRequest {
   bin_mode: string;
   allow_negative_stock?: boolean;
   require_qc?: boolean;
+  latitude?: number | null;
+  longitude?: number | null;
+  address?: string | null;
 }
 export interface UpdateWarehouseRequest {
   name: string;
@@ -429,12 +507,19 @@ export interface UpdateWarehouseRequest {
   branch_id?: string | null;
   require_qc?: boolean;
   allow_negative_stock?: boolean;
+  latitude?: number | null;
+  longitude?: number | null;
+  address?: string | null;
+  clear_location?: boolean | null;
 }
 export interface StatusRequest { status: string; }
 export interface FreezeRequest { frozen: boolean; reason: string; }
 export interface CreateZoneRequest { code: string; name: string; sort_order?: number; }
-export interface CreateRackRequest { code: string; name: string; sort_order?: number; }
-export interface CreateBinRequest { zone_id?: string | null; rack_id?: string | null; code: string; name?: string | null; }
+export interface CreateRackRequest { code: string; name: string; sort_order?: number; grid_row?: number | null; }
+export interface CreateBinRequest {
+  zone_id?: string | null; rack_id?: string | null; code: string; name?: string | null;
+  grid_row?: number | null; grid_col?: number | null; grid_level?: number | null;
+}
 export interface SkuUomRequest { uom_code: string; conversion_factor: number; is_base?: boolean; barcode?: string | null; }
 export interface CreateSkuRequest {
   sku_code: string; name: string; name_en?: string | null; barcode?: string | null;
@@ -545,6 +630,10 @@ export class InventoryApiService {
     );
   }
 
+  getMapConfig(): Observable<ApiResponse<MapConfigDto>> {
+    return this.api.get<MapConfigDto>(`${API}/workspace/map-config`);
+  }
+
   /* ------------------------------ Warehouses ----------------------------- */
 
   listWarehouses(query: ApiQuery = {}): Observable<ApiResponse<PagedData<WarehouseDto>>> {
@@ -572,12 +661,21 @@ export class InventoryApiService {
   }
 
   createZone(warehouseId: string, query: CreateZoneRequest): Observable<ApiResponse<ZoneDto>> {
-    const qs = buildQuery({
+    return this.api.post<ZoneDto>(`${API}/warehouses/${encodeURIComponent(warehouseId)}/zones`, {
       code: query.code,
       name: query.name,
       sort_order: query.sort_order ?? 0,
     });
-    return this.api.post<ZoneDto>(`${API}/warehouses/${encodeURIComponent(warehouseId)}/zones${qs}`, {});
+  }
+
+  bulkCreateLocations(
+    warehouseId: string,
+    body: BulkLocationRequest,
+  ): Observable<ApiResponse<BulkLocationResultDto>> {
+    return this.api.post<BulkLocationResultDto>(
+      `${API}/warehouses/${encodeURIComponent(warehouseId)}/locations/bulk`,
+      body,
+    );
   }
 
   listRacks(warehouseId: string, zoneId?: string | null): Observable<ApiResponse<ListData<RackDto>>> {

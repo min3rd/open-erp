@@ -1,7 +1,7 @@
 import { Injectable, inject, signal, computed } from '@angular/core';
 import { Router } from '@angular/router';
-import { Observable, tap } from 'rxjs';
-import { ApiService } from '@shared';
+import { Observable, map, tap } from 'rxjs';
+import { ApiService, SessionRefreshService } from '@shared';
 import { ApiResponse, AuthUser, LoginResult, PlatformAdminRole, RefreshTokenData, SlugCheckData, TenantInfo, TenantSwitcherItem, ListData, decodeJwtPayload, readBooleanClaim, readNumberClaim, readStringArrayClaim } from '@shared';
 
 const TOKEN_KEY = 'openerp_token';
@@ -19,14 +19,17 @@ export const PRE_AUTH_TENANTS_KEY = 'openerp_preauth_tenants';
 export class AuthService {
   private api = inject(ApiService);
   private router = inject(Router);
+  private sessionRefresh = inject(SessionRefreshService);
 
   private userSignal = signal<AuthUser | null>(this.loadStoredUser());
   private tokenSignal = signal<string | null>(localStorage.getItem(TOKEN_KEY));
+  private sessionIdSignal = signal<string | null>(localStorage.getItem(SESSION_ID_KEY));
   private tenantsSignal = signal<TenantSwitcherItem[]>([]);
   private passwordChangedSignal = signal<boolean>(sessionStorage.getItem(PASSWORD_CHANGED_KEY) === '1');
 
   public user = computed(() => this.userSignal());
   public token = computed(() => this.tokenSignal());
+  public sessionId = computed(() => this.sessionIdSignal());
   public tenants = computed(() => this.tenantsSignal());
   public isAuthenticated = computed(() => !!this.tokenSignal());
 
@@ -99,8 +102,22 @@ export class AuthService {
     window.addEventListener('openerp:session-expired', () => {
       this.resetSignals();
     });
+    window.addEventListener('openerp:session-refresh', (event: Event) => {
+      const detail = (event as CustomEvent<{ access_token?: string; session_id?: string }>)?.detail;
+      if (detail?.access_token) {
+        this.applyRefreshedSession(detail.access_token, detail.session_id ?? null);
+      }
+    });
     if (this.isAuthenticated()) {
       this.refreshTenants();
+    }
+  }
+
+  /** Applies a rotated access/session token produced by the shared refresh coordinator. */
+  applyRefreshedSession(accessToken: string, sessionId?: string | null): void {
+    this.tokenSignal.set(accessToken);
+    if (sessionId) {
+      this.sessionIdSignal.set(sessionId);
     }
   }
 
@@ -194,9 +211,18 @@ export class AuthService {
   }
 
   refreshAccessToken(): Observable<ApiResponse<RefreshTokenData>> {
-    return this.api.post<RefreshTokenData>('/api/v1/auth/refresh', {
-      refresh_token: localStorage.getItem(REFRESH_TOKEN_KEY)
-    });
+    return this.sessionRefresh.refresh().pipe(
+      map((accessToken) => ({
+        success: true,
+        code: 'AUTH_TOKEN_REFRESH_SUCCESS',
+        data: {
+          access_token: accessToken,
+          expires_in: 0,
+          refresh_token: localStorage.getItem(REFRESH_TOKEN_KEY) ?? undefined,
+          session_id: localStorage.getItem(SESSION_ID_KEY) ?? undefined,
+        },
+      } as ApiResponse<RefreshTokenData>)),
+    );
   }
 
   hasRefreshToken(): boolean {
@@ -274,6 +300,7 @@ export class AuthService {
     sessionStorage.removeItem(PASSWORD_CHANGED_KEY);
     this.passwordChangedSignal.set(false);
     this.tokenSignal.set(token);
+    this.sessionIdSignal.set(sessionId || null);
     this.userSignal.set(user);
     this.refreshTenants();
   }
@@ -282,6 +309,7 @@ export class AuthService {
     sessionStorage.removeItem(PASSWORD_CHANGED_KEY);
     this.passwordChangedSignal.set(false);
     this.tokenSignal.set(null);
+    this.sessionIdSignal.set(null);
     this.userSignal.set(null);
   }
 

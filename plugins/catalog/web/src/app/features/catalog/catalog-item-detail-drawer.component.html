@@ -162,7 +162,7 @@
 
           <p class="text-[10px] font-semibold text-muted">{{ 'CATALOG_DETAIL_CHILDREN' | translate }}</p>
           @if (children().length) {
-            <ul class="divide-y divide-default border border-default">
+            <ul class="divide-y divide-default border border-default max-h-64 overflow-y-auto">
               @for (child of pagedChildren(); track child.edge_id) {
                 <li class="px-1.5 py-1 text-[11px] flex items-center gap-1">
                   <span class="font-mono text-[10px]">{{ child.code }}</span>
@@ -171,14 +171,16 @@
                 </li>
               }
             </ul>
-            @if (childrenTotalPages() > 1) {
+            @if (childrenTotalPages() > 1 || children().length > 20) {
               <app-pagination
                 [paginationId]="'catalog-item-detail-drawer-pag-1'"
                 [page]="childrenPage()"
-                [size]="childrenPageSize"
+                [size]="childrenPageSize()"
                 [totalItems]="children().length"
                 [totalPages]="childrenTotalPages()"
+                [pageSizeOptions]="childrenPageSizeOptions"
                 (pageChange)="childrenPage.set($event)"
+                (pageSizeChange)="onChildrenPageSizeChange($event)"
               />
             }
           } @else {

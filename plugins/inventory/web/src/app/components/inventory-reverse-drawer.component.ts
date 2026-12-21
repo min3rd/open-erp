@@ -4,6 +4,8 @@ import { ActivatedRoute, Router } from '@angular/router';
 import {
   ApiErrorResponse,
   DateFieldComponent,
+  DetailItemComponent,
+  DetailListComponent,
   DrawerComponent,
   I18nService,
   SharpButtonComponent,
@@ -18,10 +20,9 @@ import {
 import { InventoryListStateService } from '../core/inventory-list-state.service';
 import { InventoryErrorMapper } from '../core/inventory-error.mapper';
 import { InventoryToastService } from '../core/inventory-toast.service';
-import { formatDateOnly, toEndOfDayInstant, todayIso } from '../core/inventory-display.util';
+import { codeNameLabel, formatDateOnly, toEndOfDayInstant, todayIso } from '../core/inventory-display.util';
 import { bindConfirmEscape, focusFirstInventoryField, focusInventoryElement } from '../core/inventory-confirm-escape';
 import { ConfirmLine, InventoryConfirmSummaryComponent } from './inventory-confirm-summary.component';
-import { InventoryFieldErrorComponent } from './inventory-field-error.component';
 import { InventoryToastStackComponent } from './inventory-toast-stack.component';
 
 /** F9 — reverse a POSTED voucher (reason + posting date + explicit confirm). */
@@ -31,13 +32,14 @@ import { InventoryToastStackComponent } from './inventory-toast-stack.component'
   imports: [
     CommonModule,
     DrawerComponent,
+    DetailListComponent,
+    DetailItemComponent,
     SharpButtonComponent,
     SharpTextareaComponent,
     DateFieldComponent,
     SkeletonComponent,
     TranslatePipe,
     InventoryConfirmSummaryComponent,
-    InventoryFieldErrorComponent,
     InventoryToastStackComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -111,13 +113,21 @@ export class InventoryReverseDrawerComponent {
       error: (err: ApiErrorResponse) => {
         this.loading.set(false);
         this.errorText.set(this.errors.text(err));
-        this.toast.error(err);
       },
     });
   }
 
   fieldError(field: string): string {
     return this.fieldErrors()[field] ?? '';
+  }
+
+  voucherWarehouseText(v: VoucherDto): string {
+    if (v.from_warehouse_code || v.to_warehouse_code) {
+      const from = codeNameLabel(v.from_warehouse_code, v.from_warehouse_name);
+      const to = codeNameLabel(v.to_warehouse_code, v.to_warehouse_name);
+      return [from, to].filter(Boolean).join(' -> ');
+    }
+    return codeNameLabel(v.warehouse_code, v.warehouse_name);
   }
 
   openConfirm(): void {
@@ -188,9 +198,12 @@ export class InventoryReverseDrawerComponent {
       }
     }
     this.fieldErrors.set(fields);
-    this.focusFirstFieldError(fields);
-    this.errorText.set(mapped.message);
-    this.toast.error(err);
+    if (Object.keys(fields).length) {
+      this.errorText.set('');
+      this.focusFirstFieldError(fields);
+    } else {
+      this.errorText.set(mapped.message);
+    }
   }
 
   private focusFirstFieldError(fields: Record<string, string>): void {

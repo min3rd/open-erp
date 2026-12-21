@@ -9,109 +9,77 @@
   <div class="space-y-1.5 p-2">
     <app-inventory-toast-stack inlinePrefix="inventory-location" />
     <div class="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-      <div>
-        <app-sharp-input
-          inputId="inventory-location-input-code"
-          type="text"
-          [label]="'inventory.col.code' | translate"
-          [placeholder]="'inventory.col.code' | translate"
-          [value]="code()"
-          [required]="true"
-          (valueChange)="code.set($event)"
-        />
-        <app-inventory-field-error
-          errorId="inventory-location-input-code-error"
-          [message]="fieldError('code')"
-          field="code"
-        />
-      </div>
-      <div>
-        <app-sharp-input
-          inputId="inventory-location-input-name"
-          type="text"
-          [label]="'inventory.col.name' | translate"
-          [placeholder]="'inventory.col.name' | translate"
-          [value]="name()"
-          [required]="kind() !== 'bin'"
-          (valueChange)="name.set($event)"
-        />
-        <app-inventory-field-error
-          errorId="inventory-location-input-name-error"
-          [message]="fieldError('name')"
-          field="name"
-        />
-      </div>
+      <app-sharp-input
+        inputId="inventory-location-input-code"
+        type="text"
+        [label]="'inventory.col.code' | translate"
+        [placeholder]="'inventory.col.code' | translate"
+        [value]="code()"
+        [required]="true"
+        [error]="fieldError('code')"
+        errorId="inventory-location-input-code-error"
+        (valueChange)="code.set($event)"
+      />
+      <app-sharp-input
+        inputId="inventory-location-input-name"
+        type="text"
+        [label]="'inventory.col.name' | translate"
+        [placeholder]="'inventory.col.name' | translate"
+        [value]="name()"
+        [required]="kind() !== 'bin'"
+        [error]="fieldError('name')"
+        errorId="inventory-location-input-name-error"
+        (valueChange)="name.set($event)"
+      />
       @if (kind() !== 'bin') {
-        <div>
-          <app-sharp-input
-            inputId="inventory-location-input-sort-order"
-            type="number"
-            [label]="'inventory.location.field.sort_order' | translate"
-            [value]="sortOrder()"
-            (valueChange)="sortOrder.set($event)"
-          />
-          <app-inventory-field-error
-            errorId="inventory-location-input-sort-order-error"
-            [message]="fieldError('sort_order')"
-            field="sort_order"
-          />
-        </div>
+        <app-sharp-input
+          inputId="inventory-location-input-sort-order"
+          type="number"
+          [label]="'inventory.location.field.sort_order' | translate"
+          [value]="sortOrder()"
+          (valueChange)="sortOrder.set($event)"
+        />
       }
       @if (kind() === 'rack') {
-        <div>
-          <app-sharp-select
-            inputId="inventory-location-input-zone"
-            [label]="'inventory.col.zone' | translate"
-            [options]="zoneOptions()"
-            [value]="zoneId()"
-            [disabled]="true"
-            (valueChange)="zone.set($event)"
-          />
-          <app-inventory-field-error
-            errorId="inventory-location-input-zone-error"
-            [message]="fieldError('zone_id')"
-            field="zone_id"
-          />
-        </div>
+        <app-sharp-select
+          inputId="inventory-location-input-zone"
+          [label]="'inventory.col.zone' | translate"
+          [options]="zoneOptions()"
+          [value]="zoneId()"
+          [disabled]="true"
+          [error]="fieldError('zone_id')"
+          errorId="inventory-location-input-zone-error"
+          (valueChange)="zone.set($event)"
+        />
       }
       @if (kind() === 'bin') {
-        <div>
-          <app-sharp-select
-            inputId="inventory-location-input-zone"
-            [label]="'inventory.col.zone' | translate"
-            [options]="zoneOptions()"
-            [value]="zone()"
-            [disabled]="!!zoneId()"
-            (valueChange)="zone.set($event)"
-          />
-          <app-inventory-field-error
-            errorId="inventory-location-input-zone-error"
-            [message]="fieldError('zone_id')"
-            field="zone_id"
-          />
-        </div>
-        <div>
-          <app-sharp-select
-            inputId="inventory-location-input-rack"
-            [label]="'inventory.col.rack' | translate"
-            [options]="rackOptions()"
-            [value]="rack()"
-            [disabled]="!!rackId()"
-            (valueChange)="rack.set($event)"
-          />
-          <app-inventory-field-error
-            errorId="inventory-location-input-rack-error"
-            [message]="fieldError('rack_id')"
-            field="rack_id"
-          />
-        </div>
+        <app-sharp-select
+          inputId="inventory-location-input-zone"
+          [label]="'inventory.col.zone' | translate"
+          [options]="zoneOptions()"
+          [value]="zone()"
+          [disabled]="!!zoneId()"
+          [error]="fieldError('zone_id')"
+          errorId="inventory-location-input-zone-error"
+          (valueChange)="zone.set($event)"
+        />
+        <app-sharp-select
+          inputId="inventory-location-input-rack"
+          [label]="'inventory.col.rack' | translate"
+          [options]="rackOptions()"
+          [value]="rack()"
+          [disabled]="!!rackId()"
+          [error]="fieldError('rack_id')"
+          errorId="inventory-location-input-rack-error"
+          (valueChange)="rack.set($event)"
+        />
       }
     </div>
-    @if (errorText()) {
-      <p id="inventory-location-error" role="alert" class="border border-danger/40 px-2 py-1 text-xs text-danger">
-        {{ errorText() }}
-      </p>
-    }
+    <div id="inventory-location-error" role="alert" class="inventory-form-error-slot min-h-9 text-xs text-danger">
+      @if (errorText()) {
+        <p class="border border-danger/40 px-2 py-1">{{ errorText() }}</p>
+      }
+    </div>
   </div>
 
   <div drawer-footer class="flex items-center gap-2">

@@ -1,15 +1,35 @@
-<div class="min-h-screen bg-surface-muted text-ink flex flex-col">
-  <app-platform-topbar />
+<div class="h-dvh overflow-hidden bg-surface-muted text-ink flex flex-col">
+  <app-platform-topbar
+    [mobileMenuOpen]="mobileNavOpen()"
+    (mobileMenu)="openMobileNav()"
+  />
 
-  <div class="flex-1 flex flex-col lg:flex-row">
+  <div class="flex-1 flex min-h-0 flex-col lg:flex-row">
     <aside
-      class="lg:w-56 lg:shrink-0 border-b lg:border-b-0 lg:border-e border-default bg-surface p-1.5"
+      class="hidden lg:block lg:w-56 lg:shrink-0 border-b lg:border-b-0 lg:border-e border-default bg-surface p-1.5"
     >
       <app-section-nav [hostId]="'platform-layout-nav-1'" [items]="menuItems()" titleKey="PLATFORM_SECTION_TITLE" />
     </aside>
 
-    <main class="flex-1 min-w-0 p-2 sm:p-3 space-y-2">
+    <main class="flex min-h-0 flex-1 flex-col overflow-hidden p-2 sm:p-3">
       <router-outlet />
     </main>
   </div>
+
+  <app-drawer
+    [isOpen]="mobileNavOpen()"
+    panelId="platform-mobile-nav-panel"
+    side="start"
+    [zIndex]="60"
+    [title]="'PLATFORM_MOBILE_NAV_PANEL' | translate"
+    (close)="closeMobileNav()"
+  >
+    <app-section-nav
+      hostId="platform-layout-nav-mobile"
+      idPrefix="platform-nav-mobile-"
+      [hideHeader]="true"
+      [items]="menuItems()"
+      titleKey="PLATFORM_SECTION_TITLE"
+    />
+  </app-drawer>
 </div>

@@ -1,0 +1,54 @@
+{
+ "startedAt": "2026-12-19T14:42:15.463Z",
+ "bug": "BUG-778",
+ "api": {
+  "noToken": {
+   "status": 401,
+   "code": "UNAUTHORIZED",
+   "success": false
+  },
+  "withToken": {
+   "status": 200,
+   "code": "DOCTPL_MAIL_CHANNEL_LIST_SUCCESS",
+   "success": true,
+   "message": "Mail channels retrieved.",
+   "params": {},
+   "itemsIsArray": true,
+   "itemsCount": 0
+  }
+ },
+ "browser": {
+  "desktop": {
+   "path": "/settings/apps/document-template/settings",
+   "overflowPx": 0,
+   "hasSettingsShell": true,
+   "bodyHead": "ERP | OPEN-ERP | / | QA S22 Demo | TENANT_ADMIN | Q | QA Admin | CÀI ĐẶT QUẢN TRỊ | Quản Lý Vai Trò & Phân Quyền | DỮ LIỆU | HỆ THỐNG | Chấm công & Bảng công | Danh mục | Thiết kế ",
+   "consoleErrors": [],
+   "badResponses": [],
+   "mailChannelResponses": [
+    {
+     "s": 200,
+     "path": "/api/v1/doctpl/mail-channels"
+    }
+   ],
+   "evidence": "evidence/rework5-fix1-2026-12-19/R5-F06/desktop/25-doctpl-settings-fix1-desktop.png"
+  },
+  "mobile": {
+   "path": "/settings/apps/document-template/settings",
+   "overflowPx": 0,
+   "hasSettingsShell": true,
+   "bodyHead": "ERP | Menu | Kênh gửi email | Nhà cung cấp | Tất cả | Mặc định hệ thống | SMTP | SendGrid | AWS SES | Mailgun | Postmark | Phạm vi | Tất cả | Hệ thống | Doanh nghiệp | Chi nhánh | ",
+   "consoleErrors": [],
+   "badResponses": [],
+   "mailChannelResponses": [
+    {
+     "s": 200,
+     "path": "/api/v1/doctpl/mail-channels"
+    }
+   ],
+   "evidence": "evidence/rework5-fix1-2026-12-19/R5-F06/mobile/26-doctpl-settings-fix1-mobile.png"
+  }
+ },
+ "status": "Pass",
+ "finishedAt": "2026-12-19T14:42:23.551Z"
+}

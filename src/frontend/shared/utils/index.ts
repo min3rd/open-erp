@@ -5,3 +5,5 @@ export * from './tree.util';
 export * from './slug.util';
 export * from './path-list-state';
 export * from './query.util';
+export * from './entity-display';
+export * from './focus-trap';

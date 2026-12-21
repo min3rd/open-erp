@@ -40,8 +40,10 @@
            [title]="error()">{{ error() | doctplError }}</div>
     }
   </div>
-  <div class="doctpl-table-scroll min-h-0 flex-1 overflow-auto px-3 py-2">
-    <app-table [tableId]="'doctpl-emails-table'" [columns]="visibleColumns()" [rows]="filteredRows()" [loading]="loading()"
+  <div class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden px-3 py-2">
+    <app-table class="min-h-0 flex-1" [tableId]="'doctpl-emails-table'" [scrollId]="'doctpl-emails-scroll'" [footerId]="'doctpl-emails-footer'"
+               [scrollClass]="'doctpl-table-scroll'"
+               [columns]="visibleColumns()" [rows]="filteredRows()" [loading]="loading()"
                [emptyKey]="'doctpl.empty.emails'" [contextMenuItems]="contextItems"
                [sortField]="sortField()" [sortDirection]="sortDirection()" (sortChange)="onSort($event)">
       <ng-template #row let-row>
@@ -72,12 +74,12 @@
           }
         </tr>
       </ng-template>
+      <div table-footer class="p-1">
+        <app-pagination [paginationId]="'doctpl-emails-pagination'" [page]="page()" [size]="size()" [totalItems]="total()" [totalPages]="totalPages()"
+                        [pageSizeOptions]="pageSizeOptions" (pageChange)="onPage($event)" (pageSizeChange)="onSize($event)"></app-pagination>
+      </div>
     </app-table>
   </div>
-  <footer class="shrink-0 border-t border-default bg-surface px-3 py-1.5">
-    <app-pagination [paginationId]="'doctpl-emails-pagination'" [page]="page()" [size]="size()" [totalItems]="total()" [totalPages]="totalPages()"
-                    [pageSizeOptions]="pageSizeOptions" (pageChange)="onPage($event)" (pageSizeChange)="onSize($event)"></app-pagination>
-  </footer>
   <app-context-menu [panelId]="'document-template-mail-log-ctx-1'"></app-context-menu>
 </section>
 

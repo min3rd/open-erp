@@ -1,0 +1,219 @@
+<app-drawer
+  [isOpen]="true"
+  panelId="inventory-location-grid-wizard-panel"
+  side="end"
+  [zIndex]="60"
+  [shiftLeft]="true"
+  width="w-screen max-w-xl"
+  [title]="'inventory.location.grid.wizard.title' | translate"
+  (close)="close()"
+>
+  <div class="space-y-2 p-2 text-xs">
+    <div class="flex justify-end">
+      <app-sharp-button
+        buttonId="inventory-location-grid-wizard-btn-close"
+        size="sm"
+        shape="sharp"
+        variant="ghost"
+        (clicked)="close()"
+      >
+        {{ 'COMMON_CLOSE' | translate }}
+      </app-sharp-button>
+    </div>
+
+    <div class="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+      <app-sharp-select
+        inputId="inventory-location-grid-wizard-input-zone-mode"
+        [label]="'inventory.location.grid.wizard.section.zone' | translate"
+        [options]="zoneModeOptions"
+        [value]="zoneMode()"
+        [error]="''"
+        errorId="inventory-location-grid-wizard-input-zone-mode-error"
+        (valueChange)="onZoneModeChange($event)"
+      />
+      @if (zoneMode() === 'existing') {
+        <app-sharp-select
+          inputId="inventory-location-grid-wizard-input-zone"
+          [label]="'inventory.location.grid.filter.zone' | translate"
+          [options]="zoneOptions()"
+          [value]="zoneId()"
+          [error]="fieldError('zone')"
+          errorId="inventory-location-grid-wizard-input-zone-error"
+          (valueChange)="zoneId.set($event)"
+        />
+      } @else {
+        <app-sharp-input
+          inputId="inventory-location-grid-wizard-input-zone-code"
+          type="text"
+          [label]="'inventory.location.grid.wizard.field.zone_code' | translate"
+          [placeholder]="'inventory.location.grid.wizard.field.zone_code' | translate"
+          [value]="zoneCode()"
+          [required]="true"
+          [error]="fieldError('zone.code')"
+          errorId="inventory-location-grid-wizard-input-zone-code-error"
+          (valueChange)="zoneCode.set($event)"
+        />
+        <app-sharp-input
+          inputId="inventory-location-grid-wizard-input-zone-name"
+          type="text"
+          [label]="'inventory.location.grid.wizard.field.zone_name' | translate"
+          [placeholder]="'inventory.location.grid.wizard.field.zone_name' | translate"
+          [value]="zoneName()"
+          [required]="true"
+          [error]="fieldError('zone.name')"
+          errorId="inventory-location-grid-wizard-input-zone-name-error"
+          (valueChange)="zoneName.set($event)"
+        />
+      }
+      <app-sharp-input
+        inputId="inventory-location-grid-wizard-input-rack-count"
+        type="number"
+        [label]="'inventory.location.grid.wizard.field.rack_count' | translate"
+        [value]="rackCount()"
+        [required]="true"
+        [error]="''"
+        errorId="inventory-location-grid-wizard-input-rack-count-error"
+        (valueChange)="rackCount.set($event)"
+      />
+      <app-sharp-input
+        inputId="inventory-location-grid-wizard-input-rack-template"
+        type="text"
+        [label]="'inventory.location.grid.wizard.field.rack_template' | translate"
+        [hint]="'inventory.location.grid.wizard.template_hint' | translate"
+        [value]="rackTemplate()"
+        [required]="true"
+        [error]="''"
+        errorId="inventory-location-grid-wizard-input-rack-template-error"
+        (valueChange)="rackTemplate.set($event)"
+      />
+      <app-sharp-input
+        inputId="inventory-location-grid-wizard-input-rack-start"
+        type="number"
+        [label]="'inventory.location.grid.wizard.field.rack_start' | translate"
+        [value]="rackStart()"
+        [required]="true"
+        [error]="''"
+        errorId="inventory-location-grid-wizard-input-rack-start-error"
+        (valueChange)="rackStart.set($event)"
+      />
+      <app-sharp-input
+        inputId="inventory-location-grid-wizard-input-bin-count"
+        type="number"
+        [label]="'inventory.location.grid.wizard.field.bin_count' | translate"
+        [value]="binCount()"
+        [required]="true"
+        [error]="''"
+        errorId="inventory-location-grid-wizard-input-bin-count-error"
+        (valueChange)="binCount.set($event)"
+      />
+      <app-sharp-input
+        inputId="inventory-location-grid-wizard-input-bin-template"
+        type="text"
+        [label]="'inventory.location.grid.wizard.field.bin_template' | translate"
+        [hint]="'inventory.location.grid.wizard.template_hint' | translate"
+        [value]="binTemplate()"
+        [required]="true"
+        [error]="''"
+        errorId="inventory-location-grid-wizard-input-bin-template-error"
+        (valueChange)="binTemplate.set($event)"
+      />
+      <app-sharp-input
+        inputId="inventory-location-grid-wizard-input-bin-start"
+        type="number"
+        [label]="'inventory.location.grid.wizard.field.bin_start' | translate"
+        [value]="binStart()"
+        [required]="true"
+        [error]="''"
+        errorId="inventory-location-grid-wizard-input-bin-start-error"
+        (valueChange)="binStart.set($event)"
+      />
+    </div>
+
+    <div class="flex flex-wrap items-center gap-1.5">
+      <app-sharp-button
+        buttonId="inventory-location-grid-wizard-btn-preview"
+        size="sm"
+        shape="sharp"
+        variant="outline"
+        (clicked)="runPreview()"
+      >
+        {{ 'inventory.location.grid.wizard.btn.preview' | translate }}
+      </app-sharp-button>
+    </div>
+
+    <section id="inventory-location-grid-wizard-preview" class="space-y-1 border border-default p-1.5">
+      <div class="flex flex-wrap items-center justify-between gap-1">
+        <h3 class="text-[11px] font-semibold uppercase tracking-wider text-muted">
+          {{ 'inventory.location.grid.wizard.preview_title' | translate }}
+        </h3>
+        <span id="inventory-location-grid-wizard-preview-count" class="font-mono text-[11px] text-ink">
+          {{ 'inventory.location.grid.wizard.preview_count' | translate: { racks: preview().racks.length, bins: preview().bins.length } }}
+        </span>
+      </div>
+
+      @if (preview().errors.length) {
+        <ul id="inventory-location-grid-wizard-preview-errors" role="alert" class="space-y-0.5 border border-danger/40 px-2 py-1 text-[11px] text-danger">
+          @for (message of preview().errors; track message) {
+            <li>{{ message }}</li>
+          }
+        </ul>
+      }
+
+      @if (previewRacks().length) {
+        <div class="text-[10px] font-semibold uppercase tracking-wider text-muted">
+          {{ 'inventory.location.racks' | translate }}
+        </div>
+        <div class="flex max-h-24 flex-wrap gap-1 overflow-y-auto">
+          @for (rack of previewRacks(); track rack.code) {
+            <span class="border border-default bg-surface-muted px-1 py-0.5 font-mono text-[10px] text-ink">{{ rack.code }}</span>
+          }
+        </div>
+      }
+
+      @if (previewBins().length) {
+        <div class="text-[10px] font-semibold uppercase tracking-wider text-muted">
+          {{ 'inventory.location.bins' | translate }}
+        </div>
+        <div class="grid max-h-40 grid-cols-2 gap-0.5 overflow-y-auto sm:grid-cols-3">
+          @for (bin of previewBins(); track bin.code) {
+            <span class="truncate border border-default px-1 py-0.5 font-mono text-[10px] text-ink" [attr.title]="bin.code">{{ bin.code }}</span>
+          }
+        </div>
+      }
+    </section>
+
+    <div id="inventory-location-grid-wizard-error" role="alert" class="inventory-form-error-slot min-h-9">
+      @if (globalErrors().length) {
+        <ul class="space-y-0.5 border border-danger/40 px-2 py-1 text-[11px] text-danger">
+          @for (message of globalErrors(); track message) {
+            <li>{{ message }}</li>
+          }
+        </ul>
+      }
+    </div>
+  </div>
+
+  <div drawer-footer class="flex flex-wrap items-center gap-2">
+    <app-sharp-button
+      buttonId="inventory-location-grid-wizard-btn-save"
+      size="sm"
+      shape="sharp"
+      variant="primary"
+      [disabled]="!canSave()"
+      [loading]="busy()"
+      (clicked)="save()"
+    >
+      {{ 'inventory.location.grid.wizard.btn.save' | translate }}
+    </app-sharp-button>
+    <app-sharp-button
+      buttonId="inventory-location-grid-wizard-btn-cancel"
+      size="sm"
+      shape="sharp"
+      variant="outline"
+      [disabled]="busy()"
+      (clicked)="close()"
+    >
+      {{ 'inventory.location.grid.wizard.btn.cancel' | translate }}
+    </app-sharp-button>
+  </div>
+</app-drawer>

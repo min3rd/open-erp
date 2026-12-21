@@ -48,6 +48,18 @@ interface HomeCheckItem {
   query: Record<string, string>;
 }
 
+type HomeVariant = 'action-first' | 'data-ops' | 'data-master' | 'data-admin';
+
+type HomeBlock =
+  | 'admin'
+  | 'policy'
+  | 'controls'
+  | 'recent-audit'
+  | 'setup'
+  | 'task'
+  | 'quick'
+  | 'scan';
+
 /** DES-UI 0.2 §2 — permission-driven landing / task inbox (F1). */
 @Component({
   selector: 'app-inventory-home-screen',
@@ -110,6 +122,31 @@ export class InventoryHomeScreenComponent implements AfterViewInit {
       this.perms.has('inventory:stocktake:manage') &&
       !this.perms.has('inventory:voucher:approve'),
   );
+  readonly homeVariant = computed<HomeVariant>(() => {
+    if (
+      this.perms.has('inventory:voucher:post') &&
+      this.perms.has('inventory:stocktake:manage') &&
+      !this.perms.has('inventory:voucher:approve')
+    ) {
+      return 'action-first';
+    }
+    if (this.perms.has('inventory:voucher:approve')) {
+      return 'data-ops';
+    }
+    if (this.perms.has('inventory:warehouse:manage') || this.perms.has('inventory:sku:manage')) {
+      return 'data-master';
+    }
+    if (
+      this.perms.has('inventory:config:manage') ||
+      this.perms.has('inventory:period:manage') ||
+      this.perms.has('inventory:audit:read')
+    ) {
+      return 'data-admin';
+    }
+    return 'data-ops';
+  });
+  readonly isActionFirst = computed(() => this.homeVariant() === 'action-first');
+  readonly isDataAdmin = computed(() => this.homeVariant() === 'data-admin');
   readonly canSetupChecklist = computed(
     () =>
       this.perms.has('inventory:config:manage') ||
@@ -128,16 +165,8 @@ export class InventoryHomeScreenComponent implements AfterViewInit {
 
   readonly hasMasterData = computed(() => !!this.ov()?.master_data);
   readonly showSetupSection = computed(() => this.canSetupChecklist() || this.hasMasterData());
-  readonly showAdmin = computed(() => {
-    const o = this.ov();
-    return (
-      !!o &&
-      o.policy != null &&
-      o.recent_audit != null &&
-      !this.perms.has('inventory:warehouse:manage') &&
-      !this.perms.has('inventory:sku:manage')
-    );
-  });
+  /** V1 (data-admin) always renders the health/admin block from overview permissions. */
+  readonly showAdmin = computed(() => this.isDataAdmin());
   readonly showRecentAudit = computed(() => this.ov()?.recent_audit != null);
   readonly recentAudit = computed<AuditEventDto[]>(() => this.ov()?.recent_audit ?? []);
 
@@ -154,6 +183,38 @@ export class InventoryHomeScreenComponent implements AfterViewInit {
       o.recent_audit == null &&
       !this.showAdmin()
     );
+  });
+
+  /** Block order per DES-UI-S13-003 §3.2 (role variant matrix). */
+  readonly homeBlocks = computed<HomeBlock[]>(() => {
+    const variant = this.homeVariant();
+    let order: HomeBlock[];
+    switch (variant) {
+      case 'data-admin':
+        order = ['admin', 'policy', 'controls', 'recent-audit', 'setup', 'task', 'quick'];
+        break;
+      case 'data-master':
+        order = ['setup', 'policy', 'controls', 'recent-audit', 'task', 'quick'];
+        break;
+      case 'action-first':
+        order = ['quick', 'scan', 'task', 'policy', 'controls', 'recent-audit', 'setup'];
+        break;
+      case 'data-ops':
+      default:
+        order = ['task', 'policy', 'controls', 'setup', 'recent-audit', 'quick'];
+        break;
+    }
+    const available: Record<HomeBlock, boolean> = {
+      admin: this.showAdmin(),
+      policy: this.ov()?.policy != null,
+      controls: this.ov()?.controls != null,
+      'recent-audit': this.showRecentAudit(),
+      setup: this.showSetupSection(),
+      task: this.hasTaskBlocks(),
+      quick: this.showQuick(),
+      scan: this.canReadStock(),
+    };
+    return order.filter((block) => available[block]);
   });
 
   readonly checklist = computed<HomeCheckItem[]>(() => {
@@ -205,7 +266,7 @@ export class InventoryHomeScreenComponent implements AfterViewInit {
   });
 
   readonly taskTitleKey = computed(() =>
-    this.isOperatorLike() ? 'inventory.home.section.tasks.mine' : 'inventory.home.section.tasks',
+    this.isActionFirst() ? 'inventory.home.section.tasks.mine' : 'inventory.home.section.tasks',
   );
 
   constructor() {
@@ -304,7 +365,6 @@ export class InventoryHomeScreenComponent implements AfterViewInit {
         }
         this.errorCode.set(String(err?.code ?? ''));
         this.errorText.set(this.errors.text(err));
-        this.toast.error(err);
       },
     });
   }
@@ -475,7 +535,13 @@ export class InventoryHomeScreenComponent implements AfterViewInit {
   }
 
   auditEntityText(event: AuditEventDto): string {
-    return event.entity_type || '';
+    const type = String(event.entity_type ?? '').trim();
+    if (!type) {
+      return this.i18n.t('inventory.entity.UNKNOWN');
+    }
+    const key = `inventory.entity.${type}`;
+    const label = this.i18n.t(key);
+    return label === key ? this.i18n.t('inventory.entity.UNKNOWN') : label;
   }
 
   permKey(permission: string): string {
@@ -488,13 +554,17 @@ export class InventoryHomeScreenComponent implements AfterViewInit {
   }
 
   emphasize(key: string): boolean {
-    if (this.isApprover() && (key === 'reviewing' || key === 'open_discrepancies')) {
-      return true;
+    const variant = this.homeVariant();
+    if (variant === 'data-ops') {
+      return (
+        this.isApprover() &&
+        ['reviewing', 'open_discrepancies', 'counting'].includes(key)
+      );
     }
-    return (
-      this.isOperatorLike() &&
-      ['ready_to_receive', 'in_qc', 'ready_to_dispatch', 'in_transit_incoming', 'counting'].includes(key)
-    );
+    if (variant === 'action-first') {
+      return ['ready_to_receive', 'in_qc', 'ready_to_dispatch', 'in_transit_incoming', 'counting'].includes(key);
+    }
+    return false;
   }
 
   cardClass(key: string): string {

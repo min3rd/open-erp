@@ -255,21 +255,23 @@
   >
     <div class="space-y-1.5 p-2 text-xs">
       @if (stockDrawerRow(); as row) {
-        <div id="inventory-stock-detail-form" class="grid grid-cols-1 gap-0.5 border border-default p-1.5 sm:grid-cols-2">
-          <div><span class="text-muted">{{ 'inventory.col.sku_code' | translate }}:</span> <span class="font-mono text-ink">{{ row.sku_code || '' }}</span></div>
-          <div><span class="text-muted">{{ 'inventory.col.name' | translate }}:</span> <span class="text-ink">{{ row.sku_name || '' }}</span></div>
-          <div><span class="text-muted">{{ 'inventory.col.warehouse' | translate }}:</span> <span class="text-ink">{{ row.warehouse_code || '' }}</span></div>
-          <div><span class="text-muted">{{ 'inventory.col.bin' | translate }}:</span> <span class="text-ink">{{ row.bin_code || ('inventory.bin.unassigned' | translate) }}</span></div>
-          <div><span class="text-muted">{{ 'inventory.col.lot' | translate }}:</span> <span class="text-ink">{{ row.lot_no || ('inventory.lot.no_lot' | translate) }}</span></div>
-          <div><span class="text-muted">{{ 'inventory.stock.col.on_hand' | translate }}:</span> <span class="font-mono text-ink">{{ qty(row.on_hand_qty) }}</span></div>
-          <div><span class="text-muted">{{ 'inventory.stock.col.reserved' | translate }}:</span> <span class="font-mono text-ink">{{ qty(row.reserved_qty) }}</span></div>
-          <div><span class="text-muted">{{ 'inventory.stock.col.available' | translate }}:</span> <span class="font-mono text-ink">{{ qty(row.available_qty) }}</span></div>
-          <div><span class="text-muted">{{ 'inventory.stock.col.in_transit' | translate }}:</span> <span class="font-mono text-ink">{{ qty(row.in_transit_qty) }}</span></div>
-          <div><span class="text-muted">{{ 'inventory.stock.col.incoming' | translate }}:</span> <span class="font-mono text-ink">{{ qty(row.incoming_qty) }}</span></div>
-          @if (canViewCost() && row.unit_cost != null) {
-            <div><span class="text-muted">{{ 'inventory.col.unit_cost' | translate }}:</span> <span class="font-mono text-ink">{{ qty(row.unit_cost) }}</span></div>
-            <div><span class="text-muted">{{ 'inventory.col.stock_value' | translate }}:</span> <span class="font-mono text-ink">{{ qty(row.stock_value) }}</span></div>
-          }
+        <div id="inventory-stock-detail-form" class="border border-default p-1.5">
+          <app-detail-list listId="inventory-stock-detail-list" [columns]="2">
+            <app-detail-item labelKey="inventory.col.sku_code" valueId="inventory-stock-detail-value-sku-code" [value]="rowSkuText(row)" />
+            <app-detail-item labelKey="inventory.col.name" valueId="inventory-stock-detail-value-sku-name" [value]="row.sku_name || ''" />
+            <app-detail-item labelKey="inventory.col.warehouse" valueId="inventory-stock-detail-value-warehouse" [value]="rowWarehouseText(row)" />
+            <app-detail-item labelKey="inventory.col.bin" valueId="inventory-stock-detail-value-bin" [value]="rowBinText(row)" />
+            <app-detail-item labelKey="inventory.col.lot" valueId="inventory-stock-detail-value-lot" [value]="rowLotText(row)" />
+            <app-detail-item labelKey="inventory.stock.col.on_hand" valueId="inventory-stock-detail-value-on-hand" [value]="qty(row.on_hand_qty)" [mono]="true" />
+            <app-detail-item labelKey="inventory.stock.col.reserved" valueId="inventory-stock-detail-value-reserved" [value]="qty(row.reserved_qty)" [mono]="true" />
+            <app-detail-item labelKey="inventory.stock.col.available" valueId="inventory-stock-detail-value-available" [value]="qty(row.available_qty)" [mono]="true" />
+            <app-detail-item labelKey="inventory.stock.col.in_transit" valueId="inventory-stock-detail-value-in-transit" [value]="qty(row.in_transit_qty)" [mono]="true" />
+            <app-detail-item labelKey="inventory.stock.col.incoming" valueId="inventory-stock-detail-value-incoming" [value]="qty(row.incoming_qty)" [mono]="true" />
+            @if (canViewCost() && row.unit_cost != null) {
+              <app-detail-item labelKey="inventory.col.unit_cost" valueId="inventory-stock-detail-value-unit-cost" [value]="qty(row.unit_cost)" [mono]="true" />
+              <app-detail-item labelKey="inventory.col.stock_value" valueId="inventory-stock-detail-value-stock-value" [value]="qty(row.stock_value)" [mono]="true" />
+            }
+          </app-detail-list>
         </div>
         <app-sharp-button buttonId="inventory-stock-card-link" size="sm" shape="sharp" variant="outline" (clicked)="stockCardFromStock()">
           {{ 'inventory.context.view_card' | translate }}
@@ -293,16 +295,22 @@
   >
     <div class="space-y-1.5 p-2 text-xs">
       @if (entryDrawerRow(); as row) {
-        <div id="inventory-stock-card-detail-form" class="grid grid-cols-1 gap-0.5 border border-default p-1.5 sm:grid-cols-2">
-          <div><span class="text-muted">{{ 'inventory.col.posting_at' | translate }}:</span> <span class="font-mono text-ink">{{ date(row.posting_at) }}</span></div>
-          <div><span class="text-muted">{{ 'inventory.col.movement_type' | translate }}:</span> <span class="text-ink">{{ movementTypeLabel(row.movement_type) }}</span></div>
-          <div><span class="text-muted">{{ 'inventory.col.voucher_no' | translate }}:</span> <span class="font-mono text-ink">{{ row.voucher_no || ('inventory.voucher.no_code' | translate) }}</span></div>
-          <div><span class="text-muted">{{ 'inventory.col.qty_delta' | translate }}:</span> <span class="font-mono text-ink">{{ qty(row.qty_delta) }}</span></div>
-          <div><span class="text-muted">{{ 'inventory.col.balance_before' | translate }}:</span> <span class="font-mono text-ink">{{ qty(row.balance_before) }}</span></div>
-          <div><span class="text-muted">{{ 'inventory.col.balance_after' | translate }}:</span> <span class="font-mono text-ink">{{ qty(row.balance_after) }}</span></div>
-          @if (canViewCost() && row.unit_cost != null) {
-            <div><span class="text-muted">{{ 'inventory.col.unit_cost' | translate }}:</span> <span class="font-mono text-ink">{{ qty(row.unit_cost) }}</span></div>
-          }
+        <div id="inventory-stock-card-detail-form" class="border border-default p-1.5">
+          <app-detail-list listId="inventory-stock-card-detail-list" [columns]="2">
+            <app-detail-item labelKey="inventory.col.sku_code" valueId="inventory-stock-card-detail-value-sku-code" [value]="rowSkuText(row)" />
+            <app-detail-item labelKey="inventory.col.warehouse" valueId="inventory-stock-card-detail-value-warehouse" [value]="rowWarehouseText(row)" />
+            <app-detail-item labelKey="inventory.col.bin" valueId="inventory-stock-card-detail-value-bin" [value]="rowBinText(row)" />
+            <app-detail-item labelKey="inventory.col.lot" valueId="inventory-stock-card-detail-value-lot" [value]="rowLotText(row)" />
+            <app-detail-item labelKey="inventory.col.posting_at" valueId="inventory-stock-card-detail-value-posting-at" [value]="date(row.posting_at)" [mono]="true" />
+            <app-detail-item labelKey="inventory.col.movement_type" valueId="inventory-stock-card-detail-value-movement-type" [value]="movementTypeLabel(row.movement_type)" />
+            <app-detail-item labelKey="inventory.col.voucher_no" valueId="inventory-stock-card-detail-value-voucher-no" [value]="row.voucher_no || ''" [mono]="true" />
+            <app-detail-item labelKey="inventory.col.qty_delta" valueId="inventory-stock-card-detail-value-qty-delta" [value]="qty(row.qty_delta)" [mono]="true" />
+            <app-detail-item labelKey="inventory.col.balance_before" valueId="inventory-stock-card-detail-value-balance-before" [value]="qty(row.balance_before)" [mono]="true" />
+            <app-detail-item labelKey="inventory.col.balance_after" valueId="inventory-stock-card-detail-value-balance-after" [value]="qty(row.balance_after)" [mono]="true" />
+            @if (canViewCost() && row.unit_cost != null) {
+              <app-detail-item labelKey="inventory.col.unit_cost" valueId="inventory-stock-card-detail-value-unit-cost" [value]="qty(row.unit_cost)" [mono]="true" />
+            }
+          </app-detail-list>
         </div>
       }
     </div>

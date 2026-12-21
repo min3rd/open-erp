@@ -25,7 +25,7 @@ async function bootstrap(): Promise<void> {
           {
             path: '',
             pathMatch: 'full',
-            redirectTo: 'all/-/20/1/-/list',
+            redirectTo: 'all/-/100/1/-/list',
           },
           {
             path: ':filter/:sort/:pageSize/:page/:id/:mode',

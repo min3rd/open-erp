@@ -1,7 +1,7 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterModule } from '@angular/router';
+import { ActivatedRoute, RouterModule } from '@angular/router';
 import {
   IonHeader,
   IonToolbar,
@@ -40,10 +40,11 @@ import {
   ],
   templateUrl: './login.page.html'
 })
-export class LoginPage {
+export class LoginPage implements OnInit {
   auth = inject(AuthService);
   i18n = inject(I18nService);
   navCtrl = inject(NavController);
+  route = inject(ActivatedRoute);
 
   readonly buttonTypeSubmit = ButtonType.SUBMIT;
 
@@ -52,6 +53,12 @@ export class LoginPage {
 
   loading = signal<boolean>(false);
   errorMessage = signal<string | null>(null);
+
+  ngOnInit(): void {
+    if (this.route.snapshot.queryParamMap.get('expired') === 'true') {
+      this.errorMessage.set(this.i18n.t('AUTH_SESSION_EXPIRED'));
+    }
+  }
 
   handleLogin() {
     this.errorMessage.set(null);

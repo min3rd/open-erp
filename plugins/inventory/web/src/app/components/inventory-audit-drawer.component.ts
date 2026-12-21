@@ -6,6 +6,7 @@ import {
   I18nService,
   SharpButtonComponent,
   SkeletonComponent,
+  TabGroup,
   TabItem,
   TabStripComponent,
   TranslatePipe,
@@ -49,9 +50,29 @@ export class InventoryAuditDrawerComponent {
   readonly date = formatDate;
 
   readonly tabs: ReadonlyArray<TabItem> = [
+    { id: 'timeline', labelKey: 'inventory.audit.tab.timeline' },
     { id: 'approval', labelKey: 'inventory.audit.tab.approval' },
     { id: 'diff', labelKey: 'inventory.audit.tab.diff' },
     { id: 'lineage', labelKey: 'inventory.audit.tab.lineage' },
+  ];
+
+  readonly tabGroups: ReadonlyArray<TabGroup> = [
+    {
+      id: 'history',
+      labelKey: 'inventory.audit.tab.group_history',
+      tabs: [
+        { id: 'timeline', labelKey: 'inventory.audit.tab.timeline' },
+        { id: 'approval', labelKey: 'inventory.audit.tab.approval' },
+      ],
+    },
+    {
+      id: 'detail',
+      labelKey: 'inventory.audit.tab.group_detail',
+      tabs: [
+        { id: 'diff', labelKey: 'inventory.audit.tab.diff' },
+        { id: 'lineage', labelKey: 'inventory.audit.tab.lineage' },
+      ],
+    },
   ];
 
   constructor() {

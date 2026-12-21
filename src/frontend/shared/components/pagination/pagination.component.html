@@ -24,6 +24,7 @@
       type="button"
       class="min-h-10 min-w-10 px-2 py-0.5 border border-default rounded-inline disabled:opacity-40 disabled:cursor-not-allowed hover:bg-surface-muted"
       [attr.id]="paginationId() ? paginationId() + '-prev' : null"
+      [attr.aria-label]="'COMMON_PREV' | translate"
       [disabled]="!canPrev()"
       (click)="prev()"
     >
@@ -34,6 +35,7 @@
       type="button"
       class="min-h-10 min-w-10 px-2 py-0.5 border border-default rounded-inline disabled:opacity-40 disabled:cursor-not-allowed hover:bg-surface-muted"
       [attr.id]="paginationId() ? paginationId() + '-next' : null"
+      [attr.aria-label]="'COMMON_NEXT_PAGE' | translate"
       [disabled]="!canNext()"
       (click)="next()"
     >

@@ -4,6 +4,8 @@ import { Router } from '@angular/router';
 import {
   ApiErrorResponse,
   ContextMenuItem,
+  DetailItemComponent,
+  DetailListComponent,
   DrawerComponent,
   IconComponent,
   IconName,
@@ -59,6 +61,8 @@ function safeDate(value: string | undefined): string {
   imports: [
     CommonModule,
     DrawerComponent,
+    DetailListComponent,
+    DetailItemComponent,
     SharpButtonComponent,
     IconComponent,
     TranslatePipe,
@@ -105,8 +109,8 @@ export class InventoryAuditScreenComponent {
     return Number.isInteger(value) && value >= 0 ? value : 0;
   });
   readonly size = computed(() => {
-    const value = this.state.getNumber('size', 20);
-    return SIZES.includes(value) ? value : 20;
+    const value = this.state.getNumber('size', 100);
+    return SIZES.includes(value) ? value : 100;
   });
   readonly sortField = computed(() => {
     const raw = this.state.params()['sort'] ?? '';
@@ -244,7 +248,6 @@ export class InventoryAuditScreenComponent {
         this.totalItems.set(0);
         this.totalPages.set(0);
         this.errorText.set(this.errors.text(err));
-        this.toast.error(err);
       },
     });
   }
@@ -333,8 +336,8 @@ export class InventoryAuditScreenComponent {
   }
 
   onSizeChange(size: number): void {
-    const next = SIZES.includes(size) ? size : 20;
-    this.state.patch({ size: next === 20 ? null : next, page: null });
+    const next = SIZES.includes(size) ? size : 100;
+    this.state.patch({ size: next === 100 ? null : next, page: null });
   }
 
   onOrderChange(keys: string[]): void {

@@ -20,7 +20,7 @@ import java.util.UUID;
     moduleKey = "document-template",
     table = "plg_doctpl_mail_channels",
     repositorySignature = "com.vn9melody.openerp.plugins.doctpl.repository.DoctplMailChannelsRepository",
-    fields = {"id", "tenantId", "scopeLevel", "branchId", "createdAt", "providerType", "host", "port", "useTls", "username", "passwordEnc", "apiKeyEnc", "webhookChannelToken", "webhookSecretEnc", "webhookSecretPrevEnc", "webhookSecretRotatedAt", "webhookToleranceSeconds", "providerConfig", "supportsBounceWebhook", "senderName", "senderEmail", "status", "createdBy", "approvedBy", "updatedAt", "and"},
+    fields = {"id", "tenantId", "scopeLevel", "branchId", "createdAt", "providerType", "host", "port", "useTls", "username", "passwordEnc", "apiKeyEnc", "webhookChannelToken", "webhookSecretEnc", "webhookSecretPrevEnc", "webhookSecretRotatedAt", "webhookToleranceSeconds", "providerConfig", "supportsBounceWebhook", "senderName", "senderEmail", "status", "createdBy", "approvedBy", "updatedAt"},
     publicFields = {"id", "tenantId", "scopeLevel", "branchId", "createdAt", "providerType"}
 )
 public class DoctplMailChannelsEntity {
@@ -77,8 +77,6 @@ public class DoctplMailChannelsEntity {
     private UUID approvedBy;
     @Column(name = "updated_at")
     private java.time.Instant updatedAt;
-    @Column(name = "and")
-    private String and;
 
     public DoctplMailChannelsEntity() {}
 
@@ -156,7 +154,4 @@ public class DoctplMailChannelsEntity {
 
     public java.time.Instant getUpdatedAt() { return updatedAt; }
     public void setUpdatedAt(java.time.Instant updatedAt) { this.updatedAt = updatedAt; }
-
-    public String getAnd() { return and; }
-    public void setAnd(String and) { this.and = and; }
 }

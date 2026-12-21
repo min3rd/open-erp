@@ -2,6 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, output, si
 import { CommonModule } from '@angular/common';
 import {
   ApiErrorResponse,
+  DetailItemComponent,
+  DetailListComponent,
   DrawerComponent,
   I18nService,
   SharpButtonComponent,
@@ -13,7 +15,6 @@ import { InventoryErrorMapper } from '../core/inventory-error.mapper';
 import { InventoryToastService } from '../core/inventory-toast.service';
 import { formatDate, formatDateOnly, formatQty } from '../core/inventory-display.util';
 import { focusInventoryElement } from '../core/inventory-confirm-escape';
-import { InventoryFieldErrorComponent } from './inventory-field-error.component';
 import { InventoryToastStackComponent } from './inventory-toast-stack.component';
 
 /** Lot/serial detail (read-only) and QC hold/unhold drawer (F3). */
@@ -23,10 +24,11 @@ import { InventoryToastStackComponent } from './inventory-toast-stack.component'
   imports: [
     CommonModule,
     DrawerComponent,
+    DetailListComponent,
+    DetailItemComponent,
     SharpButtonComponent,
     SharpTextareaComponent,
     TranslatePipe,
-    InventoryFieldErrorComponent,
     InventoryToastStackComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -76,8 +78,15 @@ export class InventoryLotDrawerComponent {
     const status = this.serial()?.status;
     return status ? this.i18n.t(`enum.inventory.serial_status.${status}`) : '';
   });
-  readonly warehouseText = computed(() =>
-    this.serial()?.current_warehouse_code || this.i18n.t('inventory.warehouse.unavailable'));
+  readonly warehouseText = computed(() => {
+    const serial = this.serial();
+    const code = serial?.current_warehouse_code ?? '';
+    const name = serial?.current_warehouse_name ?? '';
+    if (code || name) {
+      return [code, name && name !== code ? name : ''].filter(Boolean).join(' - ');
+    }
+    return this.i18n.t('inventory.warehouse.unavailable');
+  });
 
   qtyText(value: unknown): string {
     return formatQty(value);
@@ -126,10 +135,11 @@ export class InventoryLotDrawerComponent {
         }
         this.fieldErrors.set(fields);
         if (fields['reason']) {
+          this.errorText.set('');
           focusInventoryElement('inventory-lot-hold-input-reason');
+        } else {
+          this.errorText.set(mapped.message);
         }
-        this.errorText.set(mapped.message);
-        this.toast.error(err);
       },
     });
   }

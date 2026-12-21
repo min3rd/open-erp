@@ -22,6 +22,7 @@ import { appendModuleShadowBaseStyle, copyModuleThemeTokens } from '../module-th
   selector: 'app-module-web-component-loader',
   standalone: true,
   imports: [CommonModule],
+  host: { class: 'flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden' },
   templateUrl: './module-web-component-loader.component.html',
 })
 export class ModuleWebComponentLoaderComponent implements AfterViewInit, OnDestroy {
@@ -90,6 +91,8 @@ export class ModuleWebComponentLoaderComponent implements AfterViewInit, OnDestr
       element.style.display = 'block';
       element.style.height = '100%';
       element.style.width = '100%';
+      element.style.minHeight = '0';
+      element.style.flex = '1 1 0%';
       this.applyProperties(element);
       this.bindEvents(element);
 

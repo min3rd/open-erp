@@ -77,71 +77,47 @@
                       [inputId]="'inventory-receipt-input-actual-qty-' + line.id"
                       type="number"
                       [value]="actualQty()[line.id] || ''"
-                      (valueChange)="setRecord('actual', line.id, $event)"
-                    />
-                    <app-inventory-field-error
+                      [error]="lineError(line.id, 'actual_qty')"
                       [errorId]="'inventory-receipt-input-actual-qty-' + line.id + '-error'"
-                      [message]="lineError(line.id, 'actual_qty')"
-                      field="actual_qty"
+                      (valueChange)="setRecord('actual', line.id, $event)"
                     />
                   </div>
                   @if (isLotTracking(line)) {
-                    <div>
-                      <app-sharp-input
-                        [inputId]="'inventory-receipt-input-lot-no-' + line.id"
-                        type="text"
-                        [placeholder]="'inventory.receipt.field.lot_no_placeholder' | translate"
-                        [value]="lotNo()[line.id] || ''"
-                        (valueChange)="setRecord('lot', line.id, $event)"
-                      />
-                      <app-inventory-field-error
-                        [errorId]="'inventory-receipt-input-lot-no-' + line.id + '-error'"
-                        [message]="lineError(line.id, 'lot_no')"
-                        field="lot_no"
-                      />
-                    </div>
-                    <div>
-                      <app-date-field
-                        [inputId]="'inventory-receipt-input-expiry-date-' + line.id"
-                        [value]="expiryDate()[line.id] || ''"
-                        [ariaLabel]="'inventory.col.expiry_date' | translate"
-                        (valueChange)="setRecord('expiry', line.id, $event)"
-                      />
-                      <app-inventory-field-error
-                        [errorId]="'inventory-receipt-input-expiry-date-' + line.id + '-error'"
-                        [message]="lineError(line.id, 'expiry_date')"
-                        field="expiry_date"
-                      />
-                    </div>
+                    <app-sharp-input
+                      [inputId]="'inventory-receipt-input-lot-no-' + line.id"
+                      type="text"
+                      [placeholder]="'inventory.receipt.field.lot_no_placeholder' | translate"
+                      [value]="lotNo()[line.id] || ''"
+                      [error]="lineError(line.id, 'lot_no')"
+                      [errorId]="'inventory-receipt-input-lot-no-' + line.id + '-error'"
+                      (valueChange)="setRecord('lot', line.id, $event)"
+                    />
+                    <app-date-field
+                      [inputId]="'inventory-receipt-input-expiry-date-' + line.id"
+                      [value]="expiryDate()[line.id] || ''"
+                      [ariaLabel]="'inventory.col.expiry_date' | translate"
+                      [error]="lineError(line.id, 'expiry_date')"
+                      [errorId]="'inventory-receipt-input-expiry-date-' + line.id + '-error'"
+                      (valueChange)="setRecord('expiry', line.id, $event)"
+                    />
                   }
                   @if (isSerialTracking(line)) {
-                    <div>
-                      <app-inventory-serial-input
-                        [inputId]="'inventory-receipt-input-serial-' + line.id"
-                        [skuId]="line.sku_id"
-                        (valueChange)="setSerialIds(line.id, $event)"
-                      />
-                      <app-inventory-field-error
-                        [errorId]="'inventory-receipt-input-serial-' + line.id + '-error'"
-                        [message]="lineError(line.id, 'serial_ids')"
-                        field="serial_ids"
-                      />
-                    </div>
+                    <app-inventory-serial-input
+                      [inputId]="'inventory-receipt-input-serial-' + line.id"
+                      [skuId]="line.sku_id"
+                      [error]="lineError(line.id, 'serial_ids')"
+                      (valueChange)="setSerialIds(line.id, $event)"
+                    />
                   }
                   @if (showBinPicker()) {
-                    <div>
-                      <app-inventory-bin-picker
-                        [inputId]="'inventory-receipt-input-bin-' + line.id"
-                        [warehouseId]="v.warehouse_id || ''"
-                        [value]="binIds()[line.id] || ''"
-                        (valueChange)="setRecord('bin', line.id, $event.binId)"
-                      />
-                      <app-inventory-field-error
-                        [errorId]="'inventory-receipt-input-bin-' + line.id + '-error'"
-                        [message]="lineError(line.id, 'bin_id')"
-                        field="bin_id"
-                      />
-                    </div>
+                    <app-inventory-bin-picker
+                      [inputId]="'inventory-receipt-input-bin-' + line.id"
+                      [warehouseId]="v.warehouse_id || ''"
+                      [value]="binIds()[line.id] || ''"
+                      [error]="lineError(line.id, 'bin_id')"
+                      [errorId]="'inventory-receipt-input-bin-' + line.id + '-error'"
+                      (valueChange)="setRecord('bin', line.id, $event.binId)"
+                    />
                   }
                 </div>
               </div>
@@ -322,11 +298,13 @@
         }
       } @else {
         <div id="inventory-receipt-step-3-summary" class="space-y-1 text-xs">
-          <div class="grid grid-cols-1 gap-0.5 sm:grid-cols-2">
-            <div><span class="text-muted">{{ 'inventory.col.voucher_no' | translate }}:</span> <span class="font-mono text-ink">{{ v.voucher_no }}</span></div>
-            <div><span class="text-muted">{{ 'inventory.col.status' | translate }}:</span> <span class="text-ink">{{ ('enum.inventory.voucher_status.' + v.status) | translate }}</span></div>
-            <div><span class="text-muted">{{ 'inventory.col.posting_at' | translate }}:</span> <span class="font-mono text-ink">{{ dateText(v.posting_at) }}</span></div>
-            <div><span class="text-muted">{{ 'inventory.col.warehouse' | translate }}:</span> <span class="text-ink">{{ v.warehouse_code || v.to_warehouse_code || '' }} - {{ v.to_warehouse_name || '' }}</span></div>
+          <div class="border border-default p-1.5">
+            <app-detail-list listId="inventory-receipt-detail-list" [columns]="2">
+              <app-detail-item labelKey="inventory.col.voucher_no" valueId="inventory-receipt-detail-value-voucher-no" [value]="v.voucher_no" [mono]="true" />
+              <app-detail-item labelKey="inventory.col.status" valueId="inventory-receipt-detail-value-status" [value]="('enum.inventory.voucher_status.' + v.status) | translate" />
+              <app-detail-item labelKey="inventory.col.posting_at" valueId="inventory-receipt-detail-value-posting-at" [value]="dateText(v.posting_at)" [mono]="true" />
+              <app-detail-item labelKey="inventory.col.warehouse" valueId="inventory-receipt-detail-value-warehouse" [value]="warehouseText(v)" />
+            </app-detail-list>
           </div>
           @for (line of lines(); track line.id) {
             <div [id]="'inventory-receipt-line-row-' + line.id" class="grid grid-cols-1 gap-0.5 border-b border-default py-0.5 sm:grid-cols-4">

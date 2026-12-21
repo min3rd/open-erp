@@ -4,9 +4,9 @@
     <p class="text-muted">{{ 'inventory.value.none' | translate }}</p>
   } @else {
     @for (row of rows(); track row.key) {
-      <div class="grid grid-cols-1 gap-0.5 border-b border-default py-0.5 sm:grid-cols-[9rem_1fr]">
-        <span class="text-muted">{{ row.label }}</span>
-        <span class="break-all font-mono text-ink">{{ row.value }}</span>
+      <div class="grid grid-cols-[minmax(6.5rem,8.5rem)_minmax(0,1fr)] items-start gap-x-3 border-b border-default py-1 last:border-b-0 sm:gap-x-4">
+        <span class="text-[11px] font-medium leading-[18px] text-muted">{{ row.label }}</span>
+        <span class="min-w-0 break-all font-mono text-xs leading-[18px] text-ink">{{ row.value }}</span>
       </div>
     }
   }

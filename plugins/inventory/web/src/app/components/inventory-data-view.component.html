@@ -224,103 +224,112 @@
         [hostId]="hostId() + '-tabs'"
         [tabIdPrefix]="hostId()"
         [tabs]="tabItems()"
+        [groups]="tabGroups()"
         [activeId]="activeTabId()"
         (activeChange)="viewChange.emit($event)"
       />
     </div>
   }
 
-  <!-- Only the tbody scrolls; thead sticks to the top of this viewport. -->
-  <div [id]="hostId() + '-scroll'" class="inventory-table-scroll min-h-0 flex-1">
-    <app-table
-      [tableId]="tableId()"
-      [columns]="tableColumns()"
-      [rows]="rows()"
-      [loading]="loading()"
-      [emptyKey]="emptyKey()"
-      [contextMenuItems]="contextMenuResolver()"
-      [sortField]="sortField()"
-      [sortDirection]="sortDirection()"
-      (sortChange)="sortChange.emit($event)"
-    >
-      <ng-template let-row let-index="index">
-        @if (rowKey(row)) {
-          <tr
-            [id]="rowElementId(row)"
-            tabindex="0"
-            class="h-8 cursor-pointer hover:bg-surface-muted"
-            (click)="onRowClick(row)"
-            (keydown.enter)="onRowClick(row)"
-          >
-            @for (column of visibleColumns(); track column.key) {
-              <td
-                [id]="cellId(row, column.key)"
-                class="px-2 py-1 text-xs text-ink whitespace-nowrap truncate overflow-hidden text-ellipsis"
-                [attr.title]="cellText(row, column)"
-                [class.font-mono]="column.cellType === 'code'"
-                [class.text-end]="column.align === 'right'"
-                [class.text-center]="column.align === 'center'"
-                [class.tabular-nums]="column.cellType === 'number'"
-              >
-                @if (column.cellType === 'badge') {
-                  <app-badge
-                    [badgeId]="badgeId(row, column.key)"
-                    class="inline-flex whitespace-nowrap"
-                    [variant]="badgeVariant(row, column)"
-                  >
-                    {{ cellText(row, column) }}
-                  </app-badge>
-                } @else {
+  <!-- Only the tbody scrolls; thead sticks and the footer slot stays fixed. -->
+  <app-table
+    [tableId]="tableId()"
+    [scrollId]="hostId() + '-scroll'"
+    [footerId]="hostId() + '-footer'"
+    scrollClass="inventory-table-scroll"
+    [columns]="tableColumns()"
+    [rows]="rows()"
+    [loading]="loading()"
+    [emptyKey]="emptyKey()"
+    [contextMenuItems]="contextMenuResolver()"
+    [sortField]="sortField()"
+    [sortDirection]="sortDirection()"
+    (sortChange)="sortChange.emit($event)"
+  >
+    <ng-template let-row let-index="index">
+      @if (rowKey(row)) {
+        <tr
+          [id]="rowElementId(row)"
+          tabindex="0"
+          class="h-8 cursor-pointer hover:bg-surface-muted"
+          (click)="onRowClick(row)"
+          (keydown.enter)="onRowClick(row)"
+        >
+          @for (column of visibleColumns(); track column.key) {
+            <td
+              [id]="cellId(row, column.key)"
+              class="px-2 py-1 text-xs text-ink whitespace-nowrap overflow-hidden text-ellipsis"
+              [attr.title]="column.cellType === 'code_name' ? codeNameTitle(row, column) : cellText(row, column)"
+              [class.font-mono]="column.cellType === 'code'"
+              [class.text-end]="column.align === 'right'"
+              [class.text-center]="column.align === 'center'"
+              [class.tabular-nums]="column.cellType === 'number'"
+            >
+              @if (column.cellType === 'badge') {
+                <app-badge
+                  [badgeId]="badgeId(row, column.key)"
+                  class="inline-flex whitespace-nowrap"
+                  [variant]="badgeVariant(row, column)"
+                >
                   {{ cellText(row, column) }}
-                }
-              </td>
-            }
-            <td [id]="cellId(row, 'actions')" class="px-1 py-0.5 text-end whitespace-nowrap">
-              <span class="inline-flex items-center justify-end gap-0.5">
-                @if (rowPrimary(row); as primary) {
-                  <app-sharp-button
-                    [buttonId]="rowActionId(row, primary.action)"
-                    size="sm"
-                    shape="sharp"
-                    variant="outline"
-                    [title]="primary.labelKey | translate"
-                    [ariaLabel]="primary.labelKey | translate"
-                    (clicked)="onRowAction($event, primary.action, row)"
-                  >
-                    {{ primary.labelKey | translate }}
-                  </app-sharp-button>
-                }
+                </app-badge>
+              } @else if (column.cellType === 'code_name') {
+                <span class="flex min-w-0 flex-col leading-tight">
+                  <span class="font-mono text-[11px] text-ink truncate">{{ cellCodeText(row, column) }}</span>
+                  @if (cellNameText(row, column); as nameText) {
+                    <span class="text-[11px] text-muted truncate">{{ nameText }}</span>
+                  }
+                </span>
+              } @else {
+                {{ cellText(row, column) }}
+              }
+            </td>
+          }
+          <td [id]="cellId(row, 'actions')" class="px-1 py-0.5 text-end whitespace-nowrap">
+            <span class="inline-flex items-center justify-end gap-0.5">
+              @if (rowPrimary(row); as primary) {
                 <app-sharp-button
-                  [buttonId]="hostId() + '-row-menu-' + rowKey(row)"
+                  [buttonId]="rowActionId(row, primary.action)"
                   size="sm"
                   shape="sharp"
-                  variant="ghost"
-                  [title]="'COMMON_CONTEXT_MENU' | translate"
-                  [ariaLabel]="'COMMON_CONTEXT_MENU' | translate"
-                  (clicked)="openRowMenu($event, row, index)"
+                  variant="outline"
+                  [title]="primary.labelKey | translate"
+                  [ariaLabel]="primary.labelKey | translate"
+                  (clicked)="onRowAction($event, primary.action, row)"
                 >
-                  <app-icon name="more-vertical" size="xs" [decorative]="true" />
+                  {{ primary.labelKey | translate }}
                 </app-sharp-button>
-              </span>
-            </td>
-          </tr>
-        }
-      </ng-template>
-    </app-table>
-  </div>
-
-  <div [id]="hostId() + '-footer'" class="flex shrink-0 flex-wrap items-center">
-    <app-pagination
-      [paginationId]="hostId() + '-pagination'"
-      [page]="page()"
-      [size]="size()"
-      [totalItems]="totalItems()"
-      [totalPages]="totalPages()"
-      [pageSizeOptions]="pageSizeOptions()"
-      [totalId]="hostId() + '-total'"
-      [showTotal]="true"
-      (pageChange)="pageChange.emit($event)"
-      (pageSizeChange)="sizeChange.emit($event)"
-    />
-  </div>
+              }
+              <app-sharp-button
+                [buttonId]="hostId() + '-row-menu-' + rowKey(row)"
+                size="sm"
+                shape="sharp"
+                variant="ghost"
+                [title]="'COMMON_CONTEXT_MENU' | translate"
+                [ariaLabel]="'COMMON_CONTEXT_MENU' | translate"
+                (clicked)="openRowMenu($event, row, index)"
+              >
+                <app-icon name="more-vertical" size="xs" [decorative]="true" />
+              </app-sharp-button>
+            </span>
+          </td>
+        </tr>
+      }
+    </ng-template>
+    <div table-footer class="inventory-data-view-footer w-full min-w-0">
+      <app-pagination
+        [paginationId]="hostId() + '-pagination'"
+        [page]="page()"
+        [size]="size()"
+        [totalItems]="totalItems()"
+        [totalPages]="totalPages()"
+        [pageSizeOptions]="pageSizeOptions()"
+        [totalId]="hostId() + '-total'"
+        [showTotal]="true"
+        (pageChange)="pageChange.emit($event)"
+        (pageSizeChange)="sizeChange.emit($event)"
+      />
+    </div>
+  </app-table>
 </div>
+

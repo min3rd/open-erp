@@ -74,6 +74,7 @@
 
 .doctpl-table-scroll {
   min-height: 0;
+  min-width: 0;
 }
 
 .doctpl-table-scroll table {
@@ -120,9 +121,14 @@
   }
 }
 
-/* Shared table hosts must be block-level inside the plugin's scroll wrappers. */
+/* Shared table hosts participate in the vertical flex chain so only the shared
+   scroll region (tbody) scrolls and the projected footer stays visible. */
 .op-doctpl-root app-table {
-  display: block;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  max-width: 100%;
   width: 100%;
 }
 

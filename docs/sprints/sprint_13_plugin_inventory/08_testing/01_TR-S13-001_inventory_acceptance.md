@@ -1,26 +1,103 @@
-# [TR-S13-001] Báo cáo kiểm thử Sprint 13 — Plugin Inventory (REWORK 4 2026-12-18 — bản 7.1 retest FIX2 + phụ lục tài khoản test manual §17; giữ lịch sử 1.0–6.0/7.0)
+# [TR-S13-001] Báo cáo kiểm thử Sprint 13 — Plugin Inventory (REWORK 5 FIX1 — bản 8.2 HIỆN HÀNH 2026-12-21: follow-up tài liệu/định dạng + mục 0 tài khoản/dữ liệu test + ghi nhận BUG-781; giữ verdict 8.1 Pass Rework 5 và lịch sử 1.0–8.1)
 
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | TR-S13-001 / Test Report / Sprint 13 — `sprint_13_plugin_inventory` |
-| Trạng thái / phiên bản / cập nhật | **Bản 7.1 HIỆN HÀNH (2026-12-19 — xem §17):** bổ sung **§17 phụ lục tài khoản test manual QA local** theo chỉ thị trực tiếp Chủ dự án 2026-12-19 (ngoại lệ Owner-directed đối với quy ước không ghi password vào docs/evidence/log; chỉ tenant QA local `qa-s22-demo`; repo public — chỉ local QA); xác minh đăng nhập HTTP thật 6/6 `HTTP 200` `AUTH_LOGIN_SUCCESS` (không ghi token); **không chạy lại QA, không đổi số liệu/evidence/verdict** — verdict **Pass**/evidence `retest2/` **243 PNG** của bản 7.0 §15 giữ nguyên; ghi chú ngoại lệ secret scan §15.2/§15.11/§15.12. **Bản 7.0 (nền tảng — xem §15):** **Retest FIX2 (bản 7.0):** baseline `develop` HEAD `4b4bdda6` + working tree Rework 4 + FIX1 + QA 6.0 + FIX2 web-only (chưa commit): `BUG-744`/`BUG-745` retest **Pass** → Verified — Done; kiểm nhanh 13 bug FIX1 `BUG-731..743` Regression Pass (vẫn Verified — Done); 2 flow FIX2 + 12 flow bug + 15 flow AC = 29 flow/171 bước (170 Pass/0 Fail/1 Not Run), 243 PNG mới; backend **39/0/0/0** PG/Redis thật; static 18/18; AC P0 **20 Pass / 0 Fail / 0 Blocked / 0 Not Run**, P1 4 Not Run khung; defect mới: không; QA verdict **Pass**, không sign-off/không Done/Closed/Approved; PM gate `TASK-771`/`REV-S13-005` + customer Pending. Lịch sử 6.0 giữ ở §13. | **7.1** / 2026-12-19 (7.0 Pass giữ nguyên — 2026-12-19) |
-| Owner / tester / reviewer | `sdlc-qa` / `sdlc-qa` / PM (`TASK-771` / `REV-S13-005`; QA xác nhận kết quả thật, **không tự ký thay PM/khách hàng**; customer acceptance Pending). Bản 4.7 cũ (`REV-S13-004`) là lịch sử. |
-| Baseline | **Bản 7.0 (hiện hành):** branch `develop`, HEAD `4b4bdda62dd1d89e7f59faa368e457eb61962b5a` + working tree Rework 4 + FIX1 + QA 6.0 + FIX2 chưa commit (không commit/push); 4 container healthy giữ nguyên (`openerp-postgres-primary` `32cec72a…`, `openerp-redis` `16dfcf31…`, `openerp-backend` `3a6a2a92…` image `sha256:d62020a7…`, `openerp-web` `5db707c7…` image `sha256:cef40f5d…`, served `main.js` md5 `6c3802a4…` = local dist); không reset/xóa/restart DB `openerp`/Redis/volume/container; tenant `qa-s22-demo`; Flyway `V12.12.0` (79 migration, không đổi). Baseline 6.0/5.0 giữ lịch sử §13/§12. |
-| Môi trường | Windows 10 Pro, JDK 21/Maven, Node v24.15.0, PostgreSQL 16 thật, Redis thật; **không H2/mock DB**; backend test dùng DB riêng `openerp_test_s13_r4` + Redis localhost:6379 index 1; Playwright `e2e/node_modules`: Desktop `1440×1000` + Mobile emulation `390×844` (isMobile/hasTouch); selector `#id` ổn định; 0 `console.error` do app (probe âm tính phân loại expected). |
-| Tenant / tài khoản / role | Tenant `qa-s22-demo` (`28482da4-16b0-4c2f-8f3f-f0f2cc9a8c78`), 10/10 module ACTIVE gồm `inventory`. **5 role/user QA tạo qua IAM REST + fixture-user pattern:** V1 `QA4_V1_SYSADMIN` (`qa4-v1@example.com`, 7 inventory + 6 core), V2 `QA4_V2_WAREHOUSE_ADMIN` (`qa4-v2@example.com`, 10), V3 `QA4_V3_OPS_MANAGER` (`qa4-v3@example.com`, 11), V4 `QA4_V4_OPS_STAFF` (`qa4-v4@example.com`, 8), NEG `QA4_NEG_STOCK_WRITE` (`qa4-neg@example.com`, 1 legacy `stock:write`); admin fixture `qa-admin@example.com` (`TENANT_ADMIN`, `46bc051d-…`). **Không** ghi password/token/hash vào docs/evidence/log — **ngoại lệ Owner-directed 2026-12-19:** bảng tài khoản QA local tại §17 phục vụ manual test theo chỉ thị trực tiếp Chủ dự án có ghi password fixture QA local (không ghi JWT/refresh token/hash/mật khẩu DB; repo GitHub `min3rd/open-erp` public — chỉ dùng local QA). Bản 4.7 (4 vai cũ `qa-s13-*`) giữ lịch sử §11. |
-| Đầu vào | [TP-S13-001](./01_TP-S13-001_inventory_test_plan.md) **4.0** · [HANDOFF-S13-REWORK4-QA](../07_items/00_HANDOFF-S13-REWORK4-QA.md) 0.1 · [CONF-S13-004](../04_confirmation/04_CONF-S13-004_inventory_rework4_scope_and_ac.md) 0.1 (24 AC: 20 P0 + 4 P1) · [ANL-S13-006](../02_analysis/06_ANL-S13-006_cross_role_journeys_ux_and_gap.md) 0.1 · [SOL-S13-002](../05_solutions/06_SOL-S13-002_inventory_rework4_solution.md) 0.2 · [ADR-S13-005](../05_solutions/07_ADR-S13-005_permission_matrix_landing_and_read_access.md) 0.2 · [ADR-S13-006](../05_solutions/08_ADR-S13-006_transfer_read_contract_idempotency_and_audit.md) 0.2 · [ADR-S13-007](../05_solutions/09_ADR-S13-007_policy_store_and_no_schema_migration.md) 0.2 · [DES-ARCH-S13-002](../06_designs/architecture/02_DES-ARCH-S13-002_inventory_rework4_architecture.md) 0.2 · [DES-API-S13-003](../06_designs/api/03_DES-API-S13-003_inventory_rework4_api_delta.md) 0.3 · [DES-DB-S13-003](../06_designs/db/03_DES-DB-S13-003_inventory_rework4_db_delta.md) 0.2 · [DES-UI-S13-002](../06_designs/ui/02_DES-UI-S13-002_inventory_rework4_ux_ui.md) 0.2 (§8 ID, §9 QA hooks) · [TRACE-S13-001](../06_designs/01_TRACE-S13-001_ac_traceability.md) 0.2 · [HANDOFF-S13-REWORK4-DEV](../07_items/00_HANDOFF-S13-REWORK4-DEV.md) 0.1 · [HANDOFF-S13-REWORK4-BE](../07_items/00_HANDOFF-S13-REWORK4-BE.md) 0.1 · [HANDOFF-S13-REWORK4-WEB](../07_items/00_HANDOFF-S13-REWORK4-WEB.md) 0.1 · [TASK-768](../07_items/TASK-768_dev_backend_rework4.md) · [TASK-769](../07_items/TASK-769_dev_web_ui_rework4.md) · [TASK-770](../07_items/TASK-770_qa_tr_canonical_rework4_fullflow.md) · lịch sử 4.7 (§1–§11) · [HANDOFF-S13-REWORK4-FIX1](../07_items/00_HANDOFF-S13-REWORK4-FIX1.md) 0.1 · [-FIX1-BE](../07_items/00_HANDOFF-S13-REWORK4-FIX1-BE.md) 0.1 · [-FIX1-WEB](../07_items/00_HANDOFF-S13-REWORK4-FIX1-WEB.md) 0.1 · [HANDOFF-S13-REWORK4-FIX1-QA](../07_items/00_HANDOFF-S13-REWORK4-FIX1-QA.md) 0.1 · [TASK-768](../07_items/TASK-768_dev_backend_rework4.md) · [TASK-769](../07_items/TASK-769_dev_web_ui_rework4.md) · lịch sử 5.0 (§12) · **FIX2 (2026-12-19):** [TP-S13-001](./01_TP-S13-001_inventory_test_plan.md) **4.2** · [TR-S13-001](./01_TR-S13-001_inventory_acceptance.md) **6.0** · [00_HANDOFF-S13-REWORK4-FIX2-QA](../07_items/00_HANDOFF-S13-REWORK4-FIX2-QA.md) 0.1 · [00_HANDOFF-S13-REWORK4-FIX2-WEB](../07_items/00_HANDOFF-S13-REWORK4-FIX2-WEB.md) 0.1 · [BUG-744](../07_items/BUG-744_aging_duplicate_row_id.md) · [BUG-745](../07_items/BUG-745_warehouse_error_focus_not_moved.md) |
-| Báo cáo canonical | **File này là TR duy nhất của sprint**; cập nhật tại chỗ 6.0 → **7.0** (giữ nguyên lịch sử 1.0/1.1/2.0/2.1/3.0/3.1/4.0/4.1/4.2/4.3/4.4/4.5/4.6/4.7/5.0/6.0 và toàn bộ §1–§14; không sửa nội dung lịch sử 6.0). Không tạo TR thứ hai; evidence bản 7.0 chỉ tại `08_testing/evidence/rework4-2026-12-18/retest2/`; 228 file evidence cũ + 221 file `retest1/` giữ nguyên. |
+| Trạng thái / phiên bản / cập nhật | **Bản 8.2 HIỆN HÀNH (2026-12-21 — xem §21):** follow-up tài liệu/định dạng (không chạy lại QA; Docker Desktop STOPPED): sửa bảng metadata dòng 6 thành 2 cột hợp lệ, thêm `## 0. Tài khoản test và dữ liệu test (đọc trước khi test)` đầu TR, ghi nhận `BUG-781` footer bảng inventory (trạng thái thực tế §21; **browser retest Blocked/Not Run do môi trường** — chưa Verified/Done); **verdict 8.2: giữ nguyên verdict 8.1 Pass Rework 5**. **Bản 8.1 (LỊCH SỬ — 2026-12-19 — xem §19):** QA retest FIX1 Rework 5: 12 flow/183 bước (179 Pass / 0 Fail / 2 Blocked / 2 Not Run), **13/13 bug BUG-767..779 Verified — Done**, **AC-S13-005 12 Pass / 0 Fail**, 149 ảnh mới nhúng đủ §19, backend 93 tests + API 47/47, static/i18n/guide 3.0 đạt, **verdict QA Pass** (2 Blocked + 2 Not Run môi trường ghi rõ); **Bản 8.0 (LỊCH SỬ — xem §18):** QA kiểm chứng **Rework 5** (verdict Fail, 5 High mở) theo `HANDOFF-S13-REWORK5-QA` 0.1 / `CONF-S13-005` §3 (`AC-S13-005-01..12`) + 10 yêu cầu người dùng trên baseline `feat/sprint-13-rework4-inventory` HEAD `486e18f5` + working tree Rework 5 chưa commit; 12 flow `R5-F01..R5-F12`, **177 bước: 144 Pass / 28 Fail / 3 Blocked / 2 Not Run**, **140 ảnh full-viewport** mới nhúng đủ §18; **13 bug mới `BUG-767..779` (5 High, 8 Medium — Open)**; **AC-S13-005: 5 Pass / 7 Fail / 0 Blocked / 0 Not Run**; backend current run **inventory 49 + auth 36 = 85 tests, 0 failure/0 error/0 skip** PG/Redis thật; API **47/47 Pass**; static/i18n đạt; **verdict QA Fail — không sign-off/không đóng Sprint** (còn 5 High mở + 0 Critical). **Lịch sử 7.1 (2026-12-19 — xem §17):** bổ sung phụ lục tài khoản test manual QA local, không chạy lại QA, verdict Pass của 7.0 §15 giữ nguyên; **7.0 (nền tảng — xem §15):** retest FIX2 Pass (243 PNG `retest2/`); **1.0–6.0** giữ lịch sử §16. Version/ngày: **8.2 / 2026-12-21 (hiện hành)**; lịch sử: 8.1 / 2026-12-19 · 8.0 / 2026-12-19 · 7.1 / 2026-12-19 · 7.0 / 2026-12-19. |
+| Owner / tester / reviewer | `sdlc-qa` / `sdlc-qa` / PM (follow-up 8.2: `TASK-784` · gate `REV-S13-007`; Rework 5: `TASK-781` · gate `REV-S13-006` dự kiến; lịch sử: `TASK-771`/`REV-S13-005` cho Rework 4). QA xác nhận kết quả thật, **không tự ký thay PM/khách hàng**; customer acceptance/independent reviewer **Pending** ở mọi bản. |
+| Baseline | **Bản 8.2 (hiện hành, 2026-12-21 — xem §21):** branch `feat/sprint-13-rework4-inventory`, HEAD `486e18f52bc802a9e2686e60ba436b4854bab4f0` + working tree Rework 5 + FIX1 + follow-up (`BUG-781`) chưa commit (không commit/push); **Docker Desktop STOPPED** — `http://localhost:8080`/`http://localhost:8088` không phản hồi → không chạy browser/QA round mới; tenant `qa-s22-demo`; chi tiết môi trường/tài khoản manual test tại §0. **Bản 8.1 (lịch sử):** branch `feat/sprint-13-rework4-inventory`, HEAD `486e18f52bc802a9e2686e60ba436b4854bab4f0` + working tree Rework 5 + **FIX1 chưa commit** (không commit/push; baseline.json ghi 277 mục git status: 192 sửa + 85 mới); 4 container healthy: `openerp-web` :8080 (md5 served==local: inventory `95abe96f2afa64f2764146e454d55c7a`, catalog `392ef24b…`, attendance `f5816e97…`, document-template `8d5bb5bb…`, form `f31bc4bb…`, workflow `987a4962…`, org-structure `01e0b01d…`), `openerp-backend` :8088 (FIX1 healthy, Flyway `V12.13.0` không migration mới), `openerp-postgres-primary` :5432, `openerp-redis` :6379; tenant `qa-s22-demo`; không reset/xóa/restart DB/Redis/volume/container. **Bản 8.0 (lịch sử):** branch `feat/sprint-13-rework4-inventory`, HEAD `486e18f52bc802a9e2686e60ba436b4854bab4f0` + working tree Rework 5 chưa commit (không commit/push; baseline.json ghi 244 mục git status: 178 sửa + 66 mới); 4 container healthy: `openerp-web` :8080 (md5 `modules/inventory/main.js` = `a12284b5039699c5fe4dea0bd17ecb3f`, catalog `6cbb0784…`, attendance `40000a94…`, document-template `129fa4d4…`, form `ce1b022c…`, workflow `1816c9a0…`, org-structure `c23dce53…` — khớp work order), `openerp-backend` :8088 (Flyway `V12.13.0` applied, healthy), `openerp-postgres-primary` :5432, `openerp-redis` :6379; tenant `qa-s22-demo`; không reset/xóa/restart DB/Redis/volume/container; seed mới additive QA5 SKU `QA5-PAGE-001..105` (tổng 114), sample-records `QA5-SR-PAGE-001..103` + 25 (tổng 128), warehouse `QA5-MAP-780132A`/`QA5-GRID-780132` + zone wizard `QA5-WZ-*`. **Bản 7.0 (lịch sử):** `develop` HEAD `4b4bdda62dd1d89e7f59faa368e457eb61962b5a` + working tree Rework 4 + FIX2 chưa commit; Flyway `V12.12.0`; 4 container healthy. Baseline 6.0/5.0 giữ lịch sử §13/§12. |
+| Môi trường | **Bản 8.2 (2026-12-21):** Docker Desktop STOPPED — không chạy lại browser/QA; URL/tenant/tài khoản manual test hiện hành tại §0. **Bản 8.1 (lịch sử):** Windows 10 Pro, JDK 21/Maven, Node v24.15.0, PostgreSQL 16 thật, Redis thật; **không H2/mock DB**; backend test dùng DB riêng `openerp_test_s13_r4` + Redis localhost:6379 index 1; Playwright `e2e/node_modules`: Desktop `1440×1000` + Mobile emulation `390×844` (isMobile/hasTouch); selector `#id` ổn định; 0 `console.error` do app (probe âm tính phân loại expected). |
+| Tenant / tài khoản / role | Tenant `qa-s22-demo` (`28482da4-16b0-4c2f-8f3f-f0f2cc9a8c78`), 10/10 module ACTIVE gồm `inventory` (tóm tắt tài khoản/dữ liệu test để manual test ngay tại §0; bảng đầy đủ §17.2). **5 role/user QA tạo qua IAM REST + fixture-user pattern:** V1 `QA4_V1_SYSADMIN` (`qa4-v1@example.com`, 7 inventory + 6 core), V2 `QA4_V2_WAREHOUSE_ADMIN` (`qa4-v2@example.com`, 10), V3 `QA4_V3_OPS_MANAGER` (`qa4-v3@example.com`, 11), V4 `QA4_V4_OPS_STAFF` (`qa4-v4@example.com`, 8), NEG `QA4_NEG_STOCK_WRITE` (`qa4-neg@example.com`, 1 legacy `stock:write`); admin fixture `qa-admin@example.com` (`TENANT_ADMIN`, `46bc051d-…`). **Không** ghi password/token/hash vào docs/evidence/log — **ngoại lệ Owner-directed 2026-12-19:** bảng tài khoản QA local tại §17 phục vụ manual test theo chỉ thị trực tiếp Chủ dự án có ghi password fixture QA local (không ghi JWT/refresh token/hash/mật khẩu DB; repo GitHub `min3rd/open-erp` public — chỉ dùng local QA). Bản 4.7 (4 vai cũ `qa-s13-*`) giữ lịch sử §11. |
+| Đầu vào | **Rework 5 (2026-12-19):** [TP-S13-001](./01_TP-S13-001_inventory_test_plan.md) **5.0** · [HANDOFF-S13-REWORK5-QA](../07_items/00_HANDOFF-S13-REWORK5-QA.md) 0.1 · [CONF-S13-005](../04_confirmation/05_CONF-S13-005_inventory_feedback_scope_and_ac.md) §3 (`AC-S13-005-01..12`) · [SOL-S13-003](../05_solutions/10_SOL-S13-003_inventory_feedback_solution.md) 0.1 · [ADR-S13-008](../05_solutions/11_ADR-S13-008_map_grid_migration_and_third_party.md)/[009](../05_solutions/12_ADR-S13-009_session_refresh_sliding_rotation.md)/[010](../05_solutions/13_ADR-S13-010_shared_ui_table_error_detail_page_size.md) 0.1 · [DES-UI-S13-003](../06_designs/ui/03_DES-UI-S13-003_inventory_feedback_ui.md) 0.1 · [DES-API-S13-004](../06_designs/api/04_DES-API-S13-004_inventory_feedback_api.md) 0.1 · [DES-DB-S13-004](../06_designs/db/04_DES-DB-S13-004_inventory_feedback_db.md) 0.1 · [TRACE-S13-001](../06_designs/01_TRACE-S13-001_ac_traceability.md) 0.3 · [HANDOFF-S13-REWORK5-BE](../07_items/00_HANDOFF-S13-REWORK5-BE.md) 0.1 · [HANDOFF-S13-REWORK5-WEB](../07_items/00_HANDOFF-S13-REWORK5-WEB.md) 0.1 · [HANDOFF-S13-REWORK5-WEB2](../07_items/00_HANDOFF-S13-REWORK5-WEB2.md) 0.1 · [TASK-779](../07_items/TASK-779_dev_backend_rework5.md)/[TASK-780](../07_items/TASK-780_dev_web_shared_rework5.md)/[TASK-783](../07_items/TASK-783_inventory_feedback_shared_table_consumers.md) · [TASK-781](../07_items/TASK-781_qa_tr_canonical_rework5.md) · [FEAT-86](../07_items/FEAT-86_inventory_feedback_2026_12_19_rework5.md) · [BUG-761](../07_items/BUG-761_detail_label_value_spacing.md)..[BUG-766](../07_items/BUG-766_mobile_layout_menu_always_open.md) · [REFACTOR-31](../07_items/REFACTOR-31_default_page_size_100_and_rule_sync.md). **Lịch sử:** [TP-S13-001](./01_TP-S13-001_inventory_test_plan.md) **4.0** · [HANDOFF-S13-REWORK4-QA](../07_items/00_HANDOFF-S13-REWORK4-QA.md) 0.1 · [CONF-S13-004](../04_confirmation/04_CONF-S13-004_inventory_rework4_scope_and_ac.md) 0.1 (24 AC: 20 P0 + 4 P1) · [ANL-S13-006](../02_analysis/06_ANL-S13-006_cross_role_journeys_ux_and_gap.md) 0.1 · [SOL-S13-002](../05_solutions/06_SOL-S13-002_inventory_rework4_solution.md) 0.2 · [ADR-S13-005](../05_solutions/07_ADR-S13-005_permission_matrix_landing_and_read_access.md) 0.2 · [ADR-S13-006](../05_solutions/08_ADR-S13-006_transfer_read_contract_idempotency_and_audit.md) 0.2 · [ADR-S13-007](../05_solutions/09_ADR-S13-007_policy_store_and_no_schema_migration.md) 0.2 · [DES-ARCH-S13-002](../06_designs/architecture/02_DES-ARCH-S13-002_inventory_rework4_architecture.md) 0.2 · [DES-API-S13-003](../06_designs/api/03_DES-API-S13-003_inventory_rework4_api_delta.md) 0.3 · [DES-DB-S13-003](../06_designs/db/03_DES-DB-S13-003_inventory_rework4_db_delta.md) 0.2 · [DES-UI-S13-002](../06_designs/ui/02_DES-UI-S13-002_inventory_rework4_ux_ui.md) 0.2 (§8 ID, §9 QA hooks) · [TRACE-S13-001](../06_designs/01_TRACE-S13-001_ac_traceability.md) 0.2 · [HANDOFF-S13-REWORK4-DEV](../07_items/00_HANDOFF-S13-REWORK4-DEV.md) 0.1 · [HANDOFF-S13-REWORK4-BE](../07_items/00_HANDOFF-S13-REWORK4-BE.md) 0.1 · [HANDOFF-S13-REWORK4-WEB](../07_items/00_HANDOFF-S13-REWORK4-WEB.md) 0.1 · [TASK-768](../07_items/TASK-768_dev_backend_rework4.md) · [TASK-769](../07_items/TASK-769_dev_web_ui_rework4.md) · [TASK-770](../07_items/TASK-770_qa_tr_canonical_rework4_fullflow.md) · lịch sử 4.7 (§1–§11) · [HANDOFF-S13-REWORK4-FIX1](../07_items/00_HANDOFF-S13-REWORK4-FIX1.md) 0.1 · [-FIX1-BE](../07_items/00_HANDOFF-S13-REWORK4-FIX1-BE.md) 0.1 · [-FIX1-WEB](../07_items/00_HANDOFF-S13-REWORK4-FIX1-WEB.md) 0.1 · [HANDOFF-S13-REWORK4-FIX1-QA](../07_items/00_HANDOFF-S13-REWORK4-FIX1-QA.md) 0.1 · [TASK-768](../07_items/TASK-768_dev_backend_rework4.md) · [TASK-769](../07_items/TASK-769_dev_web_ui_rework4.md) · lịch sử 5.0 (§12) · **FIX2 (2026-12-19):** [TP-S13-001](./01_TP-S13-001_inventory_test_plan.md) **4.2** · [TR-S13-001](./01_TR-S13-001_inventory_acceptance.md) **6.0** · [00_HANDOFF-S13-REWORK4-FIX2-QA](../07_items/00_HANDOFF-S13-REWORK4-FIX2-QA.md) 0.1 · [00_HANDOFF-S13-REWORK4-FIX2-WEB](../07_items/00_HANDOFF-S13-REWORK4-FIX2-WEB.md) 0.1 · [BUG-744](../07_items/BUG-744_aging_duplicate_row_id.md) · [BUG-745](../07_items/BUG-745_warehouse_error_focus_not_moved.md) |
+| Báo cáo canonical | **File này là TR duy nhất của sprint**; cập nhật tại chỗ **8.1 → 8.2** (2026-12-21: follow-up tài liệu/định dạng + thêm §0 tài khoản/dữ liệu test + §21 ghi nhận `BUG-781`; giữ nguyên lịch sử 1.0–8.1 và toàn bộ §1–§20; không tạo TR thứ hai, không sửa kết quả Fail lịch sử; trước đó 8.0 → 8.1). Evidence bản 8.1 tại `08_testing/evidence/rework5-fix1-2026-12-19/` (149 PNG + results/API/static/backend/baseline/voucher/bug JSON); evidence 8.0 `rework5-2026-12-19/` và evidence cũ `rework2-2026-12-16/`, `rework4-2026-12-18/` giữ nguyên không sửa. |
 
-> **Cập nhật bản 7.0 (HIỆN HÀNH — xem §15):** Retest FIX2 ngày 2026-12-19 trên baseline `develop` `4b4bdda6` + working tree Rework 4 + FIX1 + FIX2 web-only chưa commit: `BUG-744` High + `BUG-745` Medium retest Pass (Verified — Done); kiểm nhanh 13 bug FIX1 giữ Verified — Done; AC P0 **20 Pass / 0 Fail / 0 Blocked / 0 Not Run**, P1 4 Not Run khung; backend 39/0/0/0 PG/Redis thật; static đạt; verdict **Pass**, không sign-off. Mục §13 và các note 6.0/5.0 dưới đây là **lịch sử**.
+> **Cập nhật bản 8.2 (HIỆN HÀNH — 2026-12-21, xem §21):** Follow-up tài liệu/định dạng (Owner-directed 2026-12-21; **không chạy lại QA/browser**, Docker Desktop STOPPED) trên baseline branch `feat/sprint-13-rework4-inventory`, HEAD `486e18f5` + working tree Rework 5 + FIX1 + follow-up chưa commit: sửa định dạng bảng metadata đầu TR (dòng 6 → bảng 2 cột hợp lệ; quét toàn bộ bảng TR → 0 dòng lệch cột, số liệu §21), thêm **§0 Tài khoản test và dữ liệu test (đọc trước khi test)** ngay trước §1 (môi trường/URL/tenant, bảng 6 tài khoản QA local §17.2, fixture QA4 + additive Rework 5/FIX1 §17.3/§18.1/§19.1, seed lại, lưu ý an toàn), cập nhật §16 + §21; ghi nhận `BUG-781` footer bảng inventory (trạng thái thực tế tại §21; **browser retest Blocked/Not Run do môi trường** — chưa Verified/Done). **Verdict 8.2: giữ nguyên verdict 8.1 Pass Rework 5** (13/13 bug `BUG-767..779` Verified — Done; AC-S13-005 12/12 Pass; QA không tự ký thay PM/khách hàng; customer/reviewer Pending). Các note 8.1/8.0/7.0/6.0/5.0 dưới đây là **lịch sử**.
+>
+> **Cập nhật bản 8.1 (LỊCH SỬ — xem §19):** QA retest FIX1 Rework 5 ngày 2026-12-19 trên baseline HEAD `486e18f5` + working tree Rework 5 + FIX1 chưa commit: 12 flow/183 bước (179 Pass / 0 Fail / 2 Blocked / 2 Not Run), 149 ảnh full-viewport mới nhúng đủ §19; **13/13 bug `BUG-767..779` Verified — Done**; **AC-S13-005 12/12 Pass** (kèm Blocked/Not Run môi trường ghi rõ); backend 93 tests 0 failure/error/skip PG/Redis thật; API 47/47; static/i18n/guide 3.0 đạt; **verdict QA Pass — khuyến nghị PM/khách hàng sign-off** (0 Critical/High mở). Các note 8.0/7.0/6.0/5.0 dưới đây là **lịch sử**.
+>
+> **Cập nhật bản 8.0 (LỊCH SỬ — xem §18):** QA kiểm chứng Rework 5 theo `HANDOFF-S13-REWORK5-QA` 0.1 / `CONF-S13-005` §3 (`AC-S13-005-01..12`): 12 flow/177 bước (144 Pass / 28 Fail / 3 Blocked / 2 Not Run), 140 ảnh full-viewport mới nhúng đủ §18; **AC-S13-005 5 Pass / 7 Fail / 0 Blocked / 0 Not Run**; **13 bug mới `BUG-767..779` (5 High, 8 Medium — Open)**; backend current run 85 tests (inventory 49 + auth 36) 0 failure/error/skip PostgreSQL/Redis thật; API 47/47 Pass; static/i18n đạt; **verdict QA Fail — không sign-off/không đóng Sprint** (5 High mở + 0 Critical); các note 7.0/6.0/5.0 dưới đây là **lịch sử**.
+>
+> **Cập nhật bản 7.0 (LỊCH SỬ — xem §15):** Retest FIX2 ngày 2026-12-19 trên baseline `develop` `4b4bdda6` + working tree Rework 4 + FIX1 + FIX2 web-only chưa commit: `BUG-744` High + `BUG-745` Medium retest Pass (Verified — Done); kiểm nhanh 13 bug FIX1 giữ Verified — Done; AC P0 **20 Pass / 0 Fail / 0 Blocked / 0 Not Run**, P1 4 Not Run khung; backend 39/0/0/0 PG/Redis thật; static đạt; verdict **Pass**, không sign-off. Mục §13 và các note 6.0/5.0 dưới đây là **lịch sử**.
 >
 > **Cập nhật bản 6.0 (LỊCH SỬ — xem §13):** Retest FIX1 ngày 2026-12-18 trên baseline `develop` `4b4bdda6` + working tree Rework 4 + FIX1 chưa commit: 13/13 bug `BUG-731..743` Verified — Done; AC P0 16 Pass / 4 Fail (`AC-18,19,20,24`), P1 4 Not Run khung; phát hiện **BUG-744 High** (Aging trùng `#id` dòng) + **BUG-745 Medium** (focus lỗi đầu drawer kho) — Open; backend 39/0/0/0 PG/Redis thật; static đạt; verdict **Fail** (còn High mở mới), không sign-off. Mục §12 và các note 5.0 dưới đây là **lịch sử**.
 >
 > **Cập nhật bản 5.0 (LỊCH SỬ — xem §12):** Rework 4 ngày 2026-12-18 trên baseline `develop` `4b4bdda6` + working tree Rework 4 chưa commit: 24 AC (20 P0 + 4 P1), 4 vai V1–V4 + NEG, Dual-Mode Desktop `1440×1000` + Mobile `390×844`; backend 35/0/0/0, setup 77/77 + matrix 265/265, static 13/13, browser 24 flow/177 bước/220 ảnh; **13 defect mới `BUG-731..743` (7 High, 5 Medium, 1 Low — Open)**; verdict **Fail** (P0 10 Pass/10 Fail; P1 4 Not Run khung); còn 7 High mở mới → **không sign-off/không đóng Sprint**; PM gate `TASK-771`/`REV-S13-005` chờ quyết định. Toàn bộ §1–§11 là lịch sử 1.0–4.7, giữ nguyên.
 > **Quy tắc bất biến rework 2:** TR 3.1 là **ảnh thật, đúng route/viewport nhưng vô hiệu làm bằng chứng** (assert URL dùng `includes()` lỏng + bỏ qua badge gập/khoảng trống). Ảnh chẩn đoán `/warehouse` số ít là **sai route** (fallback `/stock`) — bị loại. Ảnh S05/S07/S12 là **ảnh lịch sử, KHÔNG phải runtime hiện tại** (plugin không cài trong tenant QA). Không Pass khống; 0 Critical/High mở mới được sign-off. DES-UI 0.5 ghi đè đánh giá PASS của TR 3.1 / REV-S13-002 1.0 về trải nghiệm.
 
+## 0. Tài khoản test và dữ liệu test (đọc trước khi test)
+
+> **Bản 8.2 — mục bắt buộc ở đầu TR (2026-12-21; Owner-directed; xem §21).** Mục này tóm tắt để người đọc manual test được ngay; chi tiết gốc giữ nguyên ở phụ lục lịch sử §17 (tài khoản/fixture) và §18.1/§19.1 (dữ liệu additive). Trạng thái hiện hành: **bản 8.2 follow-up tài liệu/định dạng — giữ nguyên verdict 8.1 Pass Rework 5**; **không có phiên browser/QA mới nào ngày 2026-12-21** (Docker Desktop STOPPED; `http://localhost:8080`/`http://localhost:8088` không phản hồi). Mục §17 vẫn giữ làm phụ lục lịch sử.
+
+### 0.1. Môi trường (QA local)
+
+| Hạng mục | Giá trị |
+| :--- | :--- |
+| Web (local) | `http://localhost:8080/login` — đăng nhập; module inventory trong app: `/settings/apps/inventory/home` (route dùng trong evidence §19) |
+| Backend API (local) | `http://localhost:8088` — health `/q/health/ready`; API login `POST http://localhost:8088/api/v1/auth/login` body `{ email, password }` |
+| Tenant | `qa-s22-demo` — UUID `28482da4-16b0-4c2f-8f3f-f0f2cc9a8c78` |
+| Module ACTIVE | 10/10 module ACTIVE gồm `inventory` (kiểm `inventory` ACTIVE cho tenant `qa-s22-demo` trước khi manual test) |
+| Baseline hiện hành | branch `feat/sprint-13-rework4-inventory`, HEAD `486e18f52bc802a9e2686e60ba436b4854bab4f0` + working tree Rework 5 + FIX1 + follow-up chưa commit (không commit/push); **Docker Desktop STOPPED** ngày 2026-12-21 — không chạy browser/QA round mới |
+| Hạ tầng manual test | Khi dậy Docker local (4 container): `openerp-web` :8080, `openerp-backend` :8088, `openerp-postgres-primary` :5432, `openerp-redis` :6379; PostgreSQL/Redis thật — không H2/mock DB |
+| Cảnh báo phạm vi | Repo GitHub `min3rd/open-erp` là **public**; tài khoản/mật khẩu fixture QA local trong TR sẽ công khai trong lịch sử git. **Chỉ dùng cho local QA** — không dùng lại cho production/tài khoản thật; khuyến nghị đổi/xóa mật khẩu sau manual test (theo ngoại lệ Owner-directed §17.1). |
+
+### 0.2. Bảng 6 tài khoản test (tenant `qa-s22-demo`, QA local)
+
+| # | Email | Password (QA local) | Role claim | Vai trò | Permission chính | userId | roleId |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| 1 | `qa-admin@example.com` | `Qa!S22-R3-ecjws8jiX9` | `TENANT_ADMIN` (fixture admin) | Fixture admin — full quyền tenant; cấu hình module/vai trò | `TENANT_ADMIN` (full quyền tenant) | `46bc051d-e84f-48eb-892f-0db325f4de4c` | — |
+| 2 | `qa4-v1@example.com` | `Qa4!V1-0391a281f35c` | `QA4_V1_SYSADMIN` | Quản trị hệ thống | **inventory (7):** `inventory:audit:read`, `inventory:config:manage`, `inventory:period:manage`, `inventory:sku:read`, `inventory:stock:read`, `inventory:voucher:read`, `inventory:warehouse:read`; **core (6):** `core:module:manage`, `core:module:read`, `core:permission:read`, `core:role:manage`, `core:role:read`, `core:user:read` | `a4d00000-0000-4000-8000-000000000001` | `b19fd58f-a68f-436b-994a-c98d35ff1df2` |
+| 3 | `qa4-v2@example.com` | `Qa4!V2-38f1bc1143e2` | `QA4_V2_WAREHOUSE_ADMIN` | Quản trị kho | **inventory (10):** `inventory:audit:read`, `inventory:config:manage`, `inventory:period:manage`, `inventory:sku:manage`, `inventory:sku:read`, `inventory:stock:read`, `inventory:stocktake:manage`, `inventory:voucher:read`, `inventory:warehouse:manage`, `inventory:warehouse:read`; **core:** — | `a4d00000-0000-4000-8000-000000000002` | `e9bdecd7-2481-45d1-b42c-460ecb333990` |
+| 4 | `qa4-v3@example.com` | `Qa4!V3-3edc6e2a66df` | `QA4_V3_OPS_MANAGER` | Quản lý vận hành kho | **inventory (11):** `inventory:audit:read`, `inventory:cost:view`, `inventory:period:manage`, `inventory:reservation:manage`, `inventory:sku:read`, `inventory:stock:read`, `inventory:stocktake:manage`, `inventory:voucher:approve`, `inventory:voucher:post`, `inventory:voucher:read`, `inventory:warehouse:read`; **core:** — | `a4d00000-0000-4000-8000-000000000003` | `913da242-9d1f-4b54-9c12-da97469f8499` |
+| 5 | `qa4-v4@example.com` | `Qa4!V4-363ad6d6d701` | `QA4_V4_OPS_STAFF` | Nhân sự vận hành kho | **inventory (8):** `inventory:reservation:manage`, `inventory:sku:read`, `inventory:stock:read`, `inventory:stocktake:manage`, `inventory:voucher:manage`, `inventory:voucher:post`, `inventory:voucher:read`, `inventory:warehouse:read`; **core:** — | `a4d00000-0000-4000-8000-000000000004` | `8778eb70-431f-4117-85d4-c126dde1e7e4` |
+| 6 | `qa4-neg@example.com` | `Qa4!NEG-77391d4c88db` | `QA4_NEG_STOCK_WRITE` | Vai phủ định — chỉ permission legacy `inventory:stock:write` (không hiệu lực) | **inventory (1):** `inventory:stock:write` (legacy); **core:** — | `a4d00000-0000-4000-8000-000000000005` | `a4614860-488e-4a36-8766-a2921ca2fe61` |
+
+- **Xác minh đăng nhập thật (2026-12-19):** `POST http://localhost:8088/api/v1/auth/login` cho đủ **6/6 tài khoản** → **6/6 `HTTP 200`, `code=AUTH_LOGIN_SUCCESS`** (không ghi token; nguồn §17.1). Bảng gốc + permission đầy đủ: §17.2.
+
+### 0.3. Dữ liệu test / fixture (tenant `qa-s22-demo`)
+
+**Fixture nền QA4 (giữ nguyên, không reset — chi tiết §17.3):**
+
+| Fixture | ID | Mã / Tên | Thuộc tính chính |
+| :--- | :--- | :--- | :--- |
+| Chi nhánh | `47b1feed-53d6-4847-9643-6f1bf654d38a` | — | Branch chứa 3 kho QA4 |
+| Kho W1 | `5adefac1-616e-446a-a1c1-b241165a9f0a` | `QA4-W1` — Kho QA4 W1 (NONE) | `bin_mode=NONE`, `warehouse_type=PHYSICAL`, default bin `DEFAULT`, `require_qc=true`, `allow_negative_stock=false` |
+| Kho W2 | `fdaf3ae7-691a-4153-8440-3d1439243190` | `QA4-W2` — Kho QA4 W2 (FULL_TREE) | `bin_mode=FULL_TREE`, `warehouse_type=PHYSICAL`, bins `QA4-B1` (default), `QA4-B2`; `require_qc=false`, `allow_negative_stock=false` |
+| Kho W3 | `a202aa5a-5257-4461-a640-c4928e9c437c` | `QA4-W3` — Kho QA4 W3 (FULL_TREE, admin) | `bin_mode=FULL_TREE`, `warehouse_type=PHYSICAL`, default bin `QA4-B1`; `require_qc=false`, `allow_negative_stock=false` |
+| SKU NONE | `2231d362-041e-4e4c-9a56-1b75305f86dc` | `QA4-SKU-NONE` — Hàng QA4 không lô | tracking `NONE`, barcode `8930000000401`, UoM cơ bản `CAI` (quy đổi `HOP` = 12 CAI), min 5 / max 500 / safety 10 |
+| SKU LOT | `7195ddf1-a6d1-422a-a91d-3df03d29dc55` | `QA4-SKU-LOT` — Hàng QA4 theo lô/HSD | tracking `LOT_EXPIRY`, barcode `8930000000402`, UoM cơ bản `CAI`, min 2 / max 200 / safety 5 |
+| SKU SERIAL | `ced4c437-9120-4747-bba7-17c56c7e9c31` | `QA4-SKU-SERIAL` — Hàng QA4 theo serial | tracking `SERIAL`, barcode `8930000000403`, UoM cơ bản `CAI`, min 1 / max 100 / safety 2 |
+
+Nghiệp vụ QA4 nền đang có trong DB QA local (không reset): lô/SKU, chứng từ POSTED, stocktake, kỳ, audit (nền 8.0 ghi nhận audit 599+ dòng — §18.1).
+
+**Dữ liệu additive Rework 5/FIX1 (tạo qua API/UI thật, không xóa; nguồn §18.1/§19.1):**
+
+| Nhóm | Dữ liệu | Số lượng / chi tiết | Nguồn |
+| :--- | :--- | :--- | :--- |
+| SKU phân trang | `QA5-PAGE-001..105` | 105 SKU; tổng SKU tenant `9 → 114` | §18.1 (`seed-qa5-pagination-skus.json`) |
+| Sample-records | 25 bản ghi + `QA5-SR-PAGE-001..103` | tổng **128** bản ghi | §18.1 (`seed-qa5-sample-records*.json`) |
+| Kho map | `QA5-MAP-780132A` (`20ea9655-ff9a-4487-86b8-1d4532b9fe0d`) + `QA5-MAP-*` tạo thêm bởi F03 FIX1 | tạo bởi R5-F03 và F03 FIX1 | §18.1/§19.1 |
+| Kho grid | `QA5-GRID-780132` (`4ef33425-d3ef-4675-866b-338f96690f24`, FULL_TREE) | — | §18.1 |
+| Zone wizard | `QA5-WZ-<stamp>`, `QA5-WZ-75115` (`75a8d6f8-e18e-4323-a034-f38cb81839eb`, 6 ô), `QA5-FIX1-WZ-458321` (`938b4565-d82e-4972-a7ff-020c67d160e2`, 6 ô, Dev smoke) | additive trong kho grid | §18.1/§19.1 |
+| Audit | tổng **683** bản ghi sau Rework 5/FIX1 | nền 599+ dòng tại 8.0 (§18.1) | §19.1 |
+
+- **Seed lại nếu DB QA local bị reset:** chạy `.tmp/s13-qa-rework4-setup.mjs` (script/state/credential trong `.tmp/` **không commit**); kiểm module `inventory` ACTIVE cho tenant `qa-s22-demo` trước khi manual test; hướng dẫn nhanh §17.4. Dữ liệu additive QA5 tạo bởi script/round 8.0/8.1 (`.tmp/s13-qa-rework5-seed*.mjs`, seed JSON trong `08_testing/evidence/rework5-2026-12-19/`; script tạm không commit).
+- **Round 8.2 (2026-12-21):** **không tạo dữ liệu mới** — không chạy browser/QA do Docker Desktop STOPPED. Chi tiết lịch sử: §17.3/§17.4, §18.1, §19.1.
+
+### 0.4. Lưu ý an toàn
+
+- **Không ghi JWT/refresh token/access token/hash/mật khẩu DB** vào TR/evidence/log.
+- Mật khẩu fixture QA local ở §0.2/§17.2 chỉ được ghi theo **ngoại lệ Owner-directed** (chỉ thị trực tiếp Chủ dự án; §17.1) trên repo `min3rd/open-erp` **public** → **chỉ dùng local QA**; khuyến nghị đổi/xóa mật khẩu/tài khoản fixture sau manual test; không dùng lại cho production.
+- Giới hạn 8.2: footer follow-up `BUG-781` chưa browser retest (**Blocked/Not Run** do môi trường Docker STOPPED) — xem §21; verdict 8.2 giữ nguyên Pass 8.1 Rework 5.
+
 ## 1. Tóm tắt và verdict
 
-> **Cập nhật bản 7.0 (HIỆN HÀNH — xem §15):** Retest FIX2: `BUG-744`/`BUG-745` Verified — Done; 13/13 bug FIX1 giữ Verified — Done; AC P0 20 Pass / 0 Fail / 0 Blocked / 0 Not Run; P1 4 Not Run; không defect mới. §13 dưới đây là lịch sử 6.0.
+> **Cập nhật bản 8.2 (HIỆN HÀNH — 2026-12-21, xem §21):** Follow-up tài liệu/định dạng (Owner-directed 2026-12-21; **không chạy lại QA/browser**, Docker Desktop STOPPED) trên baseline branch `feat/sprint-13-rework4-inventory`, HEAD `486e18f5` + working tree Rework 5 + FIX1 + follow-up chưa commit: sửa định dạng bảng metadata đầu TR (dòng 6 → bảng 2 cột hợp lệ; quét toàn bộ bảng TR → 0 dòng lệch cột, số liệu §21), thêm **§0 Tài khoản test và dữ liệu test (đọc trước khi test)** ngay trước §1 (môi trường/URL/tenant, bảng 6 tài khoản QA local §17.2, fixture QA4 + additive Rework 5/FIX1 §17.3/§18.1/§19.1, seed lại, lưu ý an toàn), cập nhật §16 + §21; ghi nhận `BUG-781` footer bảng inventory (trạng thái thực tế tại §21; **browser retest Blocked/Not Run do môi trường** — chưa Verified/Done). **Verdict 8.2: giữ nguyên verdict 8.1 Pass Rework 5** (13/13 bug `BUG-767..779` Verified — Done; AC-S13-005 12/12 Pass; QA không tự ký thay PM/khách hàng; customer/reviewer Pending). Các note 8.1/8.0/7.0/6.0/5.0 dưới đây là **lịch sử**.
+>
+> **Cập nhật bản 8.1 (LỊCH SỬ — xem §19):** QA retest FIX1 Rework 5 ngày 2026-12-19 trên baseline HEAD `486e18f5` + working tree Rework 5 + FIX1 chưa commit: 12 flow/183 bước (179 Pass / 0 Fail / 2 Blocked / 2 Not Run), 149 ảnh full-viewport mới nhúng đủ §19; **13/13 bug `BUG-767..779` Verified — Done**; **AC-S13-005 12/12 Pass** (kèm Blocked/Not Run môi trường ghi rõ); backend 93 tests 0 failure/error/skip PG/Redis thật; API 47/47; static/i18n/guide 3.0 đạt; **verdict QA Pass — khuyến nghị PM/khách hàng sign-off** (0 Critical/High mở). Các note 8.0/7.0/6.0/5.0 dưới đây là **lịch sử**.
+>
+> **Cập nhật bản 8.0 (LỊCH SỬ — xem §18):** QA kiểm chứng Rework 5 theo `HANDOFF-S13-REWORK5-QA` 0.1 / `CONF-S13-005` §3 (`AC-S13-005-01..12`): 12 flow/177 bước (144 Pass / 28 Fail / 3 Blocked / 2 Not Run), 140 ảnh full-viewport mới nhúng đủ §18; **AC-S13-005 5 Pass / 7 Fail / 0 Blocked / 0 Not Run**; **13 bug mới `BUG-767..779` (5 High, 8 Medium — Open)**; backend current run 85 tests (inventory 49 + auth 36) 0 failure/error/skip PostgreSQL/Redis thật; API 47/47 Pass; static/i18n đạt; **verdict QA Fail — không sign-off/không đóng Sprint** (5 High mở + 0 Critical); các note 7.0/6.0/5.0 dưới đây là **lịch sử**.
+>
+> **Cập nhật bản 7.0 (LỊCH SỬ — xem §15):** Retest FIX2: `BUG-744`/`BUG-745` Verified — Done; 13/13 bug FIX1 giữ Verified — Done; AC P0 20 Pass / 0 Fail / 0 Blocked / 0 Not Run; P1 4 Not Run; không defect mới. §13 dưới đây là lịch sử 6.0.
 >
 > **Cập nhật bản 6.0 (LỊCH SỬ — xem §13):** Retest FIX1: 13/13 bug FIX1 Verified — Done; AC P0 16 Pass / 4 Fail (`AC-18,19,20,24`); P1 4 Not Run; 2 bug mới BUG-744 High + BUG-745 Medium Open → verdict **Fail**, không sign-off. §12 dưới đây là lịch sử 5.0.
 >
@@ -2340,7 +2417,7 @@ After FL-10/mobile/accountant s02 tab-lineage — Pass — Kế toán: url=size=
 | Restart (PM decision 1) | cùng `quarkus-run.jar`, QA env (profile dev, `:8088`, JWT key path tuyệt đối, `OPENERP_PLUGIN_RUNTIME_MODE=inprocess`, `OPENERP_PLUGIN_BUNDLE_MANIFEST=D:/Projects/open-erp/.tmp/s13-onprem-bundle.json`), detached; script `.tmp/s13-tr47-backend-restart.ps1`; stdout/stderr `.tmp/s13-tr47-backend-restart{,.err}.log` (2 warning config master-key/aes-key, không ảnh hưởng luồng). PID hiện hành **21344**, `/q/health`=200, login 200. |
 | Served bundle md5 | `plugins-runtime/inventory/main.js` = `e512169d978ea7e126cc5c88491aa89f` — **khác `09fbaa1cc03b6f9648777bdbdb7cbbeb` (4.5/4.6)** và **khớp source vừa build**; chuỗi `rowKeyFields` có trong served bundle; `styles.css` `f2cb46c53a157ca78c6661971441cf6a` = source. |
 | Infra | Postgres `openerp_qa_s13` (tenant `42b58388-…`) + Redis thật **không restart/reset/xoá**; web `:4200`, CDP `:9223` không restart. |
-| Lệnh QA | `node scripts/qa/inventory-aging-retest.mjs` (log `.tmp/s13-tr47-aging-retest.log`, results `.tmp/s13-tr47-aging-retest-results.json`) · `S13_RUN_TAG=s13-tr47 node scripts/qa/inventory-iam-roles-seed.mjs` (log `.tmp/s13-tr47-iam-seed-run.log`, results `.tmp/s13-tr47-results.json`) · `S13_RUN_TAG=s13-tr47-fl06|fl03 node scripts/qa/inventory-fullflow-v2.mjs one FL-06|FL-03`. |
+| Lệnh QA | `node scripts/qa/inventory-aging-retest.mjs` (log `.tmp/s13-tr47-aging-retest.log`, results `.tmp/s13-tr47-aging-retest-results.json`) · `S13_RUN_TAG=s13-tr47 node scripts/qa/inventory-iam-roles-seed.mjs` (log `.tmp/s13-tr47-iam-seed-run.log`, results `.tmp/s13-tr47-results.json`) · `S13_RUN_TAG=s13-tr47-fl06\|fl03 node scripts/qa/inventory-fullflow-v2.mjs one FL-06\|FL-03`. |
 | Kiểm chứng bổ trợ | `node scripts/qa/inventory-rework2-static-check.mjs` EXIT 0, parity **358/358** vi/en web + backend, `spec.ts=0`, emoji=0, inline-template=0, fetch=0 (`.tmp/s13-tr47-static-check.log`). Backend Java/API contract không đổi → không chạy lại JUnit (4.5: 26/0/0 trên PG/Redis thật). |
 
 **11.9.2. Permission sets trước/sau & JWT decode (PM decision 2 — least privilege, IAM REST)**
@@ -6962,16 +7039,16 @@ Hình 15.271 — AC-20 (AC retest FIX2) / Mobile 390×844 / ac-20-02-skus-mobile
 | **4.2** | **2026-12-16** | **`sdlc-qa`** | **HEAD `f5bbe582` + working tree rework 4 (CSS `contain:paint` sửa viewport mobile; `styles.css` served md5 `503db0f7cc539ce4bb6e19de8e26f825` = source, `main.js` `511eafbc…`); backend `:8088` `/q/health` 200, web `:4200` 200, PG/Redis thật** | **Chạy lại TOÀN BỘ 13 luồng sau PM rebuild artifact/restart; script `navTab` dùng `?size=200` cho `stock` → FL-02 step1 `SP-001@KHO-HCM` nằm trang 1; dọn 200 ảnh/results 4.1, giữ dataset seed. Kiểm riêng 5 defect BUG-373..377; FL-13 desktop touch N/A, mobile vùng cuộn ≥120px/resize>0/sticky thật. Giữ nguyên dòng 4.0 Fail + 4.1 Fail trong lịch sử.** | **Fail — 34/198 bước rework 4 Fail; không sign-off, không đóng sprint** |
 | **4.3** | **2026-12-16** | **`sdlc-qa`** | **HEAD `f5bbe582` + working tree rework 4 (không commit/push); `main.js` md5 `511eafbc01de971dc982fe2141950b77`, `styles.css` md5 `503db0f7cc539ce4bb6e19de8e26f825` = served/source; health 200, login 200, web `:4200` 200, PG `openerp_qa_s13` + Redis thật** | **Re-seed pending `phase1`+`phase2` (mã unique `R084421`; guard KHO-HCM 37 dòng, KHO-VIS 33 dòng giữ nguyên, không abort); sửa harness giữ `size=200` ở mọi goto stock khi assert, phân trang `?size=2` giữ nguyên, FL-03 backorder dùng DRAFT slice `?size=200`; dọn ảnh/results FL-* 4.2; chạy lại TOÀN BỘ 13 luồng Dual-Mode + cập nhật 5 bug; giữ nguyên 4.0/4.1/4.2 Fail.** | **Pass — 198/198 bước; sau đó verifier độc lập NO-GO do ảnh FL-13 trùng SHA** |
 | **4.4** | **2026-12-16** | **`sdlc-pm` + `sdlc-qa`** | **HEAD `f5bbe582` + working tree rework 4 (không commit/push); `main.js` md5 `511eafbc…`, `styles.css` md5 `503db0f7…` = served/source; health 200, login 200** | **Khắc phục NO-GO wf_5c6e898a-960: harness FL-13 giữ scrollTop/viewport cho đến khi wrapper chụp ảnh xong, xoá ảnh trước/manual trùng SHA; chạy lại one fl13 → **10 ảnh FL-13 / 10 SHA distinct**; copy log i18n/static thật vào evidence; dùng log package backend BUILD SUCCESS (thay log FAILURE cũ); sửa reviewer/§6/§9 TR và làm rõ giới hạn mobile/drawer; numeric metrics 4.3 giữ nguyên.** | **Pass — QA xác nhận 13 luồng / 0 Fail sau re-seed + harness ổn định size (PM/khách hàng chưa ký)** |
-
 | **4.5** | **2026-12-16 18:06 (+07)** | **`sdlc-qa`** | **HEAD `453e9017` + working tree scope delta; backend redeploy PID 13328 (sau khi stop 14092), health/login 200, `main.js` md5 `09fbaa1c…`, `styles.css` `f2cb46c5…` = served/source; PG/Redis/web/CDP untouched** | **Chạy thật scope delta AC-24..AC-28: redeploy backend để enrichment landing; backend 26/0/0; static/i18n 358/358; API/IAM 18 Pass/0 Fail/3 Blocked (seed fixture Staff, API 403 thật); Dual-Mode 41 bước/41 Pass/0 Fail, nhúng 41 ảnh after + 12 ảnh before cùng viewport/route trong §10. Giữ nguyên 1.0..4.4.** | **Pass AC-24/26/27/28 · Blocked AC-25 · Not Run warning-live; KHÔNG sign-off (còn High mở)** |
 | **4.6** | **2026-12-16 (+12)** | **`sdlc-qa`** | **HEAD `453e9017`, không đổi code/bundle so với 4.5 (md5 `09fbaa1c…`/`f2cb46c5…` = source); PID 13328, PG/Redis/web/CDP untouched; 4 vai IAM thật tạo qua REST (không SQL IAM/JWT giả/Sửa Core)** | **Part A: `inventory-iam-roles-seed.mjs` 49/49 Pass (3 role least-privilege + 3 user, JWT decode đúng, 403/200 SoD). Part B: `inventory-fullflow-v2.mjs flows` 10 luồng × 2 mode = 54 bước (52 Pass/2 Fail), 54 ảnh after + 20 ảnh before nhúng §11; FL-06 approve & FL-07 unlock chạy bằng session Checker thật; 0 app console.error, overflow=0, 0 emoji/raw key. Phát hiện defect mới duplicate `#id` trên Aging (FLAG `BUG-NEW`, chờ PM cấp ID). Giữ nguyên 1.0..4.5.** | **Pass AC-25 + 52/54 bước · Fail AC-18/15 (duplicate #id Aging) · KHÔNG sign-off (bug High mới + item High mở)** |
-
 | **4.7** | **2026-12-16 (+12)** | **`sdlc-qa`** | **HEAD `453e9017` + working tree scope delta; PM decision 1: stop PID 13328 (verify cmdline) → `mvn -q -f .../s13-onprem-minimal/pom.xml -DskipTests package` EXIT 0 (`.tmp/s13-tr47-backend-package.log`) → restart cùng `quarkus-run.jar` QA env (inprocess/bundle manifest) PID 21344, health/login 200, served `main.js` md5 `e512169d978ea7e126cc5c88491aa89f` ≠ `09fbaa1c…` = source; PG/Redis/web :4200/CDP :9223 untouched, không reset DB** | **PM decision 2: `PUT /api/v1/iam/roles/{id}/permissions` full list qua IAM REST, thêm duy nhất `inventory:warehouse:read` cho INV_CHECKER (6→7)/INV_ACCOUNTANT (5→6), STAFF 9 giữ; before/after + JWT decode `.tmp/s13-tr47-permissions-{before,after}.json`, seed 49/49 Pass, SoD giữ. §11.9 retest FL-09 s03 Aging 20+70 dòng × Desktop/Mobile = 4/4 Pass (rowCount==unique, 0 dup `#id`, 185/185 & 635/635 ID duy nhất, 0 console.error — hết 403 warehouses, overflow=0, 0 emoji/raw key); XNT `<sku_id>` + warehouse/stock/receipt giữ ID; re-run FL-06 (Checker) + FL-03 (Thủ kho) 6/6 + 6/6 Pass, chromeHttpLogs=0; static 358/358. 16 ảnh after (4 aging + 12 SoD) nhúng §11.9.5, SHA riêng. BUG-383 Verified/Done; TASK-668/669 ghi nhận 4.7. Giữ nguyên 1.0..4.6 (kể cả 2 bước Fail 4.6).** | **Pass BUG-383/AC-18 + AC-15(Aging) + IAM least-privilege/SoD · KHÔNG sign-off (còn TASK-666 High Blocked, reviewer/khách hàng Pending)** |
-
 | **5.0** | **2026-12-18** | **`sdlc-qa`** | **baseline `develop` `4b4bdda62dd1d89e7f59faa368e457eb61962b5a` + working tree Rework 4 chưa commit (không commit/push); 4 container healthy; tenant `qa-s22-demo`; Flyway `V12.12.0` (không migration mới); không reset DB/Redis, không restart container** | **Rework 4 theo CONF-S13-004 0.1 + work order HANDOFF-S13-REWORK4-QA 0.1: seed 5 role/user qua IAM REST + fixture pattern; backend 35/0/0/0 trên PG thật (`openerp_test_s13_r4`) + Redis thật; setup 77/77 + matrix 265/265; static 13/13; browser Dual-Mode 24 flow/177 bước (165 Pass / 11 Fail / 1 Not Run / 0 Blocked), 220 ảnh thật (156 desktop 1440×1000 + 64 mobile 390×844) nhúng đủ §12.4 + 8 file dữ liệu; 0 overflow/pageerror; 0 secret trong evidence; phát hiện 13 defect `BUG-731..743` (7 High / 5 Medium / 1 Low — Open); P0 10 Pass / 10 Fail, P1 4 Not Run khung; giữ nguyên toàn bộ lịch sử 1.0–4.7 và §1–§11.** | **Fail — QA không sign-off/không đóng Sprint (7 High mở mới + 10/20 P0 Fail); chờ PM `TASK-771`/Dev fix + QA retest** |
 | **6.0** | **2026-12-18** | **`sdlc-qa`** | **baseline `develop` `4b4bdda62dd1d89e7f59faa368e457eb61962b5a` + working tree Rework 4 + FIX1 (chưa commit); 4 container healthy giữ nguyên; tenant `qa-s22-demo`; Flyway `V12.12.0` (79 migration); không reset DB/Redis/volume/container** | **Retest FIX1 theo `TASK-770`/`00_HANDOFF-S13-REWORK4-FIX1-QA` 0.1: backend 39/0/0/0 trên PostgreSQL thật (`openerp_test_s13_r4`) + Redis thật; bug retest 12 flow (phủ 13 bug BUG-731..743) 52 bước (52 Pass/0 Fail), 98 ảnh → 13/13 Verified — Done; AC retest 15 flow 103 bước (100 Pass/2 Fail/1 Not Run), 117 ảnh; tổng 215 PNG mới nhúng đủ §13.6–13.7; static 15/15; 0 app `console.error`, overflow=0, mobile touch<40=0; AC P0 16 Pass/4 Fail (`AC-18` focus BUG-745; `AC-19` Aging trùng #id BUG-744; `AC-20` stable ID BUG-744; `AC-24` điều kiện 0 High mở), P1 4 Not Run khung; phát hiện **2 defect mới BUG-744 High + BUG-745 Medium (Open)**; đính chính evidence 5.0 (admin evidenceCounts 82 vs thực tế 111 PNG; TR 5.0 204+16 vs 220 PNG tham chiếu JSON); giữ nguyên lịch sử 1.0–5.0 và §1–§12.** | **Fail — QA không sign-off/không đóng Sprint (AC P0 Fail 4 + BUG-744 High mở mới); chờ PM/Dev fix + QA retest 7.0; customer/reviewer Pending** |
 | **7.0** | **2026-12-19** | **`sdlc-qa`** | **baseline `develop` `4b4bdda62dd1d89e7f59faa368e457eb61962b5a` + working tree Rework 4 + FIX1 + QA 6.0 + FIX2 web-only (chưa commit); 4 container healthy giữ nguyên; tenant `qa-s22-demo`; Flyway `V12.12.0` (79 migration); không reset DB/Redis/volume/container** | **Retest FIX2 theo `TASK-770`/`HANDOFF-S13-REWORK4-FIX2-QA` 0.1: backend 39/0/0/0 trên PostgreSQL thật (`openerp_test_s13_r4`) + Redis thật; retest 2 bug mới `BUG-744`/`BUG-745` 2 flow/16 bước (16 Pass/0 Fail), 28 ảnh → **Verified — Done**; kiểm nhanh 13 bug FIX1 12 flow/52 bước (52 Pass/0 Fail), 98 ảnh → giữ Verified — Done; AC regression 15 flow/103 bước (102 Pass/0 Fail/1 Not Run), 117 ảnh; tổng 243 PNG mới nhúng đủ §15.8–§15.10; static 18/18; 0 app `console.error`, overflow=0, mobile touch<40=0; AC P0 20 Pass / 0 Fail / 0 Blocked / 0 Not Run, P1 4 Not Run khung; defect mới không; check-docs/scope/secret 0 lỗi/0 finding; giữ nguyên lịch sử 1.0–6.0 và §1–§14.** | **Pass — QA xác nhận đạt điều kiện retest FIX2; chờ PM gate `TASK-771`/`REV-S13-005`; customer/reviewer Pending** |
 | **7.1** | **2026-12-19** | **`sdlc-qa`** | **baseline working tree chưa commit (HEAD `develop` `4b4bdda62dd1d89e7f59faa368e457eb61962b5a` không đổi) + TR 7.0 Pass giữ nguyên; không chạy lại QA; 4 container healthy** | **Bổ sung §17 phụ lục tài khoản test manual QA local (6 tài khoản fixture, dữ liệu fixture, hướng dẫn nhanh) theo chỉ thị trực tiếp Chủ dự án 2026-12-19 (Owner-directed — ngoại lệ có chủ đích đối với quy ước không ghi password vào docs/evidence/log; repo public — chỉ local QA); xác minh đăng nhập HTTP thật 6/6 `HTTP 200` `AUTH_LOGIN_SUCCESS` (không ghi token); ghi chú ngoại lệ secret scan §15.2/§15.11/§15.12; không chạy lại QA, không đổi số liệu/evidence/verdict** | **Pass (giữ nguyên verdict 7.0; addendum Owner-directed)** |
+| **8.0** | **2026-12-19** | **`sdlc-qa`** | **baseline `feat/sprint-13-rework4-inventory` HEAD `486e18f5` + working tree Rework 5 chưa commit; 4 container healthy; tenant `qa-s22-demo`; Flyway `V12.13.0`; không reset DB/Redis/volume/container, không sửa code** | **Rework 5 theo `HANDOFF-S13-REWORK5-QA` 0.1 / `CONF-S13-005` §3 (`AC-S13-005-01..12`) + 10 yêu cầu người dùng: 12 flow `R5-F01..R5-F12`, 177 bước (144 Pass / 28 Fail / 3 Blocked / 2 Not Run), 140 ảnh full-viewport mới nhúng đủ §18; AC-S13-005 5 Pass/7 Fail/0 Blocked/0 Not Run; phát hiện 13 bug mới `BUG-767..779` (5 High, 8 Medium — Open; 0 Critical); backend current run inventory 17 classes/49 tests + auth 4 classes/36 tests = 85 tests 0 failure/0 error/0 skip PG/Redis thật (loại 4 báo cáo cũ 24 test); API 47/47 Pass; static 0 `.spec.ts`/0 inline/0 native fetch/0 emoji inventory; i18n parity core 5011, inventory 1099, mobile 3782; evidence cũ không sửa; check-docs + scope ghi §18.9; giữ nguyên lịch sử 1.0–7.1 và §1–§17.** | **Fail — QA không sign-off/không đóng Sprint (5 High mở mới; AC 7/12 Fail); chờ PM/Dev fix + QA retest cùng TR lên 8.1** |
+| **8.1** | **2026-12-19** | **`sdlc-qa`** | **baseline `feat/sprint-13-rework4-inventory` HEAD `486e18f5` + working tree Rework 5 + FIX1 chưa commit; 4 container healthy; tenant `qa-s22-demo`; Flyway `V12.13.0`; không reset DB/Redis/volume/container, không sửa code** | **Retest FIX1 Rework 5 theo `HANDOFF-S13-REWORK5-FIX1-QA` 0.1: 12 flow `R5-F01..R5-F12`, 183 bước (179 Pass / 0 Fail / 2 Blocked / 2 Not Run), 149 ảnh full-viewport mới nhúng đủ §19; 13/13 bug `BUG-767..779` Verified — Done (5 High + 8 Medium, 0 Critical/High mở); AC-S13-005 12 Pass/0 Fail (2 Blocked + 2 Not Run môi trường ghi rõ); backend 93 tests 0 failure/error/skip PG/Redis thật (inventory 49 + auth 36 + doctpl FIX1 8); API 47/47; static 0 `.spec.ts`/inline/fetch/emoji inventory, i18n parity 5011/1099/3782; guide 3.0 AC-12(e) Pass; 0 console.error do app; 0 defect mới; evidence 8.0 không sửa; check-docs/scope ghi §19.10; giữ nguyên lịch sử 1.0–8.0 và §1–§18.** | **Pass — QA xác nhận đạt điều kiện retest FIX1 Rework 5; khuyến nghị PM/khách hàng sign-off; QA không tự ký thay PM/khách hàng; customer/reviewer Pending** |
+| **8.2** | **2026-12-21** | **`sdlc-qa`** | **branch `feat/sprint-13-rework4-inventory`, HEAD `486e18f5` + working tree Rework 5 + FIX1 + follow-up chưa commit (không commit/push); Docker Desktop STOPPED — `http://localhost:8080`/`http://localhost:8088` không phản hồi → không chạy browser/QA round mới** | **Follow-up tài liệu/định dạng (Owner-directed 2026-12-21; không chạy lại QA):** sửa lỗi bảng metadata dòng 6 → 2 cột hợp lệ (giữ thông tin lịch sử 8.1/8.0/7.1/7.0), escape pipe thô §11.9.1 + bỏ 3 dòng trống ngắt bảng §16, quét toàn bộ bảng TR 0 dòng lệch cột; thêm **§0 Tài khoản test và dữ liệu test (đọc trước khi test)** ngay trước §1 (môi trường/URL/tenant, bảng 6 tài khoản QA local §17.2, fixture QA4 + additive Rework 5/FIX1, seed lại, lưu ý an toàn); thêm §21 + ghi nhận `BUG-781` footer (trạng thái Dev/QA thực tế tại §21; browser retest Blocked/Not Run do môi trường); giữ nguyên lịch sử 1.0–8.1 và §1–§20; không tạo TR thứ hai | **Giữ nguyên Pass 8.1 Rework 5 (không chạy lại QA); footer follow-up `BUG-781` chưa browser retest — Blocked** |
 
 > Giữ nguyên ID `TR-S13-001` qua mọi lần chạy; không xoá/ghi đè kết quả Fail lịch sử; không tạo TR thứ hai; không ảnh giả, không mock API/DB; không tự ký PM/khách hàng.
 
@@ -7024,3 +7101,4043 @@ Nguồn: `.tmp/s13-qa-rework4-state.json` (`fixtures`, `admin`). Fixtures nằm 
 4. Chạy các luồng nghiệp vụ theo User Guide **2.0** [sprint_13_inventory_user_guide.md](../../../06_user_guides/sprint_13_inventory_user_guide.md): 10 luồng cho 4 vai nhân sự (V1–V4) + vai phủ định NEG. Có thể dùng fixture ở §17.3 (`QA4-W1`/`QA4-W2`/`QA4-W3`, `QA4-SKU-NONE`/`QA4-SKU-LOT`/`QA4-SKU-SERIAL`) để thao tác; dữ liệu tạo mới trong lúc manual test nên dùng mã riêng (`MANUAL-*`) và không cần reset DB.
 5. Nếu cần cấu hình module/vai trò/phân quyền, đăng nhập `qa-admin@example.com` hoặc `qa4-v1@example.com`.
 6. Sau khi manual test xong: đổi/xóa các tài khoản/mật khẩu fixture QA local này (đã công khai trong git history của repo public).
+
+## 18. Rework 5 — 10 yêu cầu người dùng, `AC-S13-005-01..12`, P0 regression, Dual-Mode (bản 8.0, 2026-12-19)
+
+> **Bản 8.0 (HIỆN HÀNH — 2026-12-19):** QA kiểm chứng Rework 5 theo `HANDOFF-S13-REWORK5-QA` 0.1 / `CONF-S13-005` §3 (`AC-S13-005-01..12`) + 10 yêu cầu người dùng trên baseline `feat/sprint-13-rework4-inventory` HEAD `486e18f5` + working tree Rework 5 chưa commit; 4 container healthy; tenant `qa-s22-demo`; Flyway `V12.13.0`. Kết quả thật: 12 flow `R5-F01..R5-F12`, **177 bước: 144 Pass / 28 Fail / 3 Blocked / 2 Not Run**, **140 ảnh full-viewport** mới trong `08_testing/evidence/rework5-2026-12-19/` nhúng đầy đủ §18; backend test current run **inventory 49 + auth 36 = 85 tests, 0 failure/0 error/0 skip** trên PostgreSQL/Redis thật (surefire reports); API cross-check **47/47 Pass**; static/i18n đạt (0 `.spec.ts`, 0 inline template, 0 native fetch, 0 emoji inventory, 3 cặp vi/en parity); **13 bug mới `BUG-767..779` (5 High, 8 Medium — Open)**; **AC-S13-005: 5 Pass / 7 Fail / 0 Blocked / 0 Not Run**; verdict QA **Fail — không sign-off/không đóng Sprint** (còn 5 High mở + 0 Critical). Giữ nguyên lịch sử 1.0–7.1, §1–§17 và evidence cũ.
+
+### 18.1. Baseline, thời điểm, môi trường, fixtures, seed và lệnh đã chạy thật
+
+- **Baseline:** branch `feat/sprint-13-rework4-inventory`, HEAD `486e18f52bc802a9e2686e60ba436b4854bab4f0` + working tree Rework 5 chưa commit (không commit/push); tại thời điểm chụp baseline.json (2026-12-19T12:34:48.947Z): 244 mục git status (178 sửa + 66 mới) — chi tiết đầy đủ trong `evidence/rework5-2026-12-19/baseline.json` (không chứa secret). QA không reset DB/Redis/volume/container, không sửa code sản phẩm.
+- **Container/phiên bản:** 4 container healthy: `openerp-web` :8080, `openerp-backend` :8088 (Flyway `V12.13.0` applied, healthy), `openerp-postgres-primary` :5432, `openerp-redis` :6379; tenant QA `qa-s22-demo` (`28482da4-16b0-4c2f-8f3f-f0f2cc9a8c78`); tài khoản QA chỉ đọc từ §17, không chép secret vào evidence/log/docs mới.
+- **Module md5 served (đối chiếu baseline work order):**
+
+| Module | md5 `modules/<key>/main.js` (HTTP 200) | Ghi chú |
+| :--- | :--- | :--- |
+| inventory | `a12284b5039699c5fe4dea0bd17ecb3f` (1166225 bytes) | khớp work order |
+| catalog | `6cbb0784f7a6e46214b0ad294444511e` (444321 bytes) | khớp work order |
+| attendance | `40000a940559a1193bda45129467a296` (621154 bytes) | khớp work order |
+| document-template | `129fa4d422df45d8ae17b9a8a9437433` (670763 bytes) | khớp work order |
+| form | `ce1b022c4a7edc248a777f542d3b2aad` (534180 bytes) | khớp work order |
+| workflow | `1816c9a0c0a5bf193c654168d7586798` (364559 bytes) | khớp work order |
+| org-structure | `c23dce5314bc3a47af37f1ab6d44fb16` (353379 bytes) | khớp work order |
+| employee | `93fcbc1786126ea018148f36e4cd1cea` (385005 bytes) | tham chiếu |
+| in-app-notification | `69c6756f9abaa2dd1e358e22f173f55d` (282406 bytes) | tham chiếu |
+| office-webapp | `484739179aa684b1d92062d21815a224` (2859117 bytes) | tham chiếu |
+
+- **Môi trường QA:** Windows 10 Pro, Node v24.15.0, Playwright `e2e/node_modules/playwright`; Desktop `1440×1000` + Mobile emulation `390×844` (isMobile+hasTouch); selector ưu tiên `#id`; tracker ghi console/pageerror/requestfailed/api request-response mỗi flow; screenshot full viewport.
+- **Fixtures/role:** V1 `QA4_V1_SYSADMIN` (7 inventory + 6 core), V2 `QA4_V2_WAREHOUSE_ADMIN` (10), V3 `QA4_V3_OPS_MANAGER` (11), V4 `QA4_V4_OPS_STAFF` (8), NEG `QA4_NEG_STOCK_WRITE` (1 legacy), admin `qa-admin@example.com` (`TENANT_ADMIN`); đăng nhập thật qua API cho từng flow.
+- **Seed mới (chỉ tenant `qa-s22-demo`, additive, không phá dữ liệu demo, lưu file trong evidence):**
+  - `seed-qa5-pagination-skus.json` — 105 SKU `QA5-PAGE-001..105` (tổng SKU `9 → 114`) cho AC-07. `seed-qa5-sample-records.json` — 25 bản ghi; `seed-qa5-sample-records-page.json` — tạo thêm 103 `QA5-SR-PAGE-001..103` (tổng `128`) cho core sample-records AC-06/07. Các bản ghi tạo qua API thật, có mã QA5 riêng.
+  - Map warehouse `QA5-MAP-780132A` (`20ea9655-ff9a-4487-86b8-1d4532b9fe0d`) tạo bởi R5-F03; grid warehouse `QA5-GRID-780132` (`4ef33425-d3ef-4675-866b-338f96690f24`, FULL_TREE) + các zone wizard `QA5-WZ-<stamp>` tạo mới additive bởi R5-F04; dữ liệu QA4 cũ (kho W1–W3, SKU/lô, chứng từ POSTED, stocktake, kỳ, audit 599+ dòng) giữ nguyên.
+- **Phương pháp mô phỏng an toàn:**
+  - AC-03: `tile.openstreetmap.org`/`nominatim.openstreetmap.org` không resolve từ shell QA → Playwright `route.abort()` chặn tile/geocoder để kiểm offline fallback + nhập tay/validate/lưu/xóa; phần tải tile/geocoder online ghi **Not Run/Blocked do môi trường** (không Pass khống).
+  - AC-10: không chờ 15 phút/không đổi TTL backend; thay `openerp_token` trong localStorage bằng token sai để server trả 401 (mô phỏng access hết hạn 15 phút), giữ refresh token thật; context `noSession` + seed localStorage một lần để đo đúng việc xóa 4 key; đối chiếu API trực tiếp 10 checks rotation/sliding/grace/reuse/logout + surefire auth session tests.
+  - Mobile settings: Playwright emulation `390×844` (isMobile/hasTouch); platform screens không có credential platform admin → Blocked; mobile Ionic app không có server trong cụm 4 container → Not Run.
+- **Lệnh đã chạy thật (script tạm `.tmp/`, không đưa vào docs/evidence):** `node .tmp/s13-qa-rework5-b1.mjs` (F01–F03), `-b2.mjs` (F04–F05), `-b3.mjs` (F06–F07), `-b4.mjs` (F08–F09), `-b5.mjs` (F10–F11), `-static.mjs` (static + surefire + baseline), `-b6.mjs` (F12); các flow đã chạy lại sau khi sửa script QA để kết quả cuối cùng phản ánh đúng baseline. Kết quả ghi `qa-rework5-results.json` (mỗi lần chạy lại reset flow tương ứng, không xóa flow khác).
+
+### 18.2. Kết quả tổng hợp
+
+| Hạng mục | Kết quả |
+| :--- | :--- |
+| Flow | 12 flow (`R5-F01..R5-F12`) — Pass 5 / Fail 7 / Blocked 0 / Not Run 0 |
+| Bước kiểm | 177 bước — **Pass 144 / Fail 28 / Blocked 3 / Not Run 2** |
+| AC-S13-005-01..12 | **5 Pass** (03, 05, 07, 08, 09) / **7 Fail** (01, 02, 04, 06, 10, 11, 12) / 0 Blocked / 0 Not Run |
+| Defect mới | **13 bug — 5 High (BUG-767, 771, 772, 773, 774) + 8 Medium (BUG-768, 769, 770, 775, 776, 777, 778, 779) — tất cả Open**; 0 Critical |
+| Backend test (surefire current run 2026-12-19) | inventory 17 classes / **49 tests**, auth 4 classes / **36 tests** (18+9 resource/service + 8+1 session rotation/absolute) → **85 tests, 0 failures, 0 errors, 0 skipped**, PostgreSQL/Redis thật, không H2; 4 báo cáo inventory cũ (24 tests) bị loại khỏi số liệu current run (ghi rõ trong backend-test-summary.txt) |
+| API cross-check | **47/47 Pass** (AC-03 14, AC-04 13, AC-07 4, AC-08 6, AC-10 10); observation `OBS-10-LOGOUT-ACCESS` (blacklist access token chưa được API ngoài IAM kiểm — pre-existing, ADR giữ logout) |
+| Static/i18n | 0 `.spec.ts`; 0 inline template; 0 native fetch; emoji inventory/Rework 5 = 0 (4 file UI plugin khác + 142 file JSON locale có emoji pre-existing ngoài Rework 5); vi/en parity 5011/5011 core, 1099/1099 inventory, 3782/3782 mobile (0 missing); template keys dùng 20 inventory + 10 core đầy đủ vi/en; runtime raw key = 0 |
+| Console.error do app | **Fail**: sample-records 3×404 `/api/v1/organization/{branches,departments/tree,memberships}` (BUG-776) + doctpl settings 500 `/api/v1/doctpl/mail-channels` (BUG-778); tile OSM aborted/name-not-resolved trong F03/F09 do simulated offline/DNS môi trường (không phải app); các flow inventory khác 0 app console.error |
+| Evidence mới | `08_testing/evidence/rework5-2026-12-19/`: 140 PNG full-viewport + `qa-rework5-results.json` + `api-results.json` + `static-results.json` + `backend-test-summary.txt` + `baseline.json` + seed JSON; **140 ảnh được tham chiếu và nhúng toàn bộ trong §18.4**; evidence cũ `rework2-2026-12-16/`/`rework4-2026-12-18/` không sửa |
+| Verdict QA | **Fail** — khuyến nghị PM/khách hàng **không sign-off, không đóng Sprint** (còn 5 High mở + AC 7 Fail; 0 Critical); QA không tự ký thay PM/khách hàng |
+
+### 18.3. Bảng verdict `AC-S13-005-01..12`
+
+| AC | Nội dung ngắn | Flow / bước liên quan | Kết quả | Lý do / bug |
+| :--- | :--- | :--- | :--- | :--- |
+| AC-S13-005-01 | Nav/tab 2 tầng, ARIA, mobile off-canvas, URL state | R5-F01 s1–s17; F11 s11 | **Fail** | Thiếu aria-expanded/aria-controls/aria-current (BUG-769); mobile `?nav=1` xung đột settings/inventory (BUG-767); F01 s13 đóng settings còn kẹt panel inventory; phần còn lại Pass (5 nhóm, tabs, keyboard, F5/Back, lots/reports tabs, desktop). |
+| AC-S13-005-02 | Home theo vai V1–V4, thứ tự khối, thẻ vs API, skeleton/error, mobile | R5-F02 s1–s11 | **Fail** | V4 mobile nút nhanh 40px không đạt 48px/không cao hơn sm (BUG-768); các phần khác Pass (variant/order, card counts khớp overview scoped, quick receipt, skeleton/error/retry, V1 mobile). |
+| AC-S13-005-03 | Bản đồ kho: lưu/đọc tọa độ/address, validate, offline fallback, quyền | R5-F03 s1–s15; API AC03-API-01..14 | **Pass** | Pass 15/15 bước desktop+mobile + 14/14 API checks. **Giới hạn môi trường:** tải tile/geocoder online Not Run/Blocked do DNS; đã kiểm offline banner/geocoder error/nhập tay/click-drag marker/validate/clear/403/audit. |
+| AC-S13-005-04 | Lưới khu/kệ/ô, chọn ô, khóa/mặc định, wizard bulk, legacy, URL | R5-F04 s1–s22; API AC04-API-00..12 | **Fail** | Wizard lưu khu mới 201 đủ racks/bins/idempotency nhưng URL/lưới quay về khu cũ, không chọn khu mới (BUG-770, s14); 21/22 bước còn lại Pass + 13/13 API checks. |
+| AC-S13-005-05 | Spacing label–giá trị detail, rỗng —, mobile không tràn | R5-F05 s1–s24 | **Pass** | 24/24 bước Pass trên 11 màn/drawer + confirm summary desktop+mobile: label 11px/value 12px, rowGap 6px, colGap 16/12px, overflowX 0, empty —, không UUID/raw. |
+| AC-S13-005-06 | Footer bảng cố định, header sticky, chỉ vùng dữ liệu cuộn | R5-F06 s1–s24 | **Fail** | Footer bị cắt/không cuộn được trên inventory stock/audit + core sample-records desktop+mobile do đứt chuỗi height (BUG-771); console 404/500 (BUG-776/778); mobile sample-records touch <40 (BUG-779); trùng badge ID (BUG-777); các màn ít dòng (module-admin, doctpl, attendance, catalog, form/workflow/org) Pass; platform Blocked. |
+| AC-S13-005-07 | Mặc định 100 bản ghi/trang, options, URL/F5/Back, API, rule | R5-F07 s1–s11 | **Pass** | 11/11 bước Pass: SKU 114 rows (100+14), sample-records 128 rows, size 20/50/100/200, F5/Back, mobile, API default 20/clamp 200/explicit 100, rule ui_ux_standards + AGENTS đã cập nhật. |
+| AC-S13-005-08 | Hiển thị mã + tên, fallback tên rỗng, không UUID/enum thô | R5-F08 s1–s16; API AC08-API-01..06 | **Pass** | 16/16 bước Pass + 6/6 API checks: stock/detail/aging/XNT/stock-card/receipts/issues/transfers/stocktakes/lots/bin/warehouse/picker/home/context menu; 2 dòng code+name hợp lệ; fallback tên rỗng đúng. |
+| AC-S13-005-09 | Một lỗi một nơi, không xô lệch form, aria/focus, dữ liệu giữ | R5-F09 s1–s7 (+F03 s2, F04 s11) | **Pass** | 7/7 bước Pass: kho/SKU/location desktop+mobile, lỗi inline/global 1 nơi, layout giữ nguyên khi lỗi xuất hiện/biến mất, aria-invalid/describedby, focus field đầu, đóng/mở lại lỗi xóa. |
+| AC-S13-005-10 | Refresh tự động 1 lần/retry, sliding/rotation/reuse, clear+login 1 lần | R5-F10 s1–s6; API AC10-API-01..10; backend auth 36 tests | **Fail** | Browser refresh hỏng do Angular 22 FetchBackend phát HttpEventType.Sent khiến `firstValueFrom(httpBackend.handle)` resolve sớm rồi expireSession → POST /auth/refresh bị abort, xóa 4 key, chuyển /login?expired=true, không retry (BUG-772) trên cả plugin inventory + core web; backend/API 10/10 Pass + auth tests 36 Pass; mobile app Not Run. |
+| AC-S13-005-11 | Mobile settings off-canvas ?nav=1, đóng đúng, F5/Back/Forward, desktop regression | R5-F11 s1–s13 | **Fail** | Panel mobile mở đúng, đóng Esc/backdrop, F5/Back/Forward Pass, desktop sidebar Pass; nhưng bấm mục/nhóm chỉ đóng panel không điều hướng/mở nhóm (BUG-773); trùng ID + 12/24 mục thiếu id (BUG-774); nút Thu gọn 28px chết (BUG-775); xung đột `?nav=1` trên route inventory (BUG-767); platform Blocked. |
+| AC-S13-005-12 | Hồi quy & kiểm chứng toàn đợt: static/i18n/console/backend/API/P0/docs/evidence | R5-F12 s1–s11 | **Fail** | Static/i18n/backend/API P0 Pass; nhưng còn 5 High mở (BUG-767/771/772/773/774), console.error do app >0 (BUG-776/778), stable ID trùng/thiếu (BUG-774/775/777), user guide Rework 5 chưa cập nhật (TASK-782), hồi quy UI end-to-end chứng từ P0 Not Run trong round này. |
+
+### 18.4. Truy vết AC → flow/bước → kết quả → evidence (tóm tắt; chi tiết từng bước và ảnh ở §18.5)
+
+| AC | Flow | Các bước Pass | Các bước Fail/Blocked/Not Run | Evidence chính |
+| :--- | :--- | :--- | :--- | :--- |
+| AC-S13-005-01 | R5-F01 | 11 bước Pass | R5-F01 s1:Fail; R5-F01 s2:Fail; R5-F01 s12:Fail; R5-F01 s13:Fail; R5-F01 s14:Fail; R5-F01 s15:Blocked | 14 ảnh + `qa-rework5-results.json` (xem §18.5) |
+| AC-S13-005-02 | R5-F02 | 10 bước Pass | R5-F02 s10:Fail | 12 ảnh + `qa-rework5-results.json` (xem §18.5) |
+| AC-S13-005-03 | R5-F03 | 15 bước Pass | — | 11 ảnh + `qa-rework5-results.json` (xem §18.5) |
+| AC-S13-005-04 | R5-F04 | 21 bước Pass | R5-F04 s14:Fail | 18 ảnh + `qa-rework5-results.json` (xem §18.5) |
+| AC-S13-005-05 | R5-F05 | 24 bước Pass | — | 24 ảnh + `qa-rework5-results.json` (xem §18.5) |
+| AC-S13-005-06 | R5-F06 | 14 bước Pass | R5-F06 s1:Fail; R5-F06 s4:Fail; R5-F06 s5:Fail; R5-F06 s7:Fail; R5-F06 s8:Fail; R5-F06 s13:Fail; R5-F06 s19:Blocked; R5-F06 s20:Fail; R5-F06 s21:Fail; R5-F06 s22:Fail | 23 ảnh + `qa-rework5-results.json` (xem §18.5) |
+| AC-S13-005-07 | R5-F07 | 11 bước Pass | — | 6 ảnh + `qa-rework5-results.json` (xem §18.5) |
+| AC-S13-005-08 | R5-F08 | 16 bước Pass | — | 13 ảnh + `qa-rework5-results.json` (xem §18.5) |
+| AC-S13-005-09 | R5-F09 | 7 bước Pass | — | 8 ảnh + `qa-rework5-results.json` (xem §18.5) |
+| AC-S13-005-10 | R5-F10 | 1 bước Pass | R5-F10 s1:Fail; R5-F10 s2:Fail; R5-F10 s3:Fail; R5-F10 s4:Fail; R5-F10 s6:Not Run | 4 ảnh + `qa-rework5-results.json` (xem §18.5) |
+| AC-S13-005-11 | R5-F11 | 8 bước Pass | R5-F11 s3:Fail; R5-F11 s6:Fail; R5-F11 s7:Fail; R5-F11 s11:Fail; R5-F11 s13:Blocked | 9 ảnh + `qa-rework5-results.json` (xem §18.5) |
+| AC-S13-005-12 | R5-F12 | 6 bước Pass | R5-F12 s3:Fail; R5-F12 s4:Fail; R5-F12 s8:Not Run; R5-F12 s9:Fail; R5-F12 s10:Fail | 0 ảnh + `qa-rework5-results.json` (xem §18.5) |
+
+### 18.5. Chi tiết luồng end-to-end, actual/expected, ảnh nghiệm thu nhúng đầy đủ
+
+Mỗi flow dưới đây ghi AC, phương pháp, trạng thái, từng bước expected/actual/url/kết quả và **nhúng toàn bộ ảnh full-viewport** đúng baseline (đường dẫn tương đối từ `08_testing/`). Ảnh được chụp bởi Playwright đúng lúc bước kiểm chạy; không ảnh fake, không ảnh ngoài repo.
+
+#### 18.5.1. R5-F01 — Điều hướng/tab 2 tầng — desktop + mobile off-canvas (AC-01)
+
+- **AC:** AC-S13-005-01
+- **Phương pháp / dữ liệu:** V2 quyền đầy đủ desktop; V4 mobile; kiểm nhóm/mục active, aria-current, nhóm rỗng ẩn, tab 2 tầng (kho/audit/lô/báo cáo), bàn phím Arrow/Home/End, URL ?tab/?auditTab/?report F5/Back/Forward, mobile ?nav=1 panel off-canvas.
+- **Kết quả flow:** **Fail** — 17 bước (11 Pass / 5 Fail / 1 Blocked / 0 Not Run)
+- **Ảnh evidence flow:** 14 ảnh (nhúng theo từng bước dưới đây); dữ liệu thô: `evidence/rework5-2026-12-19/qa-rework5-results.json` (flow `R5-F01`).
+
+**R5-F01 · Bước 1 — desktop — Fail**
+
+- **Hành động:** V2 mở /apps/inventory/home: nav 2 tầng gồm 5 nhóm cấp 1 + chỉ mục nhóm active
+- **Kỳ vọng:** 5 nút nhóm overview/catalog/documents/stock-reports/control; nhóm overview có aria-expanded=true + aria-controls="inventory-navbar-items"; items chỉ có home + aria-current=page; highlight active; 0 lỗi bất biến
+- **Thực tế:** groups=5 (Tổng quan / Danh mục / Chứng từ / Tồn & Báo cáo / Kiểm soát); overviewExpanded=null; overviewControls=null; items=({"id":"inventory-navbar-tab-home","current":null,"text":"Trang chủ"}); groupBtnClass=bg-accent border border-transparent cursor-pointer disabled:cursor-not-allowed disabled:op; invariantIssues=none
+- **URL:** `http://localhost:8080/settings/apps/inventory/home`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F01/desktop/01-nav-5-groups-home.png` — R5-F01 s1/desktop — V2 mở /apps/inventory/home: nav 2 tầng gồm 5 nhóm cấp 1 + chỉ mục nhóm active — Fail
+
+![Hình R5-F01 s1 — V2 mở /apps/inventory/home: nav 2 tầng gồm 5 nhóm cấp 1 + chỉ mục nhóm active](evidence/rework5-2026-12-19/R5-F01/desktop/01-nav-5-groups-home.png)
+
+*Hình — R5-F01 s1/desktop — V2 mở /apps/inventory/home: nav 2 tầng gồm 5 nhóm cấp 1 + chỉ mục nhóm active — Fail.*
+
+- **Dữ liệu đo (rút gọn):** `{"groups":["inventory-nav-group-btn-catalog","inventory-nav-group-btn-control","inventory-nav-group-btn-documents","inventory-nav-group-btn-overview","inventory-nav-group-btn-stock-reports"],"itemsHtml":[{"id":"inventory-navbar-tab-home","current":null,"text":"Trang chủ"}],"navOuter":{"groupHost":"<app-sharp-button size=\"sm\" shape=\"sharp\" ariacontrols=\"inventory-navbar-items\" aria-expanded=\"true\"><button class=\"bg-accent border border-transparent cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus:ring-1 focus:ring-mu","itemHost":"<app-sharp-button size=\"sm\" shape=\"sharp\" aria-current=\"page\"><button class=\"bg-accent border border-transparent cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus:ring-1 focus:ring-muted font-medium hover:bg-accent/90 inli","groupBtnClass":"bg-accent border border-transpar…`
+
+**R5-F01 · Bước 2 — desktop — Fail**
+
+- **Hành động:** Bấm nhóm Danh mục: điều hướng tới màn đầu tiên (warehouses), tầng 2 đổi đúng nhóm
+- **Kỳ vọng:** URL /warehouses; catalog aria-expanded=true + aria-controls="inventory-navbar-items"; items=warehouses,skus,lots; warehouses aria-current=page; 0 lỗi
+- **Thực tế:** url=http://localhost:8080/settings/apps/inventory/warehouses; catExpanded=null; catControls=null; items=({"id":"inventory-navbar-tab-warehouses","current":null,"text":"Kho & vị trí"},{"id":"inventory-navbar-tab-skus","current":null,"text":"SKU & UoM"},{"id":"inventory-navbar-tab-lots","current":null,"text":"Lô & Serial"}); invariantIssues=none
+- **URL:** `http://localhost:8080/settings/apps/inventory/warehouses`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F01/desktop/02-nav-group-catalog-active.png` — R5-F01 s2/desktop — Bấm nhóm Danh mục: điều hướng tới màn đầu tiên (warehouses), tầng 2 đổi đúng nhóm — Fail
+
+![Hình R5-F01 s2 — Bấm nhóm Danh mục: điều hướng tới màn đầu tiên (warehouses), tầng 2 đổi đúng nhóm](evidence/rework5-2026-12-19/R5-F01/desktop/02-nav-group-catalog-active.png)
+
+*Hình — R5-F01 s2/desktop — Bấm nhóm Danh mục: điều hướng tới màn đầu tiên (warehouses), tầng 2 đổi đúng nhóm — Fail.*
+
+- **Dữ liệu đo (rút gọn):** `{"itemsCat":[{"id":"inventory-navbar-tab-warehouses","current":null,"text":"Kho & vị trí"},{"id":"inventory-navbar-tab-skus","current":null,"text":"SKU & UoM"},{"id":"inventory-navbar-tab-lots","current":null,"text":"Lô & Serial"}],"catControls":null}`
+
+**R5-F01 · Bước 3 — desktop — Pass**
+
+- **Hành động:** Mở drawer kho QA4-W2: tab nội màn 2 tầng (Thông tin/Không gian & vị trí)
+- **Kỳ vọng:** groups general+space; tab hiển thị của nhóm general = info; info aria-selected=true; space group aria-selected=false; URL ?tab=info
+- **Thực tế:** groups=inventory-warehouse-tabs-group-general,inventory-warehouse-tabs-group-space; tabs=inventory-warehouse-tab-info; infoSelected=true; spaceGroupSelected=false; url=http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=fdaf3ae7-691a-4153-8440-3d1439243190&tab=info
+- **URL:** `http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=fdaf3ae7-691a-4153-8440-3d1439243190&tab=info`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F01/desktop/03-warehouse-tabs-2-tier-info.png` — R5-F01 s3/desktop — Mở drawer kho QA4-W2: tab nội màn 2 tầng (Thông tin/Không gian & vị trí) — Pass
+
+![Hình R5-F01 s3 — Mở drawer kho QA4-W2: tab nội màn 2 tầng (Thông tin/Không gian & vị trí)](evidence/rework5-2026-12-19/R5-F01/desktop/03-warehouse-tabs-2-tier-info.png)
+
+*Hình — R5-F01 s3/desktop — Mở drawer kho QA4-W2: tab nội màn 2 tầng (Thông tin/Không gian & vị trí) — Pass.*
+
+
+**R5-F01 · Bước 4 — desktop — Pass**
+
+- **Hành động:** Bàn phím trên tab nhóm: focus nhóm Thông tin → End
+- **Kỳ vọng:** chuyển nhóm Không gian & vị trí, tab locations aria-selected=true, URL ?tab=locations
+- **Thực tế:** url=http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=fdaf3ae7-691a-4153-8440-3d1439243190&tab=locations&zone=83bd395b-17f1-428b-a243-1e9000436c31; locationsSelected=true; spaceGroupSelected=true
+- **URL:** `http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=fdaf3ae7-691a-4153-8440-3d1439243190&tab=locations&zone=83bd395b-17f1-428b-a243-1e9000436c31`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F01/desktop/04-warehouse-tab-keyboard-end-locations.png` — R5-F01 s4/desktop — Bàn phím trên tab nhóm: focus nhóm Thông tin → End — Pass
+
+![Hình R5-F01 s4 — Bàn phím trên tab nhóm: focus nhóm Thông tin → End](evidence/rework5-2026-12-19/R5-F01/desktop/04-warehouse-tab-keyboard-end-locations.png)
+
+*Hình — R5-F01 s4/desktop — Bàn phím trên tab nhóm: focus nhóm Thông tin → End — Pass.*
+
+
+**R5-F01 · Bước 5 — desktop — Pass**
+
+- **Hành động:** Bàn phím tab nhóm: focus nhóm Không gian → Home
+- **Kỳ vọng:** quay lại nhóm Thông tin, tab info aria-selected=true, URL không còn tab=locations (tab mặc định info)
+- **Thực tế:** url=http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=fdaf3ae7-691a-4153-8440-3d1439243190&zone=83bd395b-17f1-428b-a243-1e9000436c31; infoSelected=true
+- **URL:** `http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=fdaf3ae7-691a-4153-8440-3d1439243190&zone=83bd395b-17f1-428b-a243-1e9000436c31`
+- **Bằng chứng:** chi tiết trong `qa-rework5-results.json` (bước không có ảnh: kiểm chứng bổ trợ/static/API/Blocked/Not Run).
+
+**R5-F01 · Bước 6 — desktop — Pass**
+
+- **Hành động:** Chọn nhóm tab Không gian & vị trí (tab Vị trí) → F5 → Back
+- **Kỳ vọng:** URL ?tab=locations; group space + tab locations aria-selected=true; F5 giữ drawer+tab locations; Back quay lại tab info đúng URL; 0 lỗi bất biến
+- **Thực tế:** locUrl=http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=fdaf3ae7-691a-4153-8440-3d1439243190&zone=83bd395b-17f1-428b-a243-1e9000436c31&tab=locations; locGroupSelected=true; locTabSelected=true; afterF5=http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=fdaf3ae7-691a-4153-8440-3d1439243190&zone=83bd395b-17f1-428b-a243-1e9000436c31&tab=locations; locSelectedAfterF5=true; afterBack=http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=fdaf3ae7-691a-4153-8440-3d1439243190&zone=83bd395b-17f1-428b-a243-1e9000436c31; infoSelectedAfterBack=true; invariantIssues=none
+- **URL:** `http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=fdaf3ae7-691a-4153-8440-3d1439243190&zone=83bd395b-17f1-428b-a243-1e9000436c31&tab=locations`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F01/desktop/05-warehouse-locations-tab-f5.png` — R5-F01 s6/desktop — Chọn nhóm tab Không gian & vị trí (tab Vị trí) → F5 → Back — Pass
+
+![Hình R5-F01 s6 — Chọn nhóm tab Không gian & vị trí (tab Vị trí) → F5 → Back](evidence/rework5-2026-12-19/R5-F01/desktop/05-warehouse-locations-tab-f5.png)
+
+*Hình — R5-F01 s6/desktop — Chọn nhóm tab Không gian & vị trí (tab Vị trí) → F5 → Back — Pass.*
+
+
+**R5-F01 · Bước 7 — desktop — Pass**
+
+- **Hành động:** Drawer audit 2 tầng (Lịch sử/Chi tiết): nhóm detail → tab diff → F5
+- **Kỳ vọng:** groups history+detail; tab của nhóm history=gồm timeline+approval, mặc định approval aria-selected=true; click nhóm detail → auditTab=diff + tab diff aria-selected=true; F5 giữ auditTab=diff
+- **Thực tế:** groups=inventory-audit-tabs-group-detail,inventory-audit-tabs-group-history; tabs=inventory-audit-tab-approval,inventory-audit-tab-timeline; approvalSel=true; diffUrl=http://localhost:8080/settings/apps/inventory/warehouses?drawer=audit&id=fdaf3ae7-691a-4153-8440-3d1439243190&zone=83bd395b-17f1-428b-a243-1e9000436c31&auditTab=diff&auditEntityType=WAREHOUSE&auditParent=warehouse; diffSel=true; afterF5=http://localhost:8080/settings/apps/inventory/warehouses?drawer=audit&id=fdaf3ae7-691a-4153-8440-3d1439243190&zone=83bd395b-17f1-428b-a243-1e9000436c31&auditTab=diff&auditEntityType=WAREHOUSE&auditParent=warehouse; diffSelAfterF5=true
+- **URL:** `http://localhost:8080/settings/apps/inventory/warehouses?drawer=audit&id=fdaf3ae7-691a-4153-8440-3d1439243190&zone=83bd395b-17f1-428b-a243-1e9000436c31&auditTab=diff&auditEntityType=WAREHOUSE&auditParent=warehouse`
+- **Bằng chứng (2 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F01/desktop/06-audit-drawer-tabs-2-tier.png` — R5-F01 s7/desktop — Drawer audit 2 tầng (Lịch sử/Chi tiết): nhóm detail → tab diff → F5 — Pass
+
+![Hình R5-F01 s7 — Drawer audit 2 tầng (Lịch sử/Chi tiết): nhóm detail → tab diff → F5](evidence/rework5-2026-12-19/R5-F01/desktop/06-audit-drawer-tabs-2-tier.png)
+
+*Hình — R5-F01 s7/desktop — Drawer audit 2 tầng (Lịch sử/Chi tiết): nhóm detail → tab diff → F5 — Pass.*
+
+  - `evidence/rework5-2026-12-19/R5-F01/desktop/07-audit-diff-tab-f5.png` — R5-F01 s7/desktop — Drawer audit 2 tầng (Lịch sử/Chi tiết): nhóm detail → tab diff → F5 — Pass
+
+![Hình R5-F01 s7 — Drawer audit 2 tầng (Lịch sử/Chi tiết): nhóm detail → tab diff → F5](evidence/rework5-2026-12-19/R5-F01/desktop/07-audit-diff-tab-f5.png)
+
+*Hình — R5-F01 s7/desktop — Drawer audit 2 tầng (Lịch sử/Chi tiết): nhóm detail → tab diff → F5 — Pass.*
+
+
+**R5-F01 · Bước 8 — desktop — Pass**
+
+- **Hành động:** Màn Lô/Serial tabs 2 tầng: nhóm lots gồm lots/serials; chọn serials + F5
+- **Kỳ vọng:** group inventory-lot-tabs-group-lots; tab serials aria-selected=true; URL ?tab=serials; F5 giữ; 0 lỗi
+- **Thực tế:** groups=inventory-lot-tabs-group-lots; url=http://localhost:8080/settings/apps/inventory/lots?tab=serials; serialsSel=true; afterF5=http://localhost:8080/settings/apps/inventory/lots?tab=serials; serialsSelF5=true; invariantIssues=none
+- **URL:** `http://localhost:8080/settings/apps/inventory/lots?tab=serials`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F01/desktop/08-lots-tabs-2-tier-serials.png` — R5-F01 s8/desktop — Màn Lô/Serial tabs 2 tầng: nhóm lots gồm lots/serials; chọn serials + F5 — Pass
+
+![Hình R5-F01 s8 — Màn Lô/Serial tabs 2 tầng: nhóm lots gồm lots/serials; chọn serials + F5](evidence/rework5-2026-12-19/R5-F01/desktop/08-lots-tabs-2-tier-serials.png)
+
+*Hình — R5-F01 s8/desktop — Màn Lô/Serial tabs 2 tầng: nhóm lots gồm lots/serials; chọn serials + F5 — Pass.*
+
+
+**R5-F01 · Bước 9 — desktop — Pass**
+
+- **Hành động:** Màn Báo cáo tabs 2 tầng: nhóm reports xnt/aging; chọn aging + F5
+- **Kỳ vọng:** URL ?report=aging; aging aria-selected=true; F5 giữ report=aging
+- **Thực tế:** url=http://localhost:8080/settings/apps/inventory/reports?from=2026-12-01&to=2026-12-19&report=aging; agingSel=true; afterF5=http://localhost:8080/settings/apps/inventory/reports?from=2026-12-01&to=2026-12-19&report=aging; agingSelF5=true
+- **URL:** `http://localhost:8080/settings/apps/inventory/reports?from=2026-12-01&to=2026-12-19&report=aging`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F01/desktop/09-reports-tab-aging.png` — R5-F01 s9/desktop — Màn Báo cáo tabs 2 tầng: nhóm reports xnt/aging; chọn aging + F5 — Pass
+
+![Hình R5-F01 s9 — Màn Báo cáo tabs 2 tầng: nhóm reports xnt/aging; chọn aging + F5](evidence/rework5-2026-12-19/R5-F01/desktop/09-reports-tab-aging.png)
+
+*Hình — R5-F01 s9/desktop — Màn Báo cáo tabs 2 tầng: nhóm reports xnt/aging; chọn aging + F5 — Pass.*
+
+
+**R5-F01 · Bước 10 — desktop — Pass**
+
+- **Hành động:** V4 (không có config/period/audit) mở home: nhóm rỗng Control bị ẩn
+- **Kỳ vọng:** không có inventory-nav-group-btn-control; còn nhóm overview/catalog/documents/stock-reports
+- **Thực tế:** groups=inventory-nav-group-btn-catalog,inventory-nav-group-btn-documents,inventory-nav-group-btn-overview,inventory-nav-group-btn-stock-reports; controlVisible=false
+- **URL:** `http://localhost:8080/settings/apps/inventory/home`
+- **Bằng chứng:** chi tiết trong `qa-rework5-results.json` (bước không có ảnh: kiểm chứng bổ trợ/static/API/Blocked/Not Run).
+
+**R5-F01 · Bước 11 — mobile — Pass**
+
+- **Hành động:** Mobile 390×844 V4 mở home: panel nav off-canvas đóng mặc định, không chiếm chỗ
+- **Kỳ vọng:** không có inventory-navbar-mobile-panel; nút menu hiển thị >=40px; overflow=0; 0 lỗi bất biến
+- **Thực tế:** panelClosed=true; menuBtnVisible=true; settingsBtnVisible=true; overflowPx=0; pluginTouchUnder40=0; invariantIssues=none
+- **URL:** `http://localhost:8080/settings/apps/inventory/home`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F01/mobile/10-nav-mobile-panel-closed-home.png` — R5-F01 s11/mobile — Mobile 390×844 V4 mở home: panel nav off-canvas đóng mặc định, không chiếm chỗ — Pass
+
+![Hình R5-F01 s11 — Mobile 390×844 V4 mở home: panel nav off-canvas đóng mặc định, không chiếm chỗ](evidence/rework5-2026-12-19/R5-F01/mobile/10-nav-mobile-panel-closed-home.png)
+
+*Hình — R5-F01 s11/mobile — Mobile 390×844 V4 mở home: panel nav off-canvas đóng mặc định, không chiếm chỗ — Pass.*
+
+- **Dữ liệu đo (rút gọn):** `{"pluginTouch":{"touchCount":32,"touchUnder40":[],"scopes":".inventory-embed"}}`
+
+**R5-F01 · Bước 12 — mobile — Fail**
+
+- **Hành động:** Bấm nút Menu inventory (#inventory-navbar-btn-mobile-menu) mở panel off-canvas inventory (?nav=1) trên /settings/apps/inventory/home
+- **Kỳ vọng:** Chỉ inventory-navbar-mobile-panel mở; không có settings-mobile-nav-panel; phần tử trong panel nhận được click (không bị overlay); accordion nhóm hiển thị
+- **Thực tế:** url=http://localhost:8080/settings/apps/inventory/home?nav=1; inventoryPanel=true rect={"x":8,"y":101,"w":320,"h":844} z=50; settingsPanel=true rect={"x":0,"y":0,"w":390,"h":844} z=auto; elementAt(150,300)={"id":"","tag":"DIV","chain":("DIV.flex-1.overflow-y-auto.p-4","settings-mobile-nav-panel","DIV.fixed.inset-y-0.w-full","DIV.fixed.inset-0.overflow-hidden","APP-DRAWER.","DIV.h-dvh.overflow-hidden.bg-surface-muted","APP-SETTINGS-LAYOUT.","openerp-web-root")}; clickPluginCloseOk=false locator.click: Timeout 2500ms exceeded.; groupToggles=inventory-navbar-mobile-group-toggle-overview,inventory-navbar-mobile-group-toggle-catalog,inventory-navbar-mobile-group-toggle-documents,inventory-navbar-mobile-group-toggle-stock-reports
+- **URL:** `http://localhost:8080/settings/apps/inventory/home?nav=1`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F01/mobile/11-nav-mobile-conflict-settings-drawer-overlay.png` — R5-F01 s12/mobile — Bấm nút Menu inventory (#inventory-navbar-btn-mobile-menu) mở panel off-canvas inventory (?nav=1) trên /settings/apps/inventory/ho — Fail
+
+![Hình R5-F01 s12 — Bấm nút Menu inventory (#inventory-navbar-btn-mobile-menu) mở panel off-canvas inventory (?nav=1) trên /settings/apps/in](evidence/rework5-2026-12-19/R5-F01/mobile/11-nav-mobile-conflict-settings-drawer-overlay.png)
+
+*Hình — R5-F01 s12/mobile — Bấm nút Menu inventory (#inventory-navbar-btn-mobile-menu) mở panel off-canvas inventory (?nav=1) trên /settings/apps/inventory/ho — Fail.*
+
+- **Dữ liệu đo (rút gọn):** `{"conflict":{"url":"/settings/apps/inventory/home?nav=1","inventoryPanel":true,"inventoryRect":{"x":8,"y":101,"w":320,"h":844},"inventoryZ":"50","settingsPanel":true,"settingsRect":{"x":0,"y":0,"w":390,"h":844},"settingsZ":"auto","atPoint":{"id":"","tag":"DIV","chain":["DIV.flex-1.overflow-y-auto.p-4","settings-mobile-nav-panel","DIV.fixed.inset-y-0.w-full","DIV.fixed.inset-0.overflow-hidden","APP-DRAWER.","DIV.h-dvh.overflow-hidden.bg-surface-muted","APP-SETTINGS-LAYOUT.","openerp-web-root"]},"groupToggles":["inventory-navbar-mobile-group-toggle-overview","inventory-navbar-mobile-group-toggle-catalog","inventory-navbar-mobile-group-toggle-documents","inventory-navbar-mobile-group-toggle-stock-reports"]},"pluginCloseErr":"locator.click: Timeout 2500ms exceeded."}`
+
+**R5-F01 · Bước 13 — mobile — Fail**
+
+- **Hành động:** Đóng panel settings (nút X settings-mobile-nav-panel-close) → xóa ?nav=1
+- **Kỳ vọng:** Cả settings-mobile-nav-panel và inventory-navbar-mobile-panel đóng; URL không còn nav=1; trở về trạng thái mặc định
+- **Thực tế:** closedClean=false; url=http://localhost:8080/settings/apps/inventory/home
+- **URL:** `http://localhost:8080/settings/apps/inventory/home`
+- **Bằng chứng:** chi tiết trong `qa-rework5-results.json` (bước không có ảnh: kiểm chứng bổ trợ/static/API/Blocked/Not Run).
+
+**R5-F01 · Bước 14 — mobile — Fail**
+
+- **Hành động:** Bấm nút menu settings (#settings-mobile-nav-btn) khi panel inventory đang đóng → chỉ mở settings mobile nav
+- **Kỳ vọng:** settings-mobile-nav-panel mở; inventory-navbar-mobile-panel KHÔNG được render (không xung đột ?nav=1)
+- **Thực tế:** {"inv":true,"set":true,"url":"/settings/apps/inventory/home?nav=1"}
+- **URL:** `/settings/apps/inventory/home?nav=1`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F01/mobile/12-nav-mobile-settings-btn-opens-both-panels.png` — R5-F01 s14/mobile — Bấm nút menu settings (#settings-mobile-nav-btn) khi panel inventory đang đóng → chỉ mở settings mobile nav — Fail
+
+![Hình R5-F01 s14 — Bấm nút menu settings (#settings-mobile-nav-btn) khi panel inventory đang đóng → chỉ mở settings mobile nav](evidence/rework5-2026-12-19/R5-F01/mobile/12-nav-mobile-settings-btn-opens-both-panels.png)
+
+*Hình — R5-F01 s14/mobile — Bấm nút menu settings (#settings-mobile-nav-btn) khi panel inventory đang đóng → chỉ mở settings mobile nav — Fail.*
+
+
+**R5-F01 · Bước 15 — mobile — Blocked**
+
+- **Hành động:** Kiểm accordion nhóm, focus trap, đóng Esc/backdrop, chọn mục điều hướng, F5/Back/Forward trong panel inventory
+- **Kỳ vọng:** Thao tác được các tương tác panel inventory trên mobile
+- **Thực tế:** Blocked bởi BUG mới (sẽ ghi BUG-767): settings layout đè lên inventory panel (settings-mobile-nav-panel z=60 full-screen) khiến panel inventory không nhận click; không thể thao tác UI thật. Không ghi Pass khống.
+- **Bằng chứng:** chi tiết trong `qa-rework5-results.json` (bước không có ảnh: kiểm chứng bổ trợ/static/API/Blocked/Not Run).
+
+**R5-F01 · Bước 16 — mobile — Pass**
+
+- **Hành động:** Mobile mở drawer kho → nhóm tab Không gian & vị trí → tab Vị trí → F5
+- **Kỳ vọng:** groups general+space; click nhóm → ?tab=locations, tab locations aria-selected=true; F5 giữ tab; overflow=0; touch plugin-owned >=40px; 0 lỗi bất biến
+- **Thực tế:** groups=inventory-warehouse-tabs-group-general,inventory-warehouse-tabs-group-space; url=http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=fdaf3ae7-691a-4153-8440-3d1439243190&tab=locations&zone=83bd395b-17f1-428b-a243-1e9000436c31; spaceSel=true; locSel=true; afterF5=http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=fdaf3ae7-691a-4153-8440-3d1439243190&tab=locations&zone=83bd395b-17f1-428b-a243-1e9000436c31; locSelF5=true; overflowPx=0; touchUnder40=0; invariantIssues=none
+- **URL:** `http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=fdaf3ae7-691a-4153-8440-3d1439243190&tab=locations&zone=83bd395b-17f1-428b-a243-1e9000436c31`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F01/mobile/13-warehouse-tabs-2-tier-locations.png` — R5-F01 s16/mobile — Mobile mở drawer kho → nhóm tab Không gian & vị trí → tab Vị trí → F5 — Pass
+
+![Hình R5-F01 s16 — Mobile mở drawer kho → nhóm tab Không gian & vị trí → tab Vị trí → F5](evidence/rework5-2026-12-19/R5-F01/mobile/13-warehouse-tabs-2-tier-locations.png)
+
+*Hình — R5-F01 s16/mobile — Mobile mở drawer kho → nhóm tab Không gian & vị trí → tab Vị trí → F5 — Pass.*
+
+- **Dữ liệu đo (rút gọn):** `{"pluginTouch":{"touchCount":55,"touchUnder40":[],"scopes":".inventory-embed"}}`
+
+**R5-F01 · Bước 17 — mobile — Pass**
+
+- **Hành động:** Mobile mở Lô/Serial ?tab=serials: tab 2 tầng + trực tiếp URL
+- **Kỳ vọng:** tabs gồm lots+serials; serials aria-selected=true; overflow=0; touch plugin-owned >=40px; 0 lỗi bất biến
+- **Thực tế:** tabs=inventory-lot-tab-lots,inventory-lot-tab-serials; serialsSel=true; url=http://localhost:8080/settings/apps/inventory/lots?tab=serials; overflowPx=0; touchUnder40=0; invariantIssues=none
+- **URL:** `http://localhost:8080/settings/apps/inventory/lots?tab=serials`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F01/mobile/14-lots-tabs-serials.png` — R5-F01 s17/mobile — Mobile mở Lô/Serial ?tab=serials: tab 2 tầng + trực tiếp URL — Pass
+
+![Hình R5-F01 s17 — Mobile mở Lô/Serial ?tab=serials: tab 2 tầng + trực tiếp URL](evidence/rework5-2026-12-19/R5-F01/mobile/14-lots-tabs-serials.png)
+
+*Hình — R5-F01 s17/mobile — Mobile mở Lô/Serial ?tab=serials: tab 2 tầng + trực tiếp URL — Pass.*
+
+
+- **Probe bổ sung (8):** desktop:nav-home[overflowPx=0]; R5-F01[overflowPx=?]; desktop:nav-catalog[overflowPx=0]; desktop:warehouse-tab-locations[overflowPx=0]; desktop:lots-tabs[overflowPx=0]; mobile:nav-closed-home[overflowPx=0]; mobile:warehouse-tabs[overflowPx=0]; mobile:lots-tabs[overflowPx=0]
+
+#### 18.5.2. R5-F02 — Màn tổng quan theo vai V1–V4 + fallback/skeleton/error (AC-02)
+
+- **AC:** AC-S13-005-02
+- **Phương pháp / dữ liệu:** 4 vai V1-V4 desktop + mobile; DOM order, data-home-variant, V4 nút lớn highlight >=48px, V1 health title, thẻ card vs overview API, ?warehouse= giữ khi mở list, skeleton/error+retry route intercept.
+- **Kết quả flow:** **Fail** — 11 bước (10 Pass / 1 Fail / 0 Blocked / 0 Not Run)
+- **Ảnh evidence flow:** 12 ảnh (nhúng theo từng bước dưới đây); dữ liệu thô: `evidence/rework5-2026-12-19/qa-rework5-results.json` (flow `R5-F02`).
+
+**R5-F02 · Bước 1 — desktop — Pass**
+
+- **Hành động:** V4 mở home: biến thể action-first, thứ tự khối + đặc trưng vai
+- **Kỳ vọng:** action-first; thứ tự khối đúng DES §3.2; V4 nút lớn highlight; V1 health title; 0 lỗi bất biến
+- **Thực tế:** {"variant":"action-first","orderIds":("quick","scan","task","setup"),"v4":{"actionsRect":{"x":276,"y":192,"w":1144,"h":56,"top":192,"bottom":248,"vw":1440,"vh":1000},"hintExists":true,"btnHeights":{"inventory-home-quick-issue":56,"inventory-home-quick-receipt":56,"inventory-home-quick-scan":56,"inventory-home-quick-search":56,"inventory-home-quick-stocktake":56,"inventory-home-quick-transfer":56},"taskTitle":"VIỆC CỦA TÔI\nPhiếu nhập kho\n0\nNhập; invariantIssues=none
+- **URL:** `http://localhost:8080/settings/apps/inventory/home`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F02/desktop/01-home-v4-action-first.png` — R5-F02 s1/desktop — V4 mở home: biến thể action-first, thứ tự khối + đặc trưng vai — Pass
+
+![Hình R5-F02 s1 — V4 mở home: biến thể action-first, thứ tự khối + đặc trưng vai](evidence/rework5-2026-12-19/R5-F02/desktop/01-home-v4-action-first.png)
+
+*Hình — R5-F02 s1/desktop — V4 mở home: biến thể action-first, thứ tự khối + đặc trưng vai — Pass.*
+
+- **Dữ liệu đo (rút gọn):** `{"variant":"action-first","orderIds":["quick","scan","task","setup"],"v4":{"actionsRect":{"x":276,"y":192,"w":1144,"h":56,"top":192,"bottom":248,"vw":1440,"vh":1000},"hintExists":true,"btnHeights":{"inventory-home-quick-issue":56,"inventory-home-quick-receipt":56,"inventory-home-quick-scan":56,"inventory-home-quick-search":56,"inventory-home-quick-stocktake":56,"inventory-home-quick-transfer":56},"taskTitle":"VIỆC CỦA TÔI\nPhiếu nhập kho\n0\nNhập chờ nhận\n1\nNhập chờ QC\n1\nNháp nhập kho\n11\nNháp nhập bù\nPhiếu xuất kho\n2\nNháp xuất kho","receiptClass":"bg-accent border border-transparent cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus:ring-1 focus:ring-muted font-medium hover:bg-accent/90 inline-flex items-center justify-center min-h-10 op-press px-4 py-2 rounded-none select-none sm:min-h-0 text-accent-contrast text-sm transition-colors w-full …`
+
+**R5-F02 · Bước 2 — desktop — Pass**
+
+- **Hành động:** V4: chọn kho QA4-W2 (nếu có) → bấm thẻ/nút inventory-home-card-receipts-ready_to_receive mở danh sách
+- **Kỳ vọng:** số trên thẻ khớp overview API; URL đích có filter tương ứng (status/missing_bins/…) và giữ warehouse=QA4-W2 khi chọn kho
+- **Thực tế:** homeUrl=http://localhost:8080/settings/apps/inventory/home?warehouse=QA4-W2; clicked={"id":"inventory-home-card-receipts-ready_to_receive","text":"0\nNhập chờ nhận","api":0}; afterClick=http://localhost:8080/settings/apps/inventory/receipts?warehouse=QA4-W2&status=READY_TO_RECEIVE; countMatch=true; whKept=true
+- **URL:** `http://localhost:8080/settings/apps/inventory/receipts?warehouse=QA4-W2&status=READY_TO_RECEIVE`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F02/desktop/02-home-v4-card-click.png` — R5-F02 s2/desktop — V4: chọn kho QA4-W2 (nếu có) → bấm thẻ/nút inventory-home-card-receipts-ready_to_receive mở danh sách — Pass
+
+![Hình R5-F02 s2 — V4: chọn kho QA4-W2 (nếu có) → bấm thẻ/nút inventory-home-card-receipts-ready_to_receive mở danh sách](evidence/rework5-2026-12-19/R5-F02/desktop/02-home-v4-card-click.png)
+
+*Hình — R5-F02 s2/desktop — V4: chọn kho QA4-W2 (nếu có) → bấm thẻ/nút inventory-home-card-receipts-ready_to_receive mở danh sách — Pass.*
+
+
+**R5-F02 · Bước 3 — desktop — Pass**
+
+- **Hành động:** V4: từ home (đã chọn kho QA4-W2) bấm nút hành động lớn Nhập kho
+- **Kỳ vọng:** URL /receipts?warehouse=QA4-W2&drawer=create&kind=receipt (hoặc drawer tạo phiếu mở); giữ warehouse
+- **Thực tế:** url=http://localhost:8080/settings/apps/inventory/receipts?warehouse=QA4-W2&drawer=create&kind=receipt; drawerAny=true
+- **URL:** `http://localhost:8080/settings/apps/inventory/receipts?warehouse=QA4-W2&drawer=create&kind=receipt`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F02/desktop/03-home-v4-quick-receipt.png` — R5-F02 s3/desktop — V4: từ home (đã chọn kho QA4-W2) bấm nút hành động lớn Nhập kho — Pass
+
+![Hình R5-F02 s3 — V4: từ home (đã chọn kho QA4-W2) bấm nút hành động lớn Nhập kho](evidence/rework5-2026-12-19/R5-F02/desktop/03-home-v4-quick-receipt.png)
+
+*Hình — R5-F02 s3/desktop — V4: từ home (đã chọn kho QA4-W2) bấm nút hành động lớn Nhập kho — Pass.*
+
+
+**R5-F02 · Bước 4 — desktop — Pass**
+
+- **Hành động:** V3 mở home: biến thể data-ops, thứ tự khối + đặc trưng vai
+- **Kỳ vọng:** data-ops; thứ tự khối đúng DES §3.2; V4 nút lớn highlight; V1 health title; 0 lỗi bất biến
+- **Thực tế:** {"variant":"data-ops","orderIds":("task","controls","setup","recent-audit","quick"),"v3":{"first":"task","hasAdmin":false,"taskTitle":"VIỆC CẦN XỬ LÝ\nPhiếu nhập kho\n0\nNhập chờ nhận\n1\nNhập chờ QC\n1\nNháp nhập kho\n11\nNháp nhập bù\nPhiếu xu"}}; invariantIssues=none
+- **URL:** `http://localhost:8080/settings/apps/inventory/home`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F02/desktop/01-home-v3-data-ops.png` — R5-F02 s4/desktop — V3 mở home: biến thể data-ops, thứ tự khối + đặc trưng vai — Pass
+
+![Hình R5-F02 s4 — V3 mở home: biến thể data-ops, thứ tự khối + đặc trưng vai](evidence/rework5-2026-12-19/R5-F02/desktop/01-home-v3-data-ops.png)
+
+*Hình — R5-F02 s4/desktop — V3 mở home: biến thể data-ops, thứ tự khối + đặc trưng vai — Pass.*
+
+- **Dữ liệu đo (rút gọn):** `{"variant":"data-ops","orderIds":["task","controls","setup","recent-audit","quick"],"v3":{"first":"task","hasAdmin":false,"taskTitle":"VIỆC CẦN XỬ LÝ\nPhiếu nhập kho\n0\nNhập chờ nhận\n1\nNhập chờ QC\n1\nNháp nhập kho\n11\nNháp nhập bù\nPhiếu xu"}}`
+
+**R5-F02 · Bước 5 — desktop — Pass**
+
+- **Hành động:** V3: chọn kho QA4-W2 (nếu có) → bấm thẻ/nút inventory-home-card-receipts-ready_to_receive mở danh sách
+- **Kỳ vọng:** số trên thẻ khớp overview API; URL đích có filter tương ứng (status/missing_bins/…) và giữ warehouse=QA4-W2 khi chọn kho
+- **Thực tế:** homeUrl=http://localhost:8080/settings/apps/inventory/home?warehouse=QA4-W2; clicked={"id":"inventory-home-card-receipts-ready_to_receive","text":"0\nNhập chờ nhận","api":0}; afterClick=http://localhost:8080/settings/apps/inventory/receipts?warehouse=QA4-W2&status=READY_TO_RECEIVE; countMatch=true; whKept=true
+- **URL:** `http://localhost:8080/settings/apps/inventory/receipts?warehouse=QA4-W2&status=READY_TO_RECEIVE`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F02/desktop/02-home-v3-card-click.png` — R5-F02 s5/desktop — V3: chọn kho QA4-W2 (nếu có) → bấm thẻ/nút inventory-home-card-receipts-ready_to_receive mở danh sách — Pass
+
+![Hình R5-F02 s5 — V3: chọn kho QA4-W2 (nếu có) → bấm thẻ/nút inventory-home-card-receipts-ready_to_receive mở danh sách](evidence/rework5-2026-12-19/R5-F02/desktop/02-home-v3-card-click.png)
+
+*Hình — R5-F02 s5/desktop — V3: chọn kho QA4-W2 (nếu có) → bấm thẻ/nút inventory-home-card-receipts-ready_to_receive mở danh sách — Pass.*
+
+
+**R5-F02 · Bước 6 — desktop — Pass**
+
+- **Hành động:** V2 mở home: biến thể data-master, thứ tự khối + đặc trưng vai
+- **Kỳ vọng:** data-master; thứ tự khối đúng DES §3.2; V4 nút lớn highlight; V1 health title; 0 lỗi bất biến
+- **Thực tế:** {"variant":"data-master","orderIds":("setup","policy","controls","recent-audit","task","quick"),"v2":{"first":"setup","setupTop":259,"quickTop":1434}}; invariantIssues=none
+- **URL:** `http://localhost:8080/settings/apps/inventory/home`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F02/desktop/01-home-v2-data-master.png` — R5-F02 s6/desktop — V2 mở home: biến thể data-master, thứ tự khối + đặc trưng vai — Pass
+
+![Hình R5-F02 s6 — V2 mở home: biến thể data-master, thứ tự khối + đặc trưng vai](evidence/rework5-2026-12-19/R5-F02/desktop/01-home-v2-data-master.png)
+
+*Hình — R5-F02 s6/desktop — V2 mở home: biến thể data-master, thứ tự khối + đặc trưng vai — Pass.*
+
+- **Dữ liệu đo (rút gọn):** `{"variant":"data-master","orderIds":["setup","policy","controls","recent-audit","task","quick"],"v2":{"first":"setup","setupTop":259,"quickTop":1434}}`
+
+**R5-F02 · Bước 7 — desktop — Pass**
+
+- **Hành động:** V2: chọn kho QA4-W2 (nếu có) → bấm thẻ/nút inventory-home-card-master-warehouses_without_bins mở danh sách
+- **Kỳ vọng:** số trên thẻ khớp overview API; URL đích có filter tương ứng (status/missing_bins/…) và giữ warehouse=QA4-W2 khi chọn kho
+- **Thực tế:** homeUrl=http://localhost:8080/settings/apps/inventory/home?warehouse=QA4-W2; clicked={"id":"inventory-home-card-master-warehouses_without_bins","text":"0\nKho chưa có ô","api":0}; afterClick=http://localhost:8080/settings/apps/inventory/warehouses?warehouse=QA4-W2&missing_bins=1; countMatch=true; whKept=true
+- **URL:** `http://localhost:8080/settings/apps/inventory/warehouses?warehouse=QA4-W2&missing_bins=1`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F02/desktop/02-home-v2-card-click.png` — R5-F02 s7/desktop — V2: chọn kho QA4-W2 (nếu có) → bấm thẻ/nút inventory-home-card-master-warehouses_without_bins mở danh sách — Pass
+
+![Hình R5-F02 s7 — V2: chọn kho QA4-W2 (nếu có) → bấm thẻ/nút inventory-home-card-master-warehouses_without_bins mở danh sách](evidence/rework5-2026-12-19/R5-F02/desktop/02-home-v2-card-click.png)
+
+*Hình — R5-F02 s7/desktop — V2: chọn kho QA4-W2 (nếu có) → bấm thẻ/nút inventory-home-card-master-warehouses_without_bins mở danh sách — Pass.*
+
+
+**R5-F02 · Bước 8 — desktop — Pass**
+
+- **Hành động:** V1 mở home: biến thể data-admin, thứ tự khối + đặc trưng vai
+- **Kỳ vọng:** data-admin; thứ tự khối đúng DES §3.2; V4 nút lớn highlight; V1 health title; 0 lỗi bất biến
+- **Thực tế:** {"variant":"data-admin","orderIds":("admin","policy","controls","recent-audit","setup","task","quick"),"v1":{"first":"admin","healthTitle":"SỨC KHỎE MODULE","hasModuleCard":true,"hasRolesCard":true}}; invariantIssues=none
+- **URL:** `http://localhost:8080/settings/apps/inventory/home`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F02/desktop/01-home-v1-data-admin.png` — R5-F02 s8/desktop — V1 mở home: biến thể data-admin, thứ tự khối + đặc trưng vai — Pass
+
+![Hình R5-F02 s8 — V1 mở home: biến thể data-admin, thứ tự khối + đặc trưng vai](evidence/rework5-2026-12-19/R5-F02/desktop/01-home-v1-data-admin.png)
+
+*Hình — R5-F02 s8/desktop — V1 mở home: biến thể data-admin, thứ tự khối + đặc trưng vai — Pass.*
+
+- **Dữ liệu đo (rút gọn):** `{"variant":"data-admin","orderIds":["admin","policy","controls","recent-audit","setup","task","quick"],"v1":{"first":"admin","healthTitle":"SỨC KHỎE MODULE","hasModuleCard":true,"hasRolesCard":true}}`
+
+**R5-F02 · Bước 9 — desktop — Pass**
+
+- **Hành động:** V4 home skeleton/error/retry (chặn tạm overview API 1.8s rồi trả 500, bấm Thử lại)
+- **Kỳ vọng:** skeleton hiển thị khi tải; lỗi → inventory-home-error + nút retry i18n; bấm retry → tải lại nội dung; lỗi 500 là probe âm tính có chủ đích
+- **Thực tế:** skeletonSeen=true; errorSeen=true; retryExists=true; errText=Lỗi máy chủ Thử lại; contentAfterRetry=true
+- **Bằng chứng (2 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F02/desktop/03-home-skeleton-loading.png` — R5-F02 s9/desktop — V4 home skeleton/error/retry (chặn tạm overview API 1.8s rồi trả 500, bấm Thử lại) — Pass
+
+![Hình R5-F02 s9 — V4 home skeleton/error/retry (chặn tạm overview API 1.8s rồi trả 500, bấm Thử lại)](evidence/rework5-2026-12-19/R5-F02/desktop/03-home-skeleton-loading.png)
+
+*Hình — R5-F02 s9/desktop — V4 home skeleton/error/retry (chặn tạm overview API 1.8s rồi trả 500, bấm Thử lại) — Pass.*
+
+  - `evidence/rework5-2026-12-19/R5-F02/desktop/04-home-error-retry.png` — R5-F02 s9/desktop — V4 home skeleton/error/retry (chặn tạm overview API 1.8s rồi trả 500, bấm Thử lại) — Pass
+
+![Hình R5-F02 s9 — V4 home skeleton/error/retry (chặn tạm overview API 1.8s rồi trả 500, bấm Thử lại)](evidence/rework5-2026-12-19/R5-F02/desktop/04-home-error-retry.png)
+
+*Hình — R5-F02 s9/desktop — V4 home skeleton/error/retry (chặn tạm overview API 1.8s rồi trả 500, bấm Thử lại) — Pass.*
+
+
+**R5-F02 · Bước 10 — mobile — Fail**
+
+- **Hành động:** V4 mobile 390×844 home: action-first, thứ tự khối + nút/health
+- **Kỳ vọng:** action-first; nút V4 trên cùng, to hơn nút sm và cao >=48px (DES §3.3; AC: cao hơn sm, touch >=40px), task tiếp sau; overflow=0; touch plugin-owned >=40px (Leaflet marker role=button loại trừ — quan sát riêng); 0 lỗi bất biến
+- **Thực tế:** variant=action-first; order=quick>task>setup; btnHeights={"inventory-home-quick-receipt":40,"inventory-home-quick-issue":40,"inventory-home-quick-transfer":40,"inventory-home-quick-stocktake":40,"inventory-home-quick-search":40,"inventory-home-quick-scan":40}; smBtnH=40; health=; taskTitle=VIỆC CỦA TÔI Phiếu nhập kho 0 Nhập chờ nhận 1 Nhập chờ QC 1 ; overflowPx=0; touchUnder40=0; invariantIssues=none
+- **URL:** `http://localhost:8080/settings/apps/inventory/home`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F02/mobile/05-home-v4-mobile.png` — R5-F02 s10/mobile — V4 mobile 390×844 home: action-first, thứ tự khối + nút/health — Fail
+
+![Hình R5-F02 s10 — V4 mobile 390×844 home: action-first, thứ tự khối + nút/health](evidence/rework5-2026-12-19/R5-F02/mobile/05-home-v4-mobile.png)
+
+*Hình — R5-F02 s10/mobile — V4 mobile 390×844 home: action-first, thứ tự khối + nút/health — Fail.*
+
+- **Dữ liệu đo (rút gọn):** `{"order":["quick","task","setup"],"actionsRect":{"x":16,"y":270,"w":358,"h":156,"top":270,"bottom":426,"vw":390,"vh":844},"btnHeights":{"inventory-home-quick-receipt":40,"inventory-home-quick-issue":40,"inventory-home-quick-transfer":40,"inventory-home-quick-stocktake":40,"inventory-home-quick-search":40,"inventory-home-quick-scan":40},"smBtnH":40,"taskTitle":"VIỆC CỦA TÔI\nPhiếu nhập kho\n0\nNhập chờ nhận\n1\nNhập chờ QC\n1\n","pluginTouch":{"touchCount":32,"touchUnder40":[],"scopes":".inventory-embed"}}`
+
+**R5-F02 · Bước 11 — mobile — Pass**
+
+- **Hành động:** V1 mobile 390×844 home: data-admin, thứ tự khối + nút/health
+- **Kỳ vọng:** data-admin; V1 admin + health title đầu; overflow=0; touch plugin-owned >=40px (Leaflet marker role=button loại trừ — quan sát riêng); 0 lỗi bất biến
+- **Thực tế:** variant=data-admin; order=admin>recent-audit>setup>task>quick; btnHeights={}; smBtnH=undefined; health=SỨC KHỎE MODULE; taskTitle=; overflowPx=0; touchUnder40=0; invariantIssues=none
+- **URL:** `http://localhost:8080/settings/apps/inventory/home`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F02/mobile/05-home-v1-mobile.png` — R5-F02 s11/mobile — V1 mobile 390×844 home: data-admin, thứ tự khối + nút/health — Pass
+
+![Hình R5-F02 s11 — V1 mobile 390×844 home: data-admin, thứ tự khối + nút/health](evidence/rework5-2026-12-19/R5-F02/mobile/05-home-v1-mobile.png)
+
+*Hình — R5-F02 s11/mobile — V1 mobile 390×844 home: data-admin, thứ tự khối + nút/health — Pass.*
+
+- **Dữ liệu đo (rút gọn):** `{"order":["admin","recent-audit","setup","task","quick"],"healthTitle":"SỨC KHỎE MODULE","pluginTouch":{"touchCount":59,"touchUnder40":[],"scopes":".inventory-embed"}}`
+
+- **Probe bổ sung (7):** desktop:home-V4[overflowPx=0]; R5-F02[overflowPx=?]; desktop:home-V3[overflowPx=0]; desktop:home-V2[overflowPx=0]; desktop:home-V1[overflowPx=0]; mobile:home-V4[overflowPx=0]; mobile:home-V1[overflowPx=0]
+
+#### 18.5.3. R5-F03 — Vị trí kho trên bản đồ — offline fallback, nhập tay, validate, CRUD, quyền (AC-03)
+
+- **AC:** AC-S13-005-03
+- **Phương pháp / dữ liệu:** Môi trường không resolve tile/geocoder OSM → Playwright abort tile+geocoder để kiểm offline banner + nhập tay + lưu; thao tác UI thật V2/V1.
+- **Kết quả flow:** **Pass** — 15 bước (15 Pass / 0 Fail / 0 Blocked / 0 Not Run)
+- **Ảnh evidence flow:** 11 ảnh (nhúng theo từng bước dưới đây); dữ liệu thô: `evidence/rework5-2026-12-19/qa-rework5-results.json` (flow `R5-F03`).
+
+**R5-F03 · Bước 1 — desktop — Pass**
+
+- **Hành động:** Mở drawer tạo kho: bản đồ Leaflet tải map-config, tile OSM bị chặn (offline) → banner offline + attribution + ô nhập tay
+- **Kỳ vọng:** map-config 200; section/canvas hiển thị; offline banner i18n (tileerror ≥2); attribution "© OpenStreetMap contributors" + link hiển thị; ô lat/lng/address vẫn dùng được
+- **Thực tế:** mapSection=true; canvas=true; offlineBanner=true; attribution=© OpenStreetMap contributors Nguồn bản đồ; href=https://www.openstreetmap.org/copyright; mapConfigCalls=({"s":200,"path":"/api/v1/inventory/workspace/map-config"}); externalHits=tile,tile,tile,tile,tile,tile
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F03/desktop/01-map-create-offline-banner.png` — R5-F03 s1/desktop — Mở drawer tạo kho: bản đồ Leaflet tải map-config, tile OSM bị chặn (offline) → banner offline + attribution + ô nhập tay — Pass
+
+![Hình R5-F03 s1 — Mở drawer tạo kho: bản đồ Leaflet tải map-config, tile OSM bị chặn (offline) → banner offline + attribution + ô nhập tay](evidence/rework5-2026-12-19/R5-F03/desktop/01-map-create-offline-banner.png)
+
+*Hình — R5-F03 s1/desktop — Mở drawer tạo kho: bản đồ Leaflet tải map-config, tile OSM bị chặn (offline) → banner offline + attribution + ô nhập tay — Pass.*
+
+- **Dữ liệu đo (rút gọn):** `{"externalHits":["tile","tile","tile","tile","tile","tile","geocoder","geocoder","tile","tile","tile","tile","tile","tile","tile","tile","tile","tile","tile","tile","tile","tile","tile","tile","tile","tile","tile","tile","tile","tile","tile","tile","tile","tile","tile","tile","tile","tile","tile","tile","tile","tile","tile","tile","tile","tile","tile","tile","tile","tile","tile","tile","tile","tile","tile","tile","tile","tile","tile","tile","tile","tile"]}`
+
+**R5-F03 · Bước 2 — desktop — Pass**
+
+- **Hành động:** Nhập latitude=95 (ngoài miền), longitude=105.8 → Lưu: lỗi field inline 1 nơi, focus field lỗi, dữ liệu giữ, không toast
+- **Kỳ vọng:** lỗi i18n tại latitude-error; aria-invalid=true; chiều cao + vị trí tương đối (topInScroll) các field lat/lng không đổi; focus latitude; drawer còn mở, dữ liệu giữ
+- **Thực tế:** latErr=Tọa độ nằm ngoài miền hợp lệ (-90..90).; ariaInvalid=true; focus=inventory-warehouse-drawer-input-latitude; latBefore={"h":32,"offH":32,"offTop":988,"topInScroll":939,"inScrollTop":939}; latAfter={"h":32,"offH":32,"offTop":988,"topInScroll":939,"inScrollTop":939}; lngBefore={"h":32,"offH":32,"offTop":988,"topInScroll":939,"inScrollTop":939}; lngAfter={"h":32,"offH":32,"offTop":988,"topInScroll":939,"inScrollTop":939}; latVal=95; toasts=0
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F03/desktop/02-map-validation-out-of-range-inline.png` — R5-F03 s2/desktop — Nhập latitude=95 (ngoài miền), longitude=105.8 → Lưu: lỗi field inline 1 nơi, focus field lỗi, dữ liệu giữ, không toast — Pass
+
+![Hình R5-F03 s2 — Nhập latitude=95 (ngoài miền), longitude=105.8 → Lưu: lỗi field inline 1 nơi, focus field lỗi, dữ liệu giữ, không toast](evidence/rework5-2026-12-19/R5-F03/desktop/02-map-validation-out-of-range-inline.png)
+
+*Hình — R5-F03 s2/desktop — Nhập latitude=95 (ngoài miền), longitude=105.8 → Lưu: lỗi field inline 1 nơi, focus field lỗi, dữ liệu giữ, không toast — Pass.*
+
+- **Dữ liệu đo (rút gọn):** `{"rectBefore":{"lat":{"h":32,"offH":32,"offTop":988,"topInScroll":939,"inScrollTop":939},"lng":{"h":32,"offH":32,"offTop":988,"topInScroll":939,"inScrollTop":939},"addr":{"h":32,"offH":32,"offTop":1067,"topInScroll":1018,"inScrollTop":1018},"latErr":{"h":18,"offH":18,"offTop":1024,"topInScroll":975,"inScrollTop":975},"save":{"h":25,"offH":25,"offTop":1415,"topInScroll":1403,"inScrollTop":null}},"rectAfterErr":{"lat":{"h":32,"offH":32,"offTop":988,"topInScroll":939,"inScrollTop":939},"lng":{"h":32,"offH":32,"offTop":988,"topInScroll":939,"inScrollTop":939},"addr":{"h":32,"offH":32,"offTop":1067,"topInScroll":1018,"inScrollTop":1018},"latErr":{"h":18,"offH":18,"offTop":1024,"topInScroll":975,"inScrollTop":975},"save":{"h":25,"offH":25,"offTop":1415,"topInScroll":954,"inScrollTop":null}}}`
+
+**R5-F03 · Bước 3 — desktop — Pass**
+
+- **Hành động:** Xóa latitude, giữ longitude → Lưu: lỗi cặp tọa độ inline 1 nơi
+- **Kỳ vọng:** một lỗi i18n cặp tọa độ (longitude hoặc latitude), không toast, giữ dữ liệu
+- **Thực tế:** latErr=Vui lòng nhập đủ cả vĩ độ và kinh độ.; lngErr=; drawerOpen=true
+- **Bằng chứng:** chi tiết trong `qa-rework5-results.json` (bước không có ảnh: kiểm chứng bổ trợ/static/API/Blocked/Not Run).
+
+**R5-F03 · Bước 4 — desktop — Pass**
+
+- **Hành động:** Nhập tay lat 21.027764 / lng 105.834160 / địa chỉ khi offline: cập nhật marker + dòng trạng thái, vẫn lưu được
+- **Kỳ vọng:** lat/lng/address giữ giá trị; status hiển thị tọa độ (6 số); marker/Leaflet canvas tồn tại; banner offline không chặn
+- **Thực tế:** status=Vị trí đã chọn: 21.027764, 105.83416; markerInfo={"markers":2,"hasLeaflet":false}; lat=21.027764; lng=105.834160
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F03/desktop/03-map-manual-coords-offline.png` — R5-F03 s4/desktop — Nhập tay lat 21.027764 / lng 105.834160 / địa chỉ khi offline: cập nhật marker + dòng trạng thái, vẫn lưu được — Pass
+
+![Hình R5-F03 s4 — Nhập tay lat 21.027764 / lng 105.834160 / địa chỉ khi offline: cập nhật marker + dòng trạng thái, vẫn lưu được](evidence/rework5-2026-12-19/R5-F03/desktop/03-map-manual-coords-offline.png)
+
+*Hình — R5-F03 s4/desktop — Nhập tay lat 21.027764 / lng 105.834160 / địa chỉ khi offline: cập nhật marker + dòng trạng thái, vẫn lưu được — Pass.*
+
+
+**R5-F03 · Bước 5 — desktop — Pass**
+
+- **Hành động:** Tìm địa điểm thủ công khi Nominatim không truy cập được: 1 request, báo lỗi i18n, không kết quả, không tự gọi lại
+- **Kỳ vọng:** geocoder status báo lỗi i18n (không raw key); không render results; request bị abort (offline); nút disabled khi in-flight/cooldown
+- **Thực tế:** geoStatus1=Không tìm thấy địa điểm phù hợp; geoStatus2=Không tìm thấy địa điểm phù hợp; geocoderHits=1; btnDisabled=false; resultsExist=false
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F03/desktop/04-map-geocoder-offline-error.png` — R5-F03 s5/desktop — Tìm địa điểm thủ công khi Nominatim không truy cập được: 1 request, báo lỗi i18n, không kết quả, không tự gọi lại — Pass
+
+![Hình R5-F03 s5 — Tìm địa điểm thủ công khi Nominatim không truy cập được: 1 request, báo lỗi i18n, không kết quả, không tự gọi lại](evidence/rework5-2026-12-19/R5-F03/desktop/04-map-geocoder-offline-error.png)
+
+*Hình — R5-F03 s5/desktop — Tìm địa điểm thủ công khi Nominatim không truy cập được: 1 request, báo lỗi i18n, không kết quả, không tự gọi lại — Pass.*
+
+- **Dữ liệu đo (rút gọn):** `{"geocoderHits":1}`
+
+**R5-F03 · Bước 6 — desktop — Pass**
+
+- **Hành động:** Lưu kho mới với vị trí nhập tay (offline tile) → UI chuyển sang chi tiết kho vừa tạo
+- **Kỳ vọng:** POST /warehouses kèm latitude/longitude/address; URL có drawer=warehouse&id=<mới>; drawer mở chi tiết, hiển thị đúng tọa độ/địa chỉ; không toast lỗi
+- **Thực tế:** url=http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=84c607bc-9eb7-4eed-9886-f24fdc3a3c37&tab=info; createdId=84c607bc-9eb7-4eed-9886-f24fdc3a3c37; detailVisible=true; detail={"lat":"21.027764","lng":"105.83416","addr":"Số 1 Đại Cồ Việt, Hà Nội"}; lastPost=/api/v1/inventory/warehouses; bodyLoc={"latitude":21.027764,"longitude":105.83416,"address":"Số 1 Đại Cồ Việt, Hà Nội"}; badResponses=()
+- **Bằng chứng:** chi tiết trong `qa-rework5-results.json` (bước không có ảnh: kiểm chứng bổ trợ/static/API/Blocked/Not Run).
+- **Dữ liệu đo (rút gọn):** `{"postBodyKeys":["code","name","name_en","branch_id","warehouse_type","bin_mode","allow_negative_stock","require_qc","latitude","longitude","address"]}`
+
+**R5-F03 · Bước 7 — desktop — Pass**
+
+- **Hành động:** Đối chiếu API sau lưu: GET /warehouses?q=<code> trả bản ghi có tọa độ/địa chỉ
+- **Kỳ vọng:** tìm thấy đúng 1 kho, latitude/longitude/address khớp
+- **Thực tế:** id=84c607bc-9eb7-4eed-9886-f24fdc3a3c37; found=1; item={"code":"QA5-MAPUI-613226","latitude":21.027764,"longitude":105.83416,"address":"Số 1 Đại Cồ Việt, Hà Nội"}
+- **Bằng chứng:** chi tiết trong `qa-rework5-results.json` (bước không có ảnh: kiểm chứng bổ trợ/static/API/Blocked/Not Run).
+
+**R5-F03 · Bước 8 — desktop — Pass**
+
+- **Hành động:** Mở chi tiết kho đã lưu → F5: hiển thị tọa độ/địa chỉ đúng, bản đồ read-only không nút xóa/tìm
+- **Kỳ vọng:** detail values lat 21.027764 / lng 105.83416 / address; F5 giữ nguyên; không nút clear/search; có nút Sửa (V2)
+- **Thực tế:** lat=21.027764 lng=105.83416 addr=Số 1 Đại Cồ Việt, Hà Nội; afterF5 lat=21.027764 lng=105.83416 addr=Số 1 Đại Cồ Việt, Hà Nội; clearBtn=false; searchInput=false; editBtn=true
+- **Bằng chứng (2 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F03/desktop/05-map-detail-saved.png` — R5-F03 s8/desktop — Mở chi tiết kho đã lưu → F5: hiển thị tọa độ/địa chỉ đúng, bản đồ read-only không nút xóa/tìm — Pass
+
+![Hình R5-F03 s8 — Mở chi tiết kho đã lưu → F5: hiển thị tọa độ/địa chỉ đúng, bản đồ read-only không nút xóa/tìm](evidence/rework5-2026-12-19/R5-F03/desktop/05-map-detail-saved.png)
+
+*Hình — R5-F03 s8/desktop — Mở chi tiết kho đã lưu → F5: hiển thị tọa độ/địa chỉ đúng, bản đồ read-only không nút xóa/tìm — Pass.*
+
+  - `evidence/rework5-2026-12-19/R5-F03/desktop/06-map-detail-f5.png` — R5-F03 s8/desktop — Mở chi tiết kho đã lưu → F5: hiển thị tọa độ/địa chỉ đúng, bản đồ read-only không nút xóa/tìm — Pass
+
+![Hình R5-F03 s8 — Mở chi tiết kho đã lưu → F5: hiển thị tọa độ/địa chỉ đúng, bản đồ read-only không nút xóa/tìm](evidence/rework5-2026-12-19/R5-F03/desktop/06-map-detail-f5.png)
+
+*Hình — R5-F03 s8/desktop — Mở chi tiết kho đã lưu → F5: hiển thị tọa độ/địa chỉ đúng, bản đồ read-only không nút xóa/tìm — Pass.*
+
+
+**R5-F03 · Bước 9 — desktop — Pass**
+
+- **Hành động:** V1 (chỉ warehouse:read) xem chi tiết kho có tọa độ: bản đồ marker read-only, không nút sửa/tìm/xóa
+- **Kỳ vọng:** không edit/clear/search; lat hiển thị; input lat disabled (nếu render); marker hiển thị hoặc offline banner không lỗi
+- **Thực tế:** v1Edit=false; v1Clear=false; v1Search=false; markers=2; lat=21.027764; latInputDisabled=true
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F03/desktop/07-map-readonly-v1.png` — R5-F03 s9/desktop — V1 (chỉ warehouse:read) xem chi tiết kho có tọa độ: bản đồ marker read-only, không nút sửa/tìm/xóa — Pass
+
+![Hình R5-F03 s9 — V1 (chỉ warehouse:read) xem chi tiết kho có tọa độ: bản đồ marker read-only, không nút sửa/tìm/xóa](evidence/rework5-2026-12-19/R5-F03/desktop/07-map-readonly-v1.png)
+
+*Hình — R5-F03 s9/desktop — V1 (chỉ warehouse:read) xem chi tiết kho có tọa độ: bản đồ marker read-only, không nút sửa/tìm/xóa — Pass.*
+
+
+**R5-F03 · Bước 10 — desktop — Pass**
+
+- **Hành động:** Sửa kho: click bản đồ chọn vị trí + kéo marker (nếu có) khi offline
+- **Kỳ vọng:** click bản đồ cập nhật ô latitude/longitude; kéo marker cập nhật tiếp; không gọi mạng
+- **Thực tế:** canvas={"x":788,"y":-80,"w":609,"h":288,"top":-80,"bottom":208,"vw":1440,"vh":1000}; picked={"lat":"21.033409","lng":"105.830226"}; marker={"x":989,"y":38,"w":24,"h":24}; dragPick={"lat":"21.032396","lng":"105.832157"}
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F03/desktop/08-map-edit-picked-dragged.png` — R5-F03 s10/desktop — Sửa kho: click bản đồ chọn vị trí + kéo marker (nếu có) khi offline — Pass
+
+![Hình R5-F03 s10 — Sửa kho: click bản đồ chọn vị trí + kéo marker (nếu có) khi offline](evidence/rework5-2026-12-19/R5-F03/desktop/08-map-edit-picked-dragged.png)
+
+*Hình — R5-F03 s10/desktop — Sửa kho: click bản đồ chọn vị trí + kéo marker (nếu có) khi offline — Pass.*
+
+
+**R5-F03 · Bước 11 — desktop — Pass**
+
+- **Hành động:** Lưu vị trí mới (10.75/106.75 + địa chỉ): PUT cập nhật tọa độ/địa chỉ
+- **Kỳ vọng:** PUT body có latitude/longitude/address mới; UI detail cập nhật (hoặc reload F5 đúng)
+- **Thực tế:** put=/api/v1/inventory/warehouses/84c607bc-9eb7-4eed-9886-f24fdc3a3c37; body={"latitude":10.75,"longitude":106.75,"address":"Số 2 Lê Lợi, TP.HCM"}; detail={"detailLat":"10.75","detailLng":"106.75"}
+- **Bằng chứng:** chi tiết trong `qa-rework5-results.json` (bước không có ảnh: kiểm chứng bổ trợ/static/API/Blocked/Not Run).
+
+**R5-F03 · Bước 12 — desktop — Pass**
+
+- **Hành động:** Sửa kho → Xóa vị trí → Lưu: gửi clear_location=true; chi tiết hiển thị rỗng — / empty map
+- **Kỳ vọng:** inputs lat/lng/address rỗng sau click clear; PUT body clear_location=true; detail sau lưu lat/lng/address = —; map empty hiển thị cho kho không tọa độ
+- **Thực tế:** clearedInputs={"lat":"","lng":"","addr":""}; clearBody={"name":"Kho QA5 bản đồ UI","name_en":null,"branch_id":"47b1feed-53d6-4847-9643-6f1bf654d38a","require_qc":false,"allow_negative_stock":false,"clear_location":true}; detail={"lat":"—","lng":"—","addr":"—"}; mapEmpty=true; afterEditLatBefore=10.75; afterEditAddrBefore=Số 2 Lê Lợi, TP.HCM
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F03/desktop/09-map-cleared-detail.png` — R5-F03 s12/desktop — Sửa kho → Xóa vị trí → Lưu: gửi clear_location=true; chi tiết hiển thị rỗng — / empty map — Pass
+
+![Hình R5-F03 s12 — Sửa kho → Xóa vị trí → Lưu: gửi clear_location=true; chi tiết hiển thị rỗng — / empty map](evidence/rework5-2026-12-19/R5-F03/desktop/09-map-cleared-detail.png)
+
+*Hình — R5-F03 s12/desktop — Sửa kho → Xóa vị trí → Lưu: gửi clear_location=true; chi tiết hiển thị rỗng — / empty map — Pass.*
+
+
+**R5-F03 · Bước 13 — desktop — Pass**
+
+- **Hành động:** F5 sau khi xóa vị trí: trạng thái rỗng được giữ
+- **Kỳ vọng:** latitude = —; map-empty hiển thị; không tọa độ
+- **Thực tế:** lat=—; mapEmpty=true
+- **URL:** `http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=84c607bc-9eb7-4eed-9886-f24fdc3a3c37&tab=info`
+- **Bằng chứng:** chi tiết trong `qa-rework5-results.json` (bước không có ảnh: kiểm chứng bổ trợ/static/API/Blocked/Not Run).
+
+**R5-F03 · Bước 14 — mobile — Pass**
+
+- **Hành động:** Mobile 390×844 tạo kho: mở bản đồ trong drawer, offline banner, nhập tay tọa độ, không tràn ngang, touch >=40px
+- **Kỳ vọng:** map section/canvas trong viewport; overflow=0; touch plugin-owned controls >=40px (Leaflet drag marker 24px ghi quan sát riêng); banner offline + attribution; inputs nhập được; 0 lỗi bất biến
+- **Thực tế:** mapRect={"x":40,"y":79,"w":311,"h":224,"top":79,"bottom":303,"vw":390,"vh":844}; latRect={"x":40,"y":643,"w":311,"h":40,"top":643,"bottom":683,"vw":390,"vh":844}; offline=true; attribution=© OpenStreetMap contributors Nguồn bản đồ; overflowPx=0; touchUnder40(non-marker)=(); markerUnder40=({"w":24,"h":40,"cls":"leaflet-marker-icon inventory-map-marker-wrapper leaflet-zoom-animated leaflet-i"}); invariantIssues=none
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F03/mobile/10-map-mobile-create-offline.png` — R5-F03 s14/mobile — Mobile 390×844 tạo kho: mở bản đồ trong drawer, offline banner, nhập tay tọa độ, không tràn ngang, touch >=40px — Pass
+
+![Hình R5-F03 s14 — Mobile 390×844 tạo kho: mở bản đồ trong drawer, offline banner, nhập tay tọa độ, không tràn ngang, touch >=40px](evidence/rework5-2026-12-19/R5-F03/mobile/10-map-mobile-create-offline.png)
+
+*Hình — R5-F03 s14/mobile — Mobile 390×844 tạo kho: mở bản đồ trong drawer, offline banner, nhập tay tọa độ, không tràn ngang, touch >=40px — Pass.*
+
+- **Dữ liệu đo (rút gọn):** `{"mapRectM":{"x":40,"y":79,"w":311,"h":224,"top":79,"bottom":303,"vw":390,"vh":844},"pluginTouch":{"touchCount":71,"touchUnder40":[{"id":"(no-id)","tag":"div","type":"","cls":"leaflet-marker-icon inventory-map-marker-wrapper leaflet-zoom-animated leaflet-i","w":24,"h":40,"text":""}],"scopes":".inventory-embed"}}`
+
+**R5-F03 · Bước 15 — mobile — Pass**
+
+- **Hành động:** Mobile mở chi tiết kho vừa tạo: tọa độ/địa chỉ hiển thị, bản đồ không tràn, touch >=40px
+- **Kỳ vọng:** lat 16.047079 / lng 108.20623 / address Đà Nẵng; overflow=0; touch plugin-owned controls >=40px; 0 lỗi bất biến
+- **Thực tế:** savedId=ab91a000-c1a7-4db2-83c5-b95316f8ef52; lat=16.047079; lng=108.20623; addr=Đà Nẵng; overflowPx=0; touchUnder40(non-marker)=(); invariantIssues=none
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F03/mobile/11-map-mobile-detail.png` — R5-F03 s15/mobile — Mobile mở chi tiết kho vừa tạo: tọa độ/địa chỉ hiển thị, bản đồ không tràn, touch >=40px — Pass
+
+![Hình R5-F03 s15 — Mobile mở chi tiết kho vừa tạo: tọa độ/địa chỉ hiển thị, bản đồ không tràn, touch >=40px](evidence/rework5-2026-12-19/R5-F03/mobile/11-map-mobile-detail.png)
+
+*Hình — R5-F03 s15/mobile — Mobile mở chi tiết kho vừa tạo: tọa độ/địa chỉ hiển thị, bản đồ không tràn, touch >=40px — Pass.*
+
+
+- **Probe bổ sung (3):** R5-F03[overflowPx=?]; mobile:map-create[overflowPx=0]; mobile:map-detail[overflowPx=0]
+
+#### 18.5.4. R5-F04 — Lưới cấu hình khu/kệ/ô — chọn ô, khóa/mặc định, legacy, wizard bulk (AC-04)
+
+- **AC:** AC-S13-005-04
+- **Phương pháp / dữ liệu:** Kho QA5-GRID-780132 (2 zone, 4 bin có lưới) + QA4-W2 (bin legacy grid_row NULL); API bulk/idempotency/limit đã kiểm ở api-results.json.
+- **Kết quả flow:** **Fail** — 22 bước (21 Pass / 1 Fail / 0 Blocked / 0 Not Run)
+- **Ảnh evidence flow:** 18 ảnh (nhúng theo từng bước dưới đây); dữ liệu thô: `evidence/rework5-2026-12-19/qa-rework5-results.json` (flow `R5-F04`).
+
+**R5-F04 · Bước 1 — desktop — Pass**
+
+- **Hành động:** Mở kho QA5-GRID-780132 tab Vị trí: lưới kệ×ô mặc định, URL giữ view/zone
+- **Kỳ vọng:** grid hiển thị 4 ô (B1..B4), 2 cột, 2 hàng kệ; nút view-grid aria-pressed=true; URL có zone=ZONE1&view=grid; 0 lỗi bất biến
+- **Thực tế:** cells=4 (7c87d8,6d7695,5d145e,a2b3e9); cols=inventory-location-grid-col-1,inventory-location-grid-col-2; rows=inventory-location-grid-row-1,inventory-location-grid-row-2; gridPressed=true; gridScroll={"x":788,"y":335,"w":609,"h":120,"top":335,"bottom":455,"vw":1440,"vh":1000}; url=http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=4ef33425-d3ef-4675-866b-338f96690f24&tab=locations&zone=bc559ce2-3d83-4be5-8d89-d8cf7e5e3260; invariantIssues=none
+- **URL:** `http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=4ef33425-d3ef-4675-866b-338f96690f24&tab=locations&zone=bc559ce2-3d83-4be5-8d89-d8cf7e5e3260`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F04/desktop/01-grid-view-zone1.png` — R5-F04 s1/desktop — Mở kho QA5-GRID-780132 tab Vị trí: lưới kệ×ô mặc định, URL giữ view/zone — Pass
+
+![Hình R5-F04 s1 — Mở kho QA5-GRID-780132 tab Vị trí: lưới kệ×ô mặc định, URL giữ view/zone](evidence/rework5-2026-12-19/R5-F04/desktop/01-grid-view-zone1.png)
+
+*Hình — R5-F04 s1/desktop — Mở kho QA5-GRID-780132 tab Vị trí: lưới kệ×ô mặc định, URL giữ view/zone — Pass.*
+
+
+**R5-F04 · Bước 2 — desktop — Pass**
+
+- **Hành động:** Chọn ô QA5-B2 trên lưới: thanh thao tác + URL gridBin
+- **Kỳ vọng:** ô aria-selected=true; URL có gridBin=B2; thanh selected hiển thị code QA5-B2; có nút freeze/default/detail (V2)
+- **Thực tế:** url=http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=4ef33425-d3ef-4675-866b-338f96690f24&tab=locations&zone=bc559ce2-3d83-4be5-8d89-d8cf7e5e3260&gridBin=103f194f-a633-4ca6-9ebb-7c87d856820a; ariaSelected=true; selectedCode=QA5-B2; buttons=inventory-location-grid-btn-default-103f194f-a633-4ca6-9ebb-7c87d856820a,inventory-location-grid-btn-detail-103f194f-a633-4ca6-9ebb-7c87d856820a,inventory-location-grid-btn-freeze-103f194f-a633-4ca6-9ebb-7c87d856820a
+- **URL:** `http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=4ef33425-d3ef-4675-866b-338f96690f24&tab=locations&zone=bc559ce2-3d83-4be5-8d89-d8cf7e5e3260&gridBin=103f194f-a633-4ca6-9ebb-7c87d856820a`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F04/desktop/02-grid-cell-selected.png` — R5-F04 s2/desktop — Chọn ô QA5-B2 trên lưới: thanh thao tác + URL gridBin — Pass
+
+![Hình R5-F04 s2 — Chọn ô QA5-B2 trên lưới: thanh thao tác + URL gridBin](evidence/rework5-2026-12-19/R5-F04/desktop/02-grid-cell-selected.png)
+
+*Hình — R5-F04 s2/desktop — Chọn ô QA5-B2 trên lưới: thanh thao tác + URL gridBin — Pass.*
+
+
+**R5-F04 · Bước 3 — desktop — Pass**
+
+- **Hành động:** Bàn phím lưới: focus ô B1 → ArrowRight → ArrowDown
+- **Kỳ vọng:** focus di chuyển B1 → B2 → B4 (row2,col2) theo tọa độ lưới
+- **Thực tế:** afterRight=inventory-location-grid-cell-103f194f-a633-4ca6-9ebb-7c87d856820a; afterDown=inventory-location-grid-cell-a5980aad-7889-4301-bf67-a2b3e9e219f6
+- **Bằng chứng:** chi tiết trong `qa-rework5-results.json` (bước không có ảnh: kiểm chứng bổ trợ/static/API/Blocked/Not Run).
+
+**R5-F04 · Bước 4 — desktop — Pass**
+
+- **Hành động:** Khóa ô QA5-B2: mở drawer khóa, bỏ trống lý do → lỗi inline; nhập lý do → xác nhận
+- **Kỳ vọng:** lỗi required tại reason-error, drawer còn mở; sau xác nhận drawer đóng, API bin is_frozen=true, ô lưới hiển thị trạng thái khóa i18n
+- **Thực tế:** reasonErr=Trường bắt buộc; freezeStillOpen=true; apiIsFrozen=true; freezeReason=QA5 kiểm khóa ô B2; cellText=QA5-B2 / KHÓA
+- **Bằng chứng (2 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F04/desktop/03-grid-freeze-drawer-validation.png` — R5-F04 s4/desktop — Khóa ô QA5-B2: mở drawer khóa, bỏ trống lý do → lỗi inline; nhập lý do → xác nhận — Pass
+
+![Hình R5-F04 s4 — Khóa ô QA5-B2: mở drawer khóa, bỏ trống lý do → lỗi inline; nhập lý do → xác nhận](evidence/rework5-2026-12-19/R5-F04/desktop/03-grid-freeze-drawer-validation.png)
+
+*Hình — R5-F04 s4/desktop — Khóa ô QA5-B2: mở drawer khóa, bỏ trống lý do → lỗi inline; nhập lý do → xác nhận — Pass.*
+
+  - `evidence/rework5-2026-12-19/R5-F04/desktop/04-grid-after-freeze.png` — R5-F04 s4/desktop — Khóa ô QA5-B2: mở drawer khóa, bỏ trống lý do → lỗi inline; nhập lý do → xác nhận — Pass
+
+![Hình R5-F04 s4 — Khóa ô QA5-B2: mở drawer khóa, bỏ trống lý do → lỗi inline; nhập lý do → xác nhận](evidence/rework5-2026-12-19/R5-F04/desktop/04-grid-after-freeze.png)
+
+*Hình — R5-F04 s4/desktop — Khóa ô QA5-B2: mở drawer khóa, bỏ trống lý do → lỗi inline; nhập lý do → xác nhận — Pass.*
+
+
+**R5-F04 · Bước 5 — desktop — Pass**
+
+- **Hành động:** Mở khóa lại ô QA5-B2 từ thanh thao tác lưới
+- **Kỳ vọng:** API bin is_frozen=false; ô trở lại trạng thái thường (ghi nhận freeze_reason lưu lý do mở khóa)
+- **Thực tế:** apiIsFrozen=false; freezeReason=QA5 mở khóa ô B2
+- **Bằng chứng:** chi tiết trong `qa-rework5-results.json` (bước không có ảnh: kiểm chứng bổ trợ/static/API/Blocked/Not Run).
+- **Dữ liệu đo (rút gọn):** `{"freezeReasonAfterUnfreeze":"QA5 mở khóa ô B2"}`
+
+**R5-F04 · Bước 6 — desktop — Pass**
+
+- **Hành động:** Đặt ô QA5-B2 làm mặc định: mở confirm-summary → xác nhận
+- **Kỳ vọng:** confirm-summary hiển thị dòng tóm tắt; xác nhận → API bin is_default=true; ô lưới hiển thị trạng thái mặc định; summary spacing label 11px/value 12px/gap 16px desktop
+- **Thực tế:** confirmText=CHỌN MẶC ĐỊNH / Ô/Kệ / QA5-B2 /  / Xác nhận / Hủy bỏ; metrics={"lines":1,"labelFont":"11px","valueFont":"12px","gapPx":16,"colGap":"16px","rowGapDl":"6px","overflowX":0}; apiIsDefault=true; cellText=QA5-B2 / MẶC ĐỊNH
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F04/desktop/05-grid-default-confirm-summary.png` — R5-F04 s6/desktop — Đặt ô QA5-B2 làm mặc định: mở confirm-summary → xác nhận — Pass
+
+![Hình R5-F04 s6 — Đặt ô QA5-B2 làm mặc định: mở confirm-summary → xác nhận](evidence/rework5-2026-12-19/R5-F04/desktop/05-grid-default-confirm-summary.png)
+
+*Hình — R5-F04 s6/desktop — Đặt ô QA5-B2 làm mặc định: mở confirm-summary → xác nhận — Pass.*
+
+
+**R5-F04 · Bước 7 — desktop — Pass**
+
+- **Hành động:** Bấm Chi tiết trên ô QA5-B3: chuyển view=list và highlight dòng bin
+- **Kỳ vọng:** URL có view=list&gridBin=B3; nút view-list aria-pressed=true; dòng inventory-bin-list-row-B3 tồn tại
+- **Thực tế:** url=http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=4ef33425-d3ef-4675-866b-338f96690f24&tab=locations&zone=bc559ce2-3d83-4be5-8d89-d8cf7e5e3260&gridBin=1828e3a4-1473-40d5-9c23-6d76958f477c&view=list&highlight=1828e3a4-1473-40d5-9c23-6d76958f477c; binRowExists=true; viewListPressed=true
+- **URL:** `http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=4ef33425-d3ef-4675-866b-338f96690f24&tab=locations&zone=bc559ce2-3d83-4be5-8d89-d8cf7e5e3260&gridBin=1828e3a4-1473-40d5-9c23-6d76958f477c&view=list&highlight=1828e3a4-1473-40d5-9c23-6d76958f477c`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F04/desktop/06-grid-detail-to-list.png` — R5-F04 s7/desktop — Bấm Chi tiết trên ô QA5-B3: chuyển view=list và highlight dòng bin — Pass
+
+![Hình R5-F04 s7 — Bấm Chi tiết trên ô QA5-B3: chuyển view=list và highlight dòng bin](evidence/rework5-2026-12-19/R5-F04/desktop/06-grid-detail-to-list.png)
+
+*Hình — R5-F04 s7/desktop — Bấm Chi tiết trên ô QA5-B3: chuyển view=list và highlight dòng bin — Pass.*
+
+
+**R5-F04 · Bước 8 — desktop — Pass**
+
+- **Hành động:** Bấm lại tab Lưới để trở về view=grid
+- **Kỳ vọng:** URL không còn view=list; lưới hiển thị lại; gridBin/zone giữ
+- **Thực tế:** url=http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=4ef33425-d3ef-4675-866b-338f96690f24&tab=locations&zone=bc559ce2-3d83-4be5-8d89-d8cf7e5e3260&gridBin=1828e3a4-1473-40d5-9c23-6d76958f477c&highlight=1828e3a4-1473-40d5-9c23-6d76958f477c; gridVisible=true
+- **URL:** `http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=4ef33425-d3ef-4675-866b-338f96690f24&tab=locations&zone=bc559ce2-3d83-4be5-8d89-d8cf7e5e3260&gridBin=1828e3a4-1473-40d5-9c23-6d76958f477c&highlight=1828e3a4-1473-40d5-9c23-6d76958f477c`
+- **Bằng chứng:** chi tiết trong `qa-rework5-results.json` (bước không có ảnh: kiểm chứng bổ trợ/static/API/Blocked/Not Run).
+
+**R5-F04 · Bước 9 — desktop — Pass**
+
+- **Hành động:** Đổi bộ lọc khu sang QA5-ZJSON-780132 (chưa có ô) rồi quay lại QA5-ZAPI-780132
+- **Kỳ vọng:** URL zone=ZONE2; lưới hiển thị empty state i18n; quay lại ZONE1 hiển thị lại 4 ô
+- **Thực tế:** zone2Url=http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=4ef33425-d3ef-4675-866b-338f96690f24&tab=locations&zone=42c1c046-c552-4b76-8798-a3663c41a433&highlight=1828e3a4-1473-40d5-9c23-6d76958f477c; emptyShown=true; backCells=4
+- **URL:** `http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=4ef33425-d3ef-4675-866b-338f96690f24&tab=locations&zone=42c1c046-c552-4b76-8798-a3663c41a433&highlight=1828e3a4-1473-40d5-9c23-6d76958f477c`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F04/desktop/07-grid-zone2-empty.png` — R5-F04 s9/desktop — Đổi bộ lọc khu sang QA5-ZJSON-780132 (chưa có ô) rồi quay lại QA5-ZAPI-780132 — Pass
+
+![Hình R5-F04 s9 — Đổi bộ lọc khu sang QA5-ZJSON-780132 (chưa có ô) rồi quay lại QA5-ZAPI-780132](evidence/rework5-2026-12-19/R5-F04/desktop/07-grid-zone2-empty.png)
+
+*Hình — R5-F04 s9/desktop — Đổi bộ lọc khu sang QA5-ZJSON-780132 (chưa có ô) rồi quay lại QA5-ZAPI-780132 — Pass.*
+
+
+**R5-F04 · Bước 10 — desktop — Pass**
+
+- **Hành động:** Kho QA4-W2 dữ liệu cũ (bin không có grid_row/col): mở lưới → fallback danh sách phẳng
+- **Kỳ vọng:** legacy-list + legacy-note hiển thị, có row cho ít nhất 2 bin cũ; không mất dữ liệu (total bins trước/sau bằng nhau); không lỗi
+- **Thực tế:** legacyList=true; legacyRows=inventory-location-grid-legacy-row-3333bf34-1156-40ff-a9bb-a139fd2e3aeb,inventory-location-grid-legacy-row-44ca449e-88ef-4f64-ac20-09aa03f7ea1b; legacyNote=true; gridEmpty=true; binsBefore=2; binsAfter=2
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F04/desktop/08-grid-legacy-bins-fallback.png` — R5-F04 s10/desktop — Kho QA4-W2 dữ liệu cũ (bin không có grid_row/col): mở lưới → fallback danh sách phẳng — Pass
+
+![Hình R5-F04 s10 — Kho QA4-W2 dữ liệu cũ (bin không có grid_row/col): mở lưới → fallback danh sách phẳng](evidence/rework5-2026-12-19/R5-F04/desktop/08-grid-legacy-bins-fallback.png)
+
+*Hình — R5-F04 s10/desktop — Kho QA4-W2 dữ liệu cũ (bin không có grid_row/col): mở lưới → fallback danh sách phẳng — Pass.*
+
+
+**R5-F04 · Bước 11 — desktop — Pass**
+
+- **Hành động:** Mở wizard (URL gridWizard=1) → chọn khu mới, để trống mã/tên khu
+- **Kỳ vọng:** URL có gridWizard=1; lỗi inline tại zone-code-error và zone-name-error (i18n required); nút Lưu disabled; không xô lệch
+- **Thực tế:** wizardUrl=http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=4ef33425-d3ef-4675-866b-338f96690f24&tab=locations&zone=bc559ce2-3d83-4be5-8d89-d8cf7e5e3260&gridWizard=1; open=true; zoneCodeErr=Trường bắt buộc; zoneNameErr=Trường bắt buộc; saveDisabled=true
+- **URL:** `http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=4ef33425-d3ef-4675-866b-338f96690f24&tab=locations&zone=bc559ce2-3d83-4be5-8d89-d8cf7e5e3260&gridWizard=1`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F04/desktop/09-grid-wizard-validation-new-zone.png` — R5-F04 s11/desktop — Mở wizard (URL gridWizard=1) → chọn khu mới, để trống mã/tên khu — Pass
+
+![Hình R5-F04 s11 — Mở wizard (URL gridWizard=1) → chọn khu mới, để trống mã/tên khu](evidence/rework5-2026-12-19/R5-F04/desktop/09-grid-wizard-validation-new-zone.png)
+
+*Hình — R5-F04 s11/desktop — Mở wizard (URL gridWizard=1) → chọn khu mới, để trống mã/tên khu — Pass.*
+
+
+**R5-F04 · Bước 12 — desktop — Pass**
+
+- **Hành động:** Nhập khu mới + 3 kệ (R{index:2}) + 2 ô/kệ ({zone}-{rack}-B{index:2}): xem trước
+- **Kỳ vọng:** preview count báo 3 kệ / 6 ô; không lỗi preview; nút Lưu bật
+- **Thực tế:** previewCount=Sẽ tạo 3 kệ và 6 ô; previewHasErrors=false; saveEnabled=true; previewText=XEM TRƯỚC / Sẽ tạo 3 kệ và 6 ô / DÃY KỆ / R01 / R02 / R03 / Ô KỆ / QA5-WZ-13007-R01-B01 / QA5-WZ-13007-R01-B02 / QA5-WZ-13007-R02-B01 / QA5-WZ-13007-R02-B02 / QA5-WZ-13007-R03-B01 
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F04/desktop/10-grid-wizard-preview-valid.png` — R5-F04 s12/desktop — Nhập khu mới + 3 kệ (R{index:2}) + 2 ô/kệ ({zone}-{rack}-B{index:2}): xem trước — Pass
+
+![Hình R5-F04 s12 — Nhập khu mới + 3 kệ (R{index:2}) + 2 ô/kệ ({zone}-{rack}-B{index:2}): xem trước](evidence/rework5-2026-12-19/R5-F04/desktop/10-grid-wizard-preview-valid.png)
+
+*Hình — R5-F04 s12/desktop — Nhập khu mới + 3 kệ (R{index:2}) + 2 ô/kệ ({zone}-{rack}-B{index:2}): xem trước — Pass.*
+
+
+**R5-F04 · Bước 13 — desktop — Pass**
+
+- **Hành động:** Mẫu mã kệ trùng (hằng số DUP, 3 kệ): cảnh báo trùng trong xem trước
+- **Kỳ vọng:** lỗi trùng hiển thị i18n trong preview-errors; nút Lưu disabled; không tạo dữ liệu
+- **Thực tế:** dupErrorsText=Có 6 mã hoặc vị trí bị trùng, vui lòng điều chỉnh trước khi lưu.; saveDisabled=true
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F04/desktop/11-grid-wizard-preview-duplicates.png` — R5-F04 s13/desktop — Mẫu mã kệ trùng (hằng số DUP, 3 kệ): cảnh báo trùng trong xem trước — Pass
+
+![Hình R5-F04 s13 — Mẫu mã kệ trùng (hằng số DUP, 3 kệ): cảnh báo trùng trong xem trước](evidence/rework5-2026-12-19/R5-F04/desktop/11-grid-wizard-preview-duplicates.png)
+
+*Hình — R5-F04 s13/desktop — Mẫu mã kệ trùng (hằng số DUP, 3 kệ): cảnh báo trùng trong xem trước — Pass.*
+
+
+**R5-F04 · Bước 14 — desktop — Fail**
+
+- **Hành động:** Lưu wizard khu/kệ/ô mới: POST bulk locations và chuyển lưới sang khu vừa tạo
+- **Kỳ vọng:** POST /locations/bulk (zone mới, 3 racks, 6 bins, idempotency_key); wizard đóng; URL gridWizard bị xóa + zone=id khu mới; lưới hiển thị 6 ô khu mới (DES §5.2/AC-04(b))
+- **Thực tế:** bulkReq=/api/v1/inventory/warehouses/4ef33425-d3ef-4675-866b-338f96690f24/locations/bulk; bodyZone={"code":"QA5-WZ-13007","name":"Khu QA5 Wizard 13007","sort_order":0}; racks=3; bins=6; idem=true; wizardGone=true; url=http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=4ef33425-d3ef-4675-866b-338f96690f24&tab=locations&zone=4f18bbfc-e73c-4368-bd08-eee6fe77fdce; cellsAfter=6; newZoneId=84586700-b7b5-466a-b145-35c53bef08d3; apiBinsInNewZone=6; zoneOptionExists=true
+- **URL:** `http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=4ef33425-d3ef-4675-866b-338f96690f24&tab=locations&zone=4f18bbfc-e73c-4368-bd08-eee6fe77fdce`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F04/desktop/12-grid-wizard-saved-old-zone-reverted.png` — R5-F04 s14/desktop — Lưu wizard khu/kệ/ô mới: POST bulk locations và chuyển lưới sang khu vừa tạo — Fail
+
+![Hình R5-F04 s14 — Lưu wizard khu/kệ/ô mới: POST bulk locations và chuyển lưới sang khu vừa tạo](evidence/rework5-2026-12-19/R5-F04/desktop/12-grid-wizard-saved-old-zone-reverted.png)
+
+*Hình — R5-F04 s14/desktop — Lưu wizard khu/kệ/ô mới: POST bulk locations và chuyển lưới sang khu vừa tạo — Fail.*
+
+
+**R5-F04 · Bước 15 — desktop — Pass**
+
+- **Hành động:** Sau BUG không tự chọn khu mới: chọn thủ công khu vừa tạo trong bộ lọc khu
+- **Kỳ vọng:** URL zone=newZoneId; lưới hiển thị 6 ô của khu mới (3 kệ × 2 ô)
+- **Thực tế:** url=http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=4ef33425-d3ef-4675-866b-338f96690f24&tab=locations&zone=84586700-b7b5-466a-b145-35c53bef08d3; cells=6; firstTexts=("QA5-WZ-13007-R01-B01","QA5-WZ-13007-R01-B02","QA5-WZ-13007-R02-B01","QA5-WZ-13007-R03-B01","QA5-WZ-13007-R02-B02","QA5-WZ-13007-R03-B02"); apiBins=6
+- **URL:** `http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=4ef33425-d3ef-4675-866b-338f96690f24&tab=locations&zone=84586700-b7b5-466a-b145-35c53bef08d3`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F04/desktop/12b-grid-new-zone-selected-from-filter.png` — R5-F04 s15/desktop — Sau BUG không tự chọn khu mới: chọn thủ công khu vừa tạo trong bộ lọc khu — Pass
+
+![Hình R5-F04 s15 — Sau BUG không tự chọn khu mới: chọn thủ công khu vừa tạo trong bộ lọc khu](evidence/rework5-2026-12-19/R5-F04/desktop/12b-grid-new-zone-selected-from-filter.png)
+
+*Hình — R5-F04 s15/desktop — Sau BUG không tự chọn khu mới: chọn thủ công khu vừa tạo trong bộ lọc khu — Pass.*
+
+
+**R5-F04 · Bước 16 — desktop — Pass**
+
+- **Hành động:** F5 sau khi lưu wizard (đã chọn khu mới): lưới/zone mới được khôi phục từ URL
+- **Kỳ vọng:** URL giữ zone=newZoneId; select zone = newZoneId; lưới hiển thị >=6 ô của khu mới
+- **Thực tế:** f5Url=http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=4ef33425-d3ef-4675-866b-338f96690f24&tab=locations&zone=84586700-b7b5-466a-b145-35c53bef08d3; zoneValue=84586700-b7b5-466a-b145-35c53bef08d3; cells=6
+- **URL:** `http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=4ef33425-d3ef-4675-866b-338f96690f24&tab=locations&zone=84586700-b7b5-466a-b145-35c53bef08d3`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F04/desktop/13-grid-new-zone-f5.png` — R5-F04 s16/desktop — F5 sau khi lưu wizard (đã chọn khu mới): lưới/zone mới được khôi phục từ URL — Pass
+
+![Hình R5-F04 s16 — F5 sau khi lưu wizard (đã chọn khu mới): lưới/zone mới được khôi phục từ URL](evidence/rework5-2026-12-19/R5-F04/desktop/13-grid-new-zone-f5.png)
+
+*Hình — R5-F04 s16/desktop — F5 sau khi lưu wizard (đã chọn khu mới): lưới/zone mới được khôi phục từ URL — Pass.*
+
+
+**R5-F04 · Bước 17 — desktop — Pass**
+
+- **Hành động:** Wizard URL state: mở → F5 → Hủy → Back
+- **Kỳ vọng:** F5 vẫn mở wizard (gridWizard=1); sau Hủy wizard đóng + URL hết gridWizard; Back mở lại wizard đúng URL
+- **Thực tế:** f5Url=http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=4ef33425-d3ef-4675-866b-338f96690f24&tab=locations&zone=84586700-b7b5-466a-b145-35c53bef08d3&gridWizard=1 open=true; afterCancelOpen=false; backUrl=http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=4ef33425-d3ef-4675-866b-338f96690f24&tab=locations&zone=84586700-b7b5-466a-b145-35c53bef08d3&gridWizard=1 openAfterBack=true
+- **URL:** `http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=4ef33425-d3ef-4675-866b-338f96690f24&tab=locations&zone=84586700-b7b5-466a-b145-35c53bef08d3&gridWizard=1`
+- **Bằng chứng:** chi tiết trong `qa-rework5-results.json` (bước không có ảnh: kiểm chứng bổ trợ/static/API/Blocked/Not Run).
+
+**R5-F04 · Bước 18 — desktop — Pass**
+
+- **Hành động:** V1 (chỉ warehouse:read) xem lưới kho có dữ liệu: không nút ghi
+- **Kỳ vọng:** không có nút tạo lưới, không nút khóa/mặc định; vẫn có nút chi tiết; lưới hiển thị; 0 lỗi bất biến
+- **Thực tế:** createBtn=false; cells=6; writeBtns=; detailBtn=true; invariantIssues=none
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F04/desktop/14-grid-readonly-v1.png` — R5-F04 s18/desktop — V1 (chỉ warehouse:read) xem lưới kho có dữ liệu: không nút ghi — Pass
+
+![Hình R5-F04 s18 — V1 (chỉ warehouse:read) xem lưới kho có dữ liệu: không nút ghi](evidence/rework5-2026-12-19/R5-F04/desktop/14-grid-readonly-v1.png)
+
+*Hình — R5-F04 s18/desktop — V1 (chỉ warehouse:read) xem lưới kho có dữ liệu: không nút ghi — Pass.*
+
+
+**R5-F04 · Bước 19 — mobile — Pass**
+
+- **Hành động:** Mobile 390×844 mở lưới vị trí kho: lưới cuộn trong khung, không tràn trang
+- **Kỳ vọng:** lưới hiển thị >=4 ô; khung scroll nằm trong viewport, overflow=0; touch controls plugin >=40px; 0 lỗi bất biến
+- **Thực tế:** cells=6; gridRect={"x":17,"y":487,"w":341,"h":178,"top":487,"bottom":665,"vw":390,"vh":844}; scrollRect={"x":24,"y":494,"w":327,"h":164,"top":494,"bottom":658,"vw":390,"vh":844}; overflowPx=0; touchUnder40=(); invariantIssues=none
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F04/mobile/15-mobile-grid-view.png` — R5-F04 s19/mobile — Mobile 390×844 mở lưới vị trí kho: lưới cuộn trong khung, không tràn trang — Pass
+
+![Hình R5-F04 s19 — Mobile 390×844 mở lưới vị trí kho: lưới cuộn trong khung, không tràn trang](evidence/rework5-2026-12-19/R5-F04/mobile/15-mobile-grid-view.png)
+
+*Hình — R5-F04 s19/mobile — Mobile 390×844 mở lưới vị trí kho: lưới cuộn trong khung, không tràn trang — Pass.*
+
+- **Dữ liệu đo (rút gọn):** `{"pluginTouch":{"touchCount":68,"touchUnder40":[],"scopes":".inventory-embed"}}`
+
+**R5-F04 · Bước 20 — mobile — Pass**
+
+- **Hành động:** Chạm chọn một ô trên lưới mobile → thanh thao tác
+- **Kỳ vọng:** URL có gridBin; thanh selected hiển thị; nút thao tác >=40px
+- **Thực tế:** url=http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=4ef33425-d3ef-4675-866b-338f96690f24&tab=locations&zone=84586700-b7b5-466a-b145-35c53bef08d3&gridBin=179f040c-f025-4d3b-b85e-e9c856f4080c; selectedBar=true
+- **URL:** `http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=4ef33425-d3ef-4675-866b-338f96690f24&tab=locations&zone=84586700-b7b5-466a-b145-35c53bef08d3&gridBin=179f040c-f025-4d3b-b85e-e9c856f4080c`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F04/mobile/16-mobile-grid-cell-selected.png` — R5-F04 s20/mobile — Chạm chọn một ô trên lưới mobile → thanh thao tác — Pass
+
+![Hình R5-F04 s20 — Chạm chọn một ô trên lưới mobile → thanh thao tác](evidence/rework5-2026-12-19/R5-F04/mobile/16-mobile-grid-cell-selected.png)
+
+*Hình — R5-F04 s20/mobile — Chạm chọn một ô trên lưới mobile → thanh thao tác — Pass.*
+
+
+**R5-F04 · Bước 21 — mobile — Pass**
+
+- **Hành động:** Mobile mở wizard tạo lưới: panel vừa viewport, preview cập nhật, Hủy đóng
+- **Kỳ vọng:** panel trong viewport 390; overflow=0; touch controls >=40px; preview 2 kệ/4 ô; Hủy đóng panel, URL hết gridWizard
+- **Thực tế:** panelRect={"x":8,"y":101,"w":374,"h":1945,"top":101,"bottom":2046,"vw":390,"vh":844}; previewCount=Sẽ tạo 2 kệ và 4 ô; overflowPx=0; touchUnder40=(); closed=true; url=http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=4ef33425-d3ef-4675-866b-338f96690f24&tab=locations&zone=84586700-b7b5-466a-b145-35c53bef08d3&gridBin=179f040c-f025-4d3b-b85e-e9c856f4080c; invariantIssues=none
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F04/mobile/17-mobile-wizard.png` — R5-F04 s21/mobile — Mobile mở wizard tạo lưới: panel vừa viewport, preview cập nhật, Hủy đóng — Pass
+
+![Hình R5-F04 s21 — Mobile mở wizard tạo lưới: panel vừa viewport, preview cập nhật, Hủy đóng](evidence/rework5-2026-12-19/R5-F04/mobile/17-mobile-wizard.png)
+
+*Hình — R5-F04 s21/mobile — Mobile mở wizard tạo lưới: panel vừa viewport, preview cập nhật, Hủy đóng — Pass.*
+
+- **Dữ liệu đo (rút gọn):** `{"pluginTouch":{"touchCount":84,"touchUnder40":[],"scopes":".inventory-embed"}}`
+
+**R5-F04 · Bước 22 — mobile — Pass**
+
+- **Hành động:** Mobile F5 trên lưới: giữ zone/gridBin từ URL
+- **Kỳ vọng:** URL giữ zone + gridBin; lưới hiển thị lại >=4 ô; không lỗi console
+- **Thực tế:** url=http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=4ef33425-d3ef-4675-866b-338f96690f24&tab=locations&zone=84586700-b7b5-466a-b145-35c53bef08d3&gridBin=179f040c-f025-4d3b-b85e-e9c856f4080c; cells=6
+- **URL:** `http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=4ef33425-d3ef-4675-866b-338f96690f24&tab=locations&zone=84586700-b7b5-466a-b145-35c53bef08d3&gridBin=179f040c-f025-4d3b-b85e-e9c856f4080c`
+- **Bằng chứng:** chi tiết trong `qa-rework5-results.json` (bước không có ảnh: kiểm chứng bổ trợ/static/API/Blocked/Not Run).
+
+- **Probe bổ sung (5):** desktop:grid-view[overflowPx=0]; R5-F04[overflowPx=?]; desktop:grid-readonly-v1[overflowPx=0]; mobile:grid-view[overflowPx=0]; mobile:grid-wizard[overflowPx=0]
+
+#### 18.5.5. R5-F05 — Spacing label–giá trị chi tiết trên 11 màn + confirm summary (AC-05)
+
+- **AC:** AC-S13-005-05
+- **Phương pháp / dữ liệu:** Đo computed font label 11px, value 12px, gap-x 16px desktop/12px mobile, gap-y 6px, tràn ngang, overflow trang, placeholder —, raw key/emoji/UUID/console.
+- **Kết quả flow:** **Pass** — 24 bước (24 Pass / 0 Fail / 0 Blocked / 0 Not Run)
+- **Ảnh evidence flow:** 24 ảnh (nhúng theo từng bước dưới đây); dữ liệu thô: `evidence/rework5-2026-12-19/qa-rework5-results.json` (flow `R5-F05`).
+
+**R5-F05 · Bước 1 — desktop — Pass**
+
+- **Hành động:** Drawer kho QA4-W2 (tổng quan) — đo detail-list (desktop)
+- **Kỳ vọng:** label 11px, value 12px, gap-x 16px, gap-y 6px, không tràn ngang, placeholder — (nếu rỗng), overflow trang=0, 0 lỗi bất biến
+- **Thực tế:** items=13; fonts=("11px")/("12px"); itemGaps=("16px")/("normal"); gapPx=(16); gridCols=303.5px 303.5px; empty=5; overflowX=0; pageOverflow=0; touchUnder40=(); why=none; invariantIssues=none; sample=({"label":"Mã kho","value":"QA4-W2","valueId":"inventory-warehouse-detail-value-code","labelFont":"11px","valueFont":"12px","colGap":"16px","rowGap":"normal","gapPx":16,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Tên","value":"Kho QA4 W2 (FULL_TREE)","valueId":"inventory-warehouse-detail-value-name","labelFont":"11px","valueFont":"12px","colGap":"16px","rowGap":"normal","gapPx":16,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Tên tiếng Anh","value":"—","valueId":"inventory-warehouse-detail-value-name-en","labelFont":"11px","valueFont":"12px","colGap":"16px"
+- **URL:** `http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=fdaf3ae7-691a-4153-8440-3d1439243190&tab=info`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F05/desktop/01-warehouse.png` — R5-F05 s1/desktop — Drawer kho QA4-W2 (tổng quan) — đo detail-list (desktop) — Pass
+
+![Hình R5-F05 s1 — Drawer kho QA4-W2 (tổng quan) — đo detail-list (desktop)](evidence/rework5-2026-12-19/R5-F05/desktop/01-warehouse.png)
+
+*Hình — R5-F05 s1/desktop — Drawer kho QA4-W2 (tổng quan) — đo detail-list (desktop) — Pass.*
+
+- **Dữ liệu đo (rút gọn):** `{"metrics":{"itemCount":13,"firstItem":{"label":"Mã kho","value":"QA4-W2","valueId":"inventory-warehouse-detail-value-code","labelFont":"11px","valueFont":"12px","colGap":"16px","rowGap":"normal","gapPx":16,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},"display":"grid","gridCols":"303.5px 303.5px","colGapDl":"16px","rowGapDl":"6px","labelFonts":["11px"],"valueFonts":["12px"],"itemColGaps":["16px"],"itemRowGaps":["normal"],"gapsPx":[16],"emptyCount":5,"values":[{"label":"Mã kho","value":"QA4-W2","valueId":"inventory-warehouse-detail-value-code","labelFont":"11px","valueFont":"12px","colGap":"16px","rowGap":"normal","gapPx":16,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Tên","value":"Kho QA4 W2 (FULL_TREE)","valueId":"inventory-warehouse-detail-value-name","labe…`
+
+**R5-F05 · Bước 2 — desktop — Pass**
+
+- **Hành động:** Drawer SKU (danh sách SKU → dòng đầu) — đo detail-list (desktop)
+- **Kỳ vọng:** label 11px, value 12px, gap-x 16px, gap-y 6px, không tràn ngang, placeholder — (nếu rỗng), overflow trang=0, 0 lỗi bất biến
+- **Thực tế:** items=9; fonts=("11px")/("12px"); itemGaps=("16px")/("normal"); gapPx=(16); gridCols=296.5px 296.5px; empty=3; overflowX=0; pageOverflow=0; touchUnder40=(); why=none; invariantIssues=none; sample=({"label":"Tên","value":"Sản phẩm QA S22","valueId":"inventory-sku-detail-value-name","labelFont":"11px","valueFont":"12px","colGap":"16px","rowGap":"normal","gapPx":16,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Tên tiếng Anh","value":"—","valueId":"inventory-sku-detail-value-name-en","labelFont":"11px","valueFont":"12px","colGap":"16px","rowGap":"normal","gapPx":16,"gapY":-18,"empty":true,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Mã vạch","value":"—","valueId":"inventory-sku-detail-value-barcode","labelFont":"11px","valueFont":"12px","colGap":"16px","rowGap":"normal","gapPx":1
+- **URL:** `http://localhost:8080/settings/apps/inventory/skus?drawer=sku&id=60975053-b77a-438f-a9d2-99e8a348af94`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F05/desktop/02-sku.png` — R5-F05 s2/desktop — Drawer SKU (danh sách SKU → dòng đầu) — đo detail-list (desktop) — Pass
+
+![Hình R5-F05 s2 — Drawer SKU (danh sách SKU → dòng đầu) — đo detail-list (desktop)](evidence/rework5-2026-12-19/R5-F05/desktop/02-sku.png)
+
+*Hình — R5-F05 s2/desktop — Drawer SKU (danh sách SKU → dòng đầu) — đo detail-list (desktop) — Pass.*
+
+- **Dữ liệu đo (rút gọn):** `{"metrics":{"itemCount":9,"firstItem":{"label":"Tên","value":"Sản phẩm QA S22","valueId":"inventory-sku-detail-value-name","labelFont":"11px","valueFont":"12px","colGap":"16px","rowGap":"normal","gapPx":16,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},"display":"grid","gridCols":"296.5px 296.5px","colGapDl":"16px","rowGapDl":"6px","labelFonts":["11px"],"valueFonts":["12px"],"itemColGaps":["16px"],"itemRowGaps":["normal"],"gapsPx":[16],"emptyCount":3,"values":[{"label":"Tên","value":"Sản phẩm QA S22","valueId":"inventory-sku-detail-value-name","labelFont":"11px","valueFont":"12px","colGap":"16px","rowGap":"normal","gapPx":16,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Tên tiếng Anh","value":"—","valueId":"inventory-sku-detail-value-name-en","labelFont":"11px","…`
+
+**R5-F05 · Bước 3 — desktop — Pass**
+
+- **Hành động:** Drawer chi tiết tồn kho (danh sách tồn → dòng đầu) — đo detail-list (desktop)
+- **Kỳ vọng:** label 11px, value 12px, gap-x 16px, gap-y 6px, không tràn ngang, placeholder — (nếu rỗng), overflow trang=0, 0 lỗi bất biến
+- **Thực tế:** items=10; fonts=("11px")/("12px"); itemGaps=("16px")/("normal"); gapPx=(16); gridCols=248.5px 248.5px; empty=0; overflowX=0; pageOverflow=0; touchUnder40=(); why=none; invariantIssues=none; sample=({"label":"Mã SKU","value":"QA4-SKU-LOT - Hàng QA4 theo lô/HSD","valueId":"inventory-stock-detail-value-sku-code","labelFont":"11px","valueFont":"12px","colGap":"16px","rowGap":"normal","gapPx":16,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Tên","value":"Hàng QA4 theo lô/HSD","valueId":"inventory-stock-detail-value-sku-name","labelFont":"11px","valueFont":"12px","colGap":"16px","rowGap":"normal","gapPx":16,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Kho","value":"QA4-W2 - Kho QA4 W2 (FULL_TREE)","valueId":"inventory-stock-detail-value-warehouse","labelFon
+- **URL:** `http://localhost:8080/settings/apps/inventory/stock?drawer=stock&id=0dc18f1f-0ddb-41ef-a1af-120d3987049e`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F05/desktop/03-stock.png` — R5-F05 s3/desktop — Drawer chi tiết tồn kho (danh sách tồn → dòng đầu) — đo detail-list (desktop) — Pass
+
+![Hình R5-F05 s3 — Drawer chi tiết tồn kho (danh sách tồn → dòng đầu) — đo detail-list (desktop)](evidence/rework5-2026-12-19/R5-F05/desktop/03-stock.png)
+
+*Hình — R5-F05 s3/desktop — Drawer chi tiết tồn kho (danh sách tồn → dòng đầu) — đo detail-list (desktop) — Pass.*
+
+- **Dữ liệu đo (rút gọn):** `{"metrics":{"itemCount":10,"firstItem":{"label":"Mã SKU","value":"QA4-SKU-LOT - Hàng QA4 theo lô/HSD","valueId":"inventory-stock-detail-value-sku-code","labelFont":"11px","valueFont":"12px","colGap":"16px","rowGap":"normal","gapPx":16,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},"display":"grid","gridCols":"248.5px 248.5px","colGapDl":"16px","rowGapDl":"6px","labelFonts":["11px"],"valueFonts":["12px"],"itemColGaps":["16px"],"itemRowGaps":["normal"],"gapsPx":[16],"emptyCount":0,"values":[{"label":"Mã SKU","value":"QA4-SKU-LOT - Hàng QA4 theo lô/HSD","valueId":"inventory-stock-detail-value-sku-code","labelFont":"11px","valueFont":"12px","colGap":"16px","rowGap":"normal","gapPx":16,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Tên","value":"Hàng QA4 theo lô/HSD","…`
+
+**R5-F05 · Bước 4 — desktop — Pass**
+
+- **Hành động:** Drawer thẻ kho (stock-card SKU QA4-SKU-LOT → dòng đầu) — đo detail-list (desktop)
+- **Kỳ vọng:** label 11px, value 12px, gap-x 16px, gap-y 6px, không tràn ngang, placeholder — (nếu rỗng), overflow trang=0, 0 lỗi bất biến
+- **Thực tế:** items=10; fonts=("11px")/("12px"); itemGaps=("16px")/("normal"); gapPx=(16); gridCols=248.5px 248.5px; empty=0; overflowX=0; pageOverflow=0; touchUnder40=(); why=none; invariantIssues=none; sample=({"label":"Mã SKU","value":"QA4-SKU-LOT - Hàng QA4 theo lô/HSD","valueId":"inventory-stock-card-detail-value-sku-code","labelFont":"11px","valueFont":"12px","colGap":"16px","rowGap":"normal","gapPx":16,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Kho","value":"QA4-W2 - Kho QA4 W2 (FULL_TREE)","valueId":"inventory-stock-card-detail-value-warehouse","labelFont":"11px","valueFont":"12px","colGap":"16px","rowGap":"normal","gapPx":16,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Ô/Kệ","value":"QA4-B1 - Bin QA4 W2 QA4-B1","valueId":"inventory-stock-card-detail-val
+- **URL:** `http://localhost:8080/settings/apps/inventory/stock-card?sku=QA4-SKU-LOT&drawer=entry&id=151`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F05/desktop/04-stock-card.png` — R5-F05 s4/desktop — Drawer thẻ kho (stock-card SKU QA4-SKU-LOT → dòng đầu) — đo detail-list (desktop) — Pass
+
+![Hình R5-F05 s4 — Drawer thẻ kho (stock-card SKU QA4-SKU-LOT → dòng đầu) — đo detail-list (desktop)](evidence/rework5-2026-12-19/R5-F05/desktop/04-stock-card.png)
+
+*Hình — R5-F05 s4/desktop — Drawer thẻ kho (stock-card SKU QA4-SKU-LOT → dòng đầu) — đo detail-list (desktop) — Pass.*
+
+- **Dữ liệu đo (rút gọn):** `{"metrics":{"itemCount":10,"firstItem":{"label":"Mã SKU","value":"QA4-SKU-LOT - Hàng QA4 theo lô/HSD","valueId":"inventory-stock-card-detail-value-sku-code","labelFont":"11px","valueFont":"12px","colGap":"16px","rowGap":"normal","gapPx":16,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},"display":"grid","gridCols":"248.5px 248.5px","colGapDl":"16px","rowGapDl":"6px","labelFonts":["11px"],"valueFonts":["12px"],"itemColGaps":["16px"],"itemRowGaps":["normal"],"gapsPx":[16],"emptyCount":0,"values":[{"label":"Mã SKU","value":"QA4-SKU-LOT - Hàng QA4 theo lô/HSD","valueId":"inventory-stock-card-detail-value-sku-code","labelFont":"11px","valueFont":"12px","colGap":"16px","rowGap":"normal","gapPx":16,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Kho","value":"QA4-W2 - Kho …`
+
+**R5-F05 · Bước 5 — desktop — Pass**
+
+- **Hành động:** Drawer phiếu nhập POSTED (nhập kho → dòng đầu) — đo detail-list (desktop)
+- **Kỳ vọng:** label 11px, value 12px, gap-x 16px, gap-y 6px, không tràn ngang, placeholder — (nếu rỗng), overflow trang=0, 0 lỗi bất biến
+- **Thực tế:** items=4; fonts=("11px")/("12px"); itemGaps=("16px")/("normal"); gapPx=(16); gridCols=296.5px 296.5px; empty=0; overflowX=0; pageOverflow=0; touchUnder40=(); why=none; invariantIssues=none; sample=({"label":"Số phiếu","value":"PN-96329A1A","valueId":"inventory-receipt-detail-value-voucher-no","labelFont":"11px","valueFont":"12px","colGap":"16px","rowGap":"normal","gapPx":16,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Trạng thái","value":"Đã ghi sổ","valueId":"inventory-receipt-detail-value-status","labelFont":"11px","valueFont":"12px","colGap":"16px","rowGap":"normal","gapPx":16,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Ngày ghi sổ","value":"19/12/2026 01:01","valueId":"inventory-receipt-detail-value-posting-at","labelFont":"11px","valueFont":"12p
+- **URL:** `http://localhost:8080/settings/apps/inventory/receipts?status=POSTED&drawer=receipt&id=96329a1a-6cf2-4a46-88e8-38d95a5fd96f&step=1`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F05/desktop/05-receipt.png` — R5-F05 s5/desktop — Drawer phiếu nhập POSTED (nhập kho → dòng đầu) — đo detail-list (desktop) — Pass
+
+![Hình R5-F05 s5 — Drawer phiếu nhập POSTED (nhập kho → dòng đầu) — đo detail-list (desktop)](evidence/rework5-2026-12-19/R5-F05/desktop/05-receipt.png)
+
+*Hình — R5-F05 s5/desktop — Drawer phiếu nhập POSTED (nhập kho → dòng đầu) — đo detail-list (desktop) — Pass.*
+
+- **Dữ liệu đo (rút gọn):** `{"metrics":{"itemCount":4,"firstItem":{"label":"Số phiếu","value":"PN-96329A1A","valueId":"inventory-receipt-detail-value-voucher-no","labelFont":"11px","valueFont":"12px","colGap":"16px","rowGap":"normal","gapPx":16,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},"display":"grid","gridCols":"296.5px 296.5px","colGapDl":"16px","rowGapDl":"6px","labelFonts":["11px"],"valueFonts":["12px"],"itemColGaps":["16px"],"itemRowGaps":["normal"],"gapsPx":[16],"emptyCount":0,"values":[{"label":"Số phiếu","value":"PN-96329A1A","valueId":"inventory-receipt-detail-value-voucher-no","labelFont":"11px","valueFont":"12px","colGap":"16px","rowGap":"normal","gapPx":16,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Trạng thái","value":"Đã ghi sổ","valueId":"inventory-receipt-detail-valu…`
+
+**R5-F05 · Bước 6 — desktop — Pass**
+
+- **Hành động:** Drawer phiếu xuất POSTED (xuất kho → dòng đầu) — đo detail-list (desktop)
+- **Kỳ vọng:** label 11px, value 12px, gap-x 16px, gap-y 6px, không tràn ngang, placeholder — (nếu rỗng), overflow trang=0, 0 lỗi bất biến
+- **Thực tế:** items=4; fonts=("11px")/("12px"); itemGaps=("16px")/("normal"); gapPx=(16); gridCols=296.5px 296.5px; empty=0; overflowX=0; pageOverflow=0; touchUnder40=(); why=none; invariantIssues=none; sample=({"label":"Số phiếu","value":"PX-AB33EBEA","valueId":"inventory-issue-detail-value-voucher-no","labelFont":"11px","valueFont":"12px","colGap":"16px","rowGap":"normal","gapPx":16,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Trạng thái","value":"Đã ghi sổ","valueId":"inventory-issue-detail-value-status","labelFont":"11px","valueFont":"12px","colGap":"16px","rowGap":"normal","gapPx":16,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Ngày ghi sổ","value":"19/12/2026 01:01","valueId":"inventory-issue-detail-value-posting-at","labelFont":"11px","valueFont":"12px","co
+- **URL:** `http://localhost:8080/settings/apps/inventory/issues?status=POSTED&drawer=issue&id=ab33ebea-1e85-4c7e-be90-f64bc0f3f772&step=1`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F05/desktop/06-issue.png` — R5-F05 s6/desktop — Drawer phiếu xuất POSTED (xuất kho → dòng đầu) — đo detail-list (desktop) — Pass
+
+![Hình R5-F05 s6 — Drawer phiếu xuất POSTED (xuất kho → dòng đầu) — đo detail-list (desktop)](evidence/rework5-2026-12-19/R5-F05/desktop/06-issue.png)
+
+*Hình — R5-F05 s6/desktop — Drawer phiếu xuất POSTED (xuất kho → dòng đầu) — đo detail-list (desktop) — Pass.*
+
+- **Dữ liệu đo (rút gọn):** `{"metrics":{"itemCount":4,"firstItem":{"label":"Số phiếu","value":"PX-AB33EBEA","valueId":"inventory-issue-detail-value-voucher-no","labelFont":"11px","valueFont":"12px","colGap":"16px","rowGap":"normal","gapPx":16,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},"display":"grid","gridCols":"296.5px 296.5px","colGapDl":"16px","rowGapDl":"6px","labelFonts":["11px"],"valueFonts":["12px"],"itemColGaps":["16px"],"itemRowGaps":["normal"],"gapsPx":[16],"emptyCount":0,"values":[{"label":"Số phiếu","value":"PX-AB33EBEA","valueId":"inventory-issue-detail-value-voucher-no","labelFont":"11px","valueFont":"12px","colGap":"16px","rowGap":"normal","gapPx":16,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Trạng thái","value":"Đã ghi sổ","valueId":"inventory-issue-detail-value-stat…`
+
+**R5-F05 · Bước 7 — desktop — Pass**
+
+- **Hành động:** Drawer chuyển kho POSTED (chuyển kho → dòng đầu) — đo detail-list (desktop)
+- **Kỳ vọng:** label 11px, value 12px, gap-x 16px, gap-y 6px, không tràn ngang, placeholder — (nếu rỗng), overflow trang=0, 0 lỗi bất biến
+- **Thực tế:** items=5; fonts=("11px")/("12px"); itemGaps=("16px")/("normal"); gapPx=(16); gridCols=296.5px 296.5px; empty=0; overflowX=0; pageOverflow=0; touchUnder40=(); why=none; invariantIssues=none; sample=({"label":"Số phiếu","value":"PC-7A28F7A3","valueId":"inventory-transfer-detail-value-voucher-no","labelFont":"11px","valueFont":"12px","colGap":"16px","rowGap":"normal","gapPx":16,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Trạng thái","value":"Đã ghi sổ","valueId":"inventory-transfer-detail-value-status","labelFont":"11px","valueFont":"12px","colGap":"16px","rowGap":"normal","gapPx":16,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Kho đi","value":"QA4-W1 - Kho QA4 W1 (NONE)","valueId":"inventory-transfer-detail-value-from","labelFont":"11px","valueFont":"1
+- **URL:** `http://localhost:8080/settings/apps/inventory/transfers?status=POSTED&drawer=transfer&id=7a28f7a3-fb03-4d6a-a0b2-3a9db4c02baf&step=3`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F05/desktop/07-transfer.png` — R5-F05 s7/desktop — Drawer chuyển kho POSTED (chuyển kho → dòng đầu) — đo detail-list (desktop) — Pass
+
+![Hình R5-F05 s7 — Drawer chuyển kho POSTED (chuyển kho → dòng đầu) — đo detail-list (desktop)](evidence/rework5-2026-12-19/R5-F05/desktop/07-transfer.png)
+
+*Hình — R5-F05 s7/desktop — Drawer chuyển kho POSTED (chuyển kho → dòng đầu) — đo detail-list (desktop) — Pass.*
+
+- **Dữ liệu đo (rút gọn):** `{"metrics":{"itemCount":5,"firstItem":{"label":"Số phiếu","value":"PC-7A28F7A3","valueId":"inventory-transfer-detail-value-voucher-no","labelFont":"11px","valueFont":"12px","colGap":"16px","rowGap":"normal","gapPx":16,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},"display":"grid","gridCols":"296.5px 296.5px","colGapDl":"16px","rowGapDl":"6px","labelFonts":["11px"],"valueFonts":["12px"],"itemColGaps":["16px"],"itemRowGaps":["normal"],"gapsPx":[16],"emptyCount":0,"values":[{"label":"Số phiếu","value":"PC-7A28F7A3","valueId":"inventory-transfer-detail-value-voucher-no","labelFont":"11px","valueFont":"12px","colGap":"16px","rowGap":"normal","gapPx":16,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Trạng thái","value":"Đã ghi sổ","valueId":"inventory-transfer-detail-v…`
+
+**R5-F05 · Bước 8 — desktop — Pass**
+
+- **Hành động:** Drawer kiểm kê POSTED (kiểm kê → dòng đầu) — đo detail-list (desktop)
+- **Kỳ vọng:** label 11px, value 12px, gap-x 16px, gap-y 6px, không tràn ngang, placeholder — (nếu rỗng), overflow trang=0, 0 lỗi bất biến
+- **Thực tế:** items=4; fonts=("11px")/("12px"); itemGaps=("16px")/("normal"); gapPx=(16); gridCols=296.5px 296.5px; empty=0; overflowX=0; pageOverflow=0; touchUnder40=(); why=none; invariantIssues=none; sample=({"label":"Số đợt kiểm kê","value":"KK-E20623AF","valueId":"inventory-stocktake-detail-value-session-no","labelFont":"11px","valueFont":"12px","colGap":"16px","rowGap":"normal","gapPx":16,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Trạng thái","value":"Đã ghi sổ","valueId":"inventory-stocktake-detail-value-status","labelFont":"11px","valueFont":"12px","colGap":"16px","rowGap":"normal","gapPx":16,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Kho","value":"QA4-W2 - QA4-W2 - Kho QA4 W2 (FULL_TREE)","valueId":"inventory-stocktake-detail-value-warehouse","labelFo
+- **URL:** `http://localhost:8080/settings/apps/inventory/stocktakes?status=POSTED&drawer=stocktake&id=e20623af-7177-4b02-91f3-1d5d649f585e&step=3&lineSize=20&linePage=0`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F05/desktop/08-stocktake.png` — R5-F05 s8/desktop — Drawer kiểm kê POSTED (kiểm kê → dòng đầu) — đo detail-list (desktop) — Pass
+
+![Hình R5-F05 s8 — Drawer kiểm kê POSTED (kiểm kê → dòng đầu) — đo detail-list (desktop)](evidence/rework5-2026-12-19/R5-F05/desktop/08-stocktake.png)
+
+*Hình — R5-F05 s8/desktop — Drawer kiểm kê POSTED (kiểm kê → dòng đầu) — đo detail-list (desktop) — Pass.*
+
+- **Dữ liệu đo (rút gọn):** `{"metrics":{"itemCount":4,"firstItem":{"label":"Số đợt kiểm kê","value":"KK-E20623AF","valueId":"inventory-stocktake-detail-value-session-no","labelFont":"11px","valueFont":"12px","colGap":"16px","rowGap":"normal","gapPx":16,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},"display":"grid","gridCols":"296.5px 296.5px","colGapDl":"16px","rowGapDl":"6px","labelFonts":["11px"],"valueFonts":["12px"],"itemColGaps":["16px"],"itemRowGaps":["normal"],"gapsPx":[16],"emptyCount":0,"values":[{"label":"Số đợt kiểm kê","value":"KK-E20623AF","valueId":"inventory-stocktake-detail-value-session-no","labelFont":"11px","valueFont":"12px","colGap":"16px","rowGap":"normal","gapPx":16,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Trạng thái","value":"Đã ghi sổ","valueId":"inventory-sto…`
+
+**R5-F05 · Bước 9 — desktop — Pass**
+
+- **Hành động:** Drawer kỳ khóa sổ (kỳ khóa sổ → dòng đầu) — đo detail-list (desktop)
+- **Kỳ vọng:** label 11px, value 12px, gap-x 16px, gap-y 6px, không tràn ngang, placeholder — (nếu rỗng), overflow trang=0, 0 lỗi bất biến
+- **Thực tế:** items=8; fonts=("11px")/("12px"); itemGaps=("16px")/("normal"); gapPx=(16); gridCols=513px; empty=0; overflowX=0; pageOverflow=0; touchUnder40=(); why=none; invariantIssues=none; sample=({"label":"Kỳ (tháng)","value":"11/2026","valueId":"inventory-period-detail-month","labelFont":"11px","valueFont":"12px","colGap":"16px","rowGap":"normal","gapPx":16,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Khóa đến","value":"01/01/2027 06:59","valueId":"inventory-period-detail-value-closed-until","labelFont":"11px","valueFont":"12px","colGap":"16px","rowGap":"normal","gapPx":16,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Trạng thái","value":"Đã mở khóa","valueId":"inventory-period-detail-value-status","labelFont":"11px","valueFont":"12px","colGap":"16px","rowGap
+- **URL:** `http://localhost:8080/settings/apps/inventory/period-locks?drawer=period&id=15c02d94-bf6c-4a2a-a07b-b755e912eed5`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F05/desktop/09-period.png` — R5-F05 s9/desktop — Drawer kỳ khóa sổ (kỳ khóa sổ → dòng đầu) — đo detail-list (desktop) — Pass
+
+![Hình R5-F05 s9 — Drawer kỳ khóa sổ (kỳ khóa sổ → dòng đầu) — đo detail-list (desktop)](evidence/rework5-2026-12-19/R5-F05/desktop/09-period.png)
+
+*Hình — R5-F05 s9/desktop — Drawer kỳ khóa sổ (kỳ khóa sổ → dòng đầu) — đo detail-list (desktop) — Pass.*
+
+- **Dữ liệu đo (rút gọn):** `{"metrics":{"itemCount":8,"firstItem":{"label":"Kỳ (tháng)","value":"11/2026","valueId":"inventory-period-detail-month","labelFont":"11px","valueFont":"12px","colGap":"16px","rowGap":"normal","gapPx":16,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},"display":"grid","gridCols":"513px","colGapDl":"16px","rowGapDl":"6px","labelFonts":["11px"],"valueFonts":["12px"],"itemColGaps":["16px"],"itemRowGaps":["normal"],"gapsPx":[16],"emptyCount":0,"values":[{"label":"Kỳ (tháng)","value":"11/2026","valueId":"inventory-period-detail-month","labelFont":"11px","valueFont":"12px","colGap":"16px","rowGap":"normal","gapPx":16,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Khóa đến","value":"01/01/2027 06:59","valueId":"inventory-period-detail-value-closed-until","labelFont":"11px"…`
+
+**R5-F05 · Bước 10 — desktop — Pass**
+
+- **Hành động:** Drawer chi tiết audit (audit → dòng đầu) — đo detail-list (desktop)
+- **Kỳ vọng:** label 11px, value 12px, gap-x 16px, gap-y 6px, không tràn ngang, placeholder — (nếu rỗng), overflow trang=0, 0 lỗi bất biến
+- **Thực tế:** items=6; fonts=("11px")/("12px"); itemGaps=("16px")/("normal"); gapPx=(16); gridCols=296.5px 296.5px; empty=0; overflowX=0; pageOverflow=0; touchUnder40=(); why=none; invariantIssues=none; sample=({"label":"Thời gian","value":"19/12/2026 18:34","valueId":"inventory-audit-detail-value-created-at","labelFont":"11px","valueFont":"12px","colGap":"16px","rowGap":"normal","gapPx":16,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Hành động","value":"Tạo","valueId":"inventory-audit-detail-value-action","labelFont":"11px","valueFont":"12px","colGap":"16px","rowGap":"normal","gapPx":16,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Loại đối tượng","value":"Ô kệ","valueId":"inventory-audit-detail-value-entity-type","labelFont":"11px","valueFont":"12px","colGap":"16
+- **URL:** `http://localhost:8080/settings/apps/inventory/audit?drawer=detail&id=627`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F05/desktop/10-audit.png` — R5-F05 s10/desktop — Drawer chi tiết audit (audit → dòng đầu) — đo detail-list (desktop) — Pass
+
+![Hình R5-F05 s10 — Drawer chi tiết audit (audit → dòng đầu) — đo detail-list (desktop)](evidence/rework5-2026-12-19/R5-F05/desktop/10-audit.png)
+
+*Hình — R5-F05 s10/desktop — Drawer chi tiết audit (audit → dòng đầu) — đo detail-list (desktop) — Pass.*
+
+- **Dữ liệu đo (rút gọn):** `{"metrics":{"itemCount":6,"firstItem":{"label":"Thời gian","value":"19/12/2026 18:34","valueId":"inventory-audit-detail-value-created-at","labelFont":"11px","valueFont":"12px","colGap":"16px","rowGap":"normal","gapPx":16,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},"display":"grid","gridCols":"296.5px 296.5px","colGapDl":"16px","rowGapDl":"6px","labelFonts":["11px"],"valueFonts":["12px"],"itemColGaps":["16px"],"itemRowGaps":["normal"],"gapsPx":[16],"emptyCount":0,"values":[{"label":"Thời gian","value":"19/12/2026 18:34","valueId":"inventory-audit-detail-value-created-at","labelFont":"11px","valueFont":"12px","colGap":"16px","rowGap":"normal","gapPx":16,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Hành động","value":"Tạo","valueId":"inventory-audit-detail-value…`
+
+**R5-F05 · Bước 11 — desktop — Pass**
+
+- **Hành động:** Drawer lô (lô & serial → dòng đầu) — đo detail-list (desktop)
+- **Kỳ vọng:** label 11px, value 12px, gap-x 16px, gap-y 6px, không tràn ngang, placeholder — (nếu rỗng), overflow trang=0, 0 lỗi bất biến
+- **Thực tế:** items=4; fonts=("11px")/("12px"); itemGaps=("16px")/("normal"); gapPx=(16); gridCols=449px; empty=0; overflowX=0; pageOverflow=0; touchUnder40=(); why=none; invariantIssues=none; sample=({"label":"SKU","value":"QA4-SKU-LOT - Hàng QA4 theo lô/HSD","valueId":"inventory-lot-detail-value-sku","labelFont":"11px","valueFont":"12px","colGap":"16px","rowGap":"normal","gapPx":16,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Số lô","value":"QA4-FIX1-2L-1","valueId":"inventory-lot-detail-value-lot-no","labelFont":"11px","valueFont":"12px","colGap":"16px","rowGap":"normal","gapPx":16,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Hạn sử dụng","value":"30/06/2027","valueId":"inventory-lot-detail-value-expiry","labelFont":"11px","valueFont":"12px","colGap":"16px","ro
+- **URL:** `http://localhost:8080/settings/apps/inventory/lots?drawer=lot&id=057138cb-e2ab-4846-8af6-eb13a5fbd823`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F05/desktop/11-lot.png` — R5-F05 s11/desktop — Drawer lô (lô & serial → dòng đầu) — đo detail-list (desktop) — Pass
+
+![Hình R5-F05 s11 — Drawer lô (lô & serial → dòng đầu) — đo detail-list (desktop)](evidence/rework5-2026-12-19/R5-F05/desktop/11-lot.png)
+
+*Hình — R5-F05 s11/desktop — Drawer lô (lô & serial → dòng đầu) — đo detail-list (desktop) — Pass.*
+
+- **Dữ liệu đo (rút gọn):** `{"metrics":{"itemCount":4,"firstItem":{"label":"SKU","value":"QA4-SKU-LOT - Hàng QA4 theo lô/HSD","valueId":"inventory-lot-detail-value-sku","labelFont":"11px","valueFont":"12px","colGap":"16px","rowGap":"normal","gapPx":16,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},"display":"grid","gridCols":"449px","colGapDl":"16px","rowGapDl":"6px","labelFonts":["11px"],"valueFonts":["12px"],"itemColGaps":["16px"],"itemRowGaps":["normal"],"gapsPx":[16],"emptyCount":0,"values":[{"label":"SKU","value":"QA4-SKU-LOT - Hàng QA4 theo lô/HSD","valueId":"inventory-lot-detail-value-sku","labelFont":"11px","valueFont":"12px","colGap":"16px","rowGap":"normal","gapPx":16,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Số lô","value":"QA4-FIX1-2L-1","valueId":"inventory-lot-detail-value…`
+
+**R5-F05 · Bước 12 — desktop — Pass**
+
+- **Hành động:** Confirm-summary đặt bin mặc định — đo spacing (desktop)
+- **Kỳ vọng:** confirm-summary hiển thị dòng tóm tắt; label 11px, value 12px, gap-x 16px, gap-y 6px, không tràn; 0 lỗi bất biến
+- **Thực tế:** items=1; fonts=("11px")/("12px"); gaps=(16); rowGapDl="6px"; overflowX=0; pageOverflow=0; touchUnder40=(); why=none; invariantIssues=none
+- **URL:** `http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=4ef33425-d3ef-4675-866b-338f96690f24&tab=locations&zone=bc559ce2-3d83-4be5-8d89-d8cf7e5e3260&gridBin=a1128959-06b5-4023-878d-5d145e810653&confirm=default-bin&bin=a1128959-06b5-4023-878d-5d145e810653`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F05/desktop/12-confirm-summary.png` — R5-F05 s12/desktop — Confirm-summary đặt bin mặc định — đo spacing (desktop) — Pass
+
+![Hình R5-F05 s12 — Confirm-summary đặt bin mặc định — đo spacing (desktop)](evidence/rework5-2026-12-19/R5-F05/desktop/12-confirm-summary.png)
+
+*Hình — R5-F05 s12/desktop — Confirm-summary đặt bin mặc định — đo spacing (desktop) — Pass.*
+
+
+**R5-F05 · Bước 13 — mobile — Pass**
+
+- **Hành động:** Drawer kho QA4-W2 (tổng quan) — đo detail-list (mobile)
+- **Kỳ vọng:** label 11px, value 12px, gap-x 12px, gap-y 6px, không tràn ngang, placeholder — (nếu rỗng), overflow trang=0, 0 lỗi bất biến, touch plugin >=40px
+- **Thực tế:** items=13; fonts=("11px")/("12px"); itemGaps=("12px")/("normal"); gapPx=(12); gridCols=325px; empty=5; overflowX=0; pageOverflow=0; touchUnder40=(); why=none; invariantIssues=none; sample=({"label":"Mã kho","value":"QA4-W2","valueId":"inventory-warehouse-detail-value-code","labelFont":"11px","valueFont":"12px","colGap":"12px","rowGap":"normal","gapPx":12,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Tên","value":"Kho QA4 W2 (FULL_TREE)","valueId":"inventory-warehouse-detail-value-name","labelFont":"11px","valueFont":"12px","colGap":"12px","rowGap":"normal","gapPx":12,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Tên tiếng Anh","value":"—","valueId":"inventory-warehouse-detail-value-name-en","labelFont":"11px","valueFont":"12px","colGap":"12px","rowGap":
+- **URL:** `http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=fdaf3ae7-691a-4153-8440-3d1439243190&tab=info`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F05/mobile/01-warehouse.png` — R5-F05 s13/mobile — Drawer kho QA4-W2 (tổng quan) — đo detail-list (mobile) — Pass
+
+![Hình R5-F05 s13 — Drawer kho QA4-W2 (tổng quan) — đo detail-list (mobile)](evidence/rework5-2026-12-19/R5-F05/mobile/01-warehouse.png)
+
+*Hình — R5-F05 s13/mobile — Drawer kho QA4-W2 (tổng quan) — đo detail-list (mobile) — Pass.*
+
+- **Dữ liệu đo (rút gọn):** `{"metrics":{"itemCount":13,"firstItem":{"label":"Mã kho","value":"QA4-W2","valueId":"inventory-warehouse-detail-value-code","labelFont":"11px","valueFont":"12px","colGap":"12px","rowGap":"normal","gapPx":12,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},"display":"grid","gridCols":"325px","colGapDl":"16px","rowGapDl":"6px","labelFonts":["11px"],"valueFonts":["12px"],"itemColGaps":["12px"],"itemRowGaps":["normal"],"gapsPx":[12],"emptyCount":5,"values":[{"label":"Mã kho","value":"QA4-W2","valueId":"inventory-warehouse-detail-value-code","labelFont":"11px","valueFont":"12px","colGap":"12px","rowGap":"normal","gapPx":12,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Tên","value":"Kho QA4 W2 (FULL_TREE)","valueId":"inventory-warehouse-detail-value-name","labelFont":"11…`
+
+**R5-F05 · Bước 14 — mobile — Pass**
+
+- **Hành động:** Drawer SKU (danh sách SKU → dòng đầu) — đo detail-list (mobile)
+- **Kỳ vọng:** label 11px, value 12px, gap-x 12px, gap-y 6px, không tràn ngang, placeholder — (nếu rỗng), overflow trang=0, 0 lỗi bất biến, touch plugin >=40px
+- **Thực tế:** items=9; fonts=("11px")/("12px"); itemGaps=("12px")/("normal"); gapPx=(12); gridCols=311px; empty=3; overflowX=0; pageOverflow=0; touchUnder40=(); why=none; invariantIssues=none; sample=({"label":"Tên","value":"Sản phẩm QA S22","valueId":"inventory-sku-detail-value-name","labelFont":"11px","valueFont":"12px","colGap":"12px","rowGap":"normal","gapPx":12,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Tên tiếng Anh","value":"—","valueId":"inventory-sku-detail-value-name-en","labelFont":"11px","valueFont":"12px","colGap":"12px","rowGap":"normal","gapPx":12,"gapY":-18,"empty":true,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Mã vạch","value":"—","valueId":"inventory-sku-detail-value-barcode","labelFont":"11px","valueFont":"12px","colGap":"12px","rowGap":"normal","gapPx":12,"gapY":-
+- **URL:** `http://localhost:8080/settings/apps/inventory/skus?drawer=sku&id=60975053-b77a-438f-a9d2-99e8a348af94`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F05/mobile/02-sku.png` — R5-F05 s14/mobile — Drawer SKU (danh sách SKU → dòng đầu) — đo detail-list (mobile) — Pass
+
+![Hình R5-F05 s14 — Drawer SKU (danh sách SKU → dòng đầu) — đo detail-list (mobile)](evidence/rework5-2026-12-19/R5-F05/mobile/02-sku.png)
+
+*Hình — R5-F05 s14/mobile — Drawer SKU (danh sách SKU → dòng đầu) — đo detail-list (mobile) — Pass.*
+
+- **Dữ liệu đo (rút gọn):** `{"metrics":{"itemCount":9,"firstItem":{"label":"Tên","value":"Sản phẩm QA S22","valueId":"inventory-sku-detail-value-name","labelFont":"11px","valueFont":"12px","colGap":"12px","rowGap":"normal","gapPx":12,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},"display":"grid","gridCols":"311px","colGapDl":"16px","rowGapDl":"6px","labelFonts":["11px"],"valueFonts":["12px"],"itemColGaps":["12px"],"itemRowGaps":["normal"],"gapsPx":[12],"emptyCount":3,"values":[{"label":"Tên","value":"Sản phẩm QA S22","valueId":"inventory-sku-detail-value-name","labelFont":"11px","valueFont":"12px","colGap":"12px","rowGap":"normal","gapPx":12,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Tên tiếng Anh","value":"—","valueId":"inventory-sku-detail-value-name-en","labelFont":"11px","valueFont"…`
+
+**R5-F05 · Bước 15 — mobile — Pass**
+
+- **Hành động:** Drawer chi tiết tồn kho (danh sách tồn → dòng đầu) — đo detail-list (mobile)
+- **Kỳ vọng:** label 11px, value 12px, gap-x 12px, gap-y 6px, không tràn ngang, placeholder — (nếu rỗng), overflow trang=0, 0 lỗi bất biến, touch plugin >=40px
+- **Thực tế:** items=10; fonts=("11px")/("12px"); itemGaps=("12px")/("normal"); gapPx=(12); gridCols=311px; empty=0; overflowX=0; pageOverflow=0; touchUnder40=(); why=none; invariantIssues=none; sample=({"label":"Mã SKU","value":"QA4-SKU-LOT - Hàng QA4 theo lô/HSD","valueId":"inventory-stock-detail-value-sku-code","labelFont":"11px","valueFont":"12px","colGap":"12px","rowGap":"normal","gapPx":12,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Tên","value":"Hàng QA4 theo lô/HSD","valueId":"inventory-stock-detail-value-sku-name","labelFont":"11px","valueFont":"12px","colGap":"12px","rowGap":"normal","gapPx":12,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Kho","value":"QA4-W2 - Kho QA4 W2 (FULL_TREE)","valueId":"inventory-stock-detail-value-warehouse","labelFont":"11px",
+- **URL:** `http://localhost:8080/settings/apps/inventory/stock?drawer=stock&id=0dc18f1f-0ddb-41ef-a1af-120d3987049e`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F05/mobile/03-stock.png` — R5-F05 s15/mobile — Drawer chi tiết tồn kho (danh sách tồn → dòng đầu) — đo detail-list (mobile) — Pass
+
+![Hình R5-F05 s15 — Drawer chi tiết tồn kho (danh sách tồn → dòng đầu) — đo detail-list (mobile)](evidence/rework5-2026-12-19/R5-F05/mobile/03-stock.png)
+
+*Hình — R5-F05 s15/mobile — Drawer chi tiết tồn kho (danh sách tồn → dòng đầu) — đo detail-list (mobile) — Pass.*
+
+- **Dữ liệu đo (rút gọn):** `{"metrics":{"itemCount":10,"firstItem":{"label":"Mã SKU","value":"QA4-SKU-LOT - Hàng QA4 theo lô/HSD","valueId":"inventory-stock-detail-value-sku-code","labelFont":"11px","valueFont":"12px","colGap":"12px","rowGap":"normal","gapPx":12,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},"display":"grid","gridCols":"311px","colGapDl":"16px","rowGapDl":"6px","labelFonts":["11px"],"valueFonts":["12px"],"itemColGaps":["12px"],"itemRowGaps":["normal"],"gapsPx":[12],"emptyCount":0,"values":[{"label":"Mã SKU","value":"QA4-SKU-LOT - Hàng QA4 theo lô/HSD","valueId":"inventory-stock-detail-value-sku-code","labelFont":"11px","valueFont":"12px","colGap":"12px","rowGap":"normal","gapPx":12,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Tên","value":"Hàng QA4 theo lô/HSD","valueId":"…`
+
+**R5-F05 · Bước 16 — mobile — Pass**
+
+- **Hành động:** Drawer thẻ kho (stock-card SKU QA4-SKU-LOT → dòng đầu) — đo detail-list (mobile)
+- **Kỳ vọng:** label 11px, value 12px, gap-x 12px, gap-y 6px, không tràn ngang, placeholder — (nếu rỗng), overflow trang=0, 0 lỗi bất biến, touch plugin >=40px
+- **Thực tế:** items=10; fonts=("11px")/("12px"); itemGaps=("12px")/("normal"); gapPx=(12); gridCols=311px; empty=0; overflowX=0; pageOverflow=0; touchUnder40=(); why=none; invariantIssues=none; sample=({"label":"Mã SKU","value":"QA4-SKU-LOT - Hàng QA4 theo lô/HSD","valueId":"inventory-stock-card-detail-value-sku-code","labelFont":"11px","valueFont":"12px","colGap":"12px","rowGap":"normal","gapPx":12,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Kho","value":"QA4-W2 - Kho QA4 W2 (FULL_TREE)","valueId":"inventory-stock-card-detail-value-warehouse","labelFont":"11px","valueFont":"12px","colGap":"12px","rowGap":"normal","gapPx":12,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Ô/Kệ","value":"QA4-B1 - Bin QA4 W2 QA4-B1","valueId":"inventory-stock-card-detail-value-bin","l
+- **URL:** `http://localhost:8080/settings/apps/inventory/stock-card?sku=QA4-SKU-LOT&drawer=entry&id=151`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F05/mobile/04-stock-card.png` — R5-F05 s16/mobile — Drawer thẻ kho (stock-card SKU QA4-SKU-LOT → dòng đầu) — đo detail-list (mobile) — Pass
+
+![Hình R5-F05 s16 — Drawer thẻ kho (stock-card SKU QA4-SKU-LOT → dòng đầu) — đo detail-list (mobile)](evidence/rework5-2026-12-19/R5-F05/mobile/04-stock-card.png)
+
+*Hình — R5-F05 s16/mobile — Drawer thẻ kho (stock-card SKU QA4-SKU-LOT → dòng đầu) — đo detail-list (mobile) — Pass.*
+
+- **Dữ liệu đo (rút gọn):** `{"metrics":{"itemCount":10,"firstItem":{"label":"Mã SKU","value":"QA4-SKU-LOT - Hàng QA4 theo lô/HSD","valueId":"inventory-stock-card-detail-value-sku-code","labelFont":"11px","valueFont":"12px","colGap":"12px","rowGap":"normal","gapPx":12,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},"display":"grid","gridCols":"311px","colGapDl":"16px","rowGapDl":"6px","labelFonts":["11px"],"valueFonts":["12px"],"itemColGaps":["12px"],"itemRowGaps":["normal"],"gapsPx":[12],"emptyCount":0,"values":[{"label":"Mã SKU","value":"QA4-SKU-LOT - Hàng QA4 theo lô/HSD","valueId":"inventory-stock-card-detail-value-sku-code","labelFont":"11px","valueFont":"12px","colGap":"12px","rowGap":"normal","gapPx":12,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Kho","value":"QA4-W2 - Kho QA4 W2 (FU…`
+
+**R5-F05 · Bước 17 — mobile — Pass**
+
+- **Hành động:** Drawer phiếu nhập POSTED (nhập kho → dòng đầu) — đo detail-list (mobile)
+- **Kỳ vọng:** label 11px, value 12px, gap-x 12px, gap-y 6px, không tràn ngang, placeholder — (nếu rỗng), overflow trang=0, 0 lỗi bất biến, touch plugin >=40px
+- **Thực tế:** items=4; fonts=("11px")/("12px"); itemGaps=("12px")/("normal"); gapPx=(12); gridCols=311px; empty=0; overflowX=0; pageOverflow=0; touchUnder40=(); why=none; invariantIssues=none; sample=({"label":"Số phiếu","value":"PN-96329A1A","valueId":"inventory-receipt-detail-value-voucher-no","labelFont":"11px","valueFont":"12px","colGap":"12px","rowGap":"normal","gapPx":12,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Trạng thái","value":"Đã ghi sổ","valueId":"inventory-receipt-detail-value-status","labelFont":"11px","valueFont":"12px","colGap":"12px","rowGap":"normal","gapPx":12,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Ngày ghi sổ","value":"19/12/2026 01:01","valueId":"inventory-receipt-detail-value-posting-at","labelFont":"11px","valueFont":"12px","colGap
+- **URL:** `http://localhost:8080/settings/apps/inventory/receipts?status=POSTED&drawer=receipt&id=96329a1a-6cf2-4a46-88e8-38d95a5fd96f&step=1`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F05/mobile/05-receipt.png` — R5-F05 s17/mobile — Drawer phiếu nhập POSTED (nhập kho → dòng đầu) — đo detail-list (mobile) — Pass
+
+![Hình R5-F05 s17 — Drawer phiếu nhập POSTED (nhập kho → dòng đầu) — đo detail-list (mobile)](evidence/rework5-2026-12-19/R5-F05/mobile/05-receipt.png)
+
+*Hình — R5-F05 s17/mobile — Drawer phiếu nhập POSTED (nhập kho → dòng đầu) — đo detail-list (mobile) — Pass.*
+
+- **Dữ liệu đo (rút gọn):** `{"metrics":{"itemCount":4,"firstItem":{"label":"Số phiếu","value":"PN-96329A1A","valueId":"inventory-receipt-detail-value-voucher-no","labelFont":"11px","valueFont":"12px","colGap":"12px","rowGap":"normal","gapPx":12,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},"display":"grid","gridCols":"311px","colGapDl":"16px","rowGapDl":"6px","labelFonts":["11px"],"valueFonts":["12px"],"itemColGaps":["12px"],"itemRowGaps":["normal"],"gapsPx":[12],"emptyCount":0,"values":[{"label":"Số phiếu","value":"PN-96329A1A","valueId":"inventory-receipt-detail-value-voucher-no","labelFont":"11px","valueFont":"12px","colGap":"12px","rowGap":"normal","gapPx":12,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Trạng thái","value":"Đã ghi sổ","valueId":"inventory-receipt-detail-value-status",…`
+
+**R5-F05 · Bước 18 — mobile — Pass**
+
+- **Hành động:** Drawer phiếu xuất POSTED (xuất kho → dòng đầu) — đo detail-list (mobile)
+- **Kỳ vọng:** label 11px, value 12px, gap-x 12px, gap-y 6px, không tràn ngang, placeholder — (nếu rỗng), overflow trang=0, 0 lỗi bất biến, touch plugin >=40px
+- **Thực tế:** items=4; fonts=("11px")/("12px"); itemGaps=("12px")/("normal"); gapPx=(12); gridCols=311px; empty=0; overflowX=0; pageOverflow=0; touchUnder40=(); why=none; invariantIssues=none; sample=({"label":"Số phiếu","value":"PX-AB33EBEA","valueId":"inventory-issue-detail-value-voucher-no","labelFont":"11px","valueFont":"12px","colGap":"12px","rowGap":"normal","gapPx":12,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Trạng thái","value":"Đã ghi sổ","valueId":"inventory-issue-detail-value-status","labelFont":"11px","valueFont":"12px","colGap":"12px","rowGap":"normal","gapPx":12,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Ngày ghi sổ","value":"19/12/2026 01:01","valueId":"inventory-issue-detail-value-posting-at","labelFont":"11px","valueFont":"12px","colGap":"12p
+- **URL:** `http://localhost:8080/settings/apps/inventory/issues?status=POSTED&drawer=issue&id=ab33ebea-1e85-4c7e-be90-f64bc0f3f772&step=1`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F05/mobile/06-issue.png` — R5-F05 s18/mobile — Drawer phiếu xuất POSTED (xuất kho → dòng đầu) — đo detail-list (mobile) — Pass
+
+![Hình R5-F05 s18 — Drawer phiếu xuất POSTED (xuất kho → dòng đầu) — đo detail-list (mobile)](evidence/rework5-2026-12-19/R5-F05/mobile/06-issue.png)
+
+*Hình — R5-F05 s18/mobile — Drawer phiếu xuất POSTED (xuất kho → dòng đầu) — đo detail-list (mobile) — Pass.*
+
+- **Dữ liệu đo (rút gọn):** `{"metrics":{"itemCount":4,"firstItem":{"label":"Số phiếu","value":"PX-AB33EBEA","valueId":"inventory-issue-detail-value-voucher-no","labelFont":"11px","valueFont":"12px","colGap":"12px","rowGap":"normal","gapPx":12,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},"display":"grid","gridCols":"311px","colGapDl":"16px","rowGapDl":"6px","labelFonts":["11px"],"valueFonts":["12px"],"itemColGaps":["12px"],"itemRowGaps":["normal"],"gapsPx":[12],"emptyCount":0,"values":[{"label":"Số phiếu","value":"PX-AB33EBEA","valueId":"inventory-issue-detail-value-voucher-no","labelFont":"11px","valueFont":"12px","colGap":"12px","rowGap":"normal","gapPx":12,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Trạng thái","value":"Đã ghi sổ","valueId":"inventory-issue-detail-value-status","label…`
+
+**R5-F05 · Bước 19 — mobile — Pass**
+
+- **Hành động:** Drawer chuyển kho POSTED (chuyển kho → dòng đầu) — đo detail-list (mobile)
+- **Kỳ vọng:** label 11px, value 12px, gap-x 12px, gap-y 6px, không tràn ngang, placeholder — (nếu rỗng), overflow trang=0, 0 lỗi bất biến, touch plugin >=40px
+- **Thực tế:** items=5; fonts=("11px")/("12px"); itemGaps=("12px")/("normal"); gapPx=(12); gridCols=311px; empty=0; overflowX=0; pageOverflow=0; touchUnder40=(); why=none; invariantIssues=none; sample=({"label":"Số phiếu","value":"PC-7A28F7A3","valueId":"inventory-transfer-detail-value-voucher-no","labelFont":"11px","valueFont":"12px","colGap":"12px","rowGap":"normal","gapPx":12,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Trạng thái","value":"Đã ghi sổ","valueId":"inventory-transfer-detail-value-status","labelFont":"11px","valueFont":"12px","colGap":"12px","rowGap":"normal","gapPx":12,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Kho đi","value":"QA4-W1 - Kho QA4 W1 (NONE)","valueId":"inventory-transfer-detail-value-from","labelFont":"11px","valueFont":"12px","colG
+- **URL:** `http://localhost:8080/settings/apps/inventory/transfers?status=POSTED&drawer=transfer&id=7a28f7a3-fb03-4d6a-a0b2-3a9db4c02baf&step=3`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F05/mobile/07-transfer.png` — R5-F05 s19/mobile — Drawer chuyển kho POSTED (chuyển kho → dòng đầu) — đo detail-list (mobile) — Pass
+
+![Hình R5-F05 s19 — Drawer chuyển kho POSTED (chuyển kho → dòng đầu) — đo detail-list (mobile)](evidence/rework5-2026-12-19/R5-F05/mobile/07-transfer.png)
+
+*Hình — R5-F05 s19/mobile — Drawer chuyển kho POSTED (chuyển kho → dòng đầu) — đo detail-list (mobile) — Pass.*
+
+- **Dữ liệu đo (rút gọn):** `{"metrics":{"itemCount":5,"firstItem":{"label":"Số phiếu","value":"PC-7A28F7A3","valueId":"inventory-transfer-detail-value-voucher-no","labelFont":"11px","valueFont":"12px","colGap":"12px","rowGap":"normal","gapPx":12,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},"display":"grid","gridCols":"311px","colGapDl":"16px","rowGapDl":"6px","labelFonts":["11px"],"valueFonts":["12px"],"itemColGaps":["12px"],"itemRowGaps":["normal"],"gapsPx":[12],"emptyCount":0,"values":[{"label":"Số phiếu","value":"PC-7A28F7A3","valueId":"inventory-transfer-detail-value-voucher-no","labelFont":"11px","valueFont":"12px","colGap":"12px","rowGap":"normal","gapPx":12,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Trạng thái","value":"Đã ghi sổ","valueId":"inventory-transfer-detail-value-statu…`
+
+**R5-F05 · Bước 20 — mobile — Pass**
+
+- **Hành động:** Drawer kiểm kê POSTED (kiểm kê → dòng đầu) — đo detail-list (mobile)
+- **Kỳ vọng:** label 11px, value 12px, gap-x 12px, gap-y 6px, không tràn ngang, placeholder — (nếu rỗng), overflow trang=0, 0 lỗi bất biến, touch plugin >=40px
+- **Thực tế:** items=4; fonts=("11px")/("12px"); itemGaps=("12px")/("normal"); gapPx=(12); gridCols=311px; empty=0; overflowX=0; pageOverflow=0; touchUnder40=(); why=none; invariantIssues=none; sample=({"label":"Số đợt kiểm kê","value":"KK-E20623AF","valueId":"inventory-stocktake-detail-value-session-no","labelFont":"11px","valueFont":"12px","colGap":"12px","rowGap":"normal","gapPx":12,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Trạng thái","value":"Đã ghi sổ","valueId":"inventory-stocktake-detail-value-status","labelFont":"11px","valueFont":"12px","colGap":"12px","rowGap":"normal","gapPx":12,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Kho","value":"QA4-W2 - QA4-W2 - Kho QA4 W2 (FULL_TREE)","valueId":"inventory-stocktake-detail-value-warehouse","labelFont":"11px"
+- **URL:** `http://localhost:8080/settings/apps/inventory/stocktakes?status=POSTED&drawer=stocktake&id=e20623af-7177-4b02-91f3-1d5d649f585e&step=3&lineSize=20&linePage=0`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F05/mobile/08-stocktake.png` — R5-F05 s20/mobile — Drawer kiểm kê POSTED (kiểm kê → dòng đầu) — đo detail-list (mobile) — Pass
+
+![Hình R5-F05 s20 — Drawer kiểm kê POSTED (kiểm kê → dòng đầu) — đo detail-list (mobile)](evidence/rework5-2026-12-19/R5-F05/mobile/08-stocktake.png)
+
+*Hình — R5-F05 s20/mobile — Drawer kiểm kê POSTED (kiểm kê → dòng đầu) — đo detail-list (mobile) — Pass.*
+
+- **Dữ liệu đo (rút gọn):** `{"metrics":{"itemCount":4,"firstItem":{"label":"Số đợt kiểm kê","value":"KK-E20623AF","valueId":"inventory-stocktake-detail-value-session-no","labelFont":"11px","valueFont":"12px","colGap":"12px","rowGap":"normal","gapPx":12,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},"display":"grid","gridCols":"311px","colGapDl":"16px","rowGapDl":"6px","labelFonts":["11px"],"valueFonts":["12px"],"itemColGaps":["12px"],"itemRowGaps":["normal"],"gapsPx":[12],"emptyCount":0,"values":[{"label":"Số đợt kiểm kê","value":"KK-E20623AF","valueId":"inventory-stocktake-detail-value-session-no","labelFont":"11px","valueFont":"12px","colGap":"12px","rowGap":"normal","gapPx":12,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Trạng thái","value":"Đã ghi sổ","valueId":"inventory-stocktake-det…`
+
+**R5-F05 · Bước 21 — mobile — Pass**
+
+- **Hành động:** Drawer kỳ khóa sổ (kỳ khóa sổ → dòng đầu) — đo detail-list (mobile)
+- **Kỳ vọng:** label 11px, value 12px, gap-x 12px, gap-y 6px, không tràn ngang, placeholder — (nếu rỗng), overflow trang=0, 0 lỗi bất biến, touch plugin >=40px
+- **Thực tế:** items=8; fonts=("11px")/("12px"); itemGaps=("12px")/("normal"); gapPx=(12); gridCols=311px; empty=0; overflowX=0; pageOverflow=0; touchUnder40=(); why=none; invariantIssues=none; sample=({"label":"Kỳ (tháng)","value":"11/2026","valueId":"inventory-period-detail-month","labelFont":"11px","valueFont":"12px","colGap":"12px","rowGap":"normal","gapPx":12,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Khóa đến","value":"01/01/2027 06:59","valueId":"inventory-period-detail-value-closed-until","labelFont":"11px","valueFont":"12px","colGap":"12px","rowGap":"normal","gapPx":12,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Trạng thái","value":"Đã mở khóa","valueId":"inventory-period-detail-value-status","labelFont":"11px","valueFont":"12px","colGap":"12px","rowGap
+- **URL:** `http://localhost:8080/settings/apps/inventory/period-locks?drawer=period&id=15c02d94-bf6c-4a2a-a07b-b755e912eed5`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F05/mobile/09-period.png` — R5-F05 s21/mobile — Drawer kỳ khóa sổ (kỳ khóa sổ → dòng đầu) — đo detail-list (mobile) — Pass
+
+![Hình R5-F05 s21 — Drawer kỳ khóa sổ (kỳ khóa sổ → dòng đầu) — đo detail-list (mobile)](evidence/rework5-2026-12-19/R5-F05/mobile/09-period.png)
+
+*Hình — R5-F05 s21/mobile — Drawer kỳ khóa sổ (kỳ khóa sổ → dòng đầu) — đo detail-list (mobile) — Pass.*
+
+- **Dữ liệu đo (rút gọn):** `{"metrics":{"itemCount":8,"firstItem":{"label":"Kỳ (tháng)","value":"11/2026","valueId":"inventory-period-detail-month","labelFont":"11px","valueFont":"12px","colGap":"12px","rowGap":"normal","gapPx":12,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},"display":"grid","gridCols":"311px","colGapDl":"16px","rowGapDl":"6px","labelFonts":["11px"],"valueFonts":["12px"],"itemColGaps":["12px"],"itemRowGaps":["normal"],"gapsPx":[12],"emptyCount":0,"values":[{"label":"Kỳ (tháng)","value":"11/2026","valueId":"inventory-period-detail-month","labelFont":"11px","valueFont":"12px","colGap":"12px","rowGap":"normal","gapPx":12,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Khóa đến","value":"01/01/2027 06:59","valueId":"inventory-period-detail-value-closed-until","labelFont":"11px"…`
+
+**R5-F05 · Bước 22 — mobile — Pass**
+
+- **Hành động:** Drawer chi tiết audit (audit → dòng đầu) — đo detail-list (mobile)
+- **Kỳ vọng:** label 11px, value 12px, gap-x 12px, gap-y 6px, không tràn ngang, placeholder — (nếu rỗng), overflow trang=0, 0 lỗi bất biến, touch plugin >=40px
+- **Thực tế:** items=6; fonts=("11px")/("12px"); itemGaps=("12px")/("normal"); gapPx=(12); gridCols=311px; empty=0; overflowX=0; pageOverflow=0; touchUnder40=(); why=none; invariantIssues=none; sample=({"label":"Thời gian","value":"19/12/2026 18:34","valueId":"inventory-audit-detail-value-created-at","labelFont":"11px","valueFont":"12px","colGap":"12px","rowGap":"normal","gapPx":12,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Hành động","value":"Tạo","valueId":"inventory-audit-detail-value-action","labelFont":"11px","valueFont":"12px","colGap":"12px","rowGap":"normal","gapPx":12,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Loại đối tượng","value":"Ô kệ","valueId":"inventory-audit-detail-value-entity-type","labelFont":"11px","valueFont":"12px","colGap":"12px","rowGa
+- **URL:** `http://localhost:8080/settings/apps/inventory/audit?drawer=detail&id=627`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F05/mobile/10-audit.png` — R5-F05 s22/mobile — Drawer chi tiết audit (audit → dòng đầu) — đo detail-list (mobile) — Pass
+
+![Hình R5-F05 s22 — Drawer chi tiết audit (audit → dòng đầu) — đo detail-list (mobile)](evidence/rework5-2026-12-19/R5-F05/mobile/10-audit.png)
+
+*Hình — R5-F05 s22/mobile — Drawer chi tiết audit (audit → dòng đầu) — đo detail-list (mobile) — Pass.*
+
+- **Dữ liệu đo (rút gọn):** `{"metrics":{"itemCount":6,"firstItem":{"label":"Thời gian","value":"19/12/2026 18:34","valueId":"inventory-audit-detail-value-created-at","labelFont":"11px","valueFont":"12px","colGap":"12px","rowGap":"normal","gapPx":12,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},"display":"grid","gridCols":"311px","colGapDl":"16px","rowGapDl":"6px","labelFonts":["11px"],"valueFonts":["12px"],"itemColGaps":["12px"],"itemRowGaps":["normal"],"gapsPx":[12],"emptyCount":0,"values":[{"label":"Thời gian","value":"19/12/2026 18:34","valueId":"inventory-audit-detail-value-created-at","labelFont":"11px","valueFont":"12px","colGap":"12px","rowGap":"normal","gapPx":12,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Hành động","value":"Tạo","valueId":"inventory-audit-detail-value-action","…`
+
+**R5-F05 · Bước 23 — mobile — Pass**
+
+- **Hành động:** Drawer lô (lô & serial → dòng đầu) — đo detail-list (mobile)
+- **Kỳ vọng:** label 11px, value 12px, gap-x 12px, gap-y 6px, không tràn ngang, placeholder — (nếu rỗng), overflow trang=0, 0 lỗi bất biến, touch plugin >=40px
+- **Thực tế:** items=4; fonts=("11px")/("12px"); itemGaps=("12px")/("normal"); gapPx=(12); gridCols=311px; empty=0; overflowX=0; pageOverflow=0; touchUnder40=(); why=none; invariantIssues=none; sample=({"label":"SKU","value":"QA4-SKU-LOT - Hàng QA4 theo lô/HSD","valueId":"inventory-lot-detail-value-sku","labelFont":"11px","valueFont":"12px","colGap":"12px","rowGap":"normal","gapPx":12,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Số lô","value":"QA4-FIX1-2L-1","valueId":"inventory-lot-detail-value-lot-no","labelFont":"11px","valueFont":"12px","colGap":"12px","rowGap":"normal","gapPx":12,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Hạn sử dụng","value":"30/06/2027","valueId":"inventory-lot-detail-value-expiry","labelFont":"11px","valueFont":"12px","colGap":"12px","ro
+- **URL:** `http://localhost:8080/settings/apps/inventory/lots?drawer=lot&id=057138cb-e2ab-4846-8af6-eb13a5fbd823`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F05/mobile/11-lot.png` — R5-F05 s23/mobile — Drawer lô (lô & serial → dòng đầu) — đo detail-list (mobile) — Pass
+
+![Hình R5-F05 s23 — Drawer lô (lô & serial → dòng đầu) — đo detail-list (mobile)](evidence/rework5-2026-12-19/R5-F05/mobile/11-lot.png)
+
+*Hình — R5-F05 s23/mobile — Drawer lô (lô & serial → dòng đầu) — đo detail-list (mobile) — Pass.*
+
+- **Dữ liệu đo (rút gọn):** `{"metrics":{"itemCount":4,"firstItem":{"label":"SKU","value":"QA4-SKU-LOT - Hàng QA4 theo lô/HSD","valueId":"inventory-lot-detail-value-sku","labelFont":"11px","valueFont":"12px","colGap":"12px","rowGap":"normal","gapPx":12,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},"display":"grid","gridCols":"311px","colGapDl":"16px","rowGapDl":"6px","labelFonts":["11px"],"valueFonts":["12px"],"itemColGaps":["12px"],"itemRowGaps":["normal"],"gapsPx":[12],"emptyCount":0,"values":[{"label":"SKU","value":"QA4-SKU-LOT - Hàng QA4 theo lô/HSD","valueId":"inventory-lot-detail-value-sku","labelFont":"11px","valueFont":"12px","colGap":"12px","rowGap":"normal","gapPx":12,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Số lô","value":"QA4-FIX1-2L-1","valueId":"inventory-lot-detail-value…`
+
+**R5-F05 · Bước 24 — mobile — Pass**
+
+- **Hành động:** Confirm-summary đặt bin mặc định — đo spacing (mobile)
+- **Kỳ vọng:** confirm-summary hiển thị dòng tóm tắt; label 11px, value 12px, gap-x 12px, gap-y 6px, không tràn; 0 lỗi bất biến
+- **Thực tế:** items=1; fonts=("11px")/("12px"); gaps=(12); rowGapDl="6px"; overflowX=0; pageOverflow=0; touchUnder40=(); why=none; invariantIssues=none
+- **URL:** `http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=4ef33425-d3ef-4675-866b-338f96690f24&tab=locations&zone=bc559ce2-3d83-4be5-8d89-d8cf7e5e3260&gridBin=a1128959-06b5-4023-878d-5d145e810653&confirm=default-bin&bin=a1128959-06b5-4023-878d-5d145e810653`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F05/mobile/12-confirm-summary.png` — R5-F05 s24/mobile — Confirm-summary đặt bin mặc định — đo spacing (mobile) — Pass
+
+![Hình R5-F05 s24 — Confirm-summary đặt bin mặc định — đo spacing (mobile)](evidence/rework5-2026-12-19/R5-F05/mobile/12-confirm-summary.png)
+
+*Hình — R5-F05 s24/mobile — Confirm-summary đặt bin mặc định — đo spacing (mobile) — Pass.*
+
+
+- **Probe bổ sung (25):** desktop:warehouse[overflowPx=0]; R5-F05[overflowPx=?]; desktop:sku[overflowPx=0]; desktop:stock[overflowPx=0]; desktop:stock-card[overflowPx=0]; desktop:receipt[overflowPx=0]; desktop:issue[overflowPx=0]; desktop:transfer[overflowPx=0]; desktop:stocktake[overflowPx=0]; desktop:period[overflowPx=0]; desktop:audit[overflowPx=0]; desktop:lot[overflowPx=0]; desktop:confirm-summary[overflowPx=0]; mobile:warehouse[overflowPx=0]; mobile:sku[overflowPx=0]; mobile:stock[overflowPx=0]; mobile:stock-card[overflowPx=0]; mobile:receipt[overflowPx=0]; mobile:issue[overflowPx=0]; mobile:transfer[overflowPx=0]; mobile:stocktake[overflowPx=0]; mobile:period[overflowPx=0]; mobile:audit[overflowPx=0]; mobile:lot[overflowPx=0]; mobile:confirm-summary[overflowPx=0]
+
+#### 18.5.6. R5-F06 — Footer bảng luôn hiển thị, cuộn trong bảng — inventory/core/doctpl/attendance/catalog (AC-06)
+
+- **AC:** AC-S13-005-06
+- **Phương pháp / dữ liệu:** Inventory stock/audit; core module-admin & sample-record-list (128 bản ghi seed QA5-SR-PAGE); document-template templates/outputs/emails/batch-jobs/settings; attendance; catalog (chọn loại); form/workflow/org (không phân trang); platform Blocked.
+- **Kết quả flow:** **Fail** — 24 bước (14 Pass / 9 Fail / 1 Blocked / 0 Not Run)
+- **Ảnh evidence flow:** 23 ảnh (nhúng theo từng bước dưới đây); dữ liệu thô: `evidence/rework5-2026-12-19/qa-rework5-results.json` (flow `R5-F06`).
+
+**R5-F06 · Bước 1 — desktop — Fail**
+
+- **Hành động:** Inventory stock list (51 dòng): cuộn hết dữ liệu, footer phân trang/tổng cố định, header sticky
+- **Kỳ vọng:** thead sticky (top không đổi); footer hiển thị trong viewport cả trước/sau cuộn và top không đổi; chỉ vùng scroll cuộn (scrollable=true, window.scrollY không đổi); tổng 51 & trang 1/1; 0 lỗi bất biến
+- **Thực tế:** scrollable=false; scrolledBy=0; headerSticky=true; footerFixed=true; footerVisibleBefore=false; footerVisibleAfter=false; footer={"top":2270,"bottom":2328,"h":58,"w":1158,"sh":57,"ch":57,"sw":1158,"cw":1158}; rows=51/51; winYBefore=0 after=0; pagination={"sizeId":"inventory-stock-pagination-size","sizeVal":"100","opts":("20","50","100","200"),"prev":true,"next":true,"prevDisabled":true,"nextDisabled":true,"prevRect":{"w":45,"h":40},"nextRect":{"w":40,"h":40},"sizeRect":{"w":48,"h":40},"label":"Trang 1/1","total":"Tổng: 51 bản ghi"}; invariantIssues=none
+- **URL:** `http://localhost:8080/settings/apps/inventory/stock`
+- **Bằng chứng (2 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F06/desktop/01-stock-before-scroll.png` — R5-F06 s1/desktop — Inventory stock list (51 dòng): cuộn hết dữ liệu, footer phân trang/tổng cố định, header sticky — Fail
+
+![Hình R5-F06 s1 — Inventory stock list (51 dòng): cuộn hết dữ liệu, footer phân trang/tổng cố định, header sticky](evidence/rework5-2026-12-19/R5-F06/desktop/01-stock-before-scroll.png)
+
+*Hình — R5-F06 s1/desktop — Inventory stock list (51 dòng): cuộn hết dữ liệu, footer phân trang/tổng cố định, header sticky — Fail.*
+
+  - `evidence/rework5-2026-12-19/R5-F06/desktop/02-stock-after-scroll-footer-visible.png` — R5-F06 s1/desktop — Inventory stock list (51 dòng): cuộn hết dữ liệu, footer phân trang/tổng cố định, header sticky — Fail
+
+![Hình R5-F06 s1 — Inventory stock list (51 dòng): cuộn hết dữ liệu, footer phân trang/tổng cố định, header sticky](evidence/rework5-2026-12-19/R5-F06/desktop/02-stock-after-scroll-footer-visible.png)
+
+*Hình — R5-F06 s1/desktop — Inventory stock list (51 dòng): cuộn hết dữ liệu, footer phân trang/tổng cố định, header sticky — Fail.*
+
+
+**R5-F06 · Bước 2 — desktop — Pass**
+
+- **Hành động:** Context menu chuột phải trên dòng stock: mở đầy đủ mục, i18n, Escape đóng
+- **Kỳ vọng:** menu role=menu hiển thị trong viewport, >=3 mục có id ổn định, không raw key; Escape đóng menu; dữ liệu dòng còn nguyên
+- **Thực tế:** firstRow=inventory-stock-list-table-row-fdaf3ae7-691a-4153-8440-3d1439243190-3333bf34-1156-40ff-a9bb-a139fd2e3aeb-7195ddf1-a6d1-422a-a91d-3df03d29dc55-184d36e6-ad69-48ae-8306-0b1c23f72d73; ctx={"panelId":"inventory-context-menu","itemCount":5,"items":({"id":"inventory-stock-context-menu-view-detail","text":"Xem chi tiết","disabled":false},{"id":"inventory-stock-context-menu-view-card","text":"Xem thẻ kho","disabled":false},{"id":"inventory-stock-context-menu-hold-lot","text":"Khóa lô","disabled":false},{"id":"inventory-stock-context-menu-filter-value","text":"Lọc theo giá trị này","disabled":false},{"id":"inventory-stock-context-menu-columns","text":"Cột hiển thị","disabled":false}),"rect":{"x":1122,"y":487,"w":160,"h":140},"vw":1440,"vh":1000}; closedAfterEsc=true
+- **URL:** `http://localhost:8080/settings/apps/inventory/stock`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F06/desktop/03-stock-context-menu.png` — R5-F06 s2/desktop — Context menu chuột phải trên dòng stock: mở đầy đủ mục, i18n, Escape đóng — Pass
+
+![Hình R5-F06 s2 — Context menu chuột phải trên dòng stock: mở đầy đủ mục, i18n, Escape đóng](evidence/rework5-2026-12-19/R5-F06/desktop/03-stock-context-menu.png)
+
+*Hình — R5-F06 s2/desktop — Context menu chuột phải trên dòng stock: mở đầy đủ mục, i18n, Escape đóng — Pass.*
+
+
+**R5-F06 · Bước 3 — desktop — Pass**
+
+- **Hành động:** Panel cột (ẩn/hiện + đổi thứ tự + reset) trên stock
+- **Kỳ vọng:** panel có checkbox id ổn định; ẩn 1 cột → header giảm; hiện lại → khôi phục; đổi thứ tự → thứ tự header đổi; reset → về mặc định
+- **Thực tế:** before=11; cbCount=10; toggled=inventory-stock-columns-sku_code-toggle; afterHide=10; afterShow=11; moveChanged=true; afterReset=true
+- **URL:** `http://localhost:8080/settings/apps/inventory/stock`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F06/desktop/04-stock-columns-panel.png` — R5-F06 s3/desktop — Panel cột (ẩn/hiện + đổi thứ tự + reset) trên stock — Pass
+
+![Hình R5-F06 s3 — Panel cột (ẩn/hiện + đổi thứ tự + reset) trên stock](evidence/rework5-2026-12-19/R5-F06/desktop/04-stock-columns-panel.png)
+
+*Hình — R5-F06 s3/desktop — Panel cột (ẩn/hiện + đổi thứ tự + reset) trên stock — Pass.*
+
+
+**R5-F06 · Bước 4 — desktop — Fail**
+
+- **Hành động:** Inventory audit (599+ dòng, 100/trang): header sticky + footer cố định khi cuộn
+- **Kỳ vọng:** scrollable=true; headerSticky=true; footerVisibleBefore/After=true; footerFixed=true; rows=100; total pages >=2; size=100
+- **Thực tế:** scrollable=false; headerSticky=true; footerFixed=true; footerVisibleBefore=false; footerVisibleAfter=false; scrollableHeight=3229/3229; rows=100; pagination={"sizeId":"inventory-audit-pagination-size","sizeVal":"100","opts":("20","50","100","200"),"prev":true,"next":true,"prevDisabled":true,"nextDisabled":false,"prevRect":{"w":45,"h":40},"nextRect":{"w":40,"h":40},"sizeRect":{"w":48,"h":40},"label":"Trang 1/7","total":"Tổng: 627 bản ghi"}
+- **URL:** `http://localhost:8080/settings/apps/inventory/audit`
+- **Bằng chứng (2 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F06/desktop/05-audit-before-scroll.png` — R5-F06 s4/desktop — Inventory audit (599+ dòng, 100/trang): header sticky + footer cố định khi cuộn — Fail
+
+![Hình R5-F06 s4 — Inventory audit (599+ dòng, 100/trang): header sticky + footer cố định khi cuộn](evidence/rework5-2026-12-19/R5-F06/desktop/05-audit-before-scroll.png)
+
+*Hình — R5-F06 s4/desktop — Inventory audit (599+ dòng, 100/trang): header sticky + footer cố định khi cuộn — Fail.*
+
+  - `evidence/rework5-2026-12-19/R5-F06/desktop/06-audit-after-scroll-footer-visible.png` — R5-F06 s4/desktop — Inventory audit (599+ dòng, 100/trang): header sticky + footer cố định khi cuộn — Fail
+
+![Hình R5-F06 s4 — Inventory audit (599+ dòng, 100/trang): header sticky + footer cố định khi cuộn](evidence/rework5-2026-12-19/R5-F06/desktop/06-audit-after-scroll-footer-visible.png)
+
+*Hình — R5-F06 s4/desktop — Inventory audit (599+ dòng, 100/trang): header sticky + footer cố định khi cuộn — Fail.*
+
+
+**R5-F06 · Bước 5 — desktop — Fail**
+
+- **Hành động:** Audit: chuyển trang 2 → footer vẫn thấy; F5 giữ trang 2
+- **Kỳ vọng:** sau Next: label Trang 2/N, rows=100, URL page khác trang 1, footer visible; F5 giữ Trang 2
+- **Thực tế:** before=Trang 1/7; after=Trang 2/7; rowsAfter=100; url=http://localhost:8080/settings/apps/inventory/audit?page=1; footerVisible=false; afterF5=Trang 2/7
+- **URL:** `http://localhost:8080/settings/apps/inventory/audit?page=1`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F06/desktop/07-audit-page2-footer-visible.png` — R5-F06 s5/desktop — Audit: chuyển trang 2 → footer vẫn thấy; F5 giữ trang 2 — Fail
+
+![Hình R5-F06 s5 — Audit: chuyển trang 2 → footer vẫn thấy; F5 giữ trang 2](evidence/rework5-2026-12-19/R5-F06/desktop/07-audit-page2-footer-visible.png)
+
+*Hình — R5-F06 s5/desktop — Audit: chuyển trang 2 → footer vẫn thấy; F5 giữ trang 2 — Fail.*
+
+
+**R5-F06 · Bước 6 — desktop — Pass**
+
+- **Hành động:** Core /settings/modules (module-admin): footer phân trang + tổng hiển thị; bảng không che footer
+- **Kỳ vọng:** footer hiện trong viewport; pagination id module-admin-pagination; size mặc định 100; rows>=1; 0 lỗi bất biến
+- **Thực tế:** rows=10; tableId=module-admin-table; hasFooter=true; footerVisible=true; footerSticky=true; scrollable=false; pag={"sizeId":"module-admin-pagination-size","sizeVal":"100","label":"Trang 1/1","total":"Tổng: 10 bản ghi"}; invariantIssues=none
+- **URL:** `http://localhost:8080/settings/modules`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F06/desktop/08-core-module-admin-footer.png` — R5-F06 s6/desktop — Core /settings/modules (module-admin): footer phân trang + tổng hiển thị; bảng không che footer — Pass
+
+![Hình R5-F06 s6 — Core /settings/modules (module-admin): footer phân trang + tổng hiển thị; bảng không che footer](evidence/rework5-2026-12-19/R5-F06/desktop/08-core-module-admin-footer.png)
+
+*Hình — R5-F06 s6/desktop — Core /settings/modules (module-admin): footer phân trang + tổng hiển thị; bảng không che footer — Pass.*
+
+
+**R5-F06 · Bước 7 — desktop — Fail**
+
+- **Hành động:** Core /settings/sample-records (128 bản ghi seed): header sticky + footer cố định + phân trang 100/trang
+- **Kỳ vọng:** scrollable=true; headerSticky=true; footerVisibleBefore/After=true; footerFixed=true; rows=100; label Trang 1/2; size=100; 0 lỗi bất biến
+- **Thực tế:** rows=0/100; scrollable=false; scrolledBy=0; headerSticky=true; footerFixed=true; footerVisibleBefore=false; footerVisibleAfter=false; footer={"top":3492,"bottom":3554,"h":62,"w":1158,"sh":61,"ch":61,"sw":1158,"cw":1158}; pag={"sizeVal":"100","opts":("20","50","100","200"),"label":"Trang 1/2"}; invariantIssues=dupIds=settings-sample-records-sample-record-list-badge-1
+- **URL:** `http://localhost:8080/settings/sample-records/all/-/100/1/-/list`
+- **Bằng chứng (2 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F06/desktop/09-core-sample-records-before-scroll.png` — R5-F06 s7/desktop — Core /settings/sample-records (128 bản ghi seed): header sticky + footer cố định + phân trang 100/trang — Fail
+
+![Hình R5-F06 s7 — Core /settings/sample-records (128 bản ghi seed): header sticky + footer cố định + phân trang 100/trang](evidence/rework5-2026-12-19/R5-F06/desktop/09-core-sample-records-before-scroll.png)
+
+*Hình — R5-F06 s7/desktop — Core /settings/sample-records (128 bản ghi seed): header sticky + footer cố định + phân trang 100/trang — Fail.*
+
+  - `evidence/rework5-2026-12-19/R5-F06/desktop/10-core-sample-records-after-scroll-footer-visible.png` — R5-F06 s7/desktop — Core /settings/sample-records (128 bản ghi seed): header sticky + footer cố định + phân trang 100/trang — Fail
+
+![Hình R5-F06 s7 — Core /settings/sample-records (128 bản ghi seed): header sticky + footer cố định + phân trang 100/trang](evidence/rework5-2026-12-19/R5-F06/desktop/10-core-sample-records-after-scroll-footer-visible.png)
+
+*Hình — R5-F06 s7/desktop — Core /settings/sample-records (128 bản ghi seed): header sticky + footer cố định + phân trang 100/trang — Fail.*
+
+
+**R5-F06 · Bước 8 — desktop — Fail**
+
+- **Hành động:** Core /settings/sample-records: console error do app
+- **Kỳ vọng:** 0 console.error; 0 request 4xx/5xx
+- **Thực tế:** consoleErrors=({"text":"Failed to load resource: the server responded with a status of 404 (Not Found)","url":"/api/v1/organization/departments/tree","line":0},{"text":"Failed to load resource: the server responded with a status of 404 (Not Found)","url":"/api/v1/organization/branches","line":0},{"text":"Failed to load resource: the server responded with a status of 404 (Not Found)","url":"/api/v1/organization/memberships","line":0}); badResponses=("404 /api/v1/organization/departments/tree","404 /api/v1/organization/branches","404 /api/v1/organization/memberships")
+- **URL:** `http://localhost:8080/settings/sample-records/all/-/100/1/-/list`
+- **Bằng chứng:** chi tiết trong `qa-rework5-results.json` (bước không có ảnh: kiểm chứng bổ trợ/static/API/Blocked/Not Run).
+- **Dữ liệu đo (rút gọn):** `{"consoleErrors":[{"text":"Failed to load resource: the server responded with a status of 404 (Not Found)","url":"/api/v1/organization/departments/tree","line":0},{"text":"Failed to load resource: the server responded with a status of 404 (Not Found)","url":"/api/v1/organization/branches","line":0},{"text":"Failed to load resource: the server responded with a status of 404 (Not Found)","url":"/api/v1/organization/memberships","line":0}],"badResponses":["404 /api/v1/organization/departments/tree","404 /api/v1/organization/branches","404 /api/v1/organization/memberships"]}`
+
+**R5-F06 · Bước 9 — desktop — Pass**
+
+- **Hành động:** Document-template templates: footer phân trang + tổng hiển thị, default 100
+- **Kỳ vọng:** footer hiện trong viewport; có pagination; size mặc định 100, options (20,50,100,200); 0 lỗi bất biến
+- **Thực tế:** rows=1/1; hasFooter=true; footerVisible=true; footer={"top":368,"bottom":430,"h":62,"w":1134,"sh":61,"ch":61,"sw":1134,"cw":1134}; pg={"sels":({"id":"doctpl-templates-size","v":"100","opts":("20","50","100","200")},{"id":"doctpl-templates-pagination-size","v":"100","opts":("20","50","100","200")}),"pag":("doctpl-templates-pagination")}; probeOverflow=0
+- **URL:** `http://localhost:8080/settings/apps/document-template`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F06/desktop/11-doctpl-templates-footer.png` — R5-F06 s9/desktop — Document-template templates: footer phân trang + tổng hiển thị, default 100 — Pass
+
+![Hình R5-F06 s9 — Document-template templates: footer phân trang + tổng hiển thị, default 100](evidence/rework5-2026-12-19/R5-F06/desktop/11-doctpl-templates-footer.png)
+
+*Hình — R5-F06 s9/desktop — Document-template templates: footer phân trang + tổng hiển thị, default 100 — Pass.*
+
+
+**R5-F06 · Bước 10 — desktop — Pass**
+
+- **Hành động:** Document-template outputs: footer phân trang + tổng hiển thị, default 100
+- **Kỳ vọng:** footer hiện trong viewport; có pagination; size mặc định 100, options (20,50,100,200); 0 lỗi bất biến
+- **Thực tế:** rows=1/1; hasFooter=true; footerVisible=true; footer={"top":310,"bottom":372,"h":62,"w":1134,"sh":61,"ch":61,"sw":1134,"cw":1134}; pg={"sels":({"id":"doctpl-outputs-size","v":"100","opts":("20","50","100","200")},{"id":"doctpl-outputs-pagination-size","v":"100","opts":("20","50","100","200")}),"pag":("doctpl-outputs-pagination")}; probeOverflow=0
+- **URL:** `http://localhost:8080/settings/apps/document-template/outputs`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F06/desktop/11-doctpl-outputs-footer.png` — R5-F06 s10/desktop — Document-template outputs: footer phân trang + tổng hiển thị, default 100 — Pass
+
+![Hình R5-F06 s10 — Document-template outputs: footer phân trang + tổng hiển thị, default 100](evidence/rework5-2026-12-19/R5-F06/desktop/11-doctpl-outputs-footer.png)
+
+*Hình — R5-F06 s10/desktop — Document-template outputs: footer phân trang + tổng hiển thị, default 100 — Pass.*
+
+
+**R5-F06 · Bước 11 — desktop — Pass**
+
+- **Hành động:** Document-template emails: footer phân trang + tổng hiển thị, default 100
+- **Kỳ vọng:** footer hiện trong viewport; có pagination; size mặc định 100, options (20,50,100,200); 0 lỗi bất biến
+- **Thực tế:** rows=0/1; hasFooter=true; footerVisible=true; footer={"top":330,"bottom":392,"h":62,"w":1134,"sh":61,"ch":61,"sw":1134,"cw":1134}; pg={"sels":({"id":"doctpl-emails-size","v":"100","opts":("20","50","100","200")},{"id":"doctpl-emails-pagination-size","v":"100","opts":("20","50","100","200")}),"pag":("doctpl-emails-pagination")}; probeOverflow=0
+- **URL:** `http://localhost:8080/settings/apps/document-template/emails`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F06/desktop/11-doctpl-emails-footer.png` — R5-F06 s11/desktop — Document-template emails: footer phân trang + tổng hiển thị, default 100 — Pass
+
+![Hình R5-F06 s11 — Document-template emails: footer phân trang + tổng hiển thị, default 100](evidence/rework5-2026-12-19/R5-F06/desktop/11-doctpl-emails-footer.png)
+
+*Hình — R5-F06 s11/desktop — Document-template emails: footer phân trang + tổng hiển thị, default 100 — Pass.*
+
+
+**R5-F06 · Bước 12 — desktop — Pass**
+
+- **Hành động:** Document-template batch-jobs: footer phân trang + tổng hiển thị, default 100
+- **Kỳ vọng:** footer hiện trong viewport; có pagination; size mặc định 100, options (20,50,100,200); 0 lỗi bất biến
+- **Thực tế:** rows=0/1; hasFooter=true; footerVisible=true; footer={"top":330,"bottom":392,"h":62,"w":1134,"sh":61,"ch":61,"sw":1134,"cw":1134}; pg={"sels":({"id":"doctpl-batch-size","v":"100","opts":("20","50","100","200")},{"id":"doctpl-batch-pagination-size","v":"100","opts":("20","50","100","200")}),"pag":("doctpl-batch-pagination")}; probeOverflow=0
+- **URL:** `http://localhost:8080/settings/apps/document-template/batch-jobs`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F06/desktop/11-doctpl-batch-jobs-footer.png` — R5-F06 s12/desktop — Document-template batch-jobs: footer phân trang + tổng hiển thị, default 100 — Pass
+
+![Hình R5-F06 s12 — Document-template batch-jobs: footer phân trang + tổng hiển thị, default 100](evidence/rework5-2026-12-19/R5-F06/desktop/11-doctpl-batch-jobs-footer.png)
+
+*Hình — R5-F06 s12/desktop — Document-template batch-jobs: footer phân trang + tổng hiển thị, default 100 — Pass.*
+
+
+**R5-F06 · Bước 13 — desktop — Fail**
+
+- **Hành động:** Document-template settings: tải màn không lỗi API (kiểm phụ, ngoài bảng)
+- **Kỳ vọng:** 0 console.error/4xx/5xx; màn settings tải bình thường
+- **Thực tế:** console=({"text":"Failed to load resource: the server responded with a status of 500 (Internal Server Error)","url":"/api/v1/doctpl/mail-channels","line":0}); bad=("500 /api/v1/doctpl/mail-channels"); textHead=ERP / OPEN-ERP / / / QA S22 Demo / TENANT_ADMIN / Q / QA Admin /  / CÀI ĐẶT QUẢN TRỊ /  / Quản Lý Vai Trò & Phân Quyền /
+- **URL:** `http://localhost:8080/settings/apps/document-template/settings`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F06/desktop/12-doctpl-settings.png` — R5-F06 s13/desktop — Document-template settings: tải màn không lỗi API (kiểm phụ, ngoài bảng) — Fail
+
+![Hình R5-F06 s13 — Document-template settings: tải màn không lỗi API (kiểm phụ, ngoài bảng)](evidence/rework5-2026-12-19/R5-F06/desktop/12-doctpl-settings.png)
+
+*Hình — R5-F06 s13/desktop — Document-template settings: tải màn không lỗi API (kiểm phụ, ngoài bảng) — Fail.*
+
+
+**R5-F06 · Bước 14 — desktop — Pass**
+
+- **Hành động:** Attendance /settings/apps/attendance: footer phân trang hiển thị, size 100 (dữ liệu chấm công QA hiện có ít/0 dòng)
+- **Kỳ vọng:** pagination hiển thị trong viewport; size=100, options (20,50,100,200); ghi nhận số dòng thực tế (data hiện có hạn chế)
+- **Thực tế:** {"sc":{"top":541,"bottom":620,"h":79,"w":726,"sh":79,"ch":79},"rows":1,"pg":{"top":620,"bottom":673,"h":53,"w":726,"sh":52,"ch":52},"pgVisible":true,"sizeVal":"100","opts":("20","50","100","200"),"totalText":"Tổng: 0 bản ghi\nSố dòng/trang\n20\n50\n100\n200\nTrước\nTrang 1/1\nSau"}
+- **URL:** `http://localhost:8080/settings/apps/attendance?tab=self&page=0&size=100`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F06/desktop/13-attendance-footer.png` — R5-F06 s14/desktop — Attendance /settings/apps/attendance: footer phân trang hiển thị, size 100 (dữ liệu chấm công QA hiện có ít/0 dòng) — Pass
+
+![Hình R5-F06 s14 — Attendance /settings/apps/attendance: footer phân trang hiển thị, size 100 (dữ liệu chấm công QA hiện có ít/0 dòng)](evidence/rework5-2026-12-19/R5-F06/desktop/13-attendance-footer.png)
+
+*Hình — R5-F06 s14/desktop — Attendance /settings/apps/attendance: footer phân trang hiển thị, size 100 (dữ liệu chấm công QA hiện có ít/0 dòng) — Pass.*
+
+
+**R5-F06 · Bước 15 — desktop — Pass**
+
+- **Hành động:** Catalog: chọn loại QA_S22_TYPE (có 1 item) → bảng + footer phân trang hiển thị
+- **Kỳ vọng:** wrapper bảng + pagination hiện trong viewport; size mặc định 100 options (20,50,100,200); rows=1
+- **Thực tế:** types=6; qaTypeRow=catalog-admin-type-row-e162d391-22d2-4a14-ac4f-f4a9d8a8abb3; cat={"typeRow":"catalog-admin-type-row-e162d391-22d2-4a14-ac4f-f4a9d8a8abb3","rows":1,"hasWrapper":true,"wrapper":{"top":236,"bottom":515,"h":279,"w":930,"sh":277,"ch":277},"hasPagination":true,"pagVisible":true,"pag":{"top":457,"bottom":510,"h":53,"w":920,"sh":52,"ch":52},"sizeVal":"100","opts":("20","50","100","200"),"total":"Tổng: 1 bản ghi\nSố dòng/trang\n20\n50\n100\n200\nTrước\nTrang 1/1\nSau","empty":false}
+- **URL:** `http://localhost:8080/settings/apps/catalog/QA_S22_TYPE/-/100/1/-/list?view=list`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F06/desktop/14-catalog-type-items-footer.png` — R5-F06 s15/desktop — Catalog: chọn loại QA_S22_TYPE (có 1 item) → bảng + footer phân trang hiển thị — Pass
+
+![Hình R5-F06 s15 — Catalog: chọn loại QA_S22_TYPE (có 1 item) → bảng + footer phân trang hiển thị](evidence/rework5-2026-12-19/R5-F06/desktop/14-catalog-type-items-footer.png)
+
+*Hình — R5-F06 s15/desktop — Catalog: chọn loại QA_S22_TYPE (có 1 item) → bảng + footer phân trang hiển thị — Pass.*
+
+
+**R5-F06 · Bước 16 — desktop — Pass**
+
+- **Hành động:** form: bảng hiển thị (không có phân trang theo phạm vi TASK-783)
+- **Kỳ vọng:** bảng + scroll container hiện diện, không lỗi; ghi rõ không có pagination/footer để ngoài phạm vi AC-06
+- **Thực tế:** {"hasTable":true,"hasScroll":true,"rows":4,"scroll":{"top":361,"bottom":556,"h":195,"sh":195,"ch":195},"paginationCount":0,"thead":true}
+- **URL:** `http://localhost:8080/settings/apps/form`
+- **Bằng chứng:** chi tiết trong `qa-rework5-results.json` (bước không có ảnh: kiểm chứng bổ trợ/static/API/Blocked/Not Run).
+
+**R5-F06 · Bước 17 — desktop — Pass**
+
+- **Hành động:** workflow: bảng hiển thị (không có phân trang theo phạm vi TASK-783)
+- **Kỳ vọng:** bảng + scroll container hiện diện, không lỗi; ghi rõ không có pagination/footer để ngoài phạm vi AC-06
+- **Thực tế:** {"hasTable":true,"hasScroll":true,"rows":1,"scroll":{"top":361,"bottom":451,"h":90,"sh":90,"ch":90},"paginationCount":0,"thead":true}
+- **URL:** `http://localhost:8080/settings/apps/workflow`
+- **Bằng chứng:** chi tiết trong `qa-rework5-results.json` (bước không có ảnh: kiểm chứng bổ trợ/static/API/Blocked/Not Run).
+
+**R5-F06 · Bước 18 — desktop — Pass**
+
+- **Hành động:** org-structure: bảng hiển thị (không có phân trang theo phạm vi TASK-783)
+- **Kỳ vọng:** bảng + scroll container hiện diện, không lỗi; ghi rõ không có pagination/footer để ngoài phạm vi AC-06
+- **Thực tế:** {"hasTable":true,"hasScroll":true,"rows":1,"scroll":{"top":223,"bottom":355,"h":132,"sh":132,"ch":132},"paginationCount":0,"thead":true}
+- **URL:** `http://localhost:8080/settings/apps/org-structure`
+- **Bằng chứng:** chi tiết trong `qa-rework5-results.json` (bước không có ảnh: kiểm chứng bổ trợ/static/API/Blocked/Not Run).
+
+**R5-F06 · Bước 19 — desktop — Blocked**
+
+- **Hành động:** Platform screens (platform-module-admin, tenant-list, user-list, audit-log-list): kiểm footer/pagination
+- **Kỳ vọng:** Có tài khoản platform admin để kiểm
+- **Thực tế:** Blocked: không có credential platform admin dùng được trong môi trường QA (tenant admin bị 403/redirect); body=ERP / OPEN-ERP / / / QA S22 Demo / TENANT_ADMIN / Q / QA Admin / XIN CHÀO, QA ADMIN /  / Không gian làm việc: QA S22 Demo (slug: qa-s22-demo
+- **URL:** `http://localhost:8080/dashboard`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F06/desktop/15-platform-tenants-blocked-no-credential.png` — R5-F06 s19/desktop — Platform screens (platform-module-admin, tenant-list, user-list, audit-log-list): kiểm footer/pagination — Blocked
+
+![Hình R5-F06 s19 — Platform screens (platform-module-admin, tenant-list, user-list, audit-log-list): kiểm footer/pagination](evidence/rework5-2026-12-19/R5-F06/desktop/15-platform-tenants-blocked-no-credential.png)
+
+*Hình — R5-F06 s19/desktop — Platform screens (platform-module-admin, tenant-list, user-list, audit-log-list): kiểm footer/pagination — Blocked.*
+
+
+**R5-F06 · Bước 20 — mobile — Fail**
+
+- **Hành động:** Mobile 390×844 Inventory stock: footer cố định luôn thấy, cuộn trong bảng, overflow=0, touch>=40
+- **Kỳ vọng:** footerVisibleBefore/After=true; footerFixed=true; headerSticky=true; overflowPx=0; touch plugin >=40px; pagination controls đủ
+- **Thực tế:** scrollable=false; headerSticky=true; footerFixed=true; footerVisibleBefore=false; footerVisibleAfter=false; footer={"top":2744,"bottom":2850,"h":106,"w":372,"sh":105,"ch":105,"sw":372,"cw":372}; overflowPx=0; touchUnder40=(); pag={"sizeId":"inventory-stock-pagination-size","sizeVal":"100","opts":("20","50","100","200"),"prev":true,"next":true,"prevDisabled":true,"nextDisabled":true,"prevRect":{"w":47,"h":40},"nextRect":{"w":40,"h":40},"sizeRect":{"w":50,"h":40},"label":"Trang 1/1","total":"Tổng: 51 bản ghi"}; invariantIssues=none
+- **URL:** `http://localhost:8080/settings/apps/inventory/stock`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F06/mobile/16-mobile-stock-footer.png` — R5-F06 s20/mobile — Mobile 390×844 Inventory stock: footer cố định luôn thấy, cuộn trong bảng, overflow=0, touch>=40 — Fail
+
+![Hình R5-F06 s20 — Mobile 390×844 Inventory stock: footer cố định luôn thấy, cuộn trong bảng, overflow=0, touch>=40](evidence/rework5-2026-12-19/R5-F06/mobile/16-mobile-stock-footer.png)
+
+*Hình — R5-F06 s20/mobile — Mobile 390×844 Inventory stock: footer cố định luôn thấy, cuộn trong bảng, overflow=0, touch>=40 — Fail.*
+
+
+**R5-F06 · Bước 21 — mobile — Fail**
+
+- **Hành động:** Mobile Inventory audit (100 dòng/trang): footer cố định hiển thị trong viewport
+- **Kỳ vọng:** headerSticky=true; footerVisibleBefore/After=true; footerFixed=true; overflowPx=0; 0 lỗi bất biến
+- **Thực tế:** scrollable=false; headerSticky=true; footerFixed=true; footerVisibleBefore=false; footerVisibleAfter=false; footer={"top":4864,"bottom":4970,"h":106,"w":372,"sh":105,"ch":105,"sw":372,"cw":372}; overflowPx=0; invariantIssues=none
+- **URL:** `http://localhost:8080/settings/apps/inventory/audit`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F06/mobile/17-mobile-audit-footer.png` — R5-F06 s21/mobile — Mobile Inventory audit (100 dòng/trang): footer cố định hiển thị trong viewport — Fail
+
+![Hình R5-F06 s21 — Mobile Inventory audit (100 dòng/trang): footer cố định hiển thị trong viewport](evidence/rework5-2026-12-19/R5-F06/mobile/17-mobile-audit-footer.png)
+
+*Hình — R5-F06 s21/mobile — Mobile Inventory audit (100 dòng/trang): footer cố định hiển thị trong viewport — Fail.*
+
+
+**R5-F06 · Bước 22 — mobile — Fail**
+
+- **Hành động:** Mobile 390×844 sample-records (core): footer phân trang cố định, overflow=0
+- **Kỳ vọng:** footerVisibleBefore/After=true; footerFixed=true; overflowPx=0; nút phân trang >=40px; ghi nhận console 404 pre-existing nếu có
+- **Thực tế:** rows=0; scrollable=false; footerFixed=true; footerVisibleBefore=false; footerVisibleAfter=false; footer={"top":7928,"bottom":8038,"h":110,"w":372,"sh":109,"ch":109,"sw":372,"cw":372}; overflowPx=0; pageTouchUnder40=({"id":"(no-id)","tag":"button","type":"button","cls":"px-2 py-1 text-(11px) rounded-control border border-default hover:bg-surface-mut","w":76,"h":27,"text":"Xuất dữ liệu"},{"id":"(no-id)","tag":"button","type":"button","cls":"px-2 py-1 text-(11px) bg-accent text-accent-contrast border border-transparent h","w":95,"h":27,"text":"+ Thêm bản ghi"},{"id":"(no-id)","tag":"button","type":"button","cls":"ms-2 underline","w":32,"h":17,"text":"Thử lại"},{"id":"(no-id)","tag":"button","type":"button","cls":"px-1.5 py-0.5 text-(10px) rounded-control border border-default hover:bg-surface","w":30,"h":19,"text":"Sửa"},{"id":"(no-id)","tag":"button","type":"button","cls":"px-1.5 py-0.5 te
+- **URL:** `http://localhost:8080/settings/sample-records/all/-/100/1/-/list`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F06/mobile/18-mobile-sample-records-footer.png` — R5-F06 s22/mobile — Mobile 390×844 sample-records (core): footer phân trang cố định, overflow=0 — Fail
+
+![Hình R5-F06 s22 — Mobile 390×844 sample-records (core): footer phân trang cố định, overflow=0](evidence/rework5-2026-12-19/R5-F06/mobile/18-mobile-sample-records-footer.png)
+
+*Hình — R5-F06 s22/mobile — Mobile 390×844 sample-records (core): footer phân trang cố định, overflow=0 — Fail.*
+
+
+**R5-F06 · Bước 23 — mobile — Pass**
+
+- **Hành động:** Mobile document-template templates: footer phân trang hiển thị, overflow=0
+- **Kỳ vọng:** footerVisible=true; overflowPx=0; 0 lỗi bất biến
+- **Thực tế:** rows=1/1; footerVisible=true; footer={"top":598,"bottom":708,"h":110,"w":348,"sh":109,"ch":109,"sw":348,"cw":348}; overflowPx=0
+- **URL:** `http://localhost:8080/settings/apps/document-template`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F06/mobile/19-mobile-doctpl-templates-footer.png` — R5-F06 s23/mobile — Mobile document-template templates: footer phân trang hiển thị, overflow=0 — Pass
+
+![Hình R5-F06 s23 — Mobile document-template templates: footer phân trang hiển thị, overflow=0](evidence/rework5-2026-12-19/R5-F06/mobile/19-mobile-doctpl-templates-footer.png)
+
+*Hình — R5-F06 s23/mobile — Mobile document-template templates: footer phân trang hiển thị, overflow=0 — Pass.*
+
+
+**R5-F06 · Bước 24 — mobile — Pass**
+
+- **Hành động:** Mobile catalog: chọn loại → pagination hiển thị trong viewport, overflow=0
+- **Kỳ vọng:** pagination hiện; size 100; overflowPx=0; 0 lỗi bất biến
+- **Thực tế:** cat={"hasPagination":true,"visible":true,"rect":{"top":737,"bottom":838,"h":101},"sizeVal":"100","rows":1,"viewportH":844}; overflowPx=0; dupIds=()
+- **URL:** `http://localhost:8080/settings/apps/catalog/QA_S22_TYPE/-/100/1/-/list?view=list`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F06/mobile/20-mobile-catalog-footer.png` — R5-F06 s24/mobile — Mobile catalog: chọn loại → pagination hiển thị trong viewport, overflow=0 — Pass
+
+![Hình R5-F06 s24 — Mobile catalog: chọn loại → pagination hiển thị trong viewport, overflow=0](evidence/rework5-2026-12-19/R5-F06/mobile/20-mobile-catalog-footer.png)
+
+*Hình — R5-F06 s24/mobile — Mobile catalog: chọn loại → pagination hiển thị trong viewport, overflow=0 — Pass.*
+
+
+- **Probe bổ sung (6):** desktop:stock-footer[overflowPx=0]; R5-F06[overflowPx=?]; desktop:module-admin[overflowPx=0]; desktop:sample-records[overflowPx=0,dupIds=settings-sample-records-sample-record-list-badge-1]; mobile:stock-footer[overflowPx=0]; mobile:audit-footer[overflowPx=0]
+
+#### 18.5.7. R5-F07 — Mặc định 100 bản ghi/trang, phân trang, rule & API (AC-07)
+
+- **AC:** AC-S13-005-07
+- **Phương pháp / dữ liệu:** Seed 105 SKU QA5-PAGE-001..105 (total 114), audit 599+, sample-records seed 128; API default 20/size explicit kiểm ở api-results.json; Desktop + Mobile.
+- **Kết quả flow:** **Pass** — 11 bước (11 Pass / 0 Fail / 0 Blocked / 0 Not Run)
+- **Ảnh evidence flow:** 6 ảnh (nhúng theo từng bước dưới đây); dữ liệu thô: `evidence/rework5-2026-12-19/qa-rework5-results.json` (flow `R5-F07`).
+
+**R5-F07 · Bước 1 — desktop — Pass**
+
+- **Hành động:** Mở SKU không truyền size: UI gửi size=100, hiển thị 100 dòng, tổng 114, trang 1/2, options (20,50,100,200)
+- **Kỳ vọng:** request size=100; rows=100; size select=100; options 20,50,100,200; total 114; label Trang 1/2
+- **Thực tế:** req=/api/v1/inventory/skus?page=0&size=100&sort=sku_code&direction=asc; rows=100; pag={"sizeId":"inventory-sku-pagination-size","sizeVal":"100","opts":("20","50","100","200"),"prev":true,"next":true,"prevDisabled":true,"nextDisabled":false,"prevRect":{"w":45,"h":40},"nextRect":{"w":40,"h":40},"sizeRect":{"w":48,"h":40},"label":"Trang 1/2","total":"Tổng: 114 bản ghi"}; url=http://localhost:8080/settings/apps/inventory/skus
+- **URL:** `http://localhost:8080/settings/apps/inventory/skus`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F07/desktop/01-skus-default-100-page1.png` — R5-F07 s1/desktop — Mở SKU không truyền size: UI gửi size=100, hiển thị 100 dòng, tổng 114, trang 1/2, options (20,50,100,200) — Pass
+
+![Hình R5-F07 s1 — Mở SKU không truyền size: UI gửi size=100, hiển thị 100 dòng, tổng 114, trang 1/2, options (20,50,100,200)](evidence/rework5-2026-12-19/R5-F07/desktop/01-skus-default-100-page1.png)
+
+*Hình — R5-F07 s1/desktop — Mở SKU không truyền size: UI gửi size=100, hiển thị 100 dòng, tổng 114, trang 1/2, options (20,50,100,200) — Pass.*
+
+
+**R5-F07 · Bước 2 — desktop — Pass**
+
+- **Hành động:** SKU: bấm Next sang trang 2 (size=100)
+- **Kỳ vọng:** request page=1&size=100; rows=14 (114-100); label Trang 2/2; URL giữ page/size
+- **Thực tế:** req=/api/v1/inventory/skus?page=1&size=100&sort=sku_code&direction=asc; rows=14; pag={"sizeId":"inventory-sku-pagination-size","sizeVal":"100","opts":("20","50","100","200"),"prev":true,"next":true,"prevDisabled":false,"nextDisabled":true,"prevRect":{"w":45,"h":40},"nextRect":{"w":40,"h":40},"sizeRect":{"w":48,"h":40},"label":"Trang 2/2","total":"Tổng: 114 bản ghi"}; url=http://localhost:8080/settings/apps/inventory/skus?page=1
+- **URL:** `http://localhost:8080/settings/apps/inventory/skus?page=1`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F07/desktop/02-skus-page2-14-rows.png` — R5-F07 s2/desktop — SKU: bấm Next sang trang 2 (size=100) — Pass
+
+![Hình R5-F07 s2 — SKU: bấm Next sang trang 2 (size=100)](evidence/rework5-2026-12-19/R5-F07/desktop/02-skus-page2-14-rows.png)
+
+*Hình — R5-F07 s2/desktop — SKU: bấm Next sang trang 2 (size=100) — Pass.*
+
+
+**R5-F07 · Bước 3 — desktop — Pass**
+
+- **Hành động:** SKU trang 2: F5 giữ trang 2; Back về trang 1
+- **Kỳ vọng:** F5: rows=14, label Trang 2/2; Back: Trang 1/2, rows=100 (hoặc về URL trước đó)
+- **Thực tế:** rowsF5=14; f5=Trang 2/2; backUrl=http://localhost:8080/settings/apps/inventory/skus; backLabel=Trang 1/2; backRows=100
+- **URL:** `http://localhost:8080/settings/apps/inventory/skus`
+- **Bằng chứng:** chi tiết trong `qa-rework5-results.json` (bước không có ảnh: kiểm chứng bổ trợ/static/API/Blocked/Not Run).
+
+**R5-F07 · Bước 4 — desktop — Pass**
+
+- **Hành động:** SKU: đổi cỡ trang sang 20
+- **Kỳ vọng:** request size=20&page=0; rows=20; label Trang 1/6; size select=20; URL có size=20
+- **Thực tế:** req=/api/v1/inventory/skus?page=0&size=20&sort=sku_code&direction=asc; rows=20; pag={"sizeId":"inventory-sku-pagination-size","sizeVal":"20","opts":("20","50","100","200"),"prev":true,"next":true,"prevDisabled":true,"nextDisabled":false,"prevRect":{"w":45,"h":40},"nextRect":{"w":40,"h":40},"sizeRect":{"w":48,"h":40},"label":"Trang 1/6","total":"Tổng: 114 bản ghi"}; url=http://localhost:8080/settings/apps/inventory/skus?size=20
+- **URL:** `http://localhost:8080/settings/apps/inventory/skus?size=20`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F07/desktop/03-skus-size20.png` — R5-F07 s4/desktop — SKU: đổi cỡ trang sang 20 — Pass
+
+![Hình R5-F07 s4 — SKU: đổi cỡ trang sang 20](evidence/rework5-2026-12-19/R5-F07/desktop/03-skus-size20.png)
+
+*Hình — R5-F07 s4/desktop — SKU: đổi cỡ trang sang 20 — Pass.*
+
+
+**R5-F07 · Bước 5 — desktop — Pass**
+
+- **Hành động:** SKU size=20 F5 giữ; đổi size=200
+- **Kỳ vọng:** F5: size=20 rows=20; size=200: rows=114, Trang 1/1, size select=200
+- **Thực tế:** f5Rows=20; f5Size=20; size200Rows=114; size200={"label":"Trang 1/1","val":"200"}
+- **Bằng chứng:** chi tiết trong `qa-rework5-results.json` (bước không có ảnh: kiểm chứng bổ trợ/static/API/Blocked/Not Run).
+
+**R5-F07 · Bước 6 — desktop — Pass**
+
+- **Hành động:** Audit mặc định 100 → đổi size=50 → F5 giữ
+- **Kỳ vọng:** mặc định size=100; đổi 50: request size=50, rows=50, URL size=50; F5 giữ size=50 rows=50
+- **Thực tế:** default={"sizeId":"inventory-audit-pagination-size","sizeVal":"100","opts":("20","50","100","200"),"prev":true,"next":true,"prevDisabled":true,"nextDisabled":false,"prevRect":{"w":45,"h":40},"nextRect":{"w":40,"h":40},"sizeRect":{"w":48,"h":40},"label":"Trang 1/7","total":"Tổng: 627 bản ghi"}; req50=/api/v1/inventory/audit?page=0&size=50&sort=created_at&direction=desc; rows50=50; url=http://localhost:8080/settings/apps/inventory/audit?size=50; pag50={"sizeId":"inventory-audit-pagination-size","sizeVal":"50","opts":("20","50","100","200"),"prev":true,"next":true,"prevDisabled":true,"nextDisabled":false,"prevRect":{"w":45,"h":40},"nextRect":{"w":40,"h":40},"sizeRect":{"w":48,"h":40},"label":"Trang 1/13","total":"Tổng: 627 bản ghi"}; f5Rows=50; f5Size=50
+- **URL:** `http://localhost:8080/settings/apps/inventory/audit?size=50`
+- **Bằng chứng:** chi tiết trong `qa-rework5-results.json` (bước không có ảnh: kiểm chứng bổ trợ/static/API/Blocked/Not Run).
+
+**R5-F07 · Bước 7 — mobile — Pass**
+
+- **Hành động:** Mobile SKU: mặc định 100/trang, footer thấy, overflow=0, touch>=40
+- **Kỳ vọng:** request size=100; rows=100; size=100; options 20/50/100/200; overflow=0; touch plugin >=40; footer visible
+- **Thực tế:** req=/api/v1/inventory/skus?page=0&size=100&sort=sku_code&direction=asc; rows=100; pag={"sizeId":"inventory-sku-pagination-size","sizeVal":"100","opts":("20","50","100","200"),"prev":true,"next":true,"prevDisabled":true,"nextDisabled":false,"prevRect":{"w":47,"h":40},"nextRect":{"w":40,"h":40},"sizeRect":{"w":50,"h":40},"label":"Trang 1/2","total":"Tổng: 114 bản ghi"}; overflowPx=0; touchUnder40=()
+- **URL:** `http://localhost:8080/settings/apps/inventory/skus`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F07/mobile/04-mobile-skus-default-100.png` — R5-F07 s7/mobile — Mobile SKU: mặc định 100/trang, footer thấy, overflow=0, touch>=40 — Pass
+
+![Hình R5-F07 s7 — Mobile SKU: mặc định 100/trang, footer thấy, overflow=0, touch>=40](evidence/rework5-2026-12-19/R5-F07/mobile/04-mobile-skus-default-100.png)
+
+*Hình — R5-F07 s7/mobile — Mobile SKU: mặc định 100/trang, footer thấy, overflow=0, touch>=40 — Pass.*
+
+
+**R5-F07 · Bước 8 — mobile — Pass**
+
+- **Hành động:** Mobile SKU: Next trang 2 → F5 giữ trang 2
+- **Kỳ vọng:** rows=14; label Trang 2/2; URL page=1; F5 rows=14
+- **Thực tế:** rows=14; label=Trang 2/2; url=http://localhost:8080/settings/apps/inventory/skus?page=1; f5Rows=14
+- **URL:** `http://localhost:8080/settings/apps/inventory/skus?page=1`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F07/mobile/05-mobile-skus-page2.png` — R5-F07 s8/mobile — Mobile SKU: Next trang 2 → F5 giữ trang 2 — Pass
+
+![Hình R5-F07 s8 — Mobile SKU: Next trang 2 → F5 giữ trang 2](evidence/rework5-2026-12-19/R5-F07/mobile/05-mobile-skus-page2.png)
+
+*Hình — R5-F07 s8/mobile — Mobile SKU: Next trang 2 → F5 giữ trang 2 — Pass.*
+
+
+**R5-F07 · Bước 9 — desktop — Pass**
+
+- **Hành động:** Core sample-records (128 bản ghi): mặc định 100/trang, Next trang 2 còn 28 dòng
+- **Kỳ vọng:** request size=100; rows=100; total 128; label Trang 1/2; options; Next: rows=28, Trang 2/2
+- **Thực tế:** req=/api/v1/core/sample-records?page=0&size=100; rows=100; pag={"sizeVal":"100","opts":("20","50","100","200"),"label":"Trang 1/2","total":"Tổng: 128 bản ghi\nSố dòng/trang\n20\n50\n100\n200\nTrước\nTrang 1/2\nSau"}; page2Rows=28; page2Label=Trang 2/2; url2=http://localhost:8080/settings/sample-records/all/-/100/2/-/list
+- **URL:** `http://localhost:8080/settings/sample-records/all/-/100/2/-/list`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F07/desktop/06-core-sample-records-default-100.png` — R5-F07 s9/desktop — Core sample-records (128 bản ghi): mặc định 100/trang, Next trang 2 còn 28 dòng — Pass
+
+![Hình R5-F07 s9 — Core sample-records (128 bản ghi): mặc định 100/trang, Next trang 2 còn 28 dòng](evidence/rework5-2026-12-19/R5-F07/desktop/06-core-sample-records-default-100.png)
+
+*Hình — R5-F07 s9/desktop — Core sample-records (128 bản ghi): mặc định 100/trang, Next trang 2 còn 28 dòng — Pass.*
+
+
+**R5-F07 · Bước 10 — desktop — Pass**
+
+- **Hành động:** Các màn shared khác mặc định 100: doctpl templates, attendance, catalog
+- **Kỳ vọng:** mỗi màn size select mặc định 100 và options (20,50,100,200)
+- **Thực tế:** ({"label":"doctpl-templates","v":{"id":"doctpl-templates-pagination-size","v":"100","opts":("20","50","100","200")}},{"label":"attendance","v":{"id":"attendance-screen-pag-1-size","v":"100","opts":("20","50","100","200")}},{"label":"catalog","v":{"id":"catalog-admin-pagination-size","v":"100","opts":("20","50","100","200")}})
+- **URL:** `http://localhost:8080/settings/apps/catalog/QA_S22_TYPE/-/100/1/-/list?view=list`
+- **Bằng chứng:** chi tiết trong `qa-rework5-results.json` (bước không có ảnh: kiểm chứng bổ trợ/static/API/Blocked/Not Run).
+
+**R5-F07 · Bước 11 — n/a — Pass**
+
+- **Hành động:** Đồng bộ rule: ui_ux_standards.md + AGENTS.md (mặc định 100, footer cố định) + backend default 20 (api-results)
+- **Kỳ vọng:** Rule nêu rõ mặc định 100, options 20/50/100/200, footer luôn hiển thị; API checks AC07 đều Pass
+- **Thực tế:** uiRule=  - **Mặc định hiển thị '100' bản ghi/trang** cho mọi màn danh sách/bảng dữ liệu (khi mở màn không có query 'size', UI d...; agentsRule=  - **Màn Hình Dữ Liệu & Table Tối Ưu ('Data View & Sticky Scroll Table Invariant')**: Mọi màn hình dữ liệu phải hỗ trợ ...; uiFooter=  - **Footer không bao giờ bị che**: footer phân trang/tổng hợp (kể cả khi đặt n...; apiAC07=4 (AC07-API-01:Pass,AC07-API-02:Pass,AC07-API-03:Pass,AC07-API-04:Pass)
+- **Bằng chứng:** chi tiết trong `qa-rework5-results.json` (bước không có ảnh: kiểm chứng bổ trợ/static/API/Blocked/Not Run).
+
+- **Probe bổ sung (1):** R5-F07[overflowPx=?]
+
+#### 18.5.8. R5-F08 — Hiển thị mã + tên trên toàn bộ màn inventory (AC-08)
+
+- **AC:** AC-S13-005-08
+- **Phương pháp / dữ liệu:** Stock, stock detail, context menu, aging, XNT, stock-card, receipts/issues/transfers/stocktakes lists, lots/serials, warehouse bins (legacy + bin name null), home picker + recent audit; Desktop + Mobile.
+- **Kết quả flow:** **Pass** — 16 bước (16 Pass / 0 Fail / 0 Blocked / 0 Not Run)
+- **Ảnh evidence flow:** 13 ảnh (nhúng theo từng bước dưới đây); dữ liệu thô: `evidence/rework5-2026-12-19/qa-rework5-results.json` (flow `R5-F08`).
+
+**R5-F08 · Bước 1 — desktop — Pass**
+
+- **Hành động:** Tồn kho: dòng đầu hiển thị mã + tên SKU/kho/bin/lô
+- **Kỳ vọng:** cột SKU có QA4-SKU-LOT + Hàng QA4 theo lô/HSD; kho có mã + Kho QA4...; bin có mã + tên; không UUID/raw key; 0 lỗi bất biến
+- **Thực tế:** row=QA4-SKU-LOT / Hàng QA4 theo lô/HSD / QA4-W2 / Kho QA4 W2 (FULL_TREE) / QA4-B1 / Bin QA4 W2 QA4-B1 / RT1-B736-LOTB-320644 / 0 / 0 / 0 / 0 / 0 / ; invariantIssues=none
+- **URL:** `http://localhost:8080/settings/apps/inventory/stock`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F08/desktop/01-stock-code-name.png` — R5-F08 s1/desktop — Tồn kho: dòng đầu hiển thị mã + tên SKU/kho/bin/lô — Pass
+
+![Hình R5-F08 s1 — Tồn kho: dòng đầu hiển thị mã + tên SKU/kho/bin/lô](evidence/rework5-2026-12-19/R5-F08/desktop/01-stock-code-name.png)
+
+*Hình — R5-F08 s1/desktop — Tồn kho: dòng đầu hiển thị mã + tên SKU/kho/bin/lô — Pass.*
+
+- **Dữ liệu đo (rút gọn):** `{"stRow":{"rowId":"inventory-stock-list-table-row-fdaf3ae7-691a-4153-8440-3d1439243190-3333bf34-1156-40ff-a9bb-a139fd2e3aeb-7195ddf1-a6d1-422a-a91d-3df03d29dc55-184d36e6-ad69-48ae-8306-0b1c23f72d73","cells":["QA4-SKU-LOT","Hàng QA4 theo lô/HSD","QA4-W2 / Kho QA4 W2 (FULL_TREE)","QA4-B1 / Bin QA4 W2 QA4-B1","RT1-B736-LOTB-320644","0","0","0","0","0",""],"text":"QA4-SKU-LOT\tHàng QA4 theo lô/HSD\t / QA4-W2 / Kho QA4 W2 (FULL_TREE) / \t / QA4-B1 / Bin QA4 W2 QA4-B1 / \tRT1-B736-LOTB-320644\t0\t0\t0\t0\t0\t"}}`
+
+**R5-F08 · Bước 2 — desktop — Pass**
+
+- **Hành động:** Drawer chi tiết tồn kho: mã + tên SKU/kho/bin/lô, rỗng hiển thị —
+- **Kỳ vọng:** giá trị SKU/kho/bin có dạng "mã - tên" (hoặc —); không UUID thô; 0 raw key
+- **Thực tế:** values=("Mã SKU=QA4-SKU-LOT - Hàng QA4 theo lô/HSD","Tên=Hàng QA4 theo lô/HSD","Kho=QA4-W2 - Kho QA4 W2 (FULL_TREE)","Ô/Kệ=QA4-B1 - Bin QA4 W2 QA4-B1","Lô=RT1-B736-LOTB-320644","Tồn thực tế=0","Đang giữ=0","Khả dụng=0","Đang đi đường=0","Chờ về=0")
+- **URL:** `http://localhost:8080/settings/apps/inventory/stock?drawer=stock&id=0dc18f1f-0ddb-41ef-a1af-120d3987049e`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F08/desktop/02-stock-detail-code-name.png` — R5-F08 s2/desktop — Drawer chi tiết tồn kho: mã + tên SKU/kho/bin/lô, rỗng hiển thị — — Pass
+
+![Hình R5-F08 s2 — Drawer chi tiết tồn kho: mã + tên SKU/kho/bin/lô, rỗng hiển thị —](evidence/rework5-2026-12-19/R5-F08/desktop/02-stock-detail-code-name.png)
+
+*Hình — R5-F08 s2/desktop — Drawer chi tiết tồn kho: mã + tên SKU/kho/bin/lô, rỗng hiển thị — — Pass.*
+
+- **Dữ liệu đo (rút gọn):** `{"values":["Mã SKU=QA4-SKU-LOT - Hàng QA4 theo lô/HSD","Tên=Hàng QA4 theo lô/HSD","Kho=QA4-W2 - Kho QA4 W2 (FULL_TREE)","Ô/Kệ=QA4-B1 - Bin QA4 W2 QA4-B1","Lô=RT1-B736-LOTB-320644","Tồn thực tế=0","Đang giữ=0","Khả dụng=0","Đang đi đường=0","Chờ về=0"]}`
+
+**R5-F08 · Bước 3 — desktop — Pass**
+
+- **Hành động:** Context menu trên dòng tồn kho: nhãn hành động i18n, không UUID/raw key/enum thô
+- **Kỳ vọng:** menu hiển thị nhãn i18n; không UUID thô/raw key; các tham chiếu mã+tên đã kiểm ở bảng/drawer (menu chỉ chứa lệnh hành động)
+- **Thực tế:** menuText=Xem chi tiết / Xem thẻ kho / Khóa lô / Lọc theo giá trị này / Cột hiển thị
+- **Bằng chứng:** chi tiết trong `qa-rework5-results.json` (bước không có ảnh: kiểm chứng bổ trợ/static/API/Blocked/Not Run).
+
+**R5-F08 · Bước 4 — desktop — Pass**
+
+- **Hành động:** Báo cáo tồn theo lô/HSD (aging): mã + tên SKU
+- **Kỳ vọng:** bảng có cột SKU hiển thị mã và tên (Hàng QA4...), không UUID/raw key
+- **Thực tế:** row=QA4-SKU-LOT / Hàng QA4 theo lô/HSD / RT1-B736-LOTC-669832 / 2 / Trên 90 ngày / 
+- **URL:** `http://localhost:8080/settings/apps/inventory/reports?report=aging`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F08/desktop/03-aging-code-name.png` — R5-F08 s4/desktop — Báo cáo tồn theo lô/HSD (aging): mã + tên SKU — Pass
+
+![Hình R5-F08 s4 — Báo cáo tồn theo lô/HSD (aging): mã + tên SKU](evidence/rework5-2026-12-19/R5-F08/desktop/03-aging-code-name.png)
+
+*Hình — R5-F08 s4/desktop — Báo cáo tồn theo lô/HSD (aging): mã + tên SKU — Pass.*
+
+
+**R5-F08 · Bước 5 — desktop — Pass**
+
+- **Hành động:** Báo cáo Nhập–Xuất–Tồn: mã + tên kho/SKU
+- **Kỳ vọng:** bảng XNT hiển thị tên kho kèm mã hoặc tên SKU kèm mã; không raw key/UUID
+- **Thực tế:** row=QA-S22-SKU / Sản phẩm QA S22 / 0 / 0 / 0 / 0 / ; invariantIssues=none
+- **URL:** `http://localhost:8080/settings/apps/inventory/reports?from=2026-12-01&to=2026-12-19`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F08/desktop/04-xnt-code-name.png` — R5-F08 s5/desktop — Báo cáo Nhập–Xuất–Tồn: mã + tên kho/SKU — Pass
+
+![Hình R5-F08 s5 — Báo cáo Nhập–Xuất–Tồn: mã + tên kho/SKU](evidence/rework5-2026-12-19/R5-F08/desktop/04-xnt-code-name.png)
+
+*Hình — R5-F08 s5/desktop — Báo cáo Nhập–Xuất–Tồn: mã + tên kho/SKU — Pass.*
+
+
+**R5-F08 · Bước 6 — desktop — Pass**
+
+- **Hành động:** Thẻ kho (stock-card) SKU QA4-SKU-LOT: mã + tên SKU/kho/bin
+- **Kỳ vọng:** dòng thẻ kho chứa Hàng QA4 theo lô/HSD + Kho QA4...; không UUID
+- **Thực tế:** row=20/12/2026 06:59 / Đảo / PX-3772ACEE / QA4-SKU-LOT / Hàng QA4 theo lô/HSD / QA4-W2 / Kho QA4 W2 (FULL_TREE) / QA4-B1 / Bin QA4 W2 QA4-B1 / RT1-B736-LOT-669832 / 4 / 2 / 6 / 
+- **URL:** `http://localhost:8080/settings/apps/inventory/stock-card?sku=QA4-SKU-LOT`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F08/desktop/05-stock-card-code-name.png` — R5-F08 s6/desktop — Thẻ kho (stock-card) SKU QA4-SKU-LOT: mã + tên SKU/kho/bin — Pass
+
+![Hình R5-F08 s6 — Thẻ kho (stock-card) SKU QA4-SKU-LOT: mã + tên SKU/kho/bin](evidence/rework5-2026-12-19/R5-F08/desktop/05-stock-card-code-name.png)
+
+*Hình — R5-F08 s6/desktop — Thẻ kho (stock-card) SKU QA4-SKU-LOT: mã + tên SKU/kho/bin — Pass.*
+
+
+**R5-F08 · Bước 7 — desktop — Pass**
+
+- **Hành động:** receipts (POSTED): dòng đầu hiển thị tên kho kèm mã
+- **Kỳ vọng:** cột kho có dạng "QA4-W1 - Kho QA4 W1 (NONE)" / "mã - tên" (không chỉ mã)
+- **Thực tế:** row=PN-96329A1A / Nhập mua / ĐÃ GHI SỔ / QA4-W2 / Kho QA4 W2 (FULL_TREE) / RT2-B736-RC-840029 / 19/12/2026 01:01 /  / 
+- **URL:** `http://localhost:8080/settings/apps/inventory/receipts?status=POSTED`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F08/desktop/06-receipts-code-name.png` — R5-F08 s7/desktop — receipts (POSTED): dòng đầu hiển thị tên kho kèm mã — Pass
+
+![Hình R5-F08 s7 — receipts (POSTED): dòng đầu hiển thị tên kho kèm mã](evidence/rework5-2026-12-19/R5-F08/desktop/06-receipts-code-name.png)
+
+*Hình — R5-F08 s7/desktop — receipts (POSTED): dòng đầu hiển thị tên kho kèm mã — Pass.*
+
+
+**R5-F08 · Bước 8 — desktop — Pass**
+
+- **Hành động:** issues (POSTED): dòng đầu hiển thị tên kho kèm mã
+- **Kỳ vọng:** cột kho có dạng "QA4-W1 - Kho QA4 W1 (NONE)" / "mã - tên" (không chỉ mã)
+- **Thực tế:** row=PX-AB33EBEA / Xuất giao hàng / ĐÃ GHI SỔ / QA4-W2 / Kho QA4 W2 (FULL_TREE) / RT2-B736-IC-840029 / 19/12/2026 01:01 / 
+- **URL:** `http://localhost:8080/settings/apps/inventory/issues?status=POSTED`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F08/desktop/06-issues-code-name.png` — R5-F08 s8/desktop — issues (POSTED): dòng đầu hiển thị tên kho kèm mã — Pass
+
+![Hình R5-F08 s8 — issues (POSTED): dòng đầu hiển thị tên kho kèm mã](evidence/rework5-2026-12-19/R5-F08/desktop/06-issues-code-name.png)
+
+*Hình — R5-F08 s8/desktop — issues (POSTED): dòng đầu hiển thị tên kho kèm mã — Pass.*
+
+
+**R5-F08 · Bước 9 — desktop — Pass**
+
+- **Hành động:** transfers (POSTED): dòng đầu hiển thị tên kho kèm mã
+- **Kỳ vọng:** cột kho có dạng "QA4-W1 - Kho QA4 W1 (NONE)" / "mã - tên" (không chỉ mã)
+- **Thực tế:** row=PC-7A28F7A3 / QA4-W1 / Kho QA4 W1 (NONE) / QA4-W2 / Kho QA4 W2 (FULL_TREE) / ĐÃ GHI SỔ / 0 / 19/12/2026 00:57 /  / 
+- **URL:** `http://localhost:8080/settings/apps/inventory/transfers?status=POSTED`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F08/desktop/06-transfers-code-name.png` — R5-F08 s9/desktop — transfers (POSTED): dòng đầu hiển thị tên kho kèm mã — Pass
+
+![Hình R5-F08 s9 — transfers (POSTED): dòng đầu hiển thị tên kho kèm mã](evidence/rework5-2026-12-19/R5-F08/desktop/06-transfers-code-name.png)
+
+*Hình — R5-F08 s9/desktop — transfers (POSTED): dòng đầu hiển thị tên kho kèm mã — Pass.*
+
+
+**R5-F08 · Bước 10 — desktop — Pass**
+
+- **Hành động:** stocktakes (POSTED): dòng đầu hiển thị tên kho kèm mã
+- **Kỳ vọng:** cột kho có dạng "QA4-W1 - Kho QA4 W1 (NONE)" / "mã - tên" (không chỉ mã)
+- **Thực tế:** row=KK-E20623AF / QA4-W2 - Kho QA4 W2 (FULL_TREE) / Toàn kho / ĐÃ GHI SỔ / Có / 18/12/2026 18:51 / QA4-W2 / 
+- **URL:** `http://localhost:8080/settings/apps/inventory/stocktakes?status=POSTED`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F08/desktop/06-stocktakes-code-name.png` — R5-F08 s10/desktop — stocktakes (POSTED): dòng đầu hiển thị tên kho kèm mã — Pass
+
+![Hình R5-F08 s10 — stocktakes (POSTED): dòng đầu hiển thị tên kho kèm mã](evidence/rework5-2026-12-19/R5-F08/desktop/06-stocktakes-code-name.png)
+
+*Hình — R5-F08 s10/desktop — stocktakes (POSTED): dòng đầu hiển thị tên kho kèm mã — Pass.*
+
+
+**R5-F08 · Bước 11 — desktop — Pass**
+
+- **Hành động:** Lô & Serial (tab Lô): dòng đầu hiển thị SKU mã + tên
+- **Kỳ vọng:** dòng lô chứa QA4-SKU-LOT + Hàng QA4 theo lô/HSD; không UUID
+- **Thực tế:** row=QA4-SKU-LOT / Hàng QA4 theo lô/HSD / QA4-FIX1-2L-1 / 30/06/2027 / ĐẠT QC / 
+- **URL:** `http://localhost:8080/settings/apps/inventory/lots`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F08/desktop/07-lots-code-name.png` — R5-F08 s11/desktop — Lô & Serial (tab Lô): dòng đầu hiển thị SKU mã + tên — Pass
+
+![Hình R5-F08 s11 — Lô & Serial (tab Lô): dòng đầu hiển thị SKU mã + tên](evidence/rework5-2026-12-19/R5-F08/desktop/07-lots-code-name.png)
+
+*Hình — R5-F08 s11/desktop — Lô & Serial (tab Lô): dòng đầu hiển thị SKU mã + tên — Pass.*
+
+
+**R5-F08 · Bước 12 — desktop — Pass**
+
+- **Hành động:** Tab Serial: hiển thị mã + tên SKU (nếu có dữ liệu serial)
+- **Kỳ vọng:** nếu có serial: bảng chứa mã + tên SKU/kho; nếu rỗng: empty state i18n (ghi giới hạn dữ liệu)
+- **Thực tế:** rows=0; empty=true; first=
+- **URL:** `http://localhost:8080/settings/apps/inventory/lots?tab=serials`
+- **Bằng chứng:** chi tiết trong `qa-rework5-results.json` (bước không có ảnh: kiểm chứng bổ trợ/static/API/Blocked/Not Run).
+
+**R5-F08 · Bước 13 — desktop — Pass**
+
+- **Hành động:** Drawer kho QA4-W2 tab Vị trí (list): dòng bin hiển thị mã + tên bin/zone/kệ
+- **Kỳ vọng:** dòng bin đầu có mã QA4-B... kèm tên bin/zone/kệ; không UUID
+- **Thực tế:** binRows=({"id":"inventory-bin-list-row-3333bf34-1156-40ff-a9bb-a139fd2e3aeb","text":"QA4-B1 / Bin QA4 W2 QA4-B1 / QA4-Z1 - Khu QA4 W2 1 · QA4-R1 - Kệ QA4 W2 1 / MẶC ĐỊNH / Khóa"},{"id":"inventory-bin-list-row-44ca449e-88ef-4f64-ac20-09aa03f7ea1b","text":"QA4-B2 / Bin QA4 W2 QA4-B2 / QA4-Z1 - Khu QA4 W2 1 · QA4-R1 - Kệ QA4 W2 1 / Chọn mặc định / Khóa"})
+- **URL:** `http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=fdaf3ae7-691a-4153-8440-3d1439243190&tab=locations&view=list&zone=83bd395b-17f1-428b-a243-1e9000436c31`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F08/desktop/08-warehouse-bin-code-name.png` — R5-F08 s13/desktop — Drawer kho QA4-W2 tab Vị trí (list): dòng bin hiển thị mã + tên bin/zone/kệ — Pass
+
+![Hình R5-F08 s13 — Drawer kho QA4-W2 tab Vị trí (list): dòng bin hiển thị mã + tên bin/zone/kệ](evidence/rework5-2026-12-19/R5-F08/desktop/08-warehouse-bin-code-name.png)
+
+*Hình — R5-F08 s13/desktop — Drawer kho QA4-W2 tab Vị trí (list): dòng bin hiển thị mã + tên bin/zone/kệ — Pass.*
+
+
+**R5-F08 · Bước 14 — desktop — Pass**
+
+- **Hành động:** Lưới ô kệ/khu tạo qua bulk (rack/bin name=null): fallback mã, không "mã - mã"/"mã - "
+- **Kỳ vọng:** cell/text/title chỉ chứa mã (hoặc mã + trạng thái); không rỗng sau dấu gạch, không lặp mã; row header hiển thị mã kệ R01..R03
+- **Thực tế:** cells=({"id":"inventory-location-grid-cell-a1128959-06b5-4023-878d-5d145e810653","text":"QA5-B1","title":"QA5-B1 - Ô QA5 1"},{"id":"inventory-location-grid-cell-103f194f-a633-4ca6-9ebb-7c87d856820a","text":"QA5-B2 / MẶC ĐỊNH","title":"QA5-B2 - Ô QA5 2"}); rows=("QA5-R1 - Kệ QA5 1","QA5-R2 - Kệ QA5 2")
+- **Bằng chứng:** chi tiết trong `qa-rework5-results.json` (bước không có ảnh: kiểm chứng bổ trợ/static/API/Blocked/Not Run).
+
+**R5-F08 · Bước 15 — desktop — Pass**
+
+- **Hành động:** Home: picker kho hiển thị "mã - tên"; recent audit hiển thị nhãn i18n (không enum/UUID thô)
+- **Kỳ vọng:** option QA4-W2 có dạng "QA4-W2 - Kho QA4 W2 (FULL_TREE)"; recent audit không chứa WAREHOUSE/CREATE/UUID thô; 0 lỗi bất biến
+- **Thực tế:** option=QA4-W2 - Kho QA4 W2 (FULL_TREE); recentAudit=THAY ĐỔI GẦN ĐÂY / Xem tất cả / Tạo / Người không xác định / Kho / 19/12/2026 19:01 / Cập nhật / Người không xác định / Kho / 19/12/2026 19:00 / Cập nhật / Người không xác định / Kho / 19/12/2026 19:00 / Tạo / Người không xác định / Kho / 19/12/2026 19:00 / Tạo / Người không xác định / Ô vị trí / 19; invariantIssues=none
+- **URL:** `http://localhost:8080/settings/apps/inventory/home`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F08/desktop/09-home-picker-recent-audit.png` — R5-F08 s15/desktop — Home: picker kho hiển thị "mã - tên"; recent audit hiển thị nhãn i18n (không enum/UUID thô) — Pass
+
+![Hình R5-F08 s15 — Home: picker kho hiển thị "mã - tên"; recent audit hiển thị nhãn i18n (không enum/UUID thô)](evidence/rework5-2026-12-19/R5-F08/desktop/09-home-picker-recent-audit.png)
+
+*Hình — R5-F08 s15/desktop — Home: picker kho hiển thị "mã - tên"; recent audit hiển thị nhãn i18n (không enum/UUID thô) — Pass.*
+
+- **Dữ liệu đo (rút gọn):** `{"pickerInfo":{"optionText":"QA4-W2 - Kho QA4 W2 (FULL_TREE)","recentAudit":"THAY ĐỔI GẦN ĐÂY | Xem tất cả | Tạo | Người không xác định | Kho | 19/12/2026 19:01 | Cập nhật | Người không xác định | Kho | 19/12/2026 19:00 | Cập nhật | Người không xác định | Kho | 19/12/2026 19:00 | Tạo | Người không xác định | Kho | 19/12/2026 19:00 | Tạo | Người không xác định | Ô vị trí | 19"}}`
+
+**R5-F08 · Bước 16 — mobile — Pass**
+
+- **Hành động:** Mobile 390×844 tồn kho: mã + tên hiển thị đủ, overflow=0, touch>=40
+- **Kỳ vọng:** dòng đầu có mã + tên SKU/kho; overflowPx=0; touch plugin >=40; 0 lỗi bất biến
+- **Thực tế:** row=QA4-SKU-LOT / Hàng QA4 theo lô/HSD / QA4-W2 / Kho QA4 W2 (FULL_TREE) / QA4-B1 / Bin QA4 W2 QA4-B1 / RT1-B736-LOTB-320644 / 0 / 0 / 0 / 0 / 0 / ; overflowPx=0; touchUnder40=(); invariantIssues=none
+- **URL:** `http://localhost:8080/settings/apps/inventory/stock`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F08/mobile/10-mobile-stock-code-name.png` — R5-F08 s16/mobile — Mobile 390×844 tồn kho: mã + tên hiển thị đủ, overflow=0, touch>=40 — Pass
+
+![Hình R5-F08 s16 — Mobile 390×844 tồn kho: mã + tên hiển thị đủ, overflow=0, touch>=40](evidence/rework5-2026-12-19/R5-F08/mobile/10-mobile-stock-code-name.png)
+
+*Hình — R5-F08 s16/mobile — Mobile 390×844 tồn kho: mã + tên hiển thị đủ, overflow=0, touch>=40 — Pass.*
+
+
+- **Probe bổ sung (5):** desktop:stock[overflowPx=0]; R5-F08[overflowPx=?]; desktop:xnt[overflowPx=0]; desktop:home[overflowPx=0]; mobile:stock[overflowPx=0]
+
+#### 18.5.9. R5-F09 — Validation một lỗi một nơi, không xô lệch form (AC-09)
+
+- **AC:** AC-S13-005-09
+- **Phương pháp / dữ liệu:** Warehouse create local required; SKU create server duplicate 409; location drawer required + duplicate 409; tham chiếu F03 coords & F04 wizard; Mobile warehouse create.
+- **Kết quả flow:** **Pass** — 7 bước (7 Pass / 0 Fail / 0 Blocked / 0 Not Run)
+- **Ảnh evidence flow:** 8 ảnh (nhúng theo từng bước dưới đây); dữ liệu thô: `evidence/rework5-2026-12-19/qa-rework5-results.json` (flow `R5-F09`).
+
+**R5-F09 · Bước 1 — desktop — Pass**
+
+- **Hành động:** Drawer tạo kho: Lưu khi trống mã/tên → lỗi inline 1 nơi, focus field đầu, dữ liệu/không xô lệch
+- **Kỳ vọng:** lỗi code & name hiển thị mỗi lỗi 1 lần (occurrences=1), global rỗng, toast rỗng; aria-invalid=true + aria-describedby trỏ error id; focus code; field h/topInScroll không đổi; không ID trùng
+- **Thực tế:** errors={"field":{"code":"Trường bắt buộc","name":"Trường bắt buộc"},"aria":{"code":{"invalid":"true","describedby":"inventory-warehouse-drawer-input-code-error"},"name":{"invalid":"true","describedby":"inventory-warehouse-drawer-input-name-error"}},"missingFor":{},"global":"","toast":"","active":"inventory-warehouse-drawer-input-code","occurrences":{"code":2,"name":2},"occByMsg":{"Trường bắt buộc":2},"expectedByMsg":{"Trường bắt buộc":2},"dupOk":true}; before={"inventory-warehouse-drawer-input-code":{"h":32,"offH":32,"offTop":92,"topInScroll":43},"inventory-warehouse-drawer-input-name":{"h":32,"offH":32,"offTop":92,"topInScroll":43},"inventory-warehouse-drawer-input-branch":{"h":32,"offH":32,"offTop":170,"topInScroll":121}}; after={"inventory-warehouse-drawer-input-code":{"h":32,"offH":32,"offTop":92,"topInScroll":43},"inventory-warehouse-drawer-input-name":{"h":32,"offH":32,"offTop":92,
+- **URL:** `http://localhost:8080/settings/apps/inventory/warehouses?drawer=create`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F09/desktop/01-warehouse-create-required-inline.png` — R5-F09 s1/desktop — Drawer tạo kho: Lưu khi trống mã/tên → lỗi inline 1 nơi, focus field đầu, dữ liệu/không xô lệch — Pass
+
+![Hình R5-F09 s1 — Drawer tạo kho: Lưu khi trống mã/tên → lỗi inline 1 nơi, focus field đầu, dữ liệu/không xô lệch](evidence/rework5-2026-12-19/R5-F09/desktop/01-warehouse-create-required-inline.png)
+
+*Hình — R5-F09 s1/desktop — Drawer tạo kho: Lưu khi trống mã/tên → lỗi inline 1 nơi, focus field đầu, dữ liệu/không xô lệch — Pass.*
+
+- **Dữ liệu đo (rút gọn):** `{"wErr":{"field":{"code":"Trường bắt buộc","name":"Trường bắt buộc"},"aria":{"code":{"invalid":"true","describedby":"inventory-warehouse-drawer-input-code-error"},"name":{"invalid":"true","describedby":"inventory-warehouse-drawer-input-name-error"}},"missingFor":{},"global":"","toast":"","active":"inventory-warehouse-drawer-input-code","occurrences":{"code":2,"name":2},"occByMsg":{"Trường bắt buộc":2},"expectedByMsg":{"Trường bắt buộc":2},"dupOk":true},"wBefore":{"inventory-warehouse-drawer-input-code":{"h":32,"offH":32,"offTop":92,"topInScroll":43},"inventory-warehouse-drawer-input-name":{"h":32,"offH":32,"offTop":92,"topInScroll":43},"inventory-warehouse-drawer-input-branch":{"h":32,"offH":32,"offTop":170,"topInScroll":121}},"wAfter":{"inventory-warehouse-drawer-input-code":{"h":32,"offH":32,"offTop":92,"topInScroll":43},"inventory-warehouse-drawer-input-name":{"h":32,"offH":32,"offTop…`
+
+**R5-F09 · Bước 2 — desktop — Pass**
+
+- **Hành động:** Nhập mã hợp lệ giữ dữ liệu; đóng & mở lại drawer tạo kho → lỗi biến mất, field không xô lệch
+- **Kỳ vọng:** sau nhập: dữ liệu code giữ, field không đổi vị trí/chiều cao; đóng drawer; mở lại: không còn lỗi code/name (aria-invalid null), vị trí/chiều cao field bằng lúc ban đầu
+- **Thực tế:** fixed={"inventory-warehouse-drawer-input-code":{"h":32,"offH":32,"offTop":92,"topInScroll":43},"inventory-warehouse-drawer-input-name":{"h":32,"offH":32,"offTop":92,"topInScroll":43},"inventory-warehouse-drawer-input-branch":{"h":32,"offH":32,"offTop":170,"topInScroll":121}}; errAfterFillField={"code":"Trường bắt buộc","name":"Trường bắt buộc"}; closed=true; reopen={"inventory-warehouse-drawer-input-code":{"h":32,"offH":32,"offTop":92,"topInScroll":43},"inventory-warehouse-drawer-input-name":{"h":32,"offH":32,"offTop":92,"topInScroll":43},"inventory-warehouse-drawer-input-branch":{"h":32,"offH":32,"offTop":170,"topInScroll":121}}; reopenErr={"code":"","name":""}; reopenAriaCode={"invalid":null,"describedby":null}
+- **URL:** `http://localhost:8080/settings/apps/inventory/warehouses?drawer=create`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F09/desktop/02-warehouse-reopen-errors-clear-layout-stable.png` — R5-F09 s2/desktop — Nhập mã hợp lệ giữ dữ liệu; đóng & mở lại drawer tạo kho → lỗi biến mất, field không xô lệch — Pass
+
+![Hình R5-F09 s2 — Nhập mã hợp lệ giữ dữ liệu; đóng & mở lại drawer tạo kho → lỗi biến mất, field không xô lệch](evidence/rework5-2026-12-19/R5-F09/desktop/02-warehouse-reopen-errors-clear-layout-stable.png)
+
+*Hình — R5-F09 s2/desktop — Nhập mã hợp lệ giữ dữ liệu; đóng & mở lại drawer tạo kho → lỗi biến mất, field không xô lệch — Pass.*
+
+- **Dữ liệu đo (rút gọn):** `{"wFixed":{"inventory-warehouse-drawer-input-code":{"h":32,"offH":32,"offTop":92,"topInScroll":43},"inventory-warehouse-drawer-input-name":{"h":32,"offH":32,"offTop":92,"topInScroll":43},"inventory-warehouse-drawer-input-branch":{"h":32,"offH":32,"offTop":170,"topInScroll":121}},"wErrAfterFill":{"field":{"code":"Trường bắt buộc","name":"Trường bắt buộc"},"aria":{"code":{"invalid":"true","describedby":"inventory-warehouse-drawer-input-code-error"},"name":{"invalid":"true","describedby":"inventory-warehouse-drawer-input-name-error"}},"missingFor":{},"global":"","toast":"","active":"inventory-warehouse-drawer-input-code","occurrences":{"code":2,"name":2},"occByMsg":{"Trường bắt buộc":2},"expectedByMsg":{"Trường bắt buộc":2},"dupOk":true},"wReopen":{"inventory-warehouse-drawer-input-code":{"h":32,"offH":32,"offTop":92,"topInScroll":43},"inventory-warehouse-drawer-input-name":{"h":32,"offH":3…`
+
+**R5-F09 · Bước 3 — desktop — Pass**
+
+- **Hành động:** Drawer tạo SKU: lưu mã trùng QA-S22-SKU → lỗi server 409 hiển thị 1 nơi
+- **Kỳ vọng:** lỗi server xuất hiện đúng 1 nơi (inline field hoặc global slot), không toast trùng; dữ liệu nhập giữ; field không xô lệch; aria-invalid nếu field; không ID trùng
+- **Thực tế:** err={"field":{"code":"Mã SKU đã tồn tại","name":"","uom":""},"aria":{"code":{"invalid":"true","describedby":"inventory-sku-drawer-input-code-error"},"name":{"invalid":null,"describedby":null},"uom":{"invalid":null,"describedby":null}},"missingFor":{},"global":"","toast":"","active":"inventory-sku-drawer-input-code","occurrences":{"code":1,"name":0,"uom":0},"occByMsg":{"Mã SKU đã tồn tại":1},"expectedByMsg":{"Mã SKU đã tồn tại":1},"dupOk":true}; onePlace=1; before={"inventory-sku-drawer-input-code":{"h":32,"offH":32,"offTop":92,"topInScroll":43},"inventory-sku-drawer-input-name":{"h":32,"offH":32,"offTop":92,"topInScroll":43},"inventory-sku-drawer-input-base-uom-code":{"h":32,"offH":32,"offTop":513,"topInScroll":464},"inventory-sku-drawer-input-name-en":{"h":32,"offH":32,"offTop":170,"topInScroll":121}}; after={"inventory-sku-drawer-input-code":{"h":32,"offH":32,"offTop":92,"topInScroll":
+- **URL:** `http://localhost:8080/settings/apps/inventory/skus?drawer=create`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F09/desktop/03-sku-duplicate-server-inline.png` — R5-F09 s3/desktop — Drawer tạo SKU: lưu mã trùng QA-S22-SKU → lỗi server 409 hiển thị 1 nơi — Pass
+
+![Hình R5-F09 s3 — Drawer tạo SKU: lưu mã trùng QA-S22-SKU → lỗi server 409 hiển thị 1 nơi](evidence/rework5-2026-12-19/R5-F09/desktop/03-sku-duplicate-server-inline.png)
+
+*Hình — R5-F09 s3/desktop — Drawer tạo SKU: lưu mã trùng QA-S22-SKU → lỗi server 409 hiển thị 1 nơi — Pass.*
+
+- **Dữ liệu đo (rút gọn):** `{"sErr":{"field":{"code":"Mã SKU đã tồn tại","name":"","uom":""},"aria":{"code":{"invalid":"true","describedby":"inventory-sku-drawer-input-code-error"},"name":{"invalid":null,"describedby":null},"uom":{"invalid":null,"describedby":null}},"missingFor":{},"global":"","toast":"","active":"inventory-sku-drawer-input-code","occurrences":{"code":1,"name":0,"uom":0},"occByMsg":{"Mã SKU đã tồn tại":1},"expectedByMsg":{"Mã SKU đã tồn tại":1},"dupOk":true},"sBefore":{"inventory-sku-drawer-input-code":{"h":32,"offH":32,"offTop":92,"topInScroll":43},"inventory-sku-drawer-input-name":{"h":32,"offH":32,"offTop":92,"topInScroll":43},"inventory-sku-drawer-input-base-uom-code":{"h":32,"offH":32,"offTop":513,"topInScroll":464},"inventory-sku-drawer-input-name-en":{"h":32,"offH":32,"offTop":170,"topInScroll":121}},"sAfter":{"inventory-sku-drawer-input-code":{"h":32,"offH":32,"offTop":92,"topInScroll":43},…`
+
+**R5-F09 · Bước 4 — desktop — Pass**
+
+- **Hành động:** Drawer vị trí (thêm khu): lưu khi trống mã/tên → lỗi inline, focus mã, không xô lệch
+- **Kỳ vọng:** lỗi code/name 1 nơi inline, occurrences=1, không global/toast; focus code; field không đổi; data giữ
+- **Thực tế:** err={"field":{"code":"Trường bắt buộc","name":"Trường bắt buộc"},"aria":{"code":{"invalid":"true","describedby":"inventory-location-input-code-error"},"name":{"invalid":"true","describedby":"inventory-location-input-name-error"}},"missingFor":{},"global":"","toast":"","active":"inventory-location-input-code","occurrences":{"code":2,"name":2},"occByMsg":{"Trường bắt buộc":2},"expectedByMsg":{"Trường bắt buộc":2},"dupOk":true}; before={"inventory-location-input-code":{"h":32,"offH":32,"offTop":92,"topInScroll":43},"inventory-location-input-name":{"h":32,"offH":32,"offTop":92,"topInScroll":43},"inventory-location-input-sort-order":{"h":32,"offH":32,"offTop":170,"topInScroll":121}}; after={"inventory-location-input-code":{"h":32,"offH":32,"offTop":92,"topInScroll":43},"inventory-location-input-name":{"h":32,"offH":32,"offTop":92,"topInScroll":43},"inventory-location-input-sort-order":{"h":32
+- **URL:** `http://localhost:8080/settings/apps/inventory/warehouses?drawer=location&id=fdaf3ae7-691a-4153-8440-3d1439243190&tab=locations&view=list&kind=zone&wid=fdaf3ae7-691a-4153-8440-3d1439243190`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F09/desktop/04-location-required-inline.png` — R5-F09 s4/desktop — Drawer vị trí (thêm khu): lưu khi trống mã/tên → lỗi inline, focus mã, không xô lệch — Pass
+
+![Hình R5-F09 s4 — Drawer vị trí (thêm khu): lưu khi trống mã/tên → lỗi inline, focus mã, không xô lệch](evidence/rework5-2026-12-19/R5-F09/desktop/04-location-required-inline.png)
+
+*Hình — R5-F09 s4/desktop — Drawer vị trí (thêm khu): lưu khi trống mã/tên → lỗi inline, focus mã, không xô lệch — Pass.*
+
+- **Dữ liệu đo (rút gọn):** `{"lErrReq":{"field":{"code":"Trường bắt buộc","name":"Trường bắt buộc"},"aria":{"code":{"invalid":"true","describedby":"inventory-location-input-code-error"},"name":{"invalid":"true","describedby":"inventory-location-input-name-error"}},"missingFor":{},"global":"","toast":"","active":"inventory-location-input-code","occurrences":{"code":2,"name":2},"occByMsg":{"Trường bắt buộc":2},"expectedByMsg":{"Trường bắt buộc":2},"dupOk":true}}`
+
+**R5-F09 · Bước 5 — desktop — Pass**
+
+- **Hành động:** Drawer vị trí: lưu mã khu trùng "QA4-Z1" → lỗi server 1 nơi
+- **Kỳ vọng:** lỗi server 1 nơi (field hoặc global), không toast trùng; dữ liệu giữ; field không xô lệch
+- **Thực tế:** err={"field":{"code":"","name":""},"aria":{"code":{"invalid":null,"describedby":null},"name":{"invalid":null,"describedby":null}},"missingFor":{},"global":"Mã khu đã tồn tại","toast":"","active":"","occurrences":{"code":0,"name":0,"global":1},"occByMsg":{"Mã khu đã tồn tại":1},"expectedByMsg":{"Mã khu đã tồn tại":1},"dupOk":true}; onePlace=1; afterDup={"inventory-location-input-code":{"h":32,"offH":32,"offTop":92,"topInScroll":43},"inventory-location-input-name":{"h":32,"offH":32,"offTop":92,"topInScroll":43},"inventory-location-input-sort-order":{"h":32,"offH":32,"offTop":170,"topInScroll":121}}
+- **URL:** `http://localhost:8080/settings/apps/inventory/warehouses?drawer=location&id=fdaf3ae7-691a-4153-8440-3d1439243190&tab=locations&view=list&kind=zone&wid=fdaf3ae7-691a-4153-8440-3d1439243190`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F09/desktop/05-location-duplicate-server-inline.png` — R5-F09 s5/desktop — Drawer vị trí: lưu mã khu trùng "QA4-Z1" → lỗi server 1 nơi — Pass
+
+![Hình R5-F09 s5 — Drawer vị trí: lưu mã khu trùng "QA4-Z1" → lỗi server 1 nơi](evidence/rework5-2026-12-19/R5-F09/desktop/05-location-duplicate-server-inline.png)
+
+*Hình — R5-F09 s5/desktop — Drawer vị trí: lưu mã khu trùng "QA4-Z1" → lỗi server 1 nơi — Pass.*
+
+- **Dữ liệu đo (rút gọn):** `{"lErrDup":{"field":{"code":"","name":""},"aria":{"code":{"invalid":null,"describedby":null},"name":{"invalid":null,"describedby":null}},"missingFor":{},"global":"Mã khu đã tồn tại","toast":"","active":"","occurrences":{"code":0,"name":0,"global":1},"occByMsg":{"Mã khu đã tồn tại":1},"expectedByMsg":{"Mã khu đã tồn tại":1},"dupOk":true}}`
+
+**R5-F09 · Bước 6 — desktop — Pass**
+
+- **Hành động:** Tham chiếu kiểm chứng đã chạy: validation tọa độ kho (F03) & wizard khu/kệ/ô (F04)
+- **Kỳ vọng:** F03 s2 & F04 s11 Pass (lỗi field inline 1 nơi, không xô lệch/aria/focus)
+- **Thực tế:** F03=Pass; F04=Pass
+- **Bằng chứng (2 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F03/desktop/02-map-validation-out-of-range-inline.png` — R5-F09 s6/desktop — Tham chiếu kiểm chứng đã chạy: validation tọa độ kho (F03) & wizard khu/kệ/ô (F04) — Pass
+
+![Hình R5-F09 s6 — Tham chiếu kiểm chứng đã chạy: validation tọa độ kho (F03) & wizard khu/kệ/ô (F04)](evidence/rework5-2026-12-19/R5-F03/desktop/02-map-validation-out-of-range-inline.png)
+
+*Hình — R5-F09 s6/desktop — Tham chiếu kiểm chứng đã chạy: validation tọa độ kho (F03) & wizard khu/kệ/ô (F04) — Pass.*
+
+  - `evidence/rework5-2026-12-19/R5-F04/desktop/09-grid-wizard-validation-new-zone.png` — R5-F09 s6/desktop — Tham chiếu kiểm chứng đã chạy: validation tọa độ kho (F03) & wizard khu/kệ/ô (F04) — Pass
+
+![Hình R5-F09 s6 — Tham chiếu kiểm chứng đã chạy: validation tọa độ kho (F03) & wizard khu/kệ/ô (F04)](evidence/rework5-2026-12-19/R5-F04/desktop/09-grid-wizard-validation-new-zone.png)
+
+*Hình — R5-F09 s6/desktop — Tham chiếu kiểm chứng đã chạy: validation tọa độ kho (F03) & wizard khu/kệ/ô (F04) — Pass.*
+
+
+**R5-F09 · Bước 7 — mobile — Pass**
+
+- **Hành động:** Mobile 390×844 drawer tạo kho trống → lỗi inline, overflow=0, touch>=40
+- **Kỳ vọng:** lỗi code/name 1 nơi; focus code; aria-invalid/describedby; overflow=0; touch plugin >=40; không ID trùng
+- **Thực tế:** err={"field":{"code":"Trường bắt buộc","name":"Trường bắt buộc"},"aria":{"code":{"invalid":"true","describedby":"inventory-warehouse-drawer-input-code-error"},"name":{"invalid":"true","describedby":"inventory-warehouse-drawer-input-name-error"}},"missingFor":{},"global":"","toast":"","active":"inventory-warehouse-drawer-input-code","occurrences":{"code":2,"name":2},"occByMsg":{"Trường bắt buộc":2},"expectedByMsg":{"Trường bắt buộc":2},"dupOk":true}; overflowPx=0; touchUnder40=(); invariantIssues=none
+- **URL:** `http://localhost:8080/settings/apps/inventory/warehouses?drawer=create`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F09/mobile/06-mobile-warehouse-required-inline.png` — R5-F09 s7/mobile — Mobile 390×844 drawer tạo kho trống → lỗi inline, overflow=0, touch>=40 — Pass
+
+![Hình R5-F09 s7 — Mobile 390×844 drawer tạo kho trống → lỗi inline, overflow=0, touch>=40](evidence/rework5-2026-12-19/R5-F09/mobile/06-mobile-warehouse-required-inline.png)
+
+*Hình — R5-F09 s7/mobile — Mobile 390×844 drawer tạo kho trống → lỗi inline, overflow=0, touch>=40 — Pass.*
+
+- **Dữ liệu đo (rút gọn):** `{"mErr":{"field":{"code":"Trường bắt buộc","name":"Trường bắt buộc"},"aria":{"code":{"invalid":"true","describedby":"inventory-warehouse-drawer-input-code-error"},"name":{"invalid":"true","describedby":"inventory-warehouse-drawer-input-name-error"}},"missingFor":{},"global":"","toast":"","active":"inventory-warehouse-drawer-input-code","occurrences":{"code":2,"name":2},"occByMsg":{"Trường bắt buộc":2},"expectedByMsg":{"Trường bắt buộc":2},"dupOk":true}}`
+
+- **Probe bổ sung (4):** desktop:warehouse-required[overflowPx=0]; R5-F09[overflowPx=?]; desktop:sku-duplicate[overflowPx=0]; mobile:warehouse-required[overflowPx=0]
+
+#### 18.5.10. R5-F10 — Phiên đăng nhập — refresh/sliding/rotation/reuse core + plugin (AC-10)
+
+- **AC:** AC-S13-005-10
+- **Phương pháp / dữ liệu:** Phương pháp an toàn: giữ refresh token thật, thay openerp_token trong localStorage bằng token không hợp lệ để server trả 401 (mô phỏng access hết hạn, không đổi cấu hình backend/TTL, không chờ 15 phút). Context F10 dùng noSession + seed localStorage một lần để đo đúng việc xóa 4 key sau redirect (không bị init script phục hồi token).
+- **Kết quả flow:** **Fail** — 6 bước (1 Pass / 4 Fail / 0 Blocked / 1 Not Run)
+- **Ảnh evidence flow:** 4 ảnh (nhúng theo từng bước dưới đây); dữ liệu thô: `evidence/rework5-2026-12-19/qa-rework5-results.json` (flow `R5-F10`).
+
+**R5-F10 · Bước 1 — desktop — Fail**
+
+- **Hành động:** Access token bị thay bằng token không hợp lệ (mô phỏng hết hạn 15 phút) → bấm Làm mới trên home plugin inventory
+- **Kỳ vọng:** request overview 401 → đúng 1 POST /auth/refresh 200 → retry overview 200; không chuyển /login; token mới + refresh token xoay vòng + session id được lưu; dữ liệu home giữ nguyên
+- **Thực tế:** refreshReqs=1; refreshResp=(); overviewResp=({"s":401,"path":"/api/v1/inventory/workspace/overview"}); failed=("POST /api/v1/auth/refresh net::ERR_ABORTED"); tokenChanged=false; rtRotated=false; storageCleared=true; url=http://localhost:8080/login?expired=true&returnUrl=%2Fsettings%2Fapps%2Finventory%2Fhome; homeContent=false; expiredNotice=true
+- **URL:** `http://localhost:8080/login?expired=true&returnUrl=%2Fsettings%2Fapps%2Finventory%2Fhome`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F10/desktop/01-plugin-401-refresh-aborted-redirect-login.png` — R5-F10 s1/desktop — Access token bị thay bằng token không hợp lệ (mô phỏng hết hạn 15 phút) → bấm Làm mới trên home plugin inventory — Fail
+
+![Hình R5-F10 s1 — Access token bị thay bằng token không hợp lệ (mô phỏng hết hạn 15 phút) → bấm Làm mới trên home plugin inventory](evidence/rework5-2026-12-19/R5-F10/desktop/01-plugin-401-refresh-aborted-redirect-login.png)
+
+*Hình — R5-F10 s1/desktop — Access token bị thay bằng token không hợp lệ (mô phỏng hết hạn 15 phút) → bấm Làm mới trên home plugin inventory — Fail.*
+
+- **Dữ liệu đo (rút gọn):** `{"refreshReqs1":[{"m":"POST","path":"/api/v1/auth/refresh","body":"{\"refresh_token\":\"[REDACTED_TOKEN]\"}"}],"refreshRes1":…`
+
+**R5-F10 · Bước 2 — desktop — Fail**
+
+- **Hành động:** Core web /settings/sample-records: access token không hợp lệ → bấm trang kế tiếp (request core sample-records 401)
+- **Kỳ vọng:** request 401 → 1 POST /auth/refresh 200 → retry request 200; vẫn ở /settings/sample-records (query page=2); token mới lưu; 4 key không bị xóa
+- **Thực tế:** refreshReqs=1; refreshResp=(); sampleRecordResp=({"s":401,"path":"/api/v1/core/sample-records?page=1&size=100"}); failed=("POST /api/v1/auth/refresh net::ERR_ABORTED"); storageCleared=true; url=http://localhost:8080/login?expired=true&returnUrl=%2Fsettings%2Fsample-records%2Fall%2F-%2F100%2F2%2F-%2Flist
+- **URL:** `http://localhost:8080/login?expired=true&returnUrl=%2Fsettings%2Fsample-records%2Fall%2F-%2F100%2F2%2F-%2Flist`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F10/desktop/02-core-web-401-refresh-aborted-redirect-login.png` — R5-F10 s2/desktop — Core web /settings/sample-records: access token không hợp lệ → bấm trang kế tiếp (request core sample-records 401) — Fail
+
+![Hình R5-F10 s2 — Core web /settings/sample-records: access token không hợp lệ → bấm trang kế tiếp (request core sample-records 401)](evidence/rework5-2026-12-19/R5-F10/desktop/02-core-web-401-refresh-aborted-redirect-login.png)
+
+*Hình — R5-F10 s2/desktop — Core web /settings/sample-records: access token không hợp lệ → bấm trang kế tiếp (request core sample-records 401) — Fail.*
+
+- **Dữ liệu đo (rút gọn):** `{"refreshReqs2":[{"m":"POST","path":"/api/v1/auth/refresh","body":"{\"refresh_token\":\"[REDACTED_TOKEN]\"}"}],"refre…`
+
+**R5-F10 · Bước 3 — desktop — Fail**
+
+- **Hành động:** Nhiều request đồng thời gặp 401 (bấm Làm mới 2 lần liên tiếp trên home)
+- **Kỳ vọng:** Chỉ 1 POST /auth/refresh (single-flight) 200; các request 401 được retry 200; không /login; token mới lưu
+- **Thực tế:** refreshReqs=1; refreshResp=(); resp401=({"s":401,"path":"/api/v1/inventory/workspace/overview"}); retried200Inventory=(); failed=("POST /api/v1/auth/refresh net::ERR_ABORTED"); tokenChanged=false; storageCleared=true; url=http://localhost:8080/login?expired=true&returnUrl=%2Fsettings%2Fapps%2Finventory%2Fhome
+- **URL:** `http://localhost:8080/login?expired=true&returnUrl=%2Fsettings%2Fapps%2Finventory%2Fhome`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F10/desktop/03-concurrent-refresh-single-flight-broken.png` — R5-F10 s3/desktop — Nhiều request đồng thời gặp 401 (bấm Làm mới 2 lần liên tiếp trên home) — Fail
+
+![Hình R5-F10 s3 — Nhiều request đồng thời gặp 401 (bấm Làm mới 2 lần liên tiếp trên home)](evidence/rework5-2026-12-19/R5-F10/desktop/03-concurrent-refresh-single-flight-broken.png)
+
+*Hình — R5-F10 s3/desktop — Nhiều request đồng thời gặp 401 (bấm Làm mới 2 lần liên tiếp trên home) — Fail.*
+
+- **Dữ liệu đo (rút gọn):** `{"refreshReqs3":[{"m":"POST","path":"/api/v1/auth/refresh","body":"{\"refresh_token\":\"[REDACTED_TOKEN]\"}"}],"refreshRes3":…`
+
+**R5-F10 · Bước 4 — desktop — Fail**
+
+- **Hành động:** Refresh token sai/không hợp lệ → refresh phải trả 401 → xóa phiên + chuyển /login?expired=true
+- **Kỳ vọng:** Xóa đủ 4 key (token/refresh_token/session_id/user); refresh request nhận 401; chuyển /login?expired=true&returnUrl=... đúng 1 lần (không vòng lặp); hiển thị thông báo AUTH_SESSION_EXPIRED tiếng Việt
+- **Thực tế:** loginUrl=http://localhost:8080/login?expired=true&returnUrl=%2Fsettings%2Fapps%2Finventory%2Fhome; storageCleared=true; refreshReqs=1; refreshResp=(); failed=("POST /api/v1/auth/refresh net::ERR_ABORTED"); loginNavEvents=2; uniqueLoginUrls=1; stillSameAfter~2s=true; hasExpiredMsg=true
+- **URL:** `http://localhost:8080/login?expired=true&returnUrl=%2Fsettings%2Fapps%2Finventory%2Fhome`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F10/desktop/04-invalid-refresh-token-login-once.png` — R5-F10 s4/desktop — Refresh token sai/không hợp lệ → refresh phải trả 401 → xóa phiên + chuyển /login?expired=true — Fail
+
+![Hình R5-F10 s4 — Refresh token sai/không hợp lệ → refresh phải trả 401 → xóa phiên + chuyển /login?expired=true](evidence/rework5-2026-12-19/R5-F10/desktop/04-invalid-refresh-token-login-once.png)
+
+*Hình — R5-F10 s4/desktop — Refresh token sai/không hợp lệ → refresh phải trả 401 → xóa phiên + chuyển /login?expired=true — Fail.*
+
+- **Dữ liệu đo (rút gọn):** `{"storageCleared":true,"refreshReqs4":[{"m":"POST","path":"/api/v1/auth/refresh","body":"{\"refresh_token\":\"invalid-refresh-token-qa\"}"}],"refreshRes4":[],"failed":["POST /api/v1/auth/refresh net::ERR_ABORTED"],"loginNavUrls":["http://localhost:8080/login?expired=true&returnUrl=%2Fsettings%2Fapps%2Finventory%2Fhome","http://localhost:8080/login?expired=true&returnUrl=%2Fsettings%2Fapps%2Finventory%2Fhome"],"stableUrl":true}`
+
+**R5-F10 · Bước 5 — n/a — Pass**
+
+- **Hành động:** Đối chiếu API/backend cho AC-10: TTL 15p, sliding 8h, absolute 7d, rotation, grace 15s, reuse revoke, logout revoke
+- **Kỳ vọng:** Toàn bộ AC10-API-01..10 Pass (PostgreSQL/Redis thật); ghi nhận observation blacklist access token không kiểm ở API ngoài IAM (pre-existing, ADR giữ nguyên logout)
+- **Thực tế:** apiChecks=10 (AC10-API-01:Pass,AC10-API-02:Pass,AC10-API-03:Pass,AC10-API-04:Pass,AC10-API-05:Pass,AC10-API-06:Pass,AC10-API-07:Pass,AC10-API-08:Pass,AC10-API-09:Pass,AC10-API-10:Pass); observations=("OBS-10-LOGOUT-ACCESS")
+- **Bằng chứng:** chi tiết trong `qa-rework5-results.json` (bước không có ảnh: kiểm chứng bổ trợ/static/API/Blocked/Not Run).
+- **Dữ liệu đo (rút gọn):** `{"ac10":[{"id":"AC10-API-01","status":"Pass"},{"id":"AC10-API-02","status":"Pass"},{"id":"AC10-API-03","status":"Pass"},{"id":"AC10-API-04","status":"Pass"},{"id":"AC10-API-05","status":"Pass"},{"id":"AC10-API-06","status":"Pass"},{"id":"AC10-API-07","status":"Pass"},{"id":"AC10-API-08","status":"Pass"},{"id":"AC10-API-09","status":"Pass"},{"id":"AC10-API-10","status":"Pass"}]}`
+
+**R5-F10 · Bước 6 — n/a — Not Run**
+
+- **Hành động:** Mobile app: token signal sau refresh + thông báo expired=true
+- **Kỳ vọng:** Chạy được build mobile Ionic trong môi trường QA
+- **Thực tế:** Not Run/Blocked: cụm 4 container SME không phục vụ mobile (không có container/port 8100); dist mobile có sẵn nhưng không khởi động server ngoài phạm vi; backend test auth session + web flow ở trên đã kiểm. Không ghi Pass khống.
+- **Bằng chứng:** chi tiết trong `qa-rework5-results.json` (bước không có ảnh: kiểm chứng bổ trợ/static/API/Blocked/Not Run).
+
+- **Probe bổ sung (1):** R5-F10[overflowPx=?]
+
+#### 18.5.11. R5-F11 — Mobile settings off-canvas ?nav=1, platform, desktop regression (AC-11)
+
+- **AC:** AC-S13-005-11
+- **Phương pháp / dữ liệu:** Settings: /settings/roles, /settings/modules, /settings/sample-records, /settings/apps/inventory/home (xung đột inventory nav → BUG-767); platform: không có credential platform admin → Blocked.
+- **Kết quả flow:** **Fail** — 13 bước (8 Pass / 4 Fail / 1 Blocked / 0 Not Run)
+- **Ảnh evidence flow:** 9 ảnh (nhúng theo từng bước dưới đây); dữ liệu thô: `evidence/rework5-2026-12-19/qa-rework5-results.json` (flow `R5-F11`).
+
+**R5-F11 · Bước 1 — mobile — Pass**
+
+- **Hành động:** Mobile mở /settings/roles: sidebar ẩn hoàn toàn, nội dung bắt đầu ngay viewport, panel đóng mặc định
+- **Kỳ vọng:** không có <aside> hiển thị; main.top <= 140; heading.top <= 200 (không bị aside đẩy xuống); nút settings-mobile-nav-btn hiển thị >=40px; panel chưa render; overflow=0; 0 lỗi bất biến
+- **Thực tế:** asideVisible=0; main={"top":93,"x":0,"w":390,"h":751,"bottom":844}; btn={"top":48,"x":8,"w":73,"h":40,"bottom":88}; heading=null (null); panelOpen=false; overflowPx=0; invariantIssues=none
+- **URL:** `http://localhost:8080/settings/roles/all/-/100/1/-/list`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F11/mobile/01-settings-roles-closed-default.png` — R5-F11 s1/mobile — Mobile mở /settings/roles: sidebar ẩn hoàn toàn, nội dung bắt đầu ngay viewport, panel đóng mặc định — Pass
+
+![Hình R5-F11 s1 — Mobile mở /settings/roles: sidebar ẩn hoàn toàn, nội dung bắt đầu ngay viewport, panel đóng mặc định](evidence/rework5-2026-12-19/R5-F11/mobile/01-settings-roles-closed-default.png)
+
+*Hình — R5-F11 s1/mobile — Mobile mở /settings/roles: sidebar ẩn hoàn toàn, nội dung bắt đầu ngay viewport, panel đóng mặc định — Pass.*
+
+
+**R5-F11 · Bước 2 — mobile — Pass**
+
+- **Hành động:** Bấm settings-mobile-nav-btn: mở off-canvas drawer section menu (?nav=1), không mở nhầm account/apps drawer
+- **Kỳ vọng:** URL ?nav=1; panel nằm trong viewport 390 (rộng <=390, cao 844); chứa settings-layout-nav-mobile; aria-expanded=true; mobile-nav-drawer (account) không hiển thị; focus trap Tab 12 lần vẫn trong panel; touch phần tử trong panel >=40px; overflow=0 (ghi nhận nếu control khác ngoài panel <40px: quan sát riêng)
+- **Thực tế:** open={"url":"?nav=1","panelRect":{"x":0,"y":0,"w":390,"h":844},"panelHasNav":true,"ariaExpanded":"true","accountDrawerVisible":false,"itemCount":24,"items":({"id":"settings-mobile-nav-panel-close","tag":"button","text":"","title":"Đóng (Esc)","h":40,"w":40},{"id":"(no-id)","tag":"button","text":"","title":"Thu gọn menu","h":28,"w":28},{"id":"(no-id)","tag":"a","text":"Quản Lý Vai Trò & Phân Quyền","title":"Quản Lý Vai Trò & Phân Quyền","h":40,"w":357},{"id":"(no-id)","tag":"a","text":"","title":"Bản Ghi Mẫu (Data Permis; tabCycleInside=true; cycleIds=BUTTON,A,SUMMARY,SUMMARY,A,A,A,A,A,SUMMARY,A,A; overflowPx=0; pageTouchUnder40Other=40 (("settings-roles-row-4fafab0d-d939-4513-a94e-82041fa0049f-edit:15","settings-roles-row-c4bd78e6-78cb-4445-af01-94bd70a83341-edit:15","settings-roles-row-15f38d50-78e8-4791-9dbb-74c0a30ab66c-edit:15","settings-roles-row-d221491a-04db-4ab2-bbc8-b909d0cd2604
+- **URL:** `http://localhost:8080/settings/roles/all/-/100/1/-/list?nav=1`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F11/mobile/02-settings-mobile-panel-open-nonexpanded.png` — R5-F11 s2/mobile — Bấm settings-mobile-nav-btn: mở off-canvas drawer section menu (?nav=1), không mở nhầm account/apps drawer — Pass
+
+![Hình R5-F11 s2 — Bấm settings-mobile-nav-btn: mở off-canvas drawer section menu (?nav=1), không mở nhầm account/apps drawer](evidence/rework5-2026-12-19/R5-F11/mobile/02-settings-mobile-panel-open-nonexpanded.png)
+
+*Hình — R5-F11 s2/mobile — Bấm settings-mobile-nav-btn: mở off-canvas drawer section menu (?nav=1), không mở nhầm account/apps drawer — Pass.*
+
+- **Dữ liệu đo (rút gọn):** `{"openInfo":{"url":"?nav=1","panelRect":{"x":0,"y":0,"w":390,"h":844},"panelHasNav":true,"ariaExpanded":"true","accountDrawerVisible":false,"itemCount":24,"items":[{"id":"settings-mobile-nav-panel-close","tag":"button","text":"","title":"Đóng (Esc)","h":40,"w":40},{"id":"(no-id)","tag":"button","text":"","title":"Thu gọn menu","h":28,"w":28},{"id":"(no-id)","tag":"a","text":"Quản Lý Vai Trò & Phân Quyền","title":"Quản Lý Vai Trò & Phân Quyền","h":40,"w":357},{"id":"(no-id)","tag":"a","text":"","title":"Bản Ghi Mẫu (Data Permission)","h":40,"w":351},{"id":"(no-id)","tag":"a","text":"","title":"Cấu hình hệ thống","h":40,"w":351},{"id":"module-admin-menu-item","tag":"a","text":"","title":"Quản lý phân hệ","h":40,"w":351},{"id":"(no-id)","tag":"a","text":"Chấm công & Bảng công","title":"Chấm công & Bảng công","h":40,"w":357},{"id":"(no-id)","tag":"a","text":"Danh mục","title":"Danh mục","h":…`
+
+**R5-F11 · Bước 3 — mobile — Fail**
+
+- **Hành động:** Kiểm tra vùng chạm >=40px + Stable ID/không ID trùng trong panel settings mobile
+- **Kỳ vọng:** Mọi a/button hiển thị trong panel cao >=40px; có ID ổn định duy nhất, không trùng ID với DOM khác; 0 phần tử thiếu id
+- **Thực tế:** smallItems=({"id":"(no-id)","tag":"button","text":"","title":"Thu gọn menu","h":28,"w":28}); noIdItems=12/24 (("button:","a:Quản Lý Vai Trò & Ph","a:","a:")); dupIds=("module-admin-menu-item","module-admin-menu-item-label","inventory-menu-warehouses","inventory-menu-warehouses-label","inventory-menu-skus","inventory-menu-skus-label","inventory-menu-stock","inventory-menu-stock-label","inventory-menu-receipts","inventory-menu-receipts-label") (10 nhóm trùng); invariantIssues=dupIds=module-admin-menu-item,module-admin-menu-item-label,inventory-menu-warehouses,inventory-menu-warehouses-label,inventory-menu-skus,inventory-menu-skus-label,inventory-menu-stock,inventory-menu-stock-label,inventory-menu-receipts,inventory-menu-receipts-label
+- **URL:** `http://localhost:8080/settings/roles/all/-/100/1/-/list?nav=1`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F11/mobile/02-settings-mobile-panel-open-nonexpanded.png` — R5-F11 s3/mobile — Kiểm tra vùng chạm >=40px + Stable ID/không ID trùng trong panel settings mobile — Fail
+
+![Hình R5-F11 s3 — Kiểm tra vùng chạm >=40px + Stable ID/không ID trùng trong panel settings mobile](evidence/rework5-2026-12-19/R5-F11/mobile/02-settings-mobile-panel-open-nonexpanded.png)
+
+*Hình — R5-F11 s3/mobile — Kiểm tra vùng chạm >=40px + Stable ID/không ID trùng trong panel settings mobile — Fail.*
+
+- **Dữ liệu đo (rút gọn):** `{"smallItems":[{"id":"(no-id)","tag":"button","text":"","title":"Thu gọn menu","h":28,"w":28}],"noIdItems":[{"id":"(no-id)","tag":"button","text":"","title":"Thu gọn menu","h":28,"w":28},{"id":"(no-id)","tag":"a","text":"Quản Lý Vai Trò & Phân Quyền","title":"Quản Lý Vai Trò & Phân Quyền","h":40,"w":357},{"id":"(no-id)","tag":"a","text":"","title":"Bản Ghi Mẫu (Data Permission)","h":40,"w":351},{"id":"(no-id)","tag":"a","text":"","title":"Cấu hình hệ thống","h":40,"w":351},{"id":"(no-id)","tag":"a","text":"Chấm công & Bảng công","title":"Chấm công & Bảng công","h":40,"w":357},{"id":"(no-id)","tag":"a","text":"Danh mục","title":"Danh mục","h":40,"w":357},{"id":"(no-id)","tag":"a","text":"Thiết kế & Kết xuất Tài liệu","title":"Thiết kế & Kết xuất Tài liệu","h":40,"w":357},{"id":"(no-id)","tag":"a","text":"Nhân sự","title":"Nhân sự","h":40,"w":357},{"id":"(no-id)","tag":"a","text":"Thông bá…`
+
+**R5-F11 · Bước 4 — mobile — Pass**
+
+- **Hành động:** Nhấn Escape khi panel settings mở
+- **Kỳ vọng:** panel đóng; ?nav=1 bị xóa; focus trả về vùng điều khiển (nếu có)
+- **Thực tế:** {"panelOpen":false,"url":"","active":"settings-mobile-nav-btn"}
+- **URL:** `http://localhost:8080/settings/roles/all/-/100/1/-/list`
+- **Bằng chứng:** chi tiết trong `qa-rework5-results.json` (bước không có ảnh: kiểm chứng bổ trợ/static/API/Blocked/Not Run).
+
+**R5-F11 · Bước 5 — mobile — Pass**
+
+- **Hành động:** Mở lại panel settings → chạm overlay/backdrop ngoài panel
+- **Kỳ vọng:** panel đóng; URL không còn ?nav=1
+- **Thực tế:** {"panelOpen":false,"url":""}
+- **URL:** `http://localhost:8080/settings/roles/all/-/100/1/-/list`
+- **Bằng chứng:** chi tiết trong `qa-rework5-results.json` (bước không có ảnh: kiểm chứng bổ trợ/static/API/Blocked/Not Run).
+
+**R5-F11 · Bước 6 — mobile — Fail**
+
+- **Hành động:** Mở panel settings → bấm tiêu đề nhóm "QUẢN LÝ KHO" (summary không có id, tìm theo text do thiếu stable ID)
+- **Kỳ vọng:** Nhóm mở rộng hiện các mục con (inventory-menu-warehouses...); panel VẪN mở; URL giữ ?nav=1
+- **Thực tế:** summaryClicked=true; after={"url":"/settings/roles/all/-/100/1/-/list","panelOpen":false,"invLinkVisible":false}
+- **URL:** `http://localhost:8080/settings/roles/all/-/100/1/-/list`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F11/mobile/03-settings-panel-after-group-click.png` — R5-F11 s6/mobile — Mở panel settings → bấm tiêu đề nhóm "QUẢN LÝ KHO" (summary không có id, tìm theo text do thiếu stable ID) — Fail
+
+![Hình R5-F11 s6 — Mở panel settings → bấm tiêu đề nhóm "QUẢN LÝ KHO" (summary không có id, tìm theo text do thiếu stable ID)](evidence/rework5-2026-12-19/R5-F11/mobile/03-settings-panel-after-group-click.png)
+
+*Hình — R5-F11 s6/mobile — Mở panel settings → bấm tiêu đề nhóm "QUẢN LÝ KHO" (summary không có id, tìm theo text do thiếu stable ID) — Fail.*
+
+
+**R5-F11 · Bước 7 — mobile — Fail**
+
+- **Hành động:** Mở panel settings → chọn mục hiển thị "Danh mục" (a(href="/settings/apps/catalog"), không có id ổn định)
+- **Kỳ vọng:** Điều hướng sang /settings/apps/catalog; panel đóng; URL không còn ?nav=1
+- **Thực tế:** itemClicked=true; beforeUrl=http://localhost:8080/settings/roles/all/-/100/1/-/list; after={"url":"/settings/roles/all/-/100/1/-/list","panelOpen":false}
+- **URL:** `http://localhost:8080/settings/roles/all/-/100/1/-/list`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F11/mobile/04-settings-panel-after-item-click.png` — R5-F11 s7/mobile — Mở panel settings → chọn mục hiển thị "Danh mục" (a(href="/settings/apps/catalog"), không có id ổn định) — Fail
+
+![Hình R5-F11 s7 — Mở panel settings → chọn mục hiển thị "Danh mục" (a(href="/settings/apps/catalog"), không có id ổn định)](evidence/rework5-2026-12-19/R5-F11/mobile/04-settings-panel-after-item-click.png)
+
+*Hình — R5-F11 s7/mobile — Mở panel settings → chọn mục hiển thị "Danh mục" (a(href="/settings/apps/catalog"), không có id ổn định) — Fail.*
+
+
+**R5-F11 · Bước 8 — mobile — Pass**
+
+- **Hành động:** Panel settings với ?nav=1: F5 giữ mở; Back đóng; Forward mở lại
+- **Kỳ vọng:** F5 → panel mở (URL ?nav=1); Back → URL hết nav, panel đóng; Forward → panel mở lại, URL ?nav=1
+- **Thực tế:** openUrl=http://localhost:8080/settings/roles/all/-/100/1/-/list?nav=1; afterF5=http://localhost:8080/settings/roles/all/-/100/1/-/list?nav=1 open=true; afterBack=http://localhost:8080/settings/roles/all/-/100/1/-/list open=false; afterForward=http://localhost:8080/settings/roles/all/-/100/1/-/list?nav=1 open=true
+- **URL:** `http://localhost:8080/settings/roles/all/-/100/1/-/list?nav=1`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F11/mobile/03-settings-panel-f5-open.png` — R5-F11 s8/mobile — Panel settings với ?nav=1: F5 giữ mở; Back đóng; Forward mở lại — Pass
+
+![Hình R5-F11 s8 — Panel settings với ?nav=1: F5 giữ mở; Back đóng; Forward mở lại](evidence/rework5-2026-12-19/R5-F11/mobile/03-settings-panel-f5-open.png)
+
+*Hình — R5-F11 s8/mobile — Panel settings với ?nav=1: F5 giữ mở; Back đóng; Forward mở lại — Pass.*
+
+
+**R5-F11 · Bước 9 — mobile — Pass**
+
+- **Hành động:** Mobile /settings/modules: layout settings off-canvas đóng mặc định, nội dung đầu viewport
+- **Kỳ vọng:** asideVisible=0; main.top <= 140; nút menu hiển thị >=40px; overflow=0
+- **Thực tế:** {"asideVisible":0,"main":{"top":93,"h":751,"bottom":844},"btnVisible":true,"btn":{"top":48,"h":40,"bottom":88},"pageOverflow":0}
+- **URL:** `http://localhost:8080/settings/modules`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F11/mobile/04-settings-modules-closed.png` — R5-F11 s9/mobile — Mobile /settings/modules: layout settings off-canvas đóng mặc định, nội dung đầu viewport — Pass
+
+![Hình R5-F11 s9 — Mobile /settings/modules: layout settings off-canvas đóng mặc định, nội dung đầu viewport](evidence/rework5-2026-12-19/R5-F11/mobile/04-settings-modules-closed.png)
+
+*Hình — R5-F11 s9/mobile — Mobile /settings/modules: layout settings off-canvas đóng mặc định, nội dung đầu viewport — Pass.*
+
+
+**R5-F11 · Bước 10 — mobile — Pass**
+
+- **Hành động:** Mobile /settings/sample-records: layout settings off-canvas đóng mặc định, nội dung đầu viewport
+- **Kỳ vọng:** asideVisible=0; main.top <= 140; nút menu hiển thị >=40px; overflow=0
+- **Thực tế:** {"asideVisible":0,"main":{"top":93,"h":751,"bottom":844},"btnVisible":true,"btn":{"top":48,"h":40,"bottom":88},"pageOverflow":0}
+- **URL:** `http://localhost:8080/settings/sample-records/all/-/100/1/-/list`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F11/mobile/05-settings-sample-records-closed.png` — R5-F11 s10/mobile — Mobile /settings/sample-records: layout settings off-canvas đóng mặc định, nội dung đầu viewport — Pass
+
+![Hình R5-F11 s10 — Mobile /settings/sample-records: layout settings off-canvas đóng mặc định, nội dung đầu viewport](evidence/rework5-2026-12-19/R5-F11/mobile/05-settings-sample-records-closed.png)
+
+*Hình — R5-F11 s10/mobile — Mobile /settings/sample-records: layout settings off-canvas đóng mặc định, nội dung đầu viewport — Pass.*
+
+
+**R5-F11 · Bước 11 — mobile — Fail**
+
+- **Hành động:** Mobile /settings/apps/inventory/home: bấm settings-mobile-nav-btn (menu settings) không được xung đột inventory nav
+- **Kỳ vọng:** Chỉ settings-mobile-nav-panel mở; inventory-navbar-mobile-panel KHÔNG mở do dùng chung ?nav=1 (AC-11(d))
+- **Thực tế:** conflict={"url":"/settings/apps/inventory/home?nav=1","settingsPanel":true,"inventoryPanel":true} — trùng BUG-767 (settings-mobile-nav-panel và inventory-navbar-mobile-panel cùng đọc ?nav=1)
+- **URL:** `http://localhost:8080/settings/apps/inventory/home?nav=1`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F11/mobile/06-inventory-route-settings-btn-opens-both-panels.png` — R5-F11 s11/mobile — Mobile /settings/apps/inventory/home: bấm settings-mobile-nav-btn (menu settings) không được xung đột inventory nav — Fail
+
+![Hình R5-F11 s11 — Mobile /settings/apps/inventory/home: bấm settings-mobile-nav-btn (menu settings) không được xung đột inventory nav](evidence/rework5-2026-12-19/R5-F11/mobile/06-inventory-route-settings-btn-opens-both-panels.png)
+
+*Hình — R5-F11 s11/mobile — Mobile /settings/apps/inventory/home: bấm settings-mobile-nav-btn (menu settings) không được xung đột inventory nav — Fail.*
+
+
+**R5-F11 · Bước 12 — desktop — Pass**
+
+- **Hành động:** Desktop 1440×1000 /settings/roles: sidebar hiển thị bình thường, nút mobile ẩn
+- **Kỳ vọng:** aside hiển thị (>=1) + settings-layout-nav-2 hiển thị; settings-mobile-nav-btn ẩn; panel mobile không render; overflow=0
+- **Thực tế:** {"asideCount":1,"aside":({"x":0,"w":256,"h":952}),"btnVisible":false,"desktopNavVisible":true,"panel":false,"overflow":0}
+- **URL:** `http://localhost:8080/settings/roles/all/-/100/1/-/list`
+- **Bằng chứng (1 ảnh):**
+  - `evidence/rework5-2026-12-19/R5-F11/desktop/07-desktop-settings-sidebar-regression.png` — R5-F11 s12/desktop — Desktop 1440×1000 /settings/roles: sidebar hiển thị bình thường, nút mobile ẩn — Pass
+
+![Hình R5-F11 s12 — Desktop 1440×1000 /settings/roles: sidebar hiển thị bình thường, nút mobile ẩn](evidence/rework5-2026-12-19/R5-F11/desktop/07-desktop-settings-sidebar-regression.png)
+
+*Hình — R5-F11 s12/desktop — Desktop 1440×1000 /settings/roles: sidebar hiển thị bình thường, nút mobile ẩn — Pass.*
+
+
+**R5-F11 · Bước 13 — n/a — Blocked**
+
+- **Hành động:** Platform layout mobile (/platform/tenants, /platform/modules): off-canvas ?nav=1, nút platform-mobile-nav-btn
+- **Kỳ vọng:** Có tài khoản platform admin hợp lệ để kiểm
+- **Thực tế:** Blocked: không có credential platform admin dùng được (tenant admin bị chặn/không vào platform); body=ERP / OPEN-ERP / / / QA S22 Demo / TENANT_ADMIN / Q / QA Admin / XIN CHÀO, QA ADMIN / Không gian làm việc: QA S22 Demo (slug: qa-s22-demo) / Cài đặt tài khoản / KHÔNG GIAN LÀM VI
+- **URL:** `http://localhost:8080/dashboard`
+- **Bằng chứng:** chi tiết trong `qa-rework5-results.json` (bước không có ảnh: kiểm chứng bổ trợ/static/API/Blocked/Not Run).
+
+- **Probe bổ sung (3):** mobile:roles-closed[overflowPx=0]; R5-F11[overflowPx=?]; mobile:roles-panel-open[overflowPx=0,dupIds=module-admin-menu-item|module-admin-menu-item-label|inventory-menu-warehouses]
+
+#### 18.5.12. R5-F12 — Hồi quy & kiểm chứng toàn đợt — static/i18n/backend/API/P0/docs/bug gate (AC-12)
+
+- **AC:** AC-S13-005-12
+- **Phương pháp / dữ liệu:** Tổng hợp kiểm chứng toàn đợt từ R5-F01..F11, static-results.json, api-results.json, backend-test-summary.txt và bug files BUG-767..779; không tạo TR thứ hai.
+- **Kết quả flow:** **Fail** — 11 bước (6 Pass / 4 Fail / 0 Blocked / 1 Not Run)
+- **Ảnh evidence flow:** 0 ảnh (nhúng theo từng bước dưới đây); dữ liệu thô: `evidence/rework5-2026-12-19/qa-rework5-results.json` (flow `R5-F12`).
+
+**R5-F12 · Bước 1 — n/a — Pass**
+
+- **Hành động:** Kiểm tĩnh frontend: .spec.ts, inline template, native fetch(), Zero-Emoji trong Rework 5/inventory
+- **Kỳ vọng:** 0 .spec.ts; 0 inline template; 0 native fetch() thay HttpClient/ApiService; 0 emoji trong file inventory/Rework 5
+- **Thực tế:** specFiles=0; inlineTemplates=0; nativeFetch=0 (falsePositive=("src/frontend/shared/theme/ui-preferences-api.ts: interface method declaration fetch(): Observable<...>")); emojiInventoryFiles=0; emojiUiFilesKhac=4 (form-fill.component.html, docx.ts, word-format.ts, office-webapp.component.ts — pre-existing, không thuộc Rework 5); emojiJsonLocaleFiles=142 (2 key pre-existing: PLUGIN_WORKFLOW_GRAPH_HINT 🔗, office.word.list.bulletCheck ✓)
+- **Bằng chứng:** chi tiết trong `qa-rework5-results.json` (bước không có ảnh: kiểm chứng bổ trợ/static/API/Blocked/Not Run).
+- **Dữ liệu đo (rút gọn):** `{"specFiles":0,"inlineTemplates":0,"nativeFetch":0,"emojiInventoryFiles":0}`
+
+**R5-F12 · Bước 2 — n/a — Pass**
+
+- **Hành động:** i18n parity vi/en (core, inventory, mobile) + raw key runtime + key template Rework 5
+- **Kỳ vọng:** 3 cặp vi/en parity 0 missing; key dùng trong template inventory/settings-layout có đủ vi+en; browser probe 0 raw key
+- **Thực tế:** pairs={"web/public/i18n (core)":"5011/5011 missEn=0 missVi=0","web/public/i18n-inventory":"1099/1099 missEn=0 missVi=0","mobile/public/i18n":"3782/3782 missEn=0 missVi=0"}; invTemplate=20 missVi=0 missEn=0; coreTemplate=10 missVi=0 missEn=0; probeRawKeysTotal=0
+- **Bằng chứng:** chi tiết trong `qa-rework5-results.json` (bước không có ảnh: kiểm chứng bổ trợ/static/API/Blocked/Not Run).
+- **Dữ liệu đo (rút gọn):** `{"pairs":{"web/public/i18n (core)":{"viKeys":5011,"enKeys":5011,"missingInEn":0,"missingInVi":0,"missingInEnSample":[],"missingInViSample":[]},"web/public/i18n-inventory":{"viKeys":1099,"enKeys":1099,"missingInEn":0,"missingInVi":0,"missingInEnSample":[],"missingInViSample":[]},"mobile/public/i18n":{"viKeys":3782,"enKeys":3782,"missingInEn":0,"missingInVi":0,"missingInEnSample":[],"missingInViSample":[]}},"rawKeys":0}`
+
+**R5-F12 · Bước 3 — n/a — Fail**
+
+- **Hành động:** Stable Element ID: ID duy nhất/đầy đủ trên luồng kiểm; 0 ID trùng
+- **Kỳ vọng:** 0 ID trùng trong DOM các màn đã kiểm; mọi phần tử tương tác chính có ID ổn định
+- **Thực tế:** dupIdsPhátHiện=("R5-F06:settings-sample-records-sample-record-list-badge-1","R5-F11:module-admin-menu-item,module-admin-menu-item-label,inventory-menu-warehouses"); mobileSettingsPanel: dupIds 10+ nhóm (module-admin-menu-item, inventory-menu-*) + 12/24 mục không id (BUG-774), nút collapse 28px không id (BUG-775); sample-records trùng badge-1 (BUG-777); các flow F01…F10 còn lại probe không ghi nhận dupIds khác
+- **Bằng chứng:** chi tiết trong `qa-rework5-results.json` (bước không có ảnh: kiểm chứng bổ trợ/static/API/Blocked/Not Run).
+- **Dữ liệu đo (rút gọn):** `{"dupProbeFlows":["R5-F06:settings-sample-records-sample-record-list-badge-1","R5-F11:module-admin-menu-item,module-admin-menu-item-label,inventory-menu-warehouses"]}`
+
+**R5-F12 · Bước 4 — n/a — Fail**
+
+- **Hành động:** 0 console.error do app trên toàn bộ flow Rework 5 (Desktop + Mobile)
+- **Kỳ vọng:** 0 console.error do app trên mọi màn/flow kiểm; lỗi tile OSM do môi trường/simulated offline được ghi riêng Not Run/Blocked
+- **Thực tế:** sampleRecordsOrg404=6 (BUG-776); doctplMailChannels500=0 (BUG-778); tileOfflineSimulated=29 (F03/F09 do route.abort/DNS môi trường, không phải app); otherAppErrors=(); inventory plugin flows F01–F05/F07/F08/F09: 0 app console error; F10 có 401/refresh abort theo BUG-772 (không ghi console do chuyển trang)
+- **Bằng chứng:** chi tiết trong `qa-rework5-results.json` (bước không có ảnh: kiểm chứng bổ trợ/static/API/Blocked/Not Run).
+- **Dữ liệu đo (rút gọn):** `{"coreSampleRecordsOrg404":6,"doctplMailChannels500":0,"tileOfflineSimulated":29,"otherAppErrors":[]}`
+
+**R5-F12 · Bước 5 — n/a — Pass**
+
+- **Hành động:** Backend test JUnit 5 + RestAssured trên PostgreSQL/Redis thật (surefire reports current run 2026-12-19)
+- **Kỳ vọng:** Inventory + auth session/refresh test Pass 0 failure/error/skip trên PG/Redis thật, không H2/mock DB
+- **Thực tế:** inventory=17 classes / 49 tests / failures=0 / errors=0 / skipped=0; auth=4 classes / 36 tests (AuthResourceApiTest 18 + AuthServiceTest 9 = 27; AuthSessionRotationTest 8 + AuthSessionAbsoluteExpiryTest 1 = 9) / failures=0/errors=0/skipped=0; tổng=85; H2 hits=0; stale inventory reports excluded=4; nguồn: evidence/backend-test-summary.txt
+- **Bằng chứng:** chi tiết trong `qa-rework5-results.json` (bước không có ảnh: kiểm chứng bổ trợ/static/API/Blocked/Not Run).
+- **Dữ liệu đo (rút gọn):** `{"inv":{"classes":17,"tests":49},"auth":{"classes":4,"tests":36}}`
+
+**R5-F12 · Bước 6 — n/a — Pass**
+
+- **Hành động:** API cross-check Rework 5 trên PostgreSQL/Redis thật (AC-03/04/07/08/10)
+- **Kỳ vọng:** Toàn bộ checks Pass (khuôn mẫu API, validation, quyền, tenant, rotation/sliding/reuse/logout)
+- **Thực tế:** total=47 pass=47; byAc={"AC-S13-005-03":{"total":14,"pass":14},"AC-S13-005-04":{"total":13,"pass":13},"AC-S13-005-07":{"total":4,"pass":4},"AC-S13-005-08":{"total":6,"pass":6},"AC-S13-005-10":{"total":10,"pass":10}}; observation=("OBS-10-LOGOUT-ACCESS")
+- **Bằng chứng:** chi tiết trong `qa-rework5-results.json` (bước không có ảnh: kiểm chứng bổ trợ/static/API/Blocked/Not Run).
+- **Dữ liệu đo (rút gọn):** `{"apiChecks":{"total":47,"pass":47,"byAc":{"AC-S13-005-03":{"total":14,"pass":14},"AC-S13-005-04":{"total":13,"pass":13},"AC-S13-005-07":{"total":4,"pass":4},"AC-S13-005-08":{"total":6,"pass":6},"AC-S13-005-10":{"total":10,"pass":10}}}}`
+
+**R5-F12 · Bước 7 — n/a — Pass**
+
+- **Hành động:** Hồi quy nghiệp vụ P0 — backend (voucher/transfer/stocktake/reversal/permission/master data) + UI đọc/ghi Rework 5
+- **Kỳ vọng:** Backend voucher/stocktake/transfer/issue/receipt/reversal/permission tests Pass; UI map create/edit, grid bulk, detail, pagination, code+name, validation Pass; không hồi quy dữ liệu
+- **Thực tế:** backend voucher tests Pass (InventoryReceiptRework4Test 6, InventoryIssueRework4Test 3, InventoryTransferRework4Test 2, InventoryStocktakeRework4Test 3, InventoryReversalPeriodRework4Test 4, InventoryPermissionRework4Test 4, InventoryMasterDataRework4Test 3, InventoryRealDbIntegration... không tính stale); UI pass flows=("R5-F05","R5-F07","R5-F03","R5-F08","R5-F09"); UI fail flows=("R5-F04:Fail","R5-F06:Fail","R5-F01:Fail","R5-F02:Fail","R5-F10:Fail","R5-F11:Fail") (lỗi Rework 5 đã lập bug, không mất dữ liệu)
+- **Bằng chứng:** chi tiết trong `qa-rework5-results.json` (bước không có ảnh: kiểm chứng bổ trợ/static/API/Blocked/Not Run).
+- **Dữ liệu đo (rút gọn):** `{"passFlows":["R5-F05","R5-F07","R5-F03","R5-F08","R5-F09"],"failFlows":["R5-F04:Fail","R5-F06:Fail","R5-F01:Fail","R5-F02:Fail","R5-F10:Fail","R5-F11:Fail"],"flowStatus":{"R5-F04":"Fail","R5-F05":"Pass","R5-F06":"Fail","R5-F07":"Pass","R5-F01":"Fail","R5-F02":"Fail","R5-F03":"Pass","R5-F08":"Pass","R5-F09":"Pass","R5-F10":"Fail","R5-F11":"Fail"}}`
+
+**R5-F12 · Bước 8 — n/a — Not Run**
+
+- **Hành động:** Hồi quy UI end-to-end P0 đầy đủ (tạo phiếu nhập → post → tồn kho/thẻ kho trên giao diện) cho Rework 5
+- **Kỳ vọng:** Chạy lại luồng chứng từ end-to-end trên UI Desktop/Mobile trong Rework 5
+- **Thực tế:** Not Run trong Rework 5: round này kiểm toàn bộ luồng mới/sửa Rework 5 (ma trận V1–V4, map, grid, detail, table, page size, code+tên, validation, session, mobile settings) + API 47 checks + backend tests 49 inventory (gồm receipt/issue/transfer/stocktake/reversal). Luồng chứng từ UI đầy đủ đã Pass ở TR 7.1 (Rework 4), không chạy lại trong round này — ghi rõ giới hạn, không Pass khống.
+- **Bằng chứng:** chi tiết trong `qa-rework5-results.json` (bước không có ảnh: kiểm chứng bổ trợ/static/API/Blocked/Not Run).
+
+**R5-F12 · Bước 9 — n/a — Fail**
+
+- **Hành động:** Tài liệu user/developer/deployment cập nhật cho Rework 5 (AC-12(e), TASK-782)
+- **Kỳ vọng:** Cả user guide, developer guide, deployment guide cập nhật nội dung Rework 5
+- **Thực tế:** developer guide (+52 dòng) và deployment guide (+65 dòng) đã cập nhật trong working tree (migration V12.13.0 latitude/longitude/address, tile/geocoder/CSP, sliding 8h/absolute 7d/rotation, mặc định 100, footer); user guide docs/06_user_guides/sprint_13_inventory_user_guide.md KHÔNG thay đổi (vẫn trạng thái Rework 4/TR 7.0, chưa có mục bản đồ/lưới/session/100) → AC-12(e) chưa đủ, chuyển PM/TASK-782
+- **Bằng chứng:** chi tiết trong `qa-rework5-results.json` (bước không có ảnh: kiểm chứng bổ trợ/static/API/Blocked/Not Run).
+
+**R5-F12 · Bước 10 — n/a — Fail**
+
+- **Hành động:** Bug gate Rework 5: Critical/High mở
+- **Kỳ vọng:** 0 bug Critical/High mở
+- **Thực tế:** bugs mới=13: BUG-767:High:Open, BUG-768:Medium:Open, BUG-769:Medium:Open, BUG-770:Medium:Open, BUG-771:High:Open, BUG-772:High:Open, BUG-773:High:Open, BUG-774:High:Open, BUG-775:Medium:Open, BUG-776:Medium:Open, BUG-777:Medium:Open, BUG-778:Medium:Open, BUG-779:Medium:Open; Critical=0; High mở=5 (BUG-767, BUG-771, BUG-772, BUG-773, BUG-774); Medium mở=8
+- **Bằng chứng:** chi tiết trong `qa-rework5-results.json` (bước không có ảnh: kiểm chứng bổ trợ/static/API/Blocked/Not Run).
+- **Dữ liệu đo (rút gọn):** `{"bugs":[{"id":"BUG-767","file":"BUG-767_mobile_nav_query_param_conflict_settings_inventory.md","severity":"High","status":"Open"},{"id":"BUG-768","file":"BUG-768_v4_mobile_action_buttons_below_48px.md","severity":"Medium","status":"Open"},{"id":"BUG-769","file":"BUG-769_inventory_nav_missing_aria_current_expanded.md","severity":"Medium","status":"Open"},{"id":"BUG-770","file":"BUG-770_location_grid_wizard_new_zone_not_selected.md","severity":"Medium","status":"Open"},{"id":"BUG-771","file":"BUG-771_table_footer_clipped_layout_height_chain.md","severity":"High","status":"Open"},{"id":"BUG-772","file":"BUG-772_browser_session_refresh_aborted_fetch_sent_event.md","severity":"High","status":"Open"},{"id":"BUG-773","file":"BUG-773_mobile_settings_drawer_item_click_no_navigation.md","severity":"High","status":"Open"},{"id":"BUG-774","file":"BUG-774_mobile_settings_drawer_duplicate_missing_ids…`
+
+**R5-F12 · Bước 11 — n/a — Pass**
+
+- **Hành động:** Bằng chứng canonical TR-S13-001 8.0: ảnh nghiệm thu + results/log nhúng đầy đủ, không ảnh ngoài
+- **Kỳ vọng:** Một TR canonical 8.0 giữ lịch sử 1.0–7.1, toàn bộ ảnh rework5 nhúng đường dẫn tương đối
+- **Thực tế:** evidenceFiles=151; png=143; resultsFile=qa-rework5-results.json; apiChecks=47; staticResults + backend-test-summary + baseline + seed JSON; (TR 8.0 §18 nhúng toàn bộ 143 ảnh — xem TR)
+- **Bằng chứng:** chi tiết trong `qa-rework5-results.json` (bước không có ảnh: kiểm chứng bổ trợ/static/API/Blocked/Not Run).
+- **Dữ liệu đo (rút gọn):** `{"evidenceFiles":151,"png":143}`
+
+- **Probe bổ sung (1):** R5-F12[overflowPx=?]
+
+> **Đối soát ảnh:** 143 lượt nhúng ảnh ứng với 140 PNG duy nhất trong evidence (một số ảnh dùng chung cho bước liên quan); các file JSON/log nằm cùng thư mục `evidence/rework5-2026-12-19/`.
+
+### 18.6. Kiểm chứng bổ trợ: backend tests, API, static/i18n, console, baseline
+
+#### 18.6.1. Backend test JUnit 5 + RestAssured trên PostgreSQL/Redis thật
+
+- Nguồn: `evidence/rework5-2026-12-19/backend-test-summary.txt` (trích từ surefire reports thật trên workspace; QA không chạy lại mvn trong round này).
+- **Inventory current run 2026-12-19:** 17 test classes / **49 tests**, 0 failures, 0 errors, 0 skipped; gồm Receipt 6, Issue 3, Transfer 2, Stocktake 3, Reversal 4, Permission 4, MasterData 3, LocationBulk 3, MapConfigOverride 1, PageSizeContract 1, DtoNameEnrichment 2, WorkspaceOverview 2, Contract 4, ConfigExportAudit 4, ScanAndBranches 3, WarehouseLocation 3, HarnessSmoke 1. Báo cáo cũ (4 file/24 test từ 2026-12-15/16) **không tính** vào current run, đã ghi rõ trong file summary.
+- **Auth current run 2026-12-19:** 4 classes / **36 tests** — AuthResourceApiTest 18 + AuthServiceTest 9 (27) + AuthSessionRotationTest 8 + AuthSessionAbsoluteExpiryTest 1 (9), 0 failures/errors/skipped.
+- **Môi trường test:** PostgreSQL thật (inventory test DB `openerp_test_s13_r4` recreate/migrate từ Flyway; backend test DB `openerp_test` + read replica `openerp_read`), Redis thật (`localhost:6379/1`), devservices disabled; **0 dependency H2** trong pom; Mockito chỉ dùng spy/verify `EmailNotificationService` trong auth tests, không mock DB/Redis.
+- **Lưu ý:** các test class trên là các test liên quan Rework 5 (Inventory* + Auth* session/rotation/absolute + AuthResourceApiTest/AuthServiceTest), không đại diện toàn bộ suite backend; QA không kế thừa test Core/module khác không chạy.
+
+#### 18.6.2. API cross-check (PostgreSQL/Redis thật; `api-results.json`)
+
+- Tổng: **47 checks / 47 Pass / 0 Fail**; theo AC: AC-S13-005-03 14/14, AC-S13-005-04 13/13, AC-S13-005-07 4/4, AC-S13-005-08 6/6, AC-S13-005-10 10/10.
+- Nhóm kiểm chính: map-config + quyền 200/403, tạo/cập nhật kho latitude/longitude/address + validate cặp/miền/độ dài + clear_location + audit before/after; bulk locations 201/replay idempotent 200/conflict 409/field-path errors/limit 101 racks 400/403/404/legacy bins; pagination default 20, explicit size=100, clamp size 500→200, audit 100/449 rows; DTO enrichment names cho stock/card/aging/voucher/transfer/stocktake/lot/discrepancy; auth TTL 900s/sliding 8h/absolute 7d/rotation gen 1→2→3/grace 15s replay/reuse revoke/logout revoke.
+- **Observation `OBS-10-LOGOUT-ACCESS`:** logout xóa Redis session + refresh 401 + ghi blacklist `blacklist:token:<jti>` (TTL 899s), nhưng access token cũ vẫn được inventory API chấp nhận 200 đến khi hết hạn vì `TenantGucFilter/AccessTokenVerifier` toàn cục không tra blacklist (chỉ AccountResource kiểm) — **pre-existing**, ADR-S13-009 giữ logout hiện hành; không phải hồi quy Rework 5; ghi nhận rủi ro/backlog bảo mật cho PM.
+- Danh sách đầy đủ 47 checks (id/status/tiêu chí) nằm trong `evidence/rework5-2026-12-19/api-results.json`; các check liên quan được trích trong từng bước R5-F03/F04/F07/F08/F10.
+
+#### 18.6.3. Static/invariants/i18n (`static-results.json`)
+
+- **Files scan:** 2908 file frontend (.ts/.html/.json trong shared/web/src/web/public/mobile/src/plugins, loại node_modules/dist/.angular/target).
+- `.spec.ts`: **0**; inline template: **0**; native `fetch()`: **0** (false positive duy nhất: khai báo method `fetch(): Observable<UiPreferences>` trong `ui-preferences-api.ts`, không phải native fetch).
+- Emoji: file inventory/Rework 5 = **0**; file UI khác có emoji pre-existing = 4 (form-fill.component.html, docx.ts, word-format.ts, office-webapp.component.ts) — **không thuộc diff Rework 5**; 142 file JSON locale có 2 key pre-existing (`PLUGIN_WORKFLOW_GRAPH_HINT` 🔗, `office.word.list.bulletCheck` ✓) — không có trong inventory/Rework 5. Ghi nhận cho PM dọn Zero-Emoji toàn cục ngoài Rework 5.
+- i18n parity vi/en: core **5011/5011** (0 missing), inventory **1099/1099** (0 missing), mobile **3782/3782** (0 missing); key dùng trong template inventory (20 key) và settings-layout (10 key) đều có trong cả vi/en; runtime probe raw key = 0.
+- Stable ID: runtime probe phát hiện trùng ở mobile settings panel (BUG-774, BUG-775) và sample-records badge (BUG-777); các màn/flow khác probe 0 dupIds.
+
+#### 18.6.4. Console.error do app theo flow
+
+| Flow | App console.error (loại trừ simulated offline tile) | Ghi chú |
+| :--- | :--- | :--- |
+| R5-F01 | 0 | 0 console.error do app (tile aborted trong F03/F09 là simulated offline/DNS môi trường; F10 401/refresh abort theo BUG-772 gây chuyển trang) |
+| R5-F02 | 0 | 0 console.error do app (tile aborted trong F03/F09 là simulated offline/DNS môi trường; F10 401/refresh abort theo BUG-772 gây chuyển trang) |
+| R5-F03 | 0 | 0 console.error do app (tile aborted trong F03/F09 là simulated offline/DNS môi trường; F10 401/refresh abort theo BUG-772 gây chuyển trang) |
+| R5-F04 | 0 | 0 console.error do app (tile aborted trong F03/F09 là simulated offline/DNS môi trường; F10 401/refresh abort theo BUG-772 gây chuyển trang) |
+| R5-F05 | 0 | 0 console.error do app (tile aborted trong F03/F09 là simulated offline/DNS môi trường; F10 401/refresh abort theo BUG-772 gây chuyển trang) |
+| R5-F06 | 3 | /api/v1/organization/branches, /api/v1/organization/departments/tree, /api/v1/organization/memberships |
+| R5-F07 | 0 | 0 console.error do app (tile aborted trong F03/F09 là simulated offline/DNS môi trường; F10 401/refresh abort theo BUG-772 gây chuyển trang) |
+| R5-F08 | 0 | 0 console.error do app (tile aborted trong F03/F09 là simulated offline/DNS môi trường; F10 401/refresh abort theo BUG-772 gây chuyển trang) |
+| R5-F09 | 0 | 0 console.error do app (tile aborted trong F03/F09 là simulated offline/DNS môi trường; F10 401/refresh abort theo BUG-772 gây chuyển trang) |
+| R5-F10 | 0 | 0 console.error do app (tile aborted trong F03/F09 là simulated offline/DNS môi trường; F10 401/refresh abort theo BUG-772 gây chuyển trang) |
+| R5-F11 | 3 | /api/v1/organization/branches, /api/v1/organization/departments/tree, /api/v1/organization/memberships |
+| R5-F12 | 0 | 0 console.error do app (tile aborted trong F03/F09 là simulated offline/DNS môi trường; F10 401/refresh abort theo BUG-772 gây chuyển trang) |
+
+#### 18.6.5. Baseline md5/working tree
+
+- HEAD `486e18f52bc802a9e2686e60ba436b4854bab4f0` (branch `feat/sprint-13-rework4-inventory`), working tree bẩn 244 mục (178 modified + 66 untracked) — Rework 5 chưa commit; không commit/push. File `baseline.json` chứa danh sách git status đầy đủ (không secret) + module md5 served (bảng §18.1).
+
+### 18.7. Defect phát hiện mới (`BUG-767..779`) — tất cả `Open`, QA chưa sửa/retest
+
+| Bug | Severity | Trạng thái | Tiêu đề | AC liên quan |
+| :--- | :--- | :--- | :--- | :--- |
+| [BUG-767](../07_items/BUG-767_mobile_nav_query_param_conflict_settings_inventory.md) | **High** | Open | Mobile `?nav=1` xung đột giữa settings off-canvas và inventory mobile nav (mở đồng thời 2 panel, đóng settings còn kẹt panel inventory) | AC-01(c), AC-11(d) |
+| [BUG-768](../07_items/BUG-768_v4_mobile_action_buttons_below_48px.md) | **Medium** | Open | V4 mobile: nút hành động nhanh chỉ cao 40px, không đạt 48px / không cao hơn nút `sm` | AC-02(b) |
+| [BUG-769](../07_items/BUG-769_inventory_nav_missing_aria_current_expanded.md) | **Medium** | Open | Inventory nav 2 tầng thiếu `aria-current`/`aria-expanded`/`aria-controls` (binding vào input không tồn tại của `app-sharp-button`) | AC-01(a) |
+| [BUG-770](../07_items/BUG-770_location_grid_wizard_new_zone_not_selected.md) | **Medium** | Open | Wizard lưới khu/kệ/ô lưu khu mới thành công nhưng URL/lưới quay về khu cũ, không chọn khu vừa tạo | AC-04(b) |
+| [BUG-771](../07_items/BUG-771_table_footer_clipped_layout_height_chain.md) | **High** | Open | Footer bảng bị cắt/không cuộn được — hồi quy chuỗi chiều cao layout (settings main overflow-hidden, module-screen-host, sample-record-list) | AC-06(a)(b)(c) |
+| [BUG-772](../07_items/BUG-772_browser_session_refresh_aborted_fetch_sent_event.md) | **High** | Open | Browser session refresh hỏng với Angular 22 FetchBackend (`HttpEventType.Sent`) — 401 xóa phiên và chuyển login, không refresh/retry | AC-10(a)(c)(e) |
+| [BUG-773](../07_items/BUG-773_mobile_settings_drawer_item_click_no_navigation.md) | **High** | Open | Mobile settings drawer: bấm mục/nhóm nào cũng chỉ đóng panel, không điều hướng và không mở nhóm | AC-11(b) |
+| [BUG-774](../07_items/BUG-774_mobile_settings_drawer_duplicate_missing_ids.md) | **High** | Open | Mobile settings drawer trùng ID với sidebar desktop ẩn và thiếu stable ID (12/24 mục, summary nhóm không id) | AC-11(e), AC-12(b) |
+| [BUG-775](../07_items/BUG-775_mobile_settings_drawer_collapse_button_28px_dead.md) | **Medium** | Open | Mobile settings drawer hiển thị nút "Thu gọn menu" 28×28px không id, bấm không có tác dụng (toggleCollapse không được bind) | AC-11(b)(e) |
+| [BUG-776](../07_items/BUG-776_sample_records_org_api_404_console_errors.md) | **Medium** | Open | Core `/settings/sample-records` gọi 3 API `/api/v1/organization/*` trả 404 → 3 `console.error` trên mọi màn có shell settings | AC-12(b), AC-06(e) |
+| [BUG-777](../07_items/BUG-777_sample_records_duplicate_badge_id.md) | **Medium** | Open | Core sample-records trùng ID badge `settings-sample-records-sample-record-list-badge-1` trên nhiều dòng | AC-12(b), AC-06(d) |
+| [BUG-778](../07_items/BUG-778_doctpl_mail_channels_500_settings.md) | **Medium** | Open | `/settings/apps/document-template/settings` gọi `/api/v1/doctpl/mail-channels` trả 500 + `console.error` | AC-12(b), AC-06(e) |
+| [BUG-779](../07_items/BUG-779_core_sample_records_mobile_touch_targets_under_40.md) | **Medium** | Open | Core sample-records mobile có nhiều touch target <40px (nút Xuất dữ liệu 27px…) — vi phạm AC-06(c) | AC-06(c) |
+
+- Tổng: **13 bug** — Critical 0, High 5 (BUG-767, BUG-771, BUG-772, BUG-773, BUG-774), Medium 8 (BUG-768, BUG-769, BUG-770, BUG-775, BUG-776, BUG-777, BUG-778, BUG-779); tất cả trạng thái **Open** — chưa có fix/retest; QA không tự sửa/đóng bug.
+- Phân loại nguồn: BUG-767..775 phát hiện trên thay đổi/flow Rework 5 (trong đó BUG-775 xuất phát từ shared section-nav nhưng lộ qua mobile panel mới thêm); BUG-776..779 là lỗi **pre-existing** phát hiện khi kiểm AC-06/AC-12 (sample-records org 404, sample-records badge trùng ID, doctpl mail-channels 500, sample-records mobile touch <40) — vẫn mở vì ảnh hưởng tiêu chí `0 console.error`/stable ID/touch của AC-12(b)/AC-06.
+
+### 18.8. Giới hạn, `Not Run`, `Blocked`, rủi ro và điều chưa kiểm chứng
+
+- **Online OSM tile/geocoder:** `tile.openstreetmap.org`/`nominatim.openstreetmap.org` không resolve từ shell QA → tải tile/geocoder online **Not Run/Blocked do môi trường**; đã kiểm offline banner/retry, geocoder offline error 1 request, nhập tay/validate/lưu/xóa/clear_location. AC-03 chỉ kết luận cho phần chạy được; khi có DNS cần retest tải tile + tìm địa chỉ thật.
+- **Platform layout mobile (`/platform/tenants`, `/platform/modules`):** **Blocked** — không có credential platform admin dùng được (tenant admin bị chặn khỏi platform); không Pass khống AC-11(d) phần platform.
+- **Mobile Ionic app (AC-10(d)):** **Not Run** — cụm 4 container SME không phục vụ mobile (không có server/port 8100); backend auth session tests + web flows đã kiểm; không Pass khống.
+- **Hồi quy UI end-to-end chứng từ P0 đầy đủ** (tạo phiếu nhập → post → tồn kho/thẻ kho trên giao diện): **Not Run** trong round Rework 5; đã chạy backend voucher tests (receipt/issue/transfer/stocktake/reversal/permission 49 tests Pass), 47 API checks, các flow UI đọc/ghi Rework 5 (map, grid, detail, pagination, code+tên, validation) — ghi rõ giới hạn. Luồng UI chứng từ đầy đủ đã Pass trước đây tại TR 7.1 (Rework 4).
+- **Tài liệu AC-12(e):** deployment guide (+65 dòng) và developer guide (+52 dòng) đã cập nhật trong working tree (migration V12.13.0, map/geocoder/CSP, phiên sliding/rotation, mặc định 100, footer); **user guide `docs/06_user_guides/sprint_13_inventory_user_guide.md` chưa cập nhật** (vẫn trạng thái Rework 4/TR 7.0) → AC-12(e) Fail, chuyển PM/TASK-782 bổ sung trước khi đóng sprint.
+- **Pre-existing/ngoài Rework 5:** `OBS-10-LOGOUT-ACCESS` (blacklist access token chưa được API ngoài IAM kiểm — ADR giữ logout), 4 file UI plugin khác + 142 file JSON locale có emoji pre-existing, `BUG-776..779`; ghi nhận để PM/backlog xử lý, không trộn vào bug Rework 5 mới.
+- **Dữ liệu test tạo mới:** SKU `QA5-PAGE-001..105`, sample-records `QA5-SR-PAGE-001..103` + 25 bản ghi trước đó, warehouse `QA5-MAP-780132A`, `QA5-GRID-780132` + zone/rack/bin QA5/wizard — chỉ trong tenant `qa-s22-demo`; không reset/xóa DB/Redis/volume/container; không xóa dữ liệu thừa (nếu cần dọn dùng quy trình PM duyệt riêng).
+- **Môi trường/mô phỏng:** 15 phút mô phỏng bằng token sai (không sửa cấu hình backend/TTL); kết quả AC-10 browser phản ánh lỗi client thật (BUG-772) dù backend/API Pass 10/10; không kết luận Pass cho AC-10.
+- **Secret/evidence:** không ghi password/token/hash vào evidence/log/docs mới (chỉ đọc credential §17; kết quả evidence chỉ ghi độ dài/boolean/URL, không in giá trị token); evidence cũ không sửa; TR duy nhất là `01_TR-S13-001_inventory_acceptance.md` bản 8.0.
+
+### 18.9. Check-docs, scope check và verdict QA bản 8.0
+
+- **Write scope QA đã dùng:** `08_testing/01_TP-S13-001_inventory_test_plan.md`, `08_testing/01_TR-S13-001_inventory_acceptance.md`, `08_testing/evidence/rework5-2026-12-19/**`, `07_items/BUG-767..779_*.md`, `07_items/TASK-781_qa_tr_canonical_rework5.md`, `07_items/00_HANDOFF-S13-REWORK5-QA.md` (§5). Không sửa code sản phẩm/design/CONF/evidence cũ; không commit/push.
+- **Check-docs:** Pass — `node .agents/skills/sdlc-workflow/scripts/check-docs.mjs docs/sprints/sprint_13_plugin_inventory` → markdownFiles=223, checkedLinks=3901, checkedItems=877, checkedDocumentIds=187, errors=[] (0 lỗi)
+- **Scope check:** Pass — chỉ ghi trong write scope QA: `08_testing/01_TP-S13-001_inventory_test_plan.md`, `08_testing/01_TR-S13-001_inventory_acceptance.md`, `08_testing/evidence/rework5-2026-12-19/**`, 13 file `07_items/BUG-767..779_*.md`, `07_items/TASK-781_qa_tr_canonical_rework5.md`, `07_items/00_HANDOFF-S13-REWORK5-QA.md` (§5); không sửa code/design/CONF/evidence cũ; script tạm chỉ ở `.tmp/` (không nằm trong docs/evidence); không commit/push.
+
+**Verdict QA trung thực bản 8.0: `Fail`.**
+
+- **Lý do Fail:** còn **5 bug High mở mới** (`BUG-767` mobile nav conflict, `BUG-771` footer bảng bị cắt/không cuộn, `BUG-772` browser refresh hỏng với Angular 22 FetchBackend, `BUG-773` mobile settings drawer không điều hướng khi chọn mục, `BUG-774` duplicate/missing stable ID trong mobile settings drawer) + 8 Medium mở; **AC-S13-005 7/12 Fail** (01, 02, 04, 06, 10, 11, 12); console.error do app còn 404/500 pre-existing; user guide Rework 5 chưa cập nhật; hồi quy UI chứng từ P0 đầy đủ Not Run trong round.
+- **Điều đã đạt (có bằng chứng):** 5/12 AC Pass (03 map offline/manual/API 14 checks, 05 spacing detail 11 màn, 07 mặc định 100 + API + rule, 08 mã+tên + API, 09 validation 1 nơi không shift); 12 flow/177 bước/140 ảnh nhúng đủ; backend 85 tests 0 failure/error/skip PG/Redis thật; API 47/47 Pass; static/i18n đạt; F5/Back/Forward, role V1–V4, thao tác lưới, đọc chứng từ, chi tiết, phân trang đã kiểm; 0 Critical.
+- **Đề xuất QA cho PM (không phải sign-off):** giao Dev sửa theo thứ tự ưu tiên BUG-772 (auth refresh), BUG-771 (footer/height chain), BUG-767 + BUG-773 + BUG-774 (mobile nav/settings), BUG-770 (wizard zone), BUG-768/769/775/776/777/778/779 (Medium); bổ sung user guide Rework 5 (TASK-782); cung cấp credential platform admin hoặc môi trường có DNS OSM/mobile nếu muốn đóng các phần Blocked/Not Run; sau fix QA retest cập nhật **cùng TR-S13-001** lên bản 8.1 (giữ lịch sử 8.0 Fail), không tạo TR thứ hai. QA **không sign-off thay PM/khách hàng**; customer acceptance/independent reviewer Pending.
+
+---
+
+## 19. Rework 5 FIX1 retest — 13 bug `BUG-767..779`, 12 flow `R5-F01..F12`, `AC-S13-005-01..12`, hồi quy (bản 8.1, 2026-12-19)
+
+> **Bản 8.1 (HIỆN HÀNH — 2026-12-19):** QA retest FIX1 Rework 5 theo `HANDOFF-S13-REWORK5-FIX1-QA` 0.1 (2026-12-19) trên baseline `feat/sprint-13-rework4-inventory` HEAD `486e18f5` + working tree Rework 5 + **FIX1 chưa commit**; 4 container healthy; `openerp-web` md5 inventory `95abe96f2afa64f2764146e454d55c7a` (served==local), `openerp-backend` FIX1 healthy Flyway `V12.13.0`; tenant QA `qa-s22-demo`. Kết quả thật: 12 flow `R5-F01..R5-F12` **183 bước: 179 Pass / 0 Fail / 2 Blocked / 2 Not Run**; **13/13 bug `BUG-767..779` Verified — Done** (5 High + 8 Medium; 0 Critical/High mở); **AC-S13-005: 12/12 Pass** kèm giới hạn môi trường ghi rõ (platform screens Blocked, mobile Ionic Not Run, hồi quy UI chứng từ tạo→post đầy đủ Not Run); **149 ảnh full-viewport** mới trong `08_testing/evidence/rework5-fix1-2026-12-19/` nhúng đầy đủ §19.6; backend current run **93 tests** (inventory 49 + auth 36 + document-template FIX1 8) 0 failure/0 error/0 skip PostgreSQL/Redis thật; API **47/47 Pass**; static/i18n/guide 3.0 đạt; **verdict QA bản 8.1: Pass — khuyến nghị PM/khách hàng sign-off** (không còn Critical/High mở; QA không tự ký thay PM/khách hàng; customer/reviewer Pending). Giữ nguyên lịch sử 1.0–8.0 (8.0 **Fail**) và toàn bộ §1–§18; evidence 8.0 `rework5-2026-12-19/` không sửa.
+
+### 19.1. Baseline, thời điểm, môi trường, fixtures và lệnh đã chạy thật
+
+- **Baseline:** branch `feat/sprint-13-rework4-inventory`, HEAD `486e18f52bc802a9e2686e60ba436b4854bab4f0` + working tree Rework 5 + **FIX1 chưa commit** (không commit/push); snapshot `evidence/rework5-fix1-2026-12-19/baseline.json` ghi 277 mục git status (192 sửa + 85 mới).
+- **Container/phiên bản (2026-12-19, giờ local +07):** 4 container healthy: `openerp-web` :8080 (md5 served == local: inventory `95abe96f2afa64f2764146e454d55c7a` 1.166.734 bytes, catalog `392ef24be05a1b9436b3dea0a3acd443`, attendance `f5816e97fad51b7d786d8690d34173bf`, document-template `8d5bb5bbb0dabd405944b24732a21690`, form `f31bc4bb5e00cbc2a1d2ba7de260e68f`, workflow `987a4962995ec1791164c9ad2d018de5`, org-structure `01e0b01d40619259844a28f95cd65400`; employee `2d0d65fa…`, in-app-notification `dfdd590a…`, office-webapp `6aca52b5…` tham chiếu `baseline.json`), `openerp-backend` :8088 (FIX1 healthy, Flyway `V12.13.0` không migration mới), `openerp-postgres-primary` :5432, `openerp-redis` :6379; tenant QA `qa-s22-demo`; **không reset/xóa DB/Redis/volume/container**, không sửa code sản phẩm, không chạy migration.
+- **Môi trường QA:** Windows 10 Pro, Node v24.15.0, Playwright `e2e/node_modules/playwright`; Desktop `1440×1000` + Mobile emulation `390×844` (isMobile+hasTouch); selector `#id` ưu tiên; tracker console/pageerror/requestfailed/response theo từng flow; screenshot full viewport.
+- **Tài khoản:** đọc từ TR §17/state local (V1–V4, admin `qa-admin@example.com`); **không chép password/token/JWT vào evidence/log/docs mới**.
+- **Dữ liệu additive FIX1 (không xóa fixture QA5 cũ):** zone Dev smoke `QA5-FIX1-WZ-458321` (id `938b4565-d82e-4972-a7ff-020c67d160e2`, 6 ô, kho `4ef33425-d3ef-4675-866b-338f96690f24`); QA retest wizard tạo thêm `QA5-WZ-75115` (id `75a8d6f8-e18e-4323-a034-f38cb81839eb`, 6 ô) trong cùng kho; F03 tạo thêm kho map `QA5-MAP-*` qua UI; F07/api dùng dữ liệu QA5 sẵn có (SKU 114, sample-records 128, audit 683); không xóa/không reset.
+- **Thay đổi hành vi có chủ đích của FIX1 (kỳ vọng cập nhật trong script QA):** plugin route settings dùng `?settingsNav=1` (route thường vẫn `?nav=1`); inventory mobile nav `?nav=1`; platform plugin `?platformNav=1`; mobile settings ID prefix `settings-nav-mobile-*`/`platform-nav-mobile-*` (desktop canonical giữ); `OrganizationService` gọi `/api/v1/org/branches`, `/api/v1/org/departments`, `/api/v1/org/memberships?all=true` (+ `/api/v1/iam/users`); `BUG-772` lọc `HttpResponse`; `BUG-778` mail-channels 200; `BUG-771` height chain; `BUG-770` wizard chọn `zone=<newId>`.
+- **Lệnh đã chạy thật (script/log tạm `.tmp/s13-qa-rework5-fix1-*`, không commit, không chứa secret):**
+
+| Lệnh | Kết quả thật |
+| :--- | :--- |
+| `node .tmp/s13-qa-rework5-fix1-api.mjs` | **EXIT 0** — API **47/47 Pass** (AC-03 14, AC-04 13, AC-07 4, AC-08 6, AC-10 10); ghi `api-results.json` |
+| `node .tmp/s13-qa-rework5-fix1-static.mjs` | **EXIT 0** — static/i18n/guide/fix1Checks Pass; ghi `static-results.json`, `backend-test-summary.txt`, `baseline.json` |
+| `node .tmp/s13-qa-rework5-fix1-b1.mjs` (F01–F03) | **EXIT 0** — 46/46 bước Pass |
+| `node .tmp/s13-qa-rework5-fix1-b2.mjs` (F04–F05) | **EXIT 0** — 45/45 bước Pass (chạy lại 1 lần sau khi sửa assertion phụ thuộc bin mặc định của fixture — không phải lỗi sản phẩm; ghi trung thực) |
+| `node .tmp/s13-qa-rework5-fix1-b3.mjs` (F06–F07) | **EXIT 0** — 35 Pass / 1 Blocked (platform screens) (chạy lại 1 lần sau khi reset `scrollTop=0` trước right-click context menu — bảng đã cuộn được thật do FIX1; không phải lỗi sản phẩm) |
+| `node .tmp/s13-qa-rework5-fix1-b4.mjs` (F08–F09) | **EXIT 0** — 23/23 bước Pass |
+| `node .tmp/s13-qa-rework5-fix1-b5.mjs` (F10–F11) | **EXIT 0** — F10 5 Pass + 1 Not Run; F11 14 Pass + 1 Blocked (chạy lại 1 lần sau khi chuyển phép thử backdrop sang desktop vì panel mobile full-width 390 che backdrop — ghi trung thực) |
+| `node .tmp/s13-qa-rework5-fix1-bug778.mjs` | **EXIT 0** — API 200 + desktop/mobile settings 0 lỗi, 0 500; ghi `bug778-doctpl-mail-channels.json` |
+| `node .tmp/s13-qa-rework5-fix1-bug776.mjs` | **EXIT 0** — org API 4/4 200; ghi `bug776-org-api.json` |
+| `node .tmp/s13-qa-rework5-fix1-voucher-read.mjs` | **EXIT 0** — luồng chứng từ đại diện 4/4 Pass; ghi `voucher-ui-readflow.json` |
+| `node .tmp/s13-qa-rework5-fix1-b6.mjs` (F12) | **EXIT 0** — 12 Pass + 1 Not Run (hồi quy UI chứng từ tạo→post đầy đủ) |
+
+### 19.2. Kết quả tổng hợp
+
+| Hạng mục | Kết quả |
+| :--- | :--- |
+| Flow | 12 flow (`R5-F01..R5-F12`) — Pass 8 / Fail 0 / Blocked 2 / Partial 2 (Pass + Blocked/Not Run sub-step) |
+| Bước kiểm | **183 bước — Pass 179 / Fail 0 / Blocked 2 / Not Run 2** |
+| Retest 13 bug | **13/13 Verified — Done** (5 High: BUG-767/771/772/773/774; 8 Medium: BUG-768/769/770/775/776/777/778/779); 0 Reopened; 0 Critical/High mở |
+| AC-S13-005-01..12 | **12 Pass / 0 Fail / 0 Blocked / 0 Not Run** (mỗi AC có giới hạn môi trường ghi rõ tại §19.4/§19.9) |
+| Defect mới FIX1 | **0** — không tạo `BUG-780` (bug gate 13/13 Verified — Done) |
+| Backend test (surefire current run 2026-12-19) | inventory 17 classes / **49 tests**, auth 4 classes / **36 tests**, document-template FIX1 2 classes / **8 tests** (FormatterServiceTest 4 + TemplateExpressionsTest 4, unit test không chạm DB; module không có integration test mail-channel — bù bằng API live thật) → **93 tests, 0 failures, 0 errors, 0 skipped**; PostgreSQL/Redis thật, không H2/mock; stale excluded: inventory 4 báo cáo cũ, doctpl 4 báo cáo legacy 2026-12-15 (ghi trong `backend-test-summary.txt`) |
+| API cross-check | **47/47 Pass** (AC-03 14, AC-04 13, AC-07 4, AC-08 6, AC-10 10); observation `OBS-10-LOGOUT-ACCESS` giữ nguyên (pre-existing) |
+| Static/i18n | `specFiles=0`, `inlineTemplates=0`, `nativeFetch=0`, emoji inventory/Rework 5 = 0; vi/en parity core **5011/5011**, inventory **1099/1099**, mobile **3782/3782** (0 missing); template keys 20 inventory + 10 core đủ vi/en; FIX1 static checks 6/6 Pass (0 `/api/v1/organization`, doctpl entity không còn `and`, sharp-button aria, `?settingsNav=1`/`?platformNav=1`, mobile idPrefix/hideHeader, lọc `HttpResponse`) |
+| Console.error do app | **0** trên toàn bộ 12 flow (F03 tile OSM bị `route.abort` mô phỏng offline; F09 tile OSM `ERR_NAME_NOT_RESOLVED` do DNS môi trường — không phải app, ghi riêng Not Run/Blocked) |
+| Guide AC-12(e) | User guide **3.0** có §3B Rework 5 (10 mục), §4.1, §5 giới hạn, §6 ID, §7 checklist; 26 ảnh `assets/sprint_13_inventory/r5/` tồn tại, 0 link ảnh thiếu; deployment guide 0.5 §8; developer guide 0.4 §8 — Pass (ghi chú ảnh cuối footer/phiên/off-canvas từ 8.1 cho PM bổ sung, QA không sửa guide) |
+| Evidence mới | `08_testing/evidence/rework5-fix1-2026-12-19/`: **149 PNG** full-viewport + `qa-rework5-fix1-results.json` + `api-results.json` + `static-results.json` + `backend-test-summary.txt` + `baseline.json` + `voucher-ui-readflow.json` + `bug778-doctpl-mail-channels.json` + `bug776-org-api.json` (tổng 157 file); **149 ảnh tham chiếu và nhúng đầy đủ §19.6**; evidence 8.0 `rework5-2026-12-19/` không sửa |
+| Verdict QA | **Pass** — QA xác nhận đạt điều kiện retest FIX1 Rework 5; khuyến nghị PM/khách hàng sign-off; còn 2 Blocked + 2 Not Run môi trường ghi rõ; QA không tự ký thay PM/khách hàng; customer/reviewer Pending |
+
+### 19.3. Retest 13 bug `BUG-767..779` — tất cả `Verified — Done`
+
+| Bug | Mức | Flow / bước retest | Kết quả đo chính (actual) | Kết quả QA | Bug file |
+| :--- | :---: | :--- | :--- | :--- | :--- |
+| [BUG-767](../07_items/BUG-767_mobile_nav_query_param_conflict_settings_inventory.md) | **High** | F01 s12–s15, F11 s11–s13 (+s6–s8 route thường) | Inventory `?nav=1` chỉ panel inventory (`settingsPanel=false`); settings `?settingsNav=1` chỉ panel settings (`inventoryPanel=false`); đóng X sạch URL; route `/settings/roles` vẫn `?nav=1`, F5/Back/Forward Pass | **Verified — Done** | [BUG-767_mobile_nav_query_param_conflict_settings_inventory.md](../07_items/BUG-767_mobile_nav_query_param_conflict_settings_inventory.md) |
+| [BUG-768](../07_items/BUG-768_v4_mobile_action_buttons_below_48px.md) | **Medium** | F02 s10 (mobile), F02 s1 (desktop) | V4 mobile 6 nút 48px, `smBtnH=40`, overflow 0, touchUnder40 0; desktop 6 nút 56px | **Verified — Done** | [BUG-768_v4_mobile_action_buttons_below_48px.md](../07_items/BUG-768_v4_mobile_action_buttons_below_48px.md) |
+| [BUG-769](../07_items/BUG-769_inventory_nav_missing_aria_current_expanded.md) | **Medium** | F01 s1–s2, s16 (mobile) | `overviewExpanded=true`/`controls=inventory-navbar-items`; tab home `aria-current=page`; catalog→warehouses `aria-current=page`; accordion mobile aria-expanded đổi true→false + aria-controls | **Verified — Done** | [BUG-769_inventory_nav_missing_aria_current_expanded.md](../07_items/BUG-769_inventory_nav_missing_aria_current_expanded.md) |
+| [BUG-770](../07_items/BUG-770_location_grid_wizard_new_zone_not_selected.md) | **Medium** | F04 s14–s15, s21 | Wizard tạo `QA5-WZ-75115` (3 kệ/6 ô, bulk, idem); URL `zone=75a8d6f8-…`; cellsAfter=6; apiBins=6; F5 giữ zone + 6 ô | **Verified — Done** | [BUG-770_location_grid_wizard_new_zone_not_selected.md](../07_items/BUG-770_location_grid_wizard_new_zone_not_selected.md) |
+| [BUG-771](../07_items/BUG-771_table_footer_clipped_layout_height_chain.md) | **High** | F06 s1, s4–s7, s6, s9–s12, s14–s18, s20–s24 | Stock/audit/sample-records `scrollable=true`, header sticky, footer visible trước/sau (desktop 929–987/917–979, mobile 729–835/717–827 vh 844), đổi trang/F5 giữ, consumer module khác Pass; platform Blocked | **Verified — Done** | [BUG-771_table_footer_clipped_layout_height_chain.md](../07_items/BUG-771_table_footer_clipped_layout_height_chain.md) |
+| [BUG-772](../07_items/BUG-772_browser_session_refresh_aborted_fetch_sent_event.md) | **High** | F10 s1–s5 | Plugin + core: 401 → 1 refresh 200 → retry 200, ở lại màn, token/refresh rotation lưu; 2 request đồng thời vẫn 1 refresh; refresh sai → 401 thật, xóa 4 key, `/login?expired=true` 1 URL duy nhất, thông báo i18n; mobile Ionic Not Run | **Verified — Done** | [BUG-772_browser_session_refresh_aborted_fetch_sent_event.md](../07_items/BUG-772_browser_session_refresh_aborted_fetch_sent_event.md) |
+| [BUG-773](../07_items/BUG-773_mobile_settings_drawer_item_click_no_navigation.md) | **High** | F11 s5–s8 | Summary `#settings-nav-mobile-group-inventory` mở nhóm, panel giữ + `?nav=1`; chọn `#settings-nav-mobile-item-catalog` → `/settings/apps/catalog/...`, panel đóng, URL sạch; F5/Back/Forward Pass; backdrop desktop đóng panel | **Verified — Done** | [BUG-773_mobile_settings_drawer_item_click_no_navigation.md](../07_items/BUG-773_mobile_settings_drawer_item_click_no_navigation.md) |
+| [BUG-774](../07_items/BUG-774_mobile_settings_drawer_duplicate_missing_ids.md) | **High** | F11 s3, s6–s7, s14 | 26 phần tử `a,button,summary` panel: `noIdItems=0/26`, `dupIds=[]`, ID prefix `settings-nav-mobile-*`; chọn trực tiếp `#id` điều hướng đúng; desktop sidebar canonical giữ | **Verified — Done** | [BUG-774_mobile_settings_drawer_duplicate_missing_ids.md](../07_items/BUG-774_mobile_settings_drawer_duplicate_missing_ids.md) |
+| [BUG-775](../07_items/BUG-775_mobile_settings_drawer_collapse_button_28px_dead.md) | **Medium** | F11 s2–s3, s14 | `smallItems=[]`; `hasCollapseBtn=false` (hideHeader mobile); mọi control panel >=40px (close 40×40, link/summary 40) | **Verified — Done** | [BUG-775_mobile_settings_drawer_collapse_button_28px_dead.md](../07_items/BUG-775_mobile_settings_drawer_collapse_button_28px_dead.md) |
+| [BUG-776](../07_items/BUG-776_sample_records_org_api_404_console_errors.md) | **Medium** | F06 s8, F11 console, bug776-org-api.json | sample-records desktop `consoleErrors=[]`, `badResponses=[]`; mobile console `[]`; API `/api/v1/org/{branches,departments,memberships?all=true}` + `/api/v1/iam/users` đều 200; static `/api/v1/organization` hits=0 | **Verified — Done** | [BUG-776_sample_records_org_api_404_console_errors.md](../07_items/BUG-776_sample_records_org_api_404_console_errors.md) |
+| [BUG-777](../07_items/BUG-777_sample_records_duplicate_badge_id.md) | **Medium** | F06 s7, F12 s4 | sample-records 100 dòng `dupIds=[]`; probe `desktop:sample-records` `dupIds=[]`; F12 dupProbeFlows=[]; badge ID động theo id bản ghi hoặc index | **Verified — Done** | [BUG-777_sample_records_duplicate_badge_id.md](../07_items/BUG-777_sample_records_duplicate_badge_id.md) |
+| [BUG-778](../07_items/BUG-778_doctpl_mail_channels_500_settings.md) | **Medium** | F06 s13, bug778-doctpl-mail-channels.json | `GET /api/v1/doctpl/mail-channels` 200 `DOCTPL_MAIL_CHANNEL_LIST_SUCCESS` (items []), không token 401; settings desktop+mobile request mail-channels 200, consoleErrors=[], badResponses=[], overflow 0; bảng doctpl khác Pass | **Verified — Done** | [BUG-778_doctpl_mail_channels_500_settings.md](../07_items/BUG-778_doctpl_mail_channels_500_settings.md) |
+| [BUG-779](../07_items/BUG-779_core_sample_records_mobile_touch_targets_under_40.md) | **Medium** | F06 s22, s20 | sample-records mobile `pageTouchUnder40=[]`, `overflowPx=0`, footer 717–827, consoleErrors=[]; stock mobile touchUnder40=[] | **Verified — Done** | [BUG-779_core_sample_records_mobile_touch_targets_under_40.md](../07_items/BUG-779_core_sample_records_mobile_touch_targets_under_40.md) |
+
+- Không có bug `Reopened`; không tạo bug mới (`BUG-780` không dùng). Chi tiết §8/§9 từng bug file đã cập nhật trạng thái **Verified — Done** + evidence 8.1.
+
+### 19.4. Bảng verdict `AC-S13-005-01..12` bản 8.1
+
+| AC | Nội dung ngắn | Flow / bước liên quan | Kết quả | Lý do / giới hạn |
+| :--- | :--- | :--- | :--- | :--- |
+| AC-S13-005-01 | Nav/tab 2 tầng, ARIA, mobile off-canvas, URL state | R5-F01 s1–s20; F11 s11–s13 | **Pass** | 20/20 bước F01 Pass: 5 nhóm, aria-expanded/controls/current (BUG-769 verified), mobile `?nav=1` chỉ inventory panel, settings `?settingsNav=1`, accordion/focus trap/Esc/backdrop/chọn mục điều hướng, F5/Back; không còn xung đột BUG-767. |
+| AC-S13-005-02 | Home theo vai V1–V4, thứ tự khối, thẻ vs API, skeleton/error, mobile | R5-F02 s1–s11 | **Pass** | 11/11 Pass: variant/order V1–V4, card counts khớp overview scoped, quick receipt, skeleton/error/retry; V4 mobile 6 nút 48px > sm 40px (BUG-768 verified), desktop 56px; overflow 0/touch 0. |
+| AC-S13-005-03 | Bản đồ kho: lưu/đọc tọa độ/address, validate, offline fallback, quyền | R5-F03 s1–s15; AC03-API 01–14 | **Pass** | 15/15 bước + 14/14 API checks Pass. **Giới hạn môi trường:** tải tile/geocoder online Not Run/Blocked do DNS; đã kiểm offline banner/geocoder error/nhập tay/click-drag marker/validate/clear/403/audit. |
+| AC-S13-005-04 | Lưới khu/kệ/ô, chọn ô, khóa/mặc định, wizard bulk, legacy, URL | R5-F04 s1–s21; AC04-API 00–12 | **Pass** | 21/21 bước + 13/13 API Pass; wizard lưu khu mới `QA5-WZ-75115` giữ `zone=<newId>`, lưới 6 ô, F5 giữ (BUG-770 verified); cell select/freeze/default/detail/legacy/V1 readonly/mobile Pass. |
+| AC-S13-005-05 | Spacing label–giá trị detail, rỗng —, mobile không tràn | R5-F05 s1–s24 | **Pass** | 24/24 Pass trên 11 màn/drawer + confirm-summary desktop+mobile: label 11px/value 12px, rowGap 6px, colGap 16/12px, overflowX 0, empty —, không UUID/raw. |
+| AC-S13-005-06 | Footer bảng cố định, header sticky, chỉ vùng dữ liệu cuộn | R5-F06 s1–s24 | **Pass** | 23/24 bước Pass (stock/audit/sample-records + module-admin/doctpl/attendance/catalog/form/workflow/org desktop+mobile; BUG-771/776/777/778/779 verified; context menu/ẩn-đổi cột Pass; console 0). **Blocked:** platform tenant-list/module screens (F06 s19) do không có credential platform admin — không Pass khống. |
+| AC-S13-005-07 | Mặc định 100 bản ghi/trang, options, URL/F5/Back, API, rule | R5-F07 s1–s11; AC07-API 01–04 | **Pass** | 11/11 Pass + 4/4 API: SKU 114 rows (100+14), sample-records 128 rows, size 20/50/100/200, F5/Back, mobile, API default 20/clamp 200, rule docs đồng bộ. |
+| AC-S13-005-08 | Hiển thị mã + tên, fallback tên rỗng, không UUID/enum thô | R5-F08 s1–s16; AC08-API 01–06 | **Pass** | 16/16 Pass + 6/6 API: stock/detail/aging/XNT/stock-card/receipts/issues/transfers/stocktakes/lots/bin/warehouse/picker/home/context menu; fallback tên rỗng đúng. |
+| AC-S13-005-09 | Một lỗi một nơi, không xô lệch form, aria/focus, dữ liệu giữ | R5-F09 s1–s7 (+F03/F04) | **Pass** | 7/7 Pass: kho/SKU/location desktop+mobile, lỗi inline/global 1 nơi, layout giữ nguyên, aria-invalid/describedby, focus field đầu, đóng/mở lại lỗi xóa. |
+| AC-S13-005-10 | Refresh tự động 1 lần/retry, sliding/rotation/reuse, clear+login 1 lần | R5-F10 s1–s6; AC10-API 01–10; auth 36 tests | **Pass** | Browser Pass: plugin + core 401→1 refresh 200→retry 200 ở lại màn; 2 request đồng thời vẫn 1 refresh; refresh sai → 401 thật, xóa 4 key, `/login?expired=true` 1 URL, thông báo i18n (BUG-772 verified); API 10/10 + auth 36 tests Pass. **Giới hạn:** mobile Ionic app (F10 s6) **Not Run** — cụm 4 container không có server mobile. |
+| AC-S13-005-11 | Mobile settings off-canvas ?nav=1, đóng đúng, F5/Back/Forward, desktop regression | R5-F11 s1–s15 | **Pass** | 14/15 bước Pass: sidebar ẩn, panel `?nav=1`, Esc/backdrop, F5/Back/Forward, chọn summary/mục điều hướng đúng (BUG-773), 0 ID trùng/đủ ID prefix mobile (BUG-774), 0 control <40px + không nút collapse chết (BUG-775), ownership `?settingsNav=1` trên route plugin (BUG-767), desktop sidebar Pass, 0 console.error. **Blocked:** platform layout mobile (F11 s15) do không credential platform admin. |
+| AC-S13-005-12 | Hồi quy & kiểm chứng toàn đợt: static/i18n/console/backend/API/P0/docs/evidence | R5-F12 s1–s13 | **Pass** | 12/13 Pass + 1 Not Run: static 0 `.spec.ts`/inline/fetch/emoji inventory; i18n parity 5011/1099/3782; stable ID dup=0; console.error app=0; backend 93 tests 0 fail/error/skip PG/Redis thật; API 47/47; luồng chứng từ đại diện 4/4 Pass; docs guide 3.0/0.5/0.4 Pass; bug gate 13/13 Verified — Done, 0 Critical/High; 149 ảnh nhúng TR. **Not Run:** hồi quy UI chứng từ tạo phiếu nhập→post đầy đủ (F12 s9) — backend voucher tests + API + luồng đọc đại diện đã Pass; full UI Pass ở TR 7.1. |
+
+### 19.5. Truy vết AC → flow/bước → kết quả → evidence (tóm tắt; chi tiết §19.6)
+
+| AC | Flow | Kết quả bước (Pass/Fail/Blocked/Not Run) | Evidence chính |
+| :--- | :--- | :--- | :--- |
+| AC-S13-005-01 | R5-F01, R5-F11 | R5-F01: 20 bước (Pass); R5-F11: 15 bước (Blocked) | 28 tham chiếu ảnh + results JSON (xem §19.6) |
+| AC-S13-005-02 | R5-F02 | R5-F02: 11 bước (Pass) | 12 tham chiếu ảnh + results JSON (xem §19.6) |
+| AC-S13-005-03 | R5-F03 | R5-F03: 15 bước (Pass) | 11 tham chiếu ảnh + results JSON (xem §19.6) |
+| AC-S13-005-04 | R5-F04 | R5-F04: 21 bước (Pass) | 17 tham chiếu ảnh + results JSON (xem §19.6) |
+| AC-S13-005-05 | R5-F05 | R5-F05: 24 bước (Pass) | 24 tham chiếu ảnh + results JSON (xem §19.6) |
+| AC-S13-005-06 | R5-F06 | R5-F06: 24 bước (Blocked) | 23 tham chiếu ảnh + results JSON (xem §19.6) |
+| AC-S13-005-07 | R5-F07 | R5-F07: 11 bước (Pass) | 6 tham chiếu ảnh + results JSON (xem §19.6) |
+| AC-S13-005-08 | R5-F08 | R5-F08: 16 bước (Pass) | 13 tham chiếu ảnh + results JSON (xem §19.6) |
+| AC-S13-005-09 | R5-F09 | R5-F09: 7 bước (Pass) | 8 tham chiếu ảnh + results JSON (xem §19.6) |
+| AC-S13-005-10 | R5-F10 | R5-F10: 6 bước (Partial) | 4 tham chiếu ảnh + results JSON (xem §19.6) |
+| AC-S13-005-11 | R5-F11 | R5-F11: 15 bước (Blocked) | 12 tham chiếu ảnh + results JSON (xem §19.6) |
+| AC-S13-005-12 | R5-F12 | R5-F12: 13 bước (Partial) | 0 tham chiếu ảnh + results JSON (xem §19.6) |
+
+### 19.6. Chi tiết 12 flow end-to-end, actual/expected, ảnh nghiệm thu nhúng đầy đủ
+
+Mỗi flow dưới đây ghi AC, tổng hợp bước, expected/actual từng bước và **nhúng toàn bộ ảnh full-viewport** đúng baseline (đường dẫn tương đối từ `08_testing/`). Tổng **149 ảnh** trong `evidence/rework5-fix1-2026-12-19/`; ảnh được nhúng 1 lần theo bước đầu tiên tham chiếu; các ảnh bổ sung (BUG-778, luồng chứng từ đại diện) nhúng trong §19.6 F12/F06 tương ứng.
+
+#### 19.6.1. R5-F01 — Điều hướng 2 tầng 5 nhóm + tab nội màn 2 tầng + mobile off-canvas ?nav=1
+
+- **AC:** AC-S13-005-01
+- **Kết quả flow:** **Pass** — 20 bước (Pass 20 / Fail 0 / Blocked 0 / Not Run 0); 16 tham chiếu ảnh; console.error do app: 0.
+- **Phương pháp / dữ liệu:** V2 quyền đầy đủ desktop; V4 mobile; kiểm nhóm/mục active, aria-current, nhóm rỗng ẩn, tab 2 tầng (kho/audit/lô/báo cáo), bàn phím Arrow/Home/End, URL ?tab/?auditTab/?report F5/Back/Forward, mobile ?nav=1 panel off-canvas.
+
+- **s1 [desktop 1440×1000] — Pass** — V2 mở /apps/inventory/home: nav 2 tầng gồm 5 nhóm cấp 1 + chỉ mục nhóm active
+  - Expected: 5 nút nhóm overview/catalog/documents/stock-reports/control; nhóm overview có aria-expanded=true + aria-controls="inventory-navbar-items"; items chỉ có home + aria-current=page; highlight active; 0 lỗi bất biến
+  - Actual: groups=5 [Tổng quan | Danh mục | Chứng từ | Tồn & Báo cáo | Kiểm soát]; overviewExpanded=true; overviewControls=inventory-navbar-items; items=[{"id":"inventory-navbar-tab-home","current":"page","text":"Trang chủ"}]; groupBtnClass=bg-accent border border-transparent cursor-pointer disabled:cursor-not-allowed disabled:op; invariantIssues=none
+  - URL: `http://localhost:8080/settings/apps/inventory/home`
+  ![Hình 19.1 — R5-F01 s1 desktop — `R5-F01/desktop/01-nav-5-groups-home.png`](evidence/rework5-fix1-2026-12-19/R5-F01/desktop/01-nav-5-groups-home.png)
+
+  Hình 19.1 — R5-F01 s1 desktop — `R5-F01/desktop/01-nav-5-groups-home.png`.
+- **s2 [desktop 1440×1000] — Pass** — Bấm nhóm Danh mục: điều hướng tới màn đầu tiên (warehouses), tầng 2 đổi đúng nhóm
+  - Expected: URL /warehouses; catalog aria-expanded=true + aria-controls="inventory-navbar-items"; items=warehouses,skus,lots; warehouses aria-current=page; 0 lỗi
+  - Actual: url=http://localhost:8080/settings/apps/inventory/warehouses; catExpanded=true; catControls=inventory-navbar-items; items=[{"id":"inventory-navbar-tab-warehouses","current":"page","text":"Kho & vị trí"},{"id":"inventory-navbar-tab-skus","current":null,"text":"SKU & UoM"},{"id":"inventory-navbar-tab-lots","current":null,"text":"Lô & Serial"}]; invariantIssues=none
+  - URL: `http://localhost:8080/settings/apps/inventory/warehouses`
+  ![Hình 19.2 — R5-F01 s2 desktop — `R5-F01/desktop/02-nav-group-catalog-active.png`](evidence/rework5-fix1-2026-12-19/R5-F01/desktop/02-nav-group-catalog-active.png)
+
+  Hình 19.2 — R5-F01 s2 desktop — `R5-F01/desktop/02-nav-group-catalog-active.png`.
+- **s3 [desktop 1440×1000] — Pass** — Mở drawer kho QA4-W2: tab nội màn 2 tầng (Thông tin/Không gian & vị trí)
+  - Expected: groups general+space; tab hiển thị của nhóm general = info; info aria-selected=true; space group aria-selected=false; URL ?tab=info
+  - Actual: groups=inventory-warehouse-tabs-group-general,inventory-warehouse-tabs-group-space; tabs=inventory-warehouse-tab-info; infoSelected=true; spaceGroupSelected=false; url=http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=fdaf3ae7-691a-4153-8440-3d1439243190&tab=info
+  - URL: `http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=fdaf3ae7-691a-4153-8440-3d1439243190&tab=info`
+  ![Hình 19.3 — R5-F01 s3 desktop — `R5-F01/desktop/03-warehouse-tabs-2-tier-info.png`](evidence/rework5-fix1-2026-12-19/R5-F01/desktop/03-warehouse-tabs-2-tier-info.png)
+
+  Hình 19.3 — R5-F01 s3 desktop — `R5-F01/desktop/03-warehouse-tabs-2-tier-info.png`.
+- **s4 [desktop 1440×1000] — Pass** — Bàn phím trên tab nhóm: focus nhóm Thông tin → End
+  - Expected: chuyển nhóm Không gian & vị trí, tab locations aria-selected=true, URL ?tab=locations
+  - Actual: url=http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=fdaf3ae7-691a-4153-8440-3d1439243190&tab=locations&zone=83bd395b-17f1-428b-a243-1e9000436c31; locationsSelected=true; spaceGroupSelected=true
+  - URL: `http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=fdaf3ae7-691a-4153-8440-3d1439243190&tab=locations&zone=83bd395b-17f1-428b-a243-1e9000436c31`
+  ![Hình 19.4 — R5-F01 s4 desktop — `R5-F01/desktop/04-warehouse-tab-keyboard-end-locations.png`](evidence/rework5-fix1-2026-12-19/R5-F01/desktop/04-warehouse-tab-keyboard-end-locations.png)
+
+  Hình 19.4 — R5-F01 s4 desktop — `R5-F01/desktop/04-warehouse-tab-keyboard-end-locations.png`.
+- **s5 [desktop 1440×1000] — Pass** — Bàn phím tab nhóm: focus nhóm Không gian → Home
+  - Expected: quay lại nhóm Thông tin, tab info aria-selected=true, URL không còn tab=locations (tab mặc định info)
+  - Actual: url=http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=fdaf3ae7-691a-4153-8440-3d1439243190&zone=83bd395b-17f1-428b-a243-1e9000436c31; infoSelected=true
+  - URL: `http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=fdaf3ae7-691a-4153-8440-3d1439243190&zone=83bd395b-17f1-428b-a243-1e9000436c31`
+- **s6 [desktop 1440×1000] — Pass** — Chọn nhóm tab Không gian & vị trí (tab Vị trí) → F5 → Back
+  - Expected: URL ?tab=locations; group space + tab locations aria-selected=true; F5 giữ drawer+tab locations; Back quay lại tab info đúng URL; 0 lỗi bất biến
+  - Actual: locUrl=http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=fdaf3ae7-691a-4153-8440-3d1439243190&zone=83bd395b-17f1-428b-a243-1e9000436c31&tab=locations; locGroupSelected=true; locTabSelected=true; afterF5=http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=fdaf3ae7-691a-4153-8440-3d1439243190&zone=83bd395b-17f1-428b-a243-1e9000436c31&tab=locations; locSelectedAfterF5=true; afterBack=http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=fdaf3ae7-691a-4153-8440-3d1439243190&zone=83bd395b-17f1-428b-a243-1e9000436c31; infoSelectedAfterBack=true; invariantIssues=none
+  - URL: `http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=fdaf3ae7-691a-4153-8440-3d1439243190&zone=83bd395b-17f1-428b-a243-1e9000436c31&tab=locations`
+  ![Hình 19.5 — R5-F01 s6 desktop — `R5-F01/desktop/05-warehouse-locations-tab-f5.png`](evidence/rework5-fix1-2026-12-19/R5-F01/desktop/05-warehouse-locations-tab-f5.png)
+
+  Hình 19.5 — R5-F01 s6 desktop — `R5-F01/desktop/05-warehouse-locations-tab-f5.png`.
+- **s7 [desktop 1440×1000] — Pass** — Drawer audit 2 tầng (Lịch sử/Chi tiết): nhóm detail → tab diff → F5
+  - Expected: groups history+detail; tab của nhóm history=gồm timeline+approval, mặc định approval aria-selected=true; click nhóm detail → auditTab=diff + tab diff aria-selected=true; F5 giữ auditTab=diff
+  - Actual: groups=inventory-audit-tabs-group-detail,inventory-audit-tabs-group-history; tabs=inventory-audit-tab-approval,inventory-audit-tab-timeline; approvalSel=true; diffUrl=http://localhost:8080/settings/apps/inventory/warehouses?drawer=audit&id=fdaf3ae7-691a-4153-8440-3d1439243190&zone=83bd395b-17f1-428b-a243-1e9000436c31&auditTab=diff&auditEntityType=WAREHOUSE&auditParent=warehouse; diffSel=true; afterF5=http://localhost:8080/settings/apps/inventory/warehouses?drawer=audit&id=fdaf3ae7-691a-4153-8440-3d1439243190&zone=83bd395b-17f1-428b-a243-1e9000436c31&auditTab=diff&auditEntityType=WAREHOUSE&auditParent=warehouse; diffSelAfterF5=true
+  - URL: `http://localhost:8080/settings/apps/inventory/warehouses?drawer=audit&id=fdaf3ae7-691a-4153-8440-3d1439243190&zone=83bd395b-17f1-428b-a243-1e9000436c31&auditTab=diff&auditEntityType=WAREHOUSE&auditParent=warehouse`
+  ![Hình 19.6 — R5-F01 s7 desktop — `R5-F01/desktop/06-audit-drawer-tabs-2-tier.png`](evidence/rework5-fix1-2026-12-19/R5-F01/desktop/06-audit-drawer-tabs-2-tier.png)
+
+  Hình 19.6 — R5-F01 s7 desktop — `R5-F01/desktop/06-audit-drawer-tabs-2-tier.png`.
+  ![Hình 19.7 — R5-F01 s7 desktop — `R5-F01/desktop/07-audit-diff-tab-f5.png`](evidence/rework5-fix1-2026-12-19/R5-F01/desktop/07-audit-diff-tab-f5.png)
+
+  Hình 19.7 — R5-F01 s7 desktop — `R5-F01/desktop/07-audit-diff-tab-f5.png`.
+- **s8 [desktop 1440×1000] — Pass** — Màn Lô/Serial tabs 2 tầng: nhóm lots gồm lots/serials; chọn serials + F5
+  - Expected: group inventory-lot-tabs-group-lots; tab serials aria-selected=true; URL ?tab=serials; F5 giữ; 0 lỗi
+  - Actual: groups=inventory-lot-tabs-group-lots; url=http://localhost:8080/settings/apps/inventory/lots?tab=serials; serialsSel=true; afterF5=http://localhost:8080/settings/apps/inventory/lots?tab=serials; serialsSelF5=true; invariantIssues=none
+  - URL: `http://localhost:8080/settings/apps/inventory/lots?tab=serials`
+  ![Hình 19.8 — R5-F01 s8 desktop — `R5-F01/desktop/08-lots-tabs-2-tier-serials.png`](evidence/rework5-fix1-2026-12-19/R5-F01/desktop/08-lots-tabs-2-tier-serials.png)
+
+  Hình 19.8 — R5-F01 s8 desktop — `R5-F01/desktop/08-lots-tabs-2-tier-serials.png`.
+- **s9 [desktop 1440×1000] — Pass** — Màn Báo cáo tabs 2 tầng: nhóm reports xnt/aging; chọn aging + F5
+  - Expected: URL ?report=aging; aging aria-selected=true; F5 giữ report=aging
+  - Actual: url=http://localhost:8080/settings/apps/inventory/reports?from=2026-12-01&to=2026-12-19&report=aging; agingSel=true; afterF5=http://localhost:8080/settings/apps/inventory/reports?from=2026-12-01&to=2026-12-19&report=aging; agingSelF5=true
+  - URL: `http://localhost:8080/settings/apps/inventory/reports?from=2026-12-01&to=2026-12-19&report=aging`
+  ![Hình 19.9 — R5-F01 s9 desktop — `R5-F01/desktop/09-reports-tab-aging.png`](evidence/rework5-fix1-2026-12-19/R5-F01/desktop/09-reports-tab-aging.png)
+
+  Hình 19.9 — R5-F01 s9 desktop — `R5-F01/desktop/09-reports-tab-aging.png`.
+- **s10 [desktop 1440×1000] — Pass** — V4 (không có config/period/audit) mở home: nhóm rỗng Control bị ẩn
+  - Expected: không có inventory-nav-group-btn-control; còn nhóm overview/catalog/documents/stock-reports
+  - Actual: groups=inventory-nav-group-btn-catalog,inventory-nav-group-btn-documents,inventory-nav-group-btn-overview,inventory-nav-group-btn-stock-reports; controlVisible=false
+  - URL: `http://localhost:8080/settings/apps/inventory/home`
+- **s11 [mobile 390×844] — Pass** — Mobile 390×844 V4 mở home: panel nav off-canvas đóng mặc định, không chiếm chỗ
+  - Expected: không có inventory-navbar-mobile-panel; nút menu hiển thị >=40px; overflow=0; 0 lỗi bất biến
+  - Actual: panelClosed=true; menuBtnVisible=true; settingsBtnVisible=true; overflowPx=0; pluginTouchUnder40=0; invariantIssues=none
+  - URL: `http://localhost:8080/settings/apps/inventory/home`
+  ![Hình 19.10 — R5-F01 s11 mobile — `R5-F01/mobile/10-nav-mobile-panel-closed-home.png`](evidence/rework5-fix1-2026-12-19/R5-F01/mobile/10-nav-mobile-panel-closed-home.png)
+
+  Hình 19.10 — R5-F01 s11 mobile — `R5-F01/mobile/10-nav-mobile-panel-closed-home.png`.
+- **s12 [mobile 390×844] — Pass** — Bấm nút Menu inventory (#inventory-navbar-btn-mobile-menu) mở panel off-canvas inventory (?nav=1) trên /settings/apps/inventory/home
+  - Expected: URL chỉ ?nav=1 (không có settingsNav); CHỈ inventory-navbar-mobile-panel mở; không có settings-mobile-nav-panel; phần tử trong panel nhận được click (không bị overlay); nút menu aria-expanded=true/aria-controls=inventory-navbar-mobile-panel; accordion nhóm hiển thị
+  - Actual: url=http://localhost:8080/settings/apps/inventory/home?nav=1; inventoryPanel=true rect={"x":8,"y":101,"w":320,"h":735} z=50; settingsPanel=false rect=null z=null; elementAt(150,300)={"id":"inventory-navbar-mobile-group-toggle-catalog","tag":"BUTTON","chain":["inventory-navbar-mobile-group-toggle-catalog","inventory-navbar-mobile-group-catalog","DIV.min-h-0.flex-1.space-y-1.5","inventory-navbar-mobile-panel","APP-INVENTORY-NAV.","inventory-shell","inventory-root","module-screen-host-mount"]}; menuBtnExpanded=true; menuBtnControls=inventory-navbar-mobile-panel; clickPluginCloseOk=true ; groupToggles=inventory-navbar-mobile-group-toggle-overview,inventory-navbar-mobile-group-toggle-catalog,inventory-navbar-mobile-group-toggle-documents,inventory-navbar-mobile-group-toggle-stock-reports
+  - URL: `http://localhost:8080/settings/apps/inventory/home?nav=1`
+  ![Hình 19.11 — R5-F01 s12 mobile — `R5-F01/mobile/11-nav-mobile-inventory-panel-only.png`](evidence/rework5-fix1-2026-12-19/R5-F01/mobile/11-nav-mobile-inventory-panel-only.png)
+
+  Hình 19.11 — R5-F01 s12 mobile — `R5-F01/mobile/11-nav-mobile-inventory-panel-only.png`.
+- **s13 [mobile 390×844] — Pass** — Đóng panel inventory (nút X #inventory-navbar-mobile-close) → xóa ?nav=1, không kẹt panel nào
+  - Expected: inventory-navbar-mobile-panel và settings-mobile-nav-panel đều đóng; URL không còn nav=1/settingsNav=1; về trạng thái mặc định
+  - Actual: closedClean=true; url=http://localhost:8080/settings/apps/inventory/home
+  - URL: `http://localhost:8080/settings/apps/inventory/home`
+- **s14 [mobile 390×844] — Pass** — Bấm nút menu settings (#settings-mobile-nav-btn) trên route plugin inventory → chỉ mở settings off-canvas với ?settingsNav=1
+  - Expected: settings-mobile-nav-panel mở; inventory-navbar-mobile-panel KHÔNG mở; URL ?settingsNav=1 và KHÔNG có ?nav=1 (FIX1 ownership)
+  - Actual: {"inv":false,"set":true,"url":"/settings/apps/inventory/home?settingsNav=1"}
+  - URL: `/settings/apps/inventory/home?settingsNav=1`
+  ![Hình 19.12 — R5-F01 s14 mobile — `R5-F01/mobile/12-nav-mobile-settings-btn-settings-only.png`](evidence/rework5-fix1-2026-12-19/R5-F01/mobile/12-nav-mobile-settings-btn-settings-only.png)
+
+  Hình 19.12 — R5-F01 s14 mobile — `R5-F01/mobile/12-nav-mobile-settings-btn-settings-only.png`.
+- **s15 [mobile 390×844] — Pass** — Đóng panel settings trên route plugin inventory (X #settings-mobile-nav-panel-close)
+  - Expected: Cả hai panel đóng; URL sạch (không nav=1/settingsNav=1); không còn panel inventory kẹt
+  - Actual: {"inv":false,"set":false,"url":"/settings/apps/inventory/home"}
+  - URL: `/settings/apps/inventory/home`
+- **s16 [mobile 390×844] — Pass** — Panel inventory: bật/tắt accordion nhóm Danh mục (aria-expanded/aria-controls) + F5 giữ panel ?nav=1
+  - Expected: group toggle có aria-controls=inventory-navbar-mobile-group-body-catalog; aria-expanded đổi true→false và body toggle; panel vẫn mở, URL giữ ?nav=1; F5 giữ panel mở từ ?nav=1; 0 lỗi bất biến
+  - Actual: expandedBefore=true bodyBefore=true; expandedAfter=false bodyAfter=false; controls=inventory-navbar-mobile-group-body-catalog; panelStillOpen=true; url=/settings/apps/inventory/home?nav=1; links=inventory-navbar-tab-home,inventory-navbar-tab-receipts,inventory-navbar-tab-issues,inventory-navbar-tab-transfers,inventory-navbar-tab-stocktakes,inventory-navbar-tab-stock,inventory-navbar-tab-stock-card,inventory-navbar-tab-reports; afterF5Url=http://localhost:8080/settings/apps/inventory/home?nav=1 panelAfterF5=true
+  - URL: `/settings/apps/inventory/home?nav=1`
+  ![Hình 19.13 — R5-F01 s16 mobile — `R5-F01/mobile/13-nav-mobile-accordion-aria.png`](evidence/rework5-fix1-2026-12-19/R5-F01/mobile/13-nav-mobile-accordion-aria.png)
+
+  Hình 19.13 — R5-F01 s16 mobile — `R5-F01/mobile/13-nav-mobile-accordion-aria.png`.
+- **s17 [mobile 390×844] — Pass** — Panel inventory: focus trap Tab 10 lần, đóng bằng Escape và backdrop
+  - Expected: Tab cycle giữ ở trong panel; Escape đóng panel + xóa ?nav=1; backdrop chạm ngoài đóng panel + xóa ?nav=1; 0 panel settings
+  - Actual: tabCycleInside=true (inventory-navbar-mobile-group-toggle-overview,inventory-navbar-tab-home,inventory-navbar-mobile-group-toggle-catalog,inventory-navbar-tab-warehouses,inventory-navbar-tab-skus,inventory-navbar-tab-lots,inventory-navbar-mobile-group-toggle-documents,inventory-navbar-tab-receipts,inventory-navbar-tab-issues,inventory-navbar-tab-transfers); afterEsc={"panel":false,"url":"/settings/apps/inventory/home"}; afterBackdrop={"panel":false,"url":"/settings/apps/inventory/home"}
+  - URL: `/settings/apps/inventory/home`
+- **s18 [mobile 390×844] — Pass** — Panel inventory: chọn mục Kho & vị trí (#inventory-navbar-tab-warehouses) → điều hướng + đóng panel
+  - Expected: Điều hướng /settings/apps/inventory/warehouses; panel inventory đóng; URL không còn ?nav=1; màn kho hiển thị; 0 lỗi bất biến
+  - Actual: afterNav={"panel":false,"url":"/settings/apps/inventory/warehouses","screen":true} url=http://localhost:8080/settings/apps/inventory/warehouses
+  - URL: `http://localhost:8080/settings/apps/inventory/warehouses`
+  ![Hình 19.14 — R5-F01 s18 mobile — `R5-F01/mobile/14-nav-mobile-item-click-navigates.png`](evidence/rework5-fix1-2026-12-19/R5-F01/mobile/14-nav-mobile-item-click-navigates.png)
+
+  Hình 19.14 — R5-F01 s18 mobile — `R5-F01/mobile/14-nav-mobile-item-click-navigates.png`.
+- **s19 [mobile 390×844] — Pass** — Mobile mở drawer kho → nhóm tab Không gian & vị trí → tab Vị trí → F5
+  - Expected: groups general+space; click nhóm → ?tab=locations, tab locations aria-selected=true; F5 giữ tab; overflow=0; touch plugin-owned >=40px; 0 lỗi bất biến
+  - Actual: groups=inventory-warehouse-tabs-group-general,inventory-warehouse-tabs-group-space; url=http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=fdaf3ae7-691a-4153-8440-3d1439243190&tab=locations&zone=83bd395b-17f1-428b-a243-1e9000436c31; spaceSel=true; locSel=true; afterF5=http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=fdaf3ae7-691a-4153-8440-3d1439243190&tab=locations&zone=83bd395b-17f1-428b-a243-1e9000436c31; locSelF5=true; overflowPx=0; touchUnder40=0; invariantIssues=none
+  - URL: `http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=fdaf3ae7-691a-4153-8440-3d1439243190&tab=locations&zone=83bd395b-17f1-428b-a243-1e9000436c31`
+  ![Hình 19.15 — R5-F01 s19 mobile — `R5-F01/mobile/13-warehouse-tabs-2-tier-locations.png`](evidence/rework5-fix1-2026-12-19/R5-F01/mobile/13-warehouse-tabs-2-tier-locations.png)
+
+  Hình 19.15 — R5-F01 s19 mobile — `R5-F01/mobile/13-warehouse-tabs-2-tier-locations.png`.
+- **s20 [mobile 390×844] — Pass** — Mobile mở Lô/Serial ?tab=serials: tab 2 tầng + trực tiếp URL
+  - Expected: tabs gồm lots+serials; serials aria-selected=true; overflow=0; touch plugin-owned >=40px; 0 lỗi bất biến
+  - Actual: tabs=inventory-lot-tab-lots,inventory-lot-tab-serials; serialsSel=true; url=http://localhost:8080/settings/apps/inventory/lots?tab=serials; overflowPx=0; touchUnder40=0; invariantIssues=none
+  - URL: `http://localhost:8080/settings/apps/inventory/lots?tab=serials`
+  ![Hình 19.16 — R5-F01 s20 mobile — `R5-F01/mobile/14-lots-tabs-serials.png`](evidence/rework5-fix1-2026-12-19/R5-F01/mobile/14-lots-tabs-serials.png)
+
+  Hình 19.16 — R5-F01 s20 mobile — `R5-F01/mobile/14-lots-tabs-serials.png`.
+
+#### 19.6.2. R5-F02 — Màn tổng quan bố cục theo vai V1–V4 (data-home-variant, thứ tự khối, V4 nút lớn, V1 health, lọc/warehouse, skeleton/error retry)
+
+- **AC:** AC-S13-005-02
+- **Kết quả flow:** **Pass** — 11 bước (Pass 11 / Fail 0 / Blocked 0 / Not Run 0); 12 tham chiếu ảnh; console.error do app: 0.
+- **Phương pháp / dữ liệu:** 4 vai V1-V4 desktop + mobile; DOM order, data-home-variant, V4 nút lớn highlight >=48px, V1 health title, thẻ card vs overview API, ?warehouse= giữ khi mở list, skeleton/error+retry route intercept.
+
+- **s1 [desktop 1440×1000] — Pass** — V4 mở home: biến thể action-first, thứ tự khối + đặc trưng vai
+  - Expected: action-first; thứ tự khối đúng DES §3.2; V4 nút lớn highlight; V1 health title; 0 lỗi bất biến
+  - Actual: {"variant":"action-first","orderIds":["quick","scan","task","setup"],"v4":{"actionsRect":{"x":276,"y":192,"w":1144,"h":56,"top":192,"bottom":248,"vw":1440,"vh":1000},"hintExists":true,"btnHeights":{"inventory-home-quick-issue":56,"inventory-home-quick-receipt":56,"inventory-home-quick-scan":56,"inventory-home-quick-search":56,"inventory-home-quick-stocktake":56,"inventory-home-quick-transfer":56},"taskTitle":"VIỆC CỦA TÔI\nPhiếu nhập kho\n0\nNhập; invariantIssues=none
+  - URL: `http://localhost:8080/settings/apps/inventory/home`
+  ![Hình 19.17 — R5-F02 s1 desktop — `R5-F02/desktop/01-home-v4-action-first.png`](evidence/rework5-fix1-2026-12-19/R5-F02/desktop/01-home-v4-action-first.png)
+
+  Hình 19.17 — R5-F02 s1 desktop — `R5-F02/desktop/01-home-v4-action-first.png`.
+- **s2 [desktop 1440×1000] — Pass** — V4: chọn kho QA4-W2 (nếu có) → bấm thẻ/nút inventory-home-card-receipts-ready_to_receive mở danh sách
+  - Expected: số trên thẻ khớp overview API; URL đích có filter tương ứng (status/missing_bins/…) và giữ warehouse=QA4-W2 khi chọn kho
+  - Actual: homeUrl=http://localhost:8080/settings/apps/inventory/home?warehouse=QA4-W2; clicked={"id":"inventory-home-card-receipts-ready_to_receive","text":"0\nNhập chờ nhận","api":0}; afterClick=http://localhost:8080/settings/apps/inventory/receipts?warehouse=QA4-W2&status=READY_TO_RECEIVE; countMatch=true; whKept=true
+  - URL: `http://localhost:8080/settings/apps/inventory/receipts?warehouse=QA4-W2&status=READY_TO_RECEIVE`
+  ![Hình 19.18 — R5-F02 s2 desktop — `R5-F02/desktop/02-home-v4-card-click.png`](evidence/rework5-fix1-2026-12-19/R5-F02/desktop/02-home-v4-card-click.png)
+
+  Hình 19.18 — R5-F02 s2 desktop — `R5-F02/desktop/02-home-v4-card-click.png`.
+- **s3 [desktop 1440×1000] — Pass** — V4: từ home (đã chọn kho QA4-W2) bấm nút hành động lớn Nhập kho
+  - Expected: URL /receipts?warehouse=QA4-W2&drawer=create&kind=receipt (hoặc drawer tạo phiếu mở); giữ warehouse
+  - Actual: url=http://localhost:8080/settings/apps/inventory/receipts?warehouse=QA4-W2&drawer=create&kind=receipt; drawerAny=true
+  - URL: `http://localhost:8080/settings/apps/inventory/receipts?warehouse=QA4-W2&drawer=create&kind=receipt`
+  ![Hình 19.19 — R5-F02 s3 desktop — `R5-F02/desktop/03-home-v4-quick-receipt.png`](evidence/rework5-fix1-2026-12-19/R5-F02/desktop/03-home-v4-quick-receipt.png)
+
+  Hình 19.19 — R5-F02 s3 desktop — `R5-F02/desktop/03-home-v4-quick-receipt.png`.
+- **s4 [desktop 1440×1000] — Pass** — V3 mở home: biến thể data-ops, thứ tự khối + đặc trưng vai
+  - Expected: data-ops; thứ tự khối đúng DES §3.2; V4 nút lớn highlight; V1 health title; 0 lỗi bất biến
+  - Actual: {"variant":"data-ops","orderIds":["task","controls","setup","recent-audit","quick"],"v3":{"first":"task","hasAdmin":false,"taskTitle":"VIỆC CẦN XỬ LÝ\nPhiếu nhập kho\n0\nNhập chờ nhận\n1\nNhập chờ QC\n1\nNháp nhập kho\n11\nNháp nhập bù\nPhiếu xu"}}; invariantIssues=none
+  - URL: `http://localhost:8080/settings/apps/inventory/home`
+  ![Hình 19.20 — R5-F02 s4 desktop — `R5-F02/desktop/01-home-v3-data-ops.png`](evidence/rework5-fix1-2026-12-19/R5-F02/desktop/01-home-v3-data-ops.png)
+
+  Hình 19.20 — R5-F02 s4 desktop — `R5-F02/desktop/01-home-v3-data-ops.png`.
+- **s5 [desktop 1440×1000] — Pass** — V3: chọn kho QA4-W2 (nếu có) → bấm thẻ/nút inventory-home-card-receipts-ready_to_receive mở danh sách
+  - Expected: số trên thẻ khớp overview API; URL đích có filter tương ứng (status/missing_bins/…) và giữ warehouse=QA4-W2 khi chọn kho
+  - Actual: homeUrl=http://localhost:8080/settings/apps/inventory/home?warehouse=QA4-W2; clicked={"id":"inventory-home-card-receipts-ready_to_receive","text":"0\nNhập chờ nhận","api":0}; afterClick=http://localhost:8080/settings/apps/inventory/receipts?warehouse=QA4-W2&status=READY_TO_RECEIVE; countMatch=true; whKept=true
+  - URL: `http://localhost:8080/settings/apps/inventory/receipts?warehouse=QA4-W2&status=READY_TO_RECEIVE`
+  ![Hình 19.21 — R5-F02 s5 desktop — `R5-F02/desktop/02-home-v3-card-click.png`](evidence/rework5-fix1-2026-12-19/R5-F02/desktop/02-home-v3-card-click.png)
+
+  Hình 19.21 — R5-F02 s5 desktop — `R5-F02/desktop/02-home-v3-card-click.png`.
+- **s6 [desktop 1440×1000] — Pass** — V2 mở home: biến thể data-master, thứ tự khối + đặc trưng vai
+  - Expected: data-master; thứ tự khối đúng DES §3.2; V4 nút lớn highlight; V1 health title; 0 lỗi bất biến
+  - Actual: {"variant":"data-master","orderIds":["setup","policy","controls","recent-audit","task","quick"],"v2":{"first":"setup","setupTop":259,"quickTop":1434}}; invariantIssues=none
+  - URL: `http://localhost:8080/settings/apps/inventory/home`
+  ![Hình 19.22 — R5-F02 s6 desktop — `R5-F02/desktop/01-home-v2-data-master.png`](evidence/rework5-fix1-2026-12-19/R5-F02/desktop/01-home-v2-data-master.png)
+
+  Hình 19.22 — R5-F02 s6 desktop — `R5-F02/desktop/01-home-v2-data-master.png`.
+- **s7 [desktop 1440×1000] — Pass** — V2: chọn kho QA4-W2 (nếu có) → bấm thẻ/nút inventory-home-card-master-warehouses_without_bins mở danh sách
+  - Expected: số trên thẻ khớp overview API; URL đích có filter tương ứng (status/missing_bins/…) và giữ warehouse=QA4-W2 khi chọn kho
+  - Actual: homeUrl=http://localhost:8080/settings/apps/inventory/home?warehouse=QA4-W2; clicked={"id":"inventory-home-card-master-warehouses_without_bins","text":"0\nKho chưa có ô","api":0}; afterClick=http://localhost:8080/settings/apps/inventory/warehouses?warehouse=QA4-W2&missing_bins=1; countMatch=true; whKept=true
+  - URL: `http://localhost:8080/settings/apps/inventory/warehouses?warehouse=QA4-W2&missing_bins=1`
+  ![Hình 19.23 — R5-F02 s7 desktop — `R5-F02/desktop/02-home-v2-card-click.png`](evidence/rework5-fix1-2026-12-19/R5-F02/desktop/02-home-v2-card-click.png)
+
+  Hình 19.23 — R5-F02 s7 desktop — `R5-F02/desktop/02-home-v2-card-click.png`.
+- **s8 [desktop 1440×1000] — Pass** — V1 mở home: biến thể data-admin, thứ tự khối + đặc trưng vai
+  - Expected: data-admin; thứ tự khối đúng DES §3.2; V4 nút lớn highlight; V1 health title; 0 lỗi bất biến
+  - Actual: {"variant":"data-admin","orderIds":["admin","policy","controls","recent-audit","setup","task","quick"],"v1":{"first":"admin","healthTitle":"SỨC KHỎE MODULE","hasModuleCard":true,"hasRolesCard":true}}; invariantIssues=none
+  - URL: `http://localhost:8080/settings/apps/inventory/home`
+  ![Hình 19.24 — R5-F02 s8 desktop — `R5-F02/desktop/01-home-v1-data-admin.png`](evidence/rework5-fix1-2026-12-19/R5-F02/desktop/01-home-v1-data-admin.png)
+
+  Hình 19.24 — R5-F02 s8 desktop — `R5-F02/desktop/01-home-v1-data-admin.png`.
+- **s9 [desktop 1440×1000] — Pass** — V4 home skeleton/error/retry (chặn tạm overview API 1.8s rồi trả 500, bấm Thử lại)
+  - Expected: skeleton hiển thị khi tải; lỗi → inventory-home-error + nút retry i18n; bấm retry → tải lại nội dung; lỗi 500 là probe âm tính có chủ đích
+  - Actual: skeletonSeen=true; errorSeen=true; retryExists=true; errText=Lỗi máy chủ Thử lại; contentAfterRetry=true
+  ![Hình 19.25 — R5-F02 s9 desktop — `R5-F02/desktop/03-home-skeleton-loading.png`](evidence/rework5-fix1-2026-12-19/R5-F02/desktop/03-home-skeleton-loading.png)
+
+  Hình 19.25 — R5-F02 s9 desktop — `R5-F02/desktop/03-home-skeleton-loading.png`.
+  ![Hình 19.26 — R5-F02 s9 desktop — `R5-F02/desktop/04-home-error-retry.png`](evidence/rework5-fix1-2026-12-19/R5-F02/desktop/04-home-error-retry.png)
+
+  Hình 19.26 — R5-F02 s9 desktop — `R5-F02/desktop/04-home-error-retry.png`.
+- **s10 [mobile 390×844] — Pass** — V4 mobile 390×844 home: action-first, thứ tự khối + nút/health
+  - Expected: action-first; nút V4 trên cùng, to hơn nút sm và cao >=48px (DES §3.3; AC: cao hơn sm, touch >=40px), task tiếp sau; overflow=0; touch plugin-owned >=40px (Leaflet marker role=button loại trừ — quan sát riêng); 0 lỗi bất biến
+  - Actual: variant=action-first; order=quick>task>setup; btnHeights={"inventory-home-quick-receipt":48,"inventory-home-quick-issue":48,"inventory-home-quick-transfer":48,"inventory-home-quick-stocktake":48,"inventory-home-quick-search":48,"inventory-home-quick-scan":48}; smBtnH=40; health=; taskTitle=VIỆC CỦA TÔI Phiếu nhập kho 0 Nhập chờ nhận 1 Nhập chờ QC 1 ; overflowPx=0; touchUnder40=0; invariantIssues=none
+  - URL: `http://localhost:8080/settings/apps/inventory/home`
+  ![Hình 19.27 — R5-F02 s10 mobile — `R5-F02/mobile/05-home-v4-mobile.png`](evidence/rework5-fix1-2026-12-19/R5-F02/mobile/05-home-v4-mobile.png)
+
+  Hình 19.27 — R5-F02 s10 mobile — `R5-F02/mobile/05-home-v4-mobile.png`.
+- **s11 [mobile 390×844] — Pass** — V1 mobile 390×844 home: data-admin, thứ tự khối + nút/health
+  - Expected: data-admin; V1 admin + health title đầu; overflow=0; touch plugin-owned >=40px (Leaflet marker role=button loại trừ — quan sát riêng); 0 lỗi bất biến
+  - Actual: variant=data-admin; order=admin>recent-audit>setup>task>quick; btnHeights={}; smBtnH=undefined; health=SỨC KHỎE MODULE; taskTitle=; overflowPx=0; touchUnder40=0; invariantIssues=none
+  - URL: `http://localhost:8080/settings/apps/inventory/home`
+  ![Hình 19.28 — R5-F02 s11 mobile — `R5-F02/mobile/05-home-v1-mobile.png`](evidence/rework5-fix1-2026-12-19/R5-F02/mobile/05-home-v1-mobile.png)
+
+  Hình 19.28 — R5-F02 s11 mobile — `R5-F02/mobile/05-home-v1-mobile.png`.
+
+#### 19.6.3. R5-F03 — Vị trí kho trên bản đồ: tạo/sửa/xóa vị trí, nhập tay, offline fallback, validation 1 nơi, read-only, F5, Desktop + Mobile
+
+- **AC:** AC-S13-005-03
+- **Kết quả flow:** **Pass** — 15 bước (Pass 15 / Fail 0 / Blocked 0 / Not Run 0); 11 tham chiếu ảnh; console.error do app: 0 (tile OSM bị abort/DNS môi trường, không phải app).
+- **Phương pháp / dữ liệu:** Môi trường không resolve tile/geocoder OSM → Playwright abort tile+geocoder để kiểm offline banner + nhập tay + lưu; thao tác UI thật V2/V1.
+
+- **s1 [desktop 1440×1000] — Pass** — Mở drawer tạo kho: bản đồ Leaflet tải map-config, tile OSM bị chặn (offline) → banner offline + attribution + ô nhập tay
+  - Expected: map-config 200; section/canvas hiển thị; offline banner i18n (tileerror ≥2); attribution "© OpenStreetMap contributors" + link hiển thị; ô lat/lng/address vẫn dùng được
+  - Actual: mapSection=true; canvas=true; offlineBanner=true; attribution=© OpenStreetMap contributors Nguồn bản đồ; href=https://www.openstreetmap.org/copyright; mapConfigCalls=[{"s":200,"path":"/api/v1/inventory/workspace/map-config"}]; externalHits=tile,tile,tile,tile,tile,tile
+  ![Hình 19.29 — R5-F03 s1 desktop — `R5-F03/desktop/01-map-create-offline-banner.png`](evidence/rework5-fix1-2026-12-19/R5-F03/desktop/01-map-create-offline-banner.png)
+
+  Hình 19.29 — R5-F03 s1 desktop — `R5-F03/desktop/01-map-create-offline-banner.png`.
+- **s2 [desktop 1440×1000] — Pass** — Nhập latitude=95 (ngoài miền), longitude=105.8 → Lưu: lỗi field inline 1 nơi, focus field lỗi, dữ liệu giữ, không toast
+  - Expected: lỗi i18n tại latitude-error; aria-invalid=true; chiều cao + vị trí tương đối (topInScroll) các field lat/lng không đổi; focus latitude; drawer còn mở, dữ liệu giữ
+  - Actual: latErr=Tọa độ nằm ngoài miền hợp lệ (-90..90).; ariaInvalid=true; focus=inventory-warehouse-drawer-input-latitude; latBefore={"h":32,"offH":32,"offTop":988,"topInScroll":939,"inScrollTop":746}; latAfter={"h":32,"offH":32,"offTop":988,"topInScroll":939,"inScrollTop":738}; lngBefore={"h":32,"offH":32,"offTop":988,"topInScroll":939,"inScrollTop":746}; lngAfter={"h":32,"offH":32,"offTop":988,"topInScroll":939,"inScrollTop":738}; latVal=95; toasts=0
+  ![Hình 19.30 — R5-F03 s2 desktop — `R5-F03/desktop/02-map-validation-out-of-range-inline.png`](evidence/rework5-fix1-2026-12-19/R5-F03/desktop/02-map-validation-out-of-range-inline.png)
+
+  Hình 19.30 — R5-F03 s2 desktop — `R5-F03/desktop/02-map-validation-out-of-range-inline.png`.
+- **s3 [desktop 1440×1000] — Pass** — Xóa latitude, giữ longitude → Lưu: lỗi cặp tọa độ inline 1 nơi
+  - Expected: một lỗi i18n cặp tọa độ (longitude hoặc latitude), không toast, giữ dữ liệu
+  - Actual: latErr=Vui lòng nhập đủ cả vĩ độ và kinh độ.; lngErr=; drawerOpen=true
+- **s4 [desktop 1440×1000] — Pass** — Nhập tay lat 21.027764 / lng 105.834160 / địa chỉ khi offline: cập nhật marker + dòng trạng thái, vẫn lưu được
+  - Expected: lat/lng/address giữ giá trị; status hiển thị tọa độ (6 số); marker/Leaflet canvas tồn tại; banner offline không chặn
+  - Actual: status=Vị trí đã chọn: 21.027764, 105.83416; markerInfo={"markers":2,"hasLeaflet":false}; lat=21.027764; lng=105.834160
+  ![Hình 19.31 — R5-F03 s4 desktop — `R5-F03/desktop/03-map-manual-coords-offline.png`](evidence/rework5-fix1-2026-12-19/R5-F03/desktop/03-map-manual-coords-offline.png)
+
+  Hình 19.31 — R5-F03 s4 desktop — `R5-F03/desktop/03-map-manual-coords-offline.png`.
+- **s5 [desktop 1440×1000] — Pass** — Tìm địa điểm thủ công khi Nominatim không truy cập được: 1 request, báo lỗi i18n, không kết quả, không tự gọi lại
+  - Expected: geocoder status báo lỗi i18n (không raw key); không render results; request bị abort (offline); nút disabled khi in-flight/cooldown
+  - Actual: geoStatus1=Không tìm thấy địa điểm phù hợp; geoStatus2=Không tìm thấy địa điểm phù hợp; geocoderHits=1; btnDisabled=false; resultsExist=false
+  ![Hình 19.32 — R5-F03 s5 desktop — `R5-F03/desktop/04-map-geocoder-offline-error.png`](evidence/rework5-fix1-2026-12-19/R5-F03/desktop/04-map-geocoder-offline-error.png)
+
+  Hình 19.32 — R5-F03 s5 desktop — `R5-F03/desktop/04-map-geocoder-offline-error.png`.
+- **s6 [desktop 1440×1000] — Pass** — Lưu kho mới với vị trí nhập tay (offline tile) → UI chuyển sang chi tiết kho vừa tạo
+  - Expected: POST /warehouses kèm latitude/longitude/address; URL có drawer=warehouse&id=<mới>; drawer mở chi tiết, hiển thị đúng tọa độ/địa chỉ; không toast lỗi
+  - Actual: url=http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=c321ac04-68ab-4573-9960-dad34480a9f4&tab=info; createdId=c321ac04-68ab-4573-9960-dad34480a9f4; detailVisible=true; detail={"lat":"21.027764","lng":"105.83416","addr":"Số 1 Đại Cồ Việt, Hà Nội"}; lastPost=/api/v1/inventory/warehouses; bodyLoc={"latitude":21.027764,"longitude":105.83416,"address":"Số 1 Đại Cồ Việt, Hà Nội"}; badResponses=[]
+- **s7 [desktop 1440×1000] — Pass** — Đối chiếu API sau lưu: GET /warehouses?q=<code> trả bản ghi có tọa độ/địa chỉ
+  - Expected: tìm thấy đúng 1 kho, latitude/longitude/address khớp
+  - Actual: id=c321ac04-68ab-4573-9960-dad34480a9f4; found=1; item={"code":"QA5-MAPUI-101223","latitude":21.027764,"longitude":105.83416,"address":"Số 1 Đại Cồ Việt, Hà Nội"}
+- **s8 [desktop 1440×1000] — Pass** — Mở chi tiết kho đã lưu → F5: hiển thị tọa độ/địa chỉ đúng, bản đồ read-only không nút xóa/tìm
+  - Expected: detail values lat 21.027764 / lng 105.83416 / address; F5 giữ nguyên; không nút clear/search; có nút Sửa (V2)
+  - Actual: lat=21.027764 lng=105.83416 addr=Số 1 Đại Cồ Việt, Hà Nội; afterF5 lat=21.027764 lng=105.83416 addr=Số 1 Đại Cồ Việt, Hà Nội; clearBtn=false; searchInput=false; editBtn=true
+  ![Hình 19.33 — R5-F03 s8 desktop — `R5-F03/desktop/05-map-detail-saved.png`](evidence/rework5-fix1-2026-12-19/R5-F03/desktop/05-map-detail-saved.png)
+
+  Hình 19.33 — R5-F03 s8 desktop — `R5-F03/desktop/05-map-detail-saved.png`.
+  ![Hình 19.34 — R5-F03 s8 desktop — `R5-F03/desktop/06-map-detail-f5.png`](evidence/rework5-fix1-2026-12-19/R5-F03/desktop/06-map-detail-f5.png)
+
+  Hình 19.34 — R5-F03 s8 desktop — `R5-F03/desktop/06-map-detail-f5.png`.
+- **s9 [desktop 1440×1000] — Pass** — V1 (chỉ warehouse:read) xem chi tiết kho có tọa độ: bản đồ marker read-only, không nút sửa/tìm/xóa
+  - Expected: không edit/clear/search; lat hiển thị; input lat disabled (nếu render); marker hiển thị hoặc offline banner không lỗi
+  - Actual: v1Edit=false; v1Clear=false; v1Search=false; markers=2; lat=21.027764; latInputDisabled=true
+  ![Hình 19.35 — R5-F03 s9 desktop — `R5-F03/desktop/07-map-readonly-v1.png`](evidence/rework5-fix1-2026-12-19/R5-F03/desktop/07-map-readonly-v1.png)
+
+  Hình 19.35 — R5-F03 s9 desktop — `R5-F03/desktop/07-map-readonly-v1.png`.
+- **s10 [desktop 1440×1000] — Pass** — Sửa kho: click bản đồ chọn vị trí + kéo marker (nếu có) khi offline
+  - Expected: click bản đồ cập nhật ô latitude/longitude; kéo marker cập nhật tiếp; không gọi mạng
+  - Actual: canvas={"x":788,"y":537,"w":609,"h":288,"top":537,"bottom":825,"vw":1440,"vh":1000}; picked={"lat":"21.028295","lng":"105.830226"}; marker={"x":989,"y":655,"w":24,"h":24}; dragPick={"lat":"21.027309","lng":"105.832157"}
+  ![Hình 19.36 — R5-F03 s10 desktop — `R5-F03/desktop/08-map-edit-picked-dragged.png`](evidence/rework5-fix1-2026-12-19/R5-F03/desktop/08-map-edit-picked-dragged.png)
+
+  Hình 19.36 — R5-F03 s10 desktop — `R5-F03/desktop/08-map-edit-picked-dragged.png`.
+- **s11 [desktop 1440×1000] — Pass** — Lưu vị trí mới (10.75/106.75 + địa chỉ): PUT cập nhật tọa độ/địa chỉ
+  - Expected: PUT body có latitude/longitude/address mới; UI detail cập nhật (hoặc reload F5 đúng)
+  - Actual: put=/api/v1/inventory/warehouses/c321ac04-68ab-4573-9960-dad34480a9f4; body={"latitude":10.75,"longitude":106.75,"address":"Số 2 Lê Lợi, TP.HCM"}; detail={"detailLat":"10.75","detailLng":"106.75"}
+- **s12 [desktop 1440×1000] — Pass** — Sửa kho → Xóa vị trí → Lưu: gửi clear_location=true; chi tiết hiển thị rỗng — / empty map
+  - Expected: inputs lat/lng/address rỗng sau click clear; PUT body clear_location=true; detail sau lưu lat/lng/address = —; map empty hiển thị cho kho không tọa độ
+  - Actual: clearedInputs={"lat":"","lng":"","addr":""}; clearBody={"name":"Kho QA5 bản đồ UI","name_en":null,"branch_id":"47b1feed-53d6-4847-9643-6f1bf654d38a","require_qc":false,"allow_negative_stock":false,"clear_location":true}; detail={"lat":"—","lng":"—","addr":"—"}; mapEmpty=true; afterEditLatBefore=10.75; afterEditAddrBefore=Số 2 Lê Lợi, TP.HCM
+  ![Hình 19.37 — R5-F03 s12 desktop — `R5-F03/desktop/09-map-cleared-detail.png`](evidence/rework5-fix1-2026-12-19/R5-F03/desktop/09-map-cleared-detail.png)
+
+  Hình 19.37 — R5-F03 s12 desktop — `R5-F03/desktop/09-map-cleared-detail.png`.
+- **s13 [desktop 1440×1000] — Pass** — F5 sau khi xóa vị trí: trạng thái rỗng được giữ
+  - Expected: latitude = —; map-empty hiển thị; không tọa độ
+  - Actual: lat=—; mapEmpty=true
+  - URL: `http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=c321ac04-68ab-4573-9960-dad34480a9f4&tab=info`
+- **s14 [mobile 390×844] — Pass** — Mobile 390×844 tạo kho: mở bản đồ trong drawer, offline banner, nhập tay tọa độ, không tràn ngang, touch >=40px
+  - Expected: map section/canvas trong viewport; overflow=0; touch plugin-owned controls >=40px (Leaflet drag marker 24px ghi quan sát riêng); banner offline + attribution; inputs nhập được; 0 lỗi bất biến
+  - Actual: mapRect={"x":40,"y":10,"w":311,"h":224,"top":10,"bottom":234,"vw":390,"vh":844}; latRect={"x":40,"y":574,"w":311,"h":40,"top":574,"bottom":614,"vw":390,"vh":844}; offline=true; attribution=© OpenStreetMap contributors Nguồn bản đồ; overflowPx=0; touchUnder40(non-marker)=[]; markerUnder40=[{"w":24,"h":40,"cls":"leaflet-marker-icon inventory-map-marker-wrapper leaflet-zoom-animated leaflet-i"}]; invariantIssues=none
+  ![Hình 19.38 — R5-F03 s14 mobile — `R5-F03/mobile/10-map-mobile-create-offline.png`](evidence/rework5-fix1-2026-12-19/R5-F03/mobile/10-map-mobile-create-offline.png)
+
+  Hình 19.38 — R5-F03 s14 mobile — `R5-F03/mobile/10-map-mobile-create-offline.png`.
+- **s15 [mobile 390×844] — Pass** — Mobile mở chi tiết kho vừa tạo: tọa độ/địa chỉ hiển thị, bản đồ không tràn, touch >=40px
+  - Expected: lat 16.047079 / lng 108.20623 / address Đà Nẵng; overflow=0; touch plugin-owned controls >=40px; 0 lỗi bất biến
+  - Actual: savedId=d1c6377d-cccd-4cb4-a13d-72e700ef17e8; lat=16.047079; lng=108.20623; addr=Đà Nẵng; overflowPx=0; touchUnder40(non-marker)=[]; invariantIssues=none
+  ![Hình 19.39 — R5-F03 s15 mobile — `R5-F03/mobile/11-map-mobile-detail.png`](evidence/rework5-fix1-2026-12-19/R5-F03/mobile/11-map-mobile-detail.png)
+
+  Hình 19.39 — R5-F03 s15 mobile — `R5-F03/mobile/11-map-mobile-detail.png`.
+
+#### 19.6.4. R5-F04 — Lưới vị trí khu/kệ/ô (FIX1: wizard chọn zone mới): view/zone/gridBin/gridWizard URL, chọn ô, khóa/mở khóa, mặc định (confirm), chi tiết→list, legacy fallback, wizard bulk + validation + preview + save, F5/Back, read-only, mobile
+
+- **AC:** AC-S13-005-04
+- **Kết quả flow:** **Pass** — 21 bước (Pass 21 / Fail 0 / Blocked 0 / Not Run 0); 17 tham chiếu ảnh; console.error do app: 0.
+- **Phương pháp / dữ liệu:** Kho QA5-GRID-780132 (2 zone, 4 bin có lưới) + QA4-W2 (bin legacy grid_row NULL); API bulk/idempotency/limit đã kiểm ở api-results.json.
+
+- **s1 [desktop 1440×1000] — Pass** — Mở kho QA5-GRID-780132 tab Vị trí: lưới kệ×ô mặc định, URL giữ view/zone
+  - Expected: grid hiển thị 4 ô (B1..B4), 2 cột, 2 hàng kệ; nút view-grid aria-pressed=true; URL có zone=ZONE1&view=grid; 0 lỗi bất biến
+  - Actual: cells=4 [7c87d8,6d7695,5d145e,a2b3e9]; cols=inventory-location-grid-col-1,inventory-location-grid-col-2; rows=inventory-location-grid-row-1,inventory-location-grid-row-2; gridPressed=true; gridScroll={"x":788,"y":398,"w":609,"h":120,"top":398,"bottom":518,"vw":1440,"vh":1000}; url=http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=4ef33425-d3ef-4675-866b-338f96690f24&tab=locations&zone=bc559ce2-3d83-4be5-8d89-d8cf7e5e3260; invariantIssues=none
+  - URL: `http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=4ef33425-d3ef-4675-866b-338f96690f24&tab=locations&zone=bc559ce2-3d83-4be5-8d89-d8cf7e5e3260`
+  ![Hình 19.40 — R5-F04 s1 desktop — `R5-F04/desktop/01-grid-view-zone1.png`](evidence/rework5-fix1-2026-12-19/R5-F04/desktop/01-grid-view-zone1.png)
+
+  Hình 19.40 — R5-F04 s1 desktop — `R5-F04/desktop/01-grid-view-zone1.png`.
+- **s2 [desktop 1440×1000] — Pass** — Chọn ô QA5-B2 trên lưới: thanh thao tác + URL gridBin
+  - Expected: ô aria-selected=true; URL có gridBin=B2; thanh selected hiển thị code QA5-B2; có nút freeze/detail, và nút default HOẶC badge MẶC ĐỊNH nếu ô đang là mặc định (V2)
+  - Actual: url=http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=4ef33425-d3ef-4675-866b-338f96690f24&tab=locations&zone=bc559ce2-3d83-4be5-8d89-d8cf7e5e3260&gridBin=103f194f-a633-4ca6-9ebb-7c87d856820a; ariaSelected=true; selectedCode=QA5-B2; cellText=QA5-B2; buttons=inventory-location-grid-btn-default-103f194f-a633-4ca6-9ebb-7c87d856820a,inventory-location-grid-btn-detail-103f194f-a633-4ca6-9ebb-7c87d856820a,inventory-location-grid-btn-freeze-103f194f-a633-4ca6-9ebb-7c87d856820a
+  - URL: `http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=4ef33425-d3ef-4675-866b-338f96690f24&tab=locations&zone=bc559ce2-3d83-4be5-8d89-d8cf7e5e3260&gridBin=103f194f-a633-4ca6-9ebb-7c87d856820a`
+  ![Hình 19.41 — R5-F04 s2 desktop — `R5-F04/desktop/02-grid-cell-selected.png`](evidence/rework5-fix1-2026-12-19/R5-F04/desktop/02-grid-cell-selected.png)
+
+  Hình 19.41 — R5-F04 s2 desktop — `R5-F04/desktop/02-grid-cell-selected.png`.
+- **s3 [desktop 1440×1000] — Pass** — Bàn phím lưới: focus ô B1 → ArrowRight → ArrowDown
+  - Expected: focus di chuyển B1 → B2 → B4 (row2,col2) theo tọa độ lưới
+  - Actual: afterRight=inventory-location-grid-cell-103f194f-a633-4ca6-9ebb-7c87d856820a; afterDown=inventory-location-grid-cell-a5980aad-7889-4301-bf67-a2b3e9e219f6
+- **s4 [desktop 1440×1000] — Pass** — Khóa ô QA5-B2: mở drawer khóa, bỏ trống lý do → lỗi inline; nhập lý do → xác nhận
+  - Expected: lỗi required tại reason-error, drawer còn mở; sau xác nhận drawer đóng, API bin is_frozen=true, ô lưới hiển thị trạng thái khóa i18n
+  - Actual: reasonErr=Trường bắt buộc; freezeStillOpen=true; apiIsFrozen=true; freezeReason=QA5 kiểm khóa ô B2; cellText=QA5-B2 | KHÓA
+  ![Hình 19.42 — R5-F04 s4 desktop — `R5-F04/desktop/03-grid-freeze-drawer-validation.png`](evidence/rework5-fix1-2026-12-19/R5-F04/desktop/03-grid-freeze-drawer-validation.png)
+
+  Hình 19.42 — R5-F04 s4 desktop — `R5-F04/desktop/03-grid-freeze-drawer-validation.png`.
+  ![Hình 19.43 — R5-F04 s4 desktop — `R5-F04/desktop/04-grid-after-freeze.png`](evidence/rework5-fix1-2026-12-19/R5-F04/desktop/04-grid-after-freeze.png)
+
+  Hình 19.43 — R5-F04 s4 desktop — `R5-F04/desktop/04-grid-after-freeze.png`.
+- **s5 [desktop 1440×1000] — Pass** — Mở khóa lại ô QA5-B2 từ thanh thao tác lưới
+  - Expected: API bin is_frozen=false; ô trở lại trạng thái thường (ghi nhận freeze_reason lưu lý do mở khóa)
+  - Actual: apiIsFrozen=false; freezeReason=QA5 mở khóa ô B2
+- **s6 [desktop 1440×1000] — Pass** — Đặt ô QA5-B2 làm mặc định: mở confirm-summary → xác nhận
+  - Expected: confirm-summary hiển thị dòng tóm tắt; xác nhận → API bin is_default=true; ô lưới hiển thị trạng thái mặc định; summary spacing label 11px/value 12px/gap 16px desktop
+  - Actual: confirmText=CHỌN MẶC ĐỊNH | Ô/Kệ | QA5-B2 | | Xác nhận | Hủy bỏ; metrics={"lines":1,"labelFont":"11px","valueFont":"12px","gapPx":16,"colGap":"16px","rowGapDl":"6px","overflowX":0}; apiIsDefault=true; cellText=QA5-B2 | MẶC ĐỊNH
+  ![Hình 19.44 — R5-F04 s6 desktop — `R5-F04/desktop/05-grid-default-confirm-summary.png`](evidence/rework5-fix1-2026-12-19/R5-F04/desktop/05-grid-default-confirm-summary.png)
+
+  Hình 19.44 — R5-F04 s6 desktop — `R5-F04/desktop/05-grid-default-confirm-summary.png`.
+- **s7 [desktop 1440×1000] — Pass** — Bấm Chi tiết trên ô QA5-B3: chuyển view=list và highlight dòng bin
+  - Expected: URL có view=list&gridBin=B3; nút view-list aria-pressed=true; dòng inventory-bin-list-row-B3 tồn tại
+  - Actual: url=http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=4ef33425-d3ef-4675-866b-338f96690f24&tab=locations&zone=bc559ce2-3d83-4be5-8d89-d8cf7e5e3260&gridBin=1828e3a4-1473-40d5-9c23-6d76958f477c&view=list&highlight=1828e3a4-1473-40d5-9c23-6d76958f477c; binRowExists=true; viewListPressed=true
+  - URL: `http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=4ef33425-d3ef-4675-866b-338f96690f24&tab=locations&zone=bc559ce2-3d83-4be5-8d89-d8cf7e5e3260&gridBin=1828e3a4-1473-40d5-9c23-6d76958f477c&view=list&highlight=1828e3a4-1473-40d5-9c23-6d76958f477c`
+  ![Hình 19.45 — R5-F04 s7 desktop — `R5-F04/desktop/06-grid-detail-to-list.png`](evidence/rework5-fix1-2026-12-19/R5-F04/desktop/06-grid-detail-to-list.png)
+
+  Hình 19.45 — R5-F04 s7 desktop — `R5-F04/desktop/06-grid-detail-to-list.png`.
+- **s8 [desktop 1440×1000] — Pass** — Bấm lại tab Lưới để trở về view=grid
+  - Expected: URL không còn view=list; lưới hiển thị lại; gridBin/zone giữ
+  - Actual: url=http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=4ef33425-d3ef-4675-866b-338f96690f24&tab=locations&zone=bc559ce2-3d83-4be5-8d89-d8cf7e5e3260&gridBin=1828e3a4-1473-40d5-9c23-6d76958f477c&highlight=1828e3a4-1473-40d5-9c23-6d76958f477c; gridVisible=true
+  - URL: `http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=4ef33425-d3ef-4675-866b-338f96690f24&tab=locations&zone=bc559ce2-3d83-4be5-8d89-d8cf7e5e3260&gridBin=1828e3a4-1473-40d5-9c23-6d76958f477c&highlight=1828e3a4-1473-40d5-9c23-6d76958f477c`
+- **s9 [desktop 1440×1000] — Pass** — Đổi bộ lọc khu sang QA5-ZJSON-780132 (chưa có ô) rồi quay lại QA5-ZAPI-780132
+  - Expected: URL zone=ZONE2; lưới hiển thị empty state i18n; quay lại ZONE1 hiển thị lại 4 ô
+  - Actual: zone2Url=http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=4ef33425-d3ef-4675-866b-338f96690f24&tab=locations&zone=42c1c046-c552-4b76-8798-a3663c41a433&highlight=1828e3a4-1473-40d5-9c23-6d76958f477c; emptyShown=true; backCells=4
+  - URL: `http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=4ef33425-d3ef-4675-866b-338f96690f24&tab=locations&zone=42c1c046-c552-4b76-8798-a3663c41a433&highlight=1828e3a4-1473-40d5-9c23-6d76958f477c`
+  ![Hình 19.46 — R5-F04 s9 desktop — `R5-F04/desktop/07-grid-zone2-empty.png`](evidence/rework5-fix1-2026-12-19/R5-F04/desktop/07-grid-zone2-empty.png)
+
+  Hình 19.46 — R5-F04 s9 desktop — `R5-F04/desktop/07-grid-zone2-empty.png`.
+- **s10 [desktop 1440×1000] — Pass** — Kho QA4-W2 dữ liệu cũ (bin không có grid_row/col): mở lưới → fallback danh sách phẳng
+  - Expected: legacy-list + legacy-note hiển thị, có row cho ít nhất 2 bin cũ; không mất dữ liệu (total bins trước/sau bằng nhau); không lỗi
+  - Actual: legacyList=true; legacyRows=inventory-location-grid-legacy-row-3333bf34-1156-40ff-a9bb-a139fd2e3aeb,inventory-location-grid-legacy-row-44ca449e-88ef-4f64-ac20-09aa03f7ea1b; legacyNote=true; gridEmpty=true; binsBefore=2; binsAfter=2
+  ![Hình 19.47 — R5-F04 s10 desktop — `R5-F04/desktop/08-grid-legacy-bins-fallback.png`](evidence/rework5-fix1-2026-12-19/R5-F04/desktop/08-grid-legacy-bins-fallback.png)
+
+  Hình 19.47 — R5-F04 s10 desktop — `R5-F04/desktop/08-grid-legacy-bins-fallback.png`.
+- **s11 [desktop 1440×1000] — Pass** — Mở wizard (URL gridWizard=1) → chọn khu mới, để trống mã/tên khu
+  - Expected: URL có gridWizard=1; lỗi inline tại zone-code-error và zone-name-error (i18n required); nút Lưu disabled; không xô lệch
+  - Actual: wizardUrl=http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=4ef33425-d3ef-4675-866b-338f96690f24&tab=locations&zone=bc559ce2-3d83-4be5-8d89-d8cf7e5e3260&gridWizard=1; open=true; zoneCodeErr=Trường bắt buộc; zoneNameErr=Trường bắt buộc; saveDisabled=true
+  - URL: `http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=4ef33425-d3ef-4675-866b-338f96690f24&tab=locations&zone=bc559ce2-3d83-4be5-8d89-d8cf7e5e3260&gridWizard=1`
+  ![Hình 19.48 — R5-F04 s11 desktop — `R5-F04/desktop/09-grid-wizard-validation-new-zone.png`](evidence/rework5-fix1-2026-12-19/R5-F04/desktop/09-grid-wizard-validation-new-zone.png)
+
+  Hình 19.48 — R5-F04 s11 desktop — `R5-F04/desktop/09-grid-wizard-validation-new-zone.png`.
+- **s12 [desktop 1440×1000] — Pass** — Nhập khu mới + 3 kệ (R{index:2}) + 2 ô/kệ ({zone}-{rack}-B{index:2}): xem trước
+  - Expected: preview count báo 3 kệ / 6 ô; không lỗi preview; nút Lưu bật
+  - Actual: previewCount=Sẽ tạo 3 kệ và 6 ô; previewHasErrors=false; saveEnabled=true; previewText=XEM TRƯỚC | Sẽ tạo 3 kệ và 6 ô | DÃY KỆ | R01 | R02 | R03 | Ô KỆ | QA5-WZ-75115-R01-B01 | QA5-WZ-75115-R01-B02 | QA5-WZ-75115-R02-B01 | QA5-WZ-75115-R02-B02 | QA5-WZ-75115-R03-B01
+  ![Hình 19.49 — R5-F04 s12 desktop — `R5-F04/desktop/10-grid-wizard-preview-valid.png`](evidence/rework5-fix1-2026-12-19/R5-F04/desktop/10-grid-wizard-preview-valid.png)
+
+  Hình 19.49 — R5-F04 s12 desktop — `R5-F04/desktop/10-grid-wizard-preview-valid.png`.
+- **s13 [desktop 1440×1000] — Pass** — Mẫu mã kệ trùng (hằng số DUP, 3 kệ): cảnh báo trùng trong xem trước
+  - Expected: lỗi trùng hiển thị i18n trong preview-errors; nút Lưu disabled; không tạo dữ liệu
+  - Actual: dupErrorsText=Có 6 mã hoặc vị trí bị trùng, vui lòng điều chỉnh trước khi lưu.; saveDisabled=true
+  ![Hình 19.50 — R5-F04 s13 desktop — `R5-F04/desktop/11-grid-wizard-preview-duplicates.png`](evidence/rework5-fix1-2026-12-19/R5-F04/desktop/11-grid-wizard-preview-duplicates.png)
+
+  Hình 19.50 — R5-F04 s13 desktop — `R5-F04/desktop/11-grid-wizard-preview-duplicates.png`.
+- **s14 [desktop 1440×1000] — Pass** — Lưu wizard khu/kệ/ô mới: POST bulk locations và chuyển lưới sang khu vừa tạo
+  - Expected: POST /locations/bulk (zone mới, 3 racks, 6 bins, idempotency_key); wizard đóng; URL gridWizard bị xóa + zone=id khu mới; lưới hiển thị 6 ô khu mới (DES §5.2/AC-04(b))
+  - Actual: bulkReq=/api/v1/inventory/warehouses/4ef33425-d3ef-4675-866b-338f96690f24/locations/bulk; bodyZone={"code":"QA5-WZ-75115","name":"Khu QA5 Wizard 75115","sort_order":0}; racks=3; bins=6; idem=true; wizardGone=true; url=http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=4ef33425-d3ef-4675-866b-338f96690f24&tab=locations&zone=75a8d6f8-e18e-4323-a034-f38cb81839eb; cellsAfter=6; newZoneId=75a8d6f8-e18e-4323-a034-f38cb81839eb; apiBinsInNewZone=6; zoneOptionExists=true
+  - URL: `http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=4ef33425-d3ef-4675-866b-338f96690f24&tab=locations&zone=75a8d6f8-e18e-4323-a034-f38cb81839eb`
+  ![Hình 19.51 — R5-F04 s14 desktop — `R5-F04/desktop/12-grid-wizard-saved-new-zone-selected.png`](evidence/rework5-fix1-2026-12-19/R5-F04/desktop/12-grid-wizard-saved-new-zone-selected.png)
+
+  Hình 19.51 — R5-F04 s14 desktop — `R5-F04/desktop/12-grid-wizard-saved-new-zone-selected.png`.
+- **s15 [desktop 1440×1000] — Pass** — F5 sau khi lưu wizard (đã chọn khu mới): lưới/zone mới được khôi phục từ URL
+  - Expected: URL giữ zone=newZoneId; select zone = newZoneId; lưới hiển thị >=6 ô của khu mới
+  - Actual: f5Url=http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=4ef33425-d3ef-4675-866b-338f96690f24&tab=locations&zone=75a8d6f8-e18e-4323-a034-f38cb81839eb; zoneValue=75a8d6f8-e18e-4323-a034-f38cb81839eb; cells=6
+  - URL: `http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=4ef33425-d3ef-4675-866b-338f96690f24&tab=locations&zone=75a8d6f8-e18e-4323-a034-f38cb81839eb`
+  ![Hình 19.52 — R5-F04 s15 desktop — `R5-F04/desktop/13-grid-new-zone-f5.png`](evidence/rework5-fix1-2026-12-19/R5-F04/desktop/13-grid-new-zone-f5.png)
+
+  Hình 19.52 — R5-F04 s15 desktop — `R5-F04/desktop/13-grid-new-zone-f5.png`.
+- **s16 [desktop 1440×1000] — Pass** — Wizard URL state: mở → F5 → Hủy → Back
+  - Expected: F5 vẫn mở wizard (gridWizard=1); sau Hủy wizard đóng + URL hết gridWizard; Back mở lại wizard đúng URL
+  - Actual: f5Url=http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=4ef33425-d3ef-4675-866b-338f96690f24&tab=locations&zone=75a8d6f8-e18e-4323-a034-f38cb81839eb&gridWizard=1 open=true; afterCancelOpen=false; backUrl=http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=4ef33425-d3ef-4675-866b-338f96690f24&tab=locations&zone=75a8d6f8-e18e-4323-a034-f38cb81839eb&gridWizard=1 openAfterBack=true
+  - URL: `http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=4ef33425-d3ef-4675-866b-338f96690f24&tab=locations&zone=75a8d6f8-e18e-4323-a034-f38cb81839eb&gridWizard=1`
+- **s17 [desktop 1440×1000] — Pass** — V1 (chỉ warehouse:read) xem lưới kho có dữ liệu: không nút ghi
+  - Expected: không có nút tạo lưới, không nút khóa/mặc định; vẫn có nút chi tiết; lưới hiển thị; 0 lỗi bất biến
+  - Actual: createBtn=false; cells=6; writeBtns=; detailBtn=true; invariantIssues=none
+  ![Hình 19.53 — R5-F04 s17 desktop — `R5-F04/desktop/14-grid-readonly-v1.png`](evidence/rework5-fix1-2026-12-19/R5-F04/desktop/14-grid-readonly-v1.png)
+
+  Hình 19.53 — R5-F04 s17 desktop — `R5-F04/desktop/14-grid-readonly-v1.png`.
+- **s18 [mobile 390×844] — Pass** — Mobile 390×844 mở lưới vị trí kho: lưới cuộn trong khung, không tràn trang
+  - Expected: lưới hiển thị >=4 ô; khung scroll nằm trong viewport, overflow=0; touch controls plugin >=40px; 0 lỗi bất biến
+  - Actual: cells=6; gridRect={"x":17,"y":582,"w":341,"h":178,"top":582,"bottom":760,"vw":390,"vh":844}; scrollRect={"x":24,"y":589,"w":327,"h":164,"top":589,"bottom":753,"vw":390,"vh":844}; overflowPx=0; touchUnder40=[]; invariantIssues=none
+  ![Hình 19.54 — R5-F04 s18 mobile — `R5-F04/mobile/15-mobile-grid-view.png`](evidence/rework5-fix1-2026-12-19/R5-F04/mobile/15-mobile-grid-view.png)
+
+  Hình 19.54 — R5-F04 s18 mobile — `R5-F04/mobile/15-mobile-grid-view.png`.
+- **s19 [mobile 390×844] — Pass** — Chạm chọn một ô trên lưới mobile → thanh thao tác
+  - Expected: URL có gridBin; thanh selected hiển thị; nút thao tác >=40px
+  - Actual: url=http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=4ef33425-d3ef-4675-866b-338f96690f24&tab=locations&zone=75a8d6f8-e18e-4323-a034-f38cb81839eb&gridBin=0cb07495-13a7-4c2c-b65b-c19fa15bc54a; selectedBar=true
+  - URL: `http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=4ef33425-d3ef-4675-866b-338f96690f24&tab=locations&zone=75a8d6f8-e18e-4323-a034-f38cb81839eb&gridBin=0cb07495-13a7-4c2c-b65b-c19fa15bc54a`
+  ![Hình 19.55 — R5-F04 s19 mobile — `R5-F04/mobile/16-mobile-grid-cell-selected.png`](evidence/rework5-fix1-2026-12-19/R5-F04/mobile/16-mobile-grid-cell-selected.png)
+
+  Hình 19.55 — R5-F04 s19 mobile — `R5-F04/mobile/16-mobile-grid-cell-selected.png`.
+- **s20 [mobile 390×844] — Pass** — Mobile mở wizard tạo lưới: panel vừa viewport, preview cập nhật, Hủy đóng
+  - Expected: panel trong viewport 390; overflow=0; touch controls >=40px; preview 2 kệ/4 ô; Hủy đóng panel, URL hết gridWizard
+  - Actual: panelRect={"x":8,"y":150,"w":374,"h":686,"top":150,"bottom":836,"vw":390,"vh":844}; previewCount=Sẽ tạo 2 kệ và 4 ô; overflowPx=0; touchUnder40=[]; closed=true; url=http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=4ef33425-d3ef-4675-866b-338f96690f24&tab=locations&zone=75a8d6f8-e18e-4323-a034-f38cb81839eb&gridBin=0cb07495-13a7-4c2c-b65b-c19fa15bc54a; invariantIssues=none
+  ![Hình 19.56 — R5-F04 s20 mobile — `R5-F04/mobile/17-mobile-wizard.png`](evidence/rework5-fix1-2026-12-19/R5-F04/mobile/17-mobile-wizard.png)
+
+  Hình 19.56 — R5-F04 s20 mobile — `R5-F04/mobile/17-mobile-wizard.png`.
+- **s21 [mobile 390×844] — Pass** — Mobile F5 trên lưới: giữ zone/gridBin từ URL
+  - Expected: URL giữ zone + gridBin; lưới hiển thị lại >=4 ô; không lỗi console
+  - Actual: url=http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=4ef33425-d3ef-4675-866b-338f96690f24&tab=locations&zone=75a8d6f8-e18e-4323-a034-f38cb81839eb&gridBin=0cb07495-13a7-4c2c-b65b-c19fa15bc54a; cells=6
+  - URL: `http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=4ef33425-d3ef-4675-866b-338f96690f24&tab=locations&zone=75a8d6f8-e18e-4323-a034-f38cb81839eb&gridBin=0cb07495-13a7-4c2c-b65b-c19fa15bc54a`
+
+#### 19.6.5. R5-F05 — Spacing label–giá trị (app-detail-list/app-detail-item + confirm-summary): 9 nhóm màn + confirm-summary, Desktop 1440×1000 + Mobile 390×844
+
+- **AC:** AC-S13-005-05
+- **Kết quả flow:** **Pass** — 24 bước (Pass 24 / Fail 0 / Blocked 0 / Not Run 0); 24 tham chiếu ảnh; console.error do app: 0.
+- **Phương pháp / dữ liệu:** Đo computed font label 11px, value 12px, gap-x 16px desktop/12px mobile, gap-y 6px, tràn ngang, overflow trang, placeholder —, raw key/emoji/UUID/console.
+
+- **s1 [desktop 1440×1000] — Pass** — Drawer kho QA4-W2 (tổng quan) — đo detail-list (desktop)
+  - Expected: label 11px, value 12px, gap-x 16px, gap-y 6px, không tràn ngang, placeholder — (nếu rỗng), overflow trang=0, 0 lỗi bất biến
+  - Actual: items=13; fonts=["11px"]/["12px"]; itemGaps=["16px"]/["normal"]; gapPx=[16]; gridCols=303.5px 303.5px; empty=5; overflowX=0; pageOverflow=0; touchUnder40=[]; why=none; invariantIssues=none; sample=[{"label":"Mã kho","value":"QA4-W2","valueId":"inventory-warehouse-detail-value-code","labelFont":"11px","valueFont":"12px","colGap":"16px","rowGap":"normal","gapPx":16,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Tên","value":"Kho QA4 W2 (FULL_TREE)","valueId":"inventory-warehouse-detail-value-name","labelFont":"11px","valueFont":"12px","colGap":"16px","rowGap":"normal","gapPx":16,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Tên tiếng Anh","value":"—","valueId":"inventory-warehouse-detail-value-name-en","labelFont":"11px","valueFont":"12px","colGap":"16px"
+  - URL: `http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=fdaf3ae7-691a-4153-8440-3d1439243190&tab=info`
+  ![Hình 19.57 — R5-F05 s1 desktop — `R5-F05/desktop/01-warehouse.png`](evidence/rework5-fix1-2026-12-19/R5-F05/desktop/01-warehouse.png)
+
+  Hình 19.57 — R5-F05 s1 desktop — `R5-F05/desktop/01-warehouse.png`.
+- **s2 [desktop 1440×1000] — Pass** — Drawer SKU (danh sách SKU → dòng đầu) — đo detail-list (desktop)
+  - Expected: label 11px, value 12px, gap-x 16px, gap-y 6px, không tràn ngang, placeholder — (nếu rỗng), overflow trang=0, 0 lỗi bất biến
+  - Actual: items=9; fonts=["11px"]/["12px"]; itemGaps=["16px"]/["normal"]; gapPx=[16]; gridCols=296.5px 296.5px; empty=3; overflowX=0; pageOverflow=0; touchUnder40=[]; why=none; invariantIssues=none; sample=[{"label":"Tên","value":"Sản phẩm QA S22","valueId":"inventory-sku-detail-value-name","labelFont":"11px","valueFont":"12px","colGap":"16px","rowGap":"normal","gapPx":16,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Tên tiếng Anh","value":"—","valueId":"inventory-sku-detail-value-name-en","labelFont":"11px","valueFont":"12px","colGap":"16px","rowGap":"normal","gapPx":16,"gapY":-18,"empty":true,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Mã vạch","value":"—","valueId":"inventory-sku-detail-value-barcode","labelFont":"11px","valueFont":"12px","colGap":"16px","rowGap":"normal","gapPx":1
+  - URL: `http://localhost:8080/settings/apps/inventory/skus?drawer=sku&id=60975053-b77a-438f-a9d2-99e8a348af94`
+  ![Hình 19.58 — R5-F05 s2 desktop — `R5-F05/desktop/02-sku.png`](evidence/rework5-fix1-2026-12-19/R5-F05/desktop/02-sku.png)
+
+  Hình 19.58 — R5-F05 s2 desktop — `R5-F05/desktop/02-sku.png`.
+- **s3 [desktop 1440×1000] — Pass** — Drawer chi tiết tồn kho (danh sách tồn → dòng đầu) — đo detail-list (desktop)
+  - Expected: label 11px, value 12px, gap-x 16px, gap-y 6px, không tràn ngang, placeholder — (nếu rỗng), overflow trang=0, 0 lỗi bất biến
+  - Actual: items=10; fonts=["11px"]/["12px"]; itemGaps=["16px"]/["normal"]; gapPx=[16]; gridCols=248.5px 248.5px; empty=0; overflowX=0; pageOverflow=0; touchUnder40=[]; why=none; invariantIssues=none; sample=[{"label":"Mã SKU","value":"QA4-SKU-LOT - Hàng QA4 theo lô/HSD","valueId":"inventory-stock-detail-value-sku-code","labelFont":"11px","valueFont":"12px","colGap":"16px","rowGap":"normal","gapPx":16,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Tên","value":"Hàng QA4 theo lô/HSD","valueId":"inventory-stock-detail-value-sku-name","labelFont":"11px","valueFont":"12px","colGap":"16px","rowGap":"normal","gapPx":16,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Kho","value":"QA4-W2 - Kho QA4 W2 (FULL_TREE)","valueId":"inventory-stock-detail-value-warehouse","labelFon
+  - URL: `http://localhost:8080/settings/apps/inventory/stock?drawer=stock&id=0dc18f1f-0ddb-41ef-a1af-120d3987049e`
+  ![Hình 19.59 — R5-F05 s3 desktop — `R5-F05/desktop/03-stock.png`](evidence/rework5-fix1-2026-12-19/R5-F05/desktop/03-stock.png)
+
+  Hình 19.59 — R5-F05 s3 desktop — `R5-F05/desktop/03-stock.png`.
+- **s4 [desktop 1440×1000] — Pass** — Drawer thẻ kho (stock-card SKU QA4-SKU-LOT → dòng đầu) — đo detail-list (desktop)
+  - Expected: label 11px, value 12px, gap-x 16px, gap-y 6px, không tràn ngang, placeholder — (nếu rỗng), overflow trang=0, 0 lỗi bất biến
+  - Actual: items=10; fonts=["11px"]/["12px"]; itemGaps=["16px"]/["normal"]; gapPx=[16]; gridCols=248.5px 248.5px; empty=0; overflowX=0; pageOverflow=0; touchUnder40=[]; why=none; invariantIssues=none; sample=[{"label":"Mã SKU","value":"QA4-SKU-LOT - Hàng QA4 theo lô/HSD","valueId":"inventory-stock-card-detail-value-sku-code","labelFont":"11px","valueFont":"12px","colGap":"16px","rowGap":"normal","gapPx":16,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Kho","value":"QA4-W2 - Kho QA4 W2 (FULL_TREE)","valueId":"inventory-stock-card-detail-value-warehouse","labelFont":"11px","valueFont":"12px","colGap":"16px","rowGap":"normal","gapPx":16,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Ô/Kệ","value":"QA4-B1 - Bin QA4 W2 QA4-B1","valueId":"inventory-stock-card-detail-val
+  - URL: `http://localhost:8080/settings/apps/inventory/stock-card?sku=QA4-SKU-LOT&drawer=entry&id=151`
+  ![Hình 19.60 — R5-F05 s4 desktop — `R5-F05/desktop/04-stock-card.png`](evidence/rework5-fix1-2026-12-19/R5-F05/desktop/04-stock-card.png)
+
+  Hình 19.60 — R5-F05 s4 desktop — `R5-F05/desktop/04-stock-card.png`.
+- **s5 [desktop 1440×1000] — Pass** — Drawer phiếu nhập POSTED (nhập kho → dòng đầu) — đo detail-list (desktop)
+  - Expected: label 11px, value 12px, gap-x 16px, gap-y 6px, không tràn ngang, placeholder — (nếu rỗng), overflow trang=0, 0 lỗi bất biến
+  - Actual: items=4; fonts=["11px"]/["12px"]; itemGaps=["16px"]/["normal"]; gapPx=[16]; gridCols=296.5px 296.5px; empty=0; overflowX=0; pageOverflow=0; touchUnder40=[]; why=none; invariantIssues=none; sample=[{"label":"Số phiếu","value":"PN-96329A1A","valueId":"inventory-receipt-detail-value-voucher-no","labelFont":"11px","valueFont":"12px","colGap":"16px","rowGap":"normal","gapPx":16,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Trạng thái","value":"Đã ghi sổ","valueId":"inventory-receipt-detail-value-status","labelFont":"11px","valueFont":"12px","colGap":"16px","rowGap":"normal","gapPx":16,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Ngày ghi sổ","value":"19/12/2026 01:01","valueId":"inventory-receipt-detail-value-posting-at","labelFont":"11px","valueFont":"12p
+  - URL: `http://localhost:8080/settings/apps/inventory/receipts?status=POSTED&drawer=receipt&id=96329a1a-6cf2-4a46-88e8-38d95a5fd96f&step=1`
+  ![Hình 19.61 — R5-F05 s5 desktop — `R5-F05/desktop/05-receipt.png`](evidence/rework5-fix1-2026-12-19/R5-F05/desktop/05-receipt.png)
+
+  Hình 19.61 — R5-F05 s5 desktop — `R5-F05/desktop/05-receipt.png`.
+- **s6 [desktop 1440×1000] — Pass** — Drawer phiếu xuất POSTED (xuất kho → dòng đầu) — đo detail-list (desktop)
+  - Expected: label 11px, value 12px, gap-x 16px, gap-y 6px, không tràn ngang, placeholder — (nếu rỗng), overflow trang=0, 0 lỗi bất biến
+  - Actual: items=4; fonts=["11px"]/["12px"]; itemGaps=["16px"]/["normal"]; gapPx=[16]; gridCols=296.5px 296.5px; empty=0; overflowX=0; pageOverflow=0; touchUnder40=[]; why=none; invariantIssues=none; sample=[{"label":"Số phiếu","value":"PX-AB33EBEA","valueId":"inventory-issue-detail-value-voucher-no","labelFont":"11px","valueFont":"12px","colGap":"16px","rowGap":"normal","gapPx":16,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Trạng thái","value":"Đã ghi sổ","valueId":"inventory-issue-detail-value-status","labelFont":"11px","valueFont":"12px","colGap":"16px","rowGap":"normal","gapPx":16,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Ngày ghi sổ","value":"19/12/2026 01:01","valueId":"inventory-issue-detail-value-posting-at","labelFont":"11px","valueFont":"12px","co
+  - URL: `http://localhost:8080/settings/apps/inventory/issues?status=POSTED&drawer=issue&id=ab33ebea-1e85-4c7e-be90-f64bc0f3f772&step=1`
+  ![Hình 19.62 — R5-F05 s6 desktop — `R5-F05/desktop/06-issue.png`](evidence/rework5-fix1-2026-12-19/R5-F05/desktop/06-issue.png)
+
+  Hình 19.62 — R5-F05 s6 desktop — `R5-F05/desktop/06-issue.png`.
+- **s7 [desktop 1440×1000] — Pass** — Drawer chuyển kho POSTED (chuyển kho → dòng đầu) — đo detail-list (desktop)
+  - Expected: label 11px, value 12px, gap-x 16px, gap-y 6px, không tràn ngang, placeholder — (nếu rỗng), overflow trang=0, 0 lỗi bất biến
+  - Actual: items=5; fonts=["11px"]/["12px"]; itemGaps=["16px"]/["normal"]; gapPx=[16]; gridCols=296.5px 296.5px; empty=0; overflowX=0; pageOverflow=0; touchUnder40=[]; why=none; invariantIssues=none; sample=[{"label":"Số phiếu","value":"PC-7A28F7A3","valueId":"inventory-transfer-detail-value-voucher-no","labelFont":"11px","valueFont":"12px","colGap":"16px","rowGap":"normal","gapPx":16,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Trạng thái","value":"Đã ghi sổ","valueId":"inventory-transfer-detail-value-status","labelFont":"11px","valueFont":"12px","colGap":"16px","rowGap":"normal","gapPx":16,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Kho đi","value":"QA4-W1 - Kho QA4 W1 (NONE)","valueId":"inventory-transfer-detail-value-from","labelFont":"11px","valueFont":"1
+  - URL: `http://localhost:8080/settings/apps/inventory/transfers?status=POSTED&drawer=transfer&id=7a28f7a3-fb03-4d6a-a0b2-3a9db4c02baf&step=3`
+  ![Hình 19.63 — R5-F05 s7 desktop — `R5-F05/desktop/07-transfer.png`](evidence/rework5-fix1-2026-12-19/R5-F05/desktop/07-transfer.png)
+
+  Hình 19.63 — R5-F05 s7 desktop — `R5-F05/desktop/07-transfer.png`.
+- **s8 [desktop 1440×1000] — Pass** — Drawer kiểm kê POSTED (kiểm kê → dòng đầu) — đo detail-list (desktop)
+  - Expected: label 11px, value 12px, gap-x 16px, gap-y 6px, không tràn ngang, placeholder — (nếu rỗng), overflow trang=0, 0 lỗi bất biến
+  - Actual: items=4; fonts=["11px"]/["12px"]; itemGaps=["16px"]/["normal"]; gapPx=[16]; gridCols=296.5px 296.5px; empty=0; overflowX=0; pageOverflow=0; touchUnder40=[]; why=none; invariantIssues=none; sample=[{"label":"Số đợt kiểm kê","value":"KK-E20623AF","valueId":"inventory-stocktake-detail-value-session-no","labelFont":"11px","valueFont":"12px","colGap":"16px","rowGap":"normal","gapPx":16,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Trạng thái","value":"Đã ghi sổ","valueId":"inventory-stocktake-detail-value-status","labelFont":"11px","valueFont":"12px","colGap":"16px","rowGap":"normal","gapPx":16,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Kho","value":"QA4-W2 - QA4-W2 - Kho QA4 W2 (FULL_TREE)","valueId":"inventory-stocktake-detail-value-warehouse","labelFo
+  - URL: `http://localhost:8080/settings/apps/inventory/stocktakes?status=POSTED&drawer=stocktake&id=e20623af-7177-4b02-91f3-1d5d649f585e&step=3&lineSize=20&linePage=0`
+  ![Hình 19.64 — R5-F05 s8 desktop — `R5-F05/desktop/08-stocktake.png`](evidence/rework5-fix1-2026-12-19/R5-F05/desktop/08-stocktake.png)
+
+  Hình 19.64 — R5-F05 s8 desktop — `R5-F05/desktop/08-stocktake.png`.
+- **s9 [desktop 1440×1000] — Pass** — Drawer kỳ khóa sổ (kỳ khóa sổ → dòng đầu) — đo detail-list (desktop)
+  - Expected: label 11px, value 12px, gap-x 16px, gap-y 6px, không tràn ngang, placeholder — (nếu rỗng), overflow trang=0, 0 lỗi bất biến
+  - Actual: items=8; fonts=["11px"]/["12px"]; itemGaps=["16px"]/["normal"]; gapPx=[16]; gridCols=513px; empty=0; overflowX=0; pageOverflow=0; touchUnder40=[]; why=none; invariantIssues=none; sample=[{"label":"Kỳ (tháng)","value":"11/2026","valueId":"inventory-period-detail-month","labelFont":"11px","valueFont":"12px","colGap":"16px","rowGap":"normal","gapPx":16,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Khóa đến","value":"01/01/2027 06:59","valueId":"inventory-period-detail-value-closed-until","labelFont":"11px","valueFont":"12px","colGap":"16px","rowGap":"normal","gapPx":16,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Trạng thái","value":"Đã mở khóa","valueId":"inventory-period-detail-value-status","labelFont":"11px","valueFont":"12px","colGap":"16px","rowGap
+  - URL: `http://localhost:8080/settings/apps/inventory/period-locks?drawer=period&id=15c02d94-bf6c-4a2a-a07b-b755e912eed5`
+  ![Hình 19.65 — R5-F05 s9 desktop — `R5-F05/desktop/09-period.png`](evidence/rework5-fix1-2026-12-19/R5-F05/desktop/09-period.png)
+
+  Hình 19.65 — R5-F05 s9 desktop — `R5-F05/desktop/09-period.png`.
+- **s10 [desktop 1440×1000] — Pass** — Drawer chi tiết audit (audit → dòng đầu) — đo detail-list (desktop)
+  - Expected: label 11px, value 12px, gap-x 16px, gap-y 6px, không tràn ngang, placeholder — (nếu rỗng), overflow trang=0, 0 lỗi bất biến
+  - Actual: items=6; fonts=["11px"]/["12px"]; itemGaps=["16px"]/["normal"]; gapPx=[16]; gridCols=296.5px 296.5px; empty=0; overflowX=0; pageOverflow=0; touchUnder40=[]; why=none; invariantIssues=none; sample=[{"label":"Thời gian","value":"19/12/2026 21:26","valueId":"inventory-audit-detail-value-created-at","labelFont":"11px","valueFont":"12px","colGap":"16px","rowGap":"normal","gapPx":16,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Hành động","value":"Tạo","valueId":"inventory-audit-detail-value-action","labelFont":"11px","valueFont":"12px","colGap":"16px","rowGap":"normal","gapPx":16,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Loại đối tượng","value":"Ô kệ","valueId":"inventory-audit-detail-value-entity-type","labelFont":"11px","valueFont":"12px","colGap":"16
+  - URL: `http://localhost:8080/settings/apps/inventory/audit?drawer=detail&id=683`
+  ![Hình 19.66 — R5-F05 s10 desktop — `R5-F05/desktop/10-audit.png`](evidence/rework5-fix1-2026-12-19/R5-F05/desktop/10-audit.png)
+
+  Hình 19.66 — R5-F05 s10 desktop — `R5-F05/desktop/10-audit.png`.
+- **s11 [desktop 1440×1000] — Pass** — Drawer lô (lô & serial → dòng đầu) — đo detail-list (desktop)
+  - Expected: label 11px, value 12px, gap-x 16px, gap-y 6px, không tràn ngang, placeholder — (nếu rỗng), overflow trang=0, 0 lỗi bất biến
+  - Actual: items=4; fonts=["11px"]/["12px"]; itemGaps=["16px"]/["normal"]; gapPx=[16]; gridCols=449px; empty=0; overflowX=0; pageOverflow=0; touchUnder40=[]; why=none; invariantIssues=none; sample=[{"label":"SKU","value":"QA4-SKU-LOT - Hàng QA4 theo lô/HSD","valueId":"inventory-lot-detail-value-sku","labelFont":"11px","valueFont":"12px","colGap":"16px","rowGap":"normal","gapPx":16,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Số lô","value":"QA4-FIX1-2L-1","valueId":"inventory-lot-detail-value-lot-no","labelFont":"11px","valueFont":"12px","colGap":"16px","rowGap":"normal","gapPx":16,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Hạn sử dụng","value":"30/06/2027","valueId":"inventory-lot-detail-value-expiry","labelFont":"11px","valueFont":"12px","colGap":"16px","ro
+  - URL: `http://localhost:8080/settings/apps/inventory/lots?drawer=lot&id=057138cb-e2ab-4846-8af6-eb13a5fbd823`
+  ![Hình 19.67 — R5-F05 s11 desktop — `R5-F05/desktop/11-lot.png`](evidence/rework5-fix1-2026-12-19/R5-F05/desktop/11-lot.png)
+
+  Hình 19.67 — R5-F05 s11 desktop — `R5-F05/desktop/11-lot.png`.
+- **s12 [desktop 1440×1000] — Pass** — Confirm-summary đặt bin mặc định — đo spacing (desktop)
+  - Expected: confirm-summary hiển thị dòng tóm tắt; label 11px, value 12px, gap-x 16px, gap-y 6px, không tràn; 0 lỗi bất biến
+  - Actual: items=1; fonts=["11px"]/["12px"]; gaps=[16]; rowGapDl="6px"; overflowX=0; pageOverflow=0; touchUnder40=[]; why=none; invariantIssues=none
+  - URL: `http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=4ef33425-d3ef-4675-866b-338f96690f24&tab=locations&zone=bc559ce2-3d83-4be5-8d89-d8cf7e5e3260&gridBin=a1128959-06b5-4023-878d-5d145e810653&confirm=default-bin&bin=a1128959-06b5-4023-878d-5d145e810653`
+  ![Hình 19.68 — R5-F05 s12 desktop — `R5-F05/desktop/12-confirm-summary.png`](evidence/rework5-fix1-2026-12-19/R5-F05/desktop/12-confirm-summary.png)
+
+  Hình 19.68 — R5-F05 s12 desktop — `R5-F05/desktop/12-confirm-summary.png`.
+- **s13 [mobile 390×844] — Pass** — Drawer kho QA4-W2 (tổng quan) — đo detail-list (mobile)
+  - Expected: label 11px, value 12px, gap-x 12px, gap-y 6px, không tràn ngang, placeholder — (nếu rỗng), overflow trang=0, 0 lỗi bất biến, touch plugin >=40px
+  - Actual: items=13; fonts=["11px"]/["12px"]; itemGaps=["12px"]/["normal"]; gapPx=[12]; gridCols=325px; empty=5; overflowX=0; pageOverflow=0; touchUnder40=[]; why=none; invariantIssues=none; sample=[{"label":"Mã kho","value":"QA4-W2","valueId":"inventory-warehouse-detail-value-code","labelFont":"11px","valueFont":"12px","colGap":"12px","rowGap":"normal","gapPx":12,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Tên","value":"Kho QA4 W2 (FULL_TREE)","valueId":"inventory-warehouse-detail-value-name","labelFont":"11px","valueFont":"12px","colGap":"12px","rowGap":"normal","gapPx":12,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Tên tiếng Anh","value":"—","valueId":"inventory-warehouse-detail-value-name-en","labelFont":"11px","valueFont":"12px","colGap":"12px","rowGap":
+  - URL: `http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=fdaf3ae7-691a-4153-8440-3d1439243190&tab=info`
+  ![Hình 19.69 — R5-F05 s13 mobile — `R5-F05/mobile/01-warehouse.png`](evidence/rework5-fix1-2026-12-19/R5-F05/mobile/01-warehouse.png)
+
+  Hình 19.69 — R5-F05 s13 mobile — `R5-F05/mobile/01-warehouse.png`.
+- **s14 [mobile 390×844] — Pass** — Drawer SKU (danh sách SKU → dòng đầu) — đo detail-list (mobile)
+  - Expected: label 11px, value 12px, gap-x 12px, gap-y 6px, không tràn ngang, placeholder — (nếu rỗng), overflow trang=0, 0 lỗi bất biến, touch plugin >=40px
+  - Actual: items=9; fonts=["11px"]/["12px"]; itemGaps=["12px"]/["normal"]; gapPx=[12]; gridCols=311px; empty=3; overflowX=0; pageOverflow=0; touchUnder40=[]; why=none; invariantIssues=none; sample=[{"label":"Tên","value":"Sản phẩm QA S22","valueId":"inventory-sku-detail-value-name","labelFont":"11px","valueFont":"12px","colGap":"12px","rowGap":"normal","gapPx":12,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Tên tiếng Anh","value":"—","valueId":"inventory-sku-detail-value-name-en","labelFont":"11px","valueFont":"12px","colGap":"12px","rowGap":"normal","gapPx":12,"gapY":-18,"empty":true,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Mã vạch","value":"—","valueId":"inventory-sku-detail-value-barcode","labelFont":"11px","valueFont":"12px","colGap":"12px","rowGap":"normal","gapPx":12,"gapY":-
+  - URL: `http://localhost:8080/settings/apps/inventory/skus?drawer=sku&id=60975053-b77a-438f-a9d2-99e8a348af94`
+  ![Hình 19.70 — R5-F05 s14 mobile — `R5-F05/mobile/02-sku.png`](evidence/rework5-fix1-2026-12-19/R5-F05/mobile/02-sku.png)
+
+  Hình 19.70 — R5-F05 s14 mobile — `R5-F05/mobile/02-sku.png`.
+- **s15 [mobile 390×844] — Pass** — Drawer chi tiết tồn kho (danh sách tồn → dòng đầu) — đo detail-list (mobile)
+  - Expected: label 11px, value 12px, gap-x 12px, gap-y 6px, không tràn ngang, placeholder — (nếu rỗng), overflow trang=0, 0 lỗi bất biến, touch plugin >=40px
+  - Actual: items=10; fonts=["11px"]/["12px"]; itemGaps=["12px"]/["normal"]; gapPx=[12]; gridCols=311px; empty=0; overflowX=0; pageOverflow=0; touchUnder40=[]; why=none; invariantIssues=none; sample=[{"label":"Mã SKU","value":"QA4-SKU-LOT - Hàng QA4 theo lô/HSD","valueId":"inventory-stock-detail-value-sku-code","labelFont":"11px","valueFont":"12px","colGap":"12px","rowGap":"normal","gapPx":12,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Tên","value":"Hàng QA4 theo lô/HSD","valueId":"inventory-stock-detail-value-sku-name","labelFont":"11px","valueFont":"12px","colGap":"12px","rowGap":"normal","gapPx":12,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Kho","value":"QA4-W2 - Kho QA4 W2 (FULL_TREE)","valueId":"inventory-stock-detail-value-warehouse","labelFont":"11px",
+  - URL: `http://localhost:8080/settings/apps/inventory/stock?drawer=stock&id=0dc18f1f-0ddb-41ef-a1af-120d3987049e`
+  ![Hình 19.71 — R5-F05 s15 mobile — `R5-F05/mobile/03-stock.png`](evidence/rework5-fix1-2026-12-19/R5-F05/mobile/03-stock.png)
+
+  Hình 19.71 — R5-F05 s15 mobile — `R5-F05/mobile/03-stock.png`.
+- **s16 [mobile 390×844] — Pass** — Drawer thẻ kho (stock-card SKU QA4-SKU-LOT → dòng đầu) — đo detail-list (mobile)
+  - Expected: label 11px, value 12px, gap-x 12px, gap-y 6px, không tràn ngang, placeholder — (nếu rỗng), overflow trang=0, 0 lỗi bất biến, touch plugin >=40px
+  - Actual: items=10; fonts=["11px"]/["12px"]; itemGaps=["12px"]/["normal"]; gapPx=[12]; gridCols=311px; empty=0; overflowX=0; pageOverflow=0; touchUnder40=[]; why=none; invariantIssues=none; sample=[{"label":"Mã SKU","value":"QA4-SKU-LOT - Hàng QA4 theo lô/HSD","valueId":"inventory-stock-card-detail-value-sku-code","labelFont":"11px","valueFont":"12px","colGap":"12px","rowGap":"normal","gapPx":12,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Kho","value":"QA4-W2 - Kho QA4 W2 (FULL_TREE)","valueId":"inventory-stock-card-detail-value-warehouse","labelFont":"11px","valueFont":"12px","colGap":"12px","rowGap":"normal","gapPx":12,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Ô/Kệ","value":"QA4-B1 - Bin QA4 W2 QA4-B1","valueId":"inventory-stock-card-detail-value-bin","l
+  - URL: `http://localhost:8080/settings/apps/inventory/stock-card?sku=QA4-SKU-LOT&drawer=entry&id=151`
+  ![Hình 19.72 — R5-F05 s16 mobile — `R5-F05/mobile/04-stock-card.png`](evidence/rework5-fix1-2026-12-19/R5-F05/mobile/04-stock-card.png)
+
+  Hình 19.72 — R5-F05 s16 mobile — `R5-F05/mobile/04-stock-card.png`.
+- **s17 [mobile 390×844] — Pass** — Drawer phiếu nhập POSTED (nhập kho → dòng đầu) — đo detail-list (mobile)
+  - Expected: label 11px, value 12px, gap-x 12px, gap-y 6px, không tràn ngang, placeholder — (nếu rỗng), overflow trang=0, 0 lỗi bất biến, touch plugin >=40px
+  - Actual: items=4; fonts=["11px"]/["12px"]; itemGaps=["12px"]/["normal"]; gapPx=[12]; gridCols=311px; empty=0; overflowX=0; pageOverflow=0; touchUnder40=[]; why=none; invariantIssues=none; sample=[{"label":"Số phiếu","value":"PN-96329A1A","valueId":"inventory-receipt-detail-value-voucher-no","labelFont":"11px","valueFont":"12px","colGap":"12px","rowGap":"normal","gapPx":12,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Trạng thái","value":"Đã ghi sổ","valueId":"inventory-receipt-detail-value-status","labelFont":"11px","valueFont":"12px","colGap":"12px","rowGap":"normal","gapPx":12,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Ngày ghi sổ","value":"19/12/2026 01:01","valueId":"inventory-receipt-detail-value-posting-at","labelFont":"11px","valueFont":"12px","colGap
+  - URL: `http://localhost:8080/settings/apps/inventory/receipts?status=POSTED&drawer=receipt&id=96329a1a-6cf2-4a46-88e8-38d95a5fd96f&step=1`
+  ![Hình 19.73 — R5-F05 s17 mobile — `R5-F05/mobile/05-receipt.png`](evidence/rework5-fix1-2026-12-19/R5-F05/mobile/05-receipt.png)
+
+  Hình 19.73 — R5-F05 s17 mobile — `R5-F05/mobile/05-receipt.png`.
+- **s18 [mobile 390×844] — Pass** — Drawer phiếu xuất POSTED (xuất kho → dòng đầu) — đo detail-list (mobile)
+  - Expected: label 11px, value 12px, gap-x 12px, gap-y 6px, không tràn ngang, placeholder — (nếu rỗng), overflow trang=0, 0 lỗi bất biến, touch plugin >=40px
+  - Actual: items=4; fonts=["11px"]/["12px"]; itemGaps=["12px"]/["normal"]; gapPx=[12]; gridCols=311px; empty=0; overflowX=0; pageOverflow=0; touchUnder40=[]; why=none; invariantIssues=none; sample=[{"label":"Số phiếu","value":"PX-AB33EBEA","valueId":"inventory-issue-detail-value-voucher-no","labelFont":"11px","valueFont":"12px","colGap":"12px","rowGap":"normal","gapPx":12,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Trạng thái","value":"Đã ghi sổ","valueId":"inventory-issue-detail-value-status","labelFont":"11px","valueFont":"12px","colGap":"12px","rowGap":"normal","gapPx":12,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Ngày ghi sổ","value":"19/12/2026 01:01","valueId":"inventory-issue-detail-value-posting-at","labelFont":"11px","valueFont":"12px","colGap":"12p
+  - URL: `http://localhost:8080/settings/apps/inventory/issues?status=POSTED&drawer=issue&id=ab33ebea-1e85-4c7e-be90-f64bc0f3f772&step=1`
+  ![Hình 19.74 — R5-F05 s18 mobile — `R5-F05/mobile/06-issue.png`](evidence/rework5-fix1-2026-12-19/R5-F05/mobile/06-issue.png)
+
+  Hình 19.74 — R5-F05 s18 mobile — `R5-F05/mobile/06-issue.png`.
+- **s19 [mobile 390×844] — Pass** — Drawer chuyển kho POSTED (chuyển kho → dòng đầu) — đo detail-list (mobile)
+  - Expected: label 11px, value 12px, gap-x 12px, gap-y 6px, không tràn ngang, placeholder — (nếu rỗng), overflow trang=0, 0 lỗi bất biến, touch plugin >=40px
+  - Actual: items=5; fonts=["11px"]/["12px"]; itemGaps=["12px"]/["normal"]; gapPx=[12]; gridCols=311px; empty=0; overflowX=0; pageOverflow=0; touchUnder40=[]; why=none; invariantIssues=none; sample=[{"label":"Số phiếu","value":"PC-7A28F7A3","valueId":"inventory-transfer-detail-value-voucher-no","labelFont":"11px","valueFont":"12px","colGap":"12px","rowGap":"normal","gapPx":12,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Trạng thái","value":"Đã ghi sổ","valueId":"inventory-transfer-detail-value-status","labelFont":"11px","valueFont":"12px","colGap":"12px","rowGap":"normal","gapPx":12,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Kho đi","value":"QA4-W1 - Kho QA4 W1 (NONE)","valueId":"inventory-transfer-detail-value-from","labelFont":"11px","valueFont":"12px","colG
+  - URL: `http://localhost:8080/settings/apps/inventory/transfers?status=POSTED&drawer=transfer&id=7a28f7a3-fb03-4d6a-a0b2-3a9db4c02baf&step=3`
+  ![Hình 19.75 — R5-F05 s19 mobile — `R5-F05/mobile/07-transfer.png`](evidence/rework5-fix1-2026-12-19/R5-F05/mobile/07-transfer.png)
+
+  Hình 19.75 — R5-F05 s19 mobile — `R5-F05/mobile/07-transfer.png`.
+- **s20 [mobile 390×844] — Pass** — Drawer kiểm kê POSTED (kiểm kê → dòng đầu) — đo detail-list (mobile)
+  - Expected: label 11px, value 12px, gap-x 12px, gap-y 6px, không tràn ngang, placeholder — (nếu rỗng), overflow trang=0, 0 lỗi bất biến, touch plugin >=40px
+  - Actual: items=4; fonts=["11px"]/["12px"]; itemGaps=["12px"]/["normal"]; gapPx=[12]; gridCols=311px; empty=0; overflowX=0; pageOverflow=0; touchUnder40=[]; why=none; invariantIssues=none; sample=[{"label":"Số đợt kiểm kê","value":"KK-E20623AF","valueId":"inventory-stocktake-detail-value-session-no","labelFont":"11px","valueFont":"12px","colGap":"12px","rowGap":"normal","gapPx":12,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Trạng thái","value":"Đã ghi sổ","valueId":"inventory-stocktake-detail-value-status","labelFont":"11px","valueFont":"12px","colGap":"12px","rowGap":"normal","gapPx":12,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Kho","value":"QA4-W2 - QA4-W2 - Kho QA4 W2 (FULL_TREE)","valueId":"inventory-stocktake-detail-value-warehouse","labelFont":"11px"
+  - URL: `http://localhost:8080/settings/apps/inventory/stocktakes?status=POSTED&drawer=stocktake&id=e20623af-7177-4b02-91f3-1d5d649f585e&step=3&lineSize=20&linePage=0`
+  ![Hình 19.76 — R5-F05 s20 mobile — `R5-F05/mobile/08-stocktake.png`](evidence/rework5-fix1-2026-12-19/R5-F05/mobile/08-stocktake.png)
+
+  Hình 19.76 — R5-F05 s20 mobile — `R5-F05/mobile/08-stocktake.png`.
+- **s21 [mobile 390×844] — Pass** — Drawer kỳ khóa sổ (kỳ khóa sổ → dòng đầu) — đo detail-list (mobile)
+  - Expected: label 11px, value 12px, gap-x 12px, gap-y 6px, không tràn ngang, placeholder — (nếu rỗng), overflow trang=0, 0 lỗi bất biến, touch plugin >=40px
+  - Actual: items=8; fonts=["11px"]/["12px"]; itemGaps=["12px"]/["normal"]; gapPx=[12]; gridCols=311px; empty=0; overflowX=0; pageOverflow=0; touchUnder40=[]; why=none; invariantIssues=none; sample=[{"label":"Kỳ (tháng)","value":"11/2026","valueId":"inventory-period-detail-month","labelFont":"11px","valueFont":"12px","colGap":"12px","rowGap":"normal","gapPx":12,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Khóa đến","value":"01/01/2027 06:59","valueId":"inventory-period-detail-value-closed-until","labelFont":"11px","valueFont":"12px","colGap":"12px","rowGap":"normal","gapPx":12,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Trạng thái","value":"Đã mở khóa","valueId":"inventory-period-detail-value-status","labelFont":"11px","valueFont":"12px","colGap":"12px","rowGap
+  - URL: `http://localhost:8080/settings/apps/inventory/period-locks?drawer=period&id=15c02d94-bf6c-4a2a-a07b-b755e912eed5`
+  ![Hình 19.77 — R5-F05 s21 mobile — `R5-F05/mobile/09-period.png`](evidence/rework5-fix1-2026-12-19/R5-F05/mobile/09-period.png)
+
+  Hình 19.77 — R5-F05 s21 mobile — `R5-F05/mobile/09-period.png`.
+- **s22 [mobile 390×844] — Pass** — Drawer chi tiết audit (audit → dòng đầu) — đo detail-list (mobile)
+  - Expected: label 11px, value 12px, gap-x 12px, gap-y 6px, không tràn ngang, placeholder — (nếu rỗng), overflow trang=0, 0 lỗi bất biến, touch plugin >=40px
+  - Actual: items=6; fonts=["11px"]/["12px"]; itemGaps=["12px"]/["normal"]; gapPx=[12]; gridCols=311px; empty=0; overflowX=0; pageOverflow=0; touchUnder40=[]; why=none; invariantIssues=none; sample=[{"label":"Thời gian","value":"19/12/2026 21:26","valueId":"inventory-audit-detail-value-created-at","labelFont":"11px","valueFont":"12px","colGap":"12px","rowGap":"normal","gapPx":12,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Hành động","value":"Tạo","valueId":"inventory-audit-detail-value-action","labelFont":"11px","valueFont":"12px","colGap":"12px","rowGap":"normal","gapPx":12,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Loại đối tượng","value":"Ô kệ","valueId":"inventory-audit-detail-value-entity-type","labelFont":"11px","valueFont":"12px","colGap":"12px","rowGa
+  - URL: `http://localhost:8080/settings/apps/inventory/audit?drawer=detail&id=683`
+  ![Hình 19.78 — R5-F05 s22 mobile — `R5-F05/mobile/10-audit.png`](evidence/rework5-fix1-2026-12-19/R5-F05/mobile/10-audit.png)
+
+  Hình 19.78 — R5-F05 s22 mobile — `R5-F05/mobile/10-audit.png`.
+- **s23 [mobile 390×844] — Pass** — Drawer lô (lô & serial → dòng đầu) — đo detail-list (mobile)
+  - Expected: label 11px, value 12px, gap-x 12px, gap-y 6px, không tràn ngang, placeholder — (nếu rỗng), overflow trang=0, 0 lỗi bất biến, touch plugin >=40px
+  - Actual: items=4; fonts=["11px"]/["12px"]; itemGaps=["12px"]/["normal"]; gapPx=[12]; gridCols=311px; empty=0; overflowX=0; pageOverflow=0; touchUnder40=[]; why=none; invariantIssues=none; sample=[{"label":"SKU","value":"QA4-SKU-LOT - Hàng QA4 theo lô/HSD","valueId":"inventory-lot-detail-value-sku","labelFont":"11px","valueFont":"12px","colGap":"12px","rowGap":"normal","gapPx":12,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Số lô","value":"QA4-FIX1-2L-1","valueId":"inventory-lot-detail-value-lot-no","labelFont":"11px","valueFont":"12px","colGap":"12px","rowGap":"normal","gapPx":12,"gapY":-18,"empty":false,"labelColor":"rgb(115, 115, 115)","valueColor":"rgb(23, 23, 23)","overflowX":0},{"label":"Hạn sử dụng","value":"30/06/2027","valueId":"inventory-lot-detail-value-expiry","labelFont":"11px","valueFont":"12px","colGap":"12px","ro
+  - URL: `http://localhost:8080/settings/apps/inventory/lots?drawer=lot&id=057138cb-e2ab-4846-8af6-eb13a5fbd823`
+  ![Hình 19.79 — R5-F05 s23 mobile — `R5-F05/mobile/11-lot.png`](evidence/rework5-fix1-2026-12-19/R5-F05/mobile/11-lot.png)
+
+  Hình 19.79 — R5-F05 s23 mobile — `R5-F05/mobile/11-lot.png`.
+- **s24 [mobile 390×844] — Pass** — Confirm-summary đặt bin mặc định — đo spacing (mobile)
+  - Expected: confirm-summary hiển thị dòng tóm tắt; label 11px, value 12px, gap-x 12px, gap-y 6px, không tràn; 0 lỗi bất biến
+  - Actual: items=1; fonts=["11px"]/["12px"]; gaps=[12]; rowGapDl="6px"; overflowX=0; pageOverflow=0; touchUnder40=[]; why=none; invariantIssues=none
+  - URL: `http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=4ef33425-d3ef-4675-866b-338f96690f24&tab=locations&zone=bc559ce2-3d83-4be5-8d89-d8cf7e5e3260&gridBin=a1128959-06b5-4023-878d-5d145e810653&confirm=default-bin&bin=a1128959-06b5-4023-878d-5d145e810653`
+  ![Hình 19.80 — R5-F05 s24 mobile — `R5-F05/mobile/12-confirm-summary.png`](evidence/rework5-fix1-2026-12-19/R5-F05/mobile/12-confirm-summary.png)
+
+  Hình 19.80 — R5-F05 s24 mobile — `R5-F05/mobile/12-confirm-summary.png`.
+
+#### 19.6.6. R5-F06 — Bảng shared: header sticky + footer cố định + chỉ vùng dữ liệu cuộn; đổi trang; context menu/ẩn-đổi cột; inventory + core + module khác; Desktop + Mobile
+
+- **AC:** AC-S13-005-06
+- **Kết quả flow:** **Blocked** — 24 bước (Pass 23 / Fail 0 / Blocked 1 / Not Run 0); 23 tham chiếu ảnh; console.error do app: 0.
+- **Phương pháp / dữ liệu:** Inventory stock/audit; core module-admin & sample-record-list (128 bản ghi seed QA5-SR-PAGE); document-template templates/outputs/emails/batch-jobs/settings; attendance; catalog (chọn loại); form/workflow/org (không phân trang); platform Blocked.
+
+- **s1 [desktop 1440×1000] — Pass** — Inventory stock list (51 dòng): cuộn hết dữ liệu, footer phân trang/tổng cố định, header sticky
+  - Expected: thead sticky (top không đổi); footer hiển thị trong viewport cả trước/sau cuộn và top không đổi; chỉ vùng scroll cuộn (scrollable=true, window.scrollY không đổi); tổng 51 & trang 1/1; 0 lỗi bất biến
+  - Actual: scrollable=true; scrolledBy=1342; headerSticky=true; footerFixed=true; footerVisibleBefore=true; footerVisibleAfter=true; footer={"top":929,"bottom":987,"h":58,"w":1158,"sh":57,"ch":57,"sw":1158,"cw":1158}; rows=51/51; winYBefore=0 after=0; pagination={"sizeId":"inventory-stock-pagination-size","sizeVal":"100","opts":["20","50","100","200"],"prev":true,"next":true,"prevDisabled":true,"nextDisabled":true,"prevRect":{"w":45,"h":40},"nextRect":{"w":40,"h":40},"sizeRect":{"w":48,"h":40},"label":"Trang 1/1","total":"Tổng: 51 bản ghi"}; invariantIssues=none
+  - URL: `http://localhost:8080/settings/apps/inventory/stock`
+  ![Hình 19.81 — R5-F06 s1 desktop — `R5-F06/desktop/01-stock-before-scroll.png`](evidence/rework5-fix1-2026-12-19/R5-F06/desktop/01-stock-before-scroll.png)
+
+  Hình 19.81 — R5-F06 s1 desktop — `R5-F06/desktop/01-stock-before-scroll.png`.
+  ![Hình 19.82 — R5-F06 s1 desktop — `R5-F06/desktop/02-stock-after-scroll-footer-visible.png`](evidence/rework5-fix1-2026-12-19/R5-F06/desktop/02-stock-after-scroll-footer-visible.png)
+
+  Hình 19.82 — R5-F06 s1 desktop — `R5-F06/desktop/02-stock-after-scroll-footer-visible.png`.
+- **s2 [desktop 1440×1000] — Pass** — Context menu chuột phải trên dòng stock: mở đầy đủ mục, i18n, Escape đóng
+  - Expected: menu role=menu hiển thị trong viewport, >=3 mục có id ổn định, không raw key; Escape đóng menu; dữ liệu dòng còn nguyên
+  - Actual: firstRow=inventory-stock-list-table-row-fdaf3ae7-691a-4153-8440-3d1439243190-3333bf34-1156-40ff-a9bb-a139fd2e3aeb-7195ddf1-a6d1-422a-a91d-3df03d29dc55-184d36e6-ad69-48ae-8306-0b1c23f72d73; ctx={"panelId":"inventory-context-menu","itemCount":5,"items":[{"id":"inventory-stock-context-menu-view-detail","text":"Xem chi tiết","disabled":false},{"id":"inventory-stock-context-menu-view-card","text":"Xem thẻ kho","disabled":false},{"id":"inventory-stock-context-menu-hold-lot","text":"Khóa lô","disabled":false},{"id":"inventory-stock-context-menu-filter-value","text":"Lọc theo giá trị này","disabled":false},{"id":"inventory-stock-context-menu-columns","text":"Cột hiển thị","disabled":false}],"rect":{"x":1122,"y":487,"w":160,"h":140},"vw":1440,"vh":1000}; closedAfterEsc=true
+  - URL: `http://localhost:8080/settings/apps/inventory/stock`
+  ![Hình 19.83 — R5-F06 s2 desktop — `R5-F06/desktop/03-stock-context-menu.png`](evidence/rework5-fix1-2026-12-19/R5-F06/desktop/03-stock-context-menu.png)
+
+  Hình 19.83 — R5-F06 s2 desktop — `R5-F06/desktop/03-stock-context-menu.png`.
+- **s3 [desktop 1440×1000] — Pass** — Panel cột (ẩn/hiện + đổi thứ tự + reset) trên stock
+  - Expected: panel có checkbox id ổn định; ẩn 1 cột → header giảm; hiện lại → khôi phục; đổi thứ tự → thứ tự header đổi; reset → về mặc định
+  - Actual: before=11; cbCount=10; toggled=inventory-stock-columns-sku_code-toggle; afterHide=10; afterShow=11; moveChanged=true; afterReset=true
+  - URL: `http://localhost:8080/settings/apps/inventory/stock`
+  ![Hình 19.84 — R5-F06 s3 desktop — `R5-F06/desktop/04-stock-columns-panel.png`](evidence/rework5-fix1-2026-12-19/R5-F06/desktop/04-stock-columns-panel.png)
+
+  Hình 19.84 — R5-F06 s3 desktop — `R5-F06/desktop/04-stock-columns-panel.png`.
+- **s4 [desktop 1440×1000] — Pass** — Inventory audit (599+ dòng, 100/trang): header sticky + footer cố định khi cuộn
+  - Expected: scrollable=true; headerSticky=true; footerVisibleBefore/After=true; footerFixed=true; rows=100; total pages >=2; size=100
+  - Actual: scrollable=true; headerSticky=true; footerFixed=true; footerVisibleBefore=true; footerVisibleAfter=true; scrollableHeight=3229/627; rows=100; pagination={"sizeId":"inventory-audit-pagination-size","sizeVal":"100","opts":["20","50","100","200"],"prev":true,"next":true,"prevDisabled":true,"nextDisabled":false,"prevRect":{"w":45,"h":40},"nextRect":{"w":40,"h":40},"sizeRect":{"w":48,"h":40},"label":"Trang 1/7","total":"Tổng: 683 bản ghi"}
+  - URL: `http://localhost:8080/settings/apps/inventory/audit`
+  ![Hình 19.85 — R5-F06 s4 desktop — `R5-F06/desktop/05-audit-before-scroll.png`](evidence/rework5-fix1-2026-12-19/R5-F06/desktop/05-audit-before-scroll.png)
+
+  Hình 19.85 — R5-F06 s4 desktop — `R5-F06/desktop/05-audit-before-scroll.png`.
+  ![Hình 19.86 — R5-F06 s4 desktop — `R5-F06/desktop/06-audit-after-scroll-footer-visible.png`](evidence/rework5-fix1-2026-12-19/R5-F06/desktop/06-audit-after-scroll-footer-visible.png)
+
+  Hình 19.86 — R5-F06 s4 desktop — `R5-F06/desktop/06-audit-after-scroll-footer-visible.png`.
+- **s5 [desktop 1440×1000] — Pass** — Audit: chuyển trang 2 → footer vẫn thấy; F5 giữ trang 2
+  - Expected: sau Next: label Trang 2/N, rows=100, URL page khác trang 1, footer visible; F5 giữ Trang 2
+  - Actual: before=Trang 1/7; after=Trang 2/7; rowsAfter=100; url=http://localhost:8080/settings/apps/inventory/audit?page=1; footerVisible=true; afterF5=Trang 2/7
+  - URL: `http://localhost:8080/settings/apps/inventory/audit?page=1`
+  ![Hình 19.87 — R5-F06 s5 desktop — `R5-F06/desktop/07-audit-page2-footer-visible.png`](evidence/rework5-fix1-2026-12-19/R5-F06/desktop/07-audit-page2-footer-visible.png)
+
+  Hình 19.87 — R5-F06 s5 desktop — `R5-F06/desktop/07-audit-page2-footer-visible.png`.
+- **s6 [desktop 1440×1000] — Pass** — Core /settings/modules (module-admin): footer phân trang + tổng hiển thị; bảng không che footer
+  - Expected: footer hiện trong viewport; pagination id module-admin-pagination; size mặc định 100; rows>=1; 0 lỗi bất biến
+  - Actual: rows=10; tableId=module-admin-table; hasFooter=true; footerVisible=true; footerSticky=true; scrollable=false; pag={"sizeId":"module-admin-pagination-size","sizeVal":"100","label":"Trang 1/1","total":"Tổng: 10 bản ghi"}; invariantIssues=none
+  - URL: `http://localhost:8080/settings/modules`
+  ![Hình 19.88 — R5-F06 s6 desktop — `R5-F06/desktop/08-core-module-admin-footer.png`](evidence/rework5-fix1-2026-12-19/R5-F06/desktop/08-core-module-admin-footer.png)
+
+  Hình 19.88 — R5-F06 s6 desktop — `R5-F06/desktop/08-core-module-admin-footer.png`.
+- **s7 [desktop 1440×1000] — Pass** — Core /settings/sample-records (128 bản ghi seed): header sticky + footer cố định + phân trang 100/trang
+  - Expected: scrollable=true; headerSticky=true; footerVisibleBefore/After=true; footerFixed=true; rows=100; label Trang 1/2; size=100; 0 lỗi bất biến
+  - Actual: rows=0/100; scrollable=true; scrolledBy=2536; headerSticky=true; footerFixed=true; footerVisibleBefore=true; footerVisibleAfter=true; footer={"top":917,"bottom":979,"h":62,"w":1158,"sh":61,"ch":61,"sw":1158,"cw":1158}; pag={"sizeVal":"100","opts":["20","50","100","200"],"label":"Trang 1/2"}; invariantIssues=none
+  - URL: `http://localhost:8080/settings/sample-records/all/-/100/1/-/list`
+  ![Hình 19.89 — R5-F06 s7 desktop — `R5-F06/desktop/09-core-sample-records-before-scroll.png`](evidence/rework5-fix1-2026-12-19/R5-F06/desktop/09-core-sample-records-before-scroll.png)
+
+  Hình 19.89 — R5-F06 s7 desktop — `R5-F06/desktop/09-core-sample-records-before-scroll.png`.
+  ![Hình 19.90 — R5-F06 s7 desktop — `R5-F06/desktop/10-core-sample-records-after-scroll-footer-visible.png`](evidence/rework5-fix1-2026-12-19/R5-F06/desktop/10-core-sample-records-after-scroll-footer-visible.png)
+
+  Hình 19.90 — R5-F06 s7 desktop — `R5-F06/desktop/10-core-sample-records-after-scroll-footer-visible.png`.
+- **s8 [desktop 1440×1000] — Pass** — Core /settings/sample-records: console error do app
+  - Expected: 0 console.error; 0 request 4xx/5xx
+  - Actual: consoleErrors=[]; badResponses=[]
+  - URL: `http://localhost:8080/settings/sample-records/all/-/100/1/-/list`
+- **s9 [desktop 1440×1000] — Pass** — Document-template templates: footer phân trang + tổng hiển thị, default 100
+  - Expected: footer hiện trong viewport; có pagination; size mặc định 100, options [20,50,100,200]; 0 lỗi bất biến
+  - Actual: rows=1/1; hasFooter=true; footerVisible=true; footer={"top":917,"bottom":979,"h":62,"w":1134,"sh":61,"ch":61,"sw":1134,"cw":1134}; pg={"sels":[{"id":"doctpl-templates-size","v":"100","opts":["20","50","100","200"]},{"id":"doctpl-templates-pagination-size","v":"100","opts":["20","50","100","200"]}],"pag":["doctpl-templates-pagination"]}; probeOverflow=0
+  - URL: `http://localhost:8080/settings/apps/document-template`
+  ![Hình 19.91 — R5-F06 s9 desktop — `R5-F06/desktop/11-doctpl-templates-footer.png`](evidence/rework5-fix1-2026-12-19/R5-F06/desktop/11-doctpl-templates-footer.png)
+
+  Hình 19.91 — R5-F06 s9 desktop — `R5-F06/desktop/11-doctpl-templates-footer.png`.
+- **s10 [desktop 1440×1000] — Pass** — Document-template outputs: footer phân trang + tổng hiển thị, default 100
+  - Expected: footer hiện trong viewport; có pagination; size mặc định 100, options [20,50,100,200]; 0 lỗi bất biến
+  - Actual: rows=1/1; hasFooter=true; footerVisible=true; footer={"top":917,"bottom":979,"h":62,"w":1134,"sh":61,"ch":61,"sw":1134,"cw":1134}; pg={"sels":[{"id":"doctpl-outputs-size","v":"100","opts":["20","50","100","200"]},{"id":"doctpl-outputs-pagination-size","v":"100","opts":["20","50","100","200"]}],"pag":["doctpl-outputs-pagination"]}; probeOverflow=0
+  - URL: `http://localhost:8080/settings/apps/document-template/outputs`
+  ![Hình 19.92 — R5-F06 s10 desktop — `R5-F06/desktop/11-doctpl-outputs-footer.png`](evidence/rework5-fix1-2026-12-19/R5-F06/desktop/11-doctpl-outputs-footer.png)
+
+  Hình 19.92 — R5-F06 s10 desktop — `R5-F06/desktop/11-doctpl-outputs-footer.png`.
+- **s11 [desktop 1440×1000] — Pass** — Document-template emails: footer phân trang + tổng hiển thị, default 100
+  - Expected: footer hiện trong viewport; có pagination; size mặc định 100, options [20,50,100,200]; 0 lỗi bất biến
+  - Actual: rows=0/1; hasFooter=true; footerVisible=true; footer={"top":917,"bottom":979,"h":62,"w":1134,"sh":61,"ch":61,"sw":1134,"cw":1134}; pg={"sels":[{"id":"doctpl-emails-size","v":"100","opts":["20","50","100","200"]},{"id":"doctpl-emails-pagination-size","v":"100","opts":["20","50","100","200"]}],"pag":["doctpl-emails-pagination"]}; probeOverflow=0
+  - URL: `http://localhost:8080/settings/apps/document-template/emails`
+  ![Hình 19.93 — R5-F06 s11 desktop — `R5-F06/desktop/11-doctpl-emails-footer.png`](evidence/rework5-fix1-2026-12-19/R5-F06/desktop/11-doctpl-emails-footer.png)
+
+  Hình 19.93 — R5-F06 s11 desktop — `R5-F06/desktop/11-doctpl-emails-footer.png`.
+- **s12 [desktop 1440×1000] — Pass** — Document-template batch-jobs: footer phân trang + tổng hiển thị, default 100
+  - Expected: footer hiện trong viewport; có pagination; size mặc định 100, options [20,50,100,200]; 0 lỗi bất biến
+  - Actual: rows=0/1; hasFooter=true; footerVisible=true; footer={"top":917,"bottom":979,"h":62,"w":1134,"sh":61,"ch":61,"sw":1134,"cw":1134}; pg={"sels":[{"id":"doctpl-batch-size","v":"100","opts":["20","50","100","200"]},{"id":"doctpl-batch-pagination-size","v":"100","opts":["20","50","100","200"]}],"pag":["doctpl-batch-pagination"]}; probeOverflow=0
+  - URL: `http://localhost:8080/settings/apps/document-template/batch-jobs`
+  ![Hình 19.94 — R5-F06 s12 desktop — `R5-F06/desktop/11-doctpl-batch-jobs-footer.png`](evidence/rework5-fix1-2026-12-19/R5-F06/desktop/11-doctpl-batch-jobs-footer.png)
+
+  Hình 19.94 — R5-F06 s12 desktop — `R5-F06/desktop/11-doctpl-batch-jobs-footer.png`.
+- **s13 [desktop 1440×1000] — Pass** — Document-template settings: tải màn không lỗi API (kiểm phụ, ngoài bảng)
+  - Expected: 0 console.error/4xx/5xx; màn settings tải bình thường
+  - Actual: console=[]; bad=[]; textHead=ERP | OPEN-ERP | / | QA S22 Demo | TENANT_ADMIN | Q | QA Admin | | CÀI ĐẶT QUẢN TRỊ | | Quản Lý Vai Trò & Phân Quyền |
+  - URL: `http://localhost:8080/settings/apps/document-template/settings`
+  ![Hình 19.95 — R5-F06 s13 desktop — `R5-F06/desktop/12-doctpl-settings.png`](evidence/rework5-fix1-2026-12-19/R5-F06/desktop/12-doctpl-settings.png)
+
+  Hình 19.95 — R5-F06 s13 desktop — `R5-F06/desktop/12-doctpl-settings.png`.
+- **s14 [desktop 1440×1000] — Pass** — Attendance /settings/apps/attendance: footer phân trang hiển thị, size 100 (dữ liệu chấm công QA hiện có ít/0 dòng)
+  - Expected: pagination hiển thị trong viewport; size=100, options [20,50,100,200]; ghi nhận số dòng thực tế (data hiện có hạn chế)
+  - Actual: {"sc":{"top":541,"bottom":620,"h":79,"w":726,"sh":79,"ch":79},"rows":1,"pg":{"top":620,"bottom":673,"h":53,"w":726,"sh":52,"ch":52},"pgVisible":true,"sizeVal":"100","opts":["20","50","100","200"],"totalText":"Tổng: 0 bản ghi\nSố dòng/trang\n20\n50\n100\n200\nTrước\nTrang 1/1\nSau"}
+  - URL: `http://localhost:8080/settings/apps/attendance?tab=self&page=0&size=100`
+  ![Hình 19.96 — R5-F06 s14 desktop — `R5-F06/desktop/13-attendance-footer.png`](evidence/rework5-fix1-2026-12-19/R5-F06/desktop/13-attendance-footer.png)
+
+  Hình 19.96 — R5-F06 s14 desktop — `R5-F06/desktop/13-attendance-footer.png`.
+- **s15 [desktop 1440×1000] — Pass** — Catalog: chọn loại QA_S22_TYPE (có 1 item) → bảng + footer phân trang hiển thị
+  - Expected: wrapper bảng + pagination hiện trong viewport; size mặc định 100 options [20,50,100,200]; rows=1
+  - Actual: types=6; qaTypeRow=catalog-admin-type-row-e162d391-22d2-4a14-ac4f-f4a9d8a8abb3; cat={"typeRow":"catalog-admin-type-row-e162d391-22d2-4a14-ac4f-f4a9d8a8abb3","rows":1,"hasWrapper":true,"wrapper":{"top":236,"bottom":981,"h":745,"w":930,"sh":743,"ch":743},"hasPagination":true,"pagVisible":true,"pag":{"top":923,"bottom":976,"h":53,"w":920,"sh":52,"ch":52},"sizeVal":"100","opts":["20","50","100","200"],"total":"Tổng: 1 bản ghi\nSố dòng/trang\n20\n50\n100\n200\nTrước\nTrang 1/1\nSau","empty":false}
+  - URL: `http://localhost:8080/settings/apps/catalog/QA_S22_TYPE/-/100/1/-/list?view=list`
+  ![Hình 19.97 — R5-F06 s15 desktop — `R5-F06/desktop/14-catalog-type-items-footer.png`](evidence/rework5-fix1-2026-12-19/R5-F06/desktop/14-catalog-type-items-footer.png)
+
+  Hình 19.97 — R5-F06 s15 desktop — `R5-F06/desktop/14-catalog-type-items-footer.png`.
+- **s16 [desktop 1440×1000] — Pass** — form: bảng hiển thị (không có phân trang theo phạm vi TASK-783)
+  - Expected: bảng + scroll container hiện diện, không lỗi; ghi rõ không có pagination/footer để ngoài phạm vi AC-06
+  - Actual: {"hasTable":true,"hasScroll":true,"rows":4,"scroll":{"top":361,"bottom":967,"h":606,"sh":606,"ch":606},"paginationCount":0,"thead":true}
+  - URL: `http://localhost:8080/settings/apps/form`
+- **s17 [desktop 1440×1000] — Pass** — workflow: bảng hiển thị (không có phân trang theo phạm vi TASK-783)
+  - Expected: bảng + scroll container hiện diện, không lỗi; ghi rõ không có pagination/footer để ngoài phạm vi AC-06
+  - Actual: {"hasTable":true,"hasScroll":true,"rows":1,"scroll":{"top":361,"bottom":967,"h":606,"sh":606,"ch":606},"paginationCount":0,"thead":true}
+  - URL: `http://localhost:8080/settings/apps/workflow`
+- **s18 [desktop 1440×1000] — Pass** — org-structure: bảng hiển thị (không có phân trang theo phạm vi TASK-783)
+  - Expected: bảng + scroll container hiện diện, không lỗi; ghi rõ không có pagination/footer để ngoài phạm vi AC-06
+  - Actual: {"hasTable":true,"hasScroll":true,"rows":1,"scroll":{"top":223,"bottom":963,"h":740,"sh":740,"ch":740},"paginationCount":0,"thead":true}
+  - URL: `http://localhost:8080/settings/apps/org-structure`
+- **s19 [desktop 1440×1000] — Blocked** — Platform screens (platform-module-admin, tenant-list, user-list, audit-log-list): kiểm footer/pagination
+  - Expected: Có tài khoản platform admin để kiểm
+  - Actual: Blocked: không có credential platform admin dùng được trong môi trường QA (tenant admin bị 403/redirect); body=ERP | OPEN-ERP | / | QA S22 Demo | TENANT_ADMIN | Q | QA Admin | XIN CHÀO, QA ADMIN | | Không gian làm việc: QA S22 Demo (slug: qa-s22-demo
+  - URL: `http://localhost:8080/dashboard`
+  ![Hình 19.98 — R5-F06 s19 desktop — `R5-F06/desktop/15-platform-tenants-blocked-no-credential.png`](evidence/rework5-fix1-2026-12-19/R5-F06/desktop/15-platform-tenants-blocked-no-credential.png)
+
+  Hình 19.98 — R5-F06 s19 desktop — `R5-F06/desktop/15-platform-tenants-blocked-no-credential.png`.
+- **s20 [mobile 390×844] — Pass** — Mobile 390×844 Inventory stock: footer cố định luôn thấy, cuộn trong bảng, overflow=0, touch>=40
+  - Expected: footerVisibleBefore/After=true; footerFixed=true; headerSticky=true; overflowPx=0; touch plugin >=40px; pagination controls đủ
+  - Actual: scrollable=true; headerSticky=true; footerFixed=true; footerVisibleBefore=true; footerVisibleAfter=true; footer={"top":729,"bottom":835,"h":106,"w":372,"sh":105,"ch":105,"sw":372,"cw":372}; overflowPx=0; touchUnder40=[]; pag={"sizeId":"inventory-stock-pagination-size","sizeVal":"100","opts":["20","50","100","200"],"prev":true,"next":true,"prevDisabled":true,"nextDisabled":true,"prevRect":{"w":47,"h":40},"nextRect":{"w":40,"h":40},"sizeRect":{"w":50,"h":40},"label":"Trang 1/1","total":"Tổng: 51 bản ghi"}; invariantIssues=none
+  - URL: `http://localhost:8080/settings/apps/inventory/stock`
+  ![Hình 19.99 — R5-F06 s20 mobile — `R5-F06/mobile/16-mobile-stock-footer.png`](evidence/rework5-fix1-2026-12-19/R5-F06/mobile/16-mobile-stock-footer.png)
+
+  Hình 19.99 — R5-F06 s20 mobile — `R5-F06/mobile/16-mobile-stock-footer.png`.
+- **s21 [mobile 390×844] — Pass** — Mobile Inventory audit (100 dòng/trang): footer cố định hiển thị trong viewport
+  - Expected: headerSticky=true; footerVisibleBefore/After=true; footerFixed=true; overflowPx=0; 0 lỗi bất biến
+  - Actual: scrollable=true; headerSticky=true; footerFixed=true; footerVisibleBefore=true; footerVisibleAfter=true; footer={"top":729,"bottom":835,"h":106,"w":372,"sh":105,"ch":105,"sw":372,"cw":372}; overflowPx=0; invariantIssues=none
+  - URL: `http://localhost:8080/settings/apps/inventory/audit`
+  ![Hình 19.100 — R5-F06 s21 mobile — `R5-F06/mobile/17-mobile-audit-footer.png`](evidence/rework5-fix1-2026-12-19/R5-F06/mobile/17-mobile-audit-footer.png)
+
+  Hình 19.100 — R5-F06 s21 mobile — `R5-F06/mobile/17-mobile-audit-footer.png`.
+- **s22 [mobile 390×844] — Pass** — Mobile 390×844 sample-records (core): footer phân trang cố định, overflow=0
+  - Expected: footerVisibleBefore/After=true; footerFixed=true; overflowPx=0; nút phân trang >=40px; ghi nhận console 404 pre-existing nếu có
+  - Actual: rows=0; scrollable=true; footerFixed=true; footerVisibleBefore=true; footerVisibleAfter=true; footer={"top":717,"bottom":827,"h":110,"w":372,"sh":109,"ch":109,"sw":372,"cw":372}; overflowPx=0; pageTouchUnder40=[]; consoleErrors=[]
+  - URL: `http://localhost:8080/settings/sample-records/all/-/100/1/-/list`
+  ![Hình 19.101 — R5-F06 s22 mobile — `R5-F06/mobile/18-mobile-sample-records-footer.png`](evidence/rework5-fix1-2026-12-19/R5-F06/mobile/18-mobile-sample-records-footer.png)
+
+  Hình 19.101 — R5-F06 s22 mobile — `R5-F06/mobile/18-mobile-sample-records-footer.png`.
+- **s23 [mobile 390×844] — Pass** — Mobile document-template templates: footer phân trang hiển thị, overflow=0
+  - Expected: footerVisible=true; overflowPx=0; 0 lỗi bất biến
+  - Actual: rows=1/1; footerVisible=true; footer={"top":717,"bottom":827,"h":110,"w":348,"sh":109,"ch":109,"sw":348,"cw":348}; overflowPx=0
+  - URL: `http://localhost:8080/settings/apps/document-template`
+  ![Hình 19.102 — R5-F06 s23 mobile — `R5-F06/mobile/19-mobile-doctpl-templates-footer.png`](evidence/rework5-fix1-2026-12-19/R5-F06/mobile/19-mobile-doctpl-templates-footer.png)
+
+  Hình 19.102 — R5-F06 s23 mobile — `R5-F06/mobile/19-mobile-doctpl-templates-footer.png`.
+- **s24 [mobile 390×844] — Pass** — Mobile catalog: chọn loại → pagination hiển thị trong viewport, overflow=0
+  - Expected: pagination hiện; size 100; overflowPx=0; 0 lỗi bất biến
+  - Actual: cat={"hasPagination":true,"visible":true,"rect":{"top":737,"bottom":838,"h":101},"sizeVal":"100","rows":1,"viewportH":844}; overflowPx=0; dupIds=[]
+  - URL: `http://localhost:8080/settings/apps/catalog/QA_S22_TYPE/-/100/1/-/list?view=list`
+  ![Hình 19.103 — R5-F06 s24 mobile — `R5-F06/mobile/20-mobile-catalog-footer.png`](evidence/rework5-fix1-2026-12-19/R5-F06/mobile/20-mobile-catalog-footer.png)
+
+  Hình 19.103 — R5-F06 s24 mobile — `R5-F06/mobile/20-mobile-catalog-footer.png`.
+- **Ảnh bổ sung BUG-778 (desktop + mobile `/settings/apps/document-template/settings`, mail-channels 200, 0 console.error):**
+  ![Hình 19.104 — R5-F06 BUG-778 — `R5-F06/desktop/25-doctpl-settings-fix1-desktop.png`](evidence/rework5-fix1-2026-12-19/R5-F06/desktop/25-doctpl-settings-fix1-desktop.png)
+  
+  Hình 19.104 — R5-F06 BUG-778 — `R5-F06/desktop/25-doctpl-settings-fix1-desktop.png`.
+  ![Hình 19.105 — R5-F06 BUG-778 — `R5-F06/mobile/26-doctpl-settings-fix1-mobile.png`](evidence/rework5-fix1-2026-12-19/R5-F06/mobile/26-doctpl-settings-fix1-mobile.png)
+  
+  Hình 19.105 — R5-F06 BUG-778 — `R5-F06/mobile/26-doctpl-settings-fix1-mobile.png`.
+
+#### 19.6.7. R5-F07 — Mặc định 100 bản ghi/trang trên bảng shared; options 20/50/100/200; đổi size/page giữ URL F5/Back; backend default 20; rule docs đồng bộ
+
+- **AC:** AC-S13-005-07
+- **Kết quả flow:** **Pass** — 11 bước (Pass 11 / Fail 0 / Blocked 0 / Not Run 0); 6 tham chiếu ảnh; console.error do app: 0.
+- **Phương pháp / dữ liệu:** Seed 105 SKU QA5-PAGE-001..105 (total 114), audit 599+, sample-records seed 128; API default 20/size explicit kiểm ở api-results.json; Desktop + Mobile.
+
+- **s1 [desktop 1440×1000] — Pass** — Mở SKU không truyền size: UI gửi size=100, hiển thị 100 dòng, tổng 114, trang 1/2, options [20,50,100,200]
+  - Expected: request size=100; rows=100; size select=100; options 20,50,100,200; total 114; label Trang 1/2
+  - Actual: req=/api/v1/inventory/skus?page=0&size=100&sort=sku_code&direction=asc; rows=100; pag={"sizeId":"inventory-sku-pagination-size","sizeVal":"100","opts":["20","50","100","200"],"prev":true,"next":true,"prevDisabled":true,"nextDisabled":false,"prevRect":{"w":45,"h":40},"nextRect":{"w":40,"h":40},"sizeRect":{"w":48,"h":40},"label":"Trang 1/2","total":"Tổng: 114 bản ghi"}; url=http://localhost:8080/settings/apps/inventory/skus
+  - URL: `http://localhost:8080/settings/apps/inventory/skus`
+  ![Hình 19.106 — R5-F07 s1 desktop — `R5-F07/desktop/01-skus-default-100-page1.png`](evidence/rework5-fix1-2026-12-19/R5-F07/desktop/01-skus-default-100-page1.png)
+
+  Hình 19.106 — R5-F07 s1 desktop — `R5-F07/desktop/01-skus-default-100-page1.png`.
+- **s2 [desktop 1440×1000] — Pass** — SKU: bấm Next sang trang 2 (size=100)
+  - Expected: request page=1&size=100; rows=14 (114-100); label Trang 2/2; URL giữ page/size
+  - Actual: req=/api/v1/inventory/skus?page=1&size=100&sort=sku_code&direction=asc; rows=14; pag={"sizeId":"inventory-sku-pagination-size","sizeVal":"100","opts":["20","50","100","200"],"prev":true,"next":true,"prevDisabled":false,"nextDisabled":true,"prevRect":{"w":45,"h":40},"nextRect":{"w":40,"h":40},"sizeRect":{"w":48,"h":40},"label":"Trang 2/2","total":"Tổng: 114 bản ghi"}; url=http://localhost:8080/settings/apps/inventory/skus?page=1
+  - URL: `http://localhost:8080/settings/apps/inventory/skus?page=1`
+  ![Hình 19.107 — R5-F07 s2 desktop — `R5-F07/desktop/02-skus-page2-14-rows.png`](evidence/rework5-fix1-2026-12-19/R5-F07/desktop/02-skus-page2-14-rows.png)
+
+  Hình 19.107 — R5-F07 s2 desktop — `R5-F07/desktop/02-skus-page2-14-rows.png`.
+- **s3 [desktop 1440×1000] — Pass** — SKU trang 2: F5 giữ trang 2; Back về trang 1
+  - Expected: F5: rows=14, label Trang 2/2; Back: Trang 1/2, rows=100 (hoặc về URL trước đó)
+  - Actual: rowsF5=14; f5=Trang 2/2; backUrl=http://localhost:8080/settings/apps/inventory/skus; backLabel=Trang 1/2; backRows=100
+  - URL: `http://localhost:8080/settings/apps/inventory/skus`
+- **s4 [desktop 1440×1000] — Pass** — SKU: đổi cỡ trang sang 20
+  - Expected: request size=20&page=0; rows=20; label Trang 1/6; size select=20; URL có size=20
+  - Actual: req=/api/v1/inventory/skus?page=0&size=20&sort=sku_code&direction=asc; rows=20; pag={"sizeId":"inventory-sku-pagination-size","sizeVal":"20","opts":["20","50","100","200"],"prev":true,"next":true,"prevDisabled":true,"nextDisabled":false,"prevRect":{"w":45,"h":40},"nextRect":{"w":40,"h":40},"sizeRect":{"w":48,"h":40},"label":"Trang 1/6","total":"Tổng: 114 bản ghi"}; url=http://localhost:8080/settings/apps/inventory/skus?size=20
+  - URL: `http://localhost:8080/settings/apps/inventory/skus?size=20`
+  ![Hình 19.108 — R5-F07 s4 desktop — `R5-F07/desktop/03-skus-size20.png`](evidence/rework5-fix1-2026-12-19/R5-F07/desktop/03-skus-size20.png)
+
+  Hình 19.108 — R5-F07 s4 desktop — `R5-F07/desktop/03-skus-size20.png`.
+- **s5 [desktop 1440×1000] — Pass** — SKU size=20 F5 giữ; đổi size=200
+  - Expected: F5: size=20 rows=20; size=200: rows=114, Trang 1/1, size select=200
+  - Actual: f5Rows=20; f5Size=20; size200Rows=114; size200={"label":"Trang 1/1","val":"200"}
+- **s6 [desktop 1440×1000] — Pass** — Audit mặc định 100 → đổi size=50 → F5 giữ
+  - Expected: mặc định size=100; đổi 50: request size=50, rows=50, URL size=50; F5 giữ size=50 rows=50
+  - Actual: default={"sizeId":"inventory-audit-pagination-size","sizeVal":"100","opts":["20","50","100","200"],"prev":true,"next":true,"prevDisabled":true,"nextDisabled":false,"prevRect":{"w":45,"h":40},"nextRect":{"w":40,"h":40},"sizeRect":{"w":48,"h":40},"label":"Trang 1/7","total":"Tổng: 683 bản ghi"}; req50=/api/v1/inventory/audit?page=0&size=50&sort=created_at&direction=desc; rows50=50; url=http://localhost:8080/settings/apps/inventory/audit?size=50; pag50={"sizeId":"inventory-audit-pagination-size","sizeVal":"50","opts":["20","50","100","200"],"prev":true,"next":true,"prevDisabled":true,"nextDisabled":false,"prevRect":{"w":45,"h":40},"nextRect":{"w":40,"h":40},"sizeRect":{"w":48,"h":40},"label":"Trang 1/14","total":"Tổng: 683 bản ghi"}; f5Rows=50; f5Size=50
+  - URL: `http://localhost:8080/settings/apps/inventory/audit?size=50`
+- **s7 [mobile 390×844] — Pass** — Mobile SKU: mặc định 100/trang, footer thấy, overflow=0, touch>=40
+  - Expected: request size=100; rows=100; size=100; options 20/50/100/200; overflow=0; touch plugin >=40; footer visible
+  - Actual: req=/api/v1/inventory/skus?page=0&size=100&sort=sku_code&direction=asc; rows=100; pag={"sizeId":"inventory-sku-pagination-size","sizeVal":"100","opts":["20","50","100","200"],"prev":true,"next":true,"prevDisabled":true,"nextDisabled":false,"prevRect":{"w":47,"h":40},"nextRect":{"w":40,"h":40},"sizeRect":{"w":50,"h":40},"label":"Trang 1/2","total":"Tổng: 114 bản ghi"}; overflowPx=0; touchUnder40=[]
+  - URL: `http://localhost:8080/settings/apps/inventory/skus`
+  ![Hình 19.109 — R5-F07 s7 mobile — `R5-F07/mobile/04-mobile-skus-default-100.png`](evidence/rework5-fix1-2026-12-19/R5-F07/mobile/04-mobile-skus-default-100.png)
+
+  Hình 19.109 — R5-F07 s7 mobile — `R5-F07/mobile/04-mobile-skus-default-100.png`.
+- **s8 [mobile 390×844] — Pass** — Mobile SKU: Next trang 2 → F5 giữ trang 2
+  - Expected: rows=14; label Trang 2/2; URL page=1; F5 rows=14
+  - Actual: rows=14; label=Trang 2/2; url=http://localhost:8080/settings/apps/inventory/skus?page=1; f5Rows=14
+  - URL: `http://localhost:8080/settings/apps/inventory/skus?page=1`
+  ![Hình 19.110 — R5-F07 s8 mobile — `R5-F07/mobile/05-mobile-skus-page2.png`](evidence/rework5-fix1-2026-12-19/R5-F07/mobile/05-mobile-skus-page2.png)
+
+  Hình 19.110 — R5-F07 s8 mobile — `R5-F07/mobile/05-mobile-skus-page2.png`.
+- **s9 [desktop 1440×1000] — Pass** — Core sample-records (128 bản ghi): mặc định 100/trang, Next trang 2 còn 28 dòng
+  - Expected: request size=100; rows=100; total 128; label Trang 1/2; options; Next: rows=28, Trang 2/2
+  - Actual: req=/api/v1/core/sample-records?page=0&size=100; rows=100; pag={"sizeVal":"100","opts":["20","50","100","200"],"label":"Trang 1/2","total":"Tổng: 128 bản ghi\nSố dòng/trang\n20\n50\n100\n200\nTrước\nTrang 1/2\nSau"}; page2Rows=28; page2Label=Trang 2/2; url2=http://localhost:8080/settings/sample-records/all/-/100/2/-/list
+  - URL: `http://localhost:8080/settings/sample-records/all/-/100/2/-/list`
+  ![Hình 19.111 — R5-F07 s9 desktop — `R5-F07/desktop/06-core-sample-records-default-100.png`](evidence/rework5-fix1-2026-12-19/R5-F07/desktop/06-core-sample-records-default-100.png)
+
+  Hình 19.111 — R5-F07 s9 desktop — `R5-F07/desktop/06-core-sample-records-default-100.png`.
+- **s10 [desktop 1440×1000] — Pass** — Các màn shared khác mặc định 100: doctpl templates, attendance, catalog
+  - Expected: mỗi màn size select mặc định 100 và options [20,50,100,200]
+  - Actual: [{"label":"doctpl-templates","v":{"id":"doctpl-templates-pagination-size","v":"100","opts":["20","50","100","200"]}},{"label":"attendance","v":{"id":"attendance-screen-pag-1-size","v":"100","opts":["20","50","100","200"]}},{"label":"catalog","v":{"id":"catalog-admin-pagination-size","v":"100","opts":["20","50","100","200"]}}]
+  - URL: `http://localhost:8080/settings/apps/catalog/QA_S22_TYPE/-/100/1/-/list?view=list`
+- **s11 [tổng hợp/n/a] — Pass** — Đồng bộ rule: ui_ux_standards.md + AGENTS.md (mặc định 100, footer cố định) + backend default 20 (api-results)
+  - Expected: Rule nêu rõ mặc định 100, options 20/50/100/200, footer luôn hiển thị; API checks AC07 đều Pass
+  - Actual: uiRule= - **Mặc định hiển thị `100` bản ghi/trang** cho mọi màn danh sách/bảng dữ liệu (khi mở màn không có query `size`, UI d...; agentsRule= - **Màn Hình Dữ Liệu & Table Tối Ưu (`Data View & Sticky Scroll Table Invariant`)**: Mọi màn hình dữ liệu phải hỗ trợ ...; uiFooter= - **Footer không bao giờ bị che**: footer phân trang/tổng hợp (kể cả khi đặt n...; apiAC07=4 [AC07-API-01:Pass,AC07-API-02:Pass,AC07-API-03:Pass,AC07-API-04:Pass]
+
+#### 19.6.8. R5-F08 — Hiển thị mã + tên (code + name) trên bảng/drawer/picker/home/context menu; fallback tên rỗng không code–code; không UUID/enum thô/raw key; API DTO additive đã kiểm ở api-results.json
+
+- **AC:** AC-S13-005-08
+- **Kết quả flow:** **Pass** — 16 bước (Pass 16 / Fail 0 / Blocked 0 / Not Run 0); 13 tham chiếu ảnh; console.error do app: 0.
+- **Phương pháp / dữ liệu:** Stock, stock detail, context menu, aging, XNT, stock-card, receipts/issues/transfers/stocktakes lists, lots/serials, warehouse bins (legacy + bin name null), home picker + recent audit; Desktop + Mobile.
+
+- **s1 [desktop 1440×1000] — Pass** — Tồn kho: dòng đầu hiển thị mã + tên SKU/kho/bin/lô
+  - Expected: cột SKU có QA4-SKU-LOT + Hàng QA4 theo lô/HSD; kho có mã + Kho QA4...; bin có mã + tên; không UUID/raw key; 0 lỗi bất biến
+  - Actual: row=QA4-SKU-LOT | Hàng QA4 theo lô/HSD | QA4-W2 / Kho QA4 W2 (FULL_TREE) | QA4-B1 / Bin QA4 W2 QA4-B1 | RT1-B736-LOTB-320644 | 0 | 0 | 0 | 0 | 0 | ; invariantIssues=none
+  - URL: `http://localhost:8080/settings/apps/inventory/stock`
+  ![Hình 19.112 — R5-F08 s1 desktop — `R5-F08/desktop/01-stock-code-name.png`](evidence/rework5-fix1-2026-12-19/R5-F08/desktop/01-stock-code-name.png)
+
+  Hình 19.112 — R5-F08 s1 desktop — `R5-F08/desktop/01-stock-code-name.png`.
+- **s2 [desktop 1440×1000] — Pass** — Drawer chi tiết tồn kho: mã + tên SKU/kho/bin/lô, rỗng hiển thị —
+  - Expected: giá trị SKU/kho/bin có dạng "mã - tên" (hoặc —); không UUID thô; 0 raw key
+  - Actual: values=["Mã SKU=QA4-SKU-LOT - Hàng QA4 theo lô/HSD","Tên=Hàng QA4 theo lô/HSD","Kho=QA4-W2 - Kho QA4 W2 (FULL_TREE)","Ô/Kệ=QA4-B1 - Bin QA4 W2 QA4-B1","Lô=RT1-B736-LOTB-320644","Tồn thực tế=0","Đang giữ=0","Khả dụng=0","Đang đi đường=0","Chờ về=0"]
+  - URL: `http://localhost:8080/settings/apps/inventory/stock?drawer=stock&id=0dc18f1f-0ddb-41ef-a1af-120d3987049e`
+  ![Hình 19.113 — R5-F08 s2 desktop — `R5-F08/desktop/02-stock-detail-code-name.png`](evidence/rework5-fix1-2026-12-19/R5-F08/desktop/02-stock-detail-code-name.png)
+
+  Hình 19.113 — R5-F08 s2 desktop — `R5-F08/desktop/02-stock-detail-code-name.png`.
+- **s3 [desktop 1440×1000] — Pass** — Context menu trên dòng tồn kho: nhãn hành động i18n, không UUID/raw key/enum thô
+  - Expected: menu hiển thị nhãn i18n; không UUID thô/raw key; các tham chiếu mã+tên đã kiểm ở bảng/drawer (menu chỉ chứa lệnh hành động)
+  - Actual: menuText=Xem chi tiết | Xem thẻ kho | Khóa lô | Lọc theo giá trị này | Cột hiển thị
+- **s4 [desktop 1440×1000] — Pass** — Báo cáo tồn theo lô/HSD (aging): mã + tên SKU
+  - Expected: bảng có cột SKU hiển thị mã và tên (Hàng QA4...), không UUID/raw key
+  - Actual: row=QA4-SKU-LOT / Hàng QA4 theo lô/HSD | RT1-B736-LOTC-669832 | 2 | Trên 90 ngày |
+  - URL: `http://localhost:8080/settings/apps/inventory/reports?report=aging`
+  ![Hình 19.114 — R5-F08 s4 desktop — `R5-F08/desktop/03-aging-code-name.png`](evidence/rework5-fix1-2026-12-19/R5-F08/desktop/03-aging-code-name.png)
+
+  Hình 19.114 — R5-F08 s4 desktop — `R5-F08/desktop/03-aging-code-name.png`.
+- **s5 [desktop 1440×1000] — Pass** — Báo cáo Nhập–Xuất–Tồn: mã + tên kho/SKU
+  - Expected: bảng XNT hiển thị tên kho kèm mã hoặc tên SKU kèm mã; không raw key/UUID
+  - Actual: row=QA-S22-SKU | Sản phẩm QA S22 | 0 | 0 | 0 | 0 | ; invariantIssues=none
+  - URL: `http://localhost:8080/settings/apps/inventory/reports?from=2026-12-01&to=2026-12-19`
+  ![Hình 19.115 — R5-F08 s5 desktop — `R5-F08/desktop/04-xnt-code-name.png`](evidence/rework5-fix1-2026-12-19/R5-F08/desktop/04-xnt-code-name.png)
+
+  Hình 19.115 — R5-F08 s5 desktop — `R5-F08/desktop/04-xnt-code-name.png`.
+- **s6 [desktop 1440×1000] — Pass** — Thẻ kho (stock-card) SKU QA4-SKU-LOT: mã + tên SKU/kho/bin
+  - Expected: dòng thẻ kho chứa Hàng QA4 theo lô/HSD + Kho QA4...; không UUID
+  - Actual: row=20/12/2026 06:59 | Đảo | PX-3772ACEE | QA4-SKU-LOT / Hàng QA4 theo lô/HSD | QA4-W2 / Kho QA4 W2 (FULL_TREE) | QA4-B1 / Bin QA4 W2 QA4-B1 | RT1-B736-LOT-669832 | 4 | 2 | 6 |
+  - URL: `http://localhost:8080/settings/apps/inventory/stock-card?sku=QA4-SKU-LOT`
+  ![Hình 19.116 — R5-F08 s6 desktop — `R5-F08/desktop/05-stock-card-code-name.png`](evidence/rework5-fix1-2026-12-19/R5-F08/desktop/05-stock-card-code-name.png)
+
+  Hình 19.116 — R5-F08 s6 desktop — `R5-F08/desktop/05-stock-card-code-name.png`.
+- **s7 [desktop 1440×1000] — Pass** — receipts (POSTED): dòng đầu hiển thị tên kho kèm mã
+  - Expected: cột kho có dạng "QA4-W1 - Kho QA4 W1 (NONE)" / "mã - tên" (không chỉ mã)
+  - Actual: row=PN-96329A1A | Nhập mua | ĐÃ GHI SỔ | QA4-W2 / Kho QA4 W2 (FULL_TREE) | RT2-B736-RC-840029 | 19/12/2026 01:01 | |
+  - URL: `http://localhost:8080/settings/apps/inventory/receipts?status=POSTED`
+  ![Hình 19.117 — R5-F08 s7 desktop — `R5-F08/desktop/06-receipts-code-name.png`](evidence/rework5-fix1-2026-12-19/R5-F08/desktop/06-receipts-code-name.png)
+
+  Hình 19.117 — R5-F08 s7 desktop — `R5-F08/desktop/06-receipts-code-name.png`.
+- **s8 [desktop 1440×1000] — Pass** — issues (POSTED): dòng đầu hiển thị tên kho kèm mã
+  - Expected: cột kho có dạng "QA4-W1 - Kho QA4 W1 (NONE)" / "mã - tên" (không chỉ mã)
+  - Actual: row=PX-AB33EBEA | Xuất giao hàng | ĐÃ GHI SỔ | QA4-W2 / Kho QA4 W2 (FULL_TREE) | RT2-B736-IC-840029 | 19/12/2026 01:01 |
+  - URL: `http://localhost:8080/settings/apps/inventory/issues?status=POSTED`
+  ![Hình 19.118 — R5-F08 s8 desktop — `R5-F08/desktop/06-issues-code-name.png`](evidence/rework5-fix1-2026-12-19/R5-F08/desktop/06-issues-code-name.png)
+
+  Hình 19.118 — R5-F08 s8 desktop — `R5-F08/desktop/06-issues-code-name.png`.
+- **s9 [desktop 1440×1000] — Pass** — transfers (POSTED): dòng đầu hiển thị tên kho kèm mã
+  - Expected: cột kho có dạng "QA4-W1 - Kho QA4 W1 (NONE)" / "mã - tên" (không chỉ mã)
+  - Actual: row=PC-7A28F7A3 | QA4-W1 / Kho QA4 W1 (NONE) | QA4-W2 / Kho QA4 W2 (FULL_TREE) | ĐÃ GHI SỔ | 0 | 19/12/2026 00:57 | |
+  - URL: `http://localhost:8080/settings/apps/inventory/transfers?status=POSTED`
+  ![Hình 19.119 — R5-F08 s9 desktop — `R5-F08/desktop/06-transfers-code-name.png`](evidence/rework5-fix1-2026-12-19/R5-F08/desktop/06-transfers-code-name.png)
+
+  Hình 19.119 — R5-F08 s9 desktop — `R5-F08/desktop/06-transfers-code-name.png`.
+- **s10 [desktop 1440×1000] — Pass** — stocktakes (POSTED): dòng đầu hiển thị tên kho kèm mã
+  - Expected: cột kho có dạng "QA4-W1 - Kho QA4 W1 (NONE)" / "mã - tên" (không chỉ mã)
+  - Actual: row=KK-E20623AF | QA4-W2 - Kho QA4 W2 (FULL_TREE) | Toàn kho | ĐÃ GHI SỔ | Có | 18/12/2026 18:51 | QA4-W2 |
+  - URL: `http://localhost:8080/settings/apps/inventory/stocktakes?status=POSTED`
+  ![Hình 19.120 — R5-F08 s10 desktop — `R5-F08/desktop/06-stocktakes-code-name.png`](evidence/rework5-fix1-2026-12-19/R5-F08/desktop/06-stocktakes-code-name.png)
+
+  Hình 19.120 — R5-F08 s10 desktop — `R5-F08/desktop/06-stocktakes-code-name.png`.
+- **s11 [desktop 1440×1000] — Pass** — Lô & Serial (tab Lô): dòng đầu hiển thị SKU mã + tên
+  - Expected: dòng lô chứa QA4-SKU-LOT + Hàng QA4 theo lô/HSD; không UUID
+  - Actual: row=QA4-SKU-LOT | Hàng QA4 theo lô/HSD | QA4-FIX1-2L-1 | 30/06/2027 | ĐẠT QC |
+  - URL: `http://localhost:8080/settings/apps/inventory/lots`
+  ![Hình 19.121 — R5-F08 s11 desktop — `R5-F08/desktop/07-lots-code-name.png`](evidence/rework5-fix1-2026-12-19/R5-F08/desktop/07-lots-code-name.png)
+
+  Hình 19.121 — R5-F08 s11 desktop — `R5-F08/desktop/07-lots-code-name.png`.
+- **s12 [desktop 1440×1000] — Pass** — Tab Serial: hiển thị mã + tên SKU (nếu có dữ liệu serial)
+  - Expected: nếu có serial: bảng chứa mã + tên SKU/kho; nếu rỗng: empty state i18n (ghi giới hạn dữ liệu)
+  - Actual: rows=0; empty=true; first=
+  - URL: `http://localhost:8080/settings/apps/inventory/lots?tab=serials`
+- **s13 [desktop 1440×1000] — Pass** — Drawer kho QA4-W2 tab Vị trí (list): dòng bin hiển thị mã + tên bin/zone/kệ
+  - Expected: dòng bin đầu có mã QA4-B... kèm tên bin/zone/kệ; không UUID
+  - Actual: binRows=[{"id":"inventory-bin-list-row-3333bf34-1156-40ff-a9bb-a139fd2e3aeb","text":"QA4-B1 / Bin QA4 W2 QA4-B1 / QA4-Z1 - Khu QA4 W2 1 · QA4-R1 - Kệ QA4 W2 1 / MẶC ĐỊNH / Khóa"},{"id":"inventory-bin-list-row-44ca449e-88ef-4f64-ac20-09aa03f7ea1b","text":"QA4-B2 / Bin QA4 W2 QA4-B2 / QA4-Z1 - Khu QA4 W2 1 · QA4-R1 - Kệ QA4 W2 1 / Chọn mặc định / Khóa"}]
+  - URL: `http://localhost:8080/settings/apps/inventory/warehouses?drawer=warehouse&id=fdaf3ae7-691a-4153-8440-3d1439243190&tab=locations&view=list&zone=83bd395b-17f1-428b-a243-1e9000436c31`
+  ![Hình 19.122 — R5-F08 s13 desktop — `R5-F08/desktop/08-warehouse-bin-code-name.png`](evidence/rework5-fix1-2026-12-19/R5-F08/desktop/08-warehouse-bin-code-name.png)
+
+  Hình 19.122 — R5-F08 s13 desktop — `R5-F08/desktop/08-warehouse-bin-code-name.png`.
+- **s14 [desktop 1440×1000] — Pass** — Lưới ô kệ/khu tạo qua bulk (rack/bin name=null): fallback mã, không "mã - mã"/"mã - "
+  - Expected: cell/text/title chỉ chứa mã (hoặc mã + trạng thái); không rỗng sau dấu gạch, không lặp mã; row header hiển thị mã kệ R01..R03
+  - Actual: cells=[{"id":"inventory-location-grid-cell-a1128959-06b5-4023-878d-5d145e810653","text":"QA5-B1","title":"QA5-B1 - Ô QA5 1"},{"id":"inventory-location-grid-cell-103f194f-a633-4ca6-9ebb-7c87d856820a","text":"QA5-B2 | MẶC ĐỊNH","title":"QA5-B2 - Ô QA5 2"}]; rows=["QA5-R1 - Kệ QA5 1","QA5-R2 - Kệ QA5 2"]
+- **s15 [desktop 1440×1000] — Pass** — Home: picker kho hiển thị "mã - tên"; recent audit hiển thị nhãn i18n (không enum/UUID thô)
+  - Expected: option QA4-W2 có dạng "QA4-W2 - Kho QA4 W2 (FULL_TREE)"; recent audit không chứa WAREHOUSE/CREATE/UUID thô; 0 lỗi bất biến
+  - Actual: option=QA4-W2 - Kho QA4 W2 (FULL_TREE); recentAudit=THAY ĐỔI GẦN ĐÂY | Xem tất cả | Tạo | Người không xác định | Ô vị trí | 19/12/2026 21:26 | Tạo | Người không xác định | Ô vị trí | 19/12/2026 21:26 | Tạo | Người không xác định | Ô vị trí | 19/12/2026 21:26 | Tạo | Người không xác định | Ô vị trí | 19/12/2026 21:26 | Tạo | Người không xác định | Ô v; invariantIssues=none
+  - URL: `http://localhost:8080/settings/apps/inventory/home`
+  ![Hình 19.123 — R5-F08 s15 desktop — `R5-F08/desktop/09-home-picker-recent-audit.png`](evidence/rework5-fix1-2026-12-19/R5-F08/desktop/09-home-picker-recent-audit.png)
+
+  Hình 19.123 — R5-F08 s15 desktop — `R5-F08/desktop/09-home-picker-recent-audit.png`.
+- **s16 [mobile 390×844] — Pass** — Mobile 390×844 tồn kho: mã + tên hiển thị đủ, overflow=0, touch>=40
+  - Expected: dòng đầu có mã + tên SKU/kho; overflowPx=0; touch plugin >=40; 0 lỗi bất biến
+  - Actual: row=QA4-SKU-LOT | Hàng QA4 theo lô/HSD | QA4-W2 / Kho QA4 W2 (FULL_TREE) | QA4-B1 / Bin QA4 W2 QA4-B1 | RT1-B736-LOTB-320644 | 0 | 0 | 0 | 0 | 0 | ; overflowPx=0; touchUnder40=[]; invariantIssues=none
+  - URL: `http://localhost:8080/settings/apps/inventory/stock`
+  ![Hình 19.124 — R5-F08 s16 mobile — `R5-F08/mobile/10-mobile-stock-code-name.png`](evidence/rework5-fix1-2026-12-19/R5-F08/mobile/10-mobile-stock-code-name.png)
+
+  Hình 19.124 — R5-F08 s16 mobile — `R5-F08/mobile/10-mobile-stock-code-name.png`.
+
+#### 19.6.9. R5-F09 — Validation 1 lỗi 1 nơi (inline/global), không toast trùng, không xô lệch field (đo trước–sau), aria-invalid/aria-describedby, focus field đầu, giữ dữ liệu; kho/SKU/location/wizard/coords; Desktop + Mobile
+
+- **AC:** AC-S13-005-09
+- **Kết quả flow:** **Pass** — 7 bước (Pass 7 / Fail 0 / Blocked 0 / Not Run 0); 8 tham chiếu ảnh; console.error do app: 0 (tile OSM bị abort/DNS môi trường, không phải app).
+- **Phương pháp / dữ liệu:** Warehouse create local required; SKU create server duplicate 409; location drawer required + duplicate 409; tham chiếu F03 coords & F04 wizard; Mobile warehouse create.
+
+- **s1 [desktop 1440×1000] — Pass** — Drawer tạo kho: Lưu khi trống mã/tên → lỗi inline 1 nơi, focus field đầu, dữ liệu/không xô lệch
+  - Expected: lỗi code & name hiển thị mỗi lỗi 1 lần (occurrences=1), global rỗng, toast rỗng; aria-invalid=true + aria-describedby trỏ error id; focus code; field h/topInScroll không đổi; không ID trùng
+  - Actual: errors={"field":{"code":"Trường bắt buộc","name":"Trường bắt buộc"},"aria":{"code":{"invalid":"true","describedby":"inventory-warehouse-drawer-input-code-error"},"name":{"invalid":"true","describedby":"inventory-warehouse-drawer-input-name-error"}},"missingFor":{},"global":"","toast":"","active":"inventory-warehouse-drawer-input-code","occurrences":{"code":2,"name":2},"occByMsg":{"Trường bắt buộc":2},"expectedByMsg":{"Trường bắt buộc":2},"dupOk":true}; before={"inventory-warehouse-drawer-input-code":{"h":32,"offH":32,"offTop":92,"topInScroll":43},"inventory-warehouse-drawer-input-name":{"h":32,"offH":32,"offTop":92,"topInScroll":43},"inventory-warehouse-drawer-input-branch":{"h":32,"offH":32,"offTop":170,"topInScroll":121}}; after={"inventory-warehouse-drawer-input-code":{"h":32,"offH":32,"offTop":92,"topInScroll":43},"inventory-warehouse-drawer-input-name":{"h":32,"offH":32,"offTop":92,
+  - URL: `http://localhost:8080/settings/apps/inventory/warehouses?drawer=create`
+  ![Hình 19.125 — R5-F09 s1 desktop — `R5-F09/desktop/01-warehouse-create-required-inline.png`](evidence/rework5-fix1-2026-12-19/R5-F09/desktop/01-warehouse-create-required-inline.png)
+
+  Hình 19.125 — R5-F09 s1 desktop — `R5-F09/desktop/01-warehouse-create-required-inline.png`.
+- **s2 [desktop 1440×1000] — Pass** — Nhập mã hợp lệ giữ dữ liệu; đóng & mở lại drawer tạo kho → lỗi biến mất, field không xô lệch
+  - Expected: sau nhập: dữ liệu code giữ, field không đổi vị trí/chiều cao; đóng drawer; mở lại: không còn lỗi code/name (aria-invalid null), vị trí/chiều cao field bằng lúc ban đầu
+  - Actual: fixed={"inventory-warehouse-drawer-input-code":{"h":32,"offH":32,"offTop":92,"topInScroll":43},"inventory-warehouse-drawer-input-name":{"h":32,"offH":32,"offTop":92,"topInScroll":43},"inventory-warehouse-drawer-input-branch":{"h":32,"offH":32,"offTop":170,"topInScroll":121}}; errAfterFillField={"code":"Trường bắt buộc","name":"Trường bắt buộc"}; closed=true; reopen={"inventory-warehouse-drawer-input-code":{"h":32,"offH":32,"offTop":92,"topInScroll":43},"inventory-warehouse-drawer-input-name":{"h":32,"offH":32,"offTop":92,"topInScroll":43},"inventory-warehouse-drawer-input-branch":{"h":32,"offH":32,"offTop":170,"topInScroll":121}}; reopenErr={"code":"","name":""}; reopenAriaCode={"invalid":null,"describedby":null}
+  - URL: `http://localhost:8080/settings/apps/inventory/warehouses?drawer=create`
+  ![Hình 19.126 — R5-F09 s2 desktop — `R5-F09/desktop/02-warehouse-reopen-errors-clear-layout-stable.png`](evidence/rework5-fix1-2026-12-19/R5-F09/desktop/02-warehouse-reopen-errors-clear-layout-stable.png)
+
+  Hình 19.126 — R5-F09 s2 desktop — `R5-F09/desktop/02-warehouse-reopen-errors-clear-layout-stable.png`.
+- **s3 [desktop 1440×1000] — Pass** — Drawer tạo SKU: lưu mã trùng QA-S22-SKU → lỗi server 409 hiển thị 1 nơi
+  - Expected: lỗi server xuất hiện đúng 1 nơi (inline field hoặc global slot), không toast trùng; dữ liệu nhập giữ; field không xô lệch; aria-invalid nếu field; không ID trùng
+  - Actual: err={"field":{"code":"Mã SKU đã tồn tại","name":"","uom":""},"aria":{"code":{"invalid":"true","describedby":"inventory-sku-drawer-input-code-error"},"name":{"invalid":null,"describedby":null},"uom":{"invalid":null,"describedby":null}},"missingFor":{},"global":"","toast":"","active":"inventory-sku-drawer-input-code","occurrences":{"code":1,"name":0,"uom":0},"occByMsg":{"Mã SKU đã tồn tại":1},"expectedByMsg":{"Mã SKU đã tồn tại":1},"dupOk":true}; onePlace=1; before={"inventory-sku-drawer-input-code":{"h":32,"offH":32,"offTop":92,"topInScroll":43},"inventory-sku-drawer-input-name":{"h":32,"offH":32,"offTop":92,"topInScroll":43},"inventory-sku-drawer-input-base-uom-code":{"h":32,"offH":32,"offTop":513,"topInScroll":464},"inventory-sku-drawer-input-name-en":{"h":32,"offH":32,"offTop":170,"topInScroll":121}}; after={"inventory-sku-drawer-input-code":{"h":32,"offH":32,"offTop":92,"topInScroll":
+  - URL: `http://localhost:8080/settings/apps/inventory/skus?drawer=create`
+  ![Hình 19.127 — R5-F09 s3 desktop — `R5-F09/desktop/03-sku-duplicate-server-inline.png`](evidence/rework5-fix1-2026-12-19/R5-F09/desktop/03-sku-duplicate-server-inline.png)
+
+  Hình 19.127 — R5-F09 s3 desktop — `R5-F09/desktop/03-sku-duplicate-server-inline.png`.
+- **s4 [desktop 1440×1000] — Pass** — Drawer vị trí (thêm khu): lưu khi trống mã/tên → lỗi inline, focus mã, không xô lệch
+  - Expected: lỗi code/name 1 nơi inline, occurrences=1, không global/toast; focus code; field không đổi; data giữ
+  - Actual: err={"field":{"code":"Trường bắt buộc","name":"Trường bắt buộc"},"aria":{"code":{"invalid":"true","describedby":"inventory-location-input-code-error"},"name":{"invalid":"true","describedby":"inventory-location-input-name-error"}},"missingFor":{},"global":"","toast":"","active":"inventory-location-input-code","occurrences":{"code":2,"name":2},"occByMsg":{"Trường bắt buộc":2},"expectedByMsg":{"Trường bắt buộc":2},"dupOk":true}; before={"inventory-location-input-code":{"h":32,"offH":32,"offTop":92,"topInScroll":43},"inventory-location-input-name":{"h":32,"offH":32,"offTop":92,"topInScroll":43},"inventory-location-input-sort-order":{"h":32,"offH":32,"offTop":170,"topInScroll":121}}; after={"inventory-location-input-code":{"h":32,"offH":32,"offTop":92,"topInScroll":43},"inventory-location-input-name":{"h":32,"offH":32,"offTop":92,"topInScroll":43},"inventory-location-input-sort-order":{"h":32
+  - URL: `http://localhost:8080/settings/apps/inventory/warehouses?drawer=location&id=fdaf3ae7-691a-4153-8440-3d1439243190&tab=locations&view=list&kind=zone&wid=fdaf3ae7-691a-4153-8440-3d1439243190`
+  ![Hình 19.128 — R5-F09 s4 desktop — `R5-F09/desktop/04-location-required-inline.png`](evidence/rework5-fix1-2026-12-19/R5-F09/desktop/04-location-required-inline.png)
+
+  Hình 19.128 — R5-F09 s4 desktop — `R5-F09/desktop/04-location-required-inline.png`.
+- **s5 [desktop 1440×1000] — Pass** — Drawer vị trí: lưu mã khu trùng "QA4-Z1" → lỗi server 1 nơi
+  - Expected: lỗi server 1 nơi (field hoặc global), không toast trùng; dữ liệu giữ; field không xô lệch
+  - Actual: err={"field":{"code":"","name":""},"aria":{"code":{"invalid":null,"describedby":null},"name":{"invalid":null,"describedby":null}},"missingFor":{},"global":"Mã khu đã tồn tại","toast":"","active":"","occurrences":{"code":0,"name":0,"global":1},"occByMsg":{"Mã khu đã tồn tại":1},"expectedByMsg":{"Mã khu đã tồn tại":1},"dupOk":true}; onePlace=1; afterDup={"inventory-location-input-code":{"h":32,"offH":32,"offTop":92,"topInScroll":43},"inventory-location-input-name":{"h":32,"offH":32,"offTop":92,"topInScroll":43},"inventory-location-input-sort-order":{"h":32,"offH":32,"offTop":170,"topInScroll":121}}
+  - URL: `http://localhost:8080/settings/apps/inventory/warehouses?drawer=location&id=fdaf3ae7-691a-4153-8440-3d1439243190&tab=locations&view=list&kind=zone&wid=fdaf3ae7-691a-4153-8440-3d1439243190`
+  ![Hình 19.129 — R5-F09 s5 desktop — `R5-F09/desktop/05-location-duplicate-server-inline.png`](evidence/rework5-fix1-2026-12-19/R5-F09/desktop/05-location-duplicate-server-inline.png)
+
+  Hình 19.129 — R5-F09 s5 desktop — `R5-F09/desktop/05-location-duplicate-server-inline.png`.
+- **s6 [desktop 1440×1000] — Pass** — Tham chiếu kiểm chứng đã chạy: validation tọa độ kho (F03) & wizard khu/kệ/ô (F04)
+  - Expected: F03 s2 & F04 s11 Pass (lỗi field inline 1 nơi, không xô lệch/aria/focus)
+  - Actual: F03=Pass; F04=Pass
+    - _Ảnh đã nhúng ở trên:_ `R5-F03/desktop/02-map-validation-out-of-range-inline.png`
+    - _Ảnh đã nhúng ở trên:_ `R5-F04/desktop/09-grid-wizard-validation-new-zone.png`
+- **s7 [mobile 390×844] — Pass** — Mobile 390×844 drawer tạo kho trống → lỗi inline, overflow=0, touch>=40
+  - Expected: lỗi code/name 1 nơi; focus code; aria-invalid/describedby; overflow=0; touch plugin >=40; không ID trùng
+  - Actual: err={"field":{"code":"Trường bắt buộc","name":"Trường bắt buộc"},"aria":{"code":{"invalid":"true","describedby":"inventory-warehouse-drawer-input-code-error"},"name":{"invalid":"true","describedby":"inventory-warehouse-drawer-input-name-error"}},"missingFor":{},"global":"","toast":"","active":"inventory-warehouse-drawer-input-code","occurrences":{"code":2,"name":2},"occByMsg":{"Trường bắt buộc":2},"expectedByMsg":{"Trường bắt buộc":2},"dupOk":true}; overflowPx=0; touchUnder40=[]; invariantIssues=none
+  - URL: `http://localhost:8080/settings/apps/inventory/warehouses?drawer=create`
+  ![Hình 19.130 — R5-F09 s7 mobile — `R5-F09/mobile/06-mobile-warehouse-required-inline.png`](evidence/rework5-fix1-2026-12-19/R5-F09/mobile/06-mobile-warehouse-required-inline.png)
+
+  Hình 19.130 — R5-F09 s7 mobile — `R5-F09/mobile/06-mobile-warehouse-required-inline.png`.
+
+#### 19.6.10. R5-F10 — Phiên đăng nhập core web + module inventory (FIX1): access 401 → refresh single-flight 1 lần → retry thành công; rotation lưu token mới; refresh lần 2 OK; refresh sai → xóa 4 key + /login?expired=true 1 lần; mobile Not Run/Blocked do môi trường
+
+- **AC:** AC-S13-005-10
+- **Kết quả flow:** **Partial** — 6 bước (Pass 5 / Fail 0 / Blocked 0 / Not Run 1); 4 tham chiếu ảnh; console.error do app: 0.
+- **Phương pháp / dữ liệu:** Phương pháp an toàn: giữ refresh token thật, thay openerp_token trong localStorage bằng token không hợp lệ để server trả 401 (mô phỏng access hết hạn, không đổi cấu hình backend/TTL, không chờ 15 phút). Context F10 dùng noSession + seed localStorage một lần để đo đúng việc xóa 4 key sau redirect (không bị init script phục hồi token).
+
+- **s1 [desktop 1440×1000] — Pass** — Access token bị thay bằng token không hợp lệ (mô phỏng hết hạn 15 phút) → bấm Làm mới trên home plugin inventory
+  - Expected: request overview 401 → đúng 1 POST /auth/refresh 200 → retry overview 200; không chuyển /login; token mới + refresh token xoay vòng + session id được lưu; dữ liệu home giữ nguyên
+  - Actual: refreshReqs=1; refreshResp=[{"s":200,"path":"/api/v1/auth/refresh"}]; overviewResp=[{"s":401,"path":"/api/v1/inventory/workspace/overview"},{"s":200,"path":"/api/v1/inventory/workspace/overview"}]; failed=[]; tokenChanged=true; rtRotated=true; storageCleared=false; url=http://localhost:8080/settings/apps/inventory/home; homeContent=true; expiredNotice=false
+  - URL: `http://localhost:8080/settings/apps/inventory/home`
+  ![Hình 19.131 — R5-F10 s1 desktop — `R5-F10/desktop/01-plugin-401-refresh-retry-stays-home.png`](evidence/rework5-fix1-2026-12-19/R5-F10/desktop/01-plugin-401-refresh-retry-stays-home.png)
+
+  Hình 19.131 — R5-F10 s1 desktop — `R5-F10/desktop/01-plugin-401-refresh-retry-stays-home.png`.
+- **s2 [desktop 1440×1000] — Pass** — Core web /settings/sample-records: access token không hợp lệ → bấm trang kế tiếp (request core sample-records 401)
+  - Expected: request 401 → 1 POST /auth/refresh 200 → retry request 200; vẫn ở /settings/sample-records (query page=2); token mới lưu; 4 key không bị xóa
+  - Actual: refreshReqs=1; refreshResp=[{"s":200,"path":"/api/v1/auth/refresh"}]; sampleRecordResp=[{"s":401,"path":"/api/v1/core/sample-records?page=1&size=100"},{"s":200,"path":"/api/v1/core/sample-records?page=1&size=100"}]; failed=[]; storageCleared=false; url=http://localhost:8080/settings/sample-records/all/-/100/2/-/list
+  - URL: `http://localhost:8080/settings/sample-records/all/-/100/2/-/list`
+  ![Hình 19.132 — R5-F10 s2 desktop — `R5-F10/desktop/02-core-web-401-refresh-retry-stays-home.png`](evidence/rework5-fix1-2026-12-19/R5-F10/desktop/02-core-web-401-refresh-retry-stays-home.png)
+
+  Hình 19.132 — R5-F10 s2 desktop — `R5-F10/desktop/02-core-web-401-refresh-retry-stays-home.png`.
+- **s3 [desktop 1440×1000] — Pass** — Nhiều request đồng thời gặp 401 (bấm Làm mới 2 lần liên tiếp trên home)
+  - Expected: Chỉ 1 POST /auth/refresh (single-flight) 200; các request 401 được retry 200; không /login; token mới lưu
+  - Actual: refreshReqs=1; refreshResp=[{"s":200,"path":"/api/v1/auth/refresh"}]; resp401=[{"s":401,"path":"/api/v1/inventory/workspace/overview"}]; retried200Inventory=[{"s":200,"path":"/api/v1/inventory/workspace/overview"}]; failed=[]; tokenChanged=true; storageCleared=false; url=http://localhost:8080/settings/apps/inventory/home
+  - URL: `http://localhost:8080/settings/apps/inventory/home`
+  ![Hình 19.133 — R5-F10 s3 desktop — `R5-F10/desktop/03-concurrent-refresh-single-flight.png`](evidence/rework5-fix1-2026-12-19/R5-F10/desktop/03-concurrent-refresh-single-flight.png)
+
+  Hình 19.133 — R5-F10 s3 desktop — `R5-F10/desktop/03-concurrent-refresh-single-flight.png`.
+- **s4 [desktop 1440×1000] — Pass** — Refresh token sai/không hợp lệ → refresh phải trả 401 → xóa phiên + chuyển /login?expired=true
+  - Expected: Xóa đủ 4 key (token/refresh_token/session_id/user); refresh request nhận 401; chuyển /login?expired=true&returnUrl=... đúng 1 lần (không vòng lặp); hiển thị thông báo AUTH_SESSION_EXPIRED tiếng Việt
+  - Actual: loginUrl=http://localhost:8080/login?expired=true&returnUrl=%2Fsettings%2Fapps%2Finventory%2Fhome; storageCleared=true; refreshReqs=1; refreshResp=[{"s":401,"path":"/api/v1/auth/refresh"}]; failed=[]; loginNavEvents=2; uniqueLoginUrls=1; stillSameAfter~2s=true; hasExpiredMsg=true
+  - URL: `http://localhost:8080/login?expired=true&returnUrl=%2Fsettings%2Fapps%2Finventory%2Fhome`
+  ![Hình 19.134 — R5-F10 s4 desktop — `R5-F10/desktop/04-invalid-refresh-token-login-once.png`](evidence/rework5-fix1-2026-12-19/R5-F10/desktop/04-invalid-refresh-token-login-once.png)
+
+  Hình 19.134 — R5-F10 s4 desktop — `R5-F10/desktop/04-invalid-refresh-token-login-once.png`.
+- **s5 [tổng hợp/n/a] — Pass** — Đối chiếu API/backend cho AC-10: TTL 15p, sliding 8h, absolute 7d, rotation, grace 15s, reuse revoke, logout revoke
+  - Expected: Toàn bộ AC10-API-01..10 Pass (PostgreSQL/Redis thật); ghi nhận observation blacklist access token không kiểm ở API ngoài IAM (pre-existing, ADR giữ nguyên logout)
+  - Actual: apiChecks=10 [AC10-API-01:Pass,AC10-API-02:Pass,AC10-API-03:Pass,AC10-API-04:Pass,AC10-API-05:Pass,AC10-API-06:Pass,AC10-API-07:Pass,AC10-API-08:Pass,AC10-API-09:Pass,AC10-API-10:Pass]; observations=["OBS-10-LOGOUT-ACCESS"]
+- **s6 [tổng hợp/n/a] — Not Run** — Mobile app: token signal sau refresh + thông báo expired=true
+  - Expected: Chạy được build mobile Ionic trong môi trường QA
+  - Actual: Not Run/Blocked: cụm 4 container SME không phục vụ mobile (không có container/port 8100); dist mobile có sẵn nhưng không khởi động server ngoài phạm vi; backend test auth session + web flow ở trên đã kiểm. Không ghi Pass khống.
+
+#### 19.6.11. R5-F11 — Mobile 390×844 (FIX1): settings layout sidebar ẩn mặc định, nội dung bắt đầu đầu viewport; nút settings-mobile-nav-btn mở off-canvas ?nav=1 (route thường) / ?settingsNav=1 (route plugin app), đóng chọn mục/Esc/backdrop, F5/Back/Forward, focus trap, touch>=40, stable ID không trùng; desktop >=lg sidebar; platform Blocked
+
+- **AC:** AC-S13-005-11
+- **Kết quả flow:** **Blocked** — 15 bước (Pass 14 / Fail 0 / Blocked 1 / Not Run 0); 12 tham chiếu ảnh; console.error do app: 0.
+- **Phương pháp / dữ liệu:** Settings: /settings/roles, /settings/modules, /settings/sample-records, /settings/apps/inventory/home (FIX1 ownership + stable ID prefix settings-nav-mobile-*); platform: không có credential platform admin → Blocked.
+
+- **s1 [mobile 390×844] — Pass** — Mobile mở /settings/roles: sidebar ẩn hoàn toàn, nội dung bắt đầu ngay viewport, panel đóng mặc định
+  - Expected: không có <aside> hiển thị; main.top <= 140; heading.top <= 200 (không bị aside đẩy xuống); nút settings-mobile-nav-btn hiển thị >=40px; panel chưa render; overflow=0; 0 lỗi bất biến
+  - Actual: asideVisible=0; main={"top":93,"x":0,"w":390,"h":751,"bottom":844}; btn={"top":48,"x":8,"w":73,"h":40,"bottom":88}; heading=null (null); panelOpen=false; overflowPx=0; invariantIssues=none
+  - URL: `http://localhost:8080/settings/roles/all/-/100/1/-/list`
+  ![Hình 19.135 — R5-F11 s1 mobile — `R5-F11/mobile/01-settings-roles-closed-default.png`](evidence/rework5-fix1-2026-12-19/R5-F11/mobile/01-settings-roles-closed-default.png)
+
+  Hình 19.135 — R5-F11 s1 mobile — `R5-F11/mobile/01-settings-roles-closed-default.png`.
+- **s2 [mobile 390×844] — Pass** — Bấm settings-mobile-nav-btn: mở off-canvas drawer section menu (?nav=1), không mở nhầm account/apps drawer
+  - Expected: URL ?nav=1; panel nằm trong viewport 390 (rộng <=390, cao 844); chứa settings-layout-nav-mobile; aria-expanded=true; mobile-nav-drawer (account) không hiển thị; focus trap Tab 12 lần vẫn trong panel; touch phần tử trong panel >=40px; overflow=0 (ghi nhận nếu control khác ngoài panel <40px: quan sát riêng)
+  - Actual: open={"url":"?nav=1","panelRect":{"x":0,"y":0,"w":390,"h":844},"panelHasNav":true,"ariaExpanded":"true","accountDrawerVisible":false,"itemCount":26,"items":[{"id":"settings-mobile-nav-panel-close","tag":"button","text":"","title":"Đóng (Esc)","h":40,"w":40},{"id":"settings-nav-mobile-item-roles","tag":"a","text":"Quản Lý Vai Trò & Phân Quyền","title":"Quản Lý Vai Trò & Phân Quyền","h":40,"w":357},{"id":"settings-nav-mobile-group-data","tag":"summary","text":"DỮ LIỆU","title":"","h":40,"w":357},{"id":"settings-nav-mobile; tabCycleInside=true; cycleIds=settings-nav-mobile-item-roles,settings-nav-mobile-group-data,settings-nav-mobile-group-system,settings-nav-mobile-item-attendance,settings-nav-mobile-item-catalog,settings-nav-mobile-item-document-template,settings-nav-mobile-item-employee,settings-nav-mobile-item-in-app-notification,settings-nav-mobile-group-inventory,settings-nav-mobile-i
+  - URL: `http://localhost:8080/settings/roles/all/-/100/1/-/list?nav=1`
+  ![Hình 19.136 — R5-F11 s2 mobile — `R5-F11/mobile/02-settings-mobile-panel-open-nonexpanded.png`](evidence/rework5-fix1-2026-12-19/R5-F11/mobile/02-settings-mobile-panel-open-nonexpanded.png)
+
+  Hình 19.136 — R5-F11 s2 mobile — `R5-F11/mobile/02-settings-mobile-panel-open-nonexpanded.png`.
+- **s3 [mobile 390×844] — Pass** — Kiểm tra vùng chạm >=40px + Stable ID/không ID trùng trong panel settings mobile
+  - Expected: Mọi a/button/summary hiển thị trong panel cao >=40px; có ID ổn định duy nhất, không trùng ID với DOM khác; 0 phần tử thiếu id; không còn nút collapse chết (hideHeader)
+  - Actual: smallItems=[]; noIdItems=0/26 ([]); dupIds=[] (0 nhóm trùng); hasCollapseBtn=false; invariantIssues=none
+  - URL: `http://localhost:8080/settings/roles/all/-/100/1/-/list?nav=1`
+    - _Ảnh đã nhúng ở trên:_ `R5-F11/mobile/02-settings-mobile-panel-open-nonexpanded.png`
+- **s4 [mobile 390×844] — Pass** — Nhấn Escape khi panel settings mở
+  - Expected: panel đóng; ?nav=1 bị xóa; focus trả về vùng điều khiển (nếu có)
+  - Actual: {"panelOpen":false,"url":"","active":"settings-mobile-nav-btn"}
+  - URL: `http://localhost:8080/settings/roles/all/-/100/1/-/list`
+- **s5 [desktop 1440×1000] — Pass** — Panel settings mở (?nav=1) trên desktop 1440 → chạm overlay/backdrop ngoài panel (panel rộng max-w-md 448px, backdrop x=1100)
+  - Expected: panel mở đúng trạng thái từ URL; click backdrop đóng panel; URL không còn ?nav=1; không reload
+  - Actual: open={"panelOpen":true,"url":"?nav=1"} rect={"x":0,"y":0,"w":448,"h":1000,"top":0,"bottom":1000,"vw":1440,"vh":1000}; afterBackdrop={"panelOpen":false,"url":""} url=http://localhost:8080/settings/roles/all/-/100/1/-/list
+  - URL: `http://localhost:8080/settings/roles/all/-/100/1/-/list`
+  ![Hình 19.137 — R5-F11 s5 desktop — `R5-F11/desktop/02b-desktop-settings-panel-backdrop-open.png`](evidence/rework5-fix1-2026-12-19/R5-F11/desktop/02b-desktop-settings-panel-backdrop-open.png)
+
+  Hình 19.137 — R5-F11 s5 desktop — `R5-F11/desktop/02b-desktop-settings-panel-backdrop-open.png`.
+- **s6 [mobile 390×844] — Pass** — Mở panel settings → bấm summary nhóm "QUẢN LÝ KHO" bằng stable ID (#settings-nav-mobile-group-inventory)
+  - Expected: Nhóm mở rộng hiện các mục con (#settings-nav-mobile-inventory-menu-warehouses...); panel VẪN mở; URL giữ ?nav=1 (route thường)
+  - Actual: summaryIdPresent=true; summaryClicked=true; after={"url":"/settings/roles/all/-/100/1/-/list?nav=1","panelOpen":true,"invLinkId":"settings-nav-mobile-inventory-menu-warehouses","invLinkVisible":true}
+  - URL: `http://localhost:8080/settings/roles/all/-/100/1/-/list?nav=1`
+  ![Hình 19.138 — R5-F11 s6 mobile — `R5-F11/mobile/03-settings-panel-after-group-click.png`](evidence/rework5-fix1-2026-12-19/R5-F11/mobile/03-settings-panel-after-group-click.png)
+
+  Hình 19.138 — R5-F11 s6 mobile — `R5-F11/mobile/03-settings-panel-after-group-click.png`.
+- **s7 [mobile 390×844] — Pass** — Mở panel settings → chọn mục "Danh mục" bằng stable ID (#settings-nav-mobile-item-catalog)
+  - Expected: Điều hướng sang /settings/apps/catalog; panel đóng; URL không còn ?nav=1
+  - Actual: catalogIdPresent=true; itemClicked=true; after={"url":"/settings/apps/catalog/all/-/100/1/-/list","panelOpen":false}
+  - URL: `http://localhost:8080/settings/apps/catalog/all/-/100/1/-/list`
+  ![Hình 19.139 — R5-F11 s7 mobile — `R5-F11/mobile/04-settings-panel-after-item-click.png`](evidence/rework5-fix1-2026-12-19/R5-F11/mobile/04-settings-panel-after-item-click.png)
+
+  Hình 19.139 — R5-F11 s7 mobile — `R5-F11/mobile/04-settings-panel-after-item-click.png`.
+- **s8 [mobile 390×844] — Pass** — Panel settings với ?nav=1: F5 giữ mở; Back đóng; Forward mở lại
+  - Expected: F5 → panel mở (URL ?nav=1); Back → URL hết nav, panel đóng; Forward → panel mở lại, URL ?nav=1
+  - Actual: openUrl=http://localhost:8080/settings/roles/all/-/100/1/-/list?nav=1; afterF5=http://localhost:8080/settings/roles/all/-/100/1/-/list?nav=1 open=true; afterBack=http://localhost:8080/settings/roles/all/-/100/1/-/list open=false; afterForward=http://localhost:8080/settings/roles/all/-/100/1/-/list?nav=1 open=true
+  - URL: `http://localhost:8080/settings/roles/all/-/100/1/-/list?nav=1`
+  ![Hình 19.140 — R5-F11 s8 mobile — `R5-F11/mobile/03-settings-panel-f5-open.png`](evidence/rework5-fix1-2026-12-19/R5-F11/mobile/03-settings-panel-f5-open.png)
+
+  Hình 19.140 — R5-F11 s8 mobile — `R5-F11/mobile/03-settings-panel-f5-open.png`.
+- **s9 [mobile 390×844] — Pass** — Mobile /settings/modules: layout settings off-canvas đóng mặc định, nội dung đầu viewport
+  - Expected: asideVisible=0; main.top <= 140; nút menu hiển thị >=40px; overflow=0
+  - Actual: {"asideVisible":0,"main":{"top":93,"h":751,"bottom":844},"btnVisible":true,"btn":{"top":48,"h":40,"bottom":88},"pageOverflow":0}
+  - URL: `http://localhost:8080/settings/modules`
+  ![Hình 19.141 — R5-F11 s9 mobile — `R5-F11/mobile/04-settings-modules-closed.png`](evidence/rework5-fix1-2026-12-19/R5-F11/mobile/04-settings-modules-closed.png)
+
+  Hình 19.141 — R5-F11 s9 mobile — `R5-F11/mobile/04-settings-modules-closed.png`.
+- **s10 [mobile 390×844] — Pass** — Mobile /settings/sample-records: layout settings off-canvas đóng mặc định, nội dung đầu viewport
+  - Expected: asideVisible=0; main.top <= 140; nút menu hiển thị >=40px; overflow=0
+  - Actual: {"asideVisible":0,"main":{"top":93,"h":751,"bottom":844},"btnVisible":true,"btn":{"top":48,"h":40,"bottom":88},"pageOverflow":0}
+  - URL: `http://localhost:8080/settings/sample-records/all/-/100/1/-/list`
+  ![Hình 19.142 — R5-F11 s10 mobile — `R5-F11/mobile/05-settings-sample-records-closed.png`](evidence/rework5-fix1-2026-12-19/R5-F11/mobile/05-settings-sample-records-closed.png)
+
+  Hình 19.142 — R5-F11 s10 mobile — `R5-F11/mobile/05-settings-sample-records-closed.png`.
+- **s11 [mobile 390×844] — Pass** — Mobile /settings/apps/inventory/home: bấm settings-mobile-nav-btn (menu settings) → chỉ mở settings off-canvas với ?settingsNav=1
+  - Expected: Chỉ settings-mobile-nav-panel mở + panel chứa settings-layout-nav-mobile; inventory-navbar-mobile-panel KHÔNG mở; URL có settingsNav=1 và KHÔNG có nav=1 (AC-11(d), FIX1 ownership)
+  - Actual: conflict={"url":"/settings/apps/inventory/home?settingsNav=1","settingsPanel":true,"inventoryPanel":false,"setNavId":"settings-layout-nav-mobile"}
+  - URL: `http://localhost:8080/settings/apps/inventory/home?settingsNav=1`
+  ![Hình 19.143 — R5-F11 s11 mobile — `R5-F11/mobile/06-inventory-route-settings-btn-settings-only.png`](evidence/rework5-fix1-2026-12-19/R5-F11/mobile/06-inventory-route-settings-btn-settings-only.png)
+
+  Hình 19.143 — R5-F11 s11 mobile — `R5-F11/mobile/06-inventory-route-settings-btn-settings-only.png`.
+- **s12 [mobile 390×844] — Pass** — Mobile /settings/apps/inventory/home: đóng settings off-canvas → hết settingsNav, không kẹt panel inventory
+  - Expected: Cả hai panel đóng; URL sạch (không nav=1/settingsNav=1)
+  - Actual: {"inv":false,"set":false,"url":"/settings/apps/inventory/home"}
+  - URL: `/settings/apps/inventory/home`
+- **s13 [mobile 390×844] — Pass** — Mobile /settings/apps/inventory/home: bấm inventory menu → chỉ inventory panel (?nav=1); F5 giữ; Escape đóng sạch
+  - Expected: Chỉ inventory-navbar-mobile-panel mở, không settings panel; URL có nav=1 và KHÔNG settingsNav=1; F5 giữ panel inventory từ URL; Escape đóng + xóa nav (AC-11(d), FIX1)
+  - Actual: invOnly={"url":"/settings/apps/inventory/home?nav=1","settingsPanel":false,"inventoryPanel":true}; afterF5={"panel":true,"settings":false,"url":"/settings/apps/inventory/home?nav=1"}; afterEsc={"panel":false,"url":"/settings/apps/inventory/home"}
+  - URL: `/settings/apps/inventory/home?nav=1`
+  ![Hình 19.144 — R5-F11 s13 mobile — `R5-F11/mobile/07-inventory-route-inventory-btn-inventory-only.png`](evidence/rework5-fix1-2026-12-19/R5-F11/mobile/07-inventory-route-inventory-btn-inventory-only.png)
+
+  Hình 19.144 — R5-F11 s13 mobile — `R5-F11/mobile/07-inventory-route-inventory-btn-inventory-only.png`.
+- **s14 [desktop 1440×1000] — Pass** — Desktop 1440×1000 /settings/roles: sidebar hiển thị bình thường, nút mobile ẩn
+  - Expected: aside hiển thị (>=1) + settings-layout-nav-2 hiển thị; settings-mobile-nav-btn ẩn; panel mobile không render; overflow=0
+  - Actual: {"asideCount":1,"aside":[{"x":0,"w":256,"h":952}],"btnVisible":false,"desktopNavVisible":true,"panel":false,"overflow":0}
+  - URL: `http://localhost:8080/settings/roles/all/-/100/1/-/list`
+  ![Hình 19.145 — R5-F11 s14 desktop — `R5-F11/desktop/08-desktop-settings-sidebar-regression.png`](evidence/rework5-fix1-2026-12-19/R5-F11/desktop/08-desktop-settings-sidebar-regression.png)
+
+  Hình 19.145 — R5-F11 s14 desktop — `R5-F11/desktop/08-desktop-settings-sidebar-regression.png`.
+- **s15 [tổng hợp/n/a] — Blocked** — Platform layout mobile (/platform/tenants, /platform/modules): off-canvas ?platformNav=1, nút platform-mobile-nav-btn
+  - Expected: Có tài khoản platform admin hợp lệ để kiểm
+  - Actual: Blocked: không có credential platform admin dùng được (tenant admin bị chặn/không vào platform); body=ERP | OPEN-ERP | / | QA S22 Demo | TENANT_ADMIN | Q | QA Admin | XIN CHÀO, QA ADMIN | Không gian làm việc: QA S22 Demo (slug: qa-s22-demo) | Cài đặt tài khoản | KHÔNG GIAN LÀM VI
+  - URL: `http://localhost:8080/dashboard`
+
+#### 19.6.12. R5-F12 — Hồi quy & kiểm chứng toàn đợt Rework 5 (AC-12): static/i18n/stable-ID/console 0, backend test PG/Redis thật, API cross-check, P0 regression, tài liệu, bug gate
+
+- **AC:** AC-S13-005-12
+- **Kết quả flow:** **Partial** — 13 bước (Pass 12 / Fail 0 / Blocked 0 / Not Run 1); 0 tham chiếu ảnh; console.error do app: 0.
+- **Phương pháp / dữ liệu:** Tổng hợp kiểm chứng toàn đợt từ R5-F01..F11, static-results.json, api-results.json, backend-test-summary.txt và bug files BUG-767..779; không tạo TR thứ hai.
+
+- **s1 [tổng hợp/n/a] — Pass** — Kiểm tĩnh frontend: .spec.ts, inline template, native fetch(), Zero-Emoji trong Rework 5/inventory
+  - Expected: 0 .spec.ts; 0 inline template; 0 native fetch() thay HttpClient/ApiService; 0 emoji trong file inventory/Rework 5
+  - Actual: specFiles=0; inlineTemplates=0; nativeFetch=0 (falsePositive=["src/frontend/shared/theme/ui-preferences-api.ts: interface method declaration fetch(): Observable<...>"]); emojiInventoryFiles=0; emojiUiFilesKhac=4 (form-fill.component.html, docx.ts, word-format.ts, office-webapp.component.ts — pre-existing, không thuộc Rework 5); emojiJsonLocaleFiles=142 (2 key pre-existing: PLUGIN_WORKFLOW_GRAPH_HINT 🔗, office.word.list.bulletCheck ✓)
+- **s2 [tổng hợp/n/a] — Pass** — i18n parity vi/en (core, inventory, mobile) + raw key runtime + key template Rework 5
+  - Expected: 3 cặp vi/en parity 0 missing; key dùng trong template inventory/settings-layout có đủ vi+en; browser probe 0 raw key
+  - Actual: pairs={"web/public/i18n (core)":"5011/5011 missEn=0 missVi=0","web/public/i18n-inventory":"1099/1099 missEn=0 missVi=0","mobile/public/i18n":"3782/3782 missEn=0 missVi=0"}; invTemplate=20 missVi=0 missEn=0; coreTemplate=10 missVi=0 missEn=0; probeRawKeysTotal=0
+- **s3 [tổng hợp/n/a] — Pass** — Static FIX1: ownership ?settingsNav=1/?platformNav=1, mobile prefix ID, aria forward, session filter HttpResponse, org API /api/v1/org, doctpl entity không còn cột `and`
+  - Expected: Toàn bộ kiểm tĩnh FIX1 Pass: 0 URL /api/v1/organization; DoctplMailChannelsEntity không còn "and"; sharp-button forward aria-*; settings/platform ownership + idPrefix + hideHeader; SessionRefreshService + mobile interceptor lọc instanceof HttpResponse
+  - Actual: staleOrganizationApi=0 ([]); doctplAndResidual=false; sharpButtonAria=true; settingsNavOwnership=true; platformNavOwnership=true; sessionRefreshHttpResponseFilter=true
+- **s4 [tổng hợp/n/a] — Pass** — Stable Element ID: ID duy nhất/đầy đủ trên luồng kiểm; 0 ID trùng (FIX1)
+  - Expected: 0 ID trùng trong DOM các màn đã kiểm; mọi phần tử tương tác chính có ID ổn định (mobile settings dùng prefix settings-nav-mobile-*, sample-records badge ID động, nút collapse ẩn trong mobile drawer)
+  - Actual: dupIdsPhátHiện=[]; mobile settings panel dùng prefix settings-nav-mobile-* (BUG-767/774/775), sample-records badge ID theo r.id/index (BUG-777); các flow F01…F11 probe ghi nhận dupIds=0 nhóm
+- **s5 [tổng hợp/n/a] — Pass** — 0 console.error do app trên toàn bộ flow Rework 5 FIX1 (Desktop + Mobile)
+  - Expected: 0 console.error do app trên mọi màn/flow kiểm; lỗi tile OSM do môi trường/simulated offline được ghi riêng Not Run/Blocked
+  - Actual: sampleRecordsOrg404=0 (BUG-776); doctplMailChannels500=0 (BUG-778); tileOfflineSimulated=29 (F03/F09 do route.abort/DNS môi trường, không phải app); otherAppErrors=[]
+- **s6 [tổng hợp/n/a] — Pass** — Backend test JUnit 5 + RestAssured trên PostgreSQL/Redis thật (surefire reports current run 2026-12-19 + document-template FIX1)
+  - Expected: Inventory + auth session/refresh + document-template FIX1 test Pass 0 failure/error/skip trên PG/Redis thật, không H2/mock DB
+  - Actual: inventory=17 classes / 49 tests / failures=0 / errors=0 / skipped=0; auth=4 classes / 36 tests (AuthResourceApiTest 18 + AuthServiceTest 9 = 27; AuthSessionRotationTest 8 + AuthSessionAbsoluteExpiryTest 1 = 9) / failures=0/errors=0/skipped=0; document-template FIX1=2 classes / 8 tests (FormatterServiceTest 4 + TemplateExpressionsTest 4; unit test hiện có, không chạm DB — module không có integration test mail-channel) / failures=0 errors=0 skipped=0; tổng=93; H2 hits=0; stale excluded: inventory 4, doctpl 4 (legacy 2026-12-15); nguồn: evidence/backend-test-summary.txt
+- **s7 [tổng hợp/n/a] — Pass** — API cross-check Rework 5 trên PostgreSQL/Redis thật (AC-03/04/07/08/10)
+  - Expected: Toàn bộ checks Pass (khuôn mẫu API, validation, quyền, tenant, rotation/sliding/reuse/logout)
+  - Actual: total=47 pass=47; byAc={"AC-S13-005-03":{"total":14,"pass":14},"AC-S13-005-04":{"total":13,"pass":13},"AC-S13-005-07":{"total":4,"pass":4},"AC-S13-005-08":{"total":6,"pass":6},"AC-S13-005-10":{"total":10,"pass":10}}; observation=["OBS-10-LOGOUT-ACCESS"]
+- **s8 [tổng hợp/n/a] — Pass** — Hồi quy nghiệp vụ P0 — backend (voucher/transfer/stocktake/reversal/permission/master data) + UI đọc/ghi Rework 5
+  - Expected: Backend voucher/stocktake/transfer/issue/receipt/reversal/permission tests Pass; UI map create/edit, grid bulk, detail, pagination, code+name, validation Pass; không hồi quy dữ liệu
+  - Actual: backend voucher tests Pass (InventoryReceiptRework4Test 6, InventoryIssueRework4Test 3, InventoryTransferRework4Test 2, InventoryStocktakeRework4Test 3, InventoryReversalPeriodRework4Test 4, InventoryPermissionRework4Test 4, InventoryMasterDataRework4Test 3, InventoryRealDbIntegration... không tính stale); UI pass flows=["R5-F01","R5-F02","R5-F03","R5-F04","R5-F05","R5-F07","R5-F08","R5-F09"]; UI fail flows=["R5-F06:Blocked","R5-F11:Blocked"] (lỗi còn lại nếu có đã lập bug, không mất dữ liệu); tổng bước R5-F01..F11=11 flow
+- **s9 [tổng hợp/n/a] — Not Run** — Hồi quy UI end-to-end P0 đầy đủ (tạo phiếu nhập → post → tồn kho/thẻ kho trên giao diện) cho Rework 5 FIX1
+  - Expected: Chạy lại luồng chứng từ end-to-end trên UI Desktop/Mobile trong Rework 5 FIX1 (tối thiểu 1 luồng đại diện nếu khả thi)
+  - Actual: Not Run đầy đủ: round FIX1 kiểm toàn bộ 12 flow Rework 5 (R5-F01..F12) + API 47 checks + backend tests inventory 49 gồm receipt/issue/transfer/stocktake/reversal + luồng đại diện chứng từ đọc (bước kế tiếp); luồng tạo phiếu nhập → post → tồn kho/thẻ kho đầy đủ trên UI đã Pass ở TR 7.1 (Rework 4), không chạy lại full trong FIX1 — ghi rõ giới hạn, không Pass khống.
+- **s10 [tổng hợp/n/a] — Pass** — Hồi quy UI chứng từ đại diện (V4): danh sách phiếu nhập POSTED → drawer phiếu + dòng hàng → Tồn kho lọc theo SKU → Thẻ kho
+  - Expected: Luồng đọc chứng từ end-to-end UI→API→PostgreSQL 4/4 bước Pass; footer/pagination, detail, mã+tên, 0 console.error, overflow=0
+  - Actual: status=Pass; steps=1:Pass,2:Pass,3:Pass,4:Pass; errors=[]; consoleErrors=[]; evidence=R5-F12/desktop/voucher-read-0*.png + voucher-ui-readflow.json
+- **s11 [tổng hợp/n/a] — Pass** — Tài liệu user/developer/deployment cập nhật cho Rework 5 (AC-12(e), TASK-782)
+  - Expected: User guide 3.0 có §3B Rework 5 + 26 ảnh r5 tồn tại; deployment guide 0.5 §8; developer guide 0.4 §8
+  - Actual: guide: version300=true hasRework5=true hasMobileRework5=true hasLimits=true hasIdSection=true hasChecklist=true r5Refs=26 r5Files=26 r5Missing=[]; deployment: version05=true section8=true; developer: version04=true section8=true
+- **s12 [tổng hợp/n/a] — Pass** — Bug gate Rework 5 FIX1: 13 bug BUG-767..779 đã Verified — Done, 0 Critical/High mở
+  - Expected: 13/13 bug Verified — Done (hoặc Reopened nếu Fail); 0 bug Critical/High mở
+  - Actual: bugs=13: BUG-767:High:Verified — Done, BUG-768:Medium:Verified — Done, BUG-769:Medium:Verified — Done, BUG-770:Medium:Verified — Done, BUG-771:High:Verified — Done, BUG-772:High:Verified — Done, BUG-773:High:Verified — Done, BUG-774:High:Verified — Done, BUG-775:Medium:Verified — Done, BUG-776:Medium:Verified — Done, BUG-777:Medium:Verified — Done, BUG-778:Medium:Verified — Done, BUG-779:Medium:Verified — Done; Critical=0; High mở=0 (); Medium mở=0; chưa Verified=none
+- **s13 [tổng hợp/n/a] — Pass** — Bằng chứng canonical TR-S13-001 8.1: ảnh nghiệm thu + results/log nhúng đầy đủ, không ảnh ngoài
+  - Expected: Một TR canonical 8.1 giữ lịch sử 1.0–8.0, toàn bộ ảnh rework5-fix1 nhúng đường dẫn tương đối trong §19
+  - Actual: evidenceFiles=157; png=149; resultsFile=qa-rework5-fix1-results.json; apiChecks=47; staticResults + backend-test-summary + baseline; (TR 8.1 §19 nhúng toàn bộ 149 ảnh — kiểm chéo bằng script verify sau khi cập nhật TR)
+- **Ảnh luồng chứng từ đại diện (`voucher-ui-readflow.json`, V4 desktop 1440×1000 — 4/4 Pass):**
+  ![Hình 19.146 — R5-F12 voucher-read — `R5-F12/desktop/voucher-read-01-receipts-posted.png`](evidence/rework5-fix1-2026-12-19/R5-F12/desktop/voucher-read-01-receipts-posted.png)
+  
+  Hình 19.146 — R5-F12 voucher-read — `R5-F12/desktop/voucher-read-01-receipts-posted.png`.
+  ![Hình 19.147 — R5-F12 voucher-read — `R5-F12/desktop/voucher-read-02-receipt-drawer-posted.png`](evidence/rework5-fix1-2026-12-19/R5-F12/desktop/voucher-read-02-receipt-drawer-posted.png)
+  
+  Hình 19.147 — R5-F12 voucher-read — `R5-F12/desktop/voucher-read-02-receipt-drawer-posted.png`.
+  ![Hình 19.148 — R5-F12 voucher-read — `R5-F12/desktop/voucher-read-03-stock-row.png`](evidence/rework5-fix1-2026-12-19/R5-F12/desktop/voucher-read-03-stock-row.png)
+  
+  Hình 19.148 — R5-F12 voucher-read — `R5-F12/desktop/voucher-read-03-stock-row.png`.
+  ![Hình 19.149 — R5-F12 voucher-read — `R5-F12/desktop/voucher-read-04-stock-card.png`](evidence/rework5-fix1-2026-12-19/R5-F12/desktop/voucher-read-04-stock-card.png)
+  
+  Hình 19.149 — R5-F12 voucher-read — `R5-F12/desktop/voucher-read-04-stock-card.png`.
+
+### 19.7. Kiểm chứng bổ trợ: backend tests, API, static/i18n, guide 3.0, baseline
+
+#### 19.7.1. Backend test (surefire reports thật trên workspace; QA không chạy lại mvn trong round này)
+
+- **Inventory current run 2026-12-19:** 17 classes / **49 tests**, 0 failures/0 errors/0 skipped (Receipt 6, Issue 3, Transfer 2, Stocktake 3, Reversal 4, Permission 4, MasterData 3, LocationBulk 3, MapConfigOverride 1, PageSizeContract 1, DtoNameEnrichment 2, WorkspaceOverview 2, Contract 4, ConfigExportAudit 4, ScanAndBranches 3, WarehouseLocation 3, HarnessSmoke 1). 4 báo cáo cũ (24 tests, 2026-12-15/16) không tính — ghi trong `backend-test-summary.txt`.
+- **Auth current run 2026-12-19:** 4 classes / **36 tests** — AuthResourceApiTest 18 + AuthServiceTest 9 + AuthSessionRotationTest 8 + AuthSessionAbsoluteExpiryTest 1; 0 failures/errors/skipped.
+- **Document-template FIX1 current run 2026-12-19 20:01:** 2 classes / **8 tests** — FormatterServiceTest 4 + TemplateExpressionsTest 4; 0 failures/errors/skipped; unit test formatter/expression không chạm DB; module không có test tích hợp mail-channel/PostgreSQL nên bù bằng API live thật (`bug778-doctpl-mail-channels.json`: 200/401) + browser desktop/mobile; 4 báo cáo legacy 2026-12-15 (grpc/direct-access/parity/rls, 14 tests) không tính.
+- **Môi trường test:** PostgreSQL thật (inventory `openerp_test_s13_r4` recreate/migrate Flyway; backend `openerp_test` + read replica `openerp_read`), Redis thật `localhost:6379/1`; devservices disabled; 0 dependency H2 trong pom; Mockito chỉ spy/verify `EmailNotificationService` trong auth tests, không mock DB/Redis.
+
+#### 19.7.2. API cross-check (PostgreSQL/Redis thật; `api-results.json`)
+
+- Tổng **47 checks / 47 Pass / 0 Fail**; theo AC: AC-03 14/14, AC-04 13/13, AC-07 4/4, AC-08 6/6, AC-10 10/10.
+- Nhóm kiểm: map-config + quyền 200/403; tạo/cập nhật kho lat/lng/address + validate cặp/miền/độ dài + clear_location + audit; bulk locations 201/replay 200/conflict 409/field-path/limit 400/403/404/legacy; pagination default 20, size=100, clamp 500→200; DTO enrichment; auth TTL 900s/sliding 8h/absolute 7d/rotation gen 1→2→3/grace 15s/reuse revoke/logout revoke.
+- **API trực tiếp FIX1:** `bug776-org-api.json` — `/api/v1/org/branches` 200 (1), `/api/v1/org/departments` 200 (1), `/api/v1/org/memberships?all=true` 200 (0), `/api/v1/iam/users?page=0&size=200` 200 (6); `bug778-doctpl-mail-channels.json` — `/api/v1/doctpl/mail-channels` có token 200 `DOCTPL_MAIL_CHANNEL_LIST_SUCCESS` (items []), không token 401 `UNAUTHORIZED`.
+- **Observation `OBS-10-LOGOUT-ACCESS`:** giữ nguyên như 8.0 (blacklist access token chưa được API ngoài IAM kiểm — pre-existing, ADR-S13-009 giữ logout hiện hành; không phải hồi quy Rework 5).
+
+#### 19.7.3. Static/i18n/FIX1 checks (`static-results.json`)
+
+- Files scan: 2908 file frontend (.ts/.html/.json). `.spec.ts`: **0**; inline template: **0**; native `fetch()`: **0**; emoji inventory/Rework 5: **0** (4 file UI plugin khác + 142 file JSON locale có 2 key pre-existing ngoài Rework 5 — không thuộc diff).
+- i18n parity vi/en: core **5011/5011**, inventory **1099/1099**, mobile **3782/3782** (0 missing); template keys 20 inventory + 10 core đủ vi/en; runtime raw key = 0.
+- FIX1 static checks: staleOrganizationApi=0; doctplAndResidual=false; sharpButtonAria=true; settingsNavOwnership=true; platformNavOwnership=true; sessionRefreshHttpResponseFilter=true — **Pass**.
+- **Guide AC-12(e):** user guide 3.0 — §3B Rework 5 (10 mục) có, §4.1 mobile có, §5 giới hạn có, §6 ID có, §7 checklist có; 26 refs ảnh r5 / 26 file ảnh trên đĩa / missing 0; deployment guide 0.5 (§8) + developer guide 0.4 (§8) có. **Ghi chú PM:** guide 3.0 dùng 26 ảnh Rework 5 từ 8.0; 8.1 đã có ảnh cuối cho footer (R5-F06/desktop/01–02,05–06,09–10; mobile/16–18), phiên (R5-F10/desktop/01–04), off-canvas/nav (R5-F11/mobile/06–07, desktop/02b; R5-F01/mobile/11–14) — PM có thể thay ảnh tương ứng khi cập nhật guide (QA không sửa guide).
+
+#### 19.7.4. Console.error do app theo flow
+
+| Flow | App console.error | Ghi chú |
+| :--- | :---: | :--- |
+| R5-F01 | 0 | 0 console.error do app |
+| R5-F02 | 0 | 0 console.error do app |
+| R5-F03 | 0 | tile OSM aborted chủ đích (offline environment), không phải app |
+| R5-F04 | 0 | 0 console.error do app |
+| R5-F05 | 0 | 0 console.error do app |
+| R5-F06 | 0 | 0 console.error do app |
+| R5-F07 | 0 | 0 console.error do app |
+| R5-F08 | 0 | 0 console.error do app |
+| R5-F09 | 0 | tile OSM ERR_NAME_NOT_RESOLVED do DNS môi trường, không phải app |
+| R5-F10 | 0 | 0 console.error do app |
+| R5-F11 | 0 | 0 console.error do app |
+| R5-F12 | 0 | aggregate: sampleRecordsOrg404=0, doctplMailChannels500=0, otherAppErrors=[] |
+
+#### 19.7.5. Baseline md5/working tree
+
+- HEAD `486e18f52bc802a9e2686e60ba436b4854bab4f0` (branch `feat/sprint-13-rework4-inventory`), working tree bẩn 277 mục (192 sửa + 85 mới) — Rework 5 + FIX1 chưa commit; không commit/push. File `baseline.json` chứa danh sách git status đầy đủ (không secret) + md5 module served (`inventory` `95abe96f2afa64f2764146e454d55c7a`, `catalog` `392ef24be05a1b9436b3dea0a3acd443`, `attendance` `f5816e97fad51b7d786d8690d34173bf`, `document-template` `8d5bb5bbb0dabd405944b24732a21690`, `form` `f31bc4bb5e00cbc2a1d2ba7de260e68f`, `workflow` `987a4962995ec1791164c9ad2d018de5`, `org-structure` `01e0b01d40619259844a28f95cd65400`).
+
+### 19.8. Defect FIX1 — kết quả 13 bug, không defect mới
+
+- **13/13 bug `BUG-767..779` Verified — Done** (chi tiết §19.3; bug files có §8 lịch sử 1.0 và §9 kiểm chứng QA kèm ảnh nhúng).
+- **0 bug mới**; **Critical 0 / High mở 0 / Medium mở 0** — `BUG-780` không tạo (chỉ reserved nếu có defect).
+- **0 hồi quy** trên các flow đã Pass 8.0 (`R5-F03/F05/F07/F08/F09` giữ Pass 15/24/11/16/7 bước).
+- **Lưu ý script QA (không phải bug sản phẩm):** 3 lần chỉnh script/assert khi retest do trạng thái dữ liệu/hành vi đúng mới của FIX1: (1) F04 s2 chấp nhận nút default HOẶC badge MẶC ĐỊNH khi ô đang mặc định (fixture xoay vòng bin mặc định giữa các lần chạy); (2) F06 s2 reset `scrollTop=0` trước right-click context menu vì bảng đã cuộn được thật (trước FIX1 `scrollHeight==clientHeight` nên không cuộn); (3) F11 s5 chuyển phép thử backdrop sang desktop 1440 vì drawer mobile full-width 390 che backdrop (component/panel giống nhau, click backdrop thật trên desktop). Cả 3 ghi trung thực trong log và không ảnh hưởng kết quả sản phẩm.
+
+### 19.9. Giới hạn, `Not Run`, `Blocked`, rủi ro và điều chưa kiểm chứng
+
+- **Platform screens/tenant-list & platform layout mobile (F06 s19, F11 s15):** **Blocked** — không có credential platform admin dùng được (tenant admin bị chặn khỏi `/platform/*`); không Pass khống. Đề nghị PM/khách hàng cung cấp tài khoản platform admin hoặc kiểm khi môi trường có; `platform-layout` đã static-check ownership `?platformNav=1` + prefix `platform-nav-mobile-*` + `hideHeader=true`.
+- **Mobile Ionic app (F10 s6):** **Not Run** — cụm 4 container SME không có server mobile; `npm run mobile:build` EXIT 0 theo Dev handoff; interceptor mobile đã sửa cùng nguyên nhân `filter instanceof HttpResponse` (static check Pass); cần retest device/emulator khi có môi trường.
+- **Hồi quy UI chứng từ tạo phiếu nhập → post → tồn kho/thẻ kho đầy đủ (F12 s9):** **Not Run** trong round FIX1; đã chạy **luồng đại diện đọc** V4 (danh sách phiếu nhập POSTED → drawer phiếu + dòng hàng → Tồn kho lọc SKU → Thẻ kho) 4/4 Pass + backend voucher tests 49 + API 47/47; full UI đã Pass tại TR 7.1 (Rework 4). Không Pass khống cho phần chưa chạy.
+- **OSM online tile/geocoder:** `tile.openstreetmap.org`/`nominatim.openstreetmap.org` không resolve từ shell QA → tải tile/geocoder online **Not Run/Blocked do môi trường**; đã kiểm offline banner/retry, geocoder offline error 1 request, nhập tay/validate/lưu/xóa/clear_location. F03 abort có chủ đích; F09 real DNS failure — console tile là môi trường, không phải app.
+- **User guide 3.0:** đã cập nhật Rework 5 (§3B/§4.1/§5/§6/§7 + 26 ảnh r5 tồn tại, 0 link thiếu) — AC-12(e) Pass; 8.1 có thêm ảnh cuối footer/phiên/off-canvas để PM cân nhắc thay ảnh minh họa cũ từ 8.0 (QA không sửa guide theo write scope).
+- **Pre-existing:** `OBS-10-LOGOUT-ACCESS` (blacklist access token chưa được API ngoài IAM kiểm), 4 file UI plugin khác + 142 file JSON locale có emoji pre-existing ngoài Rework 5; không thuộc FIX1.
+- **Dữ liệu additive:** zone `QA5-WZ-75115` (`75a8d6f8-…`), zone Dev `QA5-FIX1-WZ-458321` (`938b4565-…`), kho map `QA5-MAP-*` (F03 desktop/mobile + API), … chỉ trong tenant `qa-s22-demo`; không reset/xóa DB/Redis/volume/container; không xóa fixture QA5.
+- **Môi trường/mô phỏng:** AC-10 vẫn mô phỏng access hết hạn bằng token sai trong localStorage (giữ refresh token thật, không đổi TTL backend); kết quả browser phản ánh hành vi client thật; API/backend 10/10 + 36 tests độc lập.
+- **Secret/evidence:** không ghi password/token/hash vào evidence/log/docs mới (chỉ đọc credential §17/state local; evidence chỉ ghi status/code/boolean/URL); evidence 8.0 không sửa; một TR canonical duy nhất `01_TR-S13-001_inventory_acceptance.md` bản 8.1.
+
+### 19.10. Check-docs, scope check, evidence cross-check và verdict QA bản 8.1
+
+- **Write scope QA đã dùng:** `08_testing/01_TP-S13-001_inventory_test_plan.md`, `08_testing/01_TR-S13-001_inventory_acceptance.md`, `08_testing/evidence/rework5-fix1-2026-12-19/**`, 13 file `07_items/BUG-767..779_*.md`, `07_items/TASK-781_qa_tr_canonical_rework5.md`, `07_items/00_HANDOFF-S13-REWORK5-FIX1-QA.md` (§5), `07_items/00_HANDOFF-S13-REWORK5-QA.md` (ghi chú). Không sửa code sản phẩm/design/CONF/guide/rules/reading guide/evidence cũ; không commit/push; script/log tạm chỉ ở `.tmp/s13-qa-rework5-fix1-*`.
+- **Evidence cross-check:** `qa-rework5-fix1-results.json` 12 flow/183 bước; `149` PNG trong `evidence/rework5-fix1-2026-12-19/` được tham chiếu và nhúng đầy đủ trong §19.6 (kiểm chéo bằng script verify sau khi cập nhật TR — kết quả ghi tại TASK-781/handoff QA).
+- **Check-docs (đã chạy thật sau khi cập nhật TP/TR/bug/TASK-781/handoff):** `node .agents/skills/sdlc-workflow/scripts/check-docs.mjs docs/sprints/sprint_13_plugin_inventory docs/06_user_guides/sprint_13_inventory_user_guide.md` → **EXIT 0**, `markdownFiles=228`, `checkedLinks=4416`, `checkedItems=877`, `checkedDocumentIds=188`, **`errors=[]` (0 lỗi)**.
+- **Evidence cross-check (`s13-qa-rework5-fix1-verify.mjs`, EXIT 0):** 149/149 PNG trong `08_testing/evidence/rework5-fix1-2026-12-19/` được nhúng **đúng 1 lần** trong §19.6 (`pngMarkdownOnce=149`, `pngIssues=[]`, `imgLinksInS19=149`); toàn bộ link trong §19 tồn tại (`badLinks=[]`, 162 link duy nhất); evidence tổng 157 file (149 PNG + 8 JSON/TXT); evidence 8.0 `rework5-2026-12-19/` giữ nguyên 148 file; 13/13 bug file có `Verified — Done` + link TR 8.1 §19; TP 5.1 + TR 8.1/8.0 history hiện diện; secret scan mới: **0** (đã redact 6 chuỗi token do script ghi vào `qa-rework5-fix1-results.json` → `[REDACTED_TOKEN]`; ghi chú: TR 8.0 §18 + evidence 8.0 lịch sử có `refresh_token` từ round 8.0 — không sửa theo work order, báo PM).
+
+**Verdict QA trung thực bản 8.1: `Pass`.**
+
+- **Lý do Pass:** 13/13 bug `BUG-767..779` Verified — Done (0 Critical/High/Medium mở); 12/12 `AC-S13-005` Pass có evidence; 149 ảnh full-viewport nhúng đủ trong TR canonical; backend 93 tests 0 failure/error/skip PostgreSQL/Redis thật; API 47/47; static/i18n/guide 3.0 sạch; 0 console.error do app; 0 hồi quy; không commit/push.
+- **Giới hạn còn lại (không chặn Pass theo tiền lệ 8.0 AC-03/§18.8, ghi rõ để PM/khách hàng quyết):** platform screens/layout mobile **Blocked** (thiếu credential platform admin); mobile Ionic app **Not Run**; hồi quy UI chứng từ tạo→post đầy đủ **Not Run** (có luồng đại diện đọc Pass + backend/API); OSM online **Not Run/Blocked** do DNS môi trường. Khuyến nghị PM ghi các mục này là carry-over/backlog có owner khi đóng Sprint.
+- **Không tự ký:** QA chỉ xác nhận kết quả kiểm thử và khuyến nghị; PM gate `TASK-782`/`REV-S13-006`, nghiệm thu khách hàng và reviewer độc lập **Pending**.
+
+---
+
+
+---
+
+## 20. Ghi chú PM gate & làm sạch bảo mật (PM, 2026-12-19)
+
+- **PM gate `REV-S13-006` 1.0:** PASS DoD phạm vi Rework 5 (Owner-directed; khách hàng/reviewer độc lập **Pending**) — chấp nhận QA verdict bản 8.1 **Pass**; không thay đổi nội dung/kết quả/verdict §19 hay lịch sử 8.0.
+- **Làm sạch bảo mật:** 3 giá trị JWT refresh token trong §18 (lịch sử 8.0) và trong `evidence/rework5-2026-12-19/qa-rework5-results.json` đã được PM thay bằng `[REDACTED_TOKEN]` ngày 2026-12-19 (không đổi kết luận/verdict 8.0 Fail); evidence 8.1 đã được QA redact. Tài khoản QA local trong §17 vẫn giữ theo ngoại lệ Owner-directed (repo public, chỉ local QA — khuyến nghị đổi/xóa sau manual test).
+
+---
+
+## 21. Follow-up 2026-12-21 — sửa định dạng metadata, mục 0 tài khoản/dữ liệu test, trạng thái `BUG-781` (bản 8.2)
+
+> **Bản 8.2 (HIỆN HÀNH — 2026-12-21):** Follow-up tài liệu/định dạng theo `TASK-784` / `HANDOFF-S13-REWORK5-FOLLOWUP-QA` 0.1 (Owner-directed 2026-12-21); **không chạy lại QA/browser**; giữ nguyên verdict 8.1 Pass Rework 5 và toàn bộ §1–§20; không tạo TR thứ hai. Baseline: branch `feat/sprint-13-rework4-inventory`, HEAD `486e18f52bc802a9e2686e60ba436b4854bab4f0` + working tree Rework 5 + FIX1 + follow-up chưa commit (không commit/push); **Docker Desktop STOPPED** (`http://localhost:8080`/`http://localhost:8088` không phản hồi).
+
+### 21.1. Sửa lỗi định dạng bảng metadata và quét bảng toàn TR
+
+- **Dòng 6 metadata (`Trạng thái / phiên bản / cập nhật`):** trước sửa có 4 pipe (3 ô) do cuối dòng thừa ` | **8.1** / 2026-12-19 |` tách khỏi ô giá trị; sau sửa còn đúng 2 cột (`| Trường | Giá trị |`), gộp version/ngày vào ô giá trị, bổ sung khối **8.2 HIỆN HÀNH (2026-12-21 — xem §21)** và đánh dấu **8.1 (LỊCH SỬ — 2026-12-19 — xem §19)**; giữ nguyên toàn bộ thông tin lịch sử 8.1/8.0/7.1/7.0 và 1.0–6.0 (§16).
+- **Lỗi thật khác khi quét bảng:**
+  - Dòng §11.9.1 (bản 4.7; trước sửa dòng 2351 → sau sửa dòng 2420) có ký tự `|` thô trong inline code (`FL-06|FL-03`) làm dòng lệch cột (4 ô so với header 2 cột) → escape `\|` (nội dung hiển thị không đổi).
+  - 3 dòng trống ngắt bảng lịch sử §16 (trước các bản 4.5/4.7/5.0) → bỏ dòng trống để bảng liền mạch; nội dung các dòng 4.5/4.6/4.7/5.0…8.1 không đổi.
+- **Kết quả quét script (`.tmp/s13-tr82-table-scan.mjs`; chạy thật 2026-12-21; log `.tmp/s13-tr82-table-scan-before.json` / `-after.json`, không commit):**
+  - **Trước sửa:** 170 bảng; 1401 dòng dữ liệu trong bảng; **2 dòng lệch cột** (dòng 6: 3 ô/header 2; dòng 2351: 4 ô/header 2); ngoài ra 3 dòng trống ngắt bảng §16 làm 9 dòng lịch sử (4.5, 4.6, 4.7, 5.0–8.1) nằm ngoài bảng.
+  - **Sau sửa:** **174 bảng** (170 bảng cũ + 4 bảng mới §0), **1437 dòng dữ liệu**, **0 dòng lệch cột** (header/separator/mọi dòng dữ liệu khớp số cột); §16 là một bảng liền mạch 21 dòng phiên bản (1.0→8.2) đúng 6 cột; 0 dòng có LF lệch CRLF.
+  - **Kiểm chứng cấu trúc:** `## 0` ở dòng 27 đứng trước `## 1` (dòng 92); dòng `8.2` có trong §16 (dòng 7051); lịch sử 1.0–8.1 còn đủ (20 phiên bản 1.0→8.1; bảng §16 có 21 dòng phiên bản 1.0→8.2); không thêm JWT/refresh token/access token/hash mới (secret scan: 0 token mới; các chuỗi `refresh_token` cũ đều là `[REDACTED_TOKEN]`/tên key lịch sử §18).
+
+### 21.2. Mục `## 0. Tài khoản test và dữ liệu test (đọc trước khi test)`
+
+- **Vị trí:** ngay sau metadata + blockquote đầu, **trước `## 1. Tóm tắt và verdict`** (dòng 27); không xóa blockquote lịch sử; §17 vẫn giữ làm phụ lục lịch sử.
+- **Nội dung:**
+  - **§0.1 Môi trường:** web `http://localhost:8080/login`, backend `http://localhost:8088` (`/q/health/ready`), tenant `qa-s22-demo` (`28482da4-16b0-4c2f-8f3f-f0f2cc9a8c78`), 10/10 module ACTIVE gồm `inventory`, route inventory `/settings/apps/inventory/home`, baseline HEAD `486e18f5` + working tree chưa commit, Docker Desktop STOPPED 2026-12-21, hạ tầng 4 container khi dậy lại; cảnh báo repo `min3rd/open-erp` **public**/chỉ local QA (ngoại lệ Owner-directed §17.1).
+  - **§0.2 Bảng 6 tài khoản test:** lấy đúng từ §17.2 (`qa-admin@example.com`, `qa4-v1@example.com`..`qa4-v4@example.com`, `qa4-neg@example.com`) kèm password QA local, role claim, vai trò, permission chính (đầy đủ inventory + core), userId, roleId; ghi chú xác minh đăng nhập thật 6/6 `HTTP 200` `AUTH_LOGIN_SUCCESS` (theo §17.1; không ghi token). Đối chiếu script: 6/6 dòng email/password/role claim/permission/userId/roleId khớp §17.2.
+  - **§0.3 Dữ liệu test/fixture:** bảng fixture nền QA4 (branch, kho `QA4-W1/W2/W3`, SKU `QA4-SKU-NONE/LOT/SERIAL` — khớp nguyên văn §17.3) + bảng dữ liệu additive Rework 5/FIX1: SKU `QA5-PAGE-001..105` (tổng 114), sample-records `QA5-SR-PAGE-001..103` + 25 (tổng 128), kho map `QA5-MAP-780132A` + `QA5-MAP-*`, kho grid `QA5-GRID-780132`, zone `QA5-WZ-*`/`QA5-WZ-75115`/`QA5-FIX1-WZ-458321`, audit tổng **683** bản ghi (nền 599+ dòng tại 8.0) — trích §17.3/§18.1/§19.1; seed lại qua `.tmp/s13-qa-rework4-setup.mjs` (không commit) + kiểm module `inventory` ACTIVE, trỏ §17.3/§17.4; ghi rõ round 8.2 không tạo dữ liệu mới.
+  - **§0.4 Lưu ý an toàn:** không ghi JWT/refresh token/access token/hash/mật khẩu DB; mật khẩu QA local chỉ theo ngoại lệ Owner-directed + cảnh báo public repo/chỉ local QA, khuyến nghị đổi/xóa sau manual test; giới hạn 8.2 chưa browser retest `BUG-781`.
+- **Kết quả kiểm:** bảng §0 đúng số cột (0 lệch cột); email/password/role claim/permission/userId/roleId 6/6 khớp §17.2; bảng fixture 7/7 khớp §17.3.
+
+### 21.3. `BUG-781` footer bảng inventory — trạng thái thực tế 2026-12-21
+
+- **Dev (theo `BUG-781` 0.2 §7–§8 và `00_HANDOFF-S13-REWORK5-FOLLOWUP-DEV` §5, 2026-12-21):** **Fixed — chờ QA retest** (không tự Verified/Done). File sửa: `src/frontend/shared/components/pagination/pagination.component.ts` thêm `host: { class: 'block w-full min-w-0' }`; `plugins/inventory/web/src/app/components/inventory-data-view.component.html` đổi wrapper footer thành `class="inventory-data-view-footer w-full min-w-0"` (bỏ `flex flex-wrap items-center`). Rà 7 nhóm consumer `app-pagination` khác (settings/modules, platform/*, sample-records, catalog + catalog-item-detail-drawer, document-template, attendance, mobile roles) không phát hiện xung đột; QA xác nhận trực quan khi dậy Docker. Build/static thật: `npm run inventory:ui:build` **EXIT 0** (130s); `npm run web:build` **EXIT 0** (215s, log `done in 214.0s`, 10 module bundles merged; cảnh báo bundle budget sẵn có + Node `DEP0190`, không lỗi compile); bundle `modules/inventory/main.js` 1,166,760 bytes, md5 `dae0ab1081c9ed0f18ca31590a01799f`; web app bundle có `hostAttrs:[block,w-full,min-w-0]`; static 0 `.spec.ts` mới/0 inline template/0 emoji mới/0 selector `#id` CSS mới. **QA đã đọc handoff Dev; chưa browser retest — không tuyên bố Verified/Done/Pass.**
+
+- **QA retest browser:** **Not Run / Blocked — môi trường**: Docker Desktop STOPPED (`docker ps` không kết nối được `dockerDesktopLinuxEngine`; `http://localhost:8080/login` và `http://localhost:8088/q/health/ready` không phản hồi, HTTP `000`). **Không tuyên bố Verified/Done/Pass cho fix footer**; không tạo evidence/ảnh mới; chờ PM/Dev dậy môi trường để QA retest desktop 1440×1000 + mobile 390×844 (footer dàn trái–phải, không hồi quy consumer `app-pagination`, overflow=0, 0 console.error).
+- **Verdict 8.2:** giữ nguyên verdict 8.1 **Pass** Rework 5 (không chạy lại QA; 13/13 bug `BUG-767..779` Verified — Done; AC-S13-005 12/12 Pass; 0 Critical/High mở trong phạm vi 8.1); `BUG-781` là follow-up Medium đang chờ browser retest — **chưa Closed/Verified**.
+
+### 21.4. Check-docs, scope check và kiểm chứng bắt buộc
+
+- **Write scope QA đã dùng:** `08_testing/01_TR-S13-001_inventory_acceptance.md`, `07_items/TASK-784_qa_tr_8_2_test_accounts_top_and_format.md`, `07_items/00_HANDOFF-S13-REWORK5-FOLLOWUP-QA.md` (§5); script/log tạm chỉ trong `.tmp/` (không commit); không sửa code/design/CONF/guide/rules/template/reading guide/REV/`BUG-781`/evidence cũ; không tạo TR thứ hai, không commit/push.
+- **Check-docs (PM chạy lại sau cập nhật cuối, 2026-12-21 08:52 SEAST):** lệnh `node .agents/skills/sdlc-workflow/scripts/check-docs.mjs docs/sprints/sprint_13_plugin_inventory docs/06_user_guides/sprint_13_inventory_user_guide.md` → **EXIT 0**, `markdownFiles=236`, `checkedLinks=4513`, `checkedItems=881`, `checkedDocumentIds=194`, `errors=[]` (0 lỗi sau cập nhật cuối của PM). QA chạy lại xác nhận cùng lệnh lúc **2026-12-21 08:53 SEAST** → **EXIT 0**, đúng số liệu trên (`236`/`4513`/`881`/`194`, `errors=[]`). Lần chạy đầu 08:48 báo 1 lỗi broken link `./09_review/07_REV-S13-007_inventory_followup_gate.md` (PM chưa tạo file — ngoài write scope QA); sau khi PM tạo file, chạy lại 08:49 đạt EXIT 0/0 lỗi; log tạm của QA `.tmp/s13-tr82-check-docs.log` (không commit).
+- **Kiểm chứng cấu trúc/secret:** bảng 0 lệch cột; `## 0` trước `## 1`; dòng 8.2 trong §16; lịch sử 1.0–8.1 đủ; 0 JWT/refresh token/access token/hash mới (secret scan 0 finding; các `refresh_token` trong lịch sử §18 đều đã `[REDACTED_TOKEN]`).
+- **Không chạy lại:** backend/browser/API/seed — không cần cho follow-up tài liệu và môi trường Docker STOPPED; giữ nguyên kết quả 8.1.

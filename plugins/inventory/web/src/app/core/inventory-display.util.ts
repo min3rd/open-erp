@@ -1,4 +1,5 @@
 import { ColorVariant } from '@shared';
+import { entityLabel } from '@shared';
 
 /** Display helpers — values stay raw in DTOs; only presentation is formatted. */
 export function formatQty(value: unknown): string {
@@ -172,4 +173,86 @@ export function statusVariant(value: unknown): ColorVariant {
 export function errorMessageKey(code: string | null | undefined, fallback = 'inventory.error.INTERNAL_SERVER_ERROR'): string {
   const clean = (code ?? '').trim();
   return clean ? `inventory.error.${clean}` : fallback;
+}
+
+/** Canonical "mã - tên" display for a code/name pair (BUG-763). */
+export function codeNameLabel(code?: string | null, name?: string | null): string {
+  return entityLabel(code, name);
+}
+
+/** Format a latitude/longitude number to at most 6 decimals for inputs/status. */
+export function formatCoordinate(value: number | string | null | undefined): string {
+  if (value === null || value === undefined || value === '') {
+    return '';
+  }
+  const n = Number(value);
+  if (!Number.isFinite(n)) {
+    return '';
+  }
+  return String(Number(n.toFixed(6)));
+}
+
+export interface LocationFieldErrors {
+  latitude?: string;
+  longitude?: string;
+  address?: string;
+}
+
+/**
+ * Client-side mirror of the backend warehouse location rules (DES-API-S13-004
+ * §3.1): coordinates come as a complete pair, range-checked, address <= 512.
+ */
+export function validateLocationFields(
+  latitudeRaw: string | null | undefined,
+  longitudeRaw: string | null | undefined,
+  addressRaw: string | null | undefined,
+  t: (key: string, params?: Record<string, unknown>) => string,
+): LocationFieldErrors {
+  const latText = String(latitudeRaw ?? '').trim();
+  const lngText = String(longitudeRaw ?? '').trim();
+  const addressText = String(addressRaw ?? '').trim();
+  const errors: LocationFieldErrors = {};
+  const pairMessage = t('inventory.error.INV_COORDINATES_PAIR_REQUIRED');
+  const hasLat = latText !== '';
+  const hasLng = lngText !== '';
+  if (hasLat !== hasLng) {
+    if (hasLat) {
+      errors.longitude = pairMessage;
+    } else {
+      errors.latitude = pairMessage;
+    }
+  } else if (!hasLat && !hasLng && addressText !== '') {
+    errors.latitude = pairMessage;
+  }
+  if (hasLat) {
+    const lat = Number(latText);
+    if (!Number.isFinite(lat) || lat < -90 || lat > 90) {
+      errors.latitude = t('inventory.error.INV_COORDINATES_OUT_OF_RANGE', { min: -90, max: 90 });
+    }
+  }
+  if (hasLng) {
+    const lng = Number(lngText);
+    if (!Number.isFinite(lng) || lng < -180 || lng > 180) {
+      errors.longitude = t('inventory.error.INV_COORDINATES_OUT_OF_RANGE', { min: -180, max: 180 });
+    }
+  }
+  if (addressText.length > 512) {
+    errors.address = t('inventory.error.INV_ADDRESS_TOO_LONG', { max: 512 });
+  }
+  return errors;
+}
+
+/** True when both coordinate strings parse to a valid WGS84 pair. */
+export function validCoordinatePair(latitudeRaw: string | null | undefined, longitudeRaw: string | null | undefined): { lat: number; lng: number } | null {
+  const latText = String(latitudeRaw ?? '').trim();
+  const lngText = String(longitudeRaw ?? '').trim();
+  if (!latText || !lngText) {
+    return null;
+  }
+  const lat = Number(latText);
+  const lng = Number(lngText);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+    return null;
+  }
+  return { lat, lng };
 }

@@ -1,4 +1,4 @@
-<div class="space-y-2">
+<div class="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden">
   <div class="flex flex-wrap items-end justify-between gap-2">
     <h1 class="text-sm font-bold uppercase tracking-wider">{{ 'PLATFORM_GLOBAL_USERS' | translate }}</h1>
     <div class="flex flex-wrap items-end gap-2">
@@ -39,7 +39,7 @@
     </div>
   }
 
-  <app-table [tableId]="'platform-users-platform-user-list-tbl-1'" [columns]="columns" [rows]="users()" [loading]="loading()" [contextMenuItems]="userContextMenu">
+  <app-table [tableId]="'platform-users-platform-user-list-tbl-1'" [columns]="columns" [rows]="users()" [loading]="loading()" [contextMenuItems]="userContextMenu" [footerId]="'platform-user-list-footer'">
     <ng-template let-u>
       <tr class="hover:bg-surface-muted align-top">
         <td class="px-2 py-1.5">
@@ -117,16 +117,19 @@
         }
       }
     </ng-template>
+    <div table-footer class="p-1">
+    <app-pagination
+        [paginationId]="'platform-users-platform-user-list-pag-1'"
+        [page]="page()"
+        [size]="size()"
+        [totalItems]="totalItems()"
+        [totalPages]="totalPages()"
+        (pageChange)="changePage($event)"
+      />
+  </div>
   </app-table>
 
-  <app-pagination
-    [paginationId]="'platform-users-platform-user-list-pag-1'"
-    [page]="page()"
-    [size]="size()"
-    [totalItems]="totalItems()"
-    [totalPages]="totalPages()"
-    (pageChange)="changePage($event)"
-  />
+
 
   <app-break-glass-drawer
     [isOpen]="breakGlassOpen()"

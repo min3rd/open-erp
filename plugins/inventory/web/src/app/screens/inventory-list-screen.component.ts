@@ -13,6 +13,8 @@ import { Observable } from 'rxjs';
 import {
   ApiErrorResponse,
   ContextMenuItem,
+  DetailItemComponent,
+  DetailListComponent,
   DrawerComponent,
   IconComponent,
   IconName,
@@ -41,6 +43,7 @@ import { InventoryPermissionService } from '../core/inventory-permission.service
 import { InventoryErrorMapper } from '../core/inventory-error.mapper';
 import { InventoryToastService } from '../core/inventory-toast.service';
 import {
+  codeNameLabel,
   dateRangeInvalid,
   formatDate,
   formatDateOnly,
@@ -83,6 +86,7 @@ const LIST_QUERY_KEYS = [
   'page', 'size', 'sort', 'direction', 'q', 'status', 'voucher_type', 'warehouse', 'warehouse_id',
   'sku', 'sku_id', 'branch', 'tracking_mode', 'qc_status', 'serial_no', 'below_min', 'near_expiry',
   'missing_bins', 'has_frozen_bins', 'parent', 'bo', 'report', 'from', 'to', 'bucket', 'tab', 'lot_id',
+  'view', 'zone', 'gridBin', 'gridWizard',
 ];
 
 interface PageLike<T> {
@@ -113,6 +117,8 @@ interface PageLike<T> {
     InventoryReverseDrawerComponent,
     InventoryToastStackComponent,
     DrawerComponent,
+    DetailListComponent,
+    DetailItemComponent,
     IconComponent,
     SharpButtonComponent,
     TranslatePipe,
@@ -190,8 +196,8 @@ export class InventoryListScreenComponent implements OnInit {
     return Number.isInteger(value) && value >= 0 ? value : 0;
   });
   readonly size = computed(() => {
-    const value = this.state.getNumber('size', 20);
-    return SIZES.includes(value) ? value : 20;
+    const value = this.state.getNumber('size', 100);
+    return SIZES.includes(value) ? value : 100;
   });
   readonly sortField = computed(() => {
     const raw = this.state.params()['sort'];
@@ -302,7 +308,15 @@ export class InventoryListScreenComponent implements OnInit {
   readonly defaultColumnKeys = computed(() => this.columns().map((column) => column.key));
   readonly columnOrder = computed(() => this.state.columnOrder(this.defaultColumnKeys()));
   readonly hiddenColumns = computed(() => this.state.hiddenColumns());
-  readonly activeTabView = computed(() => (this.screenKey() === 'lots' ? this.listTab() : ''));
+  readonly activeTabView = computed(() => {
+    if (this.screenKey() === 'lots') {
+      return this.listTab();
+    }
+    if (this.screenKey() === 'reports') {
+      return this.reportType();
+    }
+    return '';
+  });
 
   readonly filterValues = computed<Record<string, string>>(() => {
     const params = this.state.params();
@@ -481,7 +495,7 @@ export class InventoryListScreenComponent implements OnInit {
     }
     const collected: WarehouseDto[] = [];
     const fetchPage = (page: number): void => {
-      this.api.listWarehouses({ page, size: 20 }).subscribe({
+      this.api.listWarehouses({ page, size: 200 }).subscribe({
         next: (res) => {
           collected.push(...(res.data?.items ?? []));
           const totalPages = res.data?.total_pages ?? 0;
@@ -632,7 +646,6 @@ export class InventoryListScreenComponent implements OnInit {
       this.totalItems.set(0);
       this.totalPages.set(0);
       this.errorText.set(this.errors.text(err));
-      this.toast.error(err);
     };
     const run = (request$: Observable<any>, transform?: (items: any[]) => any[]): void => {
       this.loading.set(true);
@@ -816,6 +829,22 @@ export class InventoryListScreenComponent implements OnInit {
     return name || code;
   }
 
+  rowSkuText(row: any): string {
+    return codeNameLabel(row?.sku_code, row?.sku_name);
+  }
+
+  rowWarehouseText(row: any): string {
+    return codeNameLabel(row?.warehouse_code, row?.warehouse_name);
+  }
+
+  rowBinText(row: any): string {
+    return codeNameLabel(row?.bin_code, row?.bin_name) || this.i18n.t('inventory.bin.unassigned');
+  }
+
+  rowLotText(row: any): string {
+    return String(row?.lot_no ?? '').trim() || this.i18n.t('inventory.lot.no_lot');
+  }
+
   private sortRows(rows: any[], field: string, direction: 'asc' | 'desc'): any[] {
     if (!field) {
       return rows;
@@ -935,8 +964,8 @@ export class InventoryListScreenComponent implements OnInit {
   }
 
   onSizeChange(size: number): void {
-    const next = SIZES.includes(size) ? size : 20;
-    this.state.patch({ size: next === 20 ? null : next, page: null });
+    const next = SIZES.includes(size) ? size : 100;
+    this.state.patch({ size: next === 100 ? null : next, page: null });
   }
 
   onOrderChange(keys: string[]): void {
@@ -960,10 +989,13 @@ export class InventoryListScreenComponent implements OnInit {
   }
 
   onViewChange(view: string): void {
-    if (this.screenKey() !== 'lots') {
+    if (this.screenKey() === 'lots') {
+      this.state.patch({ tab: view === 'serials' ? 'serials' : null, page: null });
       return;
     }
-    this.state.patch({ tab: view === 'serials' ? 'serials' : null, page: null });
+    if (this.screenKey() === 'reports') {
+      this.state.patch({ report: view === 'aging' ? 'aging' : null, page: null });
+    }
   }
 
   onAction(actionKey: string): void {
@@ -1021,7 +1053,6 @@ export class InventoryListScreenComponent implements OnInit {
         this.exportBusy.set(false);
         const mapped = this.errors.map(err);
         this.exportError.set(mapped.message);
-        this.toast.error(err);
       },
     });
   }
@@ -1267,7 +1298,6 @@ export class InventoryListScreenComponent implements OnInit {
       error: (err: ApiErrorResponse) => {
         this.actionBusy.set(false);
         this.errorText.set(this.errors.text(err));
-        this.toast.error(err);
         if (err?.code === 'ERR_VOUCHER_INVALID_STATE') {
           this.refreshList();
         }

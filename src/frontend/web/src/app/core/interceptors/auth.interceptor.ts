@@ -1,34 +1,14 @@
-import { HttpBackend, HttpErrorResponse, HttpHeaders, HttpInterceptorFn, HttpRequest, HttpResponse } from '@angular/common/http';
+import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { Observable, catchError, finalize, map, shareReplay, switchMap, throwError } from 'rxjs';
-import { environment } from '../../../environments/environment';
+import { catchError, switchMap, throwError } from 'rxjs';
+import {
+  AUTH_RETRIED,
+  SESSION_ID_KEY,
+  SESSION_TOKEN_KEY,
+  SessionRefreshService,
+} from '@shared';
 import { IMPERSONATION_SESSION_KEY, IMPERSONATION_TOKEN_KEY } from '../services/impersonation.service';
-
-const TOKEN_KEY = 'openerp_token';
-const REFRESH_TOKEN_KEY = 'openerp_refresh_token';
-const SESSION_ID_KEY = 'openerp_session_id';
-const USER_KEY = 'openerp_user';
-
-interface RefreshEnvelope {
-  data?: {
-    access_token?: string;
-  };
-}
-
-let refreshInFlight$: Observable<string> | null = null;
-
-function clearSessionAndRedirect(router: Router): void {
-  localStorage.removeItem(TOKEN_KEY);
-  localStorage.removeItem(REFRESH_TOKEN_KEY);
-  localStorage.removeItem(SESSION_ID_KEY);
-  localStorage.removeItem(USER_KEY);
-  window.dispatchEvent(new CustomEvent('openerp:session-expired'));
-  if (!router.url.startsWith('/login')) {
-    const returnUrl = router.url;
-    void router.navigate(['/login'], { queryParams: { expired: 'true', returnUrl } });
-  }
-}
 
 function clearImpersonationAndRedirect(router: Router): void {
   localStorage.removeItem(IMPERSONATION_TOKEN_KEY);
@@ -39,42 +19,12 @@ function clearImpersonationAndRedirect(router: Router): void {
   }
 }
 
-function requestRefresh(httpBackend: HttpBackend): Observable<string> {
-  if (!refreshInFlight$) {
-    const refreshToken = localStorage.getItem(REFRESH_TOKEN_KEY);
-    refreshInFlight$ = httpBackend
-      .handle(
-        new HttpRequest('POST', `${environment.apiBaseUrl}/api/v1/auth/refresh`, {
-          refresh_token: refreshToken
-        }, {
-          headers: new HttpHeaders({ 'Content-Type': 'application/json' })
-        })
-      )
-      .pipe(
-        map((event) => {
-          const response = event as HttpResponse<RefreshEnvelope>;
-          const accessToken = response.body?.data?.access_token;
-          if (!accessToken) {
-            throw { code: 'AUTH_REFRESH_TOKEN_INVALID_OR_REVOKED' };
-          }
-          localStorage.setItem(TOKEN_KEY, accessToken);
-          return accessToken;
-        }),
-        finalize(() => {
-          refreshInFlight$ = null;
-        }),
-        shareReplay(1)
-      );
-  }
-  return refreshInFlight$;
-}
-
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
-  const httpBackend = inject(HttpBackend);
   const router = inject(Router);
+  const sessionRefresh = inject(SessionRefreshService);
 
   const impersonationToken = localStorage.getItem(IMPERSONATION_TOKEN_KEY);
-  const token = impersonationToken || localStorage.getItem(TOKEN_KEY);
+  const token = impersonationToken || localStorage.getItem(SESSION_TOKEN_KEY);
   const sessionId = impersonationToken ? null : localStorage.getItem(SESSION_ID_KEY);
 
   // Public auth endpoints must never receive a stale access token / session header,
@@ -106,7 +56,6 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
       const isUnauthorized = error instanceof HttpErrorResponse && error.status === 401;
       const isAuthEndpoint = req.url.includes('/api/v1/auth/');
       const isPublicSession = req.url.includes('/api/v1/public/');
-      const refreshToken = localStorage.getItem(REFRESH_TOKEN_KEY);
 
       if (isPublicSession) {
         return throwError(() => error);
@@ -119,21 +68,28 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
         return throwError(() => error);
       }
 
-      if (!isUnauthorized || isAuthEndpoint || !refreshToken) {
-        if (isUnauthorized && !isAuthEndpoint && !refreshToken) {
-          clearSessionAndRedirect(router);
-        }
+      if (!isUnauthorized || isAuthEndpoint) {
         return throwError(() => error);
       }
 
-      return requestRefresh(httpBackend).pipe(
-        catchError(() => {
-          clearSessionAndRedirect(router);
-          return throwError(() => ({ code: 'AUTH_REFRESH_TOKEN_INVALID_OR_REVOKED' }));
-        }),
-        switchMap((newToken) =>
-          next(authReq.clone({ setHeaders: { Authorization: `Bearer ${newToken}` } }))
-        )
+      if (req.context.get(AUTH_RETRIED)) {
+        sessionRefresh.expireSession();
+        return throwError(() => ({ code: 'AUTH_REFRESH_TOKEN_INVALID_OR_REVOKED' }));
+      }
+
+      return sessionRefresh.refresh(token).pipe(
+        catchError(() => throwError(() => ({ code: 'AUTH_REFRESH_TOKEN_INVALID_OR_REVOKED' }))),
+        switchMap((newToken) => {
+          const retryHeaders: Record<string, string> = { Authorization: `Bearer ${newToken}` };
+          const newSessionId = localStorage.getItem(SESSION_ID_KEY);
+          if (newSessionId) {
+            retryHeaders['X-Session-Id'] = newSessionId;
+          }
+          return next(authReq.clone({
+            setHeaders: retryHeaders,
+            context: authReq.context.set(AUTH_RETRIED, true),
+          }));
+        })
       );
     })
   );

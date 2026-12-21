@@ -4,11 +4,12 @@ import { forkJoin } from 'rxjs';
 import {
   ApiErrorResponse,
   DateFieldComponent,
+  DetailItemComponent,
+  DetailListComponent,
   DrawerComponent,
   I18nService,
   SharpButtonComponent,
   SharpInputComponent,
-  SharpSelectComponent,
   SkeletonComponent,
   TranslatePipe,
 } from '@shared';
@@ -21,9 +22,8 @@ import { InventoryListStateService } from '../core/inventory-list-state.service'
 import { InventoryErrorMapper } from '../core/inventory-error.mapper';
 import { InventoryToastService } from '../core/inventory-toast.service';
 import { focusInventoryElement } from '../core/inventory-confirm-escape';
-import { formatDate, formatQty } from '../core/inventory-display.util';
+import { codeNameLabel, formatDate, formatQty } from '../core/inventory-display.util';
 import { InventoryBinPickerComponent } from './inventory-bin-picker.component';
-import { InventoryFieldErrorComponent } from './inventory-field-error.component';
 import { InventorySerialInputComponent } from './inventory-serial-input.component';
 import { InventoryStepDef, InventoryStepperComponent } from './inventory-stepper.component';
 import { InventoryToastStackComponent } from './inventory-toast-stack.component';
@@ -42,16 +42,16 @@ interface MissingLineSummary {
   imports: [
     CommonModule,
     DrawerComponent,
+    DetailListComponent,
+    DetailItemComponent,
     SharpButtonComponent,
     SharpInputComponent,
-    SharpSelectComponent,
     DateFieldComponent,
     SkeletonComponent,
     TranslatePipe,
     InventoryBinPickerComponent,
     InventorySerialInputComponent,
     InventoryStepperComponent,
-    InventoryFieldErrorComponent,
     InventoryToastStackComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -173,7 +173,6 @@ export class InventoryReceiptDrawerComponent {
       error: (err: ApiErrorResponse) => {
         this.loading.set(false);
         this.errorText.set(this.errors.text(err));
-        this.toast.error(err);
       },
     });
   }
@@ -547,8 +546,6 @@ export class InventoryReceiptDrawerComponent {
           const mapped = this.errors.map(err);
           const message = mapped.message;
           this.qcLineError.set({ ...this.qcLineError(), [line.id]: message });
-          this.errorText.set(message);
-          this.toast.error(err);
           this.reload();
         },
       });
@@ -671,8 +668,17 @@ export class InventoryReceiptDrawerComponent {
     if (this.step() === 1 && Object.keys(lineErrors).length) {
       this.focusFirstLineError(lineErrors);
     }
-    this.errorText.set(mapped.message);
-    this.toast.error(err);
+    const hasInline = Object.keys(fields).length > 0
+      || Object.keys(lineErrors).length > 0
+      || Object.keys(qcErrors).length > 0
+      || Boolean(this.partialActionError());
+    this.errorText.set(hasInline ? '' : mapped.message);
+  }
+
+  warehouseText(v: VoucherDto): string {
+    const code = v.to_warehouse_code || v.warehouse_code || v.from_warehouse_code || '';
+    const name = v.to_warehouse_name || v.warehouse_name || v.from_warehouse_name || '';
+    return codeNameLabel(code, name);
   }
 
   requestClose(): void {

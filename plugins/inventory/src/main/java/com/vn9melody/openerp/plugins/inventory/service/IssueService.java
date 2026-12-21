@@ -245,7 +245,7 @@ public class IssueService {
                 for (StockBalance b : ordered) {
                     if (b.lotId == null) {
                         out.add(new PickingSuggestionDto(line.skuId, null, b.binId, null, b.availableQty,
-                            null, null, null, null));
+                            null, null, null, null, null));
                         continue;
                     }
                     Lot lot = lots.findById(b.lotId);
@@ -255,7 +255,7 @@ public class IssueService {
                         continue;
                     }
                     out.add(new PickingSuggestionDto(line.skuId, lot.id, b.binId, lot.expiryDate, b.availableQty,
-                        null, null, null, null));
+                        null, null, null, null, null));
                 }
             }
             return enricher.enrichSuggestions(tenantId, out);
@@ -403,7 +403,7 @@ public class IssueService {
             for (StockBalance b : ordered) {
                 if (b.lotId == null) {
                     out.add(new PickingSuggestionDto(line.skuId, null, b.binId, null, b.availableQty,
-                        null, null, null, null));
+                        null, null, null, null, null));
                     continue;
                 }
                 Lot lot = lots.findById(b.lotId);
@@ -413,7 +413,7 @@ public class IssueService {
                     continue;
                 }
                 out.add(new PickingSuggestionDto(line.skuId, lot.id, b.binId, lot.expiryDate, b.availableQty,
-                    null, null, null, null));
+                    null, null, null, null, null));
             }
         }
         return enricher.enrichSuggestions(tenantId, out);

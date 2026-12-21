@@ -1,0 +1,211 @@
+<div id="inventory-warehouse-map-section" class="space-y-1.5 border border-default p-1.5">
+  <div class="flex flex-wrap items-center justify-between gap-1">
+    <h3 class="text-[11px] font-semibold uppercase tracking-wider text-muted">
+      {{ 'inventory.warehouse.map.title' | translate }}
+    </h3>
+    <span class="inline-flex items-center text-muted" [title]="'inventory.warehouse.map.hint' | translate">
+      <app-icon name="info" size="xs" [labelKey]="'inventory.warehouse.map.hint'" />
+    </span>
+  </div>
+
+  @if (configLoading()) {
+    <div id="inventory-warehouse-map-loading" role="status" class="border border-default bg-surface-muted p-2 text-[11px] text-muted">
+      {{ 'inventory.warehouse.map.loading' | translate }}
+    </div>
+  } @else if (configError()) {
+    <div id="inventory-warehouse-map-error" role="alert" class="flex flex-wrap items-center gap-2 border border-danger/40 px-2 py-1 text-[11px] text-danger">
+      <span>{{ 'inventory.warehouse.map.error' | translate }}</span>
+      <app-sharp-button
+        buttonId="inventory-warehouse-map-btn-retry"
+        size="sm"
+        shape="sharp"
+        variant="outline"
+        (clicked)="retry()"
+      >
+        {{ 'inventory.warehouse.map.retry' | translate }}
+      </app-sharp-button>
+    </div>
+  } @else if (config(); as cfg) {
+    @if (mapVisible()) {
+      <div class="relative">
+        <div
+          #mapCanvas
+          id="inventory-warehouse-map-canvas"
+          class="inventory-map-canvas h-56 w-full border border-default sm:h-72"
+          role="application"
+          [attr.aria-label]="'inventory.warehouse.map.title' | translate"
+        ></div>
+        @if (!ready() && !offline()) {
+          <div id="inventory-warehouse-map-loading" role="status" class="inventory-map-overlay">
+            {{ 'inventory.warehouse.map.loading' | translate }}
+          </div>
+        }
+      </div>
+    }
+
+    @if (!hasCoordinates()) {
+      <div id="inventory-warehouse-map-empty" class="border border-default bg-surface-muted px-2 py-1.5 text-[11px] text-muted">
+        <div>{{ 'inventory.warehouse.map.empty' | translate }}</div>
+        @if (editable()) {
+          <div>{{ 'inventory.warehouse.map.hint' | translate }}</div>
+        }
+      </div>
+    }
+
+    @if (offline()) {
+      <div id="inventory-warehouse-map-offline" role="status" class="flex flex-wrap items-center gap-2 border border-warning/40 px-2 py-1 text-[11px] text-warning">
+        <span>{{ 'inventory.warehouse.map.offline_hint' | translate }}</span>
+        <app-sharp-button
+          buttonId="inventory-warehouse-map-btn-retry"
+          size="sm"
+          shape="sharp"
+          variant="outline"
+          (clicked)="retry()"
+        >
+          {{ 'inventory.warehouse.map.retry' | translate }}
+        </app-sharp-button>
+      </div>
+    }
+
+    @if (editable()) {
+      <p class="text-[11px] text-muted">{{ 'inventory.warehouse.map.pick_hint' | translate }}</p>
+
+      @if (cfg.geocoder_enabled) {
+        <div class="space-y-1">
+          <div class="flex flex-wrap items-end gap-1">
+            <div class="min-w-[10rem] flex-1">
+              <app-sharp-input
+                inputId="inventory-warehouse-map-input-search"
+                type="text"
+                [label]="'inventory.warehouse.map.btn.search' | translate"
+                [placeholder]="'inventory.warehouse.map.search_placeholder' | translate"
+                [value]="searchQuery()"
+                [reserveErrorSpace]="false"
+                (valueChange)="searchQuery.set($event)"
+                (keydown)="onSearchKeydown($event)"
+              />
+            </div>
+            <app-sharp-button
+              buttonId="inventory-warehouse-map-btn-search"
+              size="sm"
+              shape="sharp"
+              variant="outline"
+              [title]="'inventory.warehouse.map.geocoder.hint' | translate"
+              [disabled]="searchBusy() || !searchQuery().trim()"
+              (clicked)="runSearch()"
+            >
+              <app-icon name="search" size="xs" [decorative]="true" class="me-1" />
+              {{ 'inventory.warehouse.map.btn.search' | translate }}
+            </app-sharp-button>
+          </div>
+          <p id="inventory-warehouse-map-geocoder-status" role="status" aria-live="polite" class="min-h-[16px] text-[11px] text-muted">
+            @switch (searchStatus()) {
+              @case ('empty') { {{ 'inventory.warehouse.map.geocoder.empty' | translate }} }
+              @case ('error') { {{ 'inventory.warehouse.map.geocoder.error' | translate }} }
+              @case ('rate_limited') { {{ 'inventory.warehouse.map.geocoder.rate_limited' | translate }} }
+              @default { {{ 'inventory.warehouse.map.geocoder.hint' | translate }} }
+            }
+          </p>
+          @if (results().length) {
+            <ul id="inventory-warehouse-map-results" class="space-y-0.5 border border-default p-1">
+              @for (result of results(); track $index) {
+                <li>
+                  <button
+                    type="button"
+                    [id]="'inventory-warehouse-map-result-' + $index"
+                    class="flex min-h-10 w-full items-center justify-between gap-2 border-b border-default px-1 py-0.5 text-start text-[11px] text-ink last:border-b-0 hover:bg-surface-muted"
+                    (click)="selectResult(result)"
+                  >
+                    <span class="min-w-0 truncate">{{ result.display_name }}</span>
+                    <span class="shrink-0 font-mono text-[10px] text-muted">{{ result.lat }}, {{ result.lon }}</span>
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+      } @else {
+        <p id="inventory-warehouse-map-geocoder-status" role="status" class="text-[11px] text-muted">
+          {{ 'inventory.warehouse.map.geocoder.disabled' | translate }}
+        </p>
+      }
+
+      <div class="flex flex-wrap items-center gap-1.5">
+        <app-sharp-button
+          buttonId="inventory-warehouse-map-btn-clear"
+          size="sm"
+          shape="sharp"
+          variant="outline"
+          [disabled]="!hasCoordinates() && !address().trim()"
+          (clicked)="clearLocation()"
+        >
+          {{ 'inventory.warehouse.map.btn.clear' | translate }}
+        </app-sharp-button>
+      </div>
+    }
+
+    @if (statusText()) {
+      <p id="inventory-warehouse-map-status" class="font-mono text-[11px] text-ink">{{ statusText() }}</p>
+    } @else {
+      <p id="inventory-warehouse-map-status" class="min-h-[16px] text-[11px] text-muted"></p>
+    }
+
+    <div
+      id="inventory-warehouse-map-attribution"
+      class="flex flex-wrap items-center gap-1 text-[10px] text-muted"
+      [attr.aria-label]="'inventory.warehouse.map.attribution_label' | translate"
+    >
+      <span>{{ cfg.tile_attribution }}</span>
+      @if (cfg.tile_attribution_url) {
+        <a
+          [href]="cfg.tile_attribution_url"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="underline hover:text-ink"
+        >{{ 'inventory.warehouse.map.attribution_label' | translate }}</a>
+      }
+    </div>
+  }
+
+  <div class="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+    <app-sharp-input
+      inputId="inventory-warehouse-drawer-input-latitude"
+      type="number"
+      step="0.000001"
+      inputmode="decimal"
+      [label]="'inventory.warehouse.field.latitude' | translate"
+      [placeholder]="'inventory.warehouse.field.latitude' | translate"
+      [value]="latitude()"
+      [disabled]="!editable()"
+      [error]="latError()"
+      errorId="inventory-warehouse-drawer-input-latitude-error"
+      (valueChange)="onLatitudeChange($event)"
+    />
+    <app-sharp-input
+      inputId="inventory-warehouse-drawer-input-longitude"
+      type="number"
+      step="0.000001"
+      inputmode="decimal"
+      [label]="'inventory.warehouse.field.longitude' | translate"
+      [placeholder]="'inventory.warehouse.field.longitude' | translate"
+      [value]="longitude()"
+      [disabled]="!editable()"
+      [error]="lngError()"
+      errorId="inventory-warehouse-drawer-input-longitude-error"
+      (valueChange)="onLongitudeChange($event)"
+    />
+    <div class="sm:col-span-2">
+      <app-sharp-input
+        inputId="inventory-warehouse-drawer-input-address"
+        type="text"
+        [label]="'inventory.warehouse.field.address' | translate"
+        [placeholder]="'inventory.warehouse.field.address_placeholder' | translate"
+        [value]="address()"
+        [disabled]="!editable()"
+        [error]="addressError()"
+        errorId="inventory-warehouse-drawer-input-address-error"
+        (valueChange)="onAddressChange($event)"
+      />
+    </div>
+  </div>
+</div>

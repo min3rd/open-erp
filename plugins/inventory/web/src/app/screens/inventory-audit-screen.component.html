@@ -102,13 +102,15 @@
     <div class="space-y-1.5 p-2 text-xs">
       @if (detailEvent(); as detail) {
         <div id="inventory-audit-detail-content" class="space-y-1.5">
-          <div class="grid grid-cols-1 gap-0.5 border border-default p-1.5 sm:grid-cols-2">
-            <div><span class="text-muted">{{ 'inventory.col.created_at' | translate }}:</span> <span class="font-mono text-ink">{{ timeText(detail.created_at) }}</span></div>
-            <div><span class="text-muted">{{ 'inventory.col.action' | translate }}:</span> <span class="text-ink">{{ actionLabel(detail.action) }}</span></div>
-            <div><span class="text-muted">{{ 'inventory.audit.col.entity_type' | translate }}:</span> <span class="text-ink">{{ entityTypeLabel(detail.entity_type) }}</span></div>
-            <div><span class="text-muted">{{ 'inventory.audit.col.actor' | translate }}:</span> <span class="text-ink">{{ actorText(detail.actor) }}</span></div>
-            <div><span class="text-muted">{{ 'inventory.audit.col.reason' | translate }}:</span> <span class="text-ink">{{ reasonText(detail.reason) }}</span></div>
-            <div><span class="text-muted">{{ 'inventory.audit.col.field' | translate }}:</span> <span class="font-mono text-ink">{{ fieldText(detail.field) }}</span></div>
+          <div class="border border-default p-1.5">
+            <app-detail-list listId="inventory-audit-detail-list" [columns]="2">
+              <app-detail-item labelKey="inventory.col.created_at" valueId="inventory-audit-detail-value-created-at" [value]="timeText(detail.created_at)" [mono]="true" />
+              <app-detail-item labelKey="inventory.col.action" valueId="inventory-audit-detail-value-action" [value]="actionLabel(detail.action)" />
+              <app-detail-item labelKey="inventory.audit.col.entity_type" valueId="inventory-audit-detail-value-entity-type" [value]="entityTypeLabel(detail.entity_type)" />
+              <app-detail-item labelKey="inventory.audit.col.actor" valueId="inventory-audit-detail-value-actor" [value]="actorText(detail.actor)" />
+              <app-detail-item labelKey="inventory.audit.col.reason" valueId="inventory-audit-detail-value-reason" [value]="reasonText(detail.reason)" />
+              <app-detail-item labelKey="inventory.audit.col.field" valueId="inventory-audit-detail-value-field" [value]="fieldText(detail.field)" [mono]="true" />
+            </app-detail-list>
           </div>
 
           @if (detail.before_value) {

@@ -8,6 +8,8 @@
     [placeholder]="placeholder()"
     [disabled]="disabled()"
     [attr.aria-label]="ariaLabel() || null"
+    [attr.aria-invalid]="error() ? 'true' : null"
+    [attr.aria-describedby]="error() ? resolvedErrorId() : null"
     [class.border-danger]="invalid()"
     [class.text-danger]="invalid()"
     (input)="onInput($event)"
@@ -34,3 +36,9 @@
     (change)="onNativeChange($event)"
   />
 </div>
+<p
+  [id]="resolvedErrorId() || null"
+  role="alert"
+  class="h-[18px] overflow-hidden truncate text-[11px] leading-[18px] text-danger"
+  [attr.aria-hidden]="error() ? null : 'true'"
+>{{ error() }}</p>

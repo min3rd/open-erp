@@ -1,0 +1,55 @@
+{
+ "startedAt": "2026-12-19T14:40:49.493Z",
+ "flow": "VOUCHER-UI-READ",
+ "actor": "V4 (QA4_V4_OPS_STAFF)",
+ "steps": [
+  {
+   "n": 1,
+   "action": "V4 mở danh sách phiếu nhập POSTED: bảng dữ liệu thật + footer phân trang",
+   "expected": "có >=1 dòng POSTED, footer hiển thị trong viewport, overflow=0",
+   "actual": "{\"rowId\":\"inventory-receipt-list-table-row-96329a1a-6cf2-4a46-88e8-38d95a5fd96f\",\"rows\":54,\"cells\":[\"PN-96329A1A\",\"Nhập mua\",\"ĐÃ GHI SỔ\",\"QA4-W2\\nKho QA4 W2 (FULL_TREE)\",\"RT2-B736-RC-840029\",\"19/12/2026 01:01\",\"\",\"\"],\"footerId\":\"inventory-receipt-footer\",\"footerVisible\":true,\"overflowPx\":0,\"total\":\"Tổng: 54 bản ghi\"}",
+   "status": "Pass",
+   "url": "http://localhost:8080/settings/apps/inventory/receipts?status=POSTED",
+   "evidence": [
+    "evidence/rework5-fix1-2026-12-19/R5-F12/desktop/voucher-read-01-receipts-posted.png"
+   ]
+  },
+  {
+   "n": 2,
+   "action": "Mở drawer phiếu nhập POSTED: detail + dòng hàng thật (mã+tên)",
+   "expected": "detail-list hiển thị, >=1 dòng hàng, trạng thái POSTED/ĐÃ GHI SỔ, có mã SKU, không UUID thô trong detail",
+   "actual": "{\"detailPresent\":true,\"lines\":1,\"lineSample\":[{\"id\":\"inventory-receipt-line-row-bcf7b2c9-1615-4f21-a4e1-db5a0b5750a4\",\"text\":\"QA4-SKU-LOT | Hàng QA4 theo lô/HSD | Thực nhận: 5 | Trạng thái QC:\"}],\"values\":[\"PN-96329A1A\",\"Đã ghi sổ\",\"19/12/2026 01:01\",\"QA4-W2 - Kho QA4 W2 (FULL_TREE)\"],\"sku\":\"QA4-SKU-LOT\",\"hasPosted\":true}",
+   "status": "Pass",
+   "url": "http://localhost:8080/settings/apps/inventory/receipts?status=POSTED&drawer=receipt&id=96329a1a-6cf2-4a46-88e8-38d95a5fd96f&step=1",
+   "evidence": [
+    "evidence/rework5-fix1-2026-12-19/R5-F12/desktop/voucher-read-02-receipt-drawer-posted.png"
+   ]
+  },
+  {
+   "n": 3,
+   "action": "Mở Tồn kho lọc q=QA4-SKU-LOT: dòng tồn có dữ liệu sau phiếu nhập",
+   "expected": "có dòng khớp mã SKU, hiển thị số tồn + mã/tên, overflow=0",
+   "actual": "{\"rows\":40,\"hit\":true,\"text\":\"QA4-SKU-LOT\\tHàng QA4 theo lô/HSD\\t | QA4-W2 | Kho QA4 W2 (FULL_TREE) | \\t | QA4-B1 | Bin QA4 W2 QA4-B1 | \\tRT1-B736-LOTB-320644\\t0\\t0\\t0\\t0\\t0\\t\",\"overflowPx\":0}",
+   "status": "Pass",
+   "url": "http://localhost:8080/settings/apps/inventory/stock?q=QA4-SKU-LOT",
+   "evidence": [
+    "evidence/rework5-fix1-2026-12-19/R5-F12/desktop/voucher-read-03-stock-row.png"
+   ]
+  },
+  {
+   "n": 4,
+   "action": "Mở Thẻ kho SKU QA4-SKU-LOT: bút toán từ phiếu POSTED",
+   "expected": "có >=1 dòng thẻ kho khớp SKU, hiển thị mã+tên và biến động, overflow=0",
+   "actual": "{\"rows\":85,\"hit\":true,\"text\":\"20/12/2026 06:59\\tĐảo\\tPX-3772ACEE\\t | QA4-SKU-LOT | Hàng QA4 theo lô/HSD | \\t | QA4-W2 | Kho QA4 W2 (FULL_TREE) | \\t | QA4-B1 | Bin QA4 W2 QA4-B1 | \\tRT1-B736-LOT-669832\\t4\\t2\\t6\\t\",\"overflowPx\":0}",
+   "status": "Pass",
+   "url": "http://localhost:8080/settings/apps/inventory/stock-card?sku=QA4-SKU-LOT",
+   "evidence": [
+    "evidence/rework5-fix1-2026-12-19/R5-F12/desktop/voucher-read-04-stock-card.png"
+   ]
+  }
+ ],
+ "consoleErrors": [],
+ "status": "Pass",
+ "pageErrors": [],
+ "finishedAt": "2026-12-19T14:41:00.392Z"
+}

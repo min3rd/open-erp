@@ -1,0 +1,51 @@
+# [HANDOFF-S13-REWORK5-FIX1-QA] Work order PM → `sdlc-qa`: retest FIX1 Rework 5 (13 bug `BUG-767..779`), cập nhật **cùng** `TR-S13-001` 8.0 → 8.1 + `TP-S13-001` 5.1
+
+| Trường | Giá trị |
+| :--- | :--- |
+| ID / scope / phiên bản | HANDOFF-S13-REWORK5-FIX1-QA / Sprint 13 — Rework 5 FIX1 retest (2026-12-19) / **0.1** |
+| Trạng thái tài liệu / handoff | Draft (PM lập) / **Issued — Ready for `sdlc-qa`**; người nhận **Accepted `sdlc-qa` 2026-12-19** (retest hoàn tất — xem §5) |
+| Ngày giao / người giao / người nhận | 2026-12-19 / `sdlc-pm` / `sdlc-qa` (retest `TASK-781`); kết quả báo PM (`TASK-782`) |
+| Nguồn quyết định | QA `TR-S13-001` 8.0 §18 verdict **Fail** (5 High/8 Medium) → PM gate QA **Not Accepted — Fail** (`TASK-774` §5) → FIX1 [00_HANDOFF-S13-REWORK5-FIX1](./00_HANDOFF-S13-REWORK5-FIX1.md) 0.1 → 2 gói Dev bàn giao `In Review — Fixed — chờ QA retest`; PM review handoff OK; Owner-directed 2026-12-19; khách hàng/reviewer độc lập Pending |
+| Input bắt buộc đọc | [TR-S13-001](../08_testing/01_TR-S13-001_inventory_acceptance.md) **8.0 §18** · [TP-S13-001](../08_testing/01_TP-S13-001_inventory_test_plan.md) **5.0** · 13 bug files `BUG-767..779` (mỗi file §7 Triển khai Developer + tiêu chí retest) · [00_HANDOFF-S13-REWORK5-FIX1-WEB.md](./00_HANDOFF-S13-REWORK5-FIX1-WEB.md) 0.1 · [00_HANDOFF-S13-REWORK5-FIX1-BE.md](./00_HANDOFF-S13-REWORK5-FIX1-BE.md) 0.1 · [UG-S13-INV-001 **3.0**](../../../06_user_guides/sprint_13_inventory_user_guide.md) §3B/§4.1/§5 · [Deployment guide 0.5](../../../07_deployment_guides/inventory_deployment_guide.md) §8 · [Developer guide 0.4](../../../08_developer_guides/inventory_developer_guide.md) §8 |
+| Baseline kỹ thuật | Nhánh `feat/sprint-13-rework4-inventory`, HEAD `486e18f5` + working tree Rework 5 + **FIX1 chưa commit**; 4 container healthy: `openerp-web` :8080 (md5 serve==local: inventory **`95abe96f2afa64f2764146e454d55c7a`**, catalog `392ef24b…`, attendance `f5816e97…`, document-template `8d5bb5bb…`, form `f31bc4bb…`, workflow `987a4962…`, org-structure `01e0b01d…`), `openerp-backend` :8088 (rebuild FIX1, healthy, Flyway `V12.13.0` không migration mới), `openerp-postgres-primary` :5432 (`32cec72a…`), `openerp-redis` :6379 (`16dfcf31…`); tenant QA `qa-s22-demo`; tài khoản QA local đọc `TR-S13-001` §17, không chép secret/token mới vào docs/evidence/log; dữ liệu additive FIX1: zone `QA5-FIX1-WZ-458321` (id `938b4565-d82e-4972-a7ff-020c67d160e2`, 6 ô, kho `4ef33425-d3ef-4675-866b-338f96690f24`) — không xóa fixture |
+
+## 1. Phạm vi retest
+
+- Cập nhật `TP-S13-001` **5.0 → 5.1** (thêm phạm vi retest FIX1, giữ lịch sử).
+- Cập nhật **cùng** `TR-S13-001` **8.0 → 8.1** (giữ nguyên lịch sử 1.0–7.1 + 8.0 Fail; thêm **§19 Rework 5 FIX1 retest**; không tạo TR thứ hai); evidence mới `08_testing/evidence/rework5-fix1-2026-12-19/` (không sửa evidence cũ 8.0).
+- Retest **toàn bộ 13 bug `BUG-767..779`** theo §7/§8 từng bug file; retest 12 flow `R5-F01..F12` (rerun full bộ script 8.0 đã cập nhật kỳ vọng mới cho thay đổi có chủ đích) + kiểm hồi quy regression/AC-S13-005 còn Fail (`01, 02, 04, 06, 10, 11, 12`); kiểm AC-S13-005 đã Pass giữ nguyên (`03, 05, 07, 08, 09`).
+- Kiểm user guide `UG-S13-INV-001` **3.0** đã cập nhật Rework 5 (mục 3B/4.1/5/6/7 + 26 ảnh `assets/sprint_13_inventory/r5/`) cho **AC-S13-005-12(e)**; nếu thiếu ảnh cuối cho footer/phiên/off-canvas từ evidence 8.1, ghi rõ để PM cập nhật (QA không sửa guide).
+- Nếu defect còn: cập nhật bug file `Reopened`/ghi rõ; defect mới tạo `BUG-780` (nếu >1, ghi blocker để PM cấp thêm ID — không tự nhảy số khác).
+
+## 2. Kỳ vọng mới cần biết (do FIX1 thay đổi có chủ đích)
+
+- **BUG-767 (`?nav=1` ownership):** trên route plugin `/settings/apps/:moduleKey/**` (kể cả `/settings/apps/inventory/*`): nút inventory mở `?nav=1` **chỉ** panel inventory; nút settings mở `?settingsNav=1` **chỉ** panel settings; đóng sạch không kẹt panel kia; F5/Back/Forward giữ trạng thái. Trên route settings thường (ví dụ `/settings/roles`) settings vẫn `?nav=1` (F11 s2 cũ giữ). Platform plugin dùng `?platformNav=1` (platform mobile vẫn Blocked nếu không có credential platform admin).
+- **BUG-774/775 (ID & touch panel mobile):** mobile panel dùng prefix `settings-nav-mobile-*` / `platform-nav-mobile-*` (ví dụ `settings-nav-mobile-group-inventory`, `settings-nav-mobile-item-catalog`), desktop giữ ID canonical cũ (`module-admin-menu-item`, `inventory-menu-*`); khi panel mở 0 ID trùng toàn trang, 100% `a/button/summary` có ID duy nhất, không control `<40px`, không nút collapse chết.
+- **BUG-773:** bấm summary mở nhóm (panel vẫn mở, `?nav=1`/`?settingsNav=1` giữ), bấm link điều hướng đúng và panel đóng, hết param; Esc/overlay/F5/Back/Forward vẫn Pass.
+- **BUG-771 (footer):** inventory stock/audit, core sample-records, consumer doctpl/catalog/attendance… `scrollable=true`, cuộn tbody, footer visible trước/sau cuộn, đổi trang/cỡ trang footer vẫn thấy, desktop + mobile, `overflow=0`; header sticky; context menu/ẩn-đổi cột không hồi quy.
+- **BUG-772 (session):** plugin inventory + core web: 401 → 1 `POST /api/v1/auth/refresh` 200 → retry 200 ở lại màn; nhiều request đồng thời chỉ 1 refresh; token mới + refresh token rotation + `session_id` lưu đúng; F5/điều hướng tiếp vẫn dùng token mới; refresh token sai → 401 thật → xóa 4 key + `/login?expired=true` 1 lần + `AUTH_SESSION_EXPIRED`; lỗi mạng/5xx không xóa phiên. Mobile Ionic Not Run nếu không môi trường (đã build mobile EXIT 0).
+- **BUG-776:** `OrganizationService` gọi `/api/v1/org/branches`, `/api/v1/org/departments`, `/api/v1/org/memberships?all=true` (+ enrich IAM có guard quyền); sample-records/roles **0 response 404, 0 console.error**.
+- **BUG-778:** `GET /api/v1/doctpl/mail-channels` trả **200**; `/settings/apps/document-template/settings` 0 response 500/0 `console.error`; bảng doctpl templates/outputs/emails/batch-jobs vẫn footer/pagination Pass.
+- **BUG-768:** 6 nút `#inventory-home-quick-*` V4 mobile `>=48px`, desktop 56px, `overflow=0`.
+- **BUG-769:** `#inventory-nav-group-btn-*` có `aria-expanded`/`aria-controls` đổi đúng; tab active `aria-current="page"`.
+- **BUG-770:** wizard lưu khu mới (dùng mã duy nhất mới) → URL `zone=<newId>`, lưới hiện đúng số ô, F5 giữ `zone`; ô khu cũ không lẫn.
+- **BUG-777/779:** `/settings/sample-records` 0 ID trùng, mỗi badge ID duy nhất theo dòng; mobile `touchUnder40=[]`, `overflow=0`.
+- **Guide 3.0:** `docs/06_user_guides/sprint_13_inventory_user_guide.md` đã thêm §3B (10 mục Rework 5), §4.1, §5 giới hạn, §6 ID, §7 checklist; 26 ảnh tại `assets/sprint_13_inventory/r5/`.
+
+## 3. Ghi chú môi trường & giới hạn
+
+- 4 container healthy; `openerp-web` bản FIX1, `openerp-backend` bản FIX1; **không** reset/xóa DB/Redis/volume; không sửa code; không commit/push; giữ credential chỉ đọc từ TR §17 (không in ra evidence/log/docs mới).
+- Tile/geocoder OSM online vẫn Not Run/Blocked do DNS môi trường (dùng route.abort như 8.0); platform mobile Blocked nếu không có credential platform admin; mobile Ionic Not Run; hồi quy chứng từ P0 UI đầy đủ Not Run nếu không thực hiện — ghi rõ trung thực (có thể chạy 1 luồng đại diện nếu khả thi).
+- Write scope QA: `08_testing/01_TP-S13-001_inventory_test_plan.md`, `08_testing/01_TR-S13-001_inventory_acceptance.md`, `08_testing/evidence/rework5-fix1-2026-12-19/**`, bug files `BUG-767..779` (cập nhật Verified/Reopened), `BUG-780` nếu defect mới (chỉ 1 số trống), `07_items/TASK-781_qa_tr_canonical_rework5.md`, `07_items/00_HANDOFF-S13-REWORK5-FIX1-QA.md` §5, `07_items/00_HANDOFF-S13-REWORK5-QA.md` nếu cần ghi kết quả bổ sung. Không sửa code/guide/rules/reading guide/bug khác.
+
+## 4. Điều kiện hoàn thành
+
+- `TP-S13-001` 5.1; `TR-S13-001` **8.1** §19 (giữ lịch sử tới 8.0; chỉ 1 file TR; ảnh 8.1 nhúng đủ trong TR; evidence 8.0 không sửa); mỗi bug `BUG-767..779` có kết quả Verified/Reopened kèm evidence; AC-S13-005 bảng cuối (Pass/Fail/Not Run/Blocked) + kết luận QA (Fail nếu còn Critical/High mở; nếu Pass ghi rõ giới hạn/Not Run).
+- Chạy `node .agents/skills/sdlc-workflow/scripts/check-docs.mjs docs/sprints/sprint_13_plugin_inventory docs/06_user_guides/sprint_13_inventory_user_guide.md` 0 lỗi; ghi kết quả thật.
+- Trả về: version TR/TP, 13 bug Verified/Reopened, AC 12 kết quả, bug mới nếu có, evidence count, lệnh/exit code chính, phần Not Run/Blocked, file đã sửa.
+
+## 5. Phản hồi người nhận
+
+| Người nhận | Ngày | Accepted/Returned | Lý do/hành động |
+| :--- | :--- | :--- | :--- |
+| `sdlc-qa` | 2026-12-19 | **Accepted** — QA đã nhận work order, retest FIX1 Rework 5 hoàn tất và bàn giao PM gate (`TASK-782`); QA verdict **Pass** (không tự ký thay PM/khách hàng) | **Kết quả:** TP-S13-001 **5.1** (§15); TR-S13-001 **8.1 §19** (cùng file canonical duy nhất, giữ lịch sử 1.0–8.0 + §1–§18); 12 flow `R5-F01..F12` / **183 bước: 179 Pass / 0 Fail / 2 Blocked / 2 Not Run**; **13/13 bug `BUG-767..779` Verified — Done** (5 High + 8 Medium, 0 Critical/High mở; 0 bug mới, không tạo `BUG-780`); **AC-S13-005-01..12: 12 Pass / 0 Fail** (giới hạn môi trường ghi rõ: OSM online Not Run/Blocked do DNS, platform screens/layout mobile Blocked do thiếu credential platform admin, mobile Ionic Not Run, hồi quy UI chứng từ tạo→post đầy đủ Not Run — có luồng đại diện đọc 4/4 Pass + backend 49 + API 47/47); evidence mới `08_testing/evidence/rework5-fix1-2026-12-19/` **157 file = 149 PNG full-viewport + 8 file dữ liệu**, 149/149 ảnh nhúng đúng 1 lần trong TR §19.6, evidence 8.0 không sửa; kiểm chứng bổ trợ: backend current run **93 tests** (inventory 49 + auth 36 + document-template FIX1 8) 0 failure/error/skip PG/Redis thật, API **47/47**, org API 4/4 200, mail-channels 200/401, static/i18n sạch, guide 3.0 AC-12(e) Pass; lệnh chính EXIT 0 (api/static/b1–b6/bug776/bug778/voucher-read/verify); `check-docs.mjs docs/sprints/sprint_13_plugin_inventory docs/06_user_guides/sprint_13_inventory_user_guide.md` → EXIT 0, markdownFiles=228, checkedLinks=4412, checkedItems=877, checkedDocumentIds=188, **errors=[] (0 lỗi)**; file đã sửa đúng write scope: TP, TR, evidence rework5-fix1-2026-12-19/**, 13 bug file `BUG-767..779`, TASK-781, handoff FIX1-QA §5, handoff REWORK5-QA (ghi chú); không commit/push; việc tiếp: PM gate `TASK-782`/`REV-S13-006`, cập nhật ảnh cuối footer/phiên/off-canvas từ 8.1 vào guide 3.0 nếu muốn, ghi carry-over cho các mục Blocked/Not Run môi trường. |

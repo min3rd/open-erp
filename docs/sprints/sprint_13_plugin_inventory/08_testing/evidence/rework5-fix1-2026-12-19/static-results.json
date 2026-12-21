@@ -1,0 +1,558 @@
+{
+  "startedAt": "2026-12-19T14:03:11.500Z",
+  "checkedFiles": 2908,
+  "specFiles": {
+    "count": 0,
+    "files": []
+  },
+  "inlineTemplates": {
+    "count": 0,
+    "files": []
+  },
+  "emojis": {
+    "filesWithEmoji": 146,
+    "jsonLocaleFiles": 142,
+    "uiFiles": [
+      {
+        "file": "plugins/form/web/src/app/form-fill.component.html",
+        "count": 9,
+        "sample": "✓⚠★☆✕"
+      },
+      {
+        "file": "plugins/office-webapp/web/src/app/core/office/docx.ts",
+        "count": 7,
+        "sample": "❖✓✗☑➔"
+      },
+      {
+        "file": "plugins/office-webapp/web/src/app/core/office/word-format.ts",
+        "count": 12,
+        "sample": "❖❑➢➔✓"
+      },
+      {
+        "file": "plugins/office-webapp/web/src/app/office-webapp.component.ts",
+        "count": 22,
+        "sample": "😀❤️👍⭐"
+      }
+    ],
+    "inventoryFiles": [],
+    "preexistingKeys": [
+      "PLUGIN_WORKFLOW_GRAPH_HINT (🔗)",
+      "office.word.list.bulletCheck (✓)"
+    ],
+    "filesSample": [
+      {
+        "file": "src/frontend/web/public/i18n/ar.json",
+        "count": 2,
+        "sample": "🔗✓"
+      },
+      {
+        "file": "src/frontend/web/public/i18n/de.json",
+        "count": 2,
+        "sample": "🔗✓"
+      },
+      {
+        "file": "src/frontend/web/public/i18n/en.json",
+        "count": 2,
+        "sample": "🔗✓"
+      },
+      {
+        "file": "src/frontend/web/public/i18n/es.json",
+        "count": 2,
+        "sample": "🔗✓"
+      },
+      {
+        "file": "src/frontend/web/public/i18n/fr.json",
+        "count": 2,
+        "sample": "🔗✓"
+      },
+      {
+        "file": "src/frontend/web/public/i18n/id.json",
+        "count": 2,
+        "sample": "🔗✓"
+      },
+      {
+        "file": "src/frontend/web/public/i18n/ja.json",
+        "count": 2,
+        "sample": "🔗✓"
+      },
+      {
+        "file": "src/frontend/web/public/i18n/ko.json",
+        "count": 2,
+        "sample": "🔗✓"
+      },
+      {
+        "file": "src/frontend/web/public/i18n/pt-BR.json",
+        "count": 2,
+        "sample": "🔗✓"
+      },
+      {
+        "file": "src/frontend/web/public/i18n/ru.json",
+        "count": 2,
+        "sample": "🔗✓"
+      },
+      {
+        "file": "src/frontend/web/public/i18n/th.json",
+        "count": 2,
+        "sample": "🔗✓"
+      },
+      {
+        "file": "src/frontend/web/public/i18n/vi.json",
+        "count": 2,
+        "sample": "🔗✓"
+      }
+    ]
+  },
+  "fetchUse": {
+    "count": 0,
+    "files": [],
+    "falsePositives": [
+      "src/frontend/shared/theme/ui-preferences-api.ts: interface method declaration fetch(): Observable<...>"
+    ]
+  },
+  "i18n": {
+    "pairs": {
+      "web/public/i18n (core)": {
+        "viKeys": 5011,
+        "enKeys": 5011,
+        "missingInEn": 0,
+        "missingInVi": 0,
+        "missingInEnSample": [],
+        "missingInViSample": []
+      },
+      "web/public/i18n-inventory": {
+        "viKeys": 1099,
+        "enKeys": 1099,
+        "missingInEn": 0,
+        "missingInVi": 0,
+        "missingInEnSample": [],
+        "missingInViSample": []
+      },
+      "mobile/public/i18n": {
+        "viKeys": 3782,
+        "enKeys": 3782,
+        "missingInEn": 0,
+        "missingInVi": 0,
+        "missingInEnSample": [],
+        "missingInViSample": []
+      }
+    },
+    "inventoryTemplateKeys": {
+      "used": 20,
+      "missingInVi": [],
+      "missingInEn": []
+    },
+    "coreChangedTemplateKeys": {
+      "used": 10,
+      "missingInVi": [],
+      "missingInEn": []
+    }
+  },
+  "backendTests": {
+    "inventory": {
+      "classes": 17,
+      "tests": 49,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "reports": [
+        {
+          "cls": "com.vn9melody.openerp.plugins.inventory.InventoryConfigExportAuditRework4Test",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "mtimeLocal": "2026-12-19 14:54:55",
+          "time": 89.318
+        },
+        {
+          "cls": "com.vn9melody.openerp.plugins.inventory.InventoryContractTest",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "mtimeLocal": "2026-12-19 14:57:00",
+          "time": 0.326
+        },
+        {
+          "cls": "com.vn9melody.openerp.plugins.inventory.InventoryDtoNameEnrichmentTest",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "mtimeLocal": "2026-12-19 14:54:59",
+          "time": 3.984
+        },
+        {
+          "cls": "com.vn9melody.openerp.plugins.inventory.InventoryHarnessSmokeTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "mtimeLocal": "2026-12-19 14:54:59",
+          "time": 0.088
+        },
+        {
+          "cls": "com.vn9melody.openerp.plugins.inventory.InventoryIssueRework4Test",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "mtimeLocal": "2026-12-19 14:55:04",
+          "time": 4.54
+        },
+        {
+          "cls": "com.vn9melody.openerp.plugins.inventory.InventoryLocationBulkTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "mtimeLocal": "2026-12-19 14:55:08",
+          "time": 3.991
+        },
+        {
+          "cls": "com.vn9melody.openerp.plugins.inventory.InventoryMapConfigOverrideTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "mtimeLocal": "2026-12-19 14:57:00",
+          "time": 78.134
+        },
+        {
+          "cls": "com.vn9melody.openerp.plugins.inventory.InventoryMasterDataRework4Test",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "mtimeLocal": "2026-12-19 14:55:12",
+          "time": 3.987
+        },
+        {
+          "cls": "com.vn9melody.openerp.plugins.inventory.InventoryPageSizeContractTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "mtimeLocal": "2026-12-19 14:55:12",
+          "time": 0.459
+        },
+        {
+          "cls": "com.vn9melody.openerp.plugins.inventory.InventoryPermissionRework4Test",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "mtimeLocal": "2026-12-19 14:55:13",
+          "time": 1.166
+        },
+        {
+          "cls": "com.vn9melody.openerp.plugins.inventory.InventoryReceiptRework4Test",
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "mtimeLocal": "2026-12-19 14:55:20",
+          "time": 6.831
+        },
+        {
+          "cls": "com.vn9melody.openerp.plugins.inventory.InventoryReversalPeriodRework4Test",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "mtimeLocal": "2026-12-19 14:55:25",
+          "time": 4.628
+        },
+        {
+          "cls": "com.vn9melody.openerp.plugins.inventory.InventoryScanAndBranchesTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "mtimeLocal": "2026-12-19 14:55:27",
+          "time": 2.557
+        },
+        {
+          "cls": "com.vn9melody.openerp.plugins.inventory.InventoryStocktakeRework4Test",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "mtimeLocal": "2026-12-19 14:55:31",
+          "time": 3.303
+        },
+        {
+          "cls": "com.vn9melody.openerp.plugins.inventory.InventoryTransferRework4Test",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "mtimeLocal": "2026-12-19 14:55:35",
+          "time": 4.061
+        },
+        {
+          "cls": "com.vn9melody.openerp.plugins.inventory.InventoryWarehouseLocationTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "mtimeLocal": "2026-12-19 14:55:37",
+          "time": 1.931
+        },
+        {
+          "cls": "com.vn9melody.openerp.plugins.inventory.InventoryWorkspaceOverviewTest",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "mtimeLocal": "2026-12-19 14:55:41",
+          "time": 4.647
+        }
+      ],
+      "staleExcluded": [
+        {
+          "cls": "com.vn9melody.openerp.plugins.inventory.InventoryG2G8AssertionsTest",
+          "tests": 10,
+          "mtimeLocal": "2026-12-16 17:48:08"
+        },
+        {
+          "cls": "com.vn9melody.openerp.plugins.inventory.InventoryRealDbIntegrationTest",
+          "tests": 8,
+          "mtimeLocal": "2026-12-16 17:48:26"
+        },
+        {
+          "cls": "com.vn9melody.openerp.plugins.inventory.InventoryReworkIntegrationTest",
+          "tests": 5,
+          "mtimeLocal": "2026-12-16 17:48:48"
+        },
+        {
+          "cls": "com.vn9melody.openerp.plugins.inventory.InventoryStockCardSmokeCheck",
+          "tests": 1,
+          "mtimeLocal": "2026-12-15 18:14:06"
+        }
+      ]
+    },
+    "auth": {
+      "classes": 4,
+      "tests": 36,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "reports": [
+        {
+          "cls": "com.vn9melody.openerp.modules.iam.resource.AuthResourceApiTest",
+          "tests": 18,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "mtimeLocal": "2026-12-19 14:40:05",
+          "time": 122.474
+        },
+        {
+          "cls": "com.vn9melody.openerp.modules.iam.resource.AuthSessionAbsoluteExpiryTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "mtimeLocal": "2026-12-19 14:52:22",
+          "time": 37.891
+        },
+        {
+          "cls": "com.vn9melody.openerp.modules.iam.resource.AuthSessionRotationTest",
+          "tests": 8,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "mtimeLocal": "2026-12-19 14:52:59",
+          "time": 36.261
+        },
+        {
+          "cls": "com.vn9melody.openerp.modules.iam.service.AuthServiceTest",
+          "tests": 9,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "mtimeLocal": "2026-12-19 14:40:11",
+          "time": 5.539
+        }
+      ]
+    },
+    "documentTemplate": {
+      "classes": 2,
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "reports": [
+        {
+          "cls": "com.vn9melody.openerp.plugins.doctpl.service.FormatterServiceTest",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "mtimeLocal": "2026-12-19 20:01:15",
+          "time": 0.37
+        },
+        {
+          "cls": "com.vn9melody.openerp.plugins.doctpl.service.TemplateExpressionsTest",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "mtimeLocal": "2026-12-19 20:01:15",
+          "time": 0.316
+        }
+      ],
+      "staleExcluded": [
+        {
+          "cls": "com.vn9melody.openerp.plugins.doctpl.grpc.DocumentVerifyGrpcReceiverIntegrationTest",
+          "tests": 6,
+          "mtimeLocal": "2026-12-15 01:04:18"
+        },
+        {
+          "cls": "com.vn9melody.openerp.plugins.doctpl.service.DocumentTemplateDirectAccessParityPostgresTest",
+          "tests": 1,
+          "mtimeLocal": "2026-12-15 01:04:28"
+        },
+        {
+          "cls": "com.vn9melody.openerp.plugins.doctpl.service.DocumentTemplateTenantRlsRoleBindingPostgresTest",
+          "tests": 6,
+          "mtimeLocal": "2026-12-15 01:04:45"
+        },
+        {
+          "cls": "com.vn9melody.openerp.plugins.doctpl.service.LivePuInterleavePostgresTest",
+          "tests": 1,
+          "mtimeLocal": "2026-12-15 01:03:34"
+        }
+      ],
+      "note": "FIX1 document-template current run: 8 tests (FormatterServiceTest 4 + TemplateExpressionsTest 4), unit test không chạm DB; module không có test mail-channel/DB integration trong phạm vi Gói B; API live thật kiểm riêng trong F06"
+    },
+    "h2Hits": []
+  },
+  "apiChecks": {
+    "total": 47,
+    "pass": 47,
+    "byAc": {
+      "AC-S13-005-03": {
+        "total": 14,
+        "pass": 14
+      },
+      "AC-S13-005-04": {
+        "total": 13,
+        "pass": 13
+      },
+      "AC-S13-005-07": {
+        "total": 4,
+        "pass": 4
+      },
+      "AC-S13-005-08": {
+        "total": 6,
+        "pass": 6
+      },
+      "AC-S13-005-10": {
+        "total": 10,
+        "pass": 10
+      }
+    }
+  },
+  "fix1Checks": {
+    "staleOrganizationApi": {
+      "hits": 0,
+      "files": [],
+      "pass": true
+    },
+    "doctplMailChannelsEntity": {
+      "andResidual": false,
+      "pass": true
+    },
+    "sharpButtonAria": {
+      "pass": true
+    },
+    "settingsNavOwnership": {
+      "pass": true
+    },
+    "platformNavOwnership": {
+      "pass": true
+    },
+    "sessionRefreshHttpResponseFilter": {
+      "pass": true
+    },
+    "guide": {
+      "version300": true,
+      "hasRework5Section": true,
+      "hasMobileRework5": true,
+      "hasLimits": true,
+      "hasIdSection": true,
+      "hasChecklistRework5": true,
+      "r5RefsUnique": 26,
+      "r5FilesOnDisk": 26,
+      "r5Missing": [],
+      "pass": true
+    },
+    "deploymentGuide": {
+      "version05": true,
+      "hasSection8": true,
+      "pass": true
+    },
+    "developerGuide": {
+      "version04": true,
+      "hasSection8": true,
+      "pass": true
+    },
+    "bugsById": {
+      "BUG-767": {
+        "severity": "High",
+        "status": "Fixed — chờ QA retest"
+      },
+      "BUG-768": {
+        "severity": "Medium",
+        "status": "Fixed — chờ QA retest"
+      },
+      "BUG-769": {
+        "severity": "Medium",
+        "status": "Fixed — chờ QA retest"
+      },
+      "BUG-770": {
+        "severity": "Medium",
+        "status": "Fixed — chờ QA retest"
+      },
+      "BUG-771": {
+        "severity": "High",
+        "status": "Fixed — chờ QA retest"
+      },
+      "BUG-772": {
+        "severity": "High",
+        "status": "Fixed — chờ QA retest"
+      },
+      "BUG-773": {
+        "severity": "High",
+        "status": "Fixed — chờ QA retest"
+      },
+      "BUG-774": {
+        "severity": "High",
+        "status": "Fixed — chờ QA retest"
+      },
+      "BUG-775": {
+        "severity": "Medium",
+        "status": "Fixed — chờ QA retest"
+      },
+      "BUG-776": {
+        "severity": "Medium",
+        "status": "Fixed — chờ QA retest"
+      },
+      "BUG-777": {
+        "severity": "Medium",
+        "status": "Fixed — chờ QA retest"
+      },
+      "BUG-778": {
+        "severity": "Medium",
+        "status": "Fixed — chờ QA retest"
+      },
+      "BUG-779": {
+        "severity": "Medium",
+        "status": "Fixed — chờ QA retest"
+      }
+    }
+  },
+  "finishedAt": "2026-12-19T14:03:56.364Z"
+}

@@ -39,4 +39,6 @@ export * from './period-stepper/period-stepper.component';
 export * from './gps-indicator/gps-indicator.component';
 export * from './request-timeline/request-timeline.component';
 export * from './filter-strip/filter-strip.component';
+export * from './detail-list/detail-list.component';
+export * from './detail-list/detail-item.component';
 export * from './file-row/file-row.component';

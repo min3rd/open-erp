@@ -8,11 +8,13 @@ import {
   InventoryVoucherStatus,
 } from './inventory.enum';
 
-export type InventoryCellType = 'text' | 'code' | 'number' | 'enum' | 'date' | 'dateOnly' | 'bool' | 'badge';
+export type InventoryCellType = 'text' | 'code' | 'number' | 'enum' | 'date' | 'dateOnly' | 'bool' | 'badge' | 'code_name';
 
 export interface InventoryColumn extends TableColumn {
   /** Presentation hint; raw value remains untouched in the DTO. */
   cellType?: InventoryCellType;
+  /** Field holding the display name for `cellType: 'code_name'` (BUG-763). */
+  nameKey?: string;
   /** i18n prefix for enum values, e.g. `enum.inventory.voucher_status.`. */
   enumPrefix?: string;
   /** Optional alternate field to read from the row. */
@@ -248,7 +250,7 @@ export const INVENTORY_SCREEN_CONFIGS: Record<string, InventoryScreenConfig> = {
         { key: 'sku_code', labelKey: 'inventory.col.sku_code', cellType: 'code', width: '9rem' },
         { key: 'sku_name', labelKey: 'inventory.col.name', width: '10rem' },
         { key: 'status', labelKey: 'inventory.col.status', cellType: 'badge', enumPrefix: 'enum.inventory.serial_status.', width: '8rem' },
-        { key: 'current_warehouse_code', labelKey: 'inventory.col.warehouse', cellType: 'code', width: '8rem', emptyKey: 'inventory.warehouse.unavailable' },
+        { key: 'current_warehouse_code', labelKey: 'inventory.col.warehouse', cellType: 'code_name', nameKey: 'current_warehouse_name', width: '9rem', emptyKey: 'inventory.warehouse.unavailable' },
       ],
     },
     alternateColumnsParam: 'tab',
@@ -277,8 +279,8 @@ export const INVENTORY_SCREEN_CONFIGS: Record<string, InventoryScreenConfig> = {
     columns: [
       { key: 'sku_code', labelKey: 'inventory.col.sku_code', cellType: 'code', sortable: true, width: '9rem' },
       { key: 'sku_name', labelKey: 'inventory.col.name', sortable: true },
-      { key: 'warehouse_code', labelKey: 'inventory.col.warehouse', width: '8rem' },
-      { key: 'bin_code', labelKey: 'inventory.col.bin', width: '7rem', emptyKey: 'inventory.bin.unassigned' },
+      { key: 'warehouse_code', labelKey: 'inventory.col.warehouse', cellType: 'code_name', nameKey: 'warehouse_name', width: '10rem' },
+      { key: 'bin_code', labelKey: 'inventory.col.bin', cellType: 'code_name', nameKey: 'bin_name', width: '9rem', emptyKey: 'inventory.bin.unassigned' },
       { key: 'lot_no', labelKey: 'inventory.col.lot', width: '8rem', emptyKey: 'inventory.lot.no_lot' },
       { key: 'on_hand_qty', labelKey: 'inventory.stock.col.on_hand', cellType: 'number', align: 'right', sortable: true, width: '7rem' },
       { key: 'reserved_qty', labelKey: 'inventory.stock.col.reserved', cellType: 'number', align: 'right', sortable: true, width: '7rem' },
@@ -307,7 +309,7 @@ export const INVENTORY_SCREEN_CONFIGS: Record<string, InventoryScreenConfig> = {
       { key: 'voucher_no', labelKey: 'inventory.col.voucher_no', cellType: 'code', sortable: true, width: '9rem' },
       { key: 'voucher_type', labelKey: 'inventory.col.voucher_type', cellType: 'enum', enumPrefix: 'enum.inventory.voucher_type.', width: '10rem' },
       { key: 'status', labelKey: 'inventory.col.status', cellType: 'badge', enumPrefix: VOUCHER_STATUS, width: '9rem' },
-      { key: 'warehouse_code', labelKey: 'inventory.col.warehouse', width: '8rem' },
+      { key: 'warehouse_code', labelKey: 'inventory.col.warehouse', cellType: 'code_name', nameKey: 'warehouse_name', width: '10rem' },
       { key: 'reference_code', labelKey: 'inventory.col.reference_code', width: '9rem' },
       { key: 'posting_at', labelKey: 'inventory.col.posting_at', cellType: 'date', sortable: true, width: '10rem' },
       { key: 'form_version', labelKey: 'inventory.col.form_version', width: '7rem' },
@@ -338,7 +340,7 @@ export const INVENTORY_SCREEN_CONFIGS: Record<string, InventoryScreenConfig> = {
       { key: 'voucher_no', labelKey: 'inventory.col.voucher_no', cellType: 'code', sortable: true, width: '9rem' },
       { key: 'voucher_type', labelKey: 'inventory.col.voucher_type', cellType: 'enum', enumPrefix: 'enum.inventory.voucher_type.', width: '10rem' },
       { key: 'status', labelKey: 'inventory.col.status', cellType: 'badge', enumPrefix: VOUCHER_STATUS, width: '9rem' },
-      { key: 'from_warehouse_code', labelKey: 'inventory.col.from_warehouse', width: '8rem' },
+      { key: 'from_warehouse_code', labelKey: 'inventory.col.from_warehouse', cellType: 'code_name', nameKey: 'from_warehouse_name', width: '10rem' },
       { key: 'reference_code', labelKey: 'inventory.col.reference_code', width: '9rem' },
       { key: 'posting_at', labelKey: 'inventory.col.posting_at', cellType: 'date', sortable: true, width: '10rem' },
     ],
@@ -366,8 +368,8 @@ export const INVENTORY_SCREEN_CONFIGS: Record<string, InventoryScreenConfig> = {
     rowIdKey: 'id',
     columns: [
       { key: 'voucher_no', labelKey: 'inventory.col.voucher_no', cellType: 'code', sortable: true, width: '9rem' },
-      { key: 'from_warehouse_code', labelKey: 'inventory.col.from_warehouse', width: '9rem' },
-      { key: 'to_warehouse_code', labelKey: 'inventory.col.to_warehouse', width: '9rem' },
+      { key: 'from_warehouse_code', labelKey: 'inventory.col.from_warehouse', cellType: 'code_name', nameKey: 'from_warehouse_name', width: '11rem' },
+      { key: 'to_warehouse_code', labelKey: 'inventory.col.to_warehouse', cellType: 'code_name', nameKey: 'to_warehouse_name', width: '11rem' },
       { key: 'status', labelKey: 'inventory.col.status', cellType: 'badge', enumPrefix: VOUCHER_STATUS, width: '11rem' },
       { key: 'in_transit_qty', labelKey: 'inventory.col.in_transit', cellType: 'number', align: 'right', width: '7rem' },
       { key: 'posting_at', labelKey: 'inventory.col.posting_at', cellType: 'date', width: '10rem' },
@@ -414,6 +416,10 @@ export const INVENTORY_SCREEN_CONFIGS: Record<string, InventoryScreenConfig> = {
       { key: 'posting_at', labelKey: 'inventory.col.posting_at', cellType: 'date', sortable: true, width: '11rem' },
       { key: 'movement_type', labelKey: 'inventory.col.movement_type', cellType: 'enum', enumPrefix: 'enum.inventory.movement_type.', width: '10rem' },
       { key: 'voucher_no', labelKey: 'inventory.col.voucher_no', cellType: 'code', width: '9rem', emptyKey: 'inventory.voucher.no_code' },
+      { key: 'sku_code', labelKey: 'inventory.col.sku_code', cellType: 'code_name', nameKey: 'sku_name', width: '10rem' },
+      { key: 'warehouse_code', labelKey: 'inventory.col.warehouse', cellType: 'code_name', nameKey: 'warehouse_name', width: '10rem' },
+      { key: 'bin_code', labelKey: 'inventory.col.bin', cellType: 'code_name', nameKey: 'bin_name', width: '9rem' },
+      { key: 'lot_no', labelKey: 'inventory.col.lot', cellType: 'code', width: '8rem' },
       { key: 'qty_delta', labelKey: 'inventory.col.qty_delta', cellType: 'number', align: 'right', width: '8rem' },
       { key: 'balance_before', labelKey: 'inventory.col.balance_before', cellType: 'number', align: 'right', width: '8rem' },
       { key: 'balance_after', labelKey: 'inventory.col.balance_after', cellType: 'number', align: 'right', width: '8rem' },
@@ -448,13 +454,18 @@ export const INVENTORY_SCREEN_CONFIGS: Record<string, InventoryScreenConfig> = {
     ],
     alternateColumns: {
       aging: [
-        { key: 'sku_code', labelKey: 'inventory.col.sku_code', cellType: 'code', sortable: true, width: '9rem' },
+        { key: 'sku_code', labelKey: 'inventory.col.sku_code', cellType: 'code_name', nameKey: 'sku_name', sortable: true, width: '11rem' },
         { key: 'lot_no', labelKey: 'inventory.col.lot', cellType: 'code', sortable: true, width: '10rem', emptyKey: 'inventory.lot.no_lot' },
         { key: 'on_hand_qty', labelKey: 'inventory.stock.col.on_hand', cellType: 'number', align: 'right', sortable: true, width: '9rem' },
         { key: 'bucket', labelKey: 'inventory.report.aging.bucket', cellType: 'enum', enumPrefix: 'enum.inventory.aging_bucket.', sortable: true, width: '10rem' },
       ],
     },
     alternateColumnsParam: 'report',
+    tabs: [
+      { key: 'xnt', value: 'xnt', labelKey: 'inventory.report.tab.xnt' },
+      { key: 'aging', value: 'aging', labelKey: 'inventory.report.tab.aging' },
+    ],
+    tabParam: 'report',
     filters: [
       { key: 'report', type: 'select', labelKey: 'inventory.filter.report', options: [
         { value: '', labelKey: 'inventory.report.tab.xnt' },

@@ -31,7 +31,6 @@ public class AuthResource {
 
     private static final String PURPOSE_2FA_CHALLENGE = "2FA_CHALLENGE";
     private static final String PURPOSE_SELECT_TENANT = "SELECT_TENANT";
-    private static final long ACCESS_TOKEN_TTL_SECONDS = 900;
 
     @Inject
     AuthService authService;
@@ -220,7 +219,7 @@ public class AuthResource {
     public Response logout(@Context HttpHeaders headers) {
         String authorization = headers.getHeaderString(HttpHeaders.AUTHORIZATION);
         AccessTokenVerifier.VerifiedAccessToken token = accessTokenVerifier.verifyBearer(authorization);
-        authService.logout(token.userId(), token.sessionId(), token.jti(), ACCESS_TOKEN_TTL_SECONDS);
+        authService.logout(token.userId(), token.sessionId(), token.jti(), authService.accessTokenTtlSeconds());
 
         return Response.ok(
             ApiResponse.success(ErrorCode.AUTH_LOGOUT_SUCCESS, "Logged out successfully.", null)

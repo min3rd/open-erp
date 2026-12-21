@@ -230,7 +230,7 @@
         }
       </div>
 
-      <div class="min-h-0 flex-1 overflow-auto max-lg:overflow-visible">
+      <div class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden max-lg:h-[60dvh]">
       @if (!selectedType()) {
         <p id="catalog-admin-item-select-type" class="px-1 py-4 text-center text-[11px] text-muted">{{ 'CATALOG_ITEM_SELECT_TYPE' | translate }}</p>
       } @else if (itemsError()) {
@@ -244,7 +244,10 @@
         <p id="catalog-admin-item-empty" class="px-1 py-4 text-center text-[11px] text-muted">{{ 'CATALOG_ITEM_EMPTY' | translate }}</p>
       } @else if (viewMode() === 'list' || (viewMode() === 'tree' && !selectedItem())) {
         <app-table
+          class="flex min-h-0 flex-1 flex-col"
           [tableId]="'catalog-admin-table'"
+          [scrollId]="'catalog-admin-scroll'"
+          [footerId]="'catalog-admin-footer'"
           [columns]="columns"
           [rows]="items()"
           [sortField]="sortField()"
@@ -292,8 +295,24 @@
               </td>
             </tr>
           </ng-template>
+          @if (viewMode() === 'list' && selectedType() && !itemsError() && !itemsLoading()) {
+            <div table-footer class="p-1">
+              <app-pagination
+                [paginationId]="'catalog-admin-pagination'"
+                class="shrink-0"
+                [page]="page()"
+                [size]="size()"
+                [pageSizeOptions]="pageSizeOptions"
+                [totalItems]="totalItems()"
+                [totalPages]="totalPages()"
+                (pageChange)="changePage($event)"
+                (pageSizeChange)="changePageSize($event)"
+              />
+            </div>
+          }
         </app-table>
       } @else if (viewMode() === 'tree') {
+        <div class="min-h-0 flex-1 overflow-auto">
         @if (!selectedItem()) {
           <p id="catalog-admin-tree-select-hint" class="px-1 py-4 text-center text-[11px] text-muted">{{ 'CATALOG_TREE_SELECT_HINT' | translate }}</p>
         } @else {
@@ -344,8 +363,10 @@
             }
           </div>
         }
+        </div>
       } @else {
         <!-- Multi-parent grouping -->
+        <div class="min-h-0 flex-1 overflow-auto">
         <div class="space-y-1.5">
           @for (group of parentGroups(); track group.count) {
             <section class="border border-default">
@@ -381,21 +402,9 @@
             </section>
           }
         </div>
+        </div>
       }
       </div>
-      @if (viewMode() === 'list' && selectedType() && !itemsError() && !itemsLoading()) {
-        <app-pagination
-          [paginationId]="'catalog-admin-pagination'"
-          class="shrink-0"
-          [page]="page()"
-          [size]="size()"
-          [pageSizeOptions]="pageSizeOptions"
-          [totalItems]="totalItems()"
-          [totalPages]="totalPages()"
-          (pageChange)="changePage($event)"
-          (pageSizeChange)="changePageSize($event)"
-        />
-      }
     </section>
   </div>
 

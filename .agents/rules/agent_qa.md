@@ -52,15 +52,21 @@ QA/QC Agent chịu trách nhiệm kiểm thử và đảm bảo chất lượng 
 
 ### 2.3 Nội dung bắt buộc của TR
 Dùng khung [TEST_REPORT_TEMPLATE.md](../../docs/system/templates/TEST_REPORT_TEMPLATE.md), tối thiểu gồm:
-1. Metadata: ID, sprint, trạng thái, version, ngày, owner/tester/reviewer, baseline, môi trường, tenant/tài khoản.
-2. Tóm tắt và verdict `PASS`/`FAIL`/`CONDITIONAL`, số flow và số bug theo severity.
-3. Phạm vi + bảng truy vết `AC → business flow → kịch bản/TC → kết quả → bằng chứng`.
-4. Baseline, hạ tầng thật, dữ liệu seed/migration, công cụ/viewport, giới hạn môi trường.
-5. Kiểm thử theo luồng sử dụng (mục 2.4) với actual/expected và kết quả từng bước.
-6. Defect: ID, severity, bước tái hiện, expected/actual, trạng thái, retest.
-7. Kiểm chứng bổ trợ: build, backend test PostgreSQL/Redis thật, i18n/static check, API smoke.
-8. Evidence index và toàn bộ ảnh nhúng (mục 2.5).
-9. Rủi ro tồn đọng, giới hạn chưa kiểm, sign-off và lịch sử version.
+1. Metadata: ID, sprint, trạng thái, version, ngày, owner/tester/reviewer, baseline, môi trường, tenant/tài khoản. Metadata và mọi bảng trong TR phải là markdown hợp lệ, đồng nhất số cột với header (không dòng thừa pipe).
+2. **Tài khoản test và dữ liệu test — mục bắt buộc ở đầu tài liệu** (`## 0`, ngay sau metadata và trước §1 tóm tắt/verdict): người đọc phải manual test được ngay mà không phải tìm ở cuối TR. Tối thiểu gồm:
+   - Môi trường: URL web/trang đăng nhập, API base, tenant (tên + UUID), module/phân hệ ACTIVE, hạ tầng/baseline, cảnh báo phạm vi nếu repo public/chỉ local QA.
+   - Bảng tài khoản test: email/username, mật khẩu hoặc nguồn cấp credential, role claim, mô tả vai trò, permission chính (có thể trỏ phụ lục cuối cho danh sách đầy đủ), xác nhận đăng nhập thật (HTTP/code).
+   - Dữ liệu test/fixture: ID, mã, tên/thuộc tính chính, nguồn hoặc tệp seed/đường dẫn, đặc điểm additive, cách seed lại nếu DB reset; tránh mâu thuẫn số liệu với phụ lục lịch sử.
+   - Quy tắc an toàn: **không** ghi JWT/refresh token/access token/hash/mật khẩu DB vào TR/evidence/log; mật khẩu fixture QA local chỉ được ghi khi có ngoại lệ Owner-directed, phải ghi rõ cảnh báo repo public và chỉ dùng local QA (khuyến nghị đổi/xóa sau manual test).
+   - Định dạng bảng markdown hợp lệ; nếu chi tiết nằm ở phụ lục cuối, mục `0` vẫn phải đủ để đăng nhập và biết dữ liệu test.
+3. Tóm tắt và verdict `PASS`/`FAIL`/`CONDITIONAL`, số flow và số bug theo severity.
+4. Phạm vi + bảng truy vết `AC → business flow → kịch bản/TC → kết quả → bằng chứng`.
+5. Baseline, hạ tầng thật, dữ liệu seed/migration, công cụ/viewport, giới hạn môi trường.
+6. Kiểm thử theo luồng sử dụng (mục 2.4) với actual/expected và kết quả từng bước.
+7. Defect: ID, severity, bước tái hiện, expected/actual, trạng thái, retest.
+8. Kiểm chứng bổ trợ: build, backend test PostgreSQL/Redis thật, i18n/static check, API smoke.
+9. Evidence index và toàn bộ ảnh nhúng (mục 2.5).
+10. Rủi ro tồn đọng, giới hạn chưa kiểm, sign-off và lịch sử version.
 
 Thiếu bất kỳ mục nào ở trên thì TR ở trạng thái `Draft`/`Incomplete`, không được sign-off. Nếu sprint không có Test Plan riêng, TR phải chứa mục Test Case/AC coverage thay thế và ghi rõ lý do; không bỏ trống truy vết.
 
@@ -81,6 +87,7 @@ Thiếu bất kỳ mục nào ở trên thì TR ở trạng thái `Draft`/`Incom
 ### 2.6 Checklist trước khi bàn giao TR
 - [ ] Đúng một TR canonical trong `08_testing/`; không có file/report trùng.
 - [ ] Version, ngày, baseline, môi trường, người chạy đã cập nhật; lịch sử version đầy đủ.
+- [ ] Tài khoản test và dữ liệu test nằm ở đầu TR (mục `0` ngay sau metadata, trước §1 tóm tắt/verdict): có môi trường/URL, tenant, bảng tài khoản (email/username, mật khẩu hoặc nguồn cấp credential, role, permission chính, xác nhận đăng nhập), fixture/dữ liệu test + cách seed lại; bảng markdown hợp lệ (đúng số cột); không có JWT/refresh token/hash/mật khẩu DB (ngoại lệ Owner-directed QA local phải có cảnh báo repo public/chỉ local QA).
 - [ ] Mọi AC có flow/kịch bản hoặc lý do `Not Run`/`Blocked`.
 - [ ] Mỗi flow có bước, actual/expected, kết quả và nhánh lỗi liên quan.
 - [ ] Toàn bộ ảnh nghiệm thu được nhúng trong TR, caption đúng, file tồn tại, đúng baseline.

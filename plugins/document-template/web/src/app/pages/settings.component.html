@@ -13,10 +13,11 @@
     </div>
   </div>
 
-  <div class="min-h-0 flex-1 overflow-auto p-2">
+  <div class="flex min-h-0 flex-1 flex-col overflow-hidden">
     @switch (tab()) {
       @case ('mail') {
-        <div class="mb-1.5 flex flex-wrap items-center gap-2">
+        <div class="flex min-h-0 min-w-0 flex-1 flex-col gap-1.5 p-2">
+        <div class="mb-1.5 flex flex-wrap items-center gap-2 shrink-0">
           <div class="flex items-center gap-1">
             <span class="text-xs font-semibold">{{ 'doctpl.settings.mail.title' | translate }}</span>
             <app-icon
@@ -45,7 +46,9 @@
             {{ 'doctpl.settings.mail.add' | translate }}
           </app-sharp-button>
         </div>
-        <app-table [tableId]="'doctpl-settings-mail-table'" [columns]="visibleMailColumns()" [rows]="mailRows()" [loading]="loading()"
+        <app-table class="min-h-0 flex-1" [tableId]="'doctpl-settings-mail-table'" [scrollId]="'doctpl-settings-mail-scroll'" [footerId]="'doctpl-settings-mail-footer'"
+                   [scrollClass]="'doctpl-table-scroll'"
+                   [columns]="visibleMailColumns()" [rows]="mailRows()" [loading]="loading()"
                    [emptyKey]="'doctpl.empty.mailChannels'" [contextMenuItems]="mailContext"
                    [sortField]="mailSort()" [sortDirection]="mailDir()" (sortChange)="setMailSort($event.field, $event.direction)">
           <ng-template #row let-row>
@@ -85,16 +88,18 @@
               }
             </tr>
           </ng-template>
+          <div table-footer class="p-1">
+            <app-pagination [paginationId]="'doctpl-settings-mail-pagination'" [page]="mailPage()" [size]="mailSize()"
+                            [totalItems]="filteredChannels().length" [totalPages]="mailTotalPages()"
+                            [pageSizeOptions]="[20, 50, 100, 200]"
+                            (pageChange)="mailPageChange($event)" (pageSizeChange)="mailSizeChange($event)"></app-pagination>
+          </div>
         </app-table>
-        <div class="mt-1.5 flex items-center gap-2">
-          <app-pagination [paginationId]="'doctpl-settings-mail-pagination'" [page]="mailPage()" [size]="mailSize()"
-                          [totalItems]="filteredChannels().length" [totalPages]="mailTotalPages()"
-                          [pageSizeOptions]="[20, 50, 100, 200]"
-                          (pageChange)="mailPageChange($event)" (pageSizeChange)="mailSizeChange($event)"></app-pagination>
         </div>
       }
 
       @case ('sod') {
+        <div class="min-h-0 flex-1 overflow-auto p-2">
         @if (policy(); as current) {
           <div class="max-w-2xl space-y-2">
             <div class="border border-default bg-surface p-2.5">
@@ -157,10 +162,12 @@
         } @else {
           <div class="text-xs text-muted">{{ 'COMMON_LOADING' | translate }}</div>
         }
+        </div>
       }
 
       @case ('brands') {
-        <div class="mb-1.5 flex flex-wrap items-center gap-2">
+        <div class="flex min-h-0 min-w-0 flex-1 flex-col gap-1.5 p-2">
+        <div class="mb-1.5 flex flex-wrap items-center gap-2 shrink-0">
           <div class="flex items-center gap-1">
             <span class="text-xs font-semibold">{{ 'doctpl.settings.brands.title' | translate }}</span>
             <app-icon
@@ -188,7 +195,9 @@
             <input id="doctpl-settings-brands-upload" type="file" class="hidden" accept="image/png,image/jpeg,image/svg+xml" (change)="uploadBrand($event)">
           </label>
         </div>
-        <app-table [tableId]="'doctpl-settings-brands-table'" [columns]="visibleBrandColumns()" [rows]="brandRows()"
+        <app-table class="min-h-0 flex-1" [tableId]="'doctpl-settings-brands-table'" [scrollId]="'doctpl-settings-brands-scroll'" [footerId]="'doctpl-settings-brands-footer'"
+                   [scrollClass]="'doctpl-table-scroll'"
+                   [columns]="visibleBrandColumns()" [rows]="brandRows()"
                    [emptyKey]="'doctpl.empty.brands'" [contextMenuItems]="brandContext"
                    [sortField]="brandSort()" [sortDirection]="brandDir()" (sortChange)="setBrandSort($event.field, $event.direction)">
           <ng-template #row let-row>
@@ -215,17 +224,19 @@
               }
             </tr>
           </ng-template>
+          <div table-footer class="p-1">
+            <app-pagination [paginationId]="'doctpl-settings-brands-pagination'" [page]="brandPage()" [size]="brandSize()"
+                            [totalItems]="filteredBrands().length" [totalPages]="brandTotalPages()"
+                            [pageSizeOptions]="[20, 50, 100, 200]"
+                            (pageChange)="brandPageChange($event)" (pageSizeChange)="brandSizeChange($event)"></app-pagination>
+          </div>
         </app-table>
-        <div class="mt-1.5">
-          <app-pagination [paginationId]="'doctpl-settings-brands-pagination'" [page]="brandPage()" [size]="brandSize()"
-                          [totalItems]="filteredBrands().length" [totalPages]="brandTotalPages()"
-                          [pageSizeOptions]="[20, 50, 100, 200]"
-                          (pageChange)="brandPageChange($event)" (pageSizeChange)="brandSizeChange($event)"></app-pagination>
         </div>
       }
 
       @case ('params') {
-        <div class="mb-1.5 flex flex-wrap items-center gap-2">
+        <div class="flex min-h-0 min-w-0 flex-1 flex-col gap-1.5 p-2">
+        <div class="mb-1.5 flex flex-wrap items-center gap-2 shrink-0">
           <div class="flex items-center gap-1">
             <span class="text-xs font-semibold">{{ 'doctpl.settings.params.title' | translate }}</span>
             <app-icon
@@ -248,7 +259,9 @@
                              [itemIdPrefix]="'doctpl-settings-params-columns'"
                              (orderChange)="onParamOrder($event)" (hiddenChange)="onParamHidden($event)"></app-table-columns>
         </div>
-        <app-table [tableId]="'doctpl-settings-params-table'" [columns]="visibleParamColumns()" [rows]="paramRows()"
+        <app-table class="min-h-0 flex-1" [tableId]="'doctpl-settings-params-table'" [scrollId]="'doctpl-settings-params-scroll'" [footerId]="'doctpl-settings-params-footer'"
+                   [scrollClass]="'doctpl-table-scroll'"
+                   [columns]="visibleParamColumns()" [rows]="paramRows()"
                    [emptyKey]="'doctpl.empty.params'" [contextMenuItems]="paramContext"
                    [sortField]="paramSort()" [sortDirection]="paramDir()" (sortChange)="setParamSort($event.field, $event.direction)">
           <ng-template #row let-row>
@@ -264,12 +277,13 @@
               }
             </tr>
           </ng-template>
+          <div table-footer class="p-1">
+            <app-pagination [paginationId]="'doctpl-settings-params-pagination'" [page]="paramPage()" [size]="paramSize()"
+                            [totalItems]="filteredParams().length" [totalPages]="paramTotalPages()"
+                            [pageSizeOptions]="[20, 50, 100, 200]"
+                            (pageChange)="paramPageChange($event)" (pageSizeChange)="paramSizeChange($event)"></app-pagination>
+          </div>
         </app-table>
-        <div class="mt-1.5">
-          <app-pagination [paginationId]="'doctpl-settings-params-pagination'" [page]="paramPage()" [size]="paramSize()"
-                          [totalItems]="filteredParams().length" [totalPages]="paramTotalPages()"
-                          [pageSizeOptions]="[20, 50, 100, 200]"
-                          (pageChange)="paramPageChange($event)" (pageSizeChange)="paramSizeChange($event)"></app-pagination>
         </div>
       }
     }

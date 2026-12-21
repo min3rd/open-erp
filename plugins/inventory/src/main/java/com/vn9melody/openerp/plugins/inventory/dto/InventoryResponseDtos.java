@@ -45,7 +45,10 @@ public final class InventoryResponseDtos {
         @JsonProperty(Json.CUSTOM_FIELDS_DATA) JsonNode customFieldsData,
         @JsonProperty(Json.BRANCH_NAME) String branchName,
         @JsonProperty(Json.STATUS) InventoryActiveStatus status,
-        @JsonProperty(Json.BRANCH_CODE) String branchCode) {}
+        @JsonProperty(Json.BRANCH_CODE) String branchCode,
+        @JsonProperty(Json.LATITUDE) BigDecimal latitude,
+        @JsonProperty(Json.LONGITUDE) BigDecimal longitude,
+        @JsonProperty(Json.ADDRESS) String address) {}
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record ZoneDto(@JsonProperty(Json.ID) UUID id, @JsonProperty(Json.CODE) String code,
@@ -53,7 +56,9 @@ public final class InventoryResponseDtos {
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record RackDto(@JsonProperty(Json.ID) UUID id, @JsonProperty(Json.ZONE_ID_NAME) UUID zoneId,
-        @JsonProperty(Json.CODE) String code, @JsonProperty(Json.NAME) String name) {}
+        @JsonProperty(Json.CODE) String code, @JsonProperty(Json.NAME) String name,
+        @JsonProperty(Json.SORT_ORDER_NAME) Integer sortOrder,
+        @JsonProperty(Json.GRID_ROW) Integer gridRow) {}
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record BinDto(@JsonProperty(Json.ID) UUID id, @JsonProperty(Json.WAREHOUSE_ID) UUID warehouseId,
@@ -65,7 +70,13 @@ public final class InventoryResponseDtos {
         @JsonProperty(Json.ZONE_CODE) String zoneCode,
         @JsonProperty(Json.RACK_CODE) String rackCode,
         @JsonProperty(Json.FREEZE_REASON) String freezeReason,
-        @JsonProperty(Json.FROZEN_AT) Instant frozenAt) {}
+        @JsonProperty(Json.FROZEN_AT) Instant frozenAt,
+        @JsonProperty(Json.ZONE_NAME) String zoneName,
+        @JsonProperty(Json.RACK_NAME) String rackName,
+        @JsonProperty(Json.IS_ACTIVE) Boolean isActive,
+        @JsonProperty(Json.GRID_ROW) Integer gridRow,
+        @JsonProperty(Json.GRID_COL) Integer gridCol,
+        @JsonProperty(Json.GRID_LEVEL) Integer gridLevel) {}
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record SkuDto(
@@ -105,7 +116,8 @@ public final class InventoryResponseDtos {
         @JsonProperty(Json.WAREHOUSE_ID) UUID currentWarehouseId,
         @JsonProperty(Json.SKU_CODE) String skuCode,
         @JsonProperty(Json.SKU_NAME) String skuName,
-        @JsonProperty(Json.CURRENT_WAREHOUSE_CODE) String currentWarehouseCode) {}
+        @JsonProperty(Json.CURRENT_WAREHOUSE_CODE) String currentWarehouseCode,
+        @JsonProperty(Json.CURRENT_WAREHOUSE_NAME) String currentWarehouseName) {}
 
     /** 5 stock indicators. Cost fields are null (omitted) without INVENTORY_VIEW_COST. */
     @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -126,7 +138,9 @@ public final class InventoryResponseDtos {
         @JsonProperty(Json.SKU_CODE) String skuCode,
         @JsonProperty(Json.SKU_NAME) String skuName,
         @JsonProperty(Json.LOT_NO) String lotNo,
-        @JsonProperty(Json.BIN_CODE) String binCode) {}
+        @JsonProperty(Json.BIN_CODE) String binCode,
+        @JsonProperty(Json.WAREHOUSE_NAME) String warehouseName,
+        @JsonProperty(Json.BIN_NAME) String binName) {}
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record AvailableStockDto(
@@ -149,7 +163,14 @@ public final class InventoryResponseDtos {
         @JsonProperty(Json.ON_HAND_QTY) BigDecimal qtyAfter,
         @JsonProperty(Json.UNIT_COST) BigDecimal unitCost,
         @JsonProperty(Json.BALANCE_BEFORE) BigDecimal balanceBefore,
-        @JsonProperty(Json.BALANCE_AFTER) BigDecimal balanceAfter) {}
+        @JsonProperty(Json.BALANCE_AFTER) BigDecimal balanceAfter,
+        @JsonProperty(Json.SKU_CODE) String skuCode,
+        @JsonProperty(Json.SKU_NAME) String skuName,
+        @JsonProperty(Json.WAREHOUSE_CODE) String warehouseCode,
+        @JsonProperty(Json.WAREHOUSE_NAME) String warehouseName,
+        @JsonProperty(Json.BIN_CODE) String binCode,
+        @JsonProperty(Json.BIN_NAME) String binName,
+        @JsonProperty(Json.LOT_NO) String lotNo) {}
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record XntRowDto(
@@ -164,7 +185,8 @@ public final class InventoryResponseDtos {
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record AgingRowDto(@JsonProperty(Json.SKU_ID) UUID skuId, @JsonProperty(Json.LOT_ID) UUID lotId,
         @JsonProperty(Json.SKU_CODE) String skuCode, @JsonProperty(Json.LOT_NO) String lotNo,
-        @JsonProperty(Json.ON_HAND_QTY) BigDecimal onHandQty, @JsonProperty(Json.BUCKET_NAME) String bucket) {}
+        @JsonProperty(Json.ON_HAND_QTY) BigDecimal onHandQty, @JsonProperty(Json.BUCKET_NAME) String bucket,
+        @JsonProperty(Json.SKU_NAME) String skuName) {}
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record ReservationDto(
@@ -189,7 +211,8 @@ public final class InventoryResponseDtos {
         @JsonProperty(Json.SKU_CODE) String skuCode,
         @JsonProperty(Json.SKU_NAME) String skuName,
         @JsonProperty(Json.LOT_NO) String lotNo,
-        @JsonProperty(Json.BIN_CODE) String binCode) {}
+        @JsonProperty(Json.BIN_CODE) String binCode,
+        @JsonProperty(Json.BIN_NAME) String binName) {}
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record VoucherDto(
@@ -215,7 +238,8 @@ public final class InventoryResponseDtos {
         // DES-API 0.3 §14 A1 additive.
         @JsonProperty(Json.PARENT_VOUCHER_ID) UUID parentVoucherId,
         @JsonProperty(Json.REVERSAL_OF_ID) UUID reversalOfId,
-        @JsonProperty(Json.REVERSAL_VOUCHER_ID) UUID reversalVoucherId) {}
+        @JsonProperty(Json.REVERSAL_VOUCHER_ID) UUID reversalVoucherId,
+        @JsonProperty(Json.WAREHOUSE_NAME) String warehouseName) {}
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record VoucherLineDto(
@@ -241,7 +265,8 @@ public final class InventoryResponseDtos {
         @JsonProperty(Json.SKU_NAME) String skuName,
         @JsonProperty(Json.QC_STATUS) String qcStatus,
         @JsonProperty(Json.BACKORDER_VOUCHER_ID) UUID backorderVoucherId,
-        @JsonProperty(Json.TRACKING_MODE) InventoryTrackingMode trackingMode) {}
+        @JsonProperty(Json.TRACKING_MODE) InventoryTrackingMode trackingMode,
+        @JsonProperty(Json.BIN_NAME) String binName) {}
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record StocktakeSessionDto(
@@ -270,7 +295,8 @@ public final class InventoryResponseDtos {
         @JsonProperty(Json.BIN_CODE) String binCode,
         @JsonProperty(Json.SYSTEM_QTY) BigDecimal systemQty,
         @JsonProperty(Json.COUNTED_QTY) BigDecimal countedQty,
-        @JsonProperty(Json.VARIANCE_QTY) BigDecimal varianceQty) {}
+        @JsonProperty(Json.VARIANCE_QTY) BigDecimal varianceQty,
+        @JsonProperty(Json.BIN_NAME) String binName) {}
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record AuditLogDto(
@@ -424,7 +450,9 @@ public final class InventoryResponseDtos {
         @JsonProperty(Json.BIN_ID) UUID binId,
         @JsonProperty(Json.BIN_CODE) String binCode,
         @JsonProperty(Json.WAREHOUSE_ID) UUID warehouseId,
-        @JsonProperty(Json.WAREHOUSE_CODE) String warehouseCode) {}
+        @JsonProperty(Json.WAREHOUSE_CODE) String warehouseCode,
+        @JsonProperty(Json.WAREHOUSE_NAME) String warehouseName,
+        @JsonProperty(Json.BIN_NAME) String binName) {}
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record TransferDiscrepancyDto(
@@ -443,5 +471,26 @@ public final class InventoryResponseDtos {
         @JsonProperty(Json.REASON_CODE) String reasonCode,
         @JsonProperty(Json.RESOLUTION_STATUS) InventoryDiscrepancyResolution resolutionStatus,
         @JsonProperty(Json.RESOLVED_AT) Instant resolvedAt,
-        @JsonProperty(Json.RESOLVED_BY_NAME) String resolvedByName) {}
+        @JsonProperty(Json.RESOLVED_BY_NAME) String resolvedByName,
+        @JsonProperty(Json.SKU_NAME) String skuName) {}
+
+    // ---------------------------------------------------------------------
+    // DES-API-S13-004 §3/§4.2 — Rework 5 records (additive)
+    // ---------------------------------------------------------------------
+
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public record MapConfigDto(
+        @JsonProperty(Json.TILE_URL_TEMPLATE) String tileUrlTemplate,
+        @JsonProperty(Json.TILE_ATTRIBUTION) String tileAttribution,
+        @JsonProperty(Json.TILE_ATTRIBUTION_URL) String tileAttributionUrl,
+        @JsonProperty(Json.MAX_ZOOM) Integer maxZoom,
+        @JsonProperty(Json.GEOCODER_URL) String geocoderUrl,
+        @JsonProperty(Json.GEOCODER_ENABLED) Boolean geocoderEnabled) {}
+
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public record BulkLocationResultDto(
+        @JsonProperty(Json.ZONE) ZoneDto zone,
+        @JsonProperty(Json.RACKS) List<RackDto> racks,
+        @JsonProperty(Json.RACKS_CREATED) int racksCreated,
+        @JsonProperty(Json.BINS_CREATED) int binsCreated) {}
 }

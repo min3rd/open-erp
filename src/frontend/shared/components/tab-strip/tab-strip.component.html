@@ -1,22 +1,92 @@
-<div
-  [attr.id]="hostId() || null"
-  class="flex items-stretch gap-0.5 overflow-x-auto border-b border-default bg-surface"
-  role="tablist"
->
-  @for (tab of tabs(); track tab.id; let index = $index) {
-    <button
-      type="button"
-      role="tab"
-      [id]="tabId(tab.id)"
-      [attr.aria-selected]="tab.id === activeId()"
-      [attr.tabindex]="tab.id === activeId() ? 0 : -1"
-      (click)="select(tab.id)"
-      (keydown)="onKeydown($event, index)"
-      class="inline-flex min-h-9 shrink-0 items-center border-b-2 border-transparent px-2.5 text-xs font-semibold text-muted transition-colors hover:text-ink cursor-pointer"
-      [class.border-accent]="tab.id === activeId()"
-      [class.text-ink]="tab.id === activeId()"
+@if (hasGroups()) {
+  <div [attr.id]="hostId() || null" class="flex flex-col">
+    <div
+      [attr.id]="hostId() ? hostId() + '-groups' : null"
+      class="flex items-stretch gap-0.5 overflow-x-auto border-b border-default bg-surface-muted"
+      role="tablist"
     >
-      {{ tab.labelKey | translate }}
-    </button>
-  }
-</div>
+      @for (group of groups()!; track group.id; let index = $index) {
+        <button
+          type="button"
+          role="tab"
+          [attr.id]="groupButtonId(group.id)"
+          [attr.aria-selected]="groupActive(group)"
+          [attr.tabindex]="groupActive(group) ? 0 : -1"
+          [attr.aria-controls]="hostId() ? hostId() + '-tabs' : null"
+          (click)="selectGroup(group)"
+          (keydown)="onGroupKeydown($event, index)"
+          class="inline-flex min-h-10 min-w-10 shrink-0 items-center gap-1 border-b-2 border-transparent px-2.5 text-xs font-semibold text-muted transition-colors hover:text-ink cursor-pointer"
+          [class.border-accent]="groupActive(group)"
+          [class.text-ink]="groupActive(group)"
+          [class.font-semibold]="groupActive(group)"
+        >
+          {{ group.labelKey | translate }}
+        </button>
+      }
+    </div>
+
+    <div
+      [attr.id]="hostId() ? hostId() + '-tabs' : null"
+      class="flex items-stretch gap-0.5 overflow-x-auto border-b border-default bg-surface"
+      role="tablist"
+    >
+      @for (tab of visibleTabs(); track tab.id; let index = $index) {
+        <button
+          type="button"
+          role="tab"
+          [id]="tabId(tab.id)"
+          [attr.aria-selected]="tab.id === activeId()"
+          [attr.aria-controls]="tabPanelId(tab.id)"
+          [attr.aria-disabled]="tab.disabled ? 'true' : null"
+          [disabled]="!!tab.disabled"
+          [attr.tabindex]="tab.id === activeId() ? 0 : -1"
+          (click)="selectTab(tab)"
+          (keydown)="onKeydown($event, index)"
+          class="inline-flex min-h-9 shrink-0 items-center gap-1 border-b-2 border-transparent px-2.5 text-xs font-semibold text-muted transition-colors hover:text-ink cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+          [class.border-accent]="tab.id === activeId()"
+          [class.text-ink]="tab.id === activeId()"
+        >
+          @if (tab.icon) {
+            <app-icon [name]="tab.icon" size="xs" [decorative]="true"></app-icon>
+          }
+          <span>{{ tab.labelKey | translate }}</span>
+          @if (tab.badge) {
+            <span class="font-mono text-[10px] text-muted">{{ tab.badge }}</span>
+          }
+        </button>
+      }
+    </div>
+  </div>
+} @else {
+  <div
+    [attr.id]="hostId() || null"
+    class="flex items-stretch gap-0.5 overflow-x-auto border-b border-default bg-surface"
+    role="tablist"
+  >
+    @for (tab of tabs(); track tab.id; let index = $index) {
+      <button
+        type="button"
+        role="tab"
+        [id]="tabId(tab.id)"
+        [attr.aria-selected]="tab.id === activeId()"
+        [attr.aria-controls]="tabPanelId(tab.id)"
+        [attr.aria-disabled]="tab.disabled ? 'true' : null"
+        [disabled]="!!tab.disabled"
+        [attr.tabindex]="tab.id === activeId() ? 0 : -1"
+        (click)="selectTab(tab)"
+        (keydown)="onKeydown($event, index)"
+        class="inline-flex min-h-9 shrink-0 items-center gap-1 border-b-2 border-transparent px-2.5 text-xs font-semibold text-muted transition-colors hover:text-ink cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+        [class.border-accent]="tab.id === activeId()"
+        [class.text-ink]="tab.id === activeId()"
+      >
+        @if (tab.icon) {
+          <app-icon [name]="tab.icon" size="xs" [decorative]="true"></app-icon>
+        }
+        <span>{{ tab.labelKey | translate }}</span>
+        @if (tab.badge) {
+          <span class="font-mono text-[10px] text-muted">{{ tab.badge }}</span>
+        }
+      </button>
+    }
+  </div>
+}

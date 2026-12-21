@@ -28,6 +28,22 @@ public class JwtTokenService {
     @ConfigProperty(name = "mp.jwt.verify.issuer")
     String issuer;
 
+    /** ADR-S13-009 — access token TTL (default 15 minutes). */
+    @ConfigProperty(name = "openerp.auth.access-token-ttl-seconds", defaultValue = "900")
+    long accessTokenTtlSeconds;
+
+    /** ADR-S13-009 — absolute session/refresh lifetime (default 7 days). */
+    @ConfigProperty(name = "openerp.auth.refresh-absolute-ttl-seconds", defaultValue = "604800")
+    long refreshAbsoluteTtlSeconds;
+
+    public long getAccessTokenTtlSeconds() {
+        return accessTokenTtlSeconds > 0 ? accessTokenTtlSeconds : 900L;
+    }
+
+    public long getRefreshAbsoluteTtlSeconds() {
+        return refreshAbsoluteTtlSeconds > 0 ? refreshAbsoluteTtlSeconds : 604800L;
+    }
+
     public String generateAccessToken(UUID userId, String email, UUID tenantId, String role, String sessionId) {
         return generateAccessToken(userId, email, tenantId, role, sessionId, null);
     }
@@ -51,7 +67,7 @@ public class JwtTokenService {
                 .claim("session_id", sessionId)
                 .claim("permissions", permissions != null ? permissions : Set.of())
                 .groups(role != null ? Set.of(role) : Set.of("MEMBER"))
-                .expiresIn(Duration.ofMinutes(15))
+                .expiresIn(Duration.ofSeconds(getAccessTokenTtlSeconds()))
                 .sign();
     }
 
@@ -59,16 +75,31 @@ public class JwtTokenService {
         return generateAccessToken(userId, email, tenantId, role != null ? role.name() : "MEMBER", sessionId);
     }
 
-    public String generateRefreshToken(UUID userId, UUID tenantId, String role, String sessionId) {
-        return Jwt.issuer(issuer)
+    /** ADR-S13-009 D2 — refresh JWT with explicit rotation generation and absolute expiry. */
+    public record IssuedRefreshToken(String jti, String token, int generation, java.time.Instant expiresAt) {}
+
+    public IssuedRefreshToken issueRefreshToken(UUID userId, UUID tenantId, String role,
+                                                String sessionId, java.time.Instant absoluteExpiresAt,
+                                                int generation) {
+        String jti = UUID.randomUUID().toString();
+        String token = Jwt.issuer(issuer)
                 .subject(userId.toString())
-                .claim("jti", UUID.randomUUID().toString())
+                .claim("jti", jti)
                 .claim("type", TYPE_REFRESH)
                 .claim("tenant_id", tenantId != null ? tenantId.toString() : null)
                 .claim("role", role != null ? role : "MEMBER")
                 .claim("session_id", sessionId)
-                .expiresIn(Duration.ofDays(7))
+                .claim("gen", generation)
+                .expiresAt(absoluteExpiresAt)
                 .sign();
+        return new IssuedRefreshToken(jti, token, generation, absoluteExpiresAt);
+    }
+
+    /** Legacy helper kept for callers that only need the encoded refresh token. */
+    public String generateRefreshToken(UUID userId, UUID tenantId, String role, String sessionId) {
+        java.time.Instant absolute = java.time.Instant.now()
+            .plusSeconds(getRefreshAbsoluteTtlSeconds());
+        return issueRefreshToken(userId, tenantId, role, sessionId, absolute, 1).token();
     }
 
     public String generatePreAuthToken(UUID userId, String purpose, String jti) {
@@ -108,6 +139,11 @@ public class JwtTokenService {
 
     public JsonWebToken parseToken(String token) throws ParseException {
         return jwtParser.parse(token);
+    }
+
+    /** Unverified claim read — used only to locate expired sessions for cleanup. */
+    public JsonWebToken parseTokenWithoutVerification(String token) throws ParseException {
+        return jwtParser.parseOnly(token);
     }
 
 }

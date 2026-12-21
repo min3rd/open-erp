@@ -10,7 +10,8 @@
       @if (item.children?.length) {
         <details class="relative" (toggle)="onBarToggle($event.target)">
           <summary
-            class="inline-flex min-h-8 cursor-pointer list-none items-center gap-1.5 whitespace-nowrap rounded-control border-b-2 border-transparent px-2.5 py-1 text-xs text-sidebar-text transition-colors hover:bg-sidebar-active/60 [&::-webkit-details-marker]:hidden"
+            [attr.id]="itemDomId(item)"
+            class="inline-flex min-h-10 cursor-pointer list-none items-center gap-1.5 whitespace-nowrap rounded-control border-b-2 border-transparent px-2.5 py-1 text-xs text-sidebar-text transition-colors hover:bg-sidebar-active/60 lg:min-h-8 [&::-webkit-details-marker]:hidden"
           >
             @if (item.icon) {
               <app-icon [name]="item.icon" size="sm" [decorative]="true" />
@@ -23,31 +24,31 @@
           >
             @for (child of item.children; track child.path) {
               <a
-                [attr.id]="child.itemId || null"
+                [attr.id]="itemDomId(child)"
                 [routerLink]="child.path"
                 routerLinkActive="bg-sidebar-active text-sidebar-active-text font-semibold"
                 (click)="closeOpenMenus()"
-                class="flex min-h-8 items-center gap-2 rounded-control px-2 py-1 text-xs text-ink transition-colors hover:bg-surface-muted"
+                class="flex min-h-10 items-center gap-2 rounded-control px-2 py-1 text-xs text-ink transition-colors hover:bg-surface-muted lg:min-h-8"
               >
                 @if (child.icon) {
                   <app-icon [name]="child.icon" size="sm" [decorative]="true" />
                 }
-                <span [attr.id]="child.itemId ? child.itemId + '-label' : null">{{ child.labelKey | translate }}</span>
+                <span [attr.id]="labelDomId(child)">{{ child.labelKey | translate }}</span>
               </a>
             }
           </div>
         </details>
       } @else {
         <a
-          [attr.id]="item.itemId || null"
+          [attr.id]="itemDomId(item)"
           [routerLink]="item.path"
           routerLinkActive="bg-sidebar-active text-sidebar-active-text font-semibold border-accent"
-          class="inline-flex min-h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-control border-b-2 border-transparent px-2.5 py-1 text-xs text-sidebar-text transition-colors hover:bg-sidebar-active/60"
+          class="inline-flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-control border-b-2 border-transparent px-2.5 py-1 text-xs text-sidebar-text transition-colors hover:bg-sidebar-active/60 lg:min-h-8"
         >
           @if (item.icon) {
             <app-icon [name]="item.icon" size="sm" [decorative]="true" />
           }
-          <span [attr.id]="item.itemId ? item.itemId + '-label' : null">{{ item.labelKey | translate }}</span>
+          <span [attr.id]="labelDomId(item)">{{ item.labelKey | translate }}</span>
         </a>
       }
     }
@@ -55,23 +56,26 @@
 } @else {
   <!-- Vertical placement: the collapse action lives in the menu header -->
   <nav [attr.id]="hostId() || null" class="flex flex-col" [attr.aria-label]="titleKey() ? (titleKey() | translate) : null">
-    <div class="mb-1 flex items-center gap-1 border-b border-default/60 px-1.5 pb-1 pt-0.5">
-      @if (!collapsed()) {
-        <p class="min-w-0 flex-1 truncate text-[10px] font-bold uppercase tracking-wider text-sidebar-text/70">
-          {{ titleKey() | translate }}
-        </p>
-      }
-      <button
-        type="button"
-        (click)="toggleCollapse.emit()"
-        [attr.title]="(collapsed() ? 'MENU_EXPAND' : 'MENU_COLLAPSE') | translate"
-        [attr.aria-label]="(collapsed() ? 'MENU_EXPAND' : 'MENU_COLLAPSE') | translate"
-        [attr.aria-expanded]="!collapsed()"
-        class="ms-auto inline-flex min-h-7 min-w-7 shrink-0 cursor-pointer items-center justify-center rounded-control text-sidebar-text/70 transition-colors hover:bg-sidebar-active/60 hover:text-sidebar-text"
-      >
-        <app-icon [name]="collapsed() ? chevronsRight : chevronsLeft" size="xs" [decorative]="true" [rtlMirror]="true" />
-      </button>
-    </div>
+    @if (!hideHeader()) {
+      <div class="mb-1 flex items-center gap-1 border-b border-default/60 px-1.5 pb-1 pt-0.5">
+        @if (!collapsed()) {
+          <p class="min-w-0 flex-1 truncate text-[10px] font-bold uppercase tracking-wider text-sidebar-text/70">
+            {{ titleKey() | translate }}
+          </p>
+        }
+        <button
+          type="button"
+          [attr.id]="hostId() ? hostId() + '-collapse-btn' : null"
+          (click)="toggleCollapse.emit()"
+          [attr.title]="(collapsed() ? 'MENU_EXPAND' : 'MENU_COLLAPSE') | translate"
+          [attr.aria-label]="(collapsed() ? 'MENU_EXPAND' : 'MENU_COLLAPSE') | translate"
+          [attr.aria-expanded]="!collapsed()"
+          class="ms-auto inline-flex min-h-10 min-w-10 shrink-0 cursor-pointer items-center justify-center rounded-control text-sidebar-text/70 transition-colors hover:bg-sidebar-active/60 hover:text-sidebar-text lg:min-h-7 lg:min-w-7"
+        >
+          <app-icon [name]="collapsed() ? chevronsRight : chevronsLeft" size="xs" [decorative]="true" [rtlMirror]="true" />
+        </button>
+      </div>
+    }
 
     @if (collapsed()) {
       <!-- Icon rail: level-1 icons only; a group opens its children as a flyout
@@ -85,12 +89,13 @@
           >
             <button
               type="button"
+              [attr.id]="itemDomId(item)"
               (click)="toggleFlyout(item)"
               aria-haspopup="true"
               [attr.aria-expanded]="isFlyoutOpen(item)"
               [attr.title]="item.labelKey | translate"
               [attr.aria-label]="item.labelKey | translate"
-              class="flex min-h-9 w-full cursor-pointer items-center justify-center rounded-control border-s-2 border-transparent px-1 py-1.5 text-sidebar-text transition-colors hover:bg-sidebar-active/60"
+              class="flex min-h-10 w-full cursor-pointer items-center justify-center rounded-control border-s-2 border-transparent px-1 py-1.5 text-sidebar-text transition-colors hover:bg-sidebar-active/60 lg:min-h-9"
             >
               <app-icon [name]="item.icon || 'grid'" [size]="iconSize()" [decorative]="true" />
             </button>
@@ -105,16 +110,16 @@
                 </p>
                 @for (child of item.children; track child.path) {
                   <a
-                    [attr.id]="child.itemId || null"
+                    [attr.id]="itemDomId(child)"
                     [routerLink]="child.path"
                     routerLinkActive="bg-sidebar-active text-sidebar-active-text font-semibold"
                     (click)="closeOpenMenus()"
-                    class="flex min-h-8 items-center gap-2 rounded-control px-2 py-1 text-xs text-ink transition-colors hover:bg-surface-muted"
+                    class="flex min-h-10 items-center gap-2 rounded-control px-2 py-1 text-xs text-ink transition-colors hover:bg-surface-muted lg:min-h-8"
                   >
                     @if (child.icon) {
                       <app-icon [name]="child.icon" size="sm" [decorative]="true" />
                     }
-                    <span [attr.id]="child.itemId ? child.itemId + '-label' : null">{{ child.labelKey | translate }}</span>
+                    <span [attr.id]="labelDomId(child)">{{ child.labelKey | translate }}</span>
                   </a>
                 }
               </div>
@@ -122,17 +127,17 @@
           </div>
         } @else {
           <a
-            [attr.id]="item.itemId || null"
+            [attr.id]="itemDomId(item)"
             [routerLink]="item.path"
             routerLinkActive="bg-sidebar-active text-sidebar-active-text"
             data-tip
             [attr.data-tip-align]="flyoutAlign()"
-            class="relative inline-flex min-h-9 items-center justify-center rounded-control border-s-2 border-transparent px-1 py-1.5 text-sidebar-text transition-colors hover:bg-sidebar-active/60"
+            class="relative inline-flex min-h-10 items-center justify-center rounded-control border-s-2 border-transparent px-1 py-1.5 text-sidebar-text transition-colors hover:bg-sidebar-active/60 lg:min-h-9"
           >
             @if (item.icon) {
               <app-icon [name]="item.icon" [size]="iconSize()" [decorative]="true" />
             }
-            <span class="op-tip" [attr.id]="item.itemId ? item.itemId + '-label' : null">{{ item.labelKey | translate }}</span>
+            <span class="op-tip" [attr.id]="labelDomId(item)">{{ item.labelKey | translate }}</span>
           </a>
         }
       }
@@ -141,8 +146,9 @@
       @if (item.children?.length) {
         <details class="group" [open]="groupActive(item)">
           <summary
+            [attr.id]="itemDomId(item)"
             [attr.title]="collapsed() ? (item.labelKey | translate) : null"
-            class="flex cursor-pointer list-none items-center gap-2 rounded-control px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-sidebar-text/60 transition-colors hover:bg-sidebar-active/40 [&::-webkit-details-marker]:hidden"
+            class="flex min-h-10 cursor-pointer list-none items-center gap-2 rounded-control px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-sidebar-text/60 transition-colors hover:bg-sidebar-active/40 lg:min-h-0 [&::-webkit-details-marker]:hidden"
           >
             @if (collapsed()) {
               <app-icon [name]="item.icon || 'grid'" [size]="iconSize()" [decorative]="true" />
@@ -159,7 +165,7 @@
           <div class="flex flex-col gap-0.5 pb-1 ps-1.5">
             @for (child of item.children; track child.path) {
               <a
-                [attr.id]="child.itemId || null"
+                [attr.id]="itemDomId(child)"
                 [routerLink]="child.path"
                 routerLinkActive="bg-sidebar-active text-sidebar-active-text font-semibold border-accent"
                 [attr.title]="child.labelKey | translate"
@@ -168,14 +174,14 @@
                 @if (child.icon) {
                   <app-icon [name]="child.icon" [size]="iconSize()" [decorative]="true" />
                 }
-                <span class="min-w-0 truncate" [attr.id]="child.itemId ? child.itemId + '-label' : null">{{ child.labelKey | translate }}</span>
+                <span class="min-w-0 truncate" [attr.id]="labelDomId(child)">{{ child.labelKey | translate }}</span>
               </a>
             }
           </div>
         </details>
       } @else {
         <a
-          [attr.id]="item.itemId || null"
+          [attr.id]="itemDomId(item)"
           [routerLink]="item.path"
           routerLinkActive="bg-sidebar-active text-sidebar-active-text font-semibold border-accent"
           [attr.title]="item.labelKey | translate"
@@ -184,7 +190,7 @@
           @if (item.icon) {
             <app-icon [name]="item.icon" [size]="iconSize()" [decorative]="true" />
           }
-          <span class="min-w-0 truncate" [attr.id]="item.itemId ? item.itemId + '-label' : null">{{ item.labelKey | translate }}</span>
+          <span class="min-w-0 truncate" [attr.id]="labelDomId(item)">{{ item.labelKey | translate }}</span>
         </a>
       }
       }

@@ -3,6 +3,8 @@ import { CommonModule } from '@angular/common';
 import { forkJoin } from 'rxjs';
 import {
   ApiErrorResponse,
+  DetailItemComponent,
+  DetailListComponent,
   DrawerComponent,
   I18nService,
   SelectOption,
@@ -23,14 +25,13 @@ import { InventoryListStateService } from '../core/inventory-list-state.service'
 import { InventoryErrorMapper } from '../core/inventory-error.mapper';
 import { InventoryToastService } from '../core/inventory-toast.service';
 import {
+  codeNameLabel,
   formatDate,
   formatDateOnly,
   formatQty,
   hasUuid,
 } from '../core/inventory-display.util';
 import { InventoryBinPickerComponent } from './inventory-bin-picker.component';
-import { InventoryConfirmSummaryComponent } from './inventory-confirm-summary.component';
-import { InventoryFieldErrorComponent } from './inventory-field-error.component';
 import { InventoryLotPickerComponent } from './inventory-lot-picker.component';
 import { InventorySerialInputComponent } from './inventory-serial-input.component';
 import { InventoryStepDef, InventoryStepperComponent } from './inventory-stepper.component';
@@ -43,6 +44,8 @@ import { InventoryToastStackComponent } from './inventory-toast-stack.component'
   imports: [
     CommonModule,
     DrawerComponent,
+    DetailListComponent,
+    DetailItemComponent,
     SharpButtonComponent,
     SharpInputComponent,
     SharpSelectComponent,
@@ -53,8 +56,6 @@ import { InventoryToastStackComponent } from './inventory-toast-stack.component'
     InventoryLotPickerComponent,
     InventorySerialInputComponent,
     InventoryStepperComponent,
-    InventoryConfirmSummaryComponent,
-    InventoryFieldErrorComponent,
     InventoryToastStackComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -170,7 +171,6 @@ export class InventoryTransferDrawerComponent {
       error: (err: ApiErrorResponse) => {
         this.loading.set(false);
         this.errorText.set(this.errors.text(err));
-        this.toast.error(err);
       },
     });
   }
@@ -591,7 +591,6 @@ export class InventoryTransferDrawerComponent {
         this.busy.set(false);
         const mapped = this.errors.map(err);
         this.resolveError.set(mapped.message);
-        this.toast.error(err);
       },
     });
   }
@@ -651,12 +650,16 @@ export class InventoryTransferDrawerComponent {
     }
     this.fieldErrors.set(fields);
     this.lineErrors.set(lineErrors);
-    this.confirmError.set(mapped.message);
-    this.errorText.set(mapped.message);
-    this.toast.error(err);
+    const hasInline = Object.keys(lineErrors).length > 0 || Object.keys(fields).length > 0;
+    this.confirmError.set(hasInline ? '' : mapped.message);
+    this.errorText.set(hasInline ? '' : mapped.message);
     if (err?.code === 'ERR_VOUCHER_INVALID_STATE') {
       this.reload();
     }
+  }
+
+  warehouseText(code: string | null | undefined, name: string | null | undefined): string {
+    return codeNameLabel(code, name);
   }
 
   requestClose(): void {

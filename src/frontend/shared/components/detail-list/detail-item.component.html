@@ -1,0 +1,12 @@
+<div
+  [attr.id]="itemId() || null"
+  class="grid min-w-0 grid-cols-[minmax(6.5rem,8.5rem)_minmax(0,1fr)] items-start gap-x-3 py-0.5 sm:gap-x-4"
+>
+  <dt class="text-[11px] font-medium leading-[18px] text-muted">{{ labelKey() | translate }}</dt>
+  <dd
+    [attr.id]="valueId() || null"
+    [attr.title]="resolvedTitle()"
+    class="min-w-0 break-words text-xs leading-[18px] text-ink"
+    [class.font-mono]="mono()"
+  >{{ displayValue() }}</dd>
+</div>

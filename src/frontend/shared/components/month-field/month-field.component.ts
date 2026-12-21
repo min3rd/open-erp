@@ -17,8 +17,11 @@ export class MonthFieldComponent {
   placeholder = input<string>('mm/yyyy');
   disabled = input<boolean>(false);
   ariaLabel = input<string>('');
+  error = input<string>('');
+  errorId = input<string>('');
 
   readonly invalid = signal(false);
+  readonly resolvedErrorId = computed(() => this.errorId() || (this.inputId() ? `${this.inputId()}-error` : ''));
   readonly display = computed(() => {
     const value = this.value();
     const match = /^(\d{4})-(\d{2})$/.exec(value || '');

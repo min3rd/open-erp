@@ -244,7 +244,35 @@ public enum InventoryResponseKey {
     UNEXPECTED("unexpected"),
     DUPLICATE("duplicate"),
     FIRST_NEGATIVE_AT("first_negative_at"),
-    RESOLUTION("resolution");
+    RESOLUTION("resolution"),
+    // Rework 5 (DES-API-S13-004 §5/§7) additive keys
+    LATITUDE("latitude"),
+    LONGITUDE("longitude"),
+    ADDRESS("address"),
+    CLEAR_LOCATION("clear_location"),
+    GRID_ROW("grid_row"),
+    GRID_COL("grid_col"),
+    GRID_LEVEL("grid_level"),
+    ZONE_NAME("zone_name"),
+    RACK_NAME("rack_name"),
+    BIN_NAME("bin_name"),
+    CURRENT_WAREHOUSE_NAME("current_warehouse_name"),
+    ZONE("zone"),
+    RACKS("racks"),
+    RACKS_CREATED("racks_created"),
+    BINS_CREATED("bins_created"),
+    TILE_URL_TEMPLATE("tile_url_template"),
+    TILE_ATTRIBUTION("tile_attribution"),
+    TILE_ATTRIBUTION_URL("tile_attribution_url"),
+    MAX_ZOOM("max_zoom"),
+    GEOCODER_URL("geocoder_url"),
+    GEOCODER_ENABLED("geocoder_enabled"),
+    MAX_RACKS("max_racks"),
+    MAX_BINS("max_bins"),
+    TOTAL_ERRORS("total_errors"),
+    EXPECTED_RACK_ROW("expected_rack_row"),
+    CONFLICT("conflict"),
+    VALUE("value");
 
     /** Compile-time constants for @JsonProperty (annotation requires constants). */
     public interface Json {
@@ -489,6 +517,34 @@ public enum InventoryResponseKey {
         String DUPLICATE = "duplicate";
         String FIRST_NEGATIVE_AT = "first_negative_at";
         String RESOLUTION = "resolution";
+        // Rework 5 (DES-API-S13-004 §5/§7) additive keys
+        String LATITUDE = "latitude";
+        String LONGITUDE = "longitude";
+        String ADDRESS = "address";
+        String CLEAR_LOCATION = "clear_location";
+        String GRID_ROW = "grid_row";
+        String GRID_COL = "grid_col";
+        String GRID_LEVEL = "grid_level";
+        String ZONE_NAME = "zone_name";
+        String RACK_NAME = "rack_name";
+        String BIN_NAME = "bin_name";
+        String CURRENT_WAREHOUSE_NAME = "current_warehouse_name";
+        String ZONE = "zone";
+        String RACKS = "racks";
+        String RACKS_CREATED = "racks_created";
+        String BINS_CREATED = "bins_created";
+        String TILE_URL_TEMPLATE = "tile_url_template";
+        String TILE_ATTRIBUTION = "tile_attribution";
+        String TILE_ATTRIBUTION_URL = "tile_attribution_url";
+        String MAX_ZOOM = "max_zoom";
+        String GEOCODER_URL = "geocoder_url";
+        String GEOCODER_ENABLED = "geocoder_enabled";
+        String MAX_RACKS = "max_racks";
+        String MAX_BINS = "max_bins";
+        String TOTAL_ERRORS = "total_errors";
+        String EXPECTED_RACK_ROW = "expected_rack_row";
+        String CONFLICT = "conflict";
+        String VALUE = "value";
     }
 
     private final String key;

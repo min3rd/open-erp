@@ -16,11 +16,13 @@ public final class InventoryRequestDtos {
     @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
     public record CreateWarehouseRequest(String code, String name, String nameEn, UUID branchId,
         String warehouseType, String binMode, Boolean allowNegativeStock, Boolean requireQc,
-        JsonNode customFieldsData, String formVersion) {}
+        JsonNode customFieldsData, String formVersion,
+        BigDecimal latitude, BigDecimal longitude, String address) {}
 
     @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
     public record UpdateWarehouseRequest(String name, String nameEn, UUID branchId,
-        Boolean requireQc, Boolean allowNegativeStock, JsonNode customFieldsData, String formVersion) {}
+        Boolean requireQc, Boolean allowNegativeStock, JsonNode customFieldsData, String formVersion,
+        BigDecimal latitude, BigDecimal longitude, String address, Boolean clearLocation) {}
 
     @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
     public record StatusRequest(String status) {}
@@ -29,9 +31,25 @@ public final class InventoryRequestDtos {
     @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
     public record CreateZoneRequest(String code, String name, Integer sortOrder) {}
     @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
-    public record CreateRackRequest(String code, String name, Integer sortOrder) {}
+    public record CreateRackRequest(String code, String name, Integer sortOrder, Integer gridRow) {}
     @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
-    public record CreateBinRequest(UUID zoneId, UUID rackId, String code, String name) {}
+    public record CreateBinRequest(UUID zoneId, UUID rackId, String code, String name,
+        Integer gridRow, Integer gridCol, Integer gridLevel) {}
+
+    // DES-API-S13-004 §4.2 — bulk location grid (all-or-nothing + Redis idempotency).
+    @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
+    public record BulkLocationRequest(String idempotencyKey, UUID zoneId, BulkZoneRequest zone,
+        List<BulkRackRequest> racks, List<BulkBinRequest> bins) {}
+
+    @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
+    public record BulkZoneRequest(String code, String name, Integer sortOrder) {}
+
+    @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
+    public record BulkRackRequest(String code, String name, Integer sortOrder, Integer gridRow) {}
+
+    @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
+    public record BulkBinRequest(UUID rackId, String rackCode, String code, String name,
+        Integer gridRow, Integer gridCol, Integer gridLevel) {}
 
     @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
     public record SkuUomRequest(UUID uomId, String uomCode, BigDecimal conversionFactor,

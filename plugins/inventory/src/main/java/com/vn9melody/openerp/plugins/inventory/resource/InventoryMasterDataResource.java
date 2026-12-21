@@ -4,10 +4,12 @@ import com.vn9melody.openerp.plugin.sdk.api.ApiResponse;
 import com.vn9melody.openerp.plugin.sdk.runtime.RequirePermission;
 import com.vn9melody.openerp.plugins.inventory.api.InventoryErrorCode;
 import com.vn9melody.openerp.plugins.inventory.api.InventorySupport;
+import com.vn9melody.openerp.plugins.inventory.dto.InventoryRequestDtos.BulkLocationRequest;
 import com.vn9melody.openerp.plugins.inventory.dto.InventoryRequestDtos.CreateBinRequest;
 import com.vn9melody.openerp.plugins.inventory.dto.InventoryRequestDtos.CreateRackRequest;
 import com.vn9melody.openerp.plugins.inventory.dto.InventoryRequestDtos.CreateSkuRequest;
 import com.vn9melody.openerp.plugins.inventory.dto.InventoryRequestDtos.CreateWarehouseRequest;
+import com.vn9melody.openerp.plugins.inventory.dto.InventoryRequestDtos.CreateZoneRequest;
 import com.vn9melody.openerp.plugins.inventory.dto.InventoryRequestDtos.FreezeRequest;
 import com.vn9melody.openerp.plugins.inventory.dto.InventoryRequestDtos.LotQcHoldRequest;
 import com.vn9melody.openerp.plugins.inventory.dto.InventoryRequestDtos.StatusRequest;
@@ -15,6 +17,7 @@ import com.vn9melody.openerp.plugins.inventory.dto.InventoryRequestDtos.SkuUomRe
 import com.vn9melody.openerp.plugins.inventory.dto.InventoryRequestDtos.UpdateSkuRequest;
 import com.vn9melody.openerp.plugins.inventory.dto.InventoryRequestDtos.UpdateWarehouseRequest;
 import com.vn9melody.openerp.plugins.inventory.service.InventoryPermissionGuard;
+import com.vn9melody.openerp.plugins.inventory.service.LocationGridService;
 import com.vn9melody.openerp.plugins.inventory.service.MasterDataService;
 import io.smallrye.common.annotation.Blocking;
 import jakarta.inject.Inject;
@@ -41,6 +44,7 @@ public class InventoryMasterDataResource {
 
     @Inject InventoryPermissionGuard guard;
     @Inject MasterDataService service;
+    @Inject LocationGridService locationGrid;
 
     @GET
     @Path("/warehouses")
@@ -129,12 +133,28 @@ public class InventoryMasterDataResource {
     @POST
     @Path("/warehouses/{id}/zones")
     @RequirePermission("inventory:warehouse:manage")
-    public Response createZone(@PathParam("id") UUID id,
+    public Response createZone(@PathParam("id") UUID id, CreateZoneRequest req,
         @QueryParam("code") String code, @QueryParam("name") String name,
         @QueryParam("sort_order") Integer sortOrder) {
+        // DES-API-S13-004 §4.1 — JSON body takes precedence, legacy query params fallback.
+        String resolvedCode = req != null && req.code() != null ? req.code() : code;
+        String resolvedName = req != null && req.name() != null ? req.name() : name;
+        Integer resolvedSortOrder = req != null && req.sortOrder() != null ? req.sortOrder() : sortOrder;
         return Response.status(Response.Status.CREATED).entity(ApiResponse.success(
             InventoryErrorCode.INV_ZONE_CREATED, "Zone created successfully.",
-            service.createZone(guard.tenantId(), code, name, sortOrder, id))).build();
+            service.createZone(guard.tenantId(), resolvedCode, resolvedName, resolvedSortOrder, id))).build();
+    }
+
+    @POST
+    @Path("/warehouses/{warehouseId}/locations/bulk")
+    @RequirePermission("inventory:warehouse:manage")
+    public Response bulkLocations(@PathParam("warehouseId") UUID warehouseId, BulkLocationRequest req) {
+        LocationGridService.BulkOutcome outcome = locationGrid.createBulk(guard.tenantId(), warehouseId, req);
+        var body = ApiResponse.success(InventoryErrorCode.INV_LOCATION_BULK_CREATED,
+            "Location grid created successfully.", outcome.result());
+        return outcome.replay()
+            ? Response.ok(body).build()
+            : Response.status(Response.Status.CREATED).entity(body).build();
     }
 
     @POST

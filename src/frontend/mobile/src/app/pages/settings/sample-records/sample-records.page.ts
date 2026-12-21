@@ -49,7 +49,7 @@ import {
 export class SampleRecordsPage implements OnInit {
   private sampleRecords = inject(SampleRecordService);
   private i18n = inject(I18nService);
-  private readonly size = 20;
+  private readonly size = 100;
 
   readonly badgeSuccess = ColorVariant.SUCCESS;
   readonly badgeDefault = ColorVariant.DEFAULT;

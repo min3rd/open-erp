@@ -1,4 +1,4 @@
-<div class="space-y-2">
+<div class="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden">
   <div class="flex flex-wrap items-center justify-between gap-2">
     <h1 class="text-sm font-bold uppercase tracking-wider">{{ 'PLATFORM_ADMINS_TITLE' | translate }}</h1>
     <app-sharp-button [buttonId]="'platform-admins-platform-admin-list-btn-1'" (clicked)="openGrant()">{{ 'PLATFORM_ADMIN_GRANT_BTN' | translate }}</app-sharp-button>
@@ -17,7 +17,7 @@
     </div>
   }
 
-  <app-table [tableId]="'platform-admins-platform-admin-list-tbl-1'" [columns]="columns" [rows]="admins()" [loading]="loading()" [contextMenuItems]="adminContextMenu">
+  <app-table [tableId]="'platform-admins-platform-admin-list-tbl-1'" [columns]="columns" [rows]="admins()" [loading]="loading()" [contextMenuItems]="adminContextMenu" [footerId]="'platform-admin-list-footer'">
     <ng-template let-a>
       <tr class="hover:bg-surface-muted align-top">
         <td class="px-2 py-1.5">

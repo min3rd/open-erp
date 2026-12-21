@@ -58,7 +58,7 @@ export class PlatformUserListComponent implements OnInit {
   readonly userStatusLocked = UserStatus.LOCKED;
   readonly formatDateTime = formatDateTime;
   readonly page = signal<number>(0);
-  readonly size = signal<number>(20);
+  readonly size = signal<number>(100);
   readonly totalItems = signal<number>(0);
   readonly totalPages = signal<number>(0);
   readonly statusFilter = signal<string>('');
@@ -166,7 +166,7 @@ export class PlatformUserListComponent implements OnInit {
   }
 
   resetFilters() {
-    this.updateState({ filter: 'all', sort: '-', pageSize: 20, page: 1, id: null, mode: 'list' }, '');
+    this.updateState({ filter: 'all', sort: '-', pageSize: 100, page: 1, id: null, mode: 'list' }, '');
   }
 
   changePage(nextPage: number) {

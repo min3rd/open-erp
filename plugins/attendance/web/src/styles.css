@@ -38,6 +38,45 @@
   overflow: auto;
 }
 
+/* Table + pagination frame: the footer bar sits outside the scroll region so
+   it never gets covered by rows on desktop or mobile. */
+.op-table-frame {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: var(--op-table-frame-max-height, calc(100vh - 20rem));
+  overflow: hidden;
+}
+
+@supports (height: 100dvh) {
+  .op-table-frame {
+    --op-table-frame-max-height: min(70vh, calc(100dvh - 16rem));
+  }
+}
+
+.op-table-frame > .op-table-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+}
+
+.op-table-frame > app-pagination {
+  display: block;
+  flex-shrink: 0;
+}
+
+.op-table-frame-fill {
+  flex: 1 1 0%;
+  max-height: none;
+}
+
+@media (max-width: 1023px) {
+  .op-table-frame-fill {
+    flex: 0 1 auto;
+    max-height: var(--op-table-frame-max-height, calc(100vh - 20rem));
+  }
+}
+
 /* Kiosk employee grid: finger-follow swipe settles with a short slide. */
 @keyframes kiosk-slide-next {
   from { opacity: 0.35; transform: translateX(28px); }

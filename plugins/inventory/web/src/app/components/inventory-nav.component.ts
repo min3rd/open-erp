@@ -3,6 +3,7 @@ import {
   Component,
   DestroyRef,
   computed,
+  effect,
   inject,
   input,
   output,
@@ -12,8 +13,9 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
-import { IconComponent, SharpButtonComponent, TranslatePipe } from '@shared';
+import { IconComponent, SharpButtonComponent, TranslatePipe, focusFirstElement, trapTabKey } from '@shared';
 import { InventoryPermissionService } from '../core/inventory-permission.service';
+import { focusInventoryElement } from '../core/inventory-confirm-escape';
 
 interface NavItemDef {
   screenKey: string;
@@ -25,6 +27,7 @@ interface NavItemDef {
 interface NavGroupDef {
   key: string;
   labelKey: string;
+  icon: string;
   items: NavItemDef[];
 }
 
@@ -32,6 +35,7 @@ const NAV_GROUPS: ReadonlyArray<NavGroupDef> = [
   {
     key: 'overview',
     labelKey: 'inventory.nav.group.overview',
+    icon: 'home',
     items: [
       { screenKey: 'home', labelKey: 'inventory.nav.item.home', permission: 'inventory:stock:read', icon: 'home' },
     ],
@@ -39,6 +43,7 @@ const NAV_GROUPS: ReadonlyArray<NavGroupDef> = [
   {
     key: 'catalog',
     labelKey: 'inventory.nav.group.catalog',
+    icon: 'grid',
     items: [
       { screenKey: 'warehouses', labelKey: 'inventory.nav.item.warehouses', permission: 'inventory:warehouse:read', icon: 'grid' },
       { screenKey: 'skus', labelKey: 'inventory.nav.item.skus', permission: 'inventory:sku:read', icon: 'tag' },
@@ -48,6 +53,7 @@ const NAV_GROUPS: ReadonlyArray<NavGroupDef> = [
   {
     key: 'documents',
     labelKey: 'inventory.nav.group.documents',
+    icon: 'file-text',
     items: [
       { screenKey: 'receipts', labelKey: 'inventory.nav.item.receipts', permission: 'inventory:voucher:read', icon: 'download' },
       { screenKey: 'issues', labelKey: 'inventory.nav.item.issues', permission: 'inventory:voucher:read', icon: 'upload' },
@@ -58,6 +64,7 @@ const NAV_GROUPS: ReadonlyArray<NavGroupDef> = [
   {
     key: 'stock-reports',
     labelKey: 'inventory.nav.group.stock_reports',
+    icon: 'database',
     items: [
       { screenKey: 'stock', labelKey: 'inventory.nav.item.stock', permission: 'inventory:stock:read', icon: 'database' },
       { screenKey: 'stock-card', labelKey: 'inventory.nav.item.stock-card', permission: 'inventory:stock:read', icon: 'table' },
@@ -67,6 +74,7 @@ const NAV_GROUPS: ReadonlyArray<NavGroupDef> = [
   {
     key: 'control',
     labelKey: 'inventory.nav.group.control',
+    icon: 'shield',
     items: [
       { screenKey: 'policy', labelKey: 'inventory.nav.item.policy', permission: 'inventory:config:manage', icon: 'settings' },
       { screenKey: 'period-locks', labelKey: 'inventory.nav.item.period-locks', permission: 'inventory:period:manage', icon: 'lock' },
@@ -76,11 +84,11 @@ const NAV_GROUPS: ReadonlyArray<NavGroupDef> = [
 ];
 
 /**
- * DES-UI 0.2 §4.0 — 5-group task navigation.
- * Desktop: horizontal groups `inventory-nav-group-<group>` with item buttons
- * `inventory-navbar-tab-<screenKey>`. Mobile: a menu button opens the
- * route-driven (`?nav=1`) left panel `inventory-navbar-mobile-panel`
- * (F5/Back/Forward keep the state, Esc/backdrop close it).
+ * DES-UI-S13-003 §2.1 — two-level task navigation.
+ * Desktop: 5 group buttons (`inventory-nav-group-btn-<group>`) switch the
+ * single active item row (`inventory-navbar-items`); the active group is
+ * derived from the route (no detached open-group signal). Mobile: route-driven
+ * (`?nav=1`) left panel with accordion groups, focus trap and stable IDs.
  */
 @Component({
   selector: 'app-inventory-nav',
@@ -109,6 +117,18 @@ export class InventoryNavComponent {
     })).filter((group) => group.items.length > 0),
   );
 
+  readonly activeGroup = computed<NavGroupDef | null>(() => {
+    const groups = this.groups();
+    if (!groups.length) {
+      return null;
+    }
+    const screen = this.activeScreen();
+    return groups.find((group) => group.items.some((item) => item.screenKey === screen)) ?? groups[0];
+  });
+
+  readonly activeGroupKey = computed(() => this.activeGroup()?.key ?? '');
+  readonly activeGroupItems = computed<NavItemDef[]>(() => this.activeGroup()?.items ?? []);
+
   constructor() {
     if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
       const media = window.matchMedia('(max-width: 767px)');
@@ -128,10 +148,29 @@ export class InventoryNavComponent {
       )
       .subscribe((event) => this.syncNavFromUrl(event.urlAfterRedirects));
 
+    effect(() => {
+      if (this.navOpen() && this.isMobile() && typeof document !== 'undefined') {
+        setTimeout(() => {
+          const panel = document.getElementById('inventory-navbar-mobile-panel');
+          focusFirstElement(panel);
+        }, 0);
+      }
+    });
+
     if (typeof document !== 'undefined') {
       const onKeydown = (event: KeyboardEvent): void => {
-        if (event.key === 'Escape' && this.navOpen()) {
+        if (!this.navOpen()) {
+          return;
+        }
+        if (event.key === 'Escape') {
           this.closeMobileNav();
+          return;
+        }
+        if (event.key === 'Tab') {
+          const panel = document.getElementById('inventory-navbar-mobile-panel');
+          if (panel) {
+            trapTabKey(event, panel);
+          }
         }
       };
       document.addEventListener('keydown', onKeydown);
@@ -153,6 +192,17 @@ export class InventoryNavComponent {
     this.collapsed.set({ ...this.collapsed(), [groupKey]: !this.isCollapsed(groupKey) });
   }
 
+  /** Desktop: clicking a group routes to its first permitted item (route-driven). */
+  selectGroup(group: NavGroupDef): void {
+    if (this.activeGroupKey() === group.key) {
+      return;
+    }
+    const first = group.items[0];
+    if (first) {
+      this.select(first.screenKey);
+    }
+  }
+
   select(screenKey: string): void {
     if (this.navOpen()) {
       this.closeMobileNav();
@@ -163,17 +213,24 @@ export class InventoryNavComponent {
   openMobileNav(): void {
     void this.router.navigate([], {
       relativeTo: this.route,
-      queryParams: { nav: '1' },
+      queryParams: { nav: '1', settingsNav: null },
       queryParamsHandling: 'merge',
     });
   }
 
-  closeMobileNav(): void {
+  closeMobileNav(restoreFocus = false): void {
     void this.router.navigate([], {
       relativeTo: this.route,
       queryParams: { nav: null },
       queryParamsHandling: 'merge',
       replaceUrl: true,
     });
+    if (restoreFocus) {
+      focusInventoryElement('inventory-navbar-btn-mobile-menu');
+    }
+  }
+
+  groupAriaLabel(group: NavGroupDef): string {
+    return group.labelKey;
   }
 }

@@ -121,7 +121,7 @@ export class TemplateRegistryComponent implements OnInit {
   readonly scopeFilter = signal('ALL');
   readonly moduleFilter = signal('ALL');
   readonly page = signal(0);
-  readonly size = signal(20);
+  readonly size = signal(100);
   readonly sortField = signal('updated_at');
   readonly sortDirection = signal<'asc' | 'desc'>('desc');
 
@@ -256,7 +256,7 @@ export class TemplateRegistryComponent implements OnInit {
     if (this.moduleFilter() !== module) this.moduleFilter.set(module);
     const page = Number(query.get('page') ?? 0) || 0;
     if (this.page() !== page) this.page.set(page);
-    const size = Number(query.get('size') ?? 20) || 20;
+    const size = Number(query.get('size') ?? 100) || 100;
     if (this.size() !== size) this.size.set(size);
     const sortField = query.get('sort') ?? query.get('sortField') ?? 'updated_at';
     if (this.sortField() !== sortField) this.sortField.set(sortField);

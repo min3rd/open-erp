@@ -30,6 +30,8 @@ export class InventoryBinPickerComponent {
   readonly labelKey = input('inventory.col.bin');
   readonly placeholderKey = input('inventory.field.bin_select');
   readonly disabled = input(false);
+  readonly error = input('');
+  readonly errorId = input('');
   readonly valueChange = output<BinSelection>();
 
   readonly bins = signal<BinDto[]>([]);
@@ -82,6 +84,10 @@ export class InventoryBinPickerComponent {
 
   optionId(bin: BinDto): string {
     return `${this.inputId()}-option-${bin.id}`;
+  }
+
+  resolvedErrorId(): string {
+    return this.errorId() || `${this.inputId()}-error`;
   }
 
   onChange(event: Event): void {

@@ -7,6 +7,10 @@
 - **Khoảng cách & Lề thu gọn (Tight Spacing)**:
   - Sử dụng padding và margin nhỏ: `p-1`, `p-1.5`, `p-2`, `gap-1`, `space-y-1.5`.
   - Hạn chế tối đa các khoảng trắng dư thừa (empty whitespace).
+  - **Màn xem chi tiết/drawer chi tiết**: label và giá trị phải tách biệt rõ ràng theo chuẩn dùng chung (tối thiểu `gap-2`/`12px` hoặc grid label–value có chiều rộng cột cố định); cấm để label dính sát giá trị kiểu `gap-0.5` hoặc `label: value` một dấu cách; giá trị dài phải wrap/tooltip, không tràn ngang trên mobile.
+- **Hiển thị tham chiếu & dữ liệu**: mọi tham chiếu thực thể (kho, khu/kệ/ô, SKU, lô, phiếu, người dùng...) hiển thị **tên/mô tả kèm mã** theo format thống nhất (không chỉ mã); tên rỗng fallback mã; cấm UUID thô.
+- **Validation & lỗi form**: mỗi lỗi chỉ hiển thị **một nơi** (lỗi field → inline dưới field; lỗi chung → vùng lỗi form), không đồng thời inline + label form + toast; vùng lỗi phải **có chiều cao dự phòng/không làm xô lệch layout** khi xuất hiện/biến mất; đảm bảo `aria-invalid`/`aria-describedby`, focus trường lỗi đầu, dữ liệu nhập còn nguyên.
+- **Điều hướng & tab phân tầng**: điều hướng/tab phải phân nhóm rõ theo tác vụ/cấp bậc (nhóm cấp 1 + mục cấp 2 chỉ mở khi chọn; tab nội màn có `role=tab`/`aria-selected`, bàn phím Arrow/Home/End); không dàn phẳng quá nhiều nút trong một dải. Trên mobile, menu layout phải **ẩn mặc định**, mở dạng off-canvas/drawer bằng nút `>=40px`, không đẩy nội dung xuống dưới.
 - **Bảng dữ liệu đậm đặc (Dense Data Tables)**:
   - Chiều cao dòng chuẩn: `28px` đến `34px`.
   - Căn số sang phải, text sang trái, badge trạng thái nhỏ gọn.
@@ -86,13 +90,14 @@ Mọi màn hình hiển thị danh sách/dữ liệu nghiệp vụ và component
 - **Tùy chỉnh hiển thị cột & số lượng hàng**:
   - Hỗ trợ người dùng **bật/tắt ẩn-hiện các cột** (kiểm soát số lượng cột hiển thị).
   - Hỗ trợ người dùng **thay đổi thứ tự các cột** hiển thị (kéo thả trực tiếp trên header cột hoặc sắp xếp lại thứ tự trong bảng cấu hình cột + nút **Khôi phục mặc định**).
-  - Hỗ trợ chọn **số lượng hàng hiển thị mỗi trang** (ví dụ `20 / 50 / 100` dòng/trang) phù hợp mật độ màn hình.
+  - **Mặc định hiển thị `100` bản ghi/trang** cho mọi màn danh sách/bảng dữ liệu (khi mở màn không có query `size`, UI dùng `size=100` và gửi `size` tường minh lên API); cho phép chọn `20 / 50 / 100 / 200` dòng/trang phù hợp mật độ màn hình và đồng bộ `size`/`page` lên URL. **Phân biệt:** quy tắc này là mặc định UI; **cấm** fix cứng `size = 100` trong service/API khi nạp dữ liệu liên module hoặc danh sách (phải `pageThrough`/phân trang chuẩn theo `AGENTS.md` điều 25); backend vẫn nhận `size` động và không cắt im lặng.
   - Lưu bền vững cấu hình cột/mật độ theo màn hình/người dùng (`localStorage` hoặc user preference) để giữ nguyên thiết lập khi quay lại.
 
 ### 7.2. Thành phần Table (`@shared/*` Data Table Architecture)
 - **Cố định Header & Footer — Chỉ Scroll Content bên trong**:
   - Khung bảng phải thiết kế `flex-col` / vùng cuộn độc lập sao cho **Header cột (`thead`) luôn cố định phía trên (`sticky top-0 z-10`)** và **Footer (`tfoot` tổng hợp / thanh phân trang - đếm bản ghi) luôn cố định phía dưới**.
   - **Chỉ vùng nội dung các dòng dữ liệu (`tbody` / container nội bộ)** được phép cuộn dọc (và cuộn ngang có kiểm soát khi vượt bề rộng), tuyệt đối không để cuộn cả trang làm trôi mất Header hoặc thanh phân trang.
+  - **Footer không bao giờ bị che**: footer phân trang/tổng hợp (kể cả khi đặt ngoài `<table>` dưới dạng thanh phân trang dùng chung) phải là phần tử cố định cuối khung flex, luôn hiển thị đủ trong viewport trên mọi màn và cả mobile `390×844`; không để layout cha (`main`/`h-screen`/overflow) che, cắt hoặc đẩy footer ra ngoài.
 - **Đổi thứ tự cột, Lọc & Sắp xếp trực tiếp trên Table**:
   - Cho phép click header cột để chuyển trạng thái sắp xếp (`NONE` → `ASC` → `DESC`), mở bộ lọc cột hoặc đồng bộ thanh filter, và đổi thứ tự cột trực tiếp.
 - **Context Menu Bắt Buộc (Right-Click Row / Cell / Header Menu)**:

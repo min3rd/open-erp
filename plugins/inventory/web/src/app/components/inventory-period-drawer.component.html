@@ -21,12 +21,9 @@
               [value]="month()"
               [placeholder]="'mm/yyyy'"
               [ariaLabel]="'inventory.period.field.period_month' | translate"
-              (valueChange)="month.set($event)"
-            />
-            <app-inventory-field-error
+              [error]="fieldError('period_month')"
               errorId="inventory-period-input-month-error"
-              [message]="fieldError('period_month')"
-              field="period_month"
+              (valueChange)="month.set($event)"
             />
           </div>
           <div>
@@ -34,12 +31,9 @@
               inputId="inventory-period-input-closed-until"
               [value]="closedUntil()"
               [ariaLabel]="'inventory.period.field.closed_until' | translate"
-              (valueChange)="closedUntil.set($event)"
-            />
-            <app-inventory-field-error
+              [error]="fieldError('closed_until')"
               errorId="inventory-period-input-closed-until-error"
-              [message]="fieldError('closed_until')"
-              field="closed_until"
+              (valueChange)="closedUntil.set($event)"
             />
             <p class="text-[11px] text-muted">{{ 'inventory.period.field.closed_until_hint' | translate }}</p>
           </div>
@@ -60,47 +54,27 @@
           (confirm)="submitClose()"
           (cancel)="cancelConfirm()"
         />
-      } @else if (errorText()) {
-        <p id="inventory-period-error" role="alert" class="border border-danger/40 px-2 py-1 text-xs text-danger">
-          {{ errorText() }}
-        </p>
+      } @else {
+        <div id="inventory-period-error" role="alert" class="inventory-form-error-slot min-h-9 text-xs text-danger">
+          @if (errorText()) {
+            <p class="border border-danger/40 px-2 py-1">{{ errorText() }}</p>
+          }
+        </div>
       }
     } @else {
-      <div id="inventory-period-detail-form" class="space-y-1">
-        <div class="grid grid-cols-[9rem_1fr] gap-1 border-b border-default py-0.5 text-xs">
-          <span class="text-muted">{{ 'inventory.period.field.period_month' | translate }}</span>
-          <span id="inventory-period-detail-month" class="font-mono text-ink">{{ periodMonthText() }}</span>
-        </div>
-        <div class="grid grid-cols-[9rem_1fr] gap-1 border-b border-default py-0.5 text-xs">
-          <span class="text-muted">{{ 'inventory.period.field.closed_until' | translate }}</span>
-          <span class="font-mono text-ink">{{ closedUntilText() }}</span>
-        </div>
-        <div class="grid grid-cols-[9rem_1fr] gap-1 border-b border-default py-0.5 text-xs">
-          <span class="text-muted">{{ 'inventory.col.status' | translate }}</span>
-          <span class="text-ink">@if (period()?.status) { {{ ('enum.inventory.period_status.' + period()?.status) | translate }} }</span>
-        </div>
-        <div class="grid grid-cols-[9rem_1fr] gap-1 border-b border-default py-0.5 text-xs">
-          <span class="text-muted">{{ 'inventory.period.col.maker' | translate }}</span>
-          <span class="text-ink">{{ makerText() }}</span>
-        </div>
-        <div class="grid grid-cols-[9rem_1fr] gap-1 border-b border-default py-0.5 text-xs">
-          <span class="text-muted">{{ 'inventory.col.created_at' | translate }}</span>
-          <span class="font-mono text-ink">{{ closedAtText() }}</span>
-        </div>
-        @if (isUnlocked()) {
-          <div class="grid grid-cols-[9rem_1fr] gap-1 border-b border-default py-0.5 text-xs">
-            <span class="text-muted">{{ 'inventory.period.col.unlocked_at' | translate }}</span>
-            <span class="font-mono text-ink">{{ unlockedAtText() }}</span>
-          </div>
-          <div class="grid grid-cols-[9rem_1fr] gap-1 border-b border-default py-0.5 text-xs">
-            <span class="text-muted">{{ 'inventory.period.col.approver' | translate }}</span>
-            <span class="text-ink">{{ approverText() }}</span>
-          </div>
-          <div class="grid grid-cols-[9rem_1fr] gap-1 border-b border-default py-0.5 text-xs">
-            <span class="text-muted">{{ 'inventory.period.unlock.reason' | translate }}</span>
-            <span class="text-ink">{{ period()?.unlock_reason || ('inventory.value.none' | translate) }}</span>
-          </div>
-        }
+      <div id="inventory-period-detail-form" class="border border-default p-1.5">
+        <app-detail-list listId="inventory-period-detail-list" [columns]="1">
+          <app-detail-item labelKey="inventory.period.field.period_month" valueId="inventory-period-detail-month" [value]="periodMonthText()" [mono]="true" />
+          <app-detail-item labelKey="inventory.period.field.closed_until" valueId="inventory-period-detail-value-closed-until" [value]="closedUntilText()" [mono]="true" />
+          <app-detail-item labelKey="inventory.col.status" valueId="inventory-period-detail-value-status" [value]="period()?.status ? ('enum.inventory.period_status.' + period()?.status | translate) : ''" />
+          <app-detail-item labelKey="inventory.period.col.maker" valueId="inventory-period-detail-value-maker" [value]="makerText()" />
+          <app-detail-item labelKey="inventory.col.created_at" valueId="inventory-period-detail-value-created-at" [value]="closedAtText()" [mono]="true" />
+          @if (isUnlocked()) {
+            <app-detail-item labelKey="inventory.period.col.unlocked_at" valueId="inventory-period-detail-value-unlocked-at" [value]="unlockedAtText()" [mono]="true" />
+            <app-detail-item labelKey="inventory.period.col.approver" valueId="inventory-period-detail-value-approver" [value]="approverText()" />
+            <app-detail-item labelKey="inventory.period.unlock.reason" valueId="inventory-period-detail-value-unlock-reason" [value]="period()?.unlock_reason || ''" />
+          }
+        </app-detail-list>
       </div>
 
       @if (unlockFormOpen() && !isUnlocked()) {
@@ -108,20 +82,15 @@
           <div class="text-[11px] font-semibold uppercase tracking-wider text-muted">
             {{ 'inventory.period.unlock.title' | translate }}
           </div>
-          <div>
-            <app-sharp-textarea
-              inputId="inventory-period-input-unlock-reason"
-              [placeholder]="'inventory.period.field.unlock_reason_placeholder' | translate"
-              [value]="unlockReason()"
-              [required]="true"
-              (valueChange)="unlockReason.set($event)"
-            />
-            <app-inventory-field-error
-              errorId="inventory-period-input-unlock-reason-error"
-              [message]="fieldError('reason')"
-              field="reason"
-            />
-          </div>
+          <app-sharp-textarea
+            inputId="inventory-period-input-unlock-reason"
+            [placeholder]="'inventory.period.field.unlock_reason_placeholder' | translate"
+            [value]="unlockReason()"
+            [required]="true"
+            [error]="fieldError('reason')"
+            errorId="inventory-period-input-unlock-reason-error"
+            (valueChange)="unlockReason.set($event)"
+          />
           <div>
             <input
               id="inventory-period-input-checker-user-id"
@@ -132,17 +101,15 @@
               [value]="checkerUserId()"
               [attr.placeholder]="'inventory.period.field.checker_user_id' | translate"
               [attr.aria-label]="'inventory.period.field.checker_user_id' | translate"
+              [attr.aria-invalid]="fieldError('checker_user_id') ? 'true' : null"
+              [attr.aria-describedby]="fieldError('checker_user_id') ? 'inventory-period-input-checker-user-id-error' : null"
               (input)="checkerUserId.set($any($event.target).value)"
               class="h-8 w-full rounded-none border border-default bg-surface px-1.5 py-1 font-mono text-xs text-ink"
             />
             <label for="inventory-period-input-checker-user-id" class="block text-[11px] font-medium text-muted">
               {{ 'inventory.period.field.checker_user_id' | translate }}
             </label>
-            <app-inventory-field-error
-              errorId="inventory-period-input-checker-user-id-error"
-              [message]="fieldError('checker_user_id')"
-              field="checker_user_id"
-            />
+            <p id="inventory-period-input-checker-user-id-error" role="alert" class="h-[18px] overflow-hidden truncate text-[11px] leading-[18px] text-danger">{{ fieldError('checker_user_id') }}</p>
             <p class="text-[11px] text-muted">{{ 'inventory.period.unlock.checker_fallback_hint' | translate }}</p>
             <p class="text-[11px] text-muted">{{ 'inventory.period.unlock.checker_sod_note' | translate }}</p>
           </div>
@@ -163,10 +130,12 @@
           (confirm)="submitUnlock()"
           (cancel)="cancelConfirm()"
         />
-      } @else if (errorText()) {
-        <p id="inventory-period-error" role="alert" class="border border-danger/40 px-2 py-1 text-xs text-danger">
-          {{ errorText() }}
-        </p>
+      } @else {
+        <div id="inventory-period-error" role="alert" class="inventory-form-error-slot min-h-9 text-xs text-danger">
+          @if (errorText()) {
+            <p class="border border-danger/40 px-2 py-1">{{ errorText() }}</p>
+          }
+        </div>
       }
     }
   </div>

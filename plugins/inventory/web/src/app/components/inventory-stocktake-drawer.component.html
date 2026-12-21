@@ -57,12 +57,12 @@
 
       @if (status() === 'DRAFT') {
         <div id="inventory-stocktake-detail-form" class="space-y-1.5 border border-default p-1.5 text-xs">
-          <div class="grid grid-cols-1 gap-0.5 sm:grid-cols-2">
-            <div><span class="text-muted">{{ 'inventory.col.warehouse' | translate }}:</span> <span class="text-ink">{{ s.warehouse_code || '' }} - {{ s.warehouse_name || '' }}</span></div>
-            <div><span class="text-muted">{{ 'inventory.stocktake.field.scope' | translate }}:</span> <span class="text-ink">{{ scopeLabel() | translate }}</span></div>
-            <div><span class="text-muted">{{ 'inventory.stocktake.field.blind' | translate }}:</span> <span class="text-ink">{{ (s.blind_count ? 'COMMON_YES' : 'COMMON_NO') | translate }}</span></div>
-            <div><span class="text-muted">{{ 'inventory.stocktake.field.snapshot_at' | translate }}:</span> <span class="font-mono text-ink">{{ dateText(s.snapshot_at) }}</span></div>
-          </div>
+          <app-detail-list listId="inventory-stocktake-draft-detail-list" [columns]="2">
+            <app-detail-item labelKey="inventory.col.warehouse" valueId="inventory-stocktake-detail-value-warehouse" [value]="s.warehouse_code || s.warehouse_name ? (s.warehouse_code || '') + (s.warehouse_code && s.warehouse_name ? ' - ' : '') + (s.warehouse_name || '') : ''" />
+            <app-detail-item labelKey="inventory.stocktake.field.scope" valueId="inventory-stocktake-detail-value-scope" [value]="scopeLabel() | translate" />
+            <app-detail-item labelKey="inventory.stocktake.field.blind" valueId="inventory-stocktake-detail-value-blind" [value]="(s.blind_count ? 'COMMON_YES' : 'COMMON_NO') | translate" />
+            <app-detail-item labelKey="inventory.stocktake.field.snapshot_at" valueId="inventory-stocktake-detail-value-snapshot-at" [value]="dateText(s.snapshot_at)" [mono]="true" />
+          </app-detail-list>
           <p class="text-[11px] text-muted">{{ 'inventory.stocktake.draft.hint' | translate }}</p>
           <div class="flex flex-wrap items-center gap-1.5">
             @if (canManage()) {
@@ -92,7 +92,7 @@
                 </div>
                 <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-muted">
                   <span>{{ 'inventory.col.lot' | translate }}: {{ line.lot_no || ('inventory.lot.no_lot' | translate) }}</span>
-                  <span>{{ 'inventory.col.bin' | translate }}: {{ line.bin_code || ('inventory.bin.unassigned' | translate) }}</span>
+                  <span>{{ 'inventory.col.bin' | translate }}: {{ line.bin_code || '' }}{{ line.bin_name && line.bin_name !== line.bin_code ? ' - ' + line.bin_name : '' }}{{ !line.bin_code && !line.bin_name ? ('inventory.bin.unassigned' | translate) : '' }}</span>
                   @if (!isBlindCounting()) {
                     @if (line.system_qty !== null && line.system_qty !== undefined) {
                       <span>{{ 'inventory.stocktake.col.system_qty' | translate }}: {{ qtyText(line.system_qty) }}</span>
@@ -108,21 +108,20 @@
                     type="number"
                     [label]="'inventory.stocktake.col.counted_qty' | translate"
                     [value]="countValue(line.id)"
-                    (valueChange)="setCount(line.id, $event)"
-                  />
-                  <app-inventory-field-error
+                    [error]="rowError(line.id)"
                     [errorId]="'inventory-stocktake-count-input-' + line.id + '-error'"
-                    [message]="rowError(line.id)"
-                    field="counted_qty"
+                    (valueChange)="setCount(line.id, $event)"
                   />
                 </div>
               </div>
             }
           }
 
-          @if (countError()) {
-            <p id="inventory-stocktake-count-error" role="alert" class="border border-danger/40 px-2 py-1 text-xs text-danger">{{ countError() }}</p>
-          }
+          <div id="inventory-stocktake-count-error" role="alert" class="inventory-form-error-slot min-h-9 text-xs text-danger">
+            @if (countError()) {
+              <p class="border border-danger/40 px-2 py-1">{{ countError() }}</p>
+            }
+          </div>
 
           <div class="flex flex-wrap items-center gap-1.5">
             <app-sharp-button
@@ -163,9 +162,6 @@
               (confirm)="confirmReview()"
               (cancel)="cancelConfirm()"
             />
-            @if (confirmError()) {
-              <p id="inventory-stocktake-confirm-error" role="alert" class="text-[11px] text-danger">{{ confirmError() }}</p>
-            }
           }
         </div>
       } @else if (status() === 'REVIEWING') {
@@ -193,7 +189,7 @@
                     <span class="font-mono text-ink">{{ line.sku_code || line.sku_id }}</span>
                     <span class="truncate">{{ line.sku_name || ('inventory.sku.unavailable' | translate) }}</span>
                     <span class="text-muted">{{ line.lot_no || ('inventory.lot.no_lot' | translate) }}</span>
-                    <span class="text-muted">{{ line.bin_code || ('inventory.bin.unassigned' | translate) }}</span>
+                    <span class="text-muted">{{ line.bin_code || '' }}{{ line.bin_name && line.bin_name !== line.bin_code ? ' - ' + line.bin_name : '' }}{{ !line.bin_code && !line.bin_name ? ('inventory.bin.unassigned' | translate) : '' }}</span>
                     <span>{{ 'inventory.stocktake.col.system_qty' | translate }}: {{ qtyText(line.system_qty) }}</span>
                     <span>{{ 'inventory.stocktake.col.counted_qty' | translate }}: {{ qtyText(line.counted_qty) }}</span>
                     <span [class.text-danger]="varianceIsDanger(signedVariance(line))" class="font-mono">
@@ -237,9 +233,6 @@
                 (cancel)="cancelConfirm()"
               />
             }
-            @if (confirmError()) {
-              <p id="inventory-stocktake-confirm-error" role="alert" class="border border-danger/40 px-2 py-1 text-xs text-danger">{{ confirmError() }}</p>
-            }
           </div>
         } @else {
           <div id="inventory-stocktake-step-3-summary" class="space-y-1 text-xs">
@@ -248,11 +241,13 @@
         }
       } @else if (status() === 'POSTED') {
         <div id="inventory-stocktake-step-3-summary" class="space-y-1.5 text-xs">
-          <div class="grid grid-cols-1 gap-0.5 border border-default p-1.5 sm:grid-cols-2">
-            <div><span class="text-muted">{{ 'inventory.col.session_no' | translate }}:</span> <span class="font-mono text-ink">{{ s.session_no }}</span></div>
-            <div><span class="text-muted">{{ 'inventory.col.status' | translate }}:</span> <span class="text-ink">{{ ('enum.inventory.stocktake_status.' + s.status) | translate }}</span></div>
-            <div><span class="text-muted">{{ 'inventory.col.warehouse' | translate }}:</span> <span class="text-ink">{{ s.warehouse_code || '' }} - {{ s.warehouse_name || '' }}</span></div>
-            <div><span class="text-muted">{{ 'inventory.stocktake.field.scope' | translate }}:</span> <span class="text-ink">{{ scopeLabel() | translate }}</span></div>
+          <div class="border border-default p-1.5">
+            <app-detail-list listId="inventory-stocktake-posted-detail-list" [columns]="2">
+              <app-detail-item labelKey="inventory.col.session_no" valueId="inventory-stocktake-detail-value-session-no" [value]="s.session_no" [mono]="true" />
+              <app-detail-item labelKey="inventory.col.status" valueId="inventory-stocktake-detail-value-status" [value]="('enum.inventory.stocktake_status.' + s.status) | translate" />
+              <app-detail-item labelKey="inventory.col.warehouse" valueId="inventory-stocktake-detail-value-warehouse" [value]="s.warehouse_code || s.warehouse_name ? (s.warehouse_code || '') + (s.warehouse_code && s.warehouse_name ? ' - ' : '') + (s.warehouse_name || '') : ''" />
+              <app-detail-item labelKey="inventory.stocktake.field.scope" valueId="inventory-stocktake-detail-value-scope" [value]="scopeLabel() | translate" />
+            </app-detail-list>
           </div>
 
           <div class="space-y-1">
@@ -285,12 +280,12 @@
         </div>
       } @else {
         <div id="inventory-stocktake-detail-form" class="space-y-1 border border-default p-1.5 text-xs">
-          <div class="grid grid-cols-1 gap-0.5 sm:grid-cols-2">
-            <div><span class="text-muted">{{ 'inventory.col.session_no' | translate }}:</span> <span class="font-mono text-ink">{{ s.session_no }}</span></div>
-            <div><span class="text-muted">{{ 'inventory.col.status' | translate }}:</span> <span class="text-ink">{{ ('enum.inventory.stocktake_status.' + s.status) | translate }}</span></div>
-            <div><span class="text-muted">{{ 'inventory.col.warehouse' | translate }}:</span> <span class="text-ink">{{ s.warehouse_code || '' }} - {{ s.warehouse_name || '' }}</span></div>
-            <div><span class="text-muted">{{ 'inventory.stocktake.field.scope' | translate }}:</span> <span class="text-ink">{{ scopeLabel() | translate }}</span></div>
-          </div>
+          <app-detail-list listId="inventory-stocktake-detail-list" [columns]="2">
+            <app-detail-item labelKey="inventory.col.session_no" valueId="inventory-stocktake-detail-value-session-no" [value]="s.session_no" [mono]="true" />
+            <app-detail-item labelKey="inventory.col.status" valueId="inventory-stocktake-detail-value-status" [value]="('enum.inventory.stocktake_status.' + s.status) | translate" />
+            <app-detail-item labelKey="inventory.col.warehouse" valueId="inventory-stocktake-detail-value-warehouse" [value]="s.warehouse_code || s.warehouse_name ? (s.warehouse_code || '') + (s.warehouse_code && s.warehouse_name ? ' - ' : '') + (s.warehouse_name || '') : ''" />
+            <app-detail-item labelKey="inventory.stocktake.field.scope" valueId="inventory-stocktake-detail-value-scope" [value]="scopeLabel() | translate" />
+          </app-detail-list>
         </div>
       }
     }

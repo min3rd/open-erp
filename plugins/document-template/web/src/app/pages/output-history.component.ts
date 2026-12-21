@@ -62,7 +62,7 @@ export class OutputHistoryComponent implements OnInit {
   readonly total = signal(0);
   readonly loading = signal(false);
   readonly page = signal(0);
-  readonly size = signal(20);
+  readonly size = signal(100);
   readonly format = signal('');
   readonly actionMode = signal('');
   readonly search = signal('');
@@ -112,7 +112,7 @@ export class OutputHistoryComponent implements OnInit {
     this.hidden.set(prefs.hidden);
     const query = this.nav.query();
     this.page.set(Number(query.get('page') ?? 0) || 0);
-    this.size.set(Number(query.get('size') ?? 20) || 20);
+    this.size.set(Number(query.get('size') ?? 100) || 100);
     this.format.set(query.get('format') ?? '');
     this.actionMode.set(query.get('actionMode') ?? '');
     this.search.set(query.get('q') ?? '');

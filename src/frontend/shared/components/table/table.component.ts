@@ -6,10 +6,17 @@ import { TableColumn } from '../../models/ui.model';
 import { ContextMenuService } from '../context-menu/context-menu.service';
 import { IconComponent } from '../icon/icon.component';
 
+/**
+ * Shared data table (ADR-S13-010 D1 / BUG-762).
+ * Root is a flex column: only the internal scroll region (tbody) scrolls,
+ * thead stays sticky and the projected `[table-footer]` slot sits outside the
+ * scroll region so pagination/totals never disappear.
+ */
 @Component({
   selector: 'app-table',
   standalone: true,
   imports: [CommonModule, TranslatePipe, IconComponent],
+  host: { class: 'flex min-h-0 min-w-0 flex-1 flex-col' },
   templateUrl: './table.component.html'
 })
 export class TableComponent {
@@ -17,6 +24,12 @@ export class TableComponent {
 
   /** Stable table id; header cells derive `<tableId>-col-<key>`. */
   tableId = input<string>('');
+  /** Stable id forwarded to the projected footer wrapper (never an input named `id`). */
+  footerId = input<string>('');
+  /** Extra class applied to the internal scroll region (e.g. `inventory-table-scroll`). */
+  scrollClass = input<string>('');
+  /** Stable id forwarded to the internal scroll region (never an input named `id`). */
+  scrollId = input<string>('');
   columns = input<TableColumn[]>([]);
   rows = input<any[]>([]);
   loading = input<boolean>(false);
@@ -60,7 +73,8 @@ export class TableComponent {
     this.sortChange.emit({ field: column.key, direction });
   }
 
-  onRowContextMenu(event: MouseEvent): void {    const resolver = this.contextMenuItems();
+  onRowContextMenu(event: MouseEvent): void {
+    const resolver = this.contextMenuItems();
     if (!resolver) {
       return;
     }

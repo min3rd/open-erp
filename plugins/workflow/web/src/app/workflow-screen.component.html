@@ -1,4 +1,4 @@
-<section class="flex min-h-full flex-col bg-surface-muted text-xs text-ink">
+<section class="flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-surface-muted text-xs text-ink">
   <!-- Workspace Header -->
   <header class="border-b border-default bg-surface px-4 py-4 sm:px-6">
     <div class="flex flex-wrap items-start justify-between gap-3">
@@ -83,7 +83,7 @@
   </nav>
 
   <!-- Main Content Body -->
-  <main class="flex-1 space-y-3 p-3 sm:p-5">
+  <main class="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden p-3 sm:p-5">
     @if (error(); as code) {
       <div class="flex items-start justify-between gap-2 border border-red-300 bg-red-50 p-2.5 text-[11px] text-red-800 dark:border-red-800 dark:bg-red-950/40 dark:text-red-200" role="alert">
         <div class="flex items-center gap-2">
@@ -106,7 +106,7 @@
     @switch (tab()) {
       <!-- ============================ INBOX TAB ============================ -->
       @case ('inbox') {
-        <div class="flex flex-wrap items-center justify-between gap-2 border border-default bg-surface p-2">
+        <div class="flex shrink-0 flex-wrap items-center justify-between gap-2 border border-default bg-surface p-2">
           <div class="flex flex-wrap items-center gap-2">
             <div class="inline-flex">
               <app-sharp-button
@@ -157,7 +157,9 @@
         </div>
 
         <app-table
+          class="flex min-h-0 flex-1 flex-col"
           [tableId]="'workflow-screen-tbl-1'"
+          [scrollId]="'workflow-screen-scroll-1'"
           [columns]="taskColumns"
           [rows]="filteredTasks()"
           [loading]="inboxLoading()"
@@ -203,7 +205,7 @@
 
       <!-- ============================ FLOWS TAB ============================ -->
       @case ('flows') {
-        <div class="flex flex-wrap items-center justify-between gap-2 border border-default bg-surface p-2">
+        <div class="flex shrink-0 flex-wrap items-center justify-between gap-2 border border-default bg-surface p-2">
           <div class="flex flex-wrap items-center gap-2">
             <div class="w-64 max-w-full">
               <app-sharp-input
@@ -231,7 +233,9 @@
         </div>
 
         <app-table
+          class="flex min-h-0 flex-1 flex-col"
           [tableId]="'workflow-screen-tbl-2'"
+          [scrollId]="'workflow-screen-scroll-2'"
           [columns]="flowColumns"
           [rows]="filteredDefinitions()"
           [loading]="flowsLoading()"
@@ -284,9 +288,9 @@
 
       <!-- ============================ BUILDER TAB (VISUAL NODE GRAPH STUDIO) ============================ -->
       @case ('builder') {
-        <div class="flex min-h-0 flex-col gap-2">
+        <div class="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden">
           <!-- Top Studio Bar -->
-          <div class="flex flex-wrap items-end justify-between gap-2 border border-default bg-surface p-2">
+          <div class="flex shrink-0 flex-wrap items-end justify-between gap-2 border border-default bg-surface p-2">
             <div class="flex flex-wrap items-end gap-2">
               <div class="w-56">
                 <app-sharp-input
@@ -593,7 +597,7 @@
                               [title]="'PLUGIN_WORKFLOW_LINK_STEP' | translate"
                               (click)="startLinkingFrom(view.index, $event)"
                             >
-                              🔗 {{ 'PLUGIN_WORKFLOW_LINK_SHORT' | translate }}
+                              <app-icon [hostId]="'workflow-screen-icon-' + view.node.id + '-29'" name="link" size="xs" [decorative]="true" class="me-1 inline-block align-middle" />{{ 'PLUGIN_WORKFLOW_LINK_SHORT' | translate }}
                             </button>
                           }
                         </div>
@@ -780,7 +784,7 @@
                                       <p class="truncate text-[10px] text-muted">{{ u.email }}</p>
                                     </div>
                                     @if (uidOf(u) === nodeAssignment(node).user_id) {
-                                      <app-badge [badgeId]="'workflow-screen-badge-' + $index + '-9'" variant="success" [shape]="'sharp'">✓</app-badge>
+                                      <app-badge [badgeId]="'workflow-screen-badge-' + $index + '-9'" variant="success" [shape]="'sharp'"><app-icon [hostId]="'workflow-screen-icon-' + $index + '-30'" name="check" size="xs" [decorative]="true" /></app-badge>
                                     }
                                   </button>
                                 } @empty {
@@ -870,7 +874,7 @@
 
       <!-- ============================ RUNS TAB ============================ -->
       @case ('runs') {
-        <div class="flex flex-wrap items-center justify-between gap-2 border border-default bg-surface p-2">
+        <div class="flex shrink-0 flex-wrap items-center justify-between gap-2 border border-default bg-surface p-2">
           <div class="flex flex-wrap items-center gap-2">
             <div class="w-64 max-w-full">
               <app-sharp-input
@@ -889,9 +893,11 @@
           </span>
         </div>
 
-        <div class="grid min-h-0 gap-2 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <div class="grid min-h-0 flex-1 gap-2 overflow-hidden max-xl:overflow-y-auto xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] xl:grid-rows-[minmax(0,1fr)]">
           <app-table
+            class="flex min-h-0 flex-1 flex-col max-xl:h-[45dvh]"
             [tableId]="'workflow-screen-tbl-3'"
+            [scrollId]="'workflow-screen-scroll-3'"
             [columns]="runColumns"
             [rows]="filteredRuns()"
             [loading]="runsLoading()"
@@ -934,7 +940,7 @@
             </ng-template>
           </app-table>
 
-          <section class="min-h-0 border border-default bg-surface">
+          <section class="min-h-0 overflow-y-auto border border-default bg-surface max-xl:max-h-[45dvh]">
             @if (runLoading()) {
               <p class="p-4 text-center text-[11px] text-muted">{{ 'COMMON_LOADING' | translate }}</p>
             } @else if (selectedRun(); as run) {
@@ -1036,6 +1042,7 @@
 
       <!-- ============================ REPORTS TAB ============================ -->
       @case ('reports') {
+        <div class="min-h-0 flex-1 space-y-3 overflow-y-auto">
         <div class="flex flex-wrap items-center justify-between gap-2 border border-default bg-surface p-2">
           <div class="flex items-center gap-2">
             <app-sharp-button [buttonId]="'workflow-screen-btn-24'" size="sm" variant="ghost" [shape]="'sharp'" (clicked)="loadReports()">
@@ -1111,6 +1118,7 @@
               <li>{{ 'PLUGIN_WORKFLOW_REPORT_NOTE_SCOPE' | translate }}</li>
             </ul>
           </div>
+        </div>
         </div>
       }
     }

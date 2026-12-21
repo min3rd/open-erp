@@ -3,6 +3,8 @@ import { CommonModule } from '@angular/common';
 import {
   ApiErrorResponse,
   DateFieldComponent,
+  DetailItemComponent,
+  DetailListComponent,
   DrawerComponent,
   I18nService,
   MonthFieldComponent,
@@ -25,7 +27,6 @@ import {
 } from '../core/inventory-display.util';
 import { bindConfirmEscape, focusFirstInventoryField, focusInventoryElement } from '../core/inventory-confirm-escape';
 import { ConfirmLine, InventoryConfirmSummaryComponent } from './inventory-confirm-summary.component';
-import { InventoryFieldErrorComponent } from './inventory-field-error.component';
 import { InventoryToastStackComponent } from './inventory-toast-stack.component';
 
 /** F10 — create period lock (month/date picker) and unlock with checker (SoD). */
@@ -35,13 +36,14 @@ import { InventoryToastStackComponent } from './inventory-toast-stack.component'
   imports: [
     CommonModule,
     DrawerComponent,
+    DetailListComponent,
+    DetailItemComponent,
     SharpButtonComponent,
     SharpTextareaComponent,
     DateFieldComponent,
     MonthFieldComponent,
     TranslatePipe,
     InventoryConfirmSummaryComponent,
-    InventoryFieldErrorComponent,
     InventoryToastStackComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -238,14 +240,17 @@ export class InventoryPeriodDrawerComponent {
       fields['period_month'] = mapped.message;
     }
     this.fieldErrors.set(fields);
-    focusFirstInventoryField(fields, [
-      ['period_month', 'inventory-period-input-month'],
-      ['closed_until', 'inventory-period-input-closed-until'],
-      ['reason', 'inventory-period-input-unlock-reason'],
-      ['checker_user_id', 'inventory-period-input-checker-user-id'],
-    ]);
-    this.errorText.set(mapped.message);
-    this.toast.error(err);
+    if (Object.keys(fields).length) {
+      this.errorText.set('');
+      focusFirstInventoryField(fields, [
+        ['period_month', 'inventory-period-input-month'],
+        ['closed_until', 'inventory-period-input-closed-until'],
+        ['reason', 'inventory-period-input-unlock-reason'],
+        ['checker_user_id', 'inventory-period-input-checker-user-id'],
+      ]);
+    } else {
+      this.errorText.set(mapped.message);
+    }
   }
 
   requestClose(): void {

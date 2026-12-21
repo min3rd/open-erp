@@ -3,6 +3,8 @@ import { CommonModule } from '@angular/common';
 import {
   ApiErrorResponse,
   BadgeComponent,
+  DetailItemComponent,
+  DetailListComponent,
   DrawerComponent,
   I18nService,
   SelectOption,
@@ -11,6 +13,7 @@ import {
   SharpSelectComponent,
   SharpToggleComponent,
   SkeletonComponent,
+  TabGroup,
   TabItem,
   TabStripComponent,
   TranslatePipe,
@@ -18,6 +21,7 @@ import {
 import {
   BinDto,
   BranchOptionDto,
+  BulkLocationResultDto,
   InventoryApiService,
   RackDto,
   WarehouseDto,
@@ -26,15 +30,24 @@ import {
 import { InventoryListStateService } from '../core/inventory-list-state.service';
 import { InventoryErrorMapper } from '../core/inventory-error.mapper';
 import { InventoryToastService } from '../core/inventory-toast.service';
-import { formatDate } from '../core/inventory-display.util';
+import {
+  codeNameLabel,
+  formatCoordinate,
+  formatDate,
+  validateLocationFields,
+  validCoordinatePair,
+} from '../core/inventory-display.util';
 import {
   bindConfirmEscape,
   focusFirstInventoryField,
   focusInventoryElement,
 } from '../core/inventory-confirm-escape';
 import { ConfirmLine, InventoryConfirmSummaryComponent } from './inventory-confirm-summary.component';
-import { InventoryFieldErrorComponent } from './inventory-field-error.component';
 import { InventoryToastStackComponent } from './inventory-toast-stack.component';
+import { InventoryWarehouseMapComponent } from './inventory-warehouse-map.component';
+import { InventoryLocationGridComponent } from './inventory-location-grid.component';
+import { InventoryLocationGridWizardComponent } from './inventory-location-grid-wizard.component';
+import { BinFreezeEventLike } from './inventory-location-grid.util';
 
 export interface LocationRequest {
   kind: 'zone' | 'rack' | 'bin';
@@ -47,6 +60,8 @@ export interface FreezeRequestEvent {
   binCode: string;
   freeze: boolean;
 }
+
+const MAX_GRID_BINS = 10000;
 
 /** Warehouse detail / create / edit / status + locations (zones, racks, bins) (F2). */
 @Component({
@@ -62,10 +77,14 @@ export interface FreezeRequestEvent {
     SharpToggleComponent,
     SkeletonComponent,
     TabStripComponent,
-    TranslatePipe,
+    DetailListComponent,
+    DetailItemComponent,
     InventoryConfirmSummaryComponent,
-    InventoryFieldErrorComponent,
     InventoryToastStackComponent,
+    InventoryWarehouseMapComponent,
+    InventoryLocationGridComponent,
+    InventoryLocationGridWizardComponent,
+    TranslatePipe,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './inventory-warehouse-drawer.component.html',
@@ -75,7 +94,7 @@ export class InventoryWarehouseDrawerComponent {
   private i18n = inject(I18nService);
   private errors = inject(InventoryErrorMapper);
   private toast = inject(InventoryToastService);
-  private state = inject(InventoryListStateService);
+  readonly state = inject(InventoryListStateService);
   private destroyRef = inject(DestroyRef);
 
   readonly mode = input<'create' | 'detail'>('detail');
@@ -92,6 +111,7 @@ export class InventoryWarehouseDrawerComponent {
 
   readonly busy = signal(false);
   readonly loadingLocations = signal(false);
+  readonly gridError = signal('');
   readonly errorText = signal('');
   readonly fieldErrors = signal<Record<string, string>>({});
 
@@ -104,6 +124,10 @@ export class InventoryWarehouseDrawerComponent {
   readonly binMode = signal('NONE');
   readonly allowNegative = signal(false);
   readonly requireQc = signal(false);
+  readonly latitude = signal('');
+  readonly longitude = signal('');
+  readonly address = signal('');
+  readonly locationCleared = signal(false);
 
   // reference data
   readonly branchesAvailable = signal(false);
@@ -115,6 +139,9 @@ export class InventoryWarehouseDrawerComponent {
   readonly editMode = computed(() => this.state.get('edit') === '1' && this.mode() === 'detail');
   readonly confirmMode = computed(() => this.state.get('confirm'));
   readonly tab = computed(() => (this.state.get('tab') === 'locations' ? 'locations' : 'info'));
+  readonly locationsView = computed(() => (this.state.get('view') === 'list' ? 'list' : 'grid'));
+  readonly gridWizardOpen = computed(() => this.state.get('gridWizard') === '1');
+  readonly selectedGridBinId = computed(() => this.state.get('gridBin'));
   readonly highlightBinId = computed(() => this.state.get('highlight'));
   readonly confirmBinId = computed(() => this.state.get('bin'));
   readonly selectedConfirmBin = computed(() =>
@@ -129,10 +156,25 @@ export class InventoryWarehouseDrawerComponent {
   readonly nextStatus = computed(() => (this.isActive() ? 'INACTIVE' : 'ACTIVE'));
   readonly binModeNone = computed(() =>
     this.mode() === 'create' ? this.binMode() === 'NONE' : String(this.warehouse()?.bin_mode ?? 'NONE') === 'NONE');
+  readonly mapEditable = computed(() =>
+    this.canManage() && (this.mode() === 'create' || this.editMode()));
 
   readonly tabs: ReadonlyArray<TabItem> = [
     { id: 'info', labelKey: 'inventory.warehouse.tab.info' },
     { id: 'locations', labelKey: 'inventory.warehouse.tab.locations' },
+  ];
+
+  readonly tabGroups: ReadonlyArray<TabGroup> = [
+    {
+      id: 'general',
+      labelKey: 'inventory.warehouse.tab.group_general',
+      tabs: [{ id: 'info', labelKey: 'inventory.warehouse.tab.info' }],
+    },
+    {
+      id: 'space',
+      labelKey: 'inventory.warehouse.tab.group_space',
+      tabs: [{ id: 'locations', labelKey: 'inventory.warehouse.tab.locations' }],
+    },
   ];
 
   /** BUG-745: form order used to focus the first invalid field after validation. */
@@ -143,6 +185,9 @@ export class InventoryWarehouseDrawerComponent {
     ['branch_id', 'inventory-warehouse-drawer-input-branch'],
     ['warehouse_type', 'inventory-warehouse-drawer-input-type'],
     ['bin_mode', 'inventory-warehouse-drawer-input-bin-mode'],
+    ['latitude', 'inventory-warehouse-drawer-input-latitude'],
+    ['longitude', 'inventory-warehouse-drawer-input-longitude'],
+    ['address', 'inventory-warehouse-drawer-input-address'],
   ];
 
   readonly warehouseTypeOptions: SelectOption[] = [
@@ -174,6 +219,28 @@ export class InventoryWarehouseDrawerComponent {
     { labelKey: 'inventory.col.bin', value: this.selectedConfirmBin()?.code ?? '' },
   ]);
 
+  zoneLabel(zone: ZoneDto): string {
+    return codeNameLabel(zone.code, zone.name) || zone.code;
+  }
+
+  rackLabel(rack: RackDto): string {
+    return codeNameLabel(rack.code, rack.name) || rack.code;
+  }
+
+  binName(bin: BinDto): string {
+    return bin.name && bin.name !== bin.code ? bin.name : '';
+  }
+
+  binZoneLabel(bin: BinDto): string {
+    return codeNameLabel(bin.zone_code, bin.zone_name)
+      || this.i18n.t('inventory.warehouse.unassigned');
+  }
+
+  binRackLabel(bin: BinDto): string {
+    return codeNameLabel(bin.rack_code, bin.rack_name)
+      || this.i18n.t('inventory.warehouse.unassigned');
+  }
+
   constructor() {
     this.loadBranches();
     effect(() => {
@@ -184,6 +251,10 @@ export class InventoryWarehouseDrawerComponent {
         this.branchId.set(warehouse.branch_id ?? '');
         this.allowNegative.set(warehouse.allow_negative_stock === true);
         this.requireQc.set(warehouse.require_qc === true);
+        this.latitude.set(warehouse.latitude != null ? formatCoordinate(warehouse.latitude) : '');
+        this.longitude.set(warehouse.longitude != null ? formatCoordinate(warehouse.longitude) : '');
+        this.address.set(warehouse.address ?? '');
+        this.locationCleared.set(false);
       }
     });
     effect(() => {
@@ -212,8 +283,16 @@ export class InventoryWarehouseDrawerComponent {
     });
   }
 
+  retryLocations(): void {
+    const warehouse = this.warehouse();
+    if (warehouse?.id) {
+      this.loadLocations(warehouse.id);
+    }
+  }
+
   private loadLocations(warehouseId: string): void {
     this.loadingLocations.set(true);
+    this.gridError.set('');
     this.api.listZones(warehouseId).subscribe({
       next: (res) => this.zones.set(res.data?.items ?? []),
       error: () => this.zones.set([]),
@@ -223,21 +302,31 @@ export class InventoryWarehouseDrawerComponent {
       error: () => this.racks.set([]),
     });
     const collected: BinDto[] = [];
-    const size = 50;
+    const size = 200;
     const fetchBins = (page: number): void => {
       this.api.listBins(warehouseId, { page, size }).subscribe({
         next: (res) => {
-          collected.push(...(res.data?.items ?? []));
-          const totalPages = res.data?.total_pages ?? 0;
-          if (page + 1 < totalPages && page < 50) {
+          const data = res.data;
+          const totalItems = Number(data?.total_items ?? 0);
+          if (totalItems > MAX_GRID_BINS) {
+            this.bins.set([]);
+            this.gridError.set(this.i18n.t('inventory.location.grid.too_large', { max: MAX_GRID_BINS }));
+            this.loadingLocations.set(false);
+            return;
+          }
+          collected.push(...(data?.items ?? []));
+          const totalPages = data?.total_pages ?? 0;
+          if (page + 1 < totalPages && page < 1000) {
             fetchBins(page + 1);
             return;
           }
           this.bins.set(collected);
           this.loadingLocations.set(false);
         },
-        error: () => {
+        error: (err: ApiErrorResponse) => {
+          this.bins.set([]);
           this.loadingLocations.set(false);
+          this.gridError.set(this.errors.text(err));
         },
       });
     };
@@ -263,9 +352,53 @@ export class InventoryWarehouseDrawerComponent {
     this.state.patch({ tab: tab === 'info' ? null : tab, confirm: null, bin: null });
   }
 
+  onLatitudeChange(value: string): void {
+    this.latitude.set(value);
+    this.clearFieldError('latitude');
+    if (value || this.longitude() || this.address()) {
+      this.locationCleared.set(false);
+    }
+  }
+
+  onLongitudeChange(value: string): void {
+    this.longitude.set(value);
+    this.clearFieldError('longitude');
+    if (this.latitude() || value || this.address()) {
+      this.locationCleared.set(false);
+    }
+  }
+
+  onAddressChange(value: string): void {
+    this.address.set(value);
+    this.clearFieldError('address');
+    if (this.latitude() || this.longitude() || value) {
+      this.locationCleared.set(false);
+    }
+  }
+
+  onLocationCleared(): void {
+    this.locationCleared.set(true);
+  }
+
+  private clearFieldError(field: string): void {
+    const current = this.fieldErrors();
+    if (current[field]) {
+      const next = { ...current };
+      delete next[field];
+      this.fieldErrors.set(next);
+    }
+  }
+
   openEdit(): void {
     this.errorText.set('');
     this.fieldErrors.set({});
+    const warehouse = this.warehouse();
+    if (warehouse) {
+      this.latitude.set(warehouse.latitude != null ? formatCoordinate(warehouse.latitude) : '');
+      this.longitude.set(warehouse.longitude != null ? formatCoordinate(warehouse.longitude) : '');
+      this.address.set(warehouse.address ?? '');
+      this.locationCleared.set(false);
+    }
     this.state.patch({ edit: '1', confirm: null });
   }
 
@@ -277,6 +410,10 @@ export class InventoryWarehouseDrawerComponent {
       this.branchId.set(warehouse.branch_id ?? '');
       this.allowNegative.set(warehouse.allow_negative_stock === true);
       this.requireQc.set(warehouse.require_qc === true);
+      this.latitude.set(warehouse.latitude != null ? formatCoordinate(warehouse.latitude) : '');
+      this.longitude.set(warehouse.longitude != null ? formatCoordinate(warehouse.longitude) : '');
+      this.address.set(warehouse.address ?? '');
+      this.locationCleared.set(false);
     }
     this.fieldErrors.set({});
     this.errorText.set('');
@@ -296,6 +433,30 @@ export class InventoryWarehouseDrawerComponent {
     }
   }
 
+  private mergeLocationErrors(errors: Record<string, string>): void {
+    const locationErrors = validateLocationFields(
+      this.latitude(),
+      this.longitude(),
+      this.address(),
+      (key, params) => this.i18n.t(key, params),
+    );
+    for (const [field, message] of Object.entries(locationErrors)) {
+      if (message) {
+        errors[field] = message;
+      }
+    }
+  }
+
+  private locationPayload(): { latitude: number | null; longitude: number | null; address: string | null } {
+    const pair = validCoordinatePair(this.latitude(), this.longitude());
+    const address = this.address().trim();
+    return {
+      latitude: pair ? Number(pair.lat.toFixed(6)) : null,
+      longitude: pair ? Number(pair.lng.toFixed(6)) : null,
+      address: address || null,
+    };
+  }
+
   private createWarehouse(): void {
     const errors: Record<string, string> = {};
     if (!this.code().trim()) {
@@ -304,6 +465,7 @@ export class InventoryWarehouseDrawerComponent {
     if (!this.name().trim()) {
       errors['name'] = this.i18n.t('inventory.field.required');
     }
+    this.mergeLocationErrors(errors);
     this.fieldErrors.set(errors);
     if (Object.keys(errors).length) {
       focusFirstInventoryField(errors, this.fieldFocusOrder);
@@ -311,6 +473,7 @@ export class InventoryWarehouseDrawerComponent {
     }
     this.busy.set(true);
     this.errorText.set('');
+    const location = this.locationPayload();
     this.api.createWarehouse({
       code: this.code().trim(),
       name: this.name().trim(),
@@ -320,6 +483,9 @@ export class InventoryWarehouseDrawerComponent {
       bin_mode: this.binMode(),
       allow_negative_stock: this.allowNegative(),
       require_qc: this.requireQc(),
+      latitude: location.latitude,
+      longitude: location.longitude,
+      address: location.address,
     }).subscribe({
       next: (res) => {
         this.busy.set(false);
@@ -348,6 +514,7 @@ export class InventoryWarehouseDrawerComponent {
     if (!this.name().trim()) {
       errors['name'] = this.i18n.t('inventory.field.required');
     }
+    this.mergeLocationErrors(errors);
     this.fieldErrors.set(errors);
     if (Object.keys(errors).length) {
       focusFirstInventoryField(errors, this.fieldFocusOrder);
@@ -355,13 +522,31 @@ export class InventoryWarehouseDrawerComponent {
     }
     this.busy.set(true);
     this.errorText.set('');
-    this.api.updateWarehouse(warehouse.id, {
+    const location = this.locationPayload();
+    const originalLat = warehouse.latitude != null ? formatCoordinate(warehouse.latitude) : '';
+    const originalLng = warehouse.longitude != null ? formatCoordinate(warehouse.longitude) : '';
+    const originalAddress = warehouse.address ?? '';
+    const changed = this.latitude().trim() !== originalLat
+      || this.longitude().trim() !== originalLng
+      || this.address().trim() !== originalAddress.trim();
+    const clearAll = this.latitude().trim() === '' && this.longitude().trim() === '' && this.address().trim() === '';
+    let clearLocation: boolean | null = null;
+    if (this.locationCleared() || (changed && clearAll)) {
+      clearLocation = true;
+    }
+    const payload = {
       name: this.name().trim(),
       name_en: this.nameEn().trim() || null,
       branch_id: this.branchId() || null,
       require_qc: this.requireQc(),
       allow_negative_stock: this.allowNegative(),
-    }).subscribe({
+      ...(clearLocation
+        ? { clear_location: true }
+        : changed
+          ? { latitude: location.latitude, longitude: location.longitude, address: location.address }
+          : {}),
+    };
+    this.api.updateWarehouse(warehouse.id, payload).subscribe({
       next: () => {
         this.busy.set(false);
         this.toast.notify('success', 'inventory.toast.warehouse_saved');
@@ -396,14 +581,13 @@ export class InventoryWarehouseDrawerComponent {
       },
       error: (err: ApiErrorResponse) => {
         this.busy.set(false);
-        const message = this.errors.text(err);
-        this.errorText.set(message);
-        this.toast.error(err);
+        this.errorText.set(this.errors.text(err));
       },
     });
   }
 
   requestDefaultBin(bin: BinDto): void {
+    this.errorText.set('');
     this.state.patch({ confirm: 'default-bin', bin: bin.id });
   }
 
@@ -428,7 +612,6 @@ export class InventoryWarehouseDrawerComponent {
       error: (err: ApiErrorResponse) => {
         this.busy.set(false);
         this.errorText.set(this.errors.text(err));
-        this.toast.error(err);
       },
     });
   }
@@ -464,6 +647,37 @@ export class InventoryWarehouseDrawerComponent {
     this.openFreeze.emit({ binId: bin.id, binCode: bin.code, freeze });
   }
 
+  onGridFreeze(event: BinFreezeEventLike): void {
+    this.openFreeze.emit({ binId: event.binId, binCode: event.binCode, freeze: event.freeze });
+  }
+
+  onGridDefault(bin: BinDto): void {
+    this.requestDefaultBin(bin);
+  }
+
+  onGridDetail(bin: BinDto): void {
+    this.state.patch({ view: 'list', highlight: bin.id, gridBin: bin.id });
+    focusInventoryElement(`inventory-bin-list-row-${bin.id}`);
+  }
+
+  onWizardSaved(event: { zoneId: string; result: BulkLocationResultDto | null }): void {
+    this.state.patch({
+      gridWizard: null,
+      zone: event.zoneId || this.state.get('zone') || null,
+      view: null,
+      gridBin: null,
+    });
+    const warehouse = this.warehouse();
+    if (warehouse) {
+      this.loadLocations(warehouse.id);
+    }
+    this.saved.emit();
+  }
+
+  closeWizard(): void {
+    this.state.patch({ gridWizard: null });
+  }
+
   auditWarehouse(): void {
     if (this.warehouse()?.id) {
       this.openAudit.emit(this.warehouse()!.id);
@@ -479,12 +693,18 @@ export class InventoryWarehouseDrawerComponent {
       }
     }
     this.fieldErrors.set(fields);
-    this.errorText.set(mapped.message);
-    focusFirstInventoryField(fields, this.fieldFocusOrder);
-    this.toast.error(err);
+    if (Object.keys(fields).length) {
+      this.errorText.set('');
+      focusFirstInventoryField(fields, this.fieldFocusOrder);
+    } else {
+      this.errorText.set(mapped.message);
+    }
   }
 
   requestClose(): void {
-    this.state.patch({ drawer: null, id: null, edit: null, confirm: null, tab: null, bin: null, highlight: null });
+    this.state.patch({
+      drawer: null, id: null, edit: null, confirm: null, tab: null, bin: null, highlight: null,
+      gridWizard: null, gridBin: null, view: null, zone: null, rack: null,
+    });
   }
 }

@@ -2,6 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, injec
 import { CommonModule } from '@angular/common';
 import {
   ApiErrorResponse,
+  DetailItemComponent,
+  DetailListComponent,
   DrawerComponent,
   I18nService,
   SharpButtonComponent,
@@ -25,7 +27,6 @@ import {
   ConfirmLine,
   InventoryConfirmSummaryComponent,
 } from './inventory-confirm-summary.component';
-import { InventoryFieldErrorComponent } from './inventory-field-error.component';
 import { InventoryStepDef, InventoryStepperComponent } from './inventory-stepper.component';
 import { InventoryToastStackComponent } from './inventory-toast-stack.component';
 
@@ -36,6 +37,8 @@ import { InventoryToastStackComponent } from './inventory-toast-stack.component'
   imports: [
     CommonModule,
     DrawerComponent,
+    DetailListComponent,
+    DetailItemComponent,
     SharpButtonComponent,
     SharpInputComponent,
     SharpToggleComponent,
@@ -43,7 +46,6 @@ import { InventoryToastStackComponent } from './inventory-toast-stack.component'
     TranslatePipe,
     InventoryStepperComponent,
     InventoryConfirmSummaryComponent,
-    InventoryFieldErrorComponent,
     InventoryToastStackComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -248,7 +250,6 @@ export class InventoryStocktakeDrawerComponent {
           this.loading.set(false);
           this.lines.set([]);
           this.errorText.set(this.errors.text(err));
-          this.toast.error(err);
         },
       });
     };
@@ -569,14 +570,14 @@ export class InventoryStocktakeDrawerComponent {
       }
     }
     this.rowErrors.set(rowErrors);
+    const hasRowErrors = Object.keys(rowErrors).length > 0;
     if (context === 'count') {
-      this.countError.set(mapped.message);
+      this.countError.set(hasRowErrors ? '' : mapped.message);
     } else if (context === 'confirm') {
-      this.confirmError.set(mapped.message);
+      this.confirmError.set(hasRowErrors ? '' : mapped.message);
     } else {
-      this.bannerError.set(mapped.message);
+      this.bannerError.set(hasRowErrors ? '' : mapped.message);
     }
-    this.toast.error(err);
     if (err?.code === 'INV_STOCKTAKE_INVALID_STATE' || err?.code === 'ERR_VOUCHER_INVALID_STATE') {
       this.reloadAll();
     }
@@ -627,31 +628,28 @@ export class InventoryStocktakeDrawerComponent {
       fieldMatched = true;
     }
     this.rowErrors.set(rowErrors);
+    this.bannerError.set('');
     if (err?.code === 'SOD_VIOLATION') {
       this.confirmError.set(
         `${mapped.message} ${this.i18n.t('inventory.stocktake.sod.hint')}`,
       );
-      this.toast.error(err);
       return;
     }
     if (err?.code === 'ERR_PERIOD_CLOSED') {
-      this.bannerError.set(mapped.message);
       this.confirmError.set(mapped.message);
-      this.toast.error(err);
       return;
     }
     if (err?.code === 'INV_STOCKTAKE_INVALID_STATE' || err?.code === 'ERR_VOUCHER_INVALID_STATE') {
       this.bannerError.set(mapped.message);
-      this.toast.error(err);
+      this.confirmError.set('');
       this.reloadAll();
       return;
     }
     if (fieldMatched) {
-      this.toast.error(err);
+      this.confirmError.set('');
       return;
     }
     this.confirmError.set(mapped.message);
-    this.toast.error(err);
   }
 
   private rawParams(err: ApiErrorResponse): Record<string, unknown> {

@@ -74,7 +74,7 @@ export class RolesPage implements OnInit, OnDestroy {
   keyword = signal<string>('');
   filter = signal<RoleFilter>('all');
   page = signal<number>(0);
-  pageSize = signal<number>(20);
+  pageSize = signal<number>(100);
 
   readonly filterItems: ReadonlyArray<FilterItem<RoleFilter>> = [
     { id: 'all', labelKey: 'COMMON_ALL' },
@@ -110,7 +110,7 @@ export class RolesPage implements OnInit, OnDestroy {
   ngOnInit() {
     this.listState.bind('/settings/roles', (state) => this.applyState(state), {
       encoding: 'query',
-      defaults: { pageSize: 20 },
+      defaults: { pageSize: 100 },
     });
     this.load();
   }
