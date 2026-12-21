@@ -96,6 +96,10 @@ export interface LoginResult {
 export interface RefreshTokenData {
   access_token: string;
   expires_in: number;
+  /** Additive ADR-S13-009 rotation fields (present on the Rework 5 backend). */
+  refresh_token?: string;
+  refresh_expires_in?: number;
+  session_id?: string;
 }
 
 export interface SlugCheckData {

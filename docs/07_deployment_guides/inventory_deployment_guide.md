@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / phạm vi | DEPLOY-INV-001 / Sprint 13 (cập nhật monolith Sprint 22 — 2026-12-17) |
-| Trạng thái / phiên bản / cập nhật | Final (monolith) — QA TR-S22-001 1.3 PASS; PM REV-S22-001 1.1 PASS / **0.4** / 2026-12-19 (bổ sung mục 7 Rework 4 — QA `TR-S13-001` 7.0 Pass; giữ lịch sử 0.3) |
+| Trạng thái / phiên bản / cập nhật | Final (monolith) — QA TR-S22-001 1.3 PASS; PM REV-S22-001 1.1 PASS / **0.5** / 2026-12-19 (bổ sung mục 8 Rework 5 — migration `V12.13.0`, cấu hình bản đồ OSM/Leaflet/geocoder, phiên trượt/rotation, mặc định 100, CSP; đối soát `TR-S13-001` 8.0 §18 và retest 8.1; giữ lịch sử 0.4) |
 | Owner / reviewer | `sdlc-pm` / Reviewer độc lập `Pending` |
 | Đầu vào | `DES-DB-S13-001` 0.1 (7 migration) · `DES-ARCH-S13-001` 0.1 · `TR-S13-001` 1.1 (browser Blocked) · [ADR-S22-001…005](../sprints/sprint_22_modular_monolith/05_solutions/02_ADR-S22-001_supersede_plugin_microservice_to_modular_monolith.md) 1.0 · [DES-DB-S22-001](../sprints/sprint_22_modular_monolith/06_designs/db/01_DES-DB-S22-001_unified_schema_rls_legacy_migration.md) · [DES-ARCH-S22-001](../sprints/sprint_22_modular_monolith/06_designs/architecture/01_DES-ARCH-S22-001_modular_monolith_runtime.md) 1.0 |
 
@@ -112,3 +112,68 @@ Kiểm tra runtime (monolith): backend `/q/health/ready`, route `/apps/inventory
 - **Quyền & seed:** 15 permission hiệu lực (`inventory:warehouse:manage`, `sku:manage`, `stock:read`, `stocktake:manage`, `voucher:read`, `voucher:manage`, `voucher:post`, `voucher:approve`, `period:manage`, `reservation:manage`, `config:manage`, `audit:read`, `cost:view`, `export:run`, …); `inventory:stock:write` là legacy không hiệu lực; vai V1–V4 + NEG được QA tạo qua IAM REST (không SQL nghiêng quyền); production cấp quyền theo ma trận `CONF-S13-004` §1.4.
 - **Kiểm chứng triển khai:** backend build/package và web build lại; container healthy; `/q/health/ready` 200; `/` 200; `/modules/inventory/main.js` + `/i18n-inventory/{vi,en}.json` 200; backend test 39/0/0/0 trên PostgreSQL/Redis thật; QA full-flow Dual-Mode `TR-S13-001` 7.0 (20/20 AC P0 Pass, 0 Critical/High mở); chi tiết [TR-S13-001](../sprints/sprint_13_plugin_inventory/08_testing/01_TR-S13-001_inventory_acceptance.md) §15, [user guide 2.0](../06_user_guides/sprint_13_inventory_user_guide.md), [REV-S13-005](../sprints/sprint_13_plugin_inventory/09_review/05_REV-S13-005_inventory_rework4_gate.md) 1.0 (Owner-directed; khách hàng/reviewer độc lập Pending).
 - **Ghi chú vận hành:** các mục 1–6 phía trên giữ lịch sử Sprint 22/monolith; thay thế thuật ngữ plugin/container riêng bằng module in-process; không dùng migration `.down.sql` của plugin cũ — rollback theo backup + Flyway chuẩn; P1 Rework 4 (reservation UI, notification, workflow mở rộng, XLSX/camera/Ionic/offline) `Not Run` khung theo `CONF-S13-004` §4.3.
+
+---
+
+## 8. Cập nhật Rework 5 (2026-12-19 — migration `V12.13.0`, bản đồ OSM/Leaflet, lưới vị trí, phiên trượt/rotation, mặc định 100)
+
+> Nguồn thiết kế: `ADR-S13-008` (bản đồ/lưới/migration), `ADR-S13-009` (phiên), `ADR-S13-010` (shared UI), `DES-DB-S13-004`, `DES-API-S13-004`, `DES-UI-S13-003`; bằng chứng QA tại [TR-S13-001](../sprints/sprint_13_plugin_inventory/08_testing/01_TR-S13-001_inventory_acceptance.md) bản 8.0 (§18 Rework 5).
+
+### 8.1. Hạ tầng & migration
+
+- **Không thêm container/dịch vụ:** vẫn 4 container SME (`postgres-primary`, `redis`, `backend`, `web`); không Kafka/MongoDB/MinIO/Vault/registry/ClamAV.
+- **Flyway additive `V12.13.0`** (`src/backend/src/main/resources/db/migration/V12.13.0__inventory_feedback_columns.sql`, rank 80 sau `12.12.0` rank 79):
+  - `warehouses`: thêm cột nullable `latitude NUMERIC(9,6)`, `longitude NUMERIC(9,6)`, `address VARCHAR(512)` (check miền tọa độ/cặp tọa độ/độ dài địa chỉ).
+  - `warehouse_racks`: thêm `grid_row INT` nullable + unique index từng phần `uq_rack_grid_row (tenant_id, zone_id, grid_row) WHERE grid_row IS NOT NULL`.
+  - `warehouse_bins`: thêm `grid_row`, `grid_col`, `grid_level INT` nullable + check ≥1 + unique từng phần `uq_bin_grid_slot` + `idx_bin_grid_zone`.
+  - Idempotent (`IF NOT EXISTS`/DO block), không sửa migration cũ, không drop/đổi tên cột/bảng, không reset dữ liệu; dữ liệu cũ có `grid_* NULL` vẫn đọc/hiển thị bình thường (fallback danh sách legacy). Backup trước nâng cấp theo khuyến nghị chung (`npm run sme:backup`).
+- Kiểm tra sau nâng cấp: Flyway `12.13.0` success; `GET /q/health/ready` 200; 4 container healthy; số dòng `warehouses`/`warehouse_racks`/`warehouse_bins` giữ nguyên so với trước migration; cột/index mới hiện diện.
+- Rollback: `V12.13.0` chỉ thêm cột/index nullable nên có thể giữ dữ liệu khi quay lui artifact cũ (cột thừa bị bỏ qua); ưu tiên khôi phục backup + Flyway chuẩn; không xóa bảng `flyway_schema_history`.
+
+### 8.2. Cấu hình mới (biến môi trường → property)
+
+| Biến môi trường | Property | Mặc định | Ý nghĩa |
+| :--- | :--- | :--- | :--- |
+| `INVENTORY_MAP_TILE_URL_TEMPLATE` | `openerp.inventory.map.tile-url-template` | `https://tile.openstreetmap.org/{z}/{x}/{y}.png` | URL tile bản đồ OSM (có `{z}/{x}/{y}`) |
+| `INVENTORY_MAP_TILE_ATTRIBUTION` | `openerp.inventory.map.tile-attribution` | `© OpenStreetMap contributors` | Chuỗi attribution hiển thị trên bản đồ (bắt buộc giữ theo điều kiện OSM) |
+| `INVENTORY_MAP_TILE_ATTRIBUTION_URL` | `openerp.inventory.map.tile-attribution-url` | `https://www.openstreetmap.org/copyright` | Link bản quyền OSM |
+| `INVENTORY_MAP_MAX_ZOOM` | `openerp.inventory.map.max-zoom` | `19` | Zoom tối đa |
+| `INVENTORY_MAP_GEOCODER_URL` | `openerp.inventory.map.geocoder-url` | `https://nominatim.openstreetmap.org/search` | Endpoint tìm địa chỉ thủ công (Nominatim, không autocomplete) |
+| `INVENTORY_MAP_GEOCODER_ENABLED` | `openerp.inventory.map.geocoder-enabled` | `true` | Bật/tắt nút tìm vị trí theo địa chỉ |
+| `INVENTORY_BULK_LOCATION_IDEMPOTENCY_TTL_SECONDS` | `inventory.bulk-location.idempotency-ttl-seconds` | `86400` | TTL Redis khóa idempotency bulk tạo khu/kệ/ô |
+| `AUTH_ACCESS_TOKEN_TTL_SECONDS` | `openerp.auth.access-token-ttl-seconds` | `900` | Hạn access token (15 phút; không đổi hành vi cũ) |
+| `AUTH_REFRESH_IDLE_TTL_SECONDS` | `openerp.auth.refresh-idle-ttl-seconds` | `28800` | Thời gian idle trượt tối đa của phiên (8 giờ, gia hạn khi có refresh) |
+| `AUTH_REFRESH_ABSOLUTE_TTL_SECONDS` | `openerp.auth.refresh-absolute-ttl-seconds` | `604800` | Thời gian sống tuyệt đối tối đa của phiên (7 ngày, không gia hạn) |
+| `AUTH_REFRESH_ROTATION_GRACE_SECONDS` | `openerp.auth.refresh-rotation-grace-seconds` | `15` | Cửa sổ chấp nhận replay refresh token cũ ngay sau khi xoay vòng |
+
+- Client gọi `GET /api/v1/inventory/workspace/map-config` (quyền `inventory:warehouse:read`) để nhận cấu hình tile/geocoder; backend không trả API key (OSM/Nominatim công khai). Geocoder gọi trực tiếp từ trình duyệt bằng `HttpBackend` (không gửi Bearer/tenant ra dịch vụ ngoài), timeout 8s, cooldown 1s, tối đa 5 kết quả, không lưu lịch sử tìm kiếm.
+- **Mạng ra ngoài (nếu dùng OSM mặc định):** trình duyệt người dùng cần truy cập `tile.openstreetmap.org` (ảnh tile) và `nominatim.openstreetmap.org` (chỉ khi người dùng bấm tìm địa chỉ). Dùng Nominatim public tuân thủ chính sách OSM (không autocomplete, có User-Agent/Referer trình duyệt); khi triển khai production nên cấu hình tile/geocoder nội bộ hoặc nhà cung cấp có SLA qua 2 biến `INVENTORY_MAP_TILE_URL_TEMPLATE`/`INVENTORY_MAP_GEOCODER_URL` + attribution tương ứng. Nếu bị chặn mạng: bản đồ hiển thị banner offline/retry, người dùng vẫn nhập tay `latitude`/`longitude`/`address` và lưu bình thường.
+- **CSP (khi bật ở reverse proxy):** baseline nginx hiện chưa bật CSP (ghi nhận rủi ro R5). Nếu bật, thêm `img-src 'self' data: https://tile.openstreetmap.org` (hoặc host tile đã cấu hình) và `connect-src 'self' https://nominatim.openstreetmap.org` (hoặc host geocoder đã cấu hình) ngoài các nguồn same-origin hiện có; Leaflet 1.9.4 + CSS được bundle same-origin trong `/modules/inventory/main.js` (không CDN), kích thước raw ~1,17 MB (budget riêng inventory-plugin đã nâng warning 2 MB/error 2,5 MB trong `angular.json`).
+
+### 8.3. Phiên đăng nhập (Redis)
+
+- Access token vẫn 15 phút (`expires_in=900` cấu hình). Refresh token mới: phiên có `lastActiveAt` (trượt, idle 8h), `absoluteExpiresAt` (7 ngày tuyệt đối), `currentRefreshJti`, `previousRefreshJti`, `rotatedAt`, `generation`; TTL Redis = `min(idle còn lại, thời gian còn lại tới absolute)`. Mỗi lần refresh xoay vòng refresh token; token cũ trong grace 15s trả lại cặp token hiện hành (không xoay thêm); token cũ ngoài grace bị coi là reuse → xóa phiên + 401. Logout xóa phiên + blacklist access `jti`.
+- API `/api/v1/auth/refresh` additive: trả thêm `refresh_token`, `refresh_expires_in`, `session_id` (giữ `access_token`, `expires_in`); frontend shared `SessionRefreshService` single-flight + Web Locks lưu token mới, retry request 401 đúng 1 lần; refresh thất bại → xóa storage + chuyển `/login?expired=true` một lần.
+- **Vận hành Redis:** trạng thái rotation/sliding nằm trong Redis; nếu Redis bị xóa/flush, người dùng phải đăng nhập lại (refresh trả 401) — dự kiến trước khi bảo trì Redis. Không nới TTL access token 15m; muốn giảm tần suất thoát phiên điều chỉnh 3 biến `AUTH_REFRESH_*` theo chính sách bảo mật (khuyến nghị giữ mặc định 8h/7d/15s).
+
+### 8.4. Kiểm chứng triển khai Rework 5
+
+```bash
+# Build backend (module lib + artifact) và web/mobile/inventory UI
+mvn -f plugins/pom.xml -DskipTests install
+mvn -f src/backend/pom.xml -DskipTests package
+npm run inventory:ui:build
+npm run web:build
+npm run mobile:build
+# Chỉ recreate dịch vụ cần thiết khi dùng docker compose (không reset volume)
+docker compose build backend web
+docker compose up -d backend web
+# Kiểm tra
+curl -fsS http://localhost:8088/q/health/ready
+curl -sS -o /dev/null -w '%{http_code}\n' http://localhost:8080/modules/inventory/main.js
+# DB: Flyway 12.13.0 success; cột/index mới; map-config yêu cầu token (401 nếu không token)
+```
+
+- UI mặc định **100 bản ghi/trang** (options `[20,50,100,200]`, đồng bộ URL; backend API vẫn mặc định 20/MAX 200 — không cấu hình lại backend theo 100). Rule chuẩn tại `.agents/rules/ui_ux_standards.md` và `AGENTS.md` (Data View & Sticky Scroll Table).
+- Ảnh hưởng dung lượng: bundle inventory tăng do Leaflet (raw ~1,17 MB; `main.js` md5 QA đối chiếu serve==local); các module khác không tăng budget.
+- Kiểm chứng thực tế Rework 5 (migration, build, test backend PG/Redis thật, QA Dual-Mode Desktop 1440×1000 + Mobile 390×844): xem [TR-S13-001](../sprints/sprint_13_plugin_inventory/08_testing/01_TR-S13-001_inventory_acceptance.md) bản 8.0, [01_HANDOFF-S13-REWORK5-BE/DEV](../sprints/sprint_13_plugin_inventory/07_items/) và [REV-S13-006](../sprints/sprint_13_plugin_inventory/09_review/06_REV-S13-006_inventory_rework5_gate.md) 1.0 (Owner-directed; khách hàng/reviewer độc lập Pending).

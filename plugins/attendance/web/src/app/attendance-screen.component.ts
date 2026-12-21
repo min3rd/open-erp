@@ -671,7 +671,7 @@ export class AttendanceScreenComponent implements OnInit {
       return true;
     });
   });
-  readonly pageSizeOptions = [10, 20, 50, 100];
+  readonly pageSizeOptions = [20, 50, 100, 200];
   readonly adminLogsPaged = computed(() =>
     this.slicePage(this.tableSort.sortRows('logs', this.filteredLogs()), this.adminLogsPage(), this.adminLogsSize())
   );

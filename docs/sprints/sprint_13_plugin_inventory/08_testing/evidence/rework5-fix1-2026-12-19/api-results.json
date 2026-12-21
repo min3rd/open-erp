@@ -1,0 +1,459 @@
+{
+ "startedAt": "2026-12-19T14:02:43.234Z",
+ "checks": [
+  {
+   "id": "AC03-API-01",
+   "ac": "AC-S13-005-03",
+   "desc": "GET map-config (V2 warehouse:read) 200 Single INV_MAP_CONFIG_SUCCESS with config fields",
+   "expected": "200 + tile_url_template/tile_attribution/tile_attribution_url/max_zoom/geocoder_enabled/geocoder_url",
+   "actual": "200 INV_MAP_CONFIG_SUCCESS keys=tile_url_template,tile_attribution,tile_attribution_url,max_zoom,geocoder_url,geocoder_enabled",
+   "status": "Pass"
+  },
+  {
+   "id": "AC03-API-02",
+   "ac": "AC-S13-005-03",
+   "desc": "map-config permission: V1 (warehouse:read) 200, NEG 403 i18n code",
+   "expected": "V1 200, NEG 403 IAM_PERMISSION_DENIED_FUNCTIONAL",
+   "actual": "V1=200 INV_MAP_CONFIG_SUCCESS; NEG=403 IAM_PERMISSION_DENIED_FUNCTIONAL",
+   "status": "Pass"
+  },
+  {
+   "id": "AC03-API-03",
+   "ac": "AC-S13-005-03",
+   "desc": "POST /warehouses with latitude/longitude/address persists and returns additive fields",
+   "expected": "201 INV_WAREHOUSE_CREATED; latitude=21.027764 longitude=105.83416 address=\"Số 1 Đại Cồ Việt, Hà Nội\"",
+   "actual": "201 INV_WAREHOUSE_CREATED; id=5a25aa19-9022-4911-a99d-9eb4258b68c7; lat=21.027764 lng=105.83416 addr=Số 1 Đại Cồ Việt, Hà Nội",
+   "status": "Pass"
+  },
+  {
+   "id": "AC03-API-04",
+   "ac": "AC-S13-005-03",
+   "desc": "GET /warehouses/{id} after create returns persisted coordinates/address",
+   "expected": "200; same latitude/longitude/address",
+   "actual": "200 INV_WAREHOUSE_GET_SUCCESS; lat=21.027764 lng=105.83416 addr=Số 1 Đại Cồ Việt, Hà Nội",
+   "status": "Pass"
+  },
+  {
+   "id": "AC03-API-05",
+   "ac": "AC-S13-005-03",
+   "desc": "POST warehouse with latitude only -> 400 INV_COORDINATES_PAIR_REQUIRED field longitude params.missing",
+   "expected": "400 INV_COORDINATES_PAIR_REQUIRED; field=longitude; params.missing=longitude",
+   "actual": "400 INV_COORDINATES_PAIR_REQUIRED; field=longitude; missing=longitude",
+   "status": "Pass"
+  },
+  {
+   "id": "AC03-API-06",
+   "ac": "AC-S13-005-03",
+   "desc": "POST warehouse address-only -> 400 INV_COORDINATES_PAIR_REQUIRED field address params.missing=latitude,longitude",
+   "expected": "400 INV_COORDINATES_PAIR_REQUIRED; field=address; params.missing=latitude,longitude",
+   "actual": "400 INV_COORDINATES_PAIR_REQUIRED; field=address; missing=latitude,longitude",
+   "status": "Pass"
+  },
+  {
+   "id": "AC03-API-07",
+   "ac": "AC-S13-005-03",
+   "desc": "POST warehouse latitude 95 -> 400 INV_COORDINATES_OUT_OF_RANGE field latitude params min/max/value",
+   "expected": "400 INV_COORDINATES_OUT_OF_RANGE; field=latitude; params.min=-90 params.max=90",
+   "actual": "400 INV_COORDINATES_OUT_OF_RANGE; field=latitude; params={\"min\":-90,\"max\":90,\"value\":\"95\"}",
+   "status": "Pass"
+  },
+  {
+   "id": "AC03-API-08",
+   "ac": "AC-S13-005-03",
+   "desc": "POST warehouse address 513 chars -> 400 INV_ADDRESS_TOO_LONG field address params.max=512",
+   "expected": "400 INV_ADDRESS_TOO_LONG; field=address; params.max=512",
+   "actual": "400 INV_ADDRESS_TOO_LONG; field=address; max=512",
+   "status": "Pass"
+  },
+  {
+   "id": "AC03-API-09",
+   "ac": "AC-S13-005-03",
+   "desc": "Invalid location payloads create no warehouse record (only valid QA5-MAP-*A exists)",
+   "expected": "search returns only 1 record (code ending A)",
+   "actual": "total=1; codes=QA5-MAP-964020A",
+   "status": "Pass"
+  },
+  {
+   "id": "AC03-API-10",
+   "ac": "AC-S13-005-03",
+   "desc": "PUT /warehouses/{id} updates coordinates/address; GET reflects new values",
+   "expected": "200 INV_WAREHOUSE_UPDATED; lat=10.75 lng=106.75 addr=\"Số 2 Lê Lợi, TP.HCM\"",
+   "actual": "200 INV_WAREHOUSE_UPDATED; lat=10.75 lng=106.75 addr=Số 2 Lê Lợi, TP.HCM",
+   "status": "Pass"
+  },
+  {
+   "id": "AC03-API-11",
+   "ac": "AC-S13-005-03",
+   "desc": "Warehouse CREATE/UPDATE audit before_data/after_data include latitude/longitude/address keys",
+   "expected": "audit events WAREHOUSE CREATE + UPDATE; UPDATE before/after contain latitude,longitude,address",
+   "actual": "auditTotal=2 actions=UPDATE,CREATE hasLocKeys=true afterSample={\"name\":\"Kho QA5 bản đồ API (sửa)\",\"address\":\"Số 2 Lê Lợi, TP.HCM\",\"name_en\":\"QA5 map API warehouse\",\"latitude\":\"10.750000\",\"branch_id\":\"47b",
+   "status": "Pass"
+  },
+  {
+   "id": "AC03-API-12",
+   "ac": "AC-S13-005-03",
+   "desc": "PUT clear_location=true with coordinates -> 400 INV_VALIDATION_REQUIRED field clear_location params.conflict=coordinates",
+   "expected": "400 INV_VALIDATION_REQUIRED; field=clear_location; params.conflict=coordinates",
+   "actual": "400 INV_VALIDATION_REQUIRED; field=clear_location; conflict=coordinates",
+   "status": "Pass"
+  },
+  {
+   "id": "AC03-API-13",
+   "ac": "AC-S13-005-03",
+   "desc": "PUT clear_location=true clears all three fields; GET omits lat/lng/address",
+   "expected": "200 INV_WAREHOUSE_UPDATED; latitude/longitude/address absent (null)",
+   "actual": "200 INV_WAREHOUSE_UPDATED; lat=undefined lng=undefined addr=undefined keys=none",
+   "status": "Pass"
+  },
+  {
+   "id": "AC03-API-14",
+   "ac": "AC-S13-005-03",
+   "desc": "V4 (warehouse:read only) direct PUT warehouse -> 403 i18n, no data change",
+   "expected": "403 IAM_PERMISSION_DENIED_FUNCTIONAL; name unchanged",
+   "actual": "403 IAM_PERMISSION_DENIED_FUNCTIONAL; name=Kho QA5 bản đồ API (sửa)",
+   "status": "Pass"
+  },
+  {
+   "id": "AC04-API-00",
+   "ac": "AC-S13-005-04",
+   "desc": "Create dedicated FULL_TREE warehouse for grid API/UI tests",
+   "expected": "201 INV_WAREHOUSE_CREATED",
+   "actual": "201 INV_WAREHOUSE_CREATED id=b2fab7b0-982f-457f-a33e-059fab339e06",
+   "status": "Pass"
+  },
+  {
+   "id": "AC04-API-01",
+   "ac": "AC-S13-005-04",
+   "desc": "POST bulk locations creates zone+2 racks+4 bins (201 INV_LOCATION_BULK_CREATED, all-or-nothing)",
+   "expected": "201 INV_LOCATION_BULK_CREATED; racks_created=2 bins_created=4; zone.id set",
+   "actual": "201 INV_LOCATION_BULK_CREATED; racks_created=2 bins_created=4 zone=4e152ef4-3c3a-4457-8634-d5394d90aae5",
+   "status": "Pass"
+  },
+  {
+   "id": "AC04-API-02",
+   "ac": "AC-S13-005-04",
+   "desc": "Replay same idempotency_key+payload returns 200 same code/data without duplicating records",
+   "expected": "200 INV_LOCATION_BULK_CREATED; same zone id; zones=1 racks=2 bins=4",
+   "actual": "200 INV_LOCATION_BULK_CREATED; zoneSame=true; zones=1 racks=2 bins=4",
+   "status": "Pass"
+  },
+  {
+   "id": "AC04-API-03",
+   "ac": "AC-S13-005-04",
+   "desc": "GET bins returns grid fields + zone_name/rack_name/is_active; GET racks returns grid_row/sort_order",
+   "expected": "bins include grid_row/grid_col/zone_name/rack_name/is_active; racks include grid_row/sort_order",
+   "actual": "bin0={\"code\":\"QA5-B1\",\"grid_row\":1,\"grid_col\":1,\"zone_name\":\"Khu QA5 API\",\"rack_name\":\"Kệ QA5 1\",\"is_active\":true}; rack0={\"code\":\"QA5-R1\",\"grid_row\":1,\"sort_order\":0,\"hasSortOrder\":true}",
+   "status": "Pass"
+  },
+  {
+   "id": "AC04-API-04",
+   "ac": "AC-S13-005-04",
+   "desc": "Legacy bins (QA4-W2 pre-migration, grid NULL) remain listed and readable",
+   "expected": "QA4-W2 bins >=2, codes QA4-B1/QA4-B2, no grid_row/grid_col values",
+   "actual": "200 total=2 codes=QA4-B1,QA4-B2 grid=null/null,null/null",
+   "status": "Pass"
+  },
+  {
+   "id": "AC04-API-05",
+   "ac": "AC-S13-005-04",
+   "desc": "Same idempotency_key with different payload -> 409 INV_IDEMPOTENCY_CONFLICT params.idempotency_key",
+   "expected": "409 INV_IDEMPOTENCY_CONFLICT",
+   "actual": "409 INV_IDEMPOTENCY_CONFLICT",
+   "status": "Pass"
+  },
+  {
+   "id": "AC04-API-06",
+   "ac": "AC-S13-005-04",
+   "desc": "Bulk duplicate rack code -> 409 INV_RACK_CODE_EXISTS params.code, no new rack",
+   "expected": "409 INV_RACK_CODE_EXISTS; params.code=QA5-R1",
+   "actual": "409 INV_RACK_CODE_EXISTS; field=racks[0].code; code=QA5-R1",
+   "status": "Pass"
+  },
+  {
+   "id": "AC04-API-07",
+   "ac": "AC-S13-005-04",
+   "desc": "Bulk duplicate grid slot (row1,col1) -> 409 INV_LOCATION_GRID_POSITION_DUPLICATE",
+   "expected": "409 INV_LOCATION_GRID_POSITION_DUPLICATE; params grid_row=1 grid_col=1",
+   "actual": "409 INV_LOCATION_GRID_POSITION_DUPLICATE; params={\"grid_row\":1,\"grid_col\":1,\"grid_level\":null,\"zone_code\":\"QA5-ZAPI-964020\"}",
+   "status": "Pass"
+  },
+  {
+   "id": "AC04-API-08",
+   "ac": "AC-S13-005-04",
+   "desc": "Bulk validation returns field-path errors (zone.code, zone.name, bins[0].grid_col/grid_row) and creates nothing",
+   "expected": "400 with errors fields incl zone.code, zone.name, bins[0].grid_*; zones still 1",
+   "actual": "400 INV_VALIDATION_REQUIRED; fields=zone.code,zone.name,bins[0].grid_col; errors=3; zones=1",
+   "status": "Pass"
+  },
+  {
+   "id": "AC04-API-09",
+   "ac": "AC-S13-005-04",
+   "desc": "Bulk over limit (101 racks) -> 400 INV_LOCATION_BULK_LIMIT_EXCEEDED params max_racks=100/max_bins=2000",
+   "expected": "400 INV_LOCATION_BULK_LIMIT_EXCEEDED; field racks; params max_racks=100 max_bins=2000",
+   "actual": "400 INV_LOCATION_BULK_LIMIT_EXCEEDED; field=racks; params={\"max_racks\":100,\"max_bins\":2000,\"value\":101}",
+   "status": "Pass"
+  },
+  {
+   "id": "AC04-API-10",
+   "ac": "AC-S13-005-04",
+   "desc": "V4 (no warehouse:manage) direct bulk -> 403 IAM_PERMISSION_DENIED_FUNCTIONAL",
+   "expected": "403 IAM_PERMISSION_DENIED_FUNCTIONAL",
+   "actual": "403 IAM_PERMISSION_DENIED_FUNCTIONAL",
+   "status": "Pass"
+  },
+  {
+   "id": "AC04-API-11",
+   "ac": "AC-S13-005-04",
+   "desc": "Bulk to unknown warehouse -> 404 INV_WAREHOUSE_NOT_FOUND",
+   "expected": "404 INV_WAREHOUSE_NOT_FOUND",
+   "actual": "404 INV_WAREHOUSE_NOT_FOUND",
+   "status": "Pass"
+  },
+  {
+   "id": "AC04-API-12",
+   "ac": "AC-S13-005-04",
+   "desc": "POST /warehouses/{id}/zones accepts JSON body (code/name/sort_order) -> 201 INV_ZONE_CREATED",
+   "expected": "201 INV_ZONE_CREATED; code/name/sort_order persisted",
+   "actual": "201 INV_ZONE_CREATED; code=QA5-ZJSON-964020 name=Khu JSON body sort=5",
+   "status": "Pass"
+  },
+  {
+   "id": "AC07-API-01",
+   "ac": "AC-S13-005-07",
+   "desc": "Backend default page size still 20 when size omitted (no hardcoded 100); envelope items/page/size/total_items/total_pages",
+   "expected": "200; size=20; items=20; total_items>=114; total_pages=ceil(total/20); keys exact",
+   "actual": "200 INV_SKU_LIST_SUCCESS; size=20 items=20 total=114 total_pages=6 keys=items,page,size,total_items,total_pages",
+   "status": "Pass"
+  },
+  {
+   "id": "AC07-API-02",
+   "ac": "AC-S13-005-07",
+   "desc": "Explicit size=100 page0 returns 100 rows; page1 returns remainder; total_pages=2",
+   "expected": "page0 items=100, page1 items=total-100, total_pages=2",
+   "actual": "p0 items=100 p1 items=14 total=114 pages=2",
+   "status": "Pass"
+  },
+  {
+   "id": "AC07-API-03",
+   "ac": "AC-S13-005-07",
+   "desc": "size above MAX (500) clamped to 200 (API takes size dynamically, never silent truncation)",
+   "expected": "size=200; items=total (114); total_pages=1",
+   "actual": "size=200 items=114 total=114 pages=1",
+   "status": "Pass"
+  },
+  {
+   "id": "AC07-API-04",
+   "ac": "AC-S13-005-07",
+   "desc": "Inventory audit API supports default 20 and explicit size=100 (449 rows -> 5 pages)",
+   "expected": "default size=20; size=100 items=100 total_pages>=5",
+   "actual": "default size=20 items=20; 100 items=100 pages=7 total=653",
+   "status": "Pass"
+  },
+  {
+   "id": "AC08-API-01",
+   "ac": "AC-S13-005-08",
+   "desc": "StockBalanceDto additive names: warehouse_name, bin_name, sku_name",
+   "expected": "non-empty warehouse_name/bin_name/sku_name alongside codes",
+   "actual": "QA4-RT1-STK-80Y4V/Kho QA4 RT1 Stocktake 80Y4V | B1/Ô RT1 B1 | QA4-SKU-NONE/Hàng QA4 không lô",
+   "status": "Pass"
+  },
+  {
+   "id": "AC08-API-02",
+   "ac": "AC-S13-005-08",
+   "desc": "StockCardEntryDto adds sku_code/sku_name/warehouse_code/warehouse_name/bin_code/bin_name/lot_no",
+   "expected": "names present alongside codes",
+   "actual": "{\"sku\":\"QA4-SKU-LOT\",\"sku_name\":\"Hàng QA4 theo lô/HSD\",\"wh\":\"QA4-W1\",\"wh_name\":\"Kho QA4 W1 (NONE)\",\"lot\":\"QA4-LOT-01\"}",
+   "status": "Pass"
+  },
+  {
+   "id": "AC08-API-03",
+   "ac": "AC-S13-005-08",
+   "desc": "AgingRowDto includes sku_code + sku_name",
+   "expected": "sku_name non-empty for seeded SKU",
+   "actual": "QA4-SKU-NONE/Hàng QA4 không lô",
+   "status": "Pass"
+  },
+  {
+   "id": "AC08-API-04",
+   "ac": "AC-S13-005-08",
+   "desc": "Voucher/transfer/stocktake DTOs include warehouse names",
+   "expected": "warehouse name fields non-empty",
+   "actual": "receipt=QA4-W1/Kho QA4 W1 (NONE); issue=QA4-W2/Kho QA4 W2 (FULL_TREE); transfer=QA4-W1/Kho QA4 W1 (NONE)->QA4-W2/Kho QA4 W2 (FULL_TREE); stocktake=QA4-RT1-STK-80Y4V/Kho QA4 RT1 Stocktake 80Y4V",
+   "status": "Pass"
+  },
+  {
+   "id": "AC08-API-05",
+   "ac": "AC-S13-005-08",
+   "desc": "Lot list includes sku_code + sku_name; no raw UUID in display fields",
+   "expected": "sku_name present",
+   "actual": "QA4-SKU-LOT/Hàng QA4 theo lô/HSD",
+   "status": "Pass"
+  },
+  {
+   "id": "AC08-API-06",
+   "ac": "AC-S13-005-08",
+   "desc": "TransferDiscrepancyDto includes sku_name",
+   "expected": "sku_code + sku_name present",
+   "actual": "QA4-SKU-NONE/Hàng QA4 không lô",
+   "status": "Pass"
+  },
+  {
+   "id": "AC10-API-01",
+   "ac": "AC-S13-005-10",
+   "desc": "Login issues access TTL 900s + refresh token gen=1 absolute 7d; response additive refresh_token/session_id",
+   "expected": "access exp-iat=900; refresh exp-iat=604800; gen=1; expires_in=900; refresh_token/session_id present",
+   "actual": "accessTtl=900 refreshTtl=604800 gen=1 expires_in=900 hasRt=true hasSid=true",
+   "status": "Pass"
+  },
+  {
+   "id": "AC10-API-02",
+   "ac": "AC-S13-005-10",
+   "desc": "POST /auth/refresh rotates access+refresh token (gen 1->2), keeps absolute deadline, returns refresh_expires_in/session_id",
+   "expected": "200 AUTH_TOKEN_REFRESH_SUCCESS; new access_token != old; new refresh_token != old; gen=2; exp same as gen1; refresh_expires_in>0",
+   "actual": "200 AUTH_TOKEN_REFRESH_SUCCESS; atNew=true rtNew=true gen=2 absSame=true expIn=900 refExpIn=604797 sidSame=true",
+   "status": "Pass"
+  },
+  {
+   "id": "AC10-API-03",
+   "ac": "AC-S13-005-10",
+   "desc": "Redis sliding: refresh resets idle TTL to 8h (not decayed by 2.1s sleep) while absoluteExpiresAt unchanged; generation=2, previousRefreshJti recorded",
+   "expected": "ttlAfter near 28800000ms (decay <1000ms despite 2100ms sleep); absoluteExpiresAt same; generation=2; previousRefreshJti set; lastActiveAt advanced",
+   "actual": "ttlBefore=28799758ms ttlAfter=28799670ms decay=88ms sleep=2100ms absSame=true gen=2 prevJti=true createdSame=true lastActiveAdvanced=true",
+   "status": "Pass"
+  },
+  {
+   "id": "AC10-API-04",
+   "ac": "AC-S13-005-10",
+   "desc": "Replay previous refresh token within 15s grace -> 200 current pair, no extra rotation (gen stays 2)",
+   "expected": "200 AUTH_TOKEN_REFRESH_SUCCESS; refresh_token == current rt2; gen still 2",
+   "actual": "200 AUTH_TOKEN_REFRESH_SUCCESS; sameRefresh=true gen=2",
+   "status": "Pass"
+  },
+  {
+   "id": "AC10-API-05",
+   "ac": "AC-S13-005-10",
+   "desc": "Second refresh using rotated token succeeds (gen 2->3), proving client can keep sliding",
+   "expected": "200 AUTH_TOKEN_REFRESH_SUCCESS; gen=3; new refresh_token",
+   "actual": "200 AUTH_TOKEN_REFRESH_SUCCESS; gen=3 rtChanged=true",
+   "status": "Pass"
+  },
+  {
+   "id": "AC10-API-06",
+   "ac": "AC-S13-005-10",
+   "desc": "Malformed/invalid refresh token -> 401 AUTH_REFRESH_TOKEN_INVALID_OR_REVOKED (no reason leak)",
+   "expected": "401 AUTH_REFRESH_TOKEN_INVALID_OR_REVOKED",
+   "actual": "401 AUTH_REFRESH_TOKEN_INVALID_OR_REVOKED",
+   "status": "Pass"
+  },
+  {
+   "id": "AC10-API-07",
+   "ac": "AC-S13-005-10",
+   "desc": "Blank refresh token keeps bean validation -> 400 VALIDATION_FAILED field refresh_token",
+   "expected": "400 VALIDATION_FAILED; field=refresh_token",
+   "actual": "400 VALIDATION_FAILED; field=refresh_token",
+   "status": "Pass"
+  },
+  {
+   "id": "AC10-API-08",
+   "ac": "AC-S13-005-10",
+   "desc": "Reuse of old refresh token after grace -> 401 and session revoked in Redis",
+   "expected": "401 AUTH_REFRESH_TOKEN_INVALID_OR_REVOKED; Redis session key deleted",
+   "actual": "401 AUTH_REFRESH_TOKEN_INVALID_OR_REVOKED; sessionExists=false",
+   "status": "Pass"
+  },
+  {
+   "id": "AC10-API-09",
+   "ac": "AC-S13-005-10",
+   "desc": "After reuse revocation current refresh token also rejected (session fully cleared)",
+   "expected": "401 AUTH_REFRESH_TOKEN_INVALID_OR_REVOKED",
+   "actual": "401 AUTH_REFRESH_TOKEN_INVALID_OR_REVOKED",
+   "status": "Pass"
+  },
+  {
+   "id": "AC10-API-10",
+   "ac": "AC-S13-005-10",
+   "desc": "Logout revokes session (refresh -> 401), deletes Redis session and writes blacklist entry for access jti",
+   "expected": "logout 200 AUTH_LOGOUT_SUCCESS; refresh 401; session key gone; blacklist:token:<jti> exists with TTL>0",
+   "actual": "logout=200 AUTH_LOGOUT_SUCCESS; refresh=401 AUTH_REFRESH_TOKEN_INVALID_OR_REVOKED; sessionExists=false; blacklistTtl=899s; inventoryWithOldAccess=200",
+   "status": "Pass"
+  }
+ ],
+ "data": {
+  "mapConfig": {
+   "tile_url_template": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+   "tile_attribution": "© OpenStreetMap contributors",
+   "tile_attribution_url": "https://www.openstreetmap.org/copyright",
+   "max_zoom": 19,
+   "geocoder_url": "https://nominatim.openstreetmap.org/search",
+   "geocoder_enabled": true
+  },
+  "warehouseApi": {
+   "id": "5a25aa19-9022-4911-a99d-9eb4258b68c7",
+   "code": "QA5-MAP-964020A"
+  },
+  "gridWarehouse": {
+   "id": "b2fab7b0-982f-457f-a33e-059fab339e06",
+   "code": "QA5-GRID-964020"
+  },
+  "gridApi": {
+   "warehouseId": "b2fab7b0-982f-457f-a33e-059fab339e06",
+   "zoneId": "4e152ef4-3c3a-4457-8634-d5394d90aae5",
+   "zoneCode": "QA5-ZAPI-964020",
+   "racks": [
+    {
+     "id": "05effb87-0c4d-4d68-963b-f02177ec88e7",
+     "zone_id": "4e152ef4-3c3a-4457-8634-d5394d90aae5",
+     "code": "QA5-R1",
+     "name": "Kệ QA5 1",
+     "sort_order": 0,
+     "grid_row": 1
+    },
+    {
+     "id": "99b16676-63f8-4e87-85ed-744a6321a06a",
+     "zone_id": "4e152ef4-3c3a-4457-8634-d5394d90aae5",
+     "code": "QA5-R2",
+     "name": "Kệ QA5 2",
+     "sort_order": 0,
+     "grid_row": 2
+    }
+   ]
+  },
+  "backendTests": {
+   "inventory": {
+    "log": ".tmp/s13-rework5-be-inventory-final.log",
+    "tests": 49,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+   },
+   "authExisting": {
+    "log": ".tmp/s13-rework5-be-auth-existing2.log",
+    "tests": 27,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+   },
+   "authSession": {
+    "log": ".tmp/s13-rework5-be-auth-session2.log",
+    "tests": 9,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "note": "surefire reports 14:52 show AuthSessionRotationTest 8 + AuthSessionAbsoluteExpiryTest 1, 0 failures"
+   }
+  }
+ },
+ "observations": [
+  {
+   "id": "OBS-10-LOGOUT-ACCESS",
+   "note": "Logout deletes Redis session + writes blacklist:token:<jti> (TTL 899s) + rejects refresh; existing access token still accepted by inventory API (200) until expiry because global TenantGucFilter/AccessTokenVerifier does not consult blacklist (pre-existing; AccountResource does). Session/refresh revocation passed; not a Rework 5 regression."
+  }
+ ],
+ "finishedAt": "2026-12-19T14:03:06.539Z",
+ "summary": {
+  "total": 47,
+  "pass": 47,
+  "fail": 0,
+  "notRun": 0
+ }
+}

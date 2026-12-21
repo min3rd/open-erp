@@ -61,6 +61,13 @@ export class SectionNavComponent {
    * the inline start (left rail), `end` for a right-hand rail.
    */
   flyoutAlign = input<'start' | 'end'>('start');
+  /**
+   * Prefix used when the same menu is rendered a second time (e.g. the mobile
+   * off-canvas panel) so every rendered element keeps a unique stable id.
+   */
+  idPrefix = input<string>('');
+  /** Hide the menu header (title + collapse action) — mobile off-canvas panel. */
+  hideHeader = input<boolean>(false);
 
   /** Emitted by the collapse action in the menu header. */
   toggleCollapse = output<void>();
@@ -73,6 +80,33 @@ export class SectionNavComponent {
 
   /** Icon size: the collapsed rail shows a single, slightly larger icon. */
   readonly iconSize = computed(() => this.collapsed() ? SizeVariant.MD : SizeVariant.SM);
+
+  /**
+   * Stable DOM id for an item/summary. Desktop renders the canonical itemId;
+   * a second rendering (mobile panel) swaps `-nav-` for `-nav-mobile-` (or
+   * prepends the prefix for ids without that marker) so ids never collide.
+   */
+  itemDomId(item: SectionNavItem): string | null {
+    const base = item.itemId || '';
+    if (!base) {
+      return null;
+    }
+    const prefix = this.idPrefix();
+    if (!prefix) {
+      return base;
+    }
+    const marker = '-nav-';
+    const index = base.indexOf(marker);
+    if (index > 0) {
+      return `${base.slice(0, index)}-nav-mobile-${base.slice(index + marker.length)}`;
+    }
+    return `${prefix}${base}`;
+  }
+
+  labelDomId(item: SectionNavItem): string | null {
+    const id = this.itemDomId(item);
+    return id ? `${id}-label` : null;
+  }
 
   /** True when one of the group's children is the page currently open. */
   groupActive(item: SectionNavItem): boolean {

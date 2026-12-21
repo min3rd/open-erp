@@ -27,7 +27,6 @@ import {
   ConfirmLine,
   InventoryConfirmSummaryComponent,
 } from '../components/inventory-confirm-summary.component';
-import { InventoryFieldErrorComponent } from '../components/inventory-field-error.component';
 import { InventoryToastStackComponent } from '../components/inventory-toast-stack.component';
 
 interface ConfigChange {
@@ -51,7 +50,6 @@ interface ConfigChange {
     TranslatePipe,
     InventoryAuditDrawerComponent,
     InventoryConfirmSummaryComponent,
-    InventoryFieldErrorComponent,
     InventoryToastStackComponent,
   ],
   providers: [InventoryListStateService],
@@ -198,7 +196,6 @@ export class InventoryPolicyScreenComponent {
           return;
         }
         this.errorText.set(this.errors.text(err));
-        this.toast.error(err);
       },
     });
   }
@@ -372,9 +369,12 @@ export class InventoryPolicyScreenComponent {
       }
     }
     this.fieldErrors.set(fields);
-    this.focusFirstFieldError(fields);
-    this.saveError.set(mapped.message);
-    this.toast.error(err);
+    if (Object.keys(fields).length) {
+      this.saveError.set('');
+      this.focusFirstFieldError(fields);
+    } else {
+      this.saveError.set(mapped.message);
+    }
   }
 
   openAudit(): void {

@@ -105,7 +105,7 @@ export class SettingsComponent implements OnInit {
   readonly mailSort = signal('updated_at');
   readonly mailDir = signal<Direction>('desc');
   readonly mailPage = signal(0);
-  readonly mailSize = signal(20);
+  readonly mailSize = signal(100);
   readonly mailPrefs = signal<TablePrefs>(this.loadPrefs(MAIL_PREFS, this.mobileHidden(['webhook_url'])));
 
   // ---- brands table state
@@ -115,7 +115,7 @@ export class SettingsComponent implements OnInit {
   readonly brandSort = signal('created_at');
   readonly brandDir = signal<Direction>('desc');
   readonly brandPage = signal(0);
-  readonly brandSize = signal(20);
+  readonly brandSize = signal(100);
   readonly brandPrefs = signal<TablePrefs>(this.loadPrefs(BRAND_PREFS, this.mobileHidden(['mime_type', 'sha256_hash'])));
 
   // ---- params table state
@@ -125,7 +125,7 @@ export class SettingsComponent implements OnInit {
   readonly paramSort = signal('template_code');
   readonly paramDir = signal<Direction>('asc');
   readonly paramPage = signal(0);
-  readonly paramSize = signal(20);
+  readonly paramSize = signal(100);
   readonly paramPrefs = signal<TablePrefs>(this.loadPrefs(PARAM_PREFS, this.mobileHidden(['entity_type'])));
 
   readonly editingChannel = computed<MailChannel | null>(() => {
@@ -263,7 +263,7 @@ export class SettingsComponent implements OnInit {
     this.mailSort.set(query.get('mailSort') ?? 'updated_at');
     this.mailDir.set((query.get('mailDir') as Direction) ?? 'desc');
     this.mailPage.set(Number(query.get('mailPage') ?? 0) || 0);
-    this.mailSize.set(Number(query.get('mailSize') ?? 20) || 20);
+    this.mailSize.set(Number(query.get('mailSize') ?? 100) || 100);
   }
 
   private readBrandQuery(query: URLSearchParams): void {
@@ -273,7 +273,7 @@ export class SettingsComponent implements OnInit {
     this.brandSort.set(query.get('brandSort') ?? 'created_at');
     this.brandDir.set((query.get('brandDir') as Direction) ?? 'desc');
     this.brandPage.set(Number(query.get('brandPage') ?? 0) || 0);
-    this.brandSize.set(Number(query.get('brandSize') ?? 20) || 20);
+    this.brandSize.set(Number(query.get('brandSize') ?? 100) || 100);
   }
 
   private readParamQuery(query: URLSearchParams): void {
@@ -283,7 +283,7 @@ export class SettingsComponent implements OnInit {
     this.paramSort.set(query.get('paramSort') ?? 'template_code');
     this.paramDir.set((query.get('paramDir') as Direction) ?? 'asc');
     this.paramPage.set(Number(query.get('paramPage') ?? 0) || 0);
-    this.paramSize.set(Number(query.get('paramSize') ?? 20) || 20);
+    this.paramSize.set(Number(query.get('paramSize') ?? 100) || 100);
   }
 
   loadAll(): void {
@@ -498,7 +498,7 @@ export class SettingsComponent implements OnInit {
       mailSort: this.mailSort() === 'updated_at' ? null : this.mailSort(),
       mailDir: this.mailDir() === 'desc' ? null : this.mailDir(),
       mailPage: this.mailPage() > 0 ? this.mailPage() : null,
-      mailSize: this.mailSize() === 20 ? null : this.mailSize(),
+      mailSize: this.mailSize() === 100 ? null : this.mailSize(),
       ...patch,
     }, '/settings');
   }
@@ -510,7 +510,7 @@ export class SettingsComponent implements OnInit {
       brandSort: this.brandSort() === 'created_at' ? null : this.brandSort(),
       brandDir: this.brandDir() === 'desc' ? null : this.brandDir(),
       brandPage: this.brandPage() > 0 ? this.brandPage() : null,
-      brandSize: this.brandSize() === 20 ? null : this.brandSize(),
+      brandSize: this.brandSize() === 100 ? null : this.brandSize(),
       ...patch,
     }, '/settings');
   }
@@ -522,7 +522,7 @@ export class SettingsComponent implements OnInit {
       paramSort: this.paramSort() === 'template_code' ? null : this.paramSort(),
       paramDir: this.paramDir() === 'asc' ? null : this.paramDir(),
       paramPage: this.paramPage() > 0 ? this.paramPage() : null,
-      paramSize: this.paramSize() === 20 ? null : this.paramSize(),
+      paramSize: this.paramSize() === 100 ? null : this.paramSize(),
       ...patch,
     }, '/settings');
   }

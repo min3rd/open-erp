@@ -49,6 +49,7 @@ import io.quarkus.hibernate.orm.PersistenceUnit;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -166,6 +167,7 @@ public class MasterDataService {
                     Map.of(InventoryResponseKey.CODE.getKey(), code));
             }
             validateBranch(req.branchId());
+            LocationValues location = validateCreateLocation(req.latitude(), req.longitude(), req.address());
             Warehouse wh = new Warehouse();
             wh.id = UUID.randomUUID();
             wh.tenantId = tenantId;
@@ -186,6 +188,9 @@ public class MasterDataService {
             wh.stocktakePrefix = "KK";
             wh.customFieldsData = req.customFieldsData();
             wh.formVersion = req.formVersion();
+            wh.latitude = location.latitude();
+            wh.longitude = location.longitude();
+            wh.address = location.address();
             wh.createdBy = actorId;
             wh.createdAt = Instant.now();
             wh.updatedAt = wh.createdAt;
@@ -201,6 +206,7 @@ public class MasterDataService {
             after.put(InventoryResponseKey.BIN_MODE.getKey(), wh.binMode.name());
             after.put(InventoryResponseKey.REQUIRE_QC_NAME.getKey(), wh.requireQc);
             after.put(InventoryResponseKey.ALLOW_NEGATIVE_STOCK_NAME.getKey(), wh.allowNegativeStock);
+            putLocationAudit(after, wh);
             audit.record(tenantId, actorId, "WAREHOUSE", wh.id, InventoryAuditEvent.CREATE,
                 null, after, null);
             return enricher.warehouseDto(tenantId, wh);
@@ -214,6 +220,7 @@ public class MasterDataService {
                 validateBranch(req.branchId());
             }
             Map<String, Object> before = warehouseAuditMap(wh);
+            applyUpdateLocation(wh, req);
             if (req.name() != null) wh.name = req.name();
             if (req.nameEn() != null) wh.nameEn = req.nameEn();
             if (req.branchId() != null) wh.branchId = req.branchId();
@@ -236,7 +243,159 @@ public class MasterDataService {
         out.put(InventoryResponseKey.REQUIRE_QC_NAME.getKey(), wh.requireQc);
         out.put(InventoryResponseKey.ALLOW_NEGATIVE_STOCK_NAME.getKey(), wh.allowNegativeStock);
         out.put(InventoryResponseKey.FORM_VERSION.getKey(), wh.formVersion);
+        putLocationAudit(out, wh);
         return out;
+    }
+
+    private static void putLocationAudit(Map<String, Object> out, Warehouse wh) {
+        out.put(InventoryResponseKey.LATITUDE.getKey(),
+            wh.latitude == null ? null : wh.latitude.toPlainString());
+        out.put(InventoryResponseKey.LONGITUDE.getKey(),
+            wh.longitude == null ? null : wh.longitude.toPlainString());
+        out.put(InventoryResponseKey.ADDRESS.getKey(), wh.address);
+    }
+
+    // ---------------------------------------------------------------------
+    // Rework 5 / DES-API-S13-004 §2 — warehouse map location validation
+    // ---------------------------------------------------------------------
+
+    private record LocationValues(BigDecimal latitude, BigDecimal longitude, String address) {}
+
+    private static final BigDecimal LAT_MIN = new BigDecimal("-90");
+    private static final BigDecimal LAT_MAX = new BigDecimal("90");
+    private static final BigDecimal LNG_MIN = new BigDecimal("-180");
+    private static final BigDecimal LNG_MAX = new BigDecimal("180");
+    private static final int ADDRESS_MAX = 512;
+
+    private static LocationValues validateCreateLocation(BigDecimal latitude, BigDecimal longitude,
+                                                        String address) {
+        String normalizedAddress = normalizeAddress(address);
+        validateAddressLength(normalizedAddress);
+        boolean hasLat = latitude != null;
+        boolean hasLng = longitude != null;
+        if (hasLat != hasLng) {
+            String missing = hasLat ? InventoryResponseKey.LONGITUDE.getKey()
+                : InventoryResponseKey.LATITUDE.getKey();
+            throw coordinatesPairRequired(missing, missing);
+        }
+        if (!hasLat) {
+            if (normalizedAddress != null) {
+                throw coordinatesPairRequired(InventoryResponseKey.ADDRESS.getKey(),
+                    "latitude,longitude");
+            }
+            return new LocationValues(null, null, null);
+        }
+        return new LocationValues(
+            scaleCoordinate(latitude, InventoryResponseKey.LATITUDE.getKey(), LAT_MIN, LAT_MAX),
+            scaleCoordinate(longitude, InventoryResponseKey.LONGITUDE.getKey(), LNG_MIN, LNG_MAX),
+            normalizedAddress);
+    }
+
+    private static void applyUpdateLocation(Warehouse wh, UpdateWarehouseRequest req) {
+        boolean clear = Boolean.TRUE.equals(req.clearLocation());
+        BigDecimal latitude = req.latitude();
+        BigDecimal longitude = req.longitude();
+        String rawAddress = req.address();
+        String normalizedAddress = normalizeAddress(rawAddress);
+        if (clear) {
+            if (latitude != null || longitude != null || rawAddress != null) {
+                throw InventorySupport.fieldError(400, InventoryErrorCode.INV_VALIDATION_REQUIRED,
+                    "clear_location cannot be combined with coordinates or address",
+                    InventoryResponseKey.CLEAR_LOCATION.getKey(),
+                    Map.of(InventoryResponseKey.CONFLICT.getKey(), "coordinates"));
+            }
+            wh.latitude = null;
+            wh.longitude = null;
+            wh.address = null;
+            return;
+        }
+        validateAddressLength(normalizedAddress);
+        boolean hasLat = latitude != null;
+        boolean hasLng = longitude != null;
+        if (hasLat != hasLng) {
+            String missing = hasLat ? InventoryResponseKey.LONGITUDE.getKey()
+                : InventoryResponseKey.LATITUDE.getKey();
+            throw coordinatesPairRequired(missing, missing);
+        }
+        if (hasLat) {
+            wh.latitude = scaleCoordinate(latitude, InventoryResponseKey.LATITUDE.getKey(), LAT_MIN, LAT_MAX);
+            wh.longitude = scaleCoordinate(longitude, InventoryResponseKey.LONGITUDE.getKey(), LNG_MIN, LNG_MAX);
+            if (rawAddress != null) {
+                wh.address = normalizedAddress;
+            }
+            return;
+        }
+        if (rawAddress != null) {
+            if (wh.latitude == null || wh.longitude == null) {
+                throw coordinatesPairRequired(InventoryResponseKey.ADDRESS.getKey(), "latitude,longitude");
+            }
+            wh.address = normalizedAddress;
+        }
+    }
+
+    private static String normalizeAddress(String address) {
+        if (address == null) {
+            return null;
+        }
+        String trimmed = address.trim();
+        return trimmed.isEmpty() ? null : trimmed;
+    }
+
+    private static void validateAddressLength(String normalizedAddress) {
+        if (normalizedAddress != null && normalizedAddress.length() > ADDRESS_MAX) {
+            throw InventorySupport.fieldError(400, InventoryErrorCode.INV_ADDRESS_TOO_LONG,
+                "Address exceeds the maximum length", InventoryResponseKey.ADDRESS.getKey(),
+                Map.of(InventoryResponseKey.MAX.getKey(), ADDRESS_MAX));
+        }
+    }
+
+    private static BigDecimal scaleCoordinate(BigDecimal value, String field, BigDecimal min,
+                                              BigDecimal max) {
+        if (value.compareTo(min) < 0 || value.compareTo(max) > 0) {
+            Map<String, Object> params = new LinkedHashMap<>();
+            params.put(InventoryResponseKey.MIN.getKey(), min);
+            params.put(InventoryResponseKey.MAX.getKey(), max);
+            params.put(InventoryResponseKey.VALUE.getKey(), value.toPlainString());
+            throw InventorySupport.fieldError(400, InventoryErrorCode.INV_COORDINATES_OUT_OF_RANGE,
+                "Coordinate is outside the allowed range", field, params);
+        }
+        return value.setScale(6, RoundingMode.HALF_UP);
+    }
+
+    private static ApiException coordinatesPairRequired(String field, String missing) {
+        return InventorySupport.fieldError(400, InventoryErrorCode.INV_COORDINATES_PAIR_REQUIRED,
+            "Latitude and longitude must be provided together.", field,
+            Map.of(InventoryResponseKey.MISSING.getKey(), missing));
+    }
+
+    private static ApiException gridPositionDuplicate(String field, String zoneCode, Integer row,
+                                                      Integer col, Integer level) {
+        Map<String, Object> params = new LinkedHashMap<>();
+        params.put(InventoryResponseKey.GRID_ROW.getKey(), row);
+        params.put(InventoryResponseKey.GRID_COL.getKey(), col);
+        params.put(InventoryResponseKey.GRID_LEVEL.getKey(), level);
+        params.put(InventoryResponseKey.ZONE_CODE.getKey(), zoneCode);
+        return InventorySupport.fieldError(409, InventoryErrorCode.INV_LOCATION_GRID_POSITION_DUPLICATE,
+            "Grid position already exists", field, params);
+    }
+
+    private static void validateGridPositive(Integer value, String field, int max) {
+        if (value == null) {
+            return;
+        }
+        if (value < 1 || value > max) {
+            Map<String, Object> params = new LinkedHashMap<>();
+            params.put(InventoryResponseKey.MIN.getKey(), 1);
+            if (max != Integer.MAX_VALUE) {
+                params.put(InventoryResponseKey.MAX.getKey(), max);
+            }
+            throw InventorySupport.fieldError(400, InventoryErrorCode.INV_VALIDATION_REQUIRED,
+                "Grid coordinate must be a positive integer", field, params);
+        }
+    }
+
+    private static void validateRackGridRow(Integer gridRow) {
+        validateGridPositive(gridRow, InventoryResponseKey.GRID_ROW.getKey(), 1000);
     }
 
     public WarehouseDto setWarehouseStatus(UUID tenantId, UUID id, boolean active) {
@@ -331,6 +490,12 @@ public class MasterDataService {
             if (racks.count("tenantId = ?1 and zoneId = ?2 and code = ?3", tenantId, zoneId, code) > 0) {
                 throw InventorySupport.conflict(InventoryErrorCode.INV_RACK_CODE_EXISTS, Map.of(InventoryResponseKey.CODE.getKey(), code));
             }
+            validateRackGridRow(req.gridRow());
+            if (req.gridRow() != null && racks.count(
+                    "tenantId = ?1 and zoneId = ?2 and gridRow = ?3", tenantId, zoneId, req.gridRow()) > 0) {
+                throw gridPositionDuplicate(InventoryResponseKey.GRID_ROW.getKey(), zone.code,
+                    req.gridRow(), null, null);
+            }
             WarehouseRack rack = new WarehouseRack();
             rack.id = UUID.randomUUID();
             rack.tenantId = tenantId;
@@ -339,6 +504,7 @@ public class MasterDataService {
             rack.code = code;
             rack.name = req.name();
             rack.sortOrder = req.sortOrder() == null ? 0 : req.sortOrder();
+            rack.gridRow = req.gridRow();
             rack.createdAt = Instant.now();
             racks.persist(rack);
             Map<String, Object> after = new LinkedHashMap<>();
@@ -347,6 +513,8 @@ public class MasterDataService {
             after.put(InventoryResponseKey.WAREHOUSE_ID.getKey(), rack.warehouseId.toString());
             after.put(InventoryResponseKey.ZONE_ID_NAME.getKey(), rack.zoneId.toString());
             after.put(InventoryResponseKey.RACK_ID.getKey(), rack.id.toString());
+            after.put(InventoryResponseKey.SORT_ORDER_NAME.getKey(), rack.sortOrder);
+            after.put(InventoryResponseKey.GRID_ROW.getKey(), rack.gridRow);
             audit.record(tenantId, guard.actorId(), "WAREHOUSE_RACK", rack.id,
                 InventoryAuditEvent.CREATE, null, after, null);
             return rackDto(rack);
@@ -427,17 +595,52 @@ public class MasterDataService {
             if (bins.count("tenantId = ?1 and warehouseId = ?2 and code = ?3", tenantId, warehouseId, code) > 0) {
                 throw InventorySupport.conflict(InventoryErrorCode.INV_BIN_CODE_EXISTS, Map.of(InventoryResponseKey.CODE.getKey(), code));
             }
+            validateBinGridForSingle(req, tenantId);
+            UUID effectiveZoneId = req.zoneId() != null ? req.zoneId() : (rack != null ? rack.zoneId : null);
+            WarehouseZone effectiveZone = zone;
+            if (effectiveZone == null && effectiveZoneId != null) {
+                effectiveZone = zones.findById(effectiveZoneId);
+            }
+            if (req.gridRow() != null && effectiveZoneId == null) {
+                throw InventorySupport.fieldError(400, InventoryErrorCode.INV_VALIDATION_REQUIRED,
+                    "A zone is required to assign a grid slot",
+                    InventoryResponseKey.ZONE_ID_NAME.getKey(),
+                    Map.of(InventoryResponseKey.MISSING.getKey(), "zone_id"));
+            }
+            if (rack != null && rack.gridRow != null && req.gridRow() != null
+                && !rack.gridRow.equals(req.gridRow())) {
+                Map<String, Object> params = new LinkedHashMap<>();
+                params.put(InventoryResponseKey.EXPECTED_RACK_ROW.getKey(), rack.gridRow);
+                throw InventorySupport.fieldError(400, InventoryErrorCode.INV_VALIDATION_REQUIRED,
+                    "Bin grid row does not match the rack grid row",
+                    InventoryResponseKey.GRID_ROW.getKey(), params);
+            }
+            if (req.gridRow() != null && req.gridCol() != null && effectiveZoneId != null) {
+                int levelKey = req.gridLevel() == null ? 0 : req.gridLevel();
+                boolean duplicate = bins.find(
+                        "tenantId = ?1 and zoneId = ?2 and gridRow = ?3 and gridCol = ?4",
+                        tenantId, effectiveZoneId, req.gridRow(), req.gridCol()).list().stream()
+                    .anyMatch(b -> (b.gridLevel == null ? 0 : b.gridLevel) == levelKey);
+                if (duplicate) {
+                    throw gridPositionDuplicate(InventoryResponseKey.GRID_COL.getKey(),
+                        effectiveZone == null ? null : effectiveZone.code,
+                        req.gridRow(), req.gridCol(), req.gridLevel());
+                }
+            }
             WarehouseBin bin = new WarehouseBin();
             bin.id = UUID.randomUUID();
             bin.tenantId = tenantId;
             bin.warehouseId = warehouseId;
-            bin.zoneId = req.zoneId() != null ? req.zoneId() : (rack != null ? rack.zoneId : null);
+            bin.zoneId = effectiveZoneId;
             bin.rackId = req.rackId();
             bin.code = code;
             bin.name = req.name();
             bin.isActive = true;
             bin.isFrozen = false;
             bin.isDefault = false;
+            bin.gridRow = req.gridRow();
+            bin.gridCol = req.gridCol();
+            bin.gridLevel = req.gridLevel();
             bin.createdAt = Instant.now();
             bins.persist(bin);
             Map<String, Object> after = new LinkedHashMap<>();
@@ -446,6 +649,9 @@ public class MasterDataService {
             after.put(InventoryResponseKey.WAREHOUSE_ID.getKey(), wh.id.toString());
             after.put(InventoryResponseKey.ZONE_ID_NAME.getKey(), bin.zoneId == null ? null : bin.zoneId.toString());
             after.put(InventoryResponseKey.RACK_ID.getKey(), bin.rackId == null ? null : bin.rackId.toString());
+            after.put(InventoryResponseKey.GRID_ROW.getKey(), bin.gridRow);
+            after.put(InventoryResponseKey.GRID_COL.getKey(), bin.gridCol);
+            after.put(InventoryResponseKey.GRID_LEVEL.getKey(), bin.gridLevel);
             audit.record(tenantId, guard.actorId(), "WAREHOUSE_BIN", bin.id,
                 InventoryAuditEvent.CREATE, null, after, null);
             return enricher.binDto(tenantId, bin);
@@ -996,7 +1202,34 @@ public class MasterDataService {
     }
 
     static RackDto rackDto(WarehouseRack r) {
-        return new RackDto(r.id, r.zoneId, r.code, r.name);
+        return new RackDto(r.id, r.zoneId, r.code, r.name, r.sortOrder, r.gridRow);
+    }
+
+    private static void validateBinGridForSingle(CreateBinRequest req, UUID tenantId) {
+        Integer row = req.gridRow();
+        Integer col = req.gridCol();
+        Integer level = req.gridLevel();
+        if (level != null && (row == null || col == null)) {
+            throw InventorySupport.fieldError(400, InventoryErrorCode.INV_VALIDATION_REQUIRED,
+                "grid_level requires grid_row and grid_col",
+                InventoryResponseKey.GRID_LEVEL.getKey(),
+                Map.of(InventoryResponseKey.MISSING.getKey(), "grid_row,grid_col"));
+        }
+        if (row != null && col == null) {
+            throw InventorySupport.fieldError(400, InventoryErrorCode.INV_VALIDATION_REQUIRED,
+                "grid_row and grid_col must be provided together",
+                InventoryResponseKey.GRID_COL.getKey(),
+                Map.of(InventoryResponseKey.MISSING.getKey(), InventoryResponseKey.GRID_COL.getKey()));
+        }
+        if (row == null && col != null) {
+            throw InventorySupport.fieldError(400, InventoryErrorCode.INV_VALIDATION_REQUIRED,
+                "grid_row and grid_col must be provided together",
+                InventoryResponseKey.GRID_ROW.getKey(),
+                Map.of(InventoryResponseKey.MISSING.getKey(), InventoryResponseKey.GRID_ROW.getKey()));
+        }
+        validateGridPositive(row, InventoryResponseKey.GRID_ROW.getKey(), Integer.MAX_VALUE);
+        validateGridPositive(col, InventoryResponseKey.GRID_COL.getKey(), Integer.MAX_VALUE);
+        validateGridPositive(level, InventoryResponseKey.GRID_LEVEL.getKey(), Integer.MAX_VALUE);
     }
 
     static SkuUomDto uomDto(SkuUom u) {

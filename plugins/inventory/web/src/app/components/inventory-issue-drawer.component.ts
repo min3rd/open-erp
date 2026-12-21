@@ -3,6 +3,8 @@ import { CommonModule } from '@angular/common';
 import { forkJoin } from 'rxjs';
 import {
   ApiErrorResponse,
+  DetailItemComponent,
+  DetailListComponent,
   DrawerComponent,
   I18nService,
   SelectOption,
@@ -22,9 +24,8 @@ import { InventoryListStateService } from '../core/inventory-list-state.service'
 import { InventoryErrorMapper } from '../core/inventory-error.mapper';
 import { InventoryToastService } from '../core/inventory-toast.service';
 import { focusInventoryElement } from '../core/inventory-confirm-escape';
-import { formatDate, formatDateOnly, formatQty, slugKey } from '../core/inventory-display.util';
+import { codeNameLabel, formatDate, formatDateOnly, formatQty, slugKey } from '../core/inventory-display.util';
 import { InventoryBinPickerComponent } from './inventory-bin-picker.component';
-import { InventoryFieldErrorComponent } from './inventory-field-error.component';
 import { InventoryLotPickerComponent } from './inventory-lot-picker.component';
 import { InventorySerialInputComponent } from './inventory-serial-input.component';
 import { InventoryStepDef, InventoryStepperComponent } from './inventory-stepper.component';
@@ -37,6 +38,8 @@ import { InventoryToastStackComponent } from './inventory-toast-stack.component'
   imports: [
     CommonModule,
     DrawerComponent,
+    DetailListComponent,
+    DetailItemComponent,
     SharpButtonComponent,
     SharpInputComponent,
     SharpSelectComponent,
@@ -46,7 +49,6 @@ import { InventoryToastStackComponent } from './inventory-toast-stack.component'
     InventoryLotPickerComponent,
     InventorySerialInputComponent,
     InventoryStepperComponent,
-    InventoryFieldErrorComponent,
     InventoryToastStackComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -165,7 +167,6 @@ export class InventoryIssueDrawerComponent {
       error: (err: ApiErrorResponse) => {
         this.loading.set(false);
         this.errorText.set(this.errors.text(err));
-        this.toast.error(err);
       },
     });
   }
@@ -516,13 +517,17 @@ export class InventoryIssueDrawerComponent {
     if (this.step() === 1) {
       this.focusFirstLineError(lineErrors);
     }
+    const hasInline = Object.keys(lineErrors).length > 0 || Object.keys(fields).length > 0;
     if (pickContext) {
-      this.confirmError.set(mapped.message);
+      this.confirmError.set(hasInline ? '' : mapped.message);
     } else {
-      this.confirmError.set(mapped.message);
+      this.confirmError.set(hasInline ? '' : mapped.message);
     }
-    this.errorText.set(mapped.message);
-    this.toast.error(err);
+    this.errorText.set(hasInline ? '' : mapped.message);
+  }
+
+  warehouseText(code: string | null | undefined, name: string | null | undefined): string {
+    return codeNameLabel(code, name);
   }
 
   requestClose(): void {

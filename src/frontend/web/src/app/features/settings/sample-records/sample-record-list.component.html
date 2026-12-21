@@ -1,10 +1,11 @@
-<div class="space-y-2">
+<div class="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden">
   <div class="flex flex-wrap items-center justify-between gap-2">
     <h1 class="text-sm font-bold uppercase tracking-wider">{{ 'SAMPLE_RECORDS_TITLE' | translate }}</h1>
     <div class="flex items-center gap-1">
       <button
         type="button"
-        class="px-2 py-1 text-[11px] rounded-control border border-default hover:bg-surface-muted disabled:opacity-40 disabled:cursor-not-allowed"
+        id="settings-sample-records-sample-record-list-btn-export"
+        class="px-2 py-1 text-[11px] rounded-control border border-default hover:bg-surface-muted disabled:opacity-40 disabled:cursor-not-allowed max-sm:min-h-10 max-sm:min-w-10 max-sm:inline-flex max-sm:items-center max-sm:justify-center"
         [disabled]="exporting() || exportDenied() || !canExport()"
         [title]="!canExport() ? ('IAM_PERMISSION_DENIED_EXPORT' | translate) : (exportDenied() ? (exportDeniedKey() | translate) : '')"
         (click)="exportRecords()"
@@ -13,8 +14,9 @@
       </button>
       <button
         type="button"
+        id="settings-sample-records-sample-record-list-btn-create"
         *appRequirePermission="'core:sample-record:create'"
-        class="px-2 py-1 text-[11px] bg-accent text-accent-contrast border border-transparent hover:bg-accent/90"
+        class="px-2 py-1 text-[11px] bg-accent text-accent-contrast border border-transparent hover:bg-accent/90 max-sm:min-h-10 max-sm:min-w-10 max-sm:inline-flex max-sm:items-center max-sm:justify-center"
         (click)="openCreate()"
       >
         + {{ 'SAMPLE_RECORD_ADD_BTN' | translate }}
@@ -25,18 +27,18 @@
   @if (errorText()) {
     <div class="rounded-container border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/40 px-2 py-1.5 text-[11px] text-red-700 dark:text-red-300 flex justify-between items-center">
       <span>{{ errorText() }}</span>
-      <button type="button" class="underline" (click)="errorText.set('')">{{ 'COMMON_CLOSE' | translate }}</button>
+      <button type="button" id="settings-sample-records-sample-record-list-btn-error-close" class="underline max-sm:min-h-10 max-sm:min-w-10 max-sm:inline-flex max-sm:items-center max-sm:justify-center" (click)="errorText.set('')">{{ 'COMMON_CLOSE' | translate }}</button>
     </div>
   }
   @if (successText()) {
     <div class="rounded-container border border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-1.5 text-[11px] text-emerald-700 dark:text-emerald-300 flex flex-wrap justify-between items-center gap-2">
       <span>{{ successText() }}</span>
       @if (exportUrl()) {
-        <a [href]="exportUrl()" target="_blank" rel="noopener" class="underline font-semibold">
+        <a id="settings-sample-records-sample-record-list-link-export-download" [href]="exportUrl()" target="_blank" rel="noopener" class="underline font-semibold max-sm:min-h-10 max-sm:inline-flex max-sm:items-center max-sm:justify-center max-sm:px-1">
           {{ 'SAMPLE_RECORD_EXPORT_DOWNLOAD' | translate }}
         </a>
       }
-      <button type="button" class="underline" (click)="successText.set(''); exportUrl.set('')">{{ 'COMMON_CLOSE' | translate }}</button>
+      <button type="button" id="settings-sample-records-sample-record-list-btn-success-close" class="underline max-sm:min-h-10 max-sm:min-w-10 max-sm:inline-flex max-sm:items-center max-sm:justify-center" (click)="successText.set(''); exportUrl.set('')">{{ 'COMMON_CLOSE' | translate }}</button>
     </div>
   }
 
@@ -48,7 +50,8 @@
       <span class="flex gap-1">
         <button
           type="button"
-          class="px-2 py-0.5 text-[11px] bg-red-600 text-white hover:bg-red-700 disabled:opacity-50"
+          id="settings-sample-records-sample-record-list-btn-confirm-delete"
+          class="px-2 py-0.5 text-[11px] bg-red-600 text-white hover:bg-red-700 disabled:opacity-50 max-sm:min-h-10 max-sm:min-w-10 max-sm:inline-flex max-sm:items-center max-sm:justify-center"
           [disabled]="deleting()"
           (click)="confirmDeleteRecord()"
         >
@@ -56,7 +59,8 @@
         </button>
         <button
           type="button"
-          class="px-2 py-0.5 text-[11px] rounded-control border border-default hover:bg-surface-muted"
+          id="settings-sample-records-sample-record-list-btn-cancel-delete"
+          class="px-2 py-0.5 text-[11px] rounded-control border border-default hover:bg-surface-muted max-sm:min-h-10 max-sm:min-w-10 max-sm:inline-flex max-sm:items-center max-sm:justify-center"
           (click)="cancelDelete()"
         >
           {{ 'COMMON_CANCEL' | translate }}
@@ -68,26 +72,26 @@
   @if (lookupsError()) {
     <div class="rounded-container border border-default px-2 py-1.5 text-[11px] text-muted" role="status" aria-live="polite">
       <span>{{ 'COMMON_LOAD_ERROR' | translate }}</span>
-      <button type="button" class="ms-2 underline" (click)="loadReferenceData()">{{ 'COMMON_RETRY' | translate }}</button>
+      <button type="button" id="settings-sample-records-sample-record-list-btn-lookups-retry" class="ms-2 underline max-sm:min-h-10 max-sm:min-w-10 max-sm:inline-flex max-sm:items-center max-sm:justify-center" (click)="loadReferenceData()">{{ 'COMMON_RETRY' | translate }}</button>
     </div>
   }
 
-  <div [attr.aria-busy]="loading()">
+  <div class="flex min-h-0 flex-1 flex-col overflow-hidden" [attr.aria-busy]="loading()">
     @if (listError()) {
       <div class="rounded-container border border-default px-2 py-3 text-center text-[11px] text-muted" role="status" aria-live="polite">
         <span>{{ 'COMMON_LOAD_ERROR' | translate }}</span>
-        <button type="button" class="ms-2 underline" (click)="load()">{{ 'COMMON_RETRY' | translate }}</button>
+        <button type="button" id="settings-sample-records-sample-record-list-btn-list-retry" class="ms-2 underline max-sm:min-h-10 max-sm:min-w-10 max-sm:inline-flex max-sm:items-center max-sm:justify-center" (click)="load()">{{ 'COMMON_RETRY' | translate }}</button>
       </div>
     } @else if (loading()) {
       <app-skeleton-table [hostId]="'settings-sample-records-sample-record-list-sklt-1'" [rows]="6" [columns]="columns.length" />
     } @else {
-      <app-table [tableId]="'settings-sample-records-sample-record-list-tbl-1'" [columns]="columns" [rows]="records()" [contextMenuItems]="recordContextMenu">
-        <ng-template let-r>
+      <app-table [tableId]="'settings-sample-records-sample-record-list-tbl-1'" [columns]="columns" [rows]="records()" [contextMenuItems]="recordContextMenu" [footerId]="'sample-record-list-footer'">
+        <ng-template let-r let-i="index">
       <tr class="hover:bg-surface-muted align-top">
         <td class="px-2 py-1.5 font-medium">{{ r.title }}</td>
         <td class="px-2 py-1.5 text-end font-mono text-[10px]">{{ r.amount }}</td>
         <td class="px-2 py-1.5">
-          <app-badge [badgeId]="'settings-sample-records-sample-record-list-badge-1'" [variant]="statusVariant(r.status)">{{ ('SAMPLE_RECORD_STATUS_' + r.status) | translate }}</app-badge>
+          <app-badge [badgeId]="'settings-sample-records-sample-record-list-badge-' + (r.id || i)" [variant]="statusVariant(r.status)">{{ ('SAMPLE_RECORD_STATUS_' + r.status) | translate }}</app-badge>
         </td>
         <td class="px-2 py-1.5 text-[11px]">{{ r.branch_name || '-' }}</td>
         <td class="px-2 py-1.5 text-[11px]">{{ r.department_name || '-' }}</td>
@@ -97,16 +101,18 @@
           <div class="flex items-center justify-end gap-1">
             <button
               type="button"
+              [id]="'settings-sample-records-sample-record-list-btn-edit-' + (r.id || i)"
               *appRequirePermission="'core:sample-record:update'"
-              class="px-1.5 py-0.5 text-[10px] rounded-control border border-default hover:bg-surface-muted"
+              class="px-1.5 py-0.5 text-[10px] rounded-control border border-default hover:bg-surface-muted max-sm:min-h-10 max-sm:min-w-10 max-sm:inline-flex max-sm:items-center max-sm:justify-center"
               (click)="openEdit(r)"
             >
               {{ 'COMMON_EDIT' | translate }}
             </button>
             <button
               type="button"
+              [id]="'settings-sample-records-sample-record-list-btn-delete-' + (r.id || i)"
               *appRequirePermission="'core:sample-record:delete'"
-              class="px-1.5 py-0.5 text-[10px] rounded-control border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/40"
+              class="px-1.5 py-0.5 text-[10px] rounded-control border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/40 max-sm:min-h-10 max-sm:min-w-10 max-sm:inline-flex max-sm:items-center max-sm:justify-center"
               (click)="askDelete(r)"
             >
               {{ 'COMMON_DELETE' | translate }}
@@ -115,18 +121,21 @@
         </td>
       </tr>
         </ng-template>
-      </app-table>
+        <div table-footer class="p-1">
+    <app-pagination
+        [paginationId]="'settings-sample-records-sample-record-list-pag-1'"
+        [page]="page()"
+        [size]="size()"
+        [totalItems]="totalItems()"
+        [totalPages]="totalPages()"
+        (pageChange)="changePage($event)"
+      />
+  </div>
+  </app-table>
     }
   </div>
 
-  <app-pagination
-    [paginationId]="'settings-sample-records-sample-record-list-pag-1'"
-    [page]="page()"
-    [size]="size()"
-    [totalItems]="totalItems()"
-    [totalPages]="totalPages()"
-    (pageChange)="changePage($event)"
-  />
+
 
   <app-sample-record-form-drawer
     [isOpen]="drawerOpen()"

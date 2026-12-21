@@ -11,48 +11,25 @@
 
     @if (mode() === 'detail') {
       @if (serial(); as s) {
-        <div id="inventory-lot-serial-detail" class="space-y-1">
-          <div class="grid grid-cols-[9rem_1fr] gap-1 border-b border-default py-0.5 text-xs">
-            <span class="text-muted">{{ 'inventory.sku.label' | translate }}</span>
-            <span class="text-ink">{{ skuText() }}</span>
-          </div>
-          <div class="grid grid-cols-[9rem_1fr] gap-1 border-b border-default py-0.5 text-xs">
-            <span class="text-muted">{{ 'inventory.col.serial' | translate }}</span>
-            <span class="font-mono text-ink">{{ s.serial_no }}</span>
-          </div>
-          <div class="grid grid-cols-[9rem_1fr] gap-1 border-b border-default py-0.5 text-xs">
-            <span class="text-muted">{{ 'inventory.col.status' | translate }}</span>
-            <span class="text-ink">{{ serialStatusText() }}</span>
-          </div>
-          <div class="grid grid-cols-[9rem_1fr] gap-1 border-b border-default py-0.5 text-xs">
-            <span class="text-muted">{{ 'inventory.col.warehouse' | translate }}</span>
-            <span class="text-ink">{{ warehouseText() }}</span>
-          </div>
+        <div id="inventory-lot-serial-detail" class="border border-default p-1.5">
+          <app-detail-list listId="inventory-lot-serial-detail-list" [columns]="1">
+            <app-detail-item labelKey="inventory.sku.label" valueId="inventory-lot-serial-detail-value-sku" [value]="skuText()" />
+            <app-detail-item labelKey="inventory.col.serial" valueId="inventory-lot-serial-detail-value-serial" [value]="s.serial_no" [mono]="true" />
+            <app-detail-item labelKey="inventory.col.status" valueId="inventory-lot-serial-detail-value-status" [value]="serialStatusText()" />
+            <app-detail-item labelKey="inventory.col.warehouse" valueId="inventory-lot-serial-detail-value-warehouse" [value]="warehouseText()" />
+          </app-detail-list>
         </div>
       } @else if (lot(); as l) {
-        <div id="inventory-lot-detail-form" class="space-y-1">
-          <div class="grid grid-cols-[9rem_1fr] gap-1 border-b border-default py-0.5 text-xs">
-            <span class="text-muted">{{ 'inventory.sku.label' | translate }}</span>
-            <span class="text-ink">{{ skuText() }}</span>
-          </div>
-          <div class="grid grid-cols-[9rem_1fr] gap-1 border-b border-default py-0.5 text-xs">
-            <span class="text-muted">{{ 'inventory.col.lot_no' | translate }}</span>
-            <span class="font-mono text-ink">{{ l.lot_no }}</span>
-          </div>
-          <div class="grid grid-cols-[9rem_1fr] gap-1 border-b border-default py-0.5 text-xs">
-            <span class="text-muted">{{ 'inventory.col.expiry_date' | translate }}</span>
-            <span class="font-mono text-ink">{{ expiryText() }}</span>
-          </div>
-          <div class="grid grid-cols-[9rem_1fr] gap-1 border-b border-default py-0.5 text-xs">
-            <span class="text-muted">{{ 'inventory.col.qc_status' | translate }}</span>
-            <span class="text-ink">{{ qcText() }}</span>
-          </div>
-          @if (canViewCost() && l.unit_cost !== null && l.unit_cost !== undefined) {
-            <div class="grid grid-cols-[9rem_1fr] gap-1 border-b border-default py-0.5 text-xs">
-              <span class="text-muted">{{ 'inventory.col.unit_cost' | translate }}</span>
-              <span class="font-mono text-ink">{{ qtyText(l.unit_cost) }}</span>
-            </div>
-          }
+        <div id="inventory-lot-detail-form" class="border border-default p-1.5">
+          <app-detail-list listId="inventory-lot-detail-list" [columns]="1">
+            <app-detail-item labelKey="inventory.sku.label" valueId="inventory-lot-detail-value-sku" [value]="skuText()" />
+            <app-detail-item labelKey="inventory.col.lot_no" valueId="inventory-lot-detail-value-lot-no" [value]="l.lot_no" [mono]="true" />
+            <app-detail-item labelKey="inventory.col.expiry_date" valueId="inventory-lot-detail-value-expiry" [value]="expiryText()" [mono]="true" />
+            <app-detail-item labelKey="inventory.col.qc_status" valueId="inventory-lot-detail-value-qc-status" [value]="qcText()" />
+            @if (canViewCost() && l.unit_cost !== null && l.unit_cost !== undefined) {
+              <app-detail-item labelKey="inventory.col.unit_cost" valueId="inventory-lot-detail-value-unit-cost" [value]="qtyText(l.unit_cost)" [mono]="true" />
+            }
+          </app-detail-list>
         </div>
       }
     } @else {
@@ -65,29 +42,24 @@
         <span class="ms-2 text-muted">{{ 'inventory.col.qc_status' | translate }}:</span>
         <span class="text-ink">{{ qcText() }}</span>
       </div>
-      <div>
-        <app-sharp-textarea
-          inputId="inventory-lot-hold-input-reason"
-          [label]="'inventory.lot.hold.reason' | translate"
-          [placeholder]="'inventory.lot.hold.reason_placeholder' | translate"
-          [value]="reason()"
-          [required]="true"
-          (valueChange)="reason.set($event)"
-        />
-        <app-inventory-field-error
-          errorId="inventory-lot-hold-input-reason-error"
-          [message]="fieldError('reason')"
-          field="reason"
-        />
-      </div>
+      <app-sharp-textarea
+        inputId="inventory-lot-hold-input-reason"
+        [label]="'inventory.lot.hold.reason' | translate"
+        [placeholder]="'inventory.lot.hold.reason_placeholder' | translate"
+        [value]="reason()"
+        [required]="true"
+        [error]="fieldError('reason')"
+        errorId="inventory-lot-hold-input-reason-error"
+        (valueChange)="reason.set($event)"
+      />
       <p id="inventory-lot-hold-sod-hint" class="text-[11px] text-muted">
         {{ 'inventory.lot.hold.sod_hint' | translate }}
       </p>
-      @if (errorText()) {
-        <p id="inventory-lot-hold-error" role="alert" class="border border-danger/40 px-2 py-1 text-xs text-danger">
-          {{ errorText() }}
-        </p>
-      }
+      <div id="inventory-lot-hold-error" role="alert" class="inventory-form-error-slot min-h-9 text-xs text-danger">
+        @if (errorText()) {
+          <p class="border border-danger/40 px-2 py-1">{{ errorText() }}</p>
+        }
+      </div>
     }
   </div>
 

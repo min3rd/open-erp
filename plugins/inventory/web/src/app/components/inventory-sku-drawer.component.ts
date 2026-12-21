@@ -2,13 +2,14 @@ import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, injec
 import { CommonModule } from '@angular/common';
 import {
   ApiErrorResponse,
+  DetailItemComponent,
+  DetailListComponent,
   DrawerComponent,
   I18nService,
   SelectOption,
   SharpButtonComponent,
   SharpInputComponent,
   SharpSelectComponent,
-  SharpToggleComponent,
   TranslatePipe,
 } from '@shared';
 import {
@@ -22,7 +23,6 @@ import { InventoryToastService } from '../core/inventory-toast.service';
 import { formatQty } from '../core/inventory-display.util';
 import { bindConfirmEscape, focusInventoryElement } from '../core/inventory-confirm-escape';
 import { ConfirmLine, InventoryConfirmSummaryComponent } from './inventory-confirm-summary.component';
-import { InventoryFieldErrorComponent } from './inventory-field-error.component';
 import { InventoryToastStackComponent } from './inventory-toast-stack.component';
 
 interface ExtraUomRow {
@@ -39,13 +39,13 @@ interface ExtraUomRow {
   imports: [
     CommonModule,
     DrawerComponent,
+    DetailListComponent,
+    DetailItemComponent,
     SharpButtonComponent,
     SharpInputComponent,
     SharpSelectComponent,
-    SharpToggleComponent,
     TranslatePipe,
     InventoryConfirmSummaryComponent,
-    InventoryFieldErrorComponent,
     InventoryToastStackComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -438,7 +438,6 @@ export class InventorySkuDrawerComponent {
         this.busy.set(false);
         const mapped = this.errors.map(err);
         this.uomError.set(mapped.message);
-        this.toast.error(err);
       },
     });
   }
@@ -470,7 +469,6 @@ export class InventorySkuDrawerComponent {
       error: (err: ApiErrorResponse) => {
         this.busy.set(false);
         this.errorText.set(this.errors.text(err));
-        this.toast.error(err);
       },
     });
   }
@@ -516,9 +514,13 @@ export class InventorySkuDrawerComponent {
     }
     this.fieldErrors.set(fields);
     this.extraErrors.set(rowErrors);
-    this.errorText.set(mapped.message);
-    this.toast.error(err);
-    this.focusFirstFieldError(fields);
+    const hasInline = Object.keys(fields).length > 0 || Object.keys(rowErrors).length > 0 || Boolean(this.uomError());
+    if (hasInline) {
+      this.errorText.set('');
+      this.focusFirstFieldError(fields);
+    } else {
+      this.errorText.set(mapped.message);
+    }
   }
 
   requestClose(): void {

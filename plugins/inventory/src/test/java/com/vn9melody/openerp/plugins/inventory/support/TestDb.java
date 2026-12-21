@@ -6,6 +6,7 @@ import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.List;
 import java.util.UUID;
 
 /** Direct JDBC helpers on the dedicated real test database (seed rows not exposed by API). */
@@ -25,6 +26,21 @@ public final class TestDb {
             ps.executeUpdate();
         } catch (SQLException e) {
             throw new IllegalStateException("Test DB execute failed", e);
+        }
+    }
+
+    public static void executeBatch(String sql, List<Object[]> rows) {
+        try (Connection connection = connection();
+             PreparedStatement ps = connection.prepareStatement(sql)) {
+            connection.setAutoCommit(false);
+            for (Object[] row : rows) {
+                bind(ps, row);
+                ps.addBatch();
+            }
+            ps.executeBatch();
+            connection.commit();
+        } catch (SQLException e) {
+            throw new IllegalStateException("Test DB batch execute failed", e);
         }
     }
 

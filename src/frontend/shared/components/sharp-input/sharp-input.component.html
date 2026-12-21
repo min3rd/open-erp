@@ -1,7 +1,7 @@
 <div class="space-y-1">
   @if (label()) {
     <div class="flex justify-between items-center text-[11px] font-medium text-ink">
-      <label [attr.for]="inputId() || id() || null">
+      <label [attr.for]="controlId()">
         {{ label() }}
         @if (required()) {
           <span class="text-red-500">*</span>
@@ -13,21 +13,30 @@
     </div>
   }
   <input
-    [attr.id]="inputId() || id() || null"
-    [attr.name]="inputId() || id() || null"
+    [attr.id]="controlId()"
+    [attr.name]="controlId()"
     [type]="type()"
     [placeholder]="placeholder()"
     [disabled]="disabled()"
     [required]="required()"
     [attr.list]="list() || null"
+    [attr.step]="step() || null"
+    [attr.inputmode]="inputmode() || null"
+    [attr.aria-invalid]="hasError() ? 'true' : null"
+    [attr.aria-describedby]="hasError() && errorElementId() ? errorElementId() : null"
     [(ngModel)]="value"
     [ngModelOptions]="{ standalone: true }"
     class="h-8 w-full px-2.5 py-1.5 text-xs bg-surface border rounded-control text-ink placeholder:text-muted focus:outline-none focus:ring-1 focus:ring-accent transition-colors"
-    [class.border-red-500]="!!error()"
-    [class.border-default]="!error()"
+    [class.border-red-500]="hasError()"
+    [class.border-default]="!hasError()"
     [class.opacity-60]="disabled()"
   />
-  @if (error()) {
-    <p class="text-[11px] text-red-600 dark:text-red-400">{{ error() }}</p>
-  }
+  <p
+    [attr.id]="errorElementId()"
+    [attr.title]="errorText() || null"
+    [attr.aria-hidden]="hasError() ? null : 'true'"
+    [class.hidden]="!reserveErrorSpace() && !hasError()"
+    class="h-[18px] overflow-hidden truncate text-[11px] leading-[18px] text-danger"
+    role="alert"
+  >{{ errorText() }}</p>
 </div>

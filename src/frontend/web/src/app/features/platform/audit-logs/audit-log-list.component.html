@@ -1,4 +1,4 @@
-<div class="space-y-2">
+<div class="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden">
   <div class="flex flex-wrap items-center justify-between gap-2">
     <h1 class="text-sm font-bold uppercase tracking-wider">{{ 'PLATFORM_AUDIT_TRAIL' | translate }}</h1>
   </div>
@@ -57,7 +57,7 @@
     </div>
   }
 
-  <app-table [tableId]="'platform-audit-logs-audit-log-list-tbl-1'" [columns]="columns" [rows]="logs()" [loading]="loading()" [contextMenuItems]="logContextMenu">
+  <app-table [tableId]="'platform-audit-logs-audit-log-list-tbl-1'" [columns]="columns" [rows]="logs()" [loading]="loading()" [contextMenuItems]="logContextMenu" [footerId]="'platform-audit-log-list-footer'">
     <ng-template let-log>
       <tr class="hover:bg-surface-muted align-top">
         <td class="px-2 py-1.5 text-[10px] font-mono text-muted">{{ formatDateTime(log.created_at) }}</td>
@@ -89,16 +89,19 @@
         </td>
       </tr>
     </ng-template>
+    <div table-footer class="p-1">
+    <app-pagination
+        [paginationId]="'platform-audit-logs-audit-log-list-pag-1'"
+        [page]="page()"
+        [size]="size()"
+        [totalItems]="totalItems()"
+        [totalPages]="totalPages()"
+        (pageChange)="changePage($event)"
+      />
+  </div>
   </app-table>
 
-  <app-pagination
-    [paginationId]="'platform-audit-logs-audit-log-list-pag-1'"
-    [page]="page()"
-    [size]="size()"
-    [totalItems]="totalItems()"
-    [totalPages]="totalPages()"
-    (pageChange)="changePage($event)"
-  />
+
 
   <app-audit-log-detail-drawer [isOpen]="detailOpen()" [logId]="detailId()" (close)="closeDetail()" />
 </div>

@@ -12,6 +12,7 @@ import com.vn9melody.openerp.plugins.inventory.dto.InventoryResponseDtos.BranchO
 import com.vn9melody.openerp.plugins.inventory.dto.InventoryResponseDtos.ConfigDto;
 import com.vn9melody.openerp.plugins.inventory.dto.InventoryResponseDtos.ControlSummaryDto;
 import com.vn9melody.openerp.plugins.inventory.dto.InventoryResponseDtos.IssueQueueDto;
+import com.vn9melody.openerp.plugins.inventory.dto.InventoryResponseDtos.MapConfigDto;
 import com.vn9melody.openerp.plugins.inventory.dto.InventoryResponseDtos.MasterDataChecklistDto;
 import com.vn9melody.openerp.plugins.inventory.dto.InventoryResponseDtos.PolicySummaryDto;
 import com.vn9melody.openerp.plugins.inventory.dto.InventoryResponseDtos.ReceiptQueueDto;
@@ -57,6 +58,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import org.eclipse.microprofile.config.inject.ConfigProperty;
 
 /**
  * DES-API-S13-003 0.3 §5.11 + ADR-S13-005 D4/D5 — landing overview, branch options and scan.
@@ -101,6 +103,43 @@ public class InventoryWorkspaceService {
     @Inject InventoryPermissionGuard guard;
     @Inject InventoryDtoEnricher enricher;
     @Inject ReportService report;
+
+    // Rework 5 / DES-ARCH-S13-003 §7.1 — map provider configuration (env-overridable).
+    private static final String DEFAULT_TILE_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+
+    @ConfigProperty(name = "openerp.inventory.map.tile-url-template",
+        defaultValue = "https://tile.openstreetmap.org/{z}/{x}/{y}.png")
+    String mapTileUrlTemplate;
+
+    @ConfigProperty(name = "openerp.inventory.map.tile-attribution",
+        defaultValue = "© OpenStreetMap contributors")
+    String mapTileAttribution;
+
+    @ConfigProperty(name = "openerp.inventory.map.tile-attribution-url",
+        defaultValue = "https://www.openstreetmap.org/copyright")
+    String mapTileAttributionUrl;
+
+    @ConfigProperty(name = "openerp.inventory.map.max-zoom", defaultValue = "19")
+    int mapMaxZoom;
+
+    @ConfigProperty(name = "openerp.inventory.map.geocoder-url",
+        defaultValue = "https://nominatim.openstreetmap.org/search")
+    String mapGeocoderUrl;
+
+    @ConfigProperty(name = "openerp.inventory.map.geocoder-enabled", defaultValue = "true")
+    boolean mapGeocoderEnabled;
+
+    /** DES-API-S13-004 §3 — global map config, no tenant data, no audit. */
+    public MapConfigDto mapConfig() {
+        String tileUrl = blankToNull(mapTileUrlTemplate);
+        return new MapConfigDto(tileUrl == null ? DEFAULT_TILE_URL : tileUrl,
+            blankToNull(mapTileAttribution), blankToNull(mapTileAttributionUrl), mapMaxZoom,
+            mapGeocoderEnabled ? blankToNull(mapGeocoderUrl) : null, mapGeocoderEnabled);
+    }
+
+    private static String blankToNull(String value) {
+        return value == null || value.isBlank() ? null : value.trim();
+    }
 
     @Inject
     @PersistenceUnit("pu-inventory")
@@ -392,7 +431,7 @@ public class InventoryWorkspaceService {
                 if (matches.size() >= SCAN_LIMIT) break;
                 seenSkuMatches.add(sku.id);
                 matches.add(new ScanMatchDto(InventoryScanMatchType.SKU_CODE, sku.id, sku.skuCode,
-                    sku.name, null, null, null, null, null, null, null, null));
+                    sku.name, null, null, null, null, null, null, null, null, null, null));
             }
 
             // 2. BARCODE (sku.barcode then sku_uoms.barcode)
@@ -403,7 +442,7 @@ public class InventoryWorkspaceService {
                     if (matches.size() >= SCAN_LIMIT) break;
                     if (!seenSkuMatches.add(sku.id)) continue;
                     matches.add(new ScanMatchDto(InventoryScanMatchType.BARCODE, sku.id, sku.skuCode,
-                        sku.name, null, null, null, null, null, null, null, null));
+                        sku.name, null, null, null, null, null, null, null, null, null, null));
                 }
                 if (matches.size() < SCAN_LIMIT) {
                     List<SkuUom> uomRows = skuUoms.find(
@@ -426,7 +465,7 @@ public class InventoryWorkspaceService {
                             Sku s = byId.get(u.skuId);
                             if (s == null) continue;
                             matches.add(new ScanMatchDto(InventoryScanMatchType.BARCODE, s.id, s.skuCode,
-                                s.name, null, null, null, null, null, null, null, null));
+                                s.name, null, null, null, null, null, null, null, null, null, null));
                         }
                     }
                 }
@@ -444,7 +483,7 @@ public class InventoryWorkspaceService {
                     Sku s = lot.skuId == null ? null : skuMap.get(lot.skuId);
                     matches.add(new ScanMatchDto(InventoryScanMatchType.LOT_NO,
                         lot.skuId, s == null ? null : s.skuCode, s == null ? null : s.name,
-                        lot.id, lot.lotNo, null, null, null, null, null, null));
+                        lot.id, lot.lotNo, null, null, null, null, null, null, null, null));
                 }
             }
 
@@ -473,7 +512,9 @@ public class InventoryWorkspaceService {
                         serial.skuId, s == null ? null : s.skuCode, s == null ? null : s.name,
                         serial.lotId, null, serial.id, serial.serialNo,
                         serial.currentBinId, bin == null ? null : bin.code,
-                        serial.currentWarehouseId, wh == null ? null : wh.code));
+                        serial.currentWarehouseId, wh == null ? null : wh.code,
+                        wh == null ? null : wh.name,
+                        bin == null ? null : (bin.name != null && !bin.name.isBlank() ? bin.name : bin.code)));
                 }
             }
 
@@ -490,7 +531,9 @@ public class InventoryWorkspaceService {
                     Warehouse wh = bin.warehouseId == null ? null : whMap.get(bin.warehouseId);
                     matches.add(new ScanMatchDto(InventoryScanMatchType.BIN_CODE,
                         null, null, null, null, null, null, null,
-                        bin.id, bin.code, bin.warehouseId, wh == null ? null : wh.code));
+                        bin.id, bin.code, bin.warehouseId, wh == null ? null : wh.code,
+                        wh == null ? null : wh.name,
+                        bin.name != null && !bin.name.isBlank() ? bin.name : bin.code));
                 }
             }
             return new ScanResultDto(trimmed, matches);

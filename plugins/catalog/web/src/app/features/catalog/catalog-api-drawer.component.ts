@@ -35,7 +35,7 @@ export class CatalogApiDrawerComponent {
   });
   readonly allowFreeText = computed(() => this.type()?.allow_free_text === true);
 
-  readonly optionsSnippet = computed(() => `GET ${LOOKUP_API}/${this.code()}/options?q=&parent_id=&as_of=&page=&size=`);
+  readonly optionsSnippet = computed(() => `GET ${LOOKUP_API}/${this.code()}/options?q=&parent_id=&as_of=&page=&size=100`);
   readonly inlineSnippet = computed(() => `POST ${LOOKUP_API}/${this.code()}/inline\n{ "name": "…", "code": "…" }`);
   readonly resolveSnippet = computed(() => `POST ${LOOKUP_API}/${this.code()}/resolve\n{ "ids": ["…"] }`);
   readonly pathSnippet = computed(() => `GET ${LOOKUP_API}/${this.code()}/path?id=…`);
@@ -60,7 +60,7 @@ export class CatalogApiDrawerComponent {
             }
           ],
           page: 0,
-          size: 20,
+          size: 100,
           total_items: 1,
           total_pages: 1
         }

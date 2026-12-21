@@ -1,4 +1,4 @@
-<div class="h-screen overflow-hidden bg-surface-muted text-ink flex flex-col">
+<div class="h-dvh overflow-hidden bg-surface-muted text-ink flex flex-col">
   <app-topbar
     [hostId]="'core-topbar'"
     [tenantName]="auth.user()?.tenant_name || ''"
@@ -13,19 +13,36 @@
     (moduleNavigate)="moduleContext.navigate($event)"
   />
 
+  <!-- Mobile section menu toggle (separate from the account/apps topbar drawer). -->
+  <div class="border-b border-default bg-sidebar px-2 py-1 lg:hidden">
+    <button
+      id="settings-mobile-nav-btn"
+      type="button"
+      (click)="openMobileNav()"
+      [attr.aria-expanded]="mobileNavOpen()"
+      aria-controls="settings-mobile-nav-panel"
+      [attr.aria-label]="'SETTINGS_MOBILE_NAV_TOGGLE_ARIA' | translate"
+      class="inline-flex min-h-10 min-w-10 items-center gap-1.5 rounded-control px-2.5 py-1 text-xs font-semibold text-sidebar-active-text transition-colors hover:bg-sidebar-active/60 cursor-pointer"
+    >
+      <app-icon [hostId]="'settings-layout-icon-mobile'" name="menu" [decorative]="true" />
+      {{ 'COMMON_MENU' | translate }}
+    </button>
+  </div>
+
   <!-- Menu placement is a per-user preference (AUTO = the colour theme's own
        default): a vertical rail (left/right), a horizontal bar, or a drawer.
        How the rail is displayed is controlled by the collapse action inside
        the menu itself, not by the layout choice. -->
   @if (navTop()) {
-    <div class="border-b border-default bg-sidebar px-2">
+    <div class="hidden border-b border-default bg-sidebar px-2 lg:block">
       <app-section-nav [hostId]="'settings-layout-nav-1'" variant="bar" [items]="menuItems()" titleKey="SETTINGS_SECTION_TITLE" />
     </div>
   }
 
   @if (navDrawer()) {
-    <div class="border-b border-default bg-sidebar px-2 py-1">
+    <div class="hidden border-b border-default bg-sidebar px-2 py-1 lg:block">
       <button
+        id="settings-menu-drawer-btn"
         type="button"
         (click)="menuOpen.set(true)"
         [attr.aria-expanded]="menuOpen()"
@@ -41,7 +58,7 @@
   <div [class]="'flex-1 flex flex-col min-h-0 ' + (navRight() ? 'lg:flex-row-reverse' : 'lg:flex-row')">
     @if (navRail()) {
       <aside
-        [class]="'lg:shrink-0 border-b lg:border-b-0 border-default bg-sidebar p-1.5 overflow-y-auto ' + railWidth()
+        [class]="'hidden lg:block lg:shrink-0 border-b lg:border-b-0 border-default bg-sidebar p-1.5 overflow-y-auto ' + railWidth()
           + (navRight() ? ' lg:border-s' : ' lg:border-e')"
       >
         <app-section-nav
@@ -56,21 +73,36 @@
       </aside>
     }
 
-    <main class="flex-1 min-w-0 p-2 sm:p-3 space-y-2 overflow-y-auto">
+    <main class="flex min-h-0 flex-1 flex-col overflow-hidden p-2 sm:p-3">
       <router-outlet />
     </main>
   </div>
 
   @if (navDrawer()) {
     <app-drawer
-      id="settings-menu-drawer"
+      panelId="settings-menu-drawer"
       [isOpen]="menuOpen()"
       [title]="'SETTINGS_SECTION_TITLE' | translate"
       (close)="menuOpen.set(false)"
     >
-      <div (click)="menuOpen.set(false)">
-        <app-section-nav [hostId]="'settings-layout-nav-3'" [items]="menuItems()" />
-      </div>
+      <app-section-nav [hostId]="'settings-layout-nav-3'" [items]="menuItems()" />
     </app-drawer>
   }
+
+  <app-drawer
+    [isOpen]="mobileNavOpen()"
+    panelId="settings-mobile-nav-panel"
+    side="start"
+    [zIndex]="60"
+    [title]="'SETTINGS_MOBILE_NAV_PANEL' | translate"
+    (close)="closeMobileNav()"
+  >
+    <app-section-nav
+      hostId="settings-layout-nav-mobile"
+      idPrefix="settings-nav-mobile-"
+      [hideHeader]="true"
+      [items]="menuItems()"
+      titleKey="SETTINGS_SECTION_TITLE"
+    />
+  </app-drawer>
 </div>

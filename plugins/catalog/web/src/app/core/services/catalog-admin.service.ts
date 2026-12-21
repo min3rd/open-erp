@@ -30,7 +30,7 @@ export enum CatalogScope {
 
 const CATALOG_API = '/api/v1/catalog';
 const SYSTEM_SEGMENT = '/system';
-const DEFAULT_PAGE_SIZE = 20;
+const DEFAULT_PAGE_SIZE = 100;
 
 /** One dynamic attribute field of a type's `attributes_schema`. */
 export interface CatalogAttributeField {

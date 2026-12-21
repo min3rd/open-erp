@@ -1,9 +1,10 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { forkJoin } from 'rxjs';
+import { forkJoin, of } from 'rxjs';
 import {
   ApiErrorResponse,
+  ApiResponse,
   BadgeComponent,
   Branch,
   ColorVariant,
@@ -11,6 +12,7 @@ import {
   FlatDepartmentNode,
   I18nService,
   IconName,
+  ListData,
   Membership,
   PaginationComponent,
   RequirePermissionDirective,
@@ -66,7 +68,7 @@ export class SampleRecordListComponent implements OnInit {
   readonly listError = signal<boolean>(false);
   readonly lookupsError = signal<boolean>(false);
   readonly page = signal<number>(0);
-  readonly size = signal<number>(20);
+  readonly size = signal<number>(100);
   readonly totalItems = signal<number>(0);
   readonly totalPages = signal<number>(0);
   readonly errorText = signal<string>('');
@@ -232,10 +234,18 @@ export class SampleRecordListComponent implements OnInit {
   /** Departments/branches/assignees only feed the form drawer, never the table. */
   loadReferenceData() {
     this.lookupsError.set(false);
+    const emptyList = <T,>(): ApiResponse<ListData<T>> => ({
+      success: true,
+      code: 'OK',
+      data: { items: [] }
+    });
+    const canReadBranches = this.auth.hasPermission('organization:branch:read') !== false;
+    const canReadDepartments = this.auth.hasPermission('organization:department:read') !== false;
+    const canReadMemberships = this.auth.hasPermission('organization:membership:read') !== false;
     forkJoin({
-      branches: this.organization.getBranches(),
-      departments: this.organization.getDepartmentTree(),
-      members: this.organization.getMemberships()
+      branches: canReadBranches ? this.organization.getBranches() : of(emptyList<Branch>()),
+      departments: canReadDepartments ? this.organization.getDepartmentTree() : of(emptyList<FlatDepartmentNode>()),
+      members: canReadMemberships ? this.organization.getMemberships() : of(emptyList<Membership>())
     }).subscribe({
       next: ({ branches, departments, members }) => {
         this.branches.set(branches.data.items);

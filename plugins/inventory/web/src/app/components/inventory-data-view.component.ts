@@ -25,11 +25,13 @@ import {
   SharpSelectComponent,
   SharpToggleComponent,
   TabItem,
+  TabGroup,
   TabStripComponent,
   TableColumn,
   TableColumnsComponent,
   TableComponent,
   TranslatePipe,
+  entityLabel,
 } from '@shared';
 import {
   InventoryActionDef,
@@ -128,7 +130,7 @@ export class InventoryDataViewComponent {
   readonly loading = input(false);
   readonly emptyKey = input('COMMON_NO_DATA');
   readonly page = input(0);
-  readonly size = input(20);
+  readonly size = input(100);
   readonly pageSizeOptions = input<number[]>([20, 50, 100, 200]);
   readonly totalItems = input(0);
   readonly totalPages = input(0);
@@ -159,6 +161,20 @@ export class InventoryDataViewComponent {
   readonly tabItems = computed<TabItem[]>(() =>
     (this.config().tabs ?? []).map((tab) => ({ id: tab.value || tab.key, labelKey: tab.labelKey })),
   );
+  readonly tabGroups = computed<TabGroup[] | null>(() => {
+    const key = this.config().key;
+    const tabs = this.tabItems();
+    if (!tabs.length) {
+      return null;
+    }
+    if (key === 'lots') {
+      return [{ id: 'lots', labelKey: 'inventory.lot.tab.group_lots', tabs }];
+    }
+    if (key === 'reports') {
+      return [{ id: 'reports', labelKey: 'inventory.report.tab.group_reports', tabs }];
+    }
+    return null;
+  });
   readonly activeTabId = computed(() => this.activeView() || this.tabItems()[0]?.id || '');
 
   /**
@@ -303,6 +319,33 @@ export class InventoryDataViewComponent {
 
   badgeVariant(row: any, column: TableColumn): ColorVariant {
     return statusVariant(row?.[column.key]);
+  }
+
+  /** `code_name` cell: code (mono) + optional name on a second line (BUG-763). */
+  cellCodeText(row: any, column: TableColumn): string {
+    const raw = row?.[column.key];
+    if (raw === null || raw === undefined || String(raw).trim() === '') {
+      return this.i18n.t('COMMON_EMPTY_VALUE');
+    }
+    return String(raw);
+  }
+
+  cellNameText(row: any, column: TableColumn): string {
+    const typed = column as InventoryColumn;
+    const nameKey = typed.nameKey;
+    if (!nameKey) {
+      return '';
+    }
+    const code = String(row?.[column.key] ?? '').trim();
+    const name = String(row?.[nameKey] ?? '').trim();
+    return name && name !== code ? name : '';
+  }
+
+  codeNameTitle(row: any, column: TableColumn): string {
+    const typed = column as InventoryColumn;
+    const code = row?.[column.key] as string | null | undefined;
+    const name = typed.nameKey ? (row?.[typed.nameKey] as string | null | undefined) : null;
+    return entityLabel(code, name) || this.i18n.t('COMMON_EMPTY_VALUE');
   }
 
   rowValue(row: any, column: TableColumn): unknown {

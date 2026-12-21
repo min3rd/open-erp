@@ -16,6 +16,12 @@ export class SharpButtonComponent {
   ariaLabel = input<string>('');
   /** Optional translated tooltip forwarded to the native button (e.g. disabled reason). */
   title = input<string>('');
+  /** ARIA disclosure state forwarded to the native `<button>`. */
+  ariaExpanded = input<boolean | null>(null);
+  /** ARIA controlled region id forwarded to the native `<button>`. */
+  ariaControls = input<string>('');
+  /** ARIA current token (`page`, `step`, ...) forwarded to the native `<button>`. */
+  ariaCurrent = input<string>('');
   type = input<ButtonType | 'button' | 'submit' | 'reset'>(ButtonType.BUTTON);
   variant = input<ColorVariant | 'primary' | 'secondary' | 'danger' | 'ghost' | 'outline'>(ColorVariant.PRIMARY);
   size = input<SizeVariant | 'sm' | 'md' | 'lg'>(SizeVariant.MD);

@@ -18,7 +18,7 @@ export interface PathListState {
 export const PATH_LIST_DEFAULTS: PathListState = {
   filter: 'all',
   sort: '-',
-  pageSize: 20,
+  pageSize: 100,
   page: 1,
   id: null,
   mode: 'list',

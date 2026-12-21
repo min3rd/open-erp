@@ -4,24 +4,49 @@
   [attr.aria-label]="'inventory.nav.aria' | translate"
 >
   @if (!isMobile()) {
-    <div class="flex flex-wrap items-center gap-x-2 gap-y-1 px-2 py-1">
+    <div
+      id="inventory-navbar-groups"
+      role="tablist"
+      [attr.aria-label]="'inventory.nav.group.aria' | translate"
+      class="flex flex-wrap items-center gap-1 px-2 pt-1"
+    >
       @for (group of groups(); track group.key) {
-        <div [id]="'inventory-nav-group-' + group.key" class="flex items-center gap-1">
-          <span class="inventory-nav-group-label text-[10px] uppercase tracking-wider text-muted">{{ group.labelKey | translate }}</span>
-          @for (item of group.items; track item.screenKey) {
-            <app-sharp-button
-              [buttonId]="'inventory-navbar-tab-' + item.screenKey"
-              size="sm"
-              shape="sharp"
-              [variant]="activeScreen() === item.screenKey ? 'primary' : 'ghost'"
-              [title]="item.labelKey | translate"
-              (clicked)="select(item.screenKey)"
-            >
-              <app-icon [name]="item.icon" [decorative]="true" class="me-1" />
-              <span>{{ item.labelKey | translate }}</span>
-            </app-sharp-button>
-          }
-        </div>
+        <app-sharp-button
+          [buttonId]="'inventory-nav-group-btn-' + group.key"
+          size="sm"
+          shape="sharp"
+          [variant]="activeGroupKey() === group.key ? 'primary' : 'ghost'"
+          [title]="group.labelKey | translate"
+          [ariaLabel]="group.labelKey | translate"
+          [ariaExpanded]="activeGroupKey() === group.key"
+          [ariaControls]="'inventory-navbar-items'"
+          (clicked)="selectGroup(group)"
+        >
+          <app-icon [name]="group.icon" size="xs" [decorative]="true" class="me-1" />
+          <span>{{ group.labelKey | translate }}</span>
+        </app-sharp-button>
+      }
+    </div>
+    <div
+      id="inventory-navbar-items"
+      role="tablist"
+      [attr.aria-label]="'inventory.nav.items.aria' | translate"
+      class="flex flex-wrap items-center gap-1 border-t border-default/60 px-2 pb-1 pt-1"
+    >
+      @for (item of activeGroupItems(); track item.screenKey) {
+        <app-sharp-button
+          [buttonId]="'inventory-navbar-tab-' + item.screenKey"
+          size="sm"
+          shape="sharp"
+          [variant]="activeScreen() === item.screenKey ? 'primary' : 'outline'"
+          [title]="item.labelKey | translate"
+          [ariaLabel]="item.labelKey | translate"
+          [ariaCurrent]="activeScreen() === item.screenKey ? 'page' : ''"
+          (clicked)="select(item.screenKey)"
+        >
+          <app-icon [name]="item.icon" size="xs" [decorative]="true" class="me-1" />
+          <span [class.underline]="activeScreen() === item.screenKey">{{ item.labelKey | translate }}</span>
+        </app-sharp-button>
       }
     </div>
   } @else {
@@ -33,6 +58,8 @@
         variant="outline"
         [ariaLabel]="'inventory.nav.menu' | translate"
         [title]="'inventory.nav.menu' | translate"
+        [ariaExpanded]="navOpen()"
+        [ariaControls]="'inventory-navbar-mobile-panel'"
         (clicked)="openMobileNav()"
       >
         <app-icon name="menu" [decorative]="true" class="me-1" />
@@ -47,7 +74,7 @@
     id="inventory-navbar-mobile-backdrop"
     class="inventory-nav-backdrop fixed inset-0 z-40 bg-black/50"
     aria-hidden="true"
-    (click)="closeMobileNav()"
+    (click)="closeMobileNav(true)"
   ></div>
   <aside
     id="inventory-navbar-mobile-panel"
@@ -65,7 +92,7 @@
         variant="outline"
         [ariaLabel]="'COMMON_CLOSE' | translate"
         [title]="'COMMON_CLOSE' | translate"
-        (clicked)="closeMobileNav()"
+        (clicked)="closeMobileNav(true)"
       >
         <app-icon name="x" [decorative]="true" />
       </app-sharp-button>
@@ -78,15 +105,18 @@
         <section [id]="'inventory-navbar-mobile-group-' + group.key" class="border border-default">
           <button
             type="button"
+            [id]="'inventory-navbar-mobile-group-toggle-' + group.key"
             class="flex min-h-10 w-full items-center justify-between gap-1 bg-surface-muted px-2 py-1 text-start text-[11px] font-semibold uppercase tracking-wider text-muted"
             [attr.aria-expanded]="!isCollapsed(group.key)"
+            [attr.aria-controls]="'inventory-navbar-mobile-group-body-' + group.key"
+            [attr.aria-label]="'inventory.nav.mobile_group_toggle_aria' | translate: { group: (group.labelKey | translate) }"
             (click)="toggleGroup(group.key)"
           >
             <span>{{ group.labelKey | translate }}</span>
             <app-icon [name]="isCollapsed(group.key) ? 'chevron-right' : 'chevron-down'" [decorative]="true" />
           </button>
           @if (!isCollapsed(group.key)) {
-            <div [id]="'inventory-nav-group-' + group.key" class="flex flex-col gap-0.5 p-1">
+            <div [id]="'inventory-navbar-mobile-group-body-' + group.key" class="flex flex-col gap-0.5 p-1">
               @for (item of group.items; track item.screenKey) {
                 <app-sharp-button
                   [buttonId]="'inventory-navbar-tab-' + item.screenKey"
@@ -95,10 +125,12 @@
                   [variant]="activeScreen() === item.screenKey ? 'primary' : 'outline'"
                   [fullWidth]="true"
                   [title]="item.labelKey | translate"
+                  [ariaLabel]="item.labelKey | translate"
+                  [ariaCurrent]="activeScreen() === item.screenKey ? 'page' : ''"
                   (clicked)="select(item.screenKey)"
                 >
                   <app-icon [name]="item.icon" [decorative]="true" class="me-1" />
-                  <span>{{ item.labelKey | translate }}</span>
+                  <span [class.underline]="activeScreen() === item.screenKey">{{ item.labelKey | translate }}</span>
                 </app-sharp-button>
               }
             </div>

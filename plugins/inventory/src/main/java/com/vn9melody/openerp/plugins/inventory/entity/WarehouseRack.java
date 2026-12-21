@@ -16,7 +16,7 @@ import java.util.UUID;
     moduleKey = "inventory",
     table = "warehouse_racks",
     repositorySignature = "com.vn9melody.openerp.plugins.inventory.repository.WarehouseRackRepository",
-    fields = {"tenantId", "warehouseId", "zoneId", "code", "name", "sortOrder", "createdAt"}
+    fields = {"tenantId", "warehouseId", "zoneId", "code", "name", "sortOrder", "gridRow", "createdAt"}
 )
 public class WarehouseRack {
 
@@ -41,6 +41,10 @@ public class WarehouseRack {
 
     @Column(name = "sort_order")
     public int sortOrder;
+
+    /** Rework 5 / DES-DB-S13-004: 1-based rack row inside zone grid (nullable). */
+    @Column(name = "grid_row")
+    public Integer gridRow;
 
     @Column(name = "created_at")
     public Instant createdAt;

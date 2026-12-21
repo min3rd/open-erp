@@ -30,6 +30,8 @@ export class InventoryLotPickerComponent {
   readonly labelKey = input('inventory.col.lot');
   readonly placeholderKey = input('inventory.issue.field.lot_auto_hint');
   readonly disabled = input(false);
+  readonly error = input('');
+  readonly errorId = input('');
   readonly valueChange = output<LotSelection>();
 
   readonly lots = signal<LotDto[]>([]);
@@ -82,7 +84,18 @@ export class InventoryLotPickerComponent {
 
   displayLot(lot: LotDto): string {
     const expiry = lot.expiry_date ? formatDateOnly(lot.expiry_date) : '';
-    return expiry ? `${lot.lot_no} · ${expiry}` : lot.lot_no;
+    const parts = [lot.lot_no];
+    if (lot.sku_name && lot.sku_name !== lot.lot_no) {
+      parts.push(lot.sku_name);
+    }
+    if (expiry) {
+      parts.push(expiry);
+    }
+    return parts.join(' · ');
+  }
+
+  resolvedErrorId(): string {
+    return this.errorId() || `${this.inputId()}-error`;
   }
 
   onChange(event: Event): void {

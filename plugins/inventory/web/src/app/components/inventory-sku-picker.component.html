@@ -65,7 +65,9 @@
       </ul>
     }
   </div>
-  @if (errorKey()) {
-    <p [id]="errorId()" role="alert" class="text-[11px] text-danger">{{ errorKey() | translate }}</p>
-  }
+  <div class="min-h-[18px]">
+    @if (errorKey()) {
+      <p [id]="errorId()" role="alert" class="h-[18px] overflow-hidden truncate text-[11px] leading-[18px] text-danger">{{ errorKey() | translate }}</p>
+    }
+  </div>
 </div>

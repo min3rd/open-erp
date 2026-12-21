@@ -399,6 +399,19 @@ router-outlet + * {
   animation: op-route-in var(--op-duration-slow) var(--op-ease-decelerate) both;
 }
 
+/* BUG-771: the routed screen host is a flex item of the layout <main> column.
+   Without `flex: 1 1 0` + `min-height: 0` its content (e.g. a 100-row table)
+   expands the host past the viewport and `<main overflow-hidden>` clips the
+   table footer. Fill the main area so only the inner table scroll region scrolls. */
+main > router-outlet + * {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0%;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
 /* M5: vertical menu groups expand with the same rise, flyouts pop in. */
 app-section-nav details[open] > div {
   animation: op-row-in var(--op-duration-base) var(--op-ease-decelerate) both;

@@ -73,7 +73,7 @@ const DEFAULT_QUERY: ModuleAdminQueryState = {
   sortField: 'order',
   sortDirection: 'asc',
   page: 0,
-  size: 20,
+  size: 100,
   visibleColumns: [...ALL_COLUMNS],
   columnOrder: [...ALL_COLUMNS],
   drawer: null,
@@ -408,7 +408,7 @@ export class PlatformModuleAdminComponent implements OnInit {
     if (!(MODULE_ADMIN_PAGE_SIZES as readonly number[]).includes(size) || size === this.query().size) {
       return;
     }
-    this.updateQuery({ size: size === 20 ? null : String(size), page: null });
+    this.updateQuery({ size: size === 100 ? null : String(size), page: null });
   }
 
   onPageChange(page: number): void {

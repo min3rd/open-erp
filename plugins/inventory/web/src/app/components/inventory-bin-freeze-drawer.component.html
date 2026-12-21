@@ -15,26 +15,21 @@
     <p id="inventory-bin-freeze-consequence" class="text-[11px] text-muted">
       {{ 'inventory.bin.freeze.consequence' | translate }}
     </p>
-    <div>
-      <app-sharp-textarea
-        inputId="inventory-bin-freeze-input-reason"
-        [label]="'inventory.bin.freeze.reason' | translate"
-        [placeholder]="'inventory.bin.freeze.reason_placeholder' | translate"
-        [value]="reason()"
-        [required]="true"
-        (valueChange)="reason.set($event)"
-      />
-      <app-inventory-field-error
-        errorId="inventory-bin-freeze-input-reason-error"
-        [message]="fieldError('reason')"
-        field="reason"
-      />
+    <app-sharp-textarea
+      inputId="inventory-bin-freeze-input-reason"
+      [label]="'inventory.bin.freeze.reason' | translate"
+      [placeholder]="'inventory.bin.freeze.reason_placeholder' | translate"
+      [value]="reason()"
+      [required]="true"
+      [error]="fieldError('reason')"
+      errorId="inventory-bin-freeze-input-reason-error"
+      (valueChange)="reason.set($event)"
+    />
+    <div id="inventory-bin-freeze-error" role="alert" class="inventory-form-error-slot min-h-9 text-xs text-danger">
+      @if (errorText()) {
+        <p class="border border-danger/40 px-2 py-1">{{ errorText() }}</p>
+      }
     </div>
-    @if (errorText()) {
-      <p id="inventory-bin-freeze-error" role="alert" class="border border-danger/40 px-2 py-1 text-xs text-danger">
-        {{ errorText() }}
-      </p>
-    }
   </div>
 
   <div drawer-footer class="flex items-center gap-2">

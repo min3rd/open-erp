@@ -14,7 +14,6 @@ import { InventoryApiService, RackDto, ZoneDto } from '../core/inventory-api.ser
 import { InventoryErrorMapper } from '../core/inventory-error.mapper';
 import { InventoryToastService } from '../core/inventory-toast.service';
 import { focusFirstInventoryField } from '../core/inventory-confirm-escape';
-import { InventoryFieldErrorComponent } from './inventory-field-error.component';
 import { InventoryToastStackComponent } from './inventory-toast-stack.component';
 
 /** Create Zone / Rack / Bin under a warehouse (F2). */
@@ -28,7 +27,6 @@ import { InventoryToastStackComponent } from './inventory-toast-stack.component'
     SharpInputComponent,
     SharpSelectComponent,
     TranslatePipe,
-    InventoryFieldErrorComponent,
     InventoryToastStackComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -64,11 +62,11 @@ export class InventoryLocationDrawerComponent {
       : this.kind() === 'rack' ? 'inventory.location.rack.create' : 'inventory.location.bin.create');
   readonly zoneOptions = computed<SelectOption[]>(() => [
     { value: '', labelKey: 'inventory.field.zone_select' },
-    ...this.zones().map((z) => ({ value: z.id, label: `${z.code} - ${z.name ?? ''}` })),
+    ...this.zones().map((z) => ({ value: z.id, label: `${z.code}${z.name && z.name !== z.code ? ` - ${z.name}` : ''}` })),
   ]);
   readonly rackOptions = computed<SelectOption[]>(() => [
     { value: '', labelKey: 'inventory.field.rack_select' },
-    ...this.racks().map((r) => ({ value: r.id, label: `${r.code} - ${r.name ?? ''}` })),
+    ...this.racks().map((r) => ({ value: r.id, label: `${r.code}${r.name && r.name !== r.code ? ` - ${r.name}` : ''}` })),
   ]);
 
   constructor() {
@@ -188,8 +186,11 @@ export class InventoryLocationDrawerComponent {
       }
     }
     this.fieldErrors.set(fields);
-    this.focusFirstFieldError(fields);
-    this.errorText.set(mapped.message);
-    this.toast.error(err);
+    if (Object.keys(fields).length) {
+      this.errorText.set('');
+      this.focusFirstFieldError(fields);
+    } else {
+      this.errorText.set(mapped.message);
+    }
   }
 }

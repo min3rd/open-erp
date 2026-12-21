@@ -10,6 +10,7 @@ import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
 import org.hibernate.annotations.JdbcTypeCode;
@@ -23,7 +24,7 @@ import org.hibernate.type.SqlTypes;
     moduleKey = "inventory",
     table = "warehouses",
     repositorySignature = "com.vn9melody.openerp.plugins.inventory.repository.WarehouseRepository",
-    fields = {"tenantId", "branchId", "code", "name", "nameEn", "warehouseType", "binMode", "isActive", "allowNegativeStock", "requireQc", "inboundPrefix", "outboundPrefix", "transferPrefix", "stocktakePrefix", "customFieldsData", "formVersion", "createdBy", "createdAt", "updatedBy", "updatedAt"}
+    fields = {"tenantId", "branchId", "code", "name", "nameEn", "warehouseType", "binMode", "isActive", "allowNegativeStock", "requireQc", "inboundPrefix", "outboundPrefix", "transferPrefix", "stocktakePrefix", "customFieldsData", "formVersion", "latitude", "longitude", "address", "createdBy", "createdAt", "updatedBy", "updatedAt"}
 )
 public class Warehouse {
 
@@ -81,6 +82,16 @@ public class Warehouse {
 
     @Column(name = "form_version")
     public String formVersion;
+
+    /** Rework 5 / DES-DB-S13-004: map location (nullable, paired latitude/longitude). */
+    @Column(name = "latitude")
+    public BigDecimal latitude;
+
+    @Column(name = "longitude")
+    public BigDecimal longitude;
+
+    @Column(name = "address")
+    public String address;
 
     @Column(name = "created_by")
     public UUID createdBy;

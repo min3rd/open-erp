@@ -150,7 +150,7 @@ export class AttendanceService {
     );
   }
 
-  adminRecords(page = 1, size = 50, workDate?: string): Observable<ApiResponse<PagedData<AttendanceRecord>>> {
+  adminRecords(page = 1, size = 100, workDate?: string): Observable<ApiResponse<PagedData<AttendanceRecord>>> {
     const date = workDate ? `&work_date=${workDate}` : '';
     return this.api
       .get<PagedData<any>>(this.url(`/api/v1/attendance/admin/records?page=${page}&size=${size}${date}`))
@@ -171,7 +171,7 @@ export class AttendanceService {
   // Requests
   myRequests(
     page = 1,
-    size = 20,
+    size = 100,
     filters?: { type?: string; status?: string }
   ): Observable<ApiResponse<PagedData<AttendanceRequest>>> {
     const params = new URLSearchParams({ page: String(page), size: String(size) });
@@ -189,7 +189,7 @@ export class AttendanceService {
       ) as Observable<ApiResponse<PagedData<AttendanceRequest>>>;
   }
 
-  requestInbox(page = 1, size = 20): Observable<ApiResponse<PagedData<AttendanceRequest>>> {
+  requestInbox(page = 1, size = 100): Observable<ApiResponse<PagedData<AttendanceRequest>>> {
     return this.api
       .get<PagedData<any>>(this.url(`/api/v1/attendance/requests/inbox?page=${page}&size=${size}`))
       .pipe(
@@ -470,7 +470,7 @@ export class AttendanceService {
     } as Timesheet;
   }
 
-  timesheets(page = 1, size = 20): Observable<ApiResponse<PagedData<Timesheet>>> {
+  timesheets(page = 1, size = 100): Observable<ApiResponse<PagedData<Timesheet>>> {
     return this.api
       .get<PagedData<any>>(this.url(`/api/v1/attendance/admin/timesheets?page=${page}&size=${size}`))
       .pipe(
@@ -525,7 +525,7 @@ export class AttendanceService {
     });
   }
 
-  myTimesheets(page = 1, size = 20): Observable<ApiResponse<PagedData<MyTimesheet>>> {
+  myTimesheets(page = 1, size = 100): Observable<ApiResponse<PagedData<MyTimesheet>>> {
     return this.api.get<PagedData<MyTimesheet>>(
       this.url(`/api/v1/attendance/my-timesheets?page=${page}&size=${size}`)
     );

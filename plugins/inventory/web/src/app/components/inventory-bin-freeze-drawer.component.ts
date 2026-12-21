@@ -12,7 +12,6 @@ import { InventoryApiService } from '../core/inventory-api.service';
 import { InventoryErrorMapper } from '../core/inventory-error.mapper';
 import { InventoryToastService } from '../core/inventory-toast.service';
 import { focusInventoryElement } from '../core/inventory-confirm-escape';
-import { InventoryFieldErrorComponent } from './inventory-field-error.component';
 import { InventoryToastStackComponent } from './inventory-toast-stack.component';
 
 /** Freeze/unfreeze a bin with a mandatory reason (audit written by backend). */
@@ -25,7 +24,6 @@ import { InventoryToastStackComponent } from './inventory-toast-stack.component'
     SharpButtonComponent,
     SharpTextareaComponent,
     TranslatePipe,
-    InventoryFieldErrorComponent,
     InventoryToastStackComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -86,10 +84,11 @@ export class InventoryBinFreezeDrawerComponent {
         }
         this.fieldErrors.set(fields);
         if (fields['reason']) {
+          this.errorText.set('');
           focusInventoryElement('inventory-bin-freeze-input-reason');
+        } else {
+          this.errorText.set(mapped.message);
         }
-        this.errorText.set(mapped.message);
-        this.toast.error(err);
       },
     });
   }

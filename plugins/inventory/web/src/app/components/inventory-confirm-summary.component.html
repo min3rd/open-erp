@@ -4,11 +4,11 @@
     <p class="text-[11px] text-muted">{{ hintKey() | translate }}</p>
   }
   @if (lines().length) {
-    <dl class="space-y-0.5">
+    <dl class="grid grid-cols-1 gap-y-1.5">
       @for (line of lines(); track line.labelKey) {
-        <div class="flex flex-wrap items-baseline justify-between gap-1 border-b border-default py-0.5">
-          <dt class="text-muted">{{ line.labelKey | translate }}</dt>
-          <dd class="font-mono text-ink">
+        <div class="grid grid-cols-[minmax(6.5rem,8.5rem)_minmax(0,1fr)] items-start gap-x-3 border-b border-default py-0.5 sm:gap-x-4">
+          <dt class="text-[11px] font-medium leading-[18px] text-muted">{{ line.labelKey | translate }}</dt>
+          <dd class="min-w-0 break-words font-mono text-xs leading-[18px] text-ink">
             @if (line.valueKey) {
               {{ line.valueKey | translate: line.params }}
             } @else {
@@ -19,9 +19,14 @@
       }
     </dl>
   }
-  @if (error()) {
-    <p [id]="summaryId() + '-error'" role="alert" class="text-[11px] text-danger">{{ error() }}</p>
-  }
+  <div class="min-h-5">
+    <p
+      [id]="summaryId() + '-error'"
+      role="alert"
+      class="text-[11px] leading-5 text-danger"
+      [attr.aria-hidden]="error() ? null : 'true'"
+    >{{ error() }}</p>
+  </div>
   <div class="flex flex-wrap items-center gap-1.5">
     <app-sharp-button
       [buttonId]="confirmButtonId()"

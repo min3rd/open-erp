@@ -44,9 +44,11 @@
       }
     </div>
   }
-  @if (internalError() || error()) {
-    <p [id]="inputId() + '-error'" role="alert" class="text-[11px] text-danger">
-      {{ (internalError() || error() || '') | translate }}
-    </p>
-  }
+  <div class="min-h-[18px]">
+    @if (internalError() || error()) {
+      <p [id]="inputId() + '-error'" role="alert" class="h-[18px] overflow-hidden truncate text-[11px] leading-[18px] text-danger">
+        {{ (internalError() || error() || '') | translate }}
+      </p>
+    }
+  </div>
 </div>

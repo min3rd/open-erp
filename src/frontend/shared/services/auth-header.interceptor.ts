@@ -1,12 +1,13 @@
 import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
-import { catchError, throwError } from 'rxjs';
+import { catchError, switchMap, throwError } from 'rxjs';
 import { TraceContextService } from './trace-context.service';
-
-const TOKEN_KEY = 'openerp_token';
-const REFRESH_TOKEN_KEY = 'openerp_refresh_token';
-const SESSION_ID_KEY = 'openerp_session_id';
-const USER_KEY = 'openerp_user';
+import {
+  AUTH_RETRIED,
+  SESSION_ID_KEY,
+  SESSION_TOKEN_KEY,
+  SessionRefreshService,
+} from './session-refresh.service';
 
 const PUBLIC_API_PREFIXES = [
   '/api/v1/public/',
@@ -25,20 +26,23 @@ function isPublicApi(url: string): boolean {
  *
  * Module public surfaces send their own short-lived Bearer token on the
  * request, so an existing `Authorization` header is never overwritten and
- * public API paths never receive the tenant access token. If a 401 response
- * comes from a protected endpoint (e.g. JWT expired after 15m), the session is
- * cleared, `openerp:session-expired` is dispatched and the browser redirects
- * to login (BUG-179).
+ * public API paths never receive the tenant access token. A protective 401
+ * triggers exactly one refresh through the shared `SessionRefreshService`
+ * (single-flight, rotated refresh token persisted) and one retry of the
+ * original request (ADR-S13-009 D7 / BUG-765); only a failed refresh clears
+ * the session and redirects to login.
  */
 export const authHeaderInterceptor: HttpInterceptorFn = (req, next) => {
   const trace = inject(TraceContextService);
-  const token = localStorage.getItem(TOKEN_KEY);
+  const sessionRefresh = inject(SessionRefreshService);
+  const token = localStorage.getItem(SESSION_TOKEN_KEY);
   const sessionId = localStorage.getItem(SESSION_ID_KEY);
   const isPublicRequest = isPublicApi(req.url);
   const isAuthRequest = req.url.includes('/api/v1/auth/');
+  const callerProvidedAuth = req.headers.has('Authorization');
 
   const headers: Record<string, string> = {};
-  if (!req.headers.has('Authorization') && !isPublicRequest && !isAuthRequest && token) {
+  if (!callerProvidedAuth && !isPublicRequest && !isAuthRequest && token) {
     headers['Authorization'] = `Bearer ${token}`;
   }
   if (!req.headers.has('X-Session-Id') && !isPublicRequest && !isAuthRequest && sessionId) {
@@ -52,25 +56,32 @@ export const authHeaderInterceptor: HttpInterceptorFn = (req, next) => {
   }
 
   const authReq = Object.keys(headers).length ? req.clone({ setHeaders: headers }) : req;
+  const canRefresh = !isPublicRequest && !isAuthRequest && !callerProvidedAuth;
 
   return next(authReq).pipe(
     catchError((error: unknown) => {
-      if (error instanceof HttpErrorResponse && error.status === 401 && !isPublicRequest) {
-        const isPublicPath = req.url.includes('/api/v1/public/') || req.url.includes('/api/v1/auth/');
-        if (!isPublicPath && typeof window !== 'undefined') {
-          localStorage.removeItem(TOKEN_KEY);
-          localStorage.removeItem(REFRESH_TOKEN_KEY);
-          localStorage.removeItem(SESSION_ID_KEY);
-          localStorage.removeItem(USER_KEY);
-          window.dispatchEvent(new CustomEvent('openerp:session-expired'));
-          const currentPath = window.location.pathname;
-          if (!currentPath.startsWith('/login') && !currentPath.startsWith('/public')) {
-            const returnUrl = encodeURIComponent(currentPath + window.location.search);
-            window.location.href = `/login?expired=true&returnUrl=${returnUrl}`;
-          }
-        }
+      if (!(error instanceof HttpErrorResponse) || error.status !== 401 || !canRefresh) {
+        return throwError(() => error);
       }
-      return throwError(() => error);
-    })
+      if (req.context.get(AUTH_RETRIED)) {
+        // Retry also returned 401: clear/redirect once and stop.
+        sessionRefresh.expireSession();
+        return throwError(() => ({ code: 'AUTH_REFRESH_TOKEN_INVALID_OR_REVOKED' }));
+      }
+      return sessionRefresh.refresh(token).pipe(
+        catchError(() => throwError(() => ({ code: 'AUTH_REFRESH_TOKEN_INVALID_OR_REVOKED' }))),
+        switchMap((newToken) => {
+          const retryHeaders: Record<string, string> = { Authorization: `Bearer ${newToken}` };
+          const newSessionId = localStorage.getItem(SESSION_ID_KEY);
+          if (newSessionId) {
+            retryHeaders['X-Session-Id'] = newSessionId;
+          }
+          return next(authReq.clone({
+            setHeaders: retryHeaders,
+            context: authReq.context.set(AUTH_RETRIED, true),
+          }));
+        }),
+      );
+    }),
   );
 };

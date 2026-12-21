@@ -32,9 +32,45 @@ export class AuthService {
   public tenants = computed(() => this.tenantsSignal());
 
   constructor() {
+    if (typeof window !== 'undefined') {
+      window.addEventListener('openerp:session-refresh', (event: Event) => {
+        const detail = (event as CustomEvent<{
+          access_token?: string;
+          refresh_token?: string;
+          session_id?: string;
+        }>)?.detail;
+        if (detail?.access_token) {
+          this.applyRefreshedSession(detail.access_token, detail.refresh_token, detail.session_id);
+        }
+      });
+      window.addEventListener('openerp:session-expired', () => {
+        this.tokenSignal.set(null);
+        this.sessionIdSignal.set(null);
+        this.userSignal.set(null);
+      });
+    }
     if (this.isAuthenticated()) {
       this.refreshTenants();
     }
+  }
+
+  /**
+   * ADR-S13-009 D10: applies a rotated access token (and optional rotated
+   * refresh token / session id) produced by the auth interceptor.
+   */
+  applyRefreshedSession(accessToken: string, refreshToken?: string | null, sessionId?: string | null): void {
+    if (!accessToken) {
+      return;
+    }
+    localStorage.setItem(STORAGE_KEY_TENANT_TOKEN, accessToken);
+    if (refreshToken) {
+      localStorage.setItem(REFRESH_TOKEN_KEY, refreshToken);
+    }
+    if (sessionId) {
+      localStorage.setItem(STORAGE_KEY_SESSION_ID, sessionId);
+      this.sessionIdSignal.set(sessionId);
+    }
+    this.tokenSignal.set(accessToken);
   }
 
   refreshTenants(): void {
@@ -52,7 +88,7 @@ export class AuthService {
     return this.api.post<LoginResult>('/api/v1/auth/switch-tenant', { tenant_id: tenantId }).pipe(
       tap((res) => {
         if (res.success && res.data?.access_token && res.data.user) {
-          this.setSession(res.data.access_token, res.data.session_id || '', res.data.user);
+          this.setSession(res.data.access_token, res.data.session_id || '', res.data.user, res.data.refresh_token);
           this.refreshTenants();
         }
       })
@@ -198,9 +234,12 @@ export class AuthService {
     sessionStorage.removeItem(PREAUTH_TENANTS_KEY);
   }
 
-  setSession(token: string, sessionId: string, user: AuthUser) {
+  setSession(token: string, sessionId: string, user: AuthUser, refreshToken?: string) {
     localStorage.setItem(STORAGE_KEY_TENANT_TOKEN, token);
     localStorage.setItem(STORAGE_KEY_SESSION_ID, sessionId);
+    if (refreshToken) {
+      localStorage.setItem(REFRESH_TOKEN_KEY, refreshToken);
+    }
     localStorage.setItem(USER_KEY, JSON.stringify(user));
     sessionStorage.removeItem(PASSWORD_CHANGED_KEY);
     this.passwordChangedSignal.set(false);
@@ -264,7 +303,7 @@ export class AuthService {
       localStorage.setItem(REFRESH_TOKEN_KEY, data.refresh_token);
     }
     this.clearPreAuth();
-    this.setSession(data.access_token, data.session_id || '', data.user);
+    this.setSession(data.access_token, data.session_id || '', data.user, data.refresh_token);
     this.refreshTenants();
   }
 }

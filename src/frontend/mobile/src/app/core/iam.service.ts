@@ -77,7 +77,7 @@ export class IamService {
     if (query.status) params.set('status', query.status);
     // Backend user directory (TASK-278) is 0-based; callers use 1-based page numbering.
     params.set('page', String(Math.max(0, (query.page ?? 1) - 1)));
-    params.set('size', String(query.size ?? 20));
+    params.set('size', String(query.size ?? 100));
     return this.api.get<PagedData<TenantUser>>(`/api/v1/iam/users?${params.toString()}`).pipe(
       map((res) => ({
         ...res,
@@ -114,7 +114,7 @@ export class IamService {
 export class SampleRecordService {
   private api = inject(ApiService);
 
-  getRecords(page = 0, size = 20): Observable<ApiResponse<PagedData<SampleRecord>>> {
+  getRecords(page = 0, size = 100): Observable<ApiResponse<PagedData<SampleRecord>>> {
     return this.api.get<PagedData<SampleRecord>>(
       `/api/v1/core/sample-records?page=${page}&size=${size}`
     );

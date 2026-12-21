@@ -3,6 +3,8 @@
   <select
     [id]="inputId()"
     [attr.aria-label]="labelKey() | translate"
+    [attr.aria-invalid]="error() ? 'true' : null"
+    [attr.aria-describedby]="error() ? resolvedErrorId() : null"
     [disabled]="disabled() || loading()"
     (change)="onChange($event)"
     class="h-8 w-full min-w-0 rounded-none border border-default bg-surface px-1.5 py-1 text-xs text-ink"
@@ -18,4 +20,10 @@
       </option>
     }
   </select>
+  <p
+    [id]="resolvedErrorId()"
+    role="alert"
+    class="h-[18px] overflow-hidden truncate text-[11px] leading-[18px] text-danger"
+    [attr.aria-hidden]="error() ? null : 'true'"
+  >{{ error() }}</p>
 </div>

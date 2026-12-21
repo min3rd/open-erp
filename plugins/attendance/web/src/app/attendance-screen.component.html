@@ -347,7 +347,7 @@
   </div>
   }
 } @else {
-<section class="flex min-h-full flex-col bg-surface-muted text-xs text-ink font-sans">
+<section class="flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-surface-muted text-xs text-ink font-sans">
   <!-- Toast Floating Notification -->
   @if (toastMessage()) {
     <div class="fixed top-4 right-4 z-50 flex items-center gap-2 border border-primary bg-primary px-4 py-2.5 text-xs font-bold text-ink shadow-xl animate-fade-in">
@@ -381,7 +381,7 @@
 
   <!-- Mobile View -->
   @if (isMobile()) {
-    <div class="flex-1 flex flex-col pb-16">
+    <div class="flex min-h-0 flex-1 flex-col pb-16">
       <!-- Mobile Top Bar -->
       <div class="px-3 py-2 border-b border-default bg-surface flex items-center justify-between">
         <div class="text-sm font-bold font-mono tracking-tight text-primary">
@@ -772,7 +772,7 @@
 
   <!-- Desktop View -->
   @if (!isMobile()) {
-    <div class="flex-1 flex flex-col">
+    <div class="flex min-h-0 flex-1 flex-col overflow-hidden">
       <!-- WORKSPACE HEADER (compact, KPI only for managers) -->
       <header class="border-b border-default bg-surface px-3 py-2 sm:px-5">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -859,7 +859,7 @@
       </nav>
 
       <!-- Main Content Area -->
-      <main class="flex-1 p-3 space-y-3 overflow-y-auto">
+      <main class="min-h-0 flex-1 space-y-3 overflow-y-auto p-3">
         @if (busy() || logsLoading() || recordsLoading()) {
           <div class="sticky top-0 z-20 -mx-3 -mt-3 h-0.5 animate-pulse bg-accent"></div>
         }
@@ -958,67 +958,69 @@
                 <div class="font-mono text-xs font-bold uppercase tracking-wider text-ink">
                   {{ 'PLUGIN_ATTENDANCE_ADMIN_LOGS' | translate }} ({{ 'attendance.overview.recent_days' | translate: { days: 30 } }})
                 </div>
-                <div class="op-table-scroll">
-                  <table class="w-full text-xs font-mono border-collapse border border-default">
-                    <thead>
-                      <tr class="bg-surface-muted border-b border-default text-ink uppercase text-[10px] font-bold">
-                        <th appTableSort="my-logs" sortKey="punch_time" class="p-2 text-left">{{ 'attendance.table.time' | translate }}</th>
-                        <th appTableSort="my-logs" sortKey="punch_type" class="p-2 text-left">{{ 'attendance.table.type' | translate }}</th>
-                        <th appTableSort="my-logs" sortKey="source" class="p-2 text-left">{{ 'attendance.table.source' | translate }}</th>
-                        <th class="p-2 text-left">{{ 'attendance.table.gps_status' | translate }}</th>
-                        <th appTableSort="my-logs" sortKey="note" class="p-2 text-left">{{ 'attendance.table.note' | translate }}</th>
-                      </tr>
-                    </thead>
-                    <tbody class="divide-y divide-default bg-surface">
-                      @for (log of myLogsPaged(); track log.id) {
-                        <tr class="hover:bg-surface-muted/60" (contextmenu)="openRowContextMenu($event, 'log', log)">
-                          <td class="p-2 font-bold text-ink">{{ formatDateTime(log.punch_time) }}</td>
-                          <td class="p-2">
-                            <span
-                              class="px-1.5 py-0.5 text-[10px] font-bold border"
-                              [ngClass]="log.punch_type === 'IN' ? 'bg-success/15 text-success border-success/30' : 'bg-danger/15 text-danger border-danger/30'"
-                            >
-                              {{ ('attendance.kiosk.punch_' + log.punch_type.toLowerCase()) | translate }}
-                            </span>
-                          </td>
-                          <td class="p-2 text-muted font-medium">{{ ('attendance.source.' + log.source) | translate }}</td>
-                          <td class="p-2">
-                            @if (log.in_geofence === true) {
-                              <span class="inline-flex items-center gap-1 text-success text-[10px]">
-                                <svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
-                                <span>{{ 'attendance.checkin.in_office' | translate }}</span>
-                              </span>
-                            } @else if (log.in_geofence === false) {
-                              <span class="inline-flex items-center gap-1 text-warning text-[10px]">
-                                <svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
-                                <span>{{ 'attendance.checkin.outside_meters' | translate: { meters: log.distance_meters } }}</span>
-                              </span>
-                            } @else {
-                              <span class="text-muted text-[10px]">{{ 'attendance.checkin.not_available' | translate }}</span>
-                            }
-                          </td>
-                          <td class="p-2 text-muted font-medium italic">{{ log.note || '-' }}</td>
+                <div id="attendance-screen-frame-1" class="op-table-frame">
+                  <div id="attendance-screen-scroll-1" class="op-table-scroll">
+                    <table class="w-full text-xs font-mono border-collapse border border-default">
+                      <thead>
+                        <tr class="bg-surface-muted border-b border-default text-ink uppercase text-[10px] font-bold">
+                          <th appTableSort="my-logs" sortKey="punch_time" class="p-2 text-left">{{ 'attendance.table.time' | translate }}</th>
+                          <th appTableSort="my-logs" sortKey="punch_type" class="p-2 text-left">{{ 'attendance.table.type' | translate }}</th>
+                          <th appTableSort="my-logs" sortKey="source" class="p-2 text-left">{{ 'attendance.table.source' | translate }}</th>
+                          <th class="p-2 text-left">{{ 'attendance.table.gps_status' | translate }}</th>
+                          <th appTableSort="my-logs" sortKey="note" class="p-2 text-left">{{ 'attendance.table.note' | translate }}</th>
                         </tr>
-                      } @empty {
-                        <tr>
-                          <td colspan="5" class="p-4 text-center text-muted italic">
-                            {{ 'attendance.request.empty' | translate }}
-                          </td>
-                        </tr>
-                      }
-                    </tbody>
-                  </table>
+                      </thead>
+                      <tbody class="divide-y divide-default bg-surface">
+                        @for (log of myLogsPaged(); track log.id) {
+                          <tr class="hover:bg-surface-muted/60" (contextmenu)="openRowContextMenu($event, 'log', log)">
+                            <td class="p-2 font-bold text-ink">{{ formatDateTime(log.punch_time) }}</td>
+                            <td class="p-2">
+                              <span
+                                class="px-1.5 py-0.5 text-[10px] font-bold border"
+                                [ngClass]="log.punch_type === 'IN' ? 'bg-success/15 text-success border-success/30' : 'bg-danger/15 text-danger border-danger/30'"
+                              >
+                                {{ ('attendance.kiosk.punch_' + log.punch_type.toLowerCase()) | translate }}
+                              </span>
+                            </td>
+                            <td class="p-2 text-muted font-medium">{{ ('attendance.source.' + log.source) | translate }}</td>
+                            <td class="p-2">
+                              @if (log.in_geofence === true) {
+                                <span class="inline-flex items-center gap-1 text-success text-[10px]">
+                                  <svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
+                                  <span>{{ 'attendance.checkin.in_office' | translate }}</span>
+                                </span>
+                              } @else if (log.in_geofence === false) {
+                                <span class="inline-flex items-center gap-1 text-warning text-[10px]">
+                                  <svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                                  <span>{{ 'attendance.checkin.outside_meters' | translate: { meters: log.distance_meters } }}</span>
+                                </span>
+                              } @else {
+                                <span class="text-muted text-[10px]">{{ 'attendance.checkin.not_available' | translate }}</span>
+                              }
+                            </td>
+                            <td class="p-2 text-muted font-medium italic">{{ log.note || '-' }}</td>
+                          </tr>
+                        } @empty {
+                          <tr>
+                            <td colspan="5" class="p-4 text-center text-muted italic">
+                              {{ 'attendance.request.empty' | translate }}
+                            </td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                  <app-pagination
+                    [paginationId]="'attendance-screen-pag-1'"
+                    [page]="myLogsPage()"
+                    [size]="myLogsSize()"
+                    [totalItems]="myLogsTotal()"
+                    [totalPages]="Math.ceil(myLogsTotal() / myLogsSize())"
+                    [pageSizeOptions]="pageSizeOptions"
+                    (pageChange)="myLogsPage.set($event)"
+                    (pageSizeChange)="myLogsSize.set($event); myLogsPage.set(0)"
+                  />
                 </div>
-                <app-pagination
-                  [paginationId]="'attendance-screen-pag-1'"
-                  [page]="myLogsPage()"
-                  [size]="myLogsSize()"
-                  [totalItems]="myLogsTotal()"
-                  [totalPages]="Math.ceil(myLogsTotal() / myLogsSize())"
-                  [pageSizeOptions]="pageSizeOptions"
-                  (pageChange)="myLogsPage.set($event)"
-                  (pageSizeChange)="myLogsSize.set($event); myLogsPage.set(0)"
-                />
               </div>
             </div>
 
@@ -1234,58 +1236,60 @@
               <span class="ml-auto text-muted">{{ filteredMyRequests().length }}</span>
             </div>
 
-            <div class="op-table-scroll">
-              <table class="w-full text-xs font-mono border-collapse border border-default">
-                <thead>
-                  <tr class="bg-surface-muted border-b border-default text-ink uppercase text-[10px] font-bold">
-                    <th appTableSort="my-requests" sortKey="request_number" class="p-2 text-left">{{ 'attendance.table.code' | translate }}</th>
-                    <th appTableSort="my-requests" sortKey="request_type_name" class="p-2 text-left">{{ 'attendance.table.type' | translate }}</th>
-                    <th appTableSort="my-requests" sortKey="status" class="p-2 text-left">{{ 'attendance.table.status' | translate }}</th>
-                    <th appTableSort="my-requests" sortKey="approval_mode" class="p-2 text-left">{{ 'attendance.table.approval_mode' | translate }}</th>
-                    <th appTableSort="my-requests" sortKey="submitted_at" class="p-2 text-left">{{ 'attendance.table.submitted_at' | translate }}</th>
-                    <th appTableSort="my-requests" sortKey="approved_at" class="p-2 text-left">{{ 'attendance.table.approved_at' | translate }}</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-default bg-surface">
-                  @for (req of myRequestsPaged(); track req.id) {
-                    <tr class="hover:bg-surface-muted/40 cursor-pointer" (click)="viewMyRequest(req)" (contextmenu)="openRowContextMenu($event, 'my-request', req)">
-                      <td class="p-2 font-bold text-primary">{{ req.request_number }}</td>
-                      <td class="p-2 font-medium text-ink">{{ req.request_type_name || req.request_type_code }}</td>
-                      <td class="p-2">
-                        <span
-                          class="px-1.5 py-0.5 text-[10px] font-bold uppercase border"
-                          [ngClass]="{
-                            'bg-warning/15 text-warning border-warning/30': req.status === 'PENDING',
-                            'bg-success/15 text-success border-success/30': req.status === 'APPROVED',
-                            'bg-danger/15 text-danger border-danger/30': req.status === 'REJECTED',
-                            'bg-surface-muted text-muted border-default': req.status === 'CANCELLED'
-                          }"
-                        >
-                          {{ ('attendance.request.status.' + req.status.toLowerCase()) | translate }}
-                        </span>
-                      </td>
-                      <td class="p-2 text-muted font-medium text-[11px]">{{ ('attendance.approval_mode.' + req.approval_mode) | translate }}</td>
-                      <td class="p-2 text-ink font-medium">{{ formatDateTime(req.submitted_at) }}</td>
-                      <td class="p-2 text-ink font-medium">{{ req.approved_at ? formatDateTime(req.approved_at) : '-' }}</td>
+            <div id="attendance-screen-frame-2" class="op-table-frame">
+              <div id="attendance-screen-scroll-2" class="op-table-scroll">
+                <table class="w-full text-xs font-mono border-collapse border border-default">
+                  <thead>
+                    <tr class="bg-surface-muted border-b border-default text-ink uppercase text-[10px] font-bold">
+                      <th appTableSort="my-requests" sortKey="request_number" class="p-2 text-left">{{ 'attendance.table.code' | translate }}</th>
+                      <th appTableSort="my-requests" sortKey="request_type_name" class="p-2 text-left">{{ 'attendance.table.type' | translate }}</th>
+                      <th appTableSort="my-requests" sortKey="status" class="p-2 text-left">{{ 'attendance.table.status' | translate }}</th>
+                      <th appTableSort="my-requests" sortKey="approval_mode" class="p-2 text-left">{{ 'attendance.table.approval_mode' | translate }}</th>
+                      <th appTableSort="my-requests" sortKey="submitted_at" class="p-2 text-left">{{ 'attendance.table.submitted_at' | translate }}</th>
+                      <th appTableSort="my-requests" sortKey="approved_at" class="p-2 text-left">{{ 'attendance.table.approved_at' | translate }}</th>
                     </tr>
-                  } @empty {
-                    <tr>
-                      <td colspan="6" class="p-6 text-center text-muted italic">{{ 'attendance.request.empty' | translate }}</td>
-                    </tr>
-                  }
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody class="divide-y divide-default bg-surface">
+                    @for (req of myRequestsPaged(); track req.id) {
+                      <tr class="hover:bg-surface-muted/40 cursor-pointer" (click)="viewMyRequest(req)" (contextmenu)="openRowContextMenu($event, 'my-request', req)">
+                        <td class="p-2 font-bold text-primary">{{ req.request_number }}</td>
+                        <td class="p-2 font-medium text-ink">{{ req.request_type_name || req.request_type_code }}</td>
+                        <td class="p-2">
+                          <span
+                            class="px-1.5 py-0.5 text-[10px] font-bold uppercase border"
+                            [ngClass]="{
+                              'bg-warning/15 text-warning border-warning/30': req.status === 'PENDING',
+                              'bg-success/15 text-success border-success/30': req.status === 'APPROVED',
+                              'bg-danger/15 text-danger border-danger/30': req.status === 'REJECTED',
+                              'bg-surface-muted text-muted border-default': req.status === 'CANCELLED'
+                            }"
+                          >
+                            {{ ('attendance.request.status.' + req.status.toLowerCase()) | translate }}
+                          </span>
+                        </td>
+                        <td class="p-2 text-muted font-medium text-[11px]">{{ ('attendance.approval_mode.' + req.approval_mode) | translate }}</td>
+                        <td class="p-2 text-ink font-medium">{{ formatDateTime(req.submitted_at) }}</td>
+                        <td class="p-2 text-ink font-medium">{{ req.approved_at ? formatDateTime(req.approved_at) : '-' }}</td>
+                      </tr>
+                    } @empty {
+                      <tr>
+                        <td colspan="6" class="p-6 text-center text-muted italic">{{ 'attendance.request.empty' | translate }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+              <app-pagination
+                [paginationId]="'attendance-screen-pag-2'"
+                [page]="myRequestsPage()"
+                [size]="myRequestsSize()"
+                [totalItems]="filteredMyRequests().length"
+                [totalPages]="Math.ceil(filteredMyRequests().length / myRequestsSize())"
+                [pageSizeOptions]="pageSizeOptions"
+                (pageChange)="myRequestsPage.set($event)"
+                (pageSizeChange)="myRequestsSize.set($event); myRequestsPage.set(0)"
+              />
             </div>
-            <app-pagination
-              [paginationId]="'attendance-screen-pag-2'"
-              [page]="myRequestsPage()"
-              [size]="myRequestsSize()"
-              [totalItems]="filteredMyRequests().length"
-              [totalPages]="Math.ceil(filteredMyRequests().length / myRequestsSize())"
-              [pageSizeOptions]="pageSizeOptions"
-              (pageChange)="myRequestsPage.set($event)"
-              (pageSizeChange)="myRequestsSize.set($event); myRequestsPage.set(0)"
-            />
           </div>
         }
 
@@ -1360,49 +1364,50 @@
                     </label>
                   </div>
 
-                  <div class="op-table-scroll min-h-0 flex-1 border-0">
-                    <table class="w-full text-left text-xs font-mono">
-                      <thead class="border-b border-default bg-surface-muted text-[10px] font-bold uppercase text-ink">
-                        <tr>
-                          <th appTableSort="approvals-inbox" sortKey="request_number" class="p-2">{{ 'attendance.table.code' | translate }}</th>
-                          <th appTableSort="approvals-inbox" sortKey="employee_name" class="p-2">{{ 'attendance.table.employee_name' | translate }}</th>
-                          <th appTableSort="approvals-inbox" sortKey="request_type_name" class="p-2">{{ 'attendance.request.type' | translate }}</th>
-                          <th appTableSort="approvals-inbox" sortKey="submitted_at" class="p-2">{{ 'attendance.table.submitted_at' | translate }}</th>
-                        </tr>
-                      </thead>
-                      <tbody class="divide-y divide-default bg-surface">
-                        @for (req of inboxPaged(); track req.id) {
-                          <tr
-                            [attr.data-testid]="'inbox-item-' + $index"
-                            (click)="selectInboxRequest(req)"
-                            (contextmenu)="openRowContextMenu($event, 'inbox-request', req)"
-                            class="cursor-pointer hover:bg-surface-muted/50"
-                            [ngClass]="selectedInboxRequest()?.id === req.id ? 'bg-primary/10 border-l-2 border-primary' : ''"
-                          >
-                            <td class="p-2 font-bold text-primary">{{ req.request_number }}</td>
-                            <td class="p-2 font-medium text-ink">{{ req.employee_name || req.employee_id }}</td>
-                            <td class="p-2 text-muted">{{ req.request_type_name || req.request_type_code }}</td>
-                            <td class="p-2 text-muted">{{ formatDateTime(req.submitted_at) }}</td>
-                          </tr>
-                        } @empty {
+                  <div id="attendance-screen-frame-3" class="op-table-frame op-table-frame-fill min-h-0">
+                    <div id="attendance-screen-scroll-3" class="op-table-scroll min-h-0 flex-1 border-0">
+                      <table class="w-full text-left text-xs font-mono">
+                        <thead class="border-b border-default bg-surface-muted text-[10px] font-bold uppercase text-ink">
                           <tr>
-                            <td colspan="4" class="p-6 text-center italic text-muted">{{ 'attendance.request.empty' | translate }}</td>
+                            <th appTableSort="approvals-inbox" sortKey="request_number" class="p-2">{{ 'attendance.table.code' | translate }}</th>
+                            <th appTableSort="approvals-inbox" sortKey="employee_name" class="p-2">{{ 'attendance.table.employee_name' | translate }}</th>
+                            <th appTableSort="approvals-inbox" sortKey="request_type_name" class="p-2">{{ 'attendance.request.type' | translate }}</th>
+                            <th appTableSort="approvals-inbox" sortKey="submitted_at" class="p-2">{{ 'attendance.table.submitted_at' | translate }}</th>
                           </tr>
-                        }
-                      </tbody>
-                    </table>
+                        </thead>
+                        <tbody class="divide-y divide-default bg-surface">
+                          @for (req of inboxPaged(); track req.id) {
+                            <tr
+                              [attr.data-testid]="'inbox-item-' + $index"
+                              (click)="selectInboxRequest(req)"
+                              (contextmenu)="openRowContextMenu($event, 'inbox-request', req)"
+                              class="cursor-pointer hover:bg-surface-muted/50"
+                              [ngClass]="selectedInboxRequest()?.id === req.id ? 'bg-primary/10 border-l-2 border-primary' : ''"
+                            >
+                              <td class="p-2 font-bold text-primary">{{ req.request_number }}</td>
+                              <td class="p-2 font-medium text-ink">{{ req.employee_name || req.employee_id }}</td>
+                              <td class="p-2 text-muted">{{ req.request_type_name || req.request_type_code }}</td>
+                              <td class="p-2 text-muted">{{ formatDateTime(req.submitted_at) }}</td>
+                            </tr>
+                          } @empty {
+                            <tr>
+                              <td colspan="4" class="p-6 text-center italic text-muted">{{ 'attendance.request.empty' | translate }}</td>
+                            </tr>
+                          }
+                        </tbody>
+                      </table>
+                    </div>
+                    <app-pagination
+                      [paginationId]="'attendance-screen-pag-3'"
+                      [page]="inboxPage()"
+                      [size]="inboxSize()"
+                      [totalItems]="filteredInboxRequests().length"
+                      [totalPages]="Math.ceil(filteredInboxRequests().length / inboxSize())"
+                      [pageSizeOptions]="pageSizeOptions"
+                      (pageChange)="inboxPage.set($event)"
+                      (pageSizeChange)="inboxSize.set($event); inboxPage.set(0)"
+                    />
                   </div>
-
-                  <app-pagination
-                    [paginationId]="'attendance-screen-pag-3'"
-                    [page]="inboxPage()"
-                    [size]="inboxSize()"
-                    [totalItems]="filteredInboxRequests().length"
-                    [totalPages]="Math.ceil(filteredInboxRequests().length / inboxSize())"
-                    [pageSizeOptions]="pageSizeOptions"
-                    (pageChange)="inboxPage.set($event)"
-                    (pageSizeChange)="inboxSize.set($event); inboxPage.set(0)"
-                  />
                 </div>
 
                 <!-- Right: Workflow Detail & Pipeline & Form Payload (7 cols) -->
@@ -1968,50 +1973,52 @@
                     </label>
                     <span class="ml-auto text-muted">{{ filteredTimesheetSummaries().length }} / {{ timesheetEmployeeSummaries().length }}</span>
                   </div>
-                  <div class="op-table-scroll border border-default">
-                    <table class="w-full text-xs font-mono border-collapse">
-                      <thead>
-                        <tr class="bg-surface-muted/60 border-b border-default text-muted uppercase text-[10px]">
-                          <th appTableSort="timesheet-summary" sortKey="employee_code" class="p-2 text-left">{{ 'attendance.table.code' | translate }}</th>
-                          <th appTableSort="timesheet-summary" sortKey="employee_name" class="p-2 text-left">{{ 'attendance.table.employee_name' | translate }}</th>
-                          <th appTableSort="timesheet-summary" sortKey="department" class="p-2 text-left">{{ 'attendance.table.department' | translate }}</th>
-                          <th appTableSort="timesheet-summary" sortKey="std_days" class="p-2 text-center">{{ 'attendance.timesheet.col_std_days' | translate }}</th>
-                          <th appTableSort="timesheet-summary" sortKey="actual_days" class="p-2 text-center">{{ 'attendance.timesheet.col_actual_days' | translate }}</th>
-                          <th appTableSort="timesheet-summary" sortKey="leave_paid_days" class="p-2 text-center">{{ 'attendance.timesheet.col_leave_paid' | translate }}</th>
-                          <th appTableSort="timesheet-summary" sortKey="ot_hours" class="p-2 text-center">{{ 'attendance.timesheet.col_ot_hours' | translate }}</th>
-                          <th appTableSort="timesheet-summary" sortKey="trip_days" class="p-2 text-center">{{ 'attendance.timesheet.col_trip_days' | translate }}</th>
-                          <th appTableSort="timesheet-summary" sortKey="late_minutes" class="p-2 text-center">{{ 'attendance.timesheet.col_late_minutes' | translate }}</th>
-                          <th appTableSort="timesheet-summary" sortKey="total_paid_days" class="p-2 text-center font-bold text-primary">{{ 'attendance.timesheet.col_final_days' | translate }}</th>
-                        </tr>
-                      </thead>
-                      <tbody class="divide-y divide-default">
-                        @for (row of timesheetSummaryPaged(); track row.employee_code) {
-                          <tr class="cursor-pointer hover:bg-surface-muted/20" (click)="openTimesheetEmployee(row)" (contextmenu)="openRowContextMenu($event, 'timesheet-employee', row)">
-                            <td class="p-2 font-bold">{{ row.employee_code }}</td>
-                            <td class="p-2">{{ row.employee_name }}</td>
-                            <td class="p-2 text-muted text-[11px]">{{ row.department }}</td>
-                            <td class="p-2 text-center">{{ row.std_days }}d</td>
-                            <td class="p-2 text-center font-bold">{{ row.actual_days }}d</td>
-                            <td class="p-2 text-center text-success font-bold">+{{ row.leave_paid_days }}d</td>
-                            <td class="p-2 text-center text-primary font-bold">{{ row.ot_hours }}h</td>
-                            <td class="p-2 text-center text-warning font-bold">{{ row.trip_days }}d</td>
-                            <td class="p-2 text-center text-muted">{{ row.late_minutes }}p</td>
-                            <td class="p-2 text-center font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/5">{{ row.total_paid_days }} công</td>
+                  <div id="attendance-screen-frame-4" class="op-table-frame border border-default">
+                    <div id="attendance-screen-scroll-4" class="op-table-scroll">
+                      <table class="w-full text-xs font-mono border-collapse">
+                        <thead>
+                          <tr class="bg-surface-muted/60 border-b border-default text-muted uppercase text-[10px]">
+                            <th appTableSort="timesheet-summary" sortKey="employee_code" class="p-2 text-left">{{ 'attendance.table.code' | translate }}</th>
+                            <th appTableSort="timesheet-summary" sortKey="employee_name" class="p-2 text-left">{{ 'attendance.table.employee_name' | translate }}</th>
+                            <th appTableSort="timesheet-summary" sortKey="department" class="p-2 text-left">{{ 'attendance.table.department' | translate }}</th>
+                            <th appTableSort="timesheet-summary" sortKey="std_days" class="p-2 text-center">{{ 'attendance.timesheet.col_std_days' | translate }}</th>
+                            <th appTableSort="timesheet-summary" sortKey="actual_days" class="p-2 text-center">{{ 'attendance.timesheet.col_actual_days' | translate }}</th>
+                            <th appTableSort="timesheet-summary" sortKey="leave_paid_days" class="p-2 text-center">{{ 'attendance.timesheet.col_leave_paid' | translate }}</th>
+                            <th appTableSort="timesheet-summary" sortKey="ot_hours" class="p-2 text-center">{{ 'attendance.timesheet.col_ot_hours' | translate }}</th>
+                            <th appTableSort="timesheet-summary" sortKey="trip_days" class="p-2 text-center">{{ 'attendance.timesheet.col_trip_days' | translate }}</th>
+                            <th appTableSort="timesheet-summary" sortKey="late_minutes" class="p-2 text-center">{{ 'attendance.timesheet.col_late_minutes' | translate }}</th>
+                            <th appTableSort="timesheet-summary" sortKey="total_paid_days" class="p-2 text-center font-bold text-primary">{{ 'attendance.timesheet.col_final_days' | translate }}</th>
                           </tr>
-                        }
-                      </tbody>
-                    </table>
+                        </thead>
+                        <tbody class="divide-y divide-default">
+                          @for (row of timesheetSummaryPaged(); track row.employee_code) {
+                            <tr class="cursor-pointer hover:bg-surface-muted/20" (click)="openTimesheetEmployee(row)" (contextmenu)="openRowContextMenu($event, 'timesheet-employee', row)">
+                              <td class="p-2 font-bold">{{ row.employee_code }}</td>
+                              <td class="p-2">{{ row.employee_name }}</td>
+                              <td class="p-2 text-muted text-[11px]">{{ row.department }}</td>
+                              <td class="p-2 text-center">{{ row.std_days }}d</td>
+                              <td class="p-2 text-center font-bold">{{ row.actual_days }}d</td>
+                              <td class="p-2 text-center text-success font-bold">+{{ row.leave_paid_days }}d</td>
+                              <td class="p-2 text-center text-primary font-bold">{{ row.ot_hours }}h</td>
+                              <td class="p-2 text-center text-warning font-bold">{{ row.trip_days }}d</td>
+                              <td class="p-2 text-center text-muted">{{ row.late_minutes }}p</td>
+                              <td class="p-2 text-center font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/5">{{ row.total_paid_days }} công</td>
+                            </tr>
+                          }
+                        </tbody>
+                      </table>
+                    </div>
+                    <app-pagination
+                      [paginationId]="'attendance-screen-pag-4'"
+                      [page]="timesheetSummaryPage()"
+                      [size]="timesheetSummarySize()"
+                      [totalItems]="filteredTimesheetSummaries().length"
+                      [totalPages]="Math.ceil(filteredTimesheetSummaries().length / timesheetSummarySize())"
+                      [pageSizeOptions]="pageSizeOptions"
+                      (pageChange)="timesheetSummaryPage.set($event)"
+                      (pageSizeChange)="timesheetSummarySize.set($event); timesheetSummaryPage.set(0)"
+                    />
                   </div>
-                  <app-pagination
-                    [paginationId]="'attendance-screen-pag-4'"
-                    [page]="timesheetSummaryPage()"
-                    [size]="timesheetSummarySize()"
-                    [totalItems]="filteredTimesheetSummaries().length"
-                    [totalPages]="Math.ceil(filteredTimesheetSummaries().length / timesheetSummarySize())"
-                    [pageSizeOptions]="pageSizeOptions"
-                    (pageChange)="timesheetSummaryPage.set($event)"
-                    (pageSizeChange)="timesheetSummarySize.set($event); timesheetSummaryPage.set(0)"
-                  />
                 </div>
               </div>
             }
@@ -2067,67 +2074,69 @@
                 </button>
               </div>
 
-              <div class="op-table-scroll border border-default">
-                <table class="w-full text-xs font-mono border-collapse border border-default">
-                  <thead>
-                    <tr class="bg-surface-muted border-b border-default text-ink uppercase text-[10px] font-bold">
-                      <th appTableSort="timesheets" sortKey="name" class="p-2 text-left">{{ 'attendance.table.period_name' | translate }}</th>
-                      <th appTableSort="timesheets" sortKey="period_start" class="p-2 text-left">{{ 'attendance.table.start_date' | translate }}</th>
-                      <th appTableSort="timesheets" sortKey="period_end" class="p-2 text-left">{{ 'attendance.table.end_date' | translate }}</th>
-                      <th appTableSort="timesheets" sortKey="step" class="p-2 text-left">{{ 'attendance.table.current_step' | translate }}</th>
-                      <th appTableSort="timesheets" sortKey="locked" class="p-2 text-left">{{ 'attendance.table.locked' | translate }}</th>
-                      <th class="p-2 text-left">{{ 'attendance.table.actions' | translate }}</th>
-                    </tr>
-                  </thead>
-                  <tbody class="divide-y divide-default bg-surface">
-                    @for (ts of timesheetsPaged(); track ts.id) {
-                      <tr [ngClass]="selectedTimesheet()?.id === ts.id ? 'bg-sky-50/50 dark:bg-sky-950/20' : 'hover:bg-surface-muted/60'" (contextmenu)="openRowContextMenu($event, 'timesheet', ts)">
-                        <td class="p-2 font-bold text-ink">{{ ts.name }}</td>
-                        <td class="p-2 font-medium text-ink">{{ formatDate(ts.period_start) }}</td>
-                        <td class="p-2 font-medium text-ink">{{ formatDate(ts.period_end) }}</td>
-                        <td class="p-2">
-                          <span class="px-1.5 py-0.5 text-[10px] bg-primary/10 text-primary border border-primary/30 font-bold">
-                            {{ timesheetStepKey(ts.step) | translate }}
-                          </span>
-                        </td>
-                        <td class="p-2">
-                          @if (ts.locked) {
-                            <span class="inline-flex items-center gap-1 text-danger font-bold">
-                              <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                              <span>{{ 'attendance.timesheet.status_locked' | translate }}</span>
-                            </span>
-                          } @else {
-                            <span class="inline-flex items-center gap-1 text-success font-bold">
-                              <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>
-                              <span>{{ 'attendance.timesheet.status_open' | translate }}</span>
-                            </span>
-                          }
-                        </td>
-                        <td class="p-2">
-                          <button
-                            type="button"
-                            [attr.data-testid]="'btn-select-timesheet-' + $index"
-                            (click)="selectTimesheet(ts)"
-                            class="px-2 py-0.5 text-[11px] bg-surface-muted border border-slate-300 dark:border-slate-700 text-ink font-semibold cursor-pointer"
-                          >
-                            {{ 'attendance.timesheet.open_stepper' | translate }}
-                          </button>
-                        </td>
+              <div id="attendance-screen-frame-5" class="op-table-frame border border-default">
+                <div id="attendance-screen-scroll-5" class="op-table-scroll">
+                  <table class="w-full text-xs font-mono border-collapse border border-default">
+                    <thead>
+                      <tr class="bg-surface-muted border-b border-default text-ink uppercase text-[10px] font-bold">
+                        <th appTableSort="timesheets" sortKey="name" class="p-2 text-left">{{ 'attendance.table.period_name' | translate }}</th>
+                        <th appTableSort="timesheets" sortKey="period_start" class="p-2 text-left">{{ 'attendance.table.start_date' | translate }}</th>
+                        <th appTableSort="timesheets" sortKey="period_end" class="p-2 text-left">{{ 'attendance.table.end_date' | translate }}</th>
+                        <th appTableSort="timesheets" sortKey="step" class="p-2 text-left">{{ 'attendance.table.current_step' | translate }}</th>
+                        <th appTableSort="timesheets" sortKey="locked" class="p-2 text-left">{{ 'attendance.table.locked' | translate }}</th>
+                        <th class="p-2 text-left">{{ 'attendance.table.actions' | translate }}</th>
                       </tr>
-                    }
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody class="divide-y divide-default bg-surface">
+                      @for (ts of timesheetsPaged(); track ts.id) {
+                        <tr [ngClass]="selectedTimesheet()?.id === ts.id ? 'bg-sky-50/50 dark:bg-sky-950/20' : 'hover:bg-surface-muted/60'" (contextmenu)="openRowContextMenu($event, 'timesheet', ts)">
+                          <td class="p-2 font-bold text-ink">{{ ts.name }}</td>
+                          <td class="p-2 font-medium text-ink">{{ formatDate(ts.period_start) }}</td>
+                          <td class="p-2 font-medium text-ink">{{ formatDate(ts.period_end) }}</td>
+                          <td class="p-2">
+                            <span class="px-1.5 py-0.5 text-[10px] bg-primary/10 text-primary border border-primary/30 font-bold">
+                              {{ timesheetStepKey(ts.step) | translate }}
+                            </span>
+                          </td>
+                          <td class="p-2">
+                            @if (ts.locked) {
+                              <span class="inline-flex items-center gap-1 text-danger font-bold">
+                                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                                <span>{{ 'attendance.timesheet.status_locked' | translate }}</span>
+                              </span>
+                            } @else {
+                              <span class="inline-flex items-center gap-1 text-success font-bold">
+                                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>
+                                <span>{{ 'attendance.timesheet.status_open' | translate }}</span>
+                              </span>
+                            }
+                          </td>
+                          <td class="p-2">
+                            <button
+                              type="button"
+                              [attr.data-testid]="'btn-select-timesheet-' + $index"
+                              (click)="selectTimesheet(ts)"
+                              class="px-2 py-0.5 text-[11px] bg-surface-muted border border-slate-300 dark:border-slate-700 text-ink font-semibold cursor-pointer"
+                            >
+                              {{ 'attendance.timesheet.open_stepper' | translate }}
+                            </button>
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+                <app-pagination
+                  [paginationId]="'attendance-screen-pag-5'"
+                  [page]="timesheetsPage()"
+                  [size]="timesheetsSize()"
+                  [totalItems]="filteredTimesheets().length"
+                  [totalPages]="Math.ceil(filteredTimesheets().length / timesheetsSize())"
+                  [pageSizeOptions]="pageSizeOptions"
+                  (pageChange)="timesheetsPage.set($event)"
+                  (pageSizeChange)="timesheetsSize.set($event); timesheetsPage.set(0)"
+                />
               </div>
-              <app-pagination
-                [paginationId]="'attendance-screen-pag-5'"
-                [page]="timesheetsPage()"
-                [size]="timesheetsSize()"
-                [totalItems]="filteredTimesheets().length"
-                [totalPages]="Math.ceil(filteredTimesheets().length / timesheetsSize())"
-                [pageSizeOptions]="pageSizeOptions"
-                (pageChange)="timesheetsPage.set($event)"
-                (pageSizeChange)="timesheetsSize.set($event); timesheetsPage.set(0)"
-              />
             </div>
             }
           </div>
@@ -2230,126 +2239,128 @@
                     />
                   </div>
                 </div>
-                <div class="op-table-scroll border border-default">
-                  <table class="w-full text-left text-xs">
-                    <thead class="bg-surface-muted text-ink uppercase text-[10px] font-bold tracking-wider border-b border-default">
-                      <tr>
-                        @for (col of kioskVisibleColumns(); track col) {
-                          <th [appTableSort]="'kiosk'" [sortKey]="kioskSortKey(col)" class="p-2.5 text-left" [class.text-center]="kioskAlignCenter(col)">
-                            @switch (col) {
-                              @case ('branch') { {{ 'attendance.kiosk.branch_name' | translate }} }
-                              @case ('device_code') { {{ 'attendance.kiosk.device_code' | translate }} }
-                              @case ('location') { {{ 'attendance.kiosk.location' | translate }} }
-                              @case ('ip') { {{ 'attendance.kiosk.ip_address' | translate }} }
-                              @case ('status') { {{ 'attendance.table.status' | translate }} }
-                              @case ('scope') { {{ 'attendance.kiosk.scope' | translate }} }
-                              @case ('today_punches') { {{ 'attendance.kiosk.today_punches' | translate }} }
-                              @case ('actions') { {{ 'attendance.table.actions' | translate }} }
-                            }
-                          </th>
-                        }
-                      </tr>
-                    </thead>
-                    <tbody class="divide-y divide-default bg-surface text-ink">
-                      @for (dev of kioskPaged(); track dev.id) {
-                        <tr class="hover:bg-surface-muted transition-colors" (contextmenu)="openRowContextMenu($event, 'kiosk', dev)">
+                <div id="attendance-screen-frame-6" class="op-table-frame border border-default">
+                  <div id="attendance-screen-scroll-6" class="op-table-scroll">
+                    <table class="w-full text-left text-xs">
+                      <thead class="bg-surface-muted text-ink uppercase text-[10px] font-bold tracking-wider border-b border-default">
+                        <tr>
                           @for (col of kioskVisibleColumns(); track col) {
-                            <td class="p-2.5" [class.text-center]="kioskAlignCenter(col)">
+                            <th [appTableSort]="'kiosk'" [sortKey]="kioskSortKey(col)" class="p-2.5 text-left" [class.text-center]="kioskAlignCenter(col)">
                               @switch (col) {
-                                @case ('branch') {
-                                  <div class="font-bold text-ink">{{ dev.branch_name }}</div>
-                                  <div class="text-[10px] font-mono text-muted">{{ dev.branch_code }}</div>
-                                }
-                                @case ('device_code') {
-                                  <span class="font-mono font-bold text-accent">{{ dev.device_code }}</span>
-                                }
-                                @case ('location') {
-                                  <span class="font-medium text-ink">{{ dev.location_name }}</span>
-                                }
-                                @case ('ip') {
-                                  <span class="font-mono text-muted">{{ dev.ip_address }}</span>
-                                }
-                                @case ('status') {
-                                  @if (dev.status === 'ONLINE') {
-                                    <span class="px-2 py-0.5 text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-700">{{ 'attendance.kiosk.device_online' | translate }}</span>
-                                  } @else {
-                                    <span class="px-2 py-0.5 text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-300 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-700">{{ 'attendance.kiosk.device_offline' | translate }}</span>
-                                  }
-                                }
-                                @case ('scope') {
-                                  <span class="px-2 py-0.5 text-[10px] font-bold bg-surface-muted text-ink border border-default">
-                                    {{ 'attendance.kiosk.branch_scope' | translate: { branch: dev.branch_name } }}
-                                  </span>
-                                }
-                                @case ('today_punches') {
-                                  <span class="font-bold font-mono">{{ dev.today_punches }}</span>
-                                }
-                                @case ('actions') {
-                                  <div class="inline-flex items-center gap-1.5">
-                                    @if (dev.public_url) {
-                                      <button
-                                        type="button"
-                                        [attr.data-testid]="'btn-copy-kiosk-' + dev.device_code"
-                                        (click)="copyKioskLink(dev.public_url)"
-                                        class="px-2.5 py-1 text-[11px] font-semibold bg-surface hover:bg-surface-muted border border-default text-ink flex items-center gap-1 cursor-pointer shadow-xs"
-                                        [title]="'attendance.kiosk.copy_branch_link' | translate"
-                                      >
-                                        <svg class="w-3.5 h-3.5 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                                        <span>{{ 'attendance.kiosk.copy_branch_link' | translate }}</span>
-                                      </button>
-                                      <button
-                                        type="button"
-                                        [attr.data-testid]="'btn-open-kiosk-' + dev.device_code"
-                                        (click)="openKioskLink(dev.public_url)"
-                                        class="px-2 py-1 text-[11px] font-semibold bg-surface-muted hover:bg-surface border border-default text-ink cursor-pointer"
-                                        [title]="'attendance.kiosk.open_branch_kiosk' | translate"
-                                      >
-                                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-                                      </button>
-                                      <button
-                                        type="button"
-                                        [attr.data-testid]="'btn-rotate-kiosk-' + dev.device_code"
-                                        (click)="rotateKioskToken(dev)"
-                                        class="px-2 py-1 text-[11px] font-semibold bg-surface-muted hover:bg-surface border border-default text-ink cursor-pointer"
-                                        [title]="'attendance.kiosk.rotate_token' | translate"
-                                      >
-                                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
-                                      </button>
-                                    } @else {
-                                      <button
-                                        type="button"
-                                        [attr.data-testid]="'btn-create-kiosk-link-' + dev.device_code"
-                                        (click)="rotateKioskToken(dev)"
-                                        class="px-2.5 py-1 text-[11px] font-semibold bg-surface hover:bg-surface-muted border border-default text-ink flex items-center gap-1 cursor-pointer"
-                                      >
-                                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-                                        <span>{{ 'attendance.kiosk.create_link' | translate }}</span>
-                                      </button>
-                                    }
-                                  </div>
-                                }
+                                @case ('branch') { {{ 'attendance.kiosk.branch_name' | translate }} }
+                                @case ('device_code') { {{ 'attendance.kiosk.device_code' | translate }} }
+                                @case ('location') { {{ 'attendance.kiosk.location' | translate }} }
+                                @case ('ip') { {{ 'attendance.kiosk.ip_address' | translate }} }
+                                @case ('status') { {{ 'attendance.table.status' | translate }} }
+                                @case ('scope') { {{ 'attendance.kiosk.scope' | translate }} }
+                                @case ('today_punches') { {{ 'attendance.kiosk.today_punches' | translate }} }
+                                @case ('actions') { {{ 'attendance.table.actions' | translate }} }
                               }
-                            </td>
+                            </th>
                           }
                         </tr>
-                      } @empty {
-                        <tr>
-                          <td [attr.colspan]="kioskVisibleColumns().length" class="p-6 text-center italic text-muted">{{ 'attendance.kiosk.empty_devices' | translate }}</td>
-                        </tr>
-                      }
-                    </tbody>
-                  </table>
+                      </thead>
+                      <tbody class="divide-y divide-default bg-surface text-ink">
+                        @for (dev of kioskPaged(); track dev.id) {
+                          <tr class="hover:bg-surface-muted transition-colors" (contextmenu)="openRowContextMenu($event, 'kiosk', dev)">
+                            @for (col of kioskVisibleColumns(); track col) {
+                              <td class="p-2.5" [class.text-center]="kioskAlignCenter(col)">
+                                @switch (col) {
+                                  @case ('branch') {
+                                    <div class="font-bold text-ink">{{ dev.branch_name }}</div>
+                                    <div class="text-[10px] font-mono text-muted">{{ dev.branch_code }}</div>
+                                  }
+                                  @case ('device_code') {
+                                    <span class="font-mono font-bold text-accent">{{ dev.device_code }}</span>
+                                  }
+                                  @case ('location') {
+                                    <span class="font-medium text-ink">{{ dev.location_name }}</span>
+                                  }
+                                  @case ('ip') {
+                                    <span class="font-mono text-muted">{{ dev.ip_address }}</span>
+                                  }
+                                  @case ('status') {
+                                    @if (dev.status === 'ONLINE') {
+                                      <span class="px-2 py-0.5 text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-700">{{ 'attendance.kiosk.device_online' | translate }}</span>
+                                    } @else {
+                                      <span class="px-2 py-0.5 text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-300 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-700">{{ 'attendance.kiosk.device_offline' | translate }}</span>
+                                    }
+                                  }
+                                  @case ('scope') {
+                                    <span class="px-2 py-0.5 text-[10px] font-bold bg-surface-muted text-ink border border-default">
+                                      {{ 'attendance.kiosk.branch_scope' | translate: { branch: dev.branch_name } }}
+                                    </span>
+                                  }
+                                  @case ('today_punches') {
+                                    <span class="font-bold font-mono">{{ dev.today_punches }}</span>
+                                  }
+                                  @case ('actions') {
+                                    <div class="inline-flex items-center gap-1.5">
+                                      @if (dev.public_url) {
+                                        <button
+                                          type="button"
+                                          [attr.data-testid]="'btn-copy-kiosk-' + dev.device_code"
+                                          (click)="copyKioskLink(dev.public_url)"
+                                          class="px-2.5 py-1 text-[11px] font-semibold bg-surface hover:bg-surface-muted border border-default text-ink flex items-center gap-1 cursor-pointer shadow-xs"
+                                          [title]="'attendance.kiosk.copy_branch_link' | translate"
+                                        >
+                                          <svg class="w-3.5 h-3.5 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                                          <span>{{ 'attendance.kiosk.copy_branch_link' | translate }}</span>
+                                        </button>
+                                        <button
+                                          type="button"
+                                          [attr.data-testid]="'btn-open-kiosk-' + dev.device_code"
+                                          (click)="openKioskLink(dev.public_url)"
+                                          class="px-2 py-1 text-[11px] font-semibold bg-surface-muted hover:bg-surface border border-default text-ink cursor-pointer"
+                                          [title]="'attendance.kiosk.open_branch_kiosk' | translate"
+                                        >
+                                          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                                        </button>
+                                        <button
+                                          type="button"
+                                          [attr.data-testid]="'btn-rotate-kiosk-' + dev.device_code"
+                                          (click)="rotateKioskToken(dev)"
+                                          class="px-2 py-1 text-[11px] font-semibold bg-surface-muted hover:bg-surface border border-default text-ink cursor-pointer"
+                                          [title]="'attendance.kiosk.rotate_token' | translate"
+                                        >
+                                          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+                                        </button>
+                                      } @else {
+                                        <button
+                                          type="button"
+                                          [attr.data-testid]="'btn-create-kiosk-link-' + dev.device_code"
+                                          (click)="rotateKioskToken(dev)"
+                                          class="px-2.5 py-1 text-[11px] font-semibold bg-surface hover:bg-surface-muted border border-default text-ink flex items-center gap-1 cursor-pointer"
+                                        >
+                                          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                                          <span>{{ 'attendance.kiosk.create_link' | translate }}</span>
+                                        </button>
+                                      }
+                                    </div>
+                                  }
+                                }
+                              </td>
+                            }
+                          </tr>
+                        } @empty {
+                          <tr>
+                            <td [attr.colspan]="kioskVisibleColumns().length" class="p-6 text-center italic text-muted">{{ 'attendance.kiosk.empty_devices' | translate }}</td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                  <app-pagination
+                    [paginationId]="'attendance-screen-pag-6'"
+                    [page]="kioskDevicesPage()"
+                    [size]="kioskDevicesSize()"
+                    [totalItems]="filteredKioskDevices().length"
+                    [totalPages]="Math.ceil(filteredKioskDevices().length / kioskDevicesSize())"
+                    [pageSizeOptions]="pageSizeOptions"
+                    (pageChange)="kioskDevicesPage.set($event)"
+                    (pageSizeChange)="kioskDevicesSize.set($event); kioskDevicesPage.set(0)"
+                  />
                 </div>
-                <app-pagination
-                  [paginationId]="'attendance-screen-pag-6'"
-                  [page]="kioskDevicesPage()"
-                  [size]="kioskDevicesSize()"
-                  [totalItems]="filteredKioskDevices().length"
-                  [totalPages]="Math.ceil(filteredKioskDevices().length / kioskDevicesSize())"
-                  [pageSizeOptions]="pageSizeOptions"
-                  (pageChange)="kioskDevicesPage.set($event)"
-                  (pageSizeChange)="kioskDevicesSize.set($event); kioskDevicesPage.set(0)"
-                />
               </div>
             </div>
           </div>
@@ -2431,50 +2442,52 @@
               </div>
             </div>
 
-            <div class="op-table-scroll border border-default">
-              <table class="w-full text-left text-xs font-mono">
-                <thead class="border-b border-default bg-surface-muted text-[10px] font-bold uppercase text-ink">
-                  <tr>
-                    <th appTableSort="team" sortKey="employee_code" class="p-2">{{ 'attendance.table.emp_code' | translate }}</th>
-                    <th appTableSort="team" sortKey="full_name" class="p-2">{{ 'attendance.table.emp_name' | translate }}</th>
-                    <th appTableSort="team" sortKey="department_name" class="p-2">{{ 'attendance.table.department' | translate }}</th>
-                    <th appTableSort="team" sortKey="standard_days" class="p-2">{{ 'attendance.timesheet.col_std_days' | translate }}</th>
-                    <th appTableSort="team" sortKey="actual_days" class="p-2">{{ 'attendance.timesheet.col_actual_days' | translate }}</th>
-                    <th appTableSort="team" sortKey="paid_leave_days" class="p-2">{{ 'attendance.timesheet.col_leave_paid' | translate }}</th>
-                    <th appTableSort="team" sortKey="ot_hours" class="p-2">{{ 'attendance.timesheet.col_ot_hours' | translate }}</th>
-                    <th appTableSort="team" sortKey="late_count" class="p-2 text-center">{{ 'attendance.timesheet.col_late_minutes' | translate }}</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-default bg-surface">
-                  @for (item of teamPaged(); track item.employee_id) {
-                    <tr class="cursor-pointer hover:bg-surface-muted/40" (click)="openEmployeeRecords(item)" (contextmenu)="openRowContextMenu($event, 'team', item)">
-                      <td class="p-2 font-bold text-primary">{{ item.employee_code }}</td>
-                      <td class="p-2 font-medium text-ink">{{ item.full_name }}</td>
-                      <td class="p-2 font-medium text-muted">{{ item.department_name || '—' }}</td>
-                      <td class="p-2 font-medium text-ink">{{ item.standard_days }}</td>
-                      <td class="p-2 font-bold text-ink">{{ item.actual_days }}</td>
-                      <td class="p-2 font-medium text-ink">{{ item.paid_leave_days }}</td>
-                      <td class="p-2 font-bold text-primary">{{ item.ot_hours }}</td>
-                      <td class="p-2 text-center font-bold text-warning">{{ item.late_count }}</td>
-                    </tr>
-                  } @empty {
+            <div id="attendance-screen-frame-7" class="op-table-frame border border-default">
+              <div id="attendance-screen-scroll-7" class="op-table-scroll">
+                <table class="w-full text-left text-xs font-mono">
+                  <thead class="border-b border-default bg-surface-muted text-[10px] font-bold uppercase text-ink">
                     <tr>
-                      <td colspan="8" class="p-4 text-center italic text-muted">{{ 'COMMON_NO_DATA' | translate }}</td>
+                      <th appTableSort="team" sortKey="employee_code" class="p-2">{{ 'attendance.table.emp_code' | translate }}</th>
+                      <th appTableSort="team" sortKey="full_name" class="p-2">{{ 'attendance.table.emp_name' | translate }}</th>
+                      <th appTableSort="team" sortKey="department_name" class="p-2">{{ 'attendance.table.department' | translate }}</th>
+                      <th appTableSort="team" sortKey="standard_days" class="p-2">{{ 'attendance.timesheet.col_std_days' | translate }}</th>
+                      <th appTableSort="team" sortKey="actual_days" class="p-2">{{ 'attendance.timesheet.col_actual_days' | translate }}</th>
+                      <th appTableSort="team" sortKey="paid_leave_days" class="p-2">{{ 'attendance.timesheet.col_leave_paid' | translate }}</th>
+                      <th appTableSort="team" sortKey="ot_hours" class="p-2">{{ 'attendance.timesheet.col_ot_hours' | translate }}</th>
+                      <th appTableSort="team" sortKey="late_count" class="p-2 text-center">{{ 'attendance.timesheet.col_late_minutes' | translate }}</th>
                     </tr>
-                  }
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody class="divide-y divide-default bg-surface">
+                    @for (item of teamPaged(); track item.employee_id) {
+                      <tr class="cursor-pointer hover:bg-surface-muted/40" (click)="openEmployeeRecords(item)" (contextmenu)="openRowContextMenu($event, 'team', item)">
+                        <td class="p-2 font-bold text-primary">{{ item.employee_code }}</td>
+                        <td class="p-2 font-medium text-ink">{{ item.full_name }}</td>
+                        <td class="p-2 font-medium text-muted">{{ item.department_name || '—' }}</td>
+                        <td class="p-2 font-medium text-ink">{{ item.standard_days }}</td>
+                        <td class="p-2 font-bold text-ink">{{ item.actual_days }}</td>
+                        <td class="p-2 font-medium text-ink">{{ item.paid_leave_days }}</td>
+                        <td class="p-2 font-bold text-primary">{{ item.ot_hours }}</td>
+                        <td class="p-2 text-center font-bold text-warning">{{ item.late_count }}</td>
+                      </tr>
+                    } @empty {
+                      <tr>
+                        <td colspan="8" class="p-4 text-center italic text-muted">{{ 'COMMON_NO_DATA' | translate }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+              <app-pagination
+                [paginationId]="'attendance-screen-pag-7'"
+                [page]="teamPage()"
+                [size]="teamSize()"
+                [totalItems]="filteredTeam().length"
+                [totalPages]="Math.ceil(filteredTeam().length / teamSize())"
+                [pageSizeOptions]="pageSizeOptions"
+                (pageChange)="teamPage.set($event)"
+                (pageSizeChange)="teamSize.set($event); teamPage.set(0)"
+              />
             </div>
-            <app-pagination
-              [paginationId]="'attendance-screen-pag-7'"
-              [page]="teamPage()"
-              [size]="teamSize()"
-              [totalItems]="filteredTeam().length"
-              [totalPages]="Math.ceil(filteredTeam().length / teamSize())"
-              [pageSizeOptions]="pageSizeOptions"
-              (pageChange)="teamPage.set($event)"
-              (pageSizeChange)="teamSize.set($event); teamPage.set(0)"
-            />
           </div>
         }
 
@@ -2532,60 +2545,62 @@
               <span class="ml-auto text-muted">{{ filteredLogs().length }} / {{ adminLogsTotal() }}</span>
             </div>
 
-            <div class="op-table-scroll relative border border-default">
-              @if (logsLoading()) {
-                <div class="absolute inset-0 z-10 flex items-center justify-center bg-surface/70">
-                  <app-icon [hostId]="'attendance-screen-icon-12'" name="refresh-cw" size="sm" [decorative]="true" class="animate-spin text-accent" />
-                </div>
-              }
-              <table class="w-full text-left text-xs font-mono">
-                <thead class="border-b border-default bg-surface-muted text-[10px] font-bold uppercase text-ink">
-                  <tr>
-                    <th appTableSort="logs" sortKey="punch_time" class="p-2">{{ 'attendance.table.time' | translate }}</th>
-                    <th appTableSort="logs" sortKey="employee_code" class="p-2">{{ 'attendance.table.emp_code' | translate }}</th>
-                    <th appTableSort="logs" sortKey="employee_name" class="p-2">{{ 'attendance.table.emp_name' | translate }}</th>
-                    <th appTableSort="logs" sortKey="punch_type" class="p-2">{{ 'attendance.table.type' | translate }}</th>
-                    <th appTableSort="logs" sortKey="source" class="p-2">{{ 'attendance.table.source' | translate }}</th>
-                    <th appTableSort="logs" sortKey="device_id" class="p-2">{{ 'attendance.kiosk.device_label' | translate }}</th>
-                    <th appTableSort="logs" sortKey="note" class="p-2">{{ 'attendance.table.note' | translate }}</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-default bg-surface">
-                  @for (log of adminLogsPaged(); track log.id) {
-                    <tr class="cursor-pointer hover:bg-surface-muted/40" (click)="openLogDetail(log)" (contextmenu)="openRowContextMenu($event, 'log', log)">
-                      <td class="p-2 font-medium text-ink">{{ formatDateTime(log.punch_time) }}</td>
-                      <td class="p-2 font-bold text-primary">{{ log.employee_code || '—' }}</td>
-                      <td class="p-2 font-medium text-ink">{{ log.employee_name || '—' }}</td>
-                      <td class="p-2">
-                        <span
-                          class="px-1.5 py-0.5 text-[10px] font-bold border"
-                          [ngClass]="log.punch_type === 'IN' ? 'bg-success/15 text-success border-success/30' : 'bg-danger/15 text-danger border-danger/30'"
-                        >
-                          {{ ('attendance.kiosk.punch_' + log.punch_type.toLowerCase()) | translate }}
-                        </span>
-                      </td>
-                      <td class="p-2 font-medium text-muted">{{ ('attendance.source.' + log.source) | translate }}</td>
-                      <td class="p-2 font-mono text-[10px] text-muted">{{ log.device_id || '—' }}</td>
-                      <td class="p-2 font-medium text-ink">{{ log.note || '—' }}</td>
-                    </tr>
-                  } @empty {
+            <div id="attendance-screen-frame-8" class="op-table-frame border border-default">
+              <div id="attendance-screen-scroll-8" class="op-table-scroll relative">
+                @if (logsLoading()) {
+                  <div class="absolute inset-0 z-10 flex items-center justify-center bg-surface/70">
+                    <app-icon [hostId]="'attendance-screen-icon-12'" name="refresh-cw" size="sm" [decorative]="true" class="animate-spin text-accent" />
+                  </div>
+                }
+                <table class="w-full text-left text-xs font-mono">
+                  <thead class="border-b border-default bg-surface-muted text-[10px] font-bold uppercase text-ink">
                     <tr>
-                      <td colspan="7" class="p-4 text-center italic text-muted">{{ 'COMMON_NO_DATA' | translate }}</td>
+                      <th appTableSort="logs" sortKey="punch_time" class="p-2">{{ 'attendance.table.time' | translate }}</th>
+                      <th appTableSort="logs" sortKey="employee_code" class="p-2">{{ 'attendance.table.emp_code' | translate }}</th>
+                      <th appTableSort="logs" sortKey="employee_name" class="p-2">{{ 'attendance.table.emp_name' | translate }}</th>
+                      <th appTableSort="logs" sortKey="punch_type" class="p-2">{{ 'attendance.table.type' | translate }}</th>
+                      <th appTableSort="logs" sortKey="source" class="p-2">{{ 'attendance.table.source' | translate }}</th>
+                      <th appTableSort="logs" sortKey="device_id" class="p-2">{{ 'attendance.kiosk.device_label' | translate }}</th>
+                      <th appTableSort="logs" sortKey="note" class="p-2">{{ 'attendance.table.note' | translate }}</th>
                     </tr>
-                  }
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody class="divide-y divide-default bg-surface">
+                    @for (log of adminLogsPaged(); track log.id) {
+                      <tr class="cursor-pointer hover:bg-surface-muted/40" (click)="openLogDetail(log)" (contextmenu)="openRowContextMenu($event, 'log', log)">
+                        <td class="p-2 font-medium text-ink">{{ formatDateTime(log.punch_time) }}</td>
+                        <td class="p-2 font-bold text-primary">{{ log.employee_code || '—' }}</td>
+                        <td class="p-2 font-medium text-ink">{{ log.employee_name || '—' }}</td>
+                        <td class="p-2">
+                          <span
+                            class="px-1.5 py-0.5 text-[10px] font-bold border"
+                            [ngClass]="log.punch_type === 'IN' ? 'bg-success/15 text-success border-success/30' : 'bg-danger/15 text-danger border-danger/30'"
+                          >
+                            {{ ('attendance.kiosk.punch_' + log.punch_type.toLowerCase()) | translate }}
+                          </span>
+                        </td>
+                        <td class="p-2 font-medium text-muted">{{ ('attendance.source.' + log.source) | translate }}</td>
+                        <td class="p-2 font-mono text-[10px] text-muted">{{ log.device_id || '—' }}</td>
+                        <td class="p-2 font-medium text-ink">{{ log.note || '—' }}</td>
+                      </tr>
+                    } @empty {
+                      <tr>
+                        <td colspan="7" class="p-4 text-center italic text-muted">{{ 'COMMON_NO_DATA' | translate }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+              <app-pagination
+                [paginationId]="'attendance-screen-pag-8'"
+                [page]="adminLogsPage()"
+                [size]="adminLogsSize()"
+                [totalItems]="filteredLogs().length"
+                [totalPages]="Math.ceil(filteredLogs().length / adminLogsSize())"
+                [pageSizeOptions]="pageSizeOptions"
+                (pageChange)="adminLogsPage.set($event)"
+                (pageSizeChange)="adminLogsSize.set($event); adminLogsPage.set(0)"
+              />
             </div>
-            <app-pagination
-              [paginationId]="'attendance-screen-pag-8'"
-              [page]="adminLogsPage()"
-              [size]="adminLogsSize()"
-              [totalItems]="filteredLogs().length"
-              [totalPages]="Math.ceil(filteredLogs().length / adminLogsSize())"
-              [pageSizeOptions]="pageSizeOptions"
-              (pageChange)="adminLogsPage.set($event)"
-              (pageSizeChange)="adminLogsSize.set($event); adminLogsPage.set(0)"
-            />
           </div>
         }
 
@@ -2645,70 +2660,72 @@
                 />
               </div>
 
-              <div class="op-table-scroll border border-default">
-                <table class="w-full text-xs">
-                  <thead class="bg-surface-muted text-ink uppercase text-[10px] font-bold border-b border-default">
-                    <tr>
-                      @for (col of workflowVisibleColumns(); track col) {
-                        <th [appTableSort]="'workflows'" [sortKey]="col" class="p-2 text-left" [class.text-center]="col === 'window_days' || col === 'status'">
-                          @switch (col) {
-                            @case ('name') { {{ 'attendance.request.type' | translate }} }
-                            @case ('code') { {{ 'attendance.workflows.type_code' | translate }} }
-                            @case ('definition') { {{ 'attendance.workflows.definition' | translate }} }
-                            @case ('window_days') { {{ 'attendance.workflows.window_days' | translate }} }
-                            @case ('status') { {{ 'attendance.table.status' | translate }} }
-                          }
-                        </th>
-                      }
-                    </tr>
-                  </thead>
-                  <tbody class="divide-y divide-default bg-surface">
-                    @for (type of workflowsPaged(); track type.id) {
-                      <tr class="hover:bg-surface-muted/40">
+              <div id="attendance-screen-frame-9" class="op-table-frame border border-default">
+                <div id="attendance-screen-scroll-9" class="op-table-scroll">
+                  <table class="w-full text-xs">
+                    <thead class="bg-surface-muted text-ink uppercase text-[10px] font-bold border-b border-default">
+                      <tr>
                         @for (col of workflowVisibleColumns(); track col) {
-                          <td class="p-2" [class.text-center]="col === 'window_days' || col === 'status'">
+                          <th [appTableSort]="'workflows'" [sortKey]="col" class="p-2 text-left" [class.text-center]="col === 'window_days' || col === 'status'">
                             @switch (col) {
-                              @case ('name') {
-                                <span class="font-bold text-ink">{{ type.name }}</span>
-                              }
-                              @case ('code') {
-                                <span class="font-mono text-muted">{{ type.code }}</span>
-                              }
-                              @case ('definition') {
-                                <span class="font-mono text-ink">{{ type.workflow_definition_key || '—' }}</span>
-                              }
-                              @case ('window_days') {
-                                <span class="font-mono font-bold text-ink">{{ type.window_days }}</span>
-                              }
-                              @case ('status') {
-                                @if (type.is_active) {
-                                  <span class="px-1.5 py-0.5 text-[10px] font-bold bg-success/10 text-success border border-success/30 whitespace-nowrap">{{ 'PLUGIN_STATUS_ACTIVE' | translate }}</span>
-                                } @else {
-                                  <span class="px-1.5 py-0.5 text-[10px] font-bold bg-surface-muted text-muted border border-default">{{ 'PLUGIN_STATUS_INACTIVE' | translate }}</span>
-                                }
-                              }
+                              @case ('name') { {{ 'attendance.request.type' | translate }} }
+                              @case ('code') { {{ 'attendance.workflows.type_code' | translate }} }
+                              @case ('definition') { {{ 'attendance.workflows.definition' | translate }} }
+                              @case ('window_days') { {{ 'attendance.workflows.window_days' | translate }} }
+                              @case ('status') { {{ 'attendance.table.status' | translate }} }
                             }
-                          </td>
+                          </th>
                         }
                       </tr>
-                    } @empty {
-                      <tr>
-                        <td [attr.colspan]="workflowVisibleColumns().length" class="p-3 text-center text-muted italic">{{ 'COMMON_NO_DATA' | translate }}</td>
-                      </tr>
-                    }
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody class="divide-y divide-default bg-surface">
+                      @for (type of workflowsPaged(); track type.id) {
+                        <tr class="hover:bg-surface-muted/40">
+                          @for (col of workflowVisibleColumns(); track col) {
+                            <td class="p-2" [class.text-center]="col === 'window_days' || col === 'status'">
+                              @switch (col) {
+                                @case ('name') {
+                                  <span class="font-bold text-ink">{{ type.name }}</span>
+                                }
+                                @case ('code') {
+                                  <span class="font-mono text-muted">{{ type.code }}</span>
+                                }
+                                @case ('definition') {
+                                  <span class="font-mono text-ink">{{ type.workflow_definition_key || '—' }}</span>
+                                }
+                                @case ('window_days') {
+                                  <span class="font-mono font-bold text-ink">{{ type.window_days }}</span>
+                                }
+                                @case ('status') {
+                                  @if (type.is_active) {
+                                    <span class="px-1.5 py-0.5 text-[10px] font-bold bg-success/10 text-success border border-success/30 whitespace-nowrap">{{ 'PLUGIN_STATUS_ACTIVE' | translate }}</span>
+                                  } @else {
+                                    <span class="px-1.5 py-0.5 text-[10px] font-bold bg-surface-muted text-muted border border-default">{{ 'PLUGIN_STATUS_INACTIVE' | translate }}</span>
+                                  }
+                                }
+                              }
+                            </td>
+                          }
+                        </tr>
+                      } @empty {
+                        <tr>
+                          <td [attr.colspan]="workflowVisibleColumns().length" class="p-3 text-center text-muted italic">{{ 'COMMON_NO_DATA' | translate }}</td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+                <app-pagination
+                  [paginationId]="'attendance-screen-pag-9'"
+                  [page]="workflowsPage()"
+                  [size]="workflowsSize()"
+                  [totalItems]="filteredRequestTypes().length"
+                  [totalPages]="Math.ceil(filteredRequestTypes().length / workflowsSize())"
+                  [pageSizeOptions]="pageSizeOptions"
+                  (pageChange)="workflowsPage.set($event)"
+                  (pageSizeChange)="workflowsSize.set($event); workflowsPage.set(0)"
+                />
               </div>
-              <app-pagination
-                [paginationId]="'attendance-screen-pag-9'"
-                [page]="workflowsPage()"
-                [size]="workflowsSize()"
-                [totalItems]="filteredRequestTypes().length"
-                [totalPages]="Math.ceil(filteredRequestTypes().length / workflowsSize())"
-                [pageSizeOptions]="pageSizeOptions"
-                (pageChange)="workflowsPage.set($event)"
-                (pageSizeChange)="workflowsSize.set($event); workflowsPage.set(0)"
-              />
             </div>
           </div>
         }
@@ -2902,77 +2919,78 @@
                 </div>
               </div>
 
-              <div class="op-table-scroll border border-default">
-                <table class="w-full text-left text-xs font-mono">
-                  <thead class="bg-surface-muted/40 uppercase text-[10px] font-bold tracking-wider border-b border-default">
-                    <tr>
-                      @for (col of auditVisibleColumns(); track col) {
-                        <th [appTableSort]="'audit'" [sortKey]="col" class="p-2.5 text-left">
-                          @switch (col) {
-                            @case ('created_at') { {{ 'attendance.table.time' | translate }} }
-                            @case ('action') { {{ 'attendance.audit.action' | translate }} }
-                            @case ('entity') { {{ 'attendance.audit.target' | translate }} }
-                            @case ('detail') { {{ 'attendance.audit.detail' | translate }} }
-                          }
-                        </th>
-                      }
-                    </tr>
-                  </thead>
-                  <tbody>
-                    @for (log of sortedAuditLogs(); track log.id) {
-                      <tr class="border-b border-default last:border-0">
+              <div id="attendance-screen-frame-11" class="op-table-frame border border-default">
+                <div id="attendance-screen-scroll-11" class="op-table-scroll">
+                  <table class="w-full text-left text-xs font-mono">
+                    <thead class="bg-surface-muted/40 uppercase text-[10px] font-bold tracking-wider border-b border-default">
+                      <tr>
                         @for (col of auditVisibleColumns(); track col) {
-                          <td class="p-2.5" [ngClass]="col === 'action' ? 'font-bold text-primary' : col === 'detail' ? 'text-muted' : ''">
+                          <th [appTableSort]="'audit'" [sortKey]="col" class="p-2.5 text-left">
                             @switch (col) {
-                              @case ('created_at') {
-                                <span class="whitespace-nowrap">{{ formatDateTime(log.created_at) }}</span>
-                              }
-                              @case ('action') {
-                                {{ log.action }}
-                              }
-                              @case ('entity') {
-                                @if (log.entity_type) {
-                                  {{ log.entity_type }}
-                                }
-                                @if (log.entity_id) {
-                                  <span class="block text-[10px] text-muted">{{ log.entity_id }}</span>
-                                }
-                              }
-                              @case ('detail') {
-                                @for (item of detailEntries(log.detail); track item.key) {
-                                  <div class="flex gap-1 text-[10px]">
-                                    <span class="shrink-0 uppercase text-muted">{{ item.key }}:</span>
-                                    <span class="font-medium text-ink break-all">{{ item.value }}</span>
-                                  </div>
-                                } @empty {
-                                  <span class="italic">—</span>
-                                }
-                              }
+                              @case ('created_at') { {{ 'attendance.table.time' | translate }} }
+                              @case ('action') { {{ 'attendance.audit.action' | translate }} }
+                              @case ('entity') { {{ 'attendance.audit.target' | translate }} }
+                              @case ('detail') { {{ 'attendance.audit.detail' | translate }} }
                             }
-                          </td>
+                          </th>
                         }
                       </tr>
-                    } @empty {
-                      <tr>
-                        <td [attr.colspan]="auditVisibleColumns().length" class="p-4 text-center text-muted italic">
-                          {{ 'COMMON_NO_DATA' | translate }}
-                        </td>
-                      </tr>
-                    }
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody>
+                      @for (log of sortedAuditLogs(); track log.id) {
+                        <tr class="border-b border-default last:border-0">
+                          @for (col of auditVisibleColumns(); track col) {
+                            <td class="p-2.5" [ngClass]="col === 'action' ? 'font-bold text-primary' : col === 'detail' ? 'text-muted' : ''">
+                              @switch (col) {
+                                @case ('created_at') {
+                                  <span class="whitespace-nowrap">{{ formatDateTime(log.created_at) }}</span>
+                                }
+                                @case ('action') {
+                                  {{ log.action }}
+                                }
+                                @case ('entity') {
+                                  @if (log.entity_type) {
+                                    {{ log.entity_type }}
+                                  }
+                                  @if (log.entity_id) {
+                                    <span class="block text-[10px] text-muted">{{ log.entity_id }}</span>
+                                  }
+                                }
+                                @case ('detail') {
+                                  @for (item of detailEntries(log.detail); track item.key) {
+                                    <div class="flex gap-1 text-[10px]">
+                                      <span class="shrink-0 uppercase text-muted">{{ item.key }}:</span>
+                                      <span class="font-medium text-ink break-all">{{ item.value }}</span>
+                                    </div>
+                                  } @empty {
+                                    <span class="italic">—</span>
+                                  }
+                                }
+                              }
+                            </td>
+                          }
+                        </tr>
+                      } @empty {
+                        <tr>
+                          <td [attr.colspan]="auditVisibleColumns().length" class="p-4 text-center text-muted italic">
+                            {{ 'COMMON_NO_DATA' | translate }}
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+                <app-pagination
+                  [paginationId]="'attendance-screen-pag-11'"
+                  [page]="auditPage()"
+                  [size]="auditSize()"
+                  [totalItems]="auditTotal()"
+                  [totalPages]="Math.ceil(auditTotal() / auditSize())"
+                  [pageSizeOptions]="pageSizeOptions"
+                  (pageChange)="auditPage.set($event); loadAuditLogs()"
+                  (pageSizeChange)="auditSize.set($event); auditPage.set(0); loadAuditLogs()"
+                />
               </div>
-
-              <app-pagination
-                [paginationId]="'attendance-screen-pag-11'"
-                [page]="auditPage()"
-                [size]="auditSize()"
-                [totalItems]="auditTotal()"
-                [totalPages]="Math.ceil(auditTotal() / auditSize())"
-                [pageSizeOptions]="pageSizeOptions"
-                (pageChange)="auditPage.set($event); loadAuditLogs()"
-                (pageSizeChange)="auditSize.set($event); auditPage.set(0); loadAuditLogs()"
-              />
             </div>
           </div>
         }
@@ -3025,59 +3043,61 @@
               <span class="ml-auto pb-1 text-muted">{{ filteredRecords().length }} / {{ adminRecordsTotal() }}</span>
             </div>
 
-            <div class="op-table-scroll relative border border-default">
-              @if (recordsLoading()) {
-                <div class="absolute inset-0 z-10 flex items-center justify-center bg-surface/70">
-                  <app-icon [hostId]="'attendance-screen-icon-14'" name="refresh-cw" size="sm" [decorative]="true" class="animate-spin text-accent" />
-                </div>
-              }
-              <table class="w-full text-left text-xs font-mono">
-                <thead class="border-b border-default bg-surface-muted text-[10px] font-bold uppercase text-ink">
-                  <tr>
-                    <th appTableSort="records" sortKey="work_date" class="p-2">{{ 'attendance.table.work_date' | translate }}</th>
-                    <th appTableSort="records" sortKey="employee_code" class="p-2">{{ 'attendance.table.emp_code' | translate }}</th>
-                    <th appTableSort="records" sortKey="employee_name" class="p-2">{{ 'attendance.table.emp_name' | translate }}</th>
-                    <th appTableSort="records" sortKey="shift_name_snapshot" class="p-2">{{ 'attendance.checkin.shift' | translate }}</th>
-                    <th appTableSort="records" sortKey="in_time" class="p-2">{{ 'attendance.table.check_in' | translate }}</th>
-                    <th appTableSort="records" sortKey="out_time" class="p-2">{{ 'attendance.table.check_out' | translate }}</th>
-                    <th appTableSort="records" sortKey="work_hours" class="p-2">{{ 'attendance.records.work_hours' | translate }}</th>
-                    <th appTableSort="records" sortKey="late_minutes" class="p-2">{{ 'attendance.records.late_mins' | translate }}</th>
-                    <th appTableSort="records" sortKey="ot_hours" class="p-2">{{ 'attendance.records.ot_hours' | translate }}</th>
-                    <th appTableSort="records" sortKey="status" class="p-2">{{ 'attendance.table.status' | translate }}</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-default bg-surface">
-                  @for (rec of sortedRecords(); track rec.id) {
-                    <tr class="cursor-pointer hover:bg-surface-muted/40" (click)="openRecordDetail(rec)" (contextmenu)="openRowContextMenu($event, 'record', rec)">
-                      <td class="p-2 font-medium text-ink">{{ formatDate(rec.work_date) }}</td>
-                      <td class="p-2 font-bold text-primary">{{ rec.employee_code || '—' }}</td>
-                      <td class="p-2 font-medium text-ink">{{ rec.employee_name || '—' }}</td>
-                      <td class="p-2 font-medium text-muted">{{ rec.shift_name_snapshot || rec.shift_code || '—' }}</td>
-                      <td class="p-2 font-medium text-ink">{{ formatTime(rec.in_time) }}</td>
-                      <td class="p-2 font-medium text-ink">{{ formatTime(rec.out_time) }}</td>
-                      <td class="p-2 font-bold text-ink">{{ rec.work_hours | number: '1.0-1' }}h</td>
-                      <td class="p-2 font-medium" [ngClass]="rec.late_minutes > 0 ? 'text-warning font-bold' : 'text-muted'">{{ rec.late_minutes }}m</td>
-                      <td class="p-2 font-bold text-primary">{{ rec.ot_hours | number: '1.0-1' }}h</td>
-                      <td class="p-2"><app-attendance-status-badge [hostId]="'attendance-screen-status-' + rec.id + '-6'" [status]="rec.status" /></td>
-                    </tr>
-                  } @empty {
+            <div id="attendance-screen-frame-12" class="op-table-frame border border-default">
+              <div id="attendance-screen-scroll-12" class="op-table-scroll relative">
+                @if (recordsLoading()) {
+                  <div class="absolute inset-0 z-10 flex items-center justify-center bg-surface/70">
+                    <app-icon [hostId]="'attendance-screen-icon-14'" name="refresh-cw" size="sm" [decorative]="true" class="animate-spin text-accent" />
+                  </div>
+                }
+                <table class="w-full text-left text-xs font-mono">
+                  <thead class="border-b border-default bg-surface-muted text-[10px] font-bold uppercase text-ink">
                     <tr>
-                      <td colspan="10" class="p-4 text-center italic text-muted">{{ 'COMMON_NO_DATA' | translate }}</td>
+                      <th appTableSort="records" sortKey="work_date" class="p-2">{{ 'attendance.table.work_date' | translate }}</th>
+                      <th appTableSort="records" sortKey="employee_code" class="p-2">{{ 'attendance.table.emp_code' | translate }}</th>
+                      <th appTableSort="records" sortKey="employee_name" class="p-2">{{ 'attendance.table.emp_name' | translate }}</th>
+                      <th appTableSort="records" sortKey="shift_name_snapshot" class="p-2">{{ 'attendance.checkin.shift' | translate }}</th>
+                      <th appTableSort="records" sortKey="in_time" class="p-2">{{ 'attendance.table.check_in' | translate }}</th>
+                      <th appTableSort="records" sortKey="out_time" class="p-2">{{ 'attendance.table.check_out' | translate }}</th>
+                      <th appTableSort="records" sortKey="work_hours" class="p-2">{{ 'attendance.records.work_hours' | translate }}</th>
+                      <th appTableSort="records" sortKey="late_minutes" class="p-2">{{ 'attendance.records.late_mins' | translate }}</th>
+                      <th appTableSort="records" sortKey="ot_hours" class="p-2">{{ 'attendance.records.ot_hours' | translate }}</th>
+                      <th appTableSort="records" sortKey="status" class="p-2">{{ 'attendance.table.status' | translate }}</th>
                     </tr>
-                  }
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody class="divide-y divide-default bg-surface">
+                    @for (rec of sortedRecords(); track rec.id) {
+                      <tr class="cursor-pointer hover:bg-surface-muted/40" (click)="openRecordDetail(rec)" (contextmenu)="openRowContextMenu($event, 'record', rec)">
+                        <td class="p-2 font-medium text-ink">{{ formatDate(rec.work_date) }}</td>
+                        <td class="p-2 font-bold text-primary">{{ rec.employee_code || '—' }}</td>
+                        <td class="p-2 font-medium text-ink">{{ rec.employee_name || '—' }}</td>
+                        <td class="p-2 font-medium text-muted">{{ rec.shift_name_snapshot || rec.shift_code || '—' }}</td>
+                        <td class="p-2 font-medium text-ink">{{ formatTime(rec.in_time) }}</td>
+                        <td class="p-2 font-medium text-ink">{{ formatTime(rec.out_time) }}</td>
+                        <td class="p-2 font-bold text-ink">{{ rec.work_hours | number: '1.0-1' }}h</td>
+                        <td class="p-2 font-medium" [ngClass]="rec.late_minutes > 0 ? 'text-warning font-bold' : 'text-muted'">{{ rec.late_minutes }}m</td>
+                        <td class="p-2 font-bold text-primary">{{ rec.ot_hours | number: '1.0-1' }}h</td>
+                        <td class="p-2"><app-attendance-status-badge [hostId]="'attendance-screen-status-' + rec.id + '-6'" [status]="rec.status" /></td>
+                      </tr>
+                    } @empty {
+                      <tr>
+                        <td colspan="10" class="p-4 text-center italic text-muted">{{ 'COMMON_NO_DATA' | translate }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+              <app-pagination
+                [paginationId]="'attendance-screen-pag-12'"
+                [page]="adminRecordsPage()"
+                [size]="adminRecordsSize()"
+                [totalItems]="filteredRecords().length"
+                [totalPages]="Math.ceil(filteredRecords().length / adminRecordsSize())"
+                [pageSizeOptions]="pageSizeOptions"
+                (pageChange)="adminRecordsPage.set($event)"
+                (pageSizeChange)="adminRecordsSize.set($event); adminRecordsPage.set(0)"
+              />
             </div>
-            <app-pagination
-              [paginationId]="'attendance-screen-pag-12'"
-              [page]="adminRecordsPage()"
-              [size]="adminRecordsSize()"
-              [totalItems]="filteredRecords().length"
-              [totalPages]="Math.ceil(filteredRecords().length / adminRecordsSize())"
-              [pageSizeOptions]="pageSizeOptions"
-              (pageChange)="adminRecordsPage.set($event)"
-              (pageSizeChange)="adminRecordsSize.set($event); adminRecordsPage.set(0)"
-            />
           </div>
         }
 
@@ -3197,130 +3217,136 @@
             </div>
 
             @if (leaveView() === 'types') {
-              <div class="op-table-scroll border border-default">
-                <table class="w-full text-left text-xs font-mono">
-                  <thead class="border-b border-default bg-surface-muted text-[10px] font-bold uppercase text-ink">
-                    <tr>
-                      <th appTableSort="leave-types" sortKey="code" class="p-2">{{ 'attendance.leave.type_code' | translate }}</th>
-                      <th appTableSort="leave-types" sortKey="name" class="p-2">{{ 'attendance.leave.type_name' | translate }}</th>
-                      <th appTableSort="leave-types" sortKey="default_annual_grant" class="p-2">{{ 'attendance.leave.annual_grant' | translate }}</th>
-                      <th appTableSort="leave-types" sortKey="is_active" class="p-2">{{ 'attendance.table.status' | translate }}</th>
-                    </tr>
-                  </thead>
-                  <tbody class="divide-y divide-default bg-surface">
-                    @for (type of leaveTypesPaged(); track type.id) {
-                      <tr class="hover:bg-surface-muted/40">
-                        <td class="p-2 font-bold text-primary">{{ type.code }}</td>
-                        <td class="p-2 font-medium text-ink">{{ type.name }}</td>
-                        <td class="p-2 font-medium text-ink">{{ type.default_annual_grant }}</td>
-                        <td class="p-2 font-medium text-muted">{{ (type.is_active ? 'PLUGIN_STATUS_ACTIVE' : 'PLUGIN_STATUS_INACTIVE') | translate }}</td>
-                      </tr>
-                    } @empty {
+              <div id="attendance-screen-frame-13" class="op-table-frame border border-default">
+                <div id="attendance-screen-scroll-13" class="op-table-scroll">
+                  <table class="w-full text-left text-xs font-mono">
+                    <thead class="border-b border-default bg-surface-muted text-[10px] font-bold uppercase text-ink">
                       <tr>
-                        <td colspan="4" class="p-4 text-center italic text-muted">{{ 'COMMON_NO_DATA' | translate }}</td>
+                        <th appTableSort="leave-types" sortKey="code" class="p-2">{{ 'attendance.leave.type_code' | translate }}</th>
+                        <th appTableSort="leave-types" sortKey="name" class="p-2">{{ 'attendance.leave.type_name' | translate }}</th>
+                        <th appTableSort="leave-types" sortKey="default_annual_grant" class="p-2">{{ 'attendance.leave.annual_grant' | translate }}</th>
+                        <th appTableSort="leave-types" sortKey="is_active" class="p-2">{{ 'attendance.table.status' | translate }}</th>
                       </tr>
-                    }
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody class="divide-y divide-default bg-surface">
+                      @for (type of leaveTypesPaged(); track type.id) {
+                        <tr class="hover:bg-surface-muted/40">
+                          <td class="p-2 font-bold text-primary">{{ type.code }}</td>
+                          <td class="p-2 font-medium text-ink">{{ type.name }}</td>
+                          <td class="p-2 font-medium text-ink">{{ type.default_annual_grant }}</td>
+                          <td class="p-2 font-medium text-muted">{{ (type.is_active ? 'PLUGIN_STATUS_ACTIVE' : 'PLUGIN_STATUS_INACTIVE') | translate }}</td>
+                        </tr>
+                      } @empty {
+                        <tr>
+                          <td colspan="4" class="p-4 text-center italic text-muted">{{ 'COMMON_NO_DATA' | translate }}</td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+                <app-pagination
+                  [paginationId]="'attendance-screen-pag-13'"
+                  [page]="leaveTypesPage()"
+                  [size]="leaveTypesSize()"
+                  [totalItems]="filteredLeaveTypes().length"
+                  [totalPages]="Math.ceil(filteredLeaveTypes().length / leaveTypesSize())"
+                  [pageSizeOptions]="pageSizeOptions"
+                  (pageChange)="leaveTypesPage.set($event)"
+                  (pageSizeChange)="leaveTypesSize.set($event); leaveTypesPage.set(0)"
+                />
               </div>
-              <app-pagination
-                [paginationId]="'attendance-screen-pag-13'"
-                [page]="leaveTypesPage()"
-                [size]="leaveTypesSize()"
-                [totalItems]="filteredLeaveTypes().length"
-                [totalPages]="Math.ceil(filteredLeaveTypes().length / leaveTypesSize())"
-                [pageSizeOptions]="pageSizeOptions"
-                (pageChange)="leaveTypesPage.set($event)"
-                (pageSizeChange)="leaveTypesSize.set($event); leaveTypesPage.set(0)"
-              />
             }
 
             @if (leaveView() === 'balances') {
-              <div class="op-table-scroll border border-default">
-                <table class="w-full text-left text-xs font-mono">
-                  <thead class="border-b border-default bg-surface-muted text-[10px] font-bold uppercase text-ink">
-                    <tr>
-                      <th appTableSort="leave-balances" sortKey="employee_name" class="p-2">{{ 'attendance.table.emp_name' | translate }}</th>
-                      <th appTableSort="leave-balances" sortKey="leave_type_name" class="p-2">{{ 'attendance.request.type' | translate }}</th>
-                      <th appTableSort="leave-balances" sortKey="granted" class="p-2">{{ 'attendance.leave.granted' | translate }}</th>
-                      <th appTableSort="leave-balances" sortKey="used" class="p-2">{{ 'attendance.leave.used' | translate }}</th>
-                      <th appTableSort="leave-balances" sortKey="remaining" class="p-2">{{ 'attendance.leave.remaining' | translate }}</th>
-                      <th appTableSort="leave-balances" sortKey="expiring" class="p-2">{{ 'attendance.leave.expiring' | translate }}</th>
-                      <th appTableSort="leave-balances" sortKey="valid_until" class="p-2">{{ 'attendance.leave.valid_until' | translate }}</th>
-                    </tr>
-                  </thead>
-                  <tbody class="divide-y divide-default bg-surface">
-                    @for (lb of leaveBalancesPaged(); track lb.id) {
-                      <tr class="cursor-pointer hover:bg-surface-muted/40" (click)="openLeaveDetail(lb)" (contextmenu)="openRowContextMenu($event, 'leave-balance', lb)">
-                        <td class="p-2 font-bold text-ink">{{ lb.employee_name || '—' }}</td>
-                        <td class="p-2 font-medium text-primary">{{ lb.leave_type_name }}</td>
-                        <td class="p-2 font-medium text-ink">{{ lb.granted }}</td>
-                        <td class="p-2 font-semibold text-danger">{{ lb.used }}</td>
-                        <td class="p-2 font-bold text-success">{{ lb.remaining }}</td>
-                        <td class="p-2 text-warning">{{ lb.expiring }}</td>
-                        <td class="p-2 font-medium text-muted">{{ formatDate(lb.valid_until) }}</td>
-                      </tr>
-                    } @empty {
+              <div id="attendance-screen-frame-14" class="op-table-frame border border-default">
+                <div id="attendance-screen-scroll-14" class="op-table-scroll">
+                  <table class="w-full text-left text-xs font-mono">
+                    <thead class="border-b border-default bg-surface-muted text-[10px] font-bold uppercase text-ink">
                       <tr>
-                        <td colspan="7" class="p-4 text-center italic text-muted">{{ 'COMMON_NO_DATA' | translate }}</td>
+                        <th appTableSort="leave-balances" sortKey="employee_name" class="p-2">{{ 'attendance.table.emp_name' | translate }}</th>
+                        <th appTableSort="leave-balances" sortKey="leave_type_name" class="p-2">{{ 'attendance.request.type' | translate }}</th>
+                        <th appTableSort="leave-balances" sortKey="granted" class="p-2">{{ 'attendance.leave.granted' | translate }}</th>
+                        <th appTableSort="leave-balances" sortKey="used" class="p-2">{{ 'attendance.leave.used' | translate }}</th>
+                        <th appTableSort="leave-balances" sortKey="remaining" class="p-2">{{ 'attendance.leave.remaining' | translate }}</th>
+                        <th appTableSort="leave-balances" sortKey="expiring" class="p-2">{{ 'attendance.leave.expiring' | translate }}</th>
+                        <th appTableSort="leave-balances" sortKey="valid_until" class="p-2">{{ 'attendance.leave.valid_until' | translate }}</th>
                       </tr>
-                    }
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody class="divide-y divide-default bg-surface">
+                      @for (lb of leaveBalancesPaged(); track lb.id) {
+                        <tr class="cursor-pointer hover:bg-surface-muted/40" (click)="openLeaveDetail(lb)" (contextmenu)="openRowContextMenu($event, 'leave-balance', lb)">
+                          <td class="p-2 font-bold text-ink">{{ lb.employee_name || '—' }}</td>
+                          <td class="p-2 font-medium text-primary">{{ lb.leave_type_name }}</td>
+                          <td class="p-2 font-medium text-ink">{{ lb.granted }}</td>
+                          <td class="p-2 font-semibold text-danger">{{ lb.used }}</td>
+                          <td class="p-2 font-bold text-success">{{ lb.remaining }}</td>
+                          <td class="p-2 text-warning">{{ lb.expiring }}</td>
+                          <td class="p-2 font-medium text-muted">{{ formatDate(lb.valid_until) }}</td>
+                        </tr>
+                      } @empty {
+                        <tr>
+                          <td colspan="7" class="p-4 text-center italic text-muted">{{ 'COMMON_NO_DATA' | translate }}</td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+                <app-pagination
+                  [paginationId]="'attendance-screen-pag-14'"
+                  [page]="leaveBalancesPage()"
+                  [size]="leaveBalancesSize()"
+                  [totalItems]="filteredLeaveBalances().length"
+                  [totalPages]="Math.ceil(filteredLeaveBalances().length / leaveBalancesSize())"
+                  [pageSizeOptions]="pageSizeOptions"
+                  (pageChange)="leaveBalancesPage.set($event)"
+                  (pageSizeChange)="leaveBalancesSize.set($event); leaveBalancesPage.set(0)"
+                />
               </div>
-              <app-pagination
-                [paginationId]="'attendance-screen-pag-14'"
-                [page]="leaveBalancesPage()"
-                [size]="leaveBalancesSize()"
-                [totalItems]="filteredLeaveBalances().length"
-                [totalPages]="Math.ceil(filteredLeaveBalances().length / leaveBalancesSize())"
-                [pageSizeOptions]="pageSizeOptions"
-                (pageChange)="leaveBalancesPage.set($event)"
-                (pageSizeChange)="leaveBalancesSize.set($event); leaveBalancesPage.set(0)"
-              />
             }
 
             @if (leaveView() === 'ledger') {
-              <div class="op-table-scroll border border-default">
-                <table class="w-full text-left text-xs font-mono">
-                  <thead class="border-b border-default bg-surface-muted text-[10px] font-bold uppercase text-ink">
-                    <tr>
-                      <th appTableSort="leave-ledger" sortKey="created_at" class="p-2">{{ 'attendance.table.time' | translate }}</th>
-                      <th appTableSort="leave-ledger" sortKey="employee_name" class="p-2">{{ 'attendance.table.emp_name' | translate }}</th>
-                      <th appTableSort="leave-ledger" sortKey="entry_type" class="p-2">{{ 'attendance.table.type' | translate }}</th>
-                      <th appTableSort="leave-ledger" sortKey="days" class="p-2">{{ 'attendance.leave.change_days' | translate }}</th>
-                      <th appTableSort="leave-ledger" sortKey="note" class="p-2">{{ 'attendance.table.note' | translate }}</th>
-                    </tr>
-                  </thead>
-                  <tbody class="divide-y divide-default bg-surface">
-                    @for (entry of leaveLedgerPaged(); track entry.id) {
-                      <tr class="cursor-pointer hover:bg-surface-muted/40" (click)="openLeaveDetail(entry)" (contextmenu)="openRowContextMenu($event, 'leave-ledger', entry)">
-                        <td class="p-2 font-medium text-ink">{{ formatDate(entry.created_at) }}</td>
-                        <td class="p-2 font-bold text-ink">{{ entry.employee_name || '—' }}</td>
-                        <td class="p-2 font-medium text-primary">{{ ('attendance.leave.entry.' + entry.entry_type) | translate }}</td>
-                        <td class="p-2 font-bold" [ngClass]="entry.days > 0 ? 'text-success' : 'text-danger'">
-                          {{ entry.days > 0 ? '+' + entry.days : entry.days }}
-                        </td>
-                        <td class="p-2 font-medium text-muted">{{ entry.note || '—' }}</td>
-                      </tr>
-                    } @empty {
+              <div id="attendance-screen-frame-15" class="op-table-frame border border-default">
+                <div id="attendance-screen-scroll-15" class="op-table-scroll">
+                  <table class="w-full text-left text-xs font-mono">
+                    <thead class="border-b border-default bg-surface-muted text-[10px] font-bold uppercase text-ink">
                       <tr>
-                        <td colspan="5" class="p-4 text-center italic text-muted">{{ 'COMMON_NO_DATA' | translate }}</td>
+                        <th appTableSort="leave-ledger" sortKey="created_at" class="p-2">{{ 'attendance.table.time' | translate }}</th>
+                        <th appTableSort="leave-ledger" sortKey="employee_name" class="p-2">{{ 'attendance.table.emp_name' | translate }}</th>
+                        <th appTableSort="leave-ledger" sortKey="entry_type" class="p-2">{{ 'attendance.table.type' | translate }}</th>
+                        <th appTableSort="leave-ledger" sortKey="days" class="p-2">{{ 'attendance.leave.change_days' | translate }}</th>
+                        <th appTableSort="leave-ledger" sortKey="note" class="p-2">{{ 'attendance.table.note' | translate }}</th>
                       </tr>
-                    }
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody class="divide-y divide-default bg-surface">
+                      @for (entry of leaveLedgerPaged(); track entry.id) {
+                        <tr class="cursor-pointer hover:bg-surface-muted/40" (click)="openLeaveDetail(entry)" (contextmenu)="openRowContextMenu($event, 'leave-ledger', entry)">
+                          <td class="p-2 font-medium text-ink">{{ formatDate(entry.created_at) }}</td>
+                          <td class="p-2 font-bold text-ink">{{ entry.employee_name || '—' }}</td>
+                          <td class="p-2 font-medium text-primary">{{ ('attendance.leave.entry.' + entry.entry_type) | translate }}</td>
+                          <td class="p-2 font-bold" [ngClass]="entry.days > 0 ? 'text-success' : 'text-danger'">
+                            {{ entry.days > 0 ? '+' + entry.days : entry.days }}
+                          </td>
+                          <td class="p-2 font-medium text-muted">{{ entry.note || '—' }}</td>
+                        </tr>
+                      } @empty {
+                        <tr>
+                          <td colspan="5" class="p-4 text-center italic text-muted">{{ 'COMMON_NO_DATA' | translate }}</td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+                <app-pagination
+                  [paginationId]="'attendance-screen-pag-15'"
+                  [page]="leaveLedgerPage()"
+                  [size]="leaveLedgerSize()"
+                  [totalItems]="filteredLeaveLedger().length"
+                  [totalPages]="Math.ceil(filteredLeaveLedger().length / leaveLedgerSize())"
+                  [pageSizeOptions]="pageSizeOptions"
+                  (pageChange)="leaveLedgerPage.set($event)"
+                  (pageSizeChange)="leaveLedgerSize.set($event); leaveLedgerPage.set(0)"
+                />
               </div>
-              <app-pagination
-                [paginationId]="'attendance-screen-pag-15'"
-                [page]="leaveLedgerPage()"
-                [size]="leaveLedgerSize()"
-                [totalItems]="filteredLeaveLedger().length"
-                [totalPages]="Math.ceil(filteredLeaveLedger().length / leaveLedgerSize())"
-                [pageSizeOptions]="pageSizeOptions"
-                (pageChange)="leaveLedgerPage.set($event)"
-                (pageSizeChange)="leaveLedgerSize.set($event); leaveLedgerPage.set(0)"
-              />
             }
           </div>
         }

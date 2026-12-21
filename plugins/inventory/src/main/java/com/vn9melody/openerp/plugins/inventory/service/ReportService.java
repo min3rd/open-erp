@@ -229,16 +229,10 @@ public class ReportService {
         QueryFilter filter = stockCardFilter(tenantId, skuId, warehouseId, lotId, from, to);
         return tx.run(tenantId, () -> {
             boolean cost = guard.canViewCost();
-            return ledger.find(filter.hql() + " order by postingAt, id", filter.params())
-                .page(InventorySupport.page(page), InventorySupport.size(size)).list().stream()
-                .map(e -> {
-                    BigDecimal after = e.qtyAfter;
-                    BigDecimal before = nz(after).subtract(nz(e.qtyDelta));
-                    return new StockCardEntryDto(e.id, e.postingAt,
-                        e.movementType == null ? null : e.movementType.name(),
-                        e.referenceCode, e.qtyDelta, after, cost ? e.unitCost : null,
-                        before, after);
-                }).toList();
+            List<StockLedgerEntry> pageRows = ledger.find(filter.hql() + " order by postingAt, id",
+                    filter.params())
+                .page(InventorySupport.page(page), InventorySupport.size(size)).list();
+            return enricher.stockCardDtos(tenantId, pageRows, cost);
         });
     }
 
@@ -420,7 +414,7 @@ public class ReportService {
                 Sku sku = skuMap.get(b.skuId);
                 rows.add(new AgingRowDto(b.skuId, b.lotId,
                     sku == null ? null : sku.skuCode, lot == null ? null : lot.lotNo,
-                    b.onHandQty, computed));
+                    b.onHandQty, computed, sku == null ? null : sku.name));
             }
             int p = InventorySupport.page(page);
             int s = InventorySupport.size(size);

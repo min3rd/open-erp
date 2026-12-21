@@ -16,6 +16,7 @@ import com.vn9melody.openerp.plugins.inventory.dto.InventoryResponseDtos.Picking
 import com.vn9melody.openerp.plugins.inventory.dto.InventoryResponseDtos.SerialDto;
 import com.vn9melody.openerp.plugins.inventory.dto.InventoryResponseDtos.SkuDto;
 import com.vn9melody.openerp.plugins.inventory.dto.InventoryResponseDtos.StockBalanceDto;
+import com.vn9melody.openerp.plugins.inventory.dto.InventoryResponseDtos.StockCardEntryDto;
 import com.vn9melody.openerp.plugins.inventory.dto.InventoryResponseDtos.StocktakeLineDto;
 import com.vn9melody.openerp.plugins.inventory.dto.InventoryResponseDtos.StocktakeSessionDto;
 import com.vn9melody.openerp.plugins.inventory.dto.InventoryResponseDtos.TransferDiscrepancyDto;
@@ -31,6 +32,7 @@ import com.vn9melody.openerp.plugins.inventory.entity.Serial;
 import com.vn9melody.openerp.plugins.inventory.entity.Sku;
 import com.vn9melody.openerp.plugins.inventory.entity.SkuUom;
 import com.vn9melody.openerp.plugins.inventory.entity.StockBalance;
+import com.vn9melody.openerp.plugins.inventory.entity.StockLedgerEntry;
 import com.vn9melody.openerp.plugins.inventory.entity.StocktakeLine;
 import com.vn9melody.openerp.plugins.inventory.entity.StocktakeSession;
 import com.vn9melody.openerp.plugins.inventory.entity.TransferDiscrepancy;
@@ -283,7 +285,7 @@ public class InventoryDtoEnricher {
             return new WarehouseDto(w.id, w.branchId, w.code, w.name, w.warehouseType, w.binMode,
                 w.isActive, w.allowNegativeStock, w.requireQc, w.formVersion, w.customFieldsData,
                 branch == null ? null : branch.name(), activeStatus(w.isActive),
-                branch == null ? null : branch.code());
+                branch == null ? null : branch.code(), w.latitude, w.longitude, w.address);
         }).toList();
     }
 
@@ -325,7 +327,9 @@ public class InventoryDtoEnricher {
                 name, b.zoneId, b.rackId,
                 z == null ? null : z.code, r == null ? null : r.code,
                 audit == null ? null : audit.reason,
-                audit == null ? null : audit.createdAt);
+                audit == null ? null : audit.createdAt,
+                z == null ? null : z.name, r == null ? null : r.name,
+                b.isActive, b.gridRow, b.gridCol, b.gridLevel);
         }).toList();
     }
 
@@ -419,7 +423,7 @@ public class InventoryDtoEnricher {
             Warehouse wh = s.currentWarehouseId == null ? null : whMap.get(s.currentWarehouseId);
             return new SerialDto(s.id, s.skuId, s.serialNo, s.status, s.currentWarehouseId,
                 sku == null ? null : sku.skuCode, sku == null ? null : sku.name,
-                wh == null ? null : wh.code);
+                wh == null ? null : wh.code, wh == null ? null : wh.name);
         }).toList();
     }
 
@@ -457,7 +461,9 @@ public class InventoryDtoEnricher {
                 sku == null ? null : sku.skuCode,
                 sku == null ? null : sku.name,
                 lot == null ? null : lot.lotNo,
-                bin == null ? null : bin.code);
+                bin == null ? null : bin.code,
+                wh == null ? null : wh.name,
+                bin == null ? null : displayName(bin.name, bin.code));
         }).toList();
     }
 
@@ -525,11 +531,12 @@ public class InventoryDtoEnricher {
                 : BigDecimal.ZERO;
             String direction = v.voucherType == InventoryVoucherType.TRANSFER_IN ? "incoming"
                 : v.voucherType == InventoryVoucherType.TRANSFER_OUT ? "outgoing" : null;
+            String whName = whId == null || whMap.get(whId) == null ? null : whMap.get(whId).name;
             return new VoucherDto(v.id, v.voucherNo, v.voucherType, v.status, v.postingAt,
                 v.formVersion, v.customFieldsData, whId, whCode, v.referenceCode,
                 v.fromWarehouseId, v.toWarehouseId, fromCode, toCode, transitQty, direction,
                 toName, fromName, v.parentVoucherId, v.reversalOfId,
-                reversalByOriginal.get(v.id));
+                reversalByOriginal.get(v.id), whName);
         }).toList();
     }
 
@@ -582,7 +589,8 @@ public class InventoryDtoEnricher {
                 l.lotId, lotNo, expiryDate, l.binId, l.serialIds,
                 uomCode, bin == null ? null : bin.code,
                 sku == null ? null : sku.name, l.qcStatus, l.backorderVoucherId,
-                sku == null ? null : sku.trackingMode);
+                sku == null ? null : sku.trackingMode,
+                bin == null ? null : displayName(bin.name, bin.code));
         }).toList();
     }
 
@@ -654,7 +662,8 @@ public class InventoryDtoEnricher {
                 sku == null ? null : baseUomCode.get(sku.id),
                 l.lotId, lot == null ? null : lot.lotNo,
                 l.binId, bin == null ? null : bin.code,
-                system, counted, variance);
+                system, counted, variance,
+                bin == null ? null : displayName(bin.name, bin.code));
         }).toList();
     }
 
@@ -723,7 +732,8 @@ public class InventoryDtoEnricher {
                 sku == null ? null : sku.skuCode, lotId, lot == null ? null : lot.lotNo,
                 d.dispatchedQty, d.receivedQty, d.damagedQty, d.discrepancyQty,
                 d.reasonCode, d.resolutionStatus, d.resolvedAt,
-                d.resolvedBy == null ? null : names.get(d.resolvedBy));
+                d.resolvedBy == null ? null : names.get(d.resolvedBy),
+                sku == null ? null : sku.name);
         }).toList();
     }
 
@@ -752,7 +762,8 @@ public class InventoryDtoEnricher {
             WarehouseBin bin = s.binId() == null ? null : binMap.get(s.binId());
             return new PickingSuggestionDto(s.skuId(), s.lotId(), s.binId(), s.expiryDate(),
                 s.suggestedQty(), sku == null ? null : sku.skuCode, sku == null ? null : sku.name,
-                lot == null ? null : lot.lotNo, bin == null ? null : bin.code);
+                lot == null ? null : lot.lotNo, bin == null ? null : bin.code,
+                bin == null ? null : displayName(bin.name, bin.code));
         }).toList();
     }
 
@@ -762,6 +773,54 @@ public class InventoryDtoEnricher {
             out.put(e.getKey(), e.getValue().skuCode);
         }
         return out;
+    }
+
+    /**
+     * Rework 5 / DES-API-S13-004 §5.1 — batch-enrich stock card rows (no N+1):
+     * 4 id-set queries per page (skus, warehouses, bins, lots).
+     */
+    public List<StockCardEntryDto> stockCardDtos(UUID tenantId, List<StockLedgerEntry> rows,
+                                                 boolean cost) {
+        if (rows.isEmpty()) {
+            return List.of();
+        }
+        Set<UUID> skuIds = new HashSet<>();
+        Set<UUID> warehouseIds = new HashSet<>();
+        Set<UUID> binIds = new HashSet<>();
+        Set<UUID> lotIds = new HashSet<>();
+        for (StockLedgerEntry e : rows) {
+            addIfPresent(skuIds, e.skuId);
+            addIfPresent(warehouseIds, e.warehouseId);
+            addIfPresent(binIds, e.binId);
+            addIfPresent(lotIds, e.lotId);
+        }
+        Map<UUID, Sku> skuMap = skusById(tenantId, skuIds);
+        Map<UUID, Warehouse> whMap = warehousesById(tenantId, warehouseIds);
+        Map<UUID, WarehouseBin> binMap = binsById(tenantId, binIds);
+        Map<UUID, Lot> lotMap = lotsById(tenantId, lotIds);
+        return rows.stream().map(e -> {
+            Sku sku = e.skuId == null ? null : skuMap.get(e.skuId);
+            Warehouse wh = e.warehouseId == null ? null : whMap.get(e.warehouseId);
+            WarehouseBin bin = e.binId == null ? null : binMap.get(e.binId);
+            Lot lot = e.lotId == null ? null : lotMap.get(e.lotId);
+            BigDecimal after = e.qtyAfter;
+            BigDecimal before = nz(after).subtract(nz(e.qtyDelta));
+            return new StockCardEntryDto(e.id, e.postingAt,
+                e.movementType == null ? null : e.movementType.name(),
+                e.referenceCode, e.qtyDelta, after, cost ? e.unitCost : null,
+                before, after,
+                sku == null ? null : sku.skuCode,
+                sku == null ? null : sku.name,
+                wh == null ? null : wh.code,
+                wh == null ? null : wh.name,
+                bin == null ? null : bin.code,
+                bin == null ? null : displayName(bin.name, bin.code),
+                lot == null ? null : lot.lotNo);
+        }).toList();
+    }
+
+    private static String displayName(String name, String code) {
+        return name != null && !name.isBlank() ? name : code;
     }
 
     private static InventoryActiveStatus activeStatus(boolean active) {

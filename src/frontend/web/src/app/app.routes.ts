@@ -12,15 +12,15 @@ import { singleCompanyGuard } from './core/guards/single-company.guard';
  * Progressive URLs are supported; short URLs redirect to the canonical form.
  */
 const listState = (loadComponent: Route['loadComponent'], data: Route['data'] = {}): Route[] => [
-  { path: '', pathMatch: 'full', redirectTo: 'all/-/20/1/-/list' },
+  { path: '', pathMatch: 'full', redirectTo: 'all/-/100/1/-/list' },
   {
     path: ':filter',
     children: [
-      { path: '', pathMatch: 'full', redirectTo: '-/20/1/-/list' },
+      { path: '', pathMatch: 'full', redirectTo: '-/100/1/-/list' },
       {
         path: ':sort',
         children: [
-          { path: '', pathMatch: 'full', redirectTo: '20/1/-/list' },
+          { path: '', pathMatch: 'full', redirectTo: '100/1/-/list' },
           {
             path: ':pageSize',
             children: [

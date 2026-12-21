@@ -1,0 +1,39 @@
+BACKEND TEST SUMMARY (QA-Rework5-FIX1) — trích từ surefire reports thật trên workspace, không chạy lại mvn trong QA
+generatedAt=2026-12-19T14:03:56.216Z
+baseline HEAD=486e18f5 (branch feat/sprint-13-rework4-inventory, working tree bẩn Rework 5 + FIX1 chưa commit)
+inventory (current run 2026-12-19): classes=17 tests=49 failures=0 errors=0 skipped=0 time=214.0s reportMtimeRange=2026-12-19 14:54:55..2026-12-19 14:57:00
+inventory stale reports EXCLUDED (previous runs): classes=4 tests=24 [InventoryG2G8AssertionsTest:10@2026-12-16, InventoryRealDbIntegrationTest:8@2026-12-16, InventoryReworkIntegrationTest:5@2026-12-16, InventoryStockCardSmokeCheck:1@2026-12-15]
+  INV com.vn9melody.openerp.plugins.inventory.InventoryConfigExportAuditRework4Test tests=4 failures=0 errors=0 skipped=0 time=89.318s mtime=2026-12-19 14:54:55
+  INV com.vn9melody.openerp.plugins.inventory.InventoryContractTest tests=4 failures=0 errors=0 skipped=0 time=0.326s mtime=2026-12-19 14:57:00
+  INV com.vn9melody.openerp.plugins.inventory.InventoryDtoNameEnrichmentTest tests=2 failures=0 errors=0 skipped=0 time=3.984s mtime=2026-12-19 14:54:59
+  INV com.vn9melody.openerp.plugins.inventory.InventoryHarnessSmokeTest tests=1 failures=0 errors=0 skipped=0 time=0.088s mtime=2026-12-19 14:54:59
+  INV com.vn9melody.openerp.plugins.inventory.InventoryIssueRework4Test tests=3 failures=0 errors=0 skipped=0 time=4.54s mtime=2026-12-19 14:55:04
+  INV com.vn9melody.openerp.plugins.inventory.InventoryLocationBulkTest tests=3 failures=0 errors=0 skipped=0 time=3.991s mtime=2026-12-19 14:55:08
+  INV com.vn9melody.openerp.plugins.inventory.InventoryMapConfigOverrideTest tests=1 failures=0 errors=0 skipped=0 time=78.134s mtime=2026-12-19 14:57:00
+  INV com.vn9melody.openerp.plugins.inventory.InventoryMasterDataRework4Test tests=3 failures=0 errors=0 skipped=0 time=3.987s mtime=2026-12-19 14:55:12
+  INV com.vn9melody.openerp.plugins.inventory.InventoryPageSizeContractTest tests=1 failures=0 errors=0 skipped=0 time=0.459s mtime=2026-12-19 14:55:12
+  INV com.vn9melody.openerp.plugins.inventory.InventoryPermissionRework4Test tests=4 failures=0 errors=0 skipped=0 time=1.166s mtime=2026-12-19 14:55:13
+  INV com.vn9melody.openerp.plugins.inventory.InventoryReceiptRework4Test tests=6 failures=0 errors=0 skipped=0 time=6.831s mtime=2026-12-19 14:55:20
+  INV com.vn9melody.openerp.plugins.inventory.InventoryReversalPeriodRework4Test tests=4 failures=0 errors=0 skipped=0 time=4.628s mtime=2026-12-19 14:55:25
+  INV com.vn9melody.openerp.plugins.inventory.InventoryScanAndBranchesTest tests=3 failures=0 errors=0 skipped=0 time=2.557s mtime=2026-12-19 14:55:27
+  INV com.vn9melody.openerp.plugins.inventory.InventoryStocktakeRework4Test tests=3 failures=0 errors=0 skipped=0 time=3.303s mtime=2026-12-19 14:55:31
+  INV com.vn9melody.openerp.plugins.inventory.InventoryTransferRework4Test tests=2 failures=0 errors=0 skipped=0 time=4.061s mtime=2026-12-19 14:55:35
+  INV com.vn9melody.openerp.plugins.inventory.InventoryWarehouseLocationTest tests=3 failures=0 errors=0 skipped=0 time=1.931s mtime=2026-12-19 14:55:37
+  INV com.vn9melody.openerp.plugins.inventory.InventoryWorkspaceOverviewTest tests=2 failures=0 errors=0 skipped=0 time=4.647s mtime=2026-12-19 14:55:41
+auth (current run 2026-12-19): classes=4 tests=36 failures=0 errors=0 skipped=0 time=202.2s reportMtimeRange=2026-12-19 14:40:05..2026-12-19 14:52:59
+  AUTH com.vn9melody.openerp.modules.iam.resource.AuthResourceApiTest tests=18 failures=0 errors=0 skipped=0 time=122.474s mtime=2026-12-19 14:40:05
+  AUTH com.vn9melody.openerp.modules.iam.resource.AuthSessionAbsoluteExpiryTest tests=1 failures=0 errors=0 skipped=0 time=37.891s mtime=2026-12-19 14:52:22
+  AUTH com.vn9melody.openerp.modules.iam.resource.AuthSessionRotationTest tests=8 failures=0 errors=0 skipped=0 time=36.261s mtime=2026-12-19 14:52:59
+  AUTH com.vn9melody.openerp.modules.iam.service.AuthServiceTest tests=9 failures=0 errors=0 skipped=0 time=5.539s mtime=2026-12-19 14:40:11
+document-template (FIX1 current run 2026-12-19): classes=2 tests=8 failures=0 errors=0 skipped=0 reportMtimeRange=2026-12-19 20:01:15..2026-12-19 20:01:15
+document-template stale reports EXCLUDED (legacy 2026-12-15): classes=4 tests=14 [DocumentVerifyGrpcReceiverIntegrationTest:6@2026-12-15, DocumentTemplateDirectAccessParityPostgresTest:1@2026-12-15, DocumentTemplateTenantRlsRoleBindingPostgresTest:6@2026-12-15, LivePuInterleavePostgresTest:1@2026-12-15]
+  DOCTPL com.vn9melody.openerp.plugins.doctpl.service.FormatterServiceTest tests=4 failures=0 errors=0 skipped=0 time=0.37s mtime=2026-12-19 20:01:15
+  DOCTPL com.vn9melody.openerp.plugins.doctpl.service.TemplateExpressionsTest tests=4 failures=0 errors=0 skipped=0 time=0.316s mtime=2026-12-19 20:01:15
+TOTAL combined current-run tests=93 failures=0 errors=0 skipped=0 (inventory 49 + auth 36 + document-template FIX1 8)
+
+DATASOURCE/REDIS CONFIG (no secrets):
+inventory test properties: db-kind=postgresql url=jdbc:postgresql://localhost:5432/openerp_test_s13_r4 (InventoryTestEnv recreate/migrate from Flyway), redis=redis://localhost:6379/1, devservices=false
+backend test properties: db-kind=postgresql url=jdbc:postgresql://localhost:5432/openerp_test (read replica openerp_read), redis=redis://localhost:6379/1
+H2 dependency hits in poms: none
+Mockito usage: inventory tests none; auth tests dùng Mockito.verify/spy cho EmailNotificationService (không mock DB/Redis; PostgreSQL/Redis thật).
+NOTE: các test class trên là các test liên quan Rework 5/Rework 5 FIX1 (Inventory* + Auth* session/rotation + DocumentTemplate FIX1 8 unit test hiện có); không đại diện toàn bộ test suite backend.

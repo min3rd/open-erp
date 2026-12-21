@@ -1,4 +1,4 @@
-<section id="module-admin-screen" class="space-y-2" [attr.aria-busy]="loading()">
+<section id="module-admin-screen" class="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden" [attr.aria-busy]="loading()">
   <div class="flex flex-wrap items-center justify-between gap-2">
     <div class="flex min-w-0 items-center gap-1.5">
       <h1 class="text-sm font-bold uppercase tracking-wider text-ink">{{ 'MODULE_ADMIN_TITLE' | translate }}</h1>
@@ -131,8 +131,8 @@
       </app-sharp-button>
     </div>
   } @else {
-    <div class="max-h-[calc(100vh-17rem)] min-h-48 overflow-auto">
-      <app-table
+    <div class="flex min-h-0 flex-1 flex-col overflow-hidden">
+      <app-table [footerId]="'module-admin-footer'"
         [tableId]="'module-admin-table'"
         [columns]="tableColumns()"
         [rows]="pageRows()"
@@ -227,8 +227,7 @@
             }
           </tr>
         </ng-template>
-      </app-table>
-      <div class="sticky bottom-0 z-20">
+              <div table-footer class="p-1">
         <app-pagination
           [paginationId]="'module-admin-pagination'"
           [totalId]="'module-admin-total'"
@@ -241,6 +240,7 @@
           (pageSizeChange)="setPageSize($event)"
         />
       </div>
+      </app-table>
     </div>
   }
 

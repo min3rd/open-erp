@@ -4855,7 +4855,7 @@
   "MIGRATION_REQUIRED": "A migration is required before startup.",
   "MIGRATION_DB_AHEAD_OF_APP": "The database schema is newer than the application.",
   "MIGRATION_BASELINE_UNTRUSTED": "Migration baseline is not trusted.",
-  "MIGRATION_FAILED": "Migration failed.",
+  "MIGRATION_FAILED": "Migration failed.",
   "PLUGIN_INVENTORY_MENU_WAREHOUSES": "Warehouses",
   "PLUGIN_INVENTORY_MENU_SKUS": "Stock keeping units",
   "PLUGIN_INVENTORY_MENU_STOCK": "Stock balances",
@@ -5004,5 +5004,10 @@
   "PLUGIN_FORM_ENTITY_WRITE_STATUS_OK_HINT": "Target entity record was written successfully.",
   "PLUGIN_FORM_ENTITY_WRITE_STATUS_FAILED_HINT": "Target entity write failed. Inspect the error code in response details.",
   "PLUGIN_FORM_ENTITY_WRITE_STATUS_SKIPPED_HINT": "No entity mapping applied for this response.",
-  "PLUGIN_FORM_ENTITY_WRITE_STATUS_UNKNOWN_HINT": "Entity write status is not recognized."
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_UNKNOWN_HINT": "Entity write status is not recognized.",
+  "COMMON_EMPTY_VALUE": "—",
+  "SETTINGS_MOBILE_NAV_TOGGLE_ARIA": "Open settings menu",
+  "SETTINGS_MOBILE_NAV_PANEL": "Settings menu",
+  "PLATFORM_MOBILE_NAV_TOGGLE_ARIA": "Open platform navigation menu",
+  "PLATFORM_MOBILE_NAV_PANEL": "Platform navigation"
 }

@@ -7,7 +7,7 @@ import { CatalogRuntimeService } from './core/catalog-runtime.service';
 import { CatalogScope } from './core/services/catalog-admin.service';
 
 /** Default list state used when the host URL has no plugin sub-route. */
-const DEFAULT_ROUTE = '/all/-/20/1/-/list';
+const DEFAULT_ROUTE = '/all/-/100/1/-/list';
 
 /**
  * Catalog web component shell. The core host sets `route`, `scope`, `readonly`

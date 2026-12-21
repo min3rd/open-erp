@@ -29,8 +29,8 @@ export interface ModuleAdminQueryOptions {
   pinnedColumns?: readonly string[];
 }
 
-export const MODULE_ADMIN_PAGE_SIZES = [10, 20, 50] as const;
-export const MODULE_ADMIN_DEFAULT_PAGE_SIZE = 20;
+export const MODULE_ADMIN_PAGE_SIZES = [20, 50, 100, 200] as const;
+export const MODULE_ADMIN_DEFAULT_PAGE_SIZE = 100;
 export const MODULE_ADMIN_MAX_QUERY_LENGTH = 120;
 
 const STATUS_FILTERS: readonly ModuleAdminStatusFilter[] = ['ALL', 'ACTIVE', 'INACTIVE'];

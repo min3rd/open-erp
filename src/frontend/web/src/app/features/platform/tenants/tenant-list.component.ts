@@ -63,7 +63,7 @@ export class TenantListComponent implements OnInit {
   readonly tenants = signal<PlatformTenant[]>([]);
   readonly loading = signal<boolean>(false);
   readonly page = signal<number>(0);
-  readonly size = signal<number>(20);
+  readonly size = signal<number>(100);
   readonly totalItems = signal<number>(0);
   readonly totalPages = signal<number>(0);
   readonly statusFilter = signal<string>('');
@@ -195,7 +195,7 @@ export class TenantListComponent implements OnInit {
 
   resetFilters() {
     this.updateState(
-      { filter: 'all', sort: '-', pageSize: 20, page: 1, id: null, mode: 'list' },
+      { filter: 'all', sort: '-', pageSize: 100, page: 1, id: null, mode: 'list' },
       '',
       { history: 'replace' },
     );

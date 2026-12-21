@@ -20,7 +20,6 @@ import { InventoryListStateService } from '../core/inventory-list-state.service'
 import { InventoryErrorMapper } from '../core/inventory-error.mapper';
 import { InventoryToastService } from '../core/inventory-toast.service';
 import { bindConfirmEscape, focusFirstInventoryField, focusInventoryElement } from '../core/inventory-confirm-escape';
-import { InventoryFieldErrorComponent } from './inventory-field-error.component';
 import { InventorySkuPickerComponent, SkuSelection } from './inventory-sku-picker.component';
 import { InventoryToastStackComponent } from './inventory-toast-stack.component';
 import { InventoryWarehousePickerComponent, WarehouseSelection } from './inventory-warehouse-picker.component';
@@ -50,7 +49,6 @@ interface CreateLine {
     TranslatePipe,
     InventorySkuPickerComponent,
     InventoryWarehousePickerComponent,
-    InventoryFieldErrorComponent,
     InventoryToastStackComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -606,8 +604,9 @@ export class InventoryCreateDrawerComponent {
     const hasLineErrors = this.lines().some((line) => Boolean(line.error));
     if (!hasLineErrors) {
       this.errorText.set(mapped.message);
+    } else {
+      this.errorText.set('');
     }
     this.focusFormError(fields, firstLineFocus);
-    this.toast.error(err);
   }
 }

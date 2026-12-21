@@ -38,7 +38,7 @@
     </div>
   } @else if (config(); as cfg) {
     <div class="min-h-0 flex-1 overflow-y-auto p-2">
-      @if (saveError()) {
+      @if (saveError() && confirmParam() !== 'save') {
         <p id="inventory-policy-error" role="alert" class="mb-1.5 border border-danger/40 px-2 py-1 text-xs text-danger">{{ saveError() }}</p>
       }
 
@@ -81,12 +81,9 @@
               [label]="'inventory.policy.field.near_expiry_days' | translate"
               [hint]="'inventory.policy.field.near_expiry_days_hint' | translate"
               [value]="nearExpiryDays()"
-              (valueChange)="setNearExpiry($event)"
-            />
-            <app-inventory-field-error
+              [error]="fieldError('near_expiry_days')"
               errorId="inventory-policy-input-near-expiry-days-error"
-              [message]="fieldError('near_expiry_days')"
-              field="near_expiry_days"
+              (valueChange)="setNearExpiry($event)"
             />
           </div>
 
@@ -97,12 +94,9 @@
               [label]="'inventory.policy.field.stale_transit_days' | translate"
               [hint]="'inventory.policy.field.stale_transit_hint' | translate"
               [value]="staleTransitDays()"
-              (valueChange)="setStaleTransit($event)"
-            />
-            <app-inventory-field-error
+              [error]="fieldError('stale_transit_days')"
               errorId="inventory-policy-input-stale-transit-days-error"
-              [message]="fieldError('stale_transit_days')"
-              field="stale_transit_days"
+              (valueChange)="setStaleTransit($event)"
             />
           </div>
 

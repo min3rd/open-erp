@@ -24,8 +24,8 @@ import {
   CatalogVersionDto
 } from '../../core/services/catalog-admin.service';
 
-/** A DAG node can have many children; the drawer pages them 10 at a time. */
-const CHILDREN_PAGE_SIZE = 10;
+/** Shared pagination default: the drawer pages children 100 at a time. */
+const CHILDREN_PAGE_SIZE = 100;
 
 /**
  * Read-only item detail of the catalogue admin screen (DES-UI-S05-001 §2) shown
@@ -62,7 +62,8 @@ export class CatalogItemDetailDrawerComponent {
   retry = output<void>();
   edgeRemoved = output<ApiResponse<null>>();
 
-  readonly childrenPageSize = CHILDREN_PAGE_SIZE;
+  readonly childrenPageSize = signal(CHILDREN_PAGE_SIZE);
+  readonly childrenPageSizeOptions = [20, 50, 100, 200];
   readonly formatDateTime = formatDateTime;
   readonly childrenPage = signal(0);
   readonly confirmEdgeId = signal<string | null>(null);
@@ -82,10 +83,11 @@ export class CatalogItemDetailDrawerComponent {
   });
   readonly fields = computed(() => this.type()?.attributes_schema?.fields ?? []);
   readonly children = computed<CatalogItemLink[]>(() => this.item()?.children ?? []);
-  readonly childrenTotalPages = computed(() => Math.ceil(this.children().length / CHILDREN_PAGE_SIZE));
+  readonly childrenTotalPages = computed(() => Math.max(1, Math.ceil(this.children().length / this.childrenPageSize())));
   readonly pagedChildren = computed(() => {
-    const start = this.childrenPage() * CHILDREN_PAGE_SIZE;
-    return this.children().slice(start, start + CHILDREN_PAGE_SIZE);
+    const size = this.childrenPageSize();
+    const start = this.childrenPage() * size;
+    return this.children().slice(start, start + size);
   });
 
   private lastItemId: string | null = null;
@@ -143,6 +145,13 @@ export class CatalogItemDetailDrawerComponent {
 
   askRemoveEdge(edgeId: string): void {
     this.confirmEdgeId.set(edgeId);
+  }
+
+  onChildrenPageSizeChange(size: number): void {
+    if (size > 0) {
+      this.childrenPageSize.set(size);
+      this.childrenPage.set(0);
+    }
   }
 
   cancelRemoveEdge(): void {

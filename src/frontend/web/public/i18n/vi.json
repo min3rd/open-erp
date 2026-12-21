@@ -4855,7 +4855,7 @@
   "MIGRATION_REQUIRED": "Cần chạy migration trước khi khởi động.",
   "MIGRATION_DB_AHEAD_OF_APP": "CSDL mới hơn phiên bản ứng dụng.",
   "MIGRATION_BASELINE_UNTRUSTED": "Baseline migration không đáng tin cậy.",
-  "MIGRATION_FAILED": "Migration thất bại.",
+  "MIGRATION_FAILED": "Migration thất bại.",
   "PLUGIN_INVENTORY_MENU_WAREHOUSES": "Danh mục kho",
   "PLUGIN_INVENTORY_MENU_SKUS": "Hàng hóa lưu kho",
   "PLUGIN_INVENTORY_MENU_STOCK": "Tồn kho",
@@ -5004,5 +5004,10 @@
   "PLUGIN_FORM_ENTITY_WRITE_STATUS_OK_HINT": "Bản ghi thực thể đích đã được ghi thành công.",
   "PLUGIN_FORM_ENTITY_WRITE_STATUS_FAILED_HINT": "Ghi thực thể đích thất bại. Xem mã lỗi trong chi tiết câu trả lời.",
   "PLUGIN_FORM_ENTITY_WRITE_STATUS_SKIPPED_HINT": "Không có ánh xạ thực thể nào áp dụng cho câu trả lời này.",
-  "PLUGIN_FORM_ENTITY_WRITE_STATUS_UNKNOWN_HINT": "Trạng thái ghi thực thể chưa được nhận diện."
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_UNKNOWN_HINT": "Trạng thái ghi thực thể chưa được nhận diện.",
+  "COMMON_EMPTY_VALUE": "—",
+  "SETTINGS_MOBILE_NAV_TOGGLE_ARIA": "Mở menu thiết lập",
+  "SETTINGS_MOBILE_NAV_PANEL": "Menu thiết lập",
+  "PLATFORM_MOBILE_NAV_TOGGLE_ARIA": "Mở menu điều hướng platform",
+  "PLATFORM_MOBILE_NAV_PANEL": "Điều hướng platform"
 }

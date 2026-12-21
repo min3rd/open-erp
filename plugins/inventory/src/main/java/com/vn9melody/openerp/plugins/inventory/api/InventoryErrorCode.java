@@ -79,6 +79,9 @@ public final class InventoryErrorCode {
     public static final String INV_TRANSFER_DISCREPANCIES_SUCCESS = "INV_TRANSFER_DISCREPANCIES_SUCCESS";
     public static final String INV_RACK_LIST_SUCCESS = "INV_RACK_LIST_SUCCESS";
     public static final String INV_BIN_DEFAULT_UPDATED = "INV_BIN_DEFAULT_UPDATED";
+    // DES-API-S13-004 §7 — Rework 5 success codes
+    public static final String INV_MAP_CONFIG_SUCCESS = "INV_MAP_CONFIG_SUCCESS";
+    public static final String INV_LOCATION_BULK_CREATED = "INV_LOCATION_BULK_CREATED";
 
     // Error codes (DES-API §6)
     public static final String ERR_INSUFFICIENT_AVAILABLE_STOCK = "ERR_INSUFFICIENT_AVAILABLE_STOCK";
@@ -154,4 +157,12 @@ public final class InventoryErrorCode {
     public static final String INV_DISCREPANCY_REASON_REQUIRED = "INV_DISCREPANCY_REASON_REQUIRED";
     public static final String INV_PARTIAL_ACTION_REQUIRED = "INV_PARTIAL_ACTION_REQUIRED";
     public static final String INV_EXPORT_FORMAT_UNSUPPORTED = "INV_EXPORT_FORMAT_UNSUPPORTED";
+    // DES-API-S13-004 §7 — Rework 5 error codes
+    public static final String INV_COORDINATES_PAIR_REQUIRED = "INV_COORDINATES_PAIR_REQUIRED";
+    public static final String INV_COORDINATES_OUT_OF_RANGE = "INV_COORDINATES_OUT_OF_RANGE";
+    public static final String INV_ADDRESS_TOO_LONG = "INV_ADDRESS_TOO_LONG";
+    public static final String INV_VALIDATION_MAX_LENGTH = "INV_VALIDATION_MAX_LENGTH";
+    public static final String INV_LOCATION_BULK_LIMIT_EXCEEDED = "INV_LOCATION_BULK_LIMIT_EXCEEDED";
+    public static final String INV_LOCATION_GRID_POSITION_DUPLICATE = "INV_LOCATION_GRID_POSITION_DUPLICATE";
+    public static final String INV_IDEMPOTENCY_CONFLICT = "INV_IDEMPOTENCY_CONFLICT";
 }

@@ -1,6 +1,6 @@
-<div id="inventory-shell" class="inventory-embed flex h-full min-h-0 flex-col bg-surface text-ink">
+<div id="inventory-shell" class="inventory-embed flex h-full min-h-0 flex-1 flex-col bg-surface text-ink">
   <app-inventory-nav [activeScreen]="activeScreen()" (navigate)="onScreenChange($event)" />
-  <div class="min-h-0 flex-1 overflow-hidden">
+  <div class="inventory-router-container flex min-h-0 flex-1 flex-col overflow-hidden">
     <router-outlet />
   </div>
   <app-context-menu [panelId]="'inventory-context-menu'" />

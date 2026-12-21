@@ -1,9 +1,10 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { AuthService } from '../../../core/services/auth.service';
 import {
   BadgeComponent,
   ColorVariant,
+  IconComponent,
   PlatformAdminRole,
   TranslatePipe,
   UserMenuComponent
@@ -15,6 +16,7 @@ import {
   imports: [
     CommonModule,
     BadgeComponent,
+    IconComponent,
     TranslatePipe,
     UserMenuComponent
   ],
@@ -22,6 +24,10 @@ import {
 })
 export class PlatformTopbarComponent {
   private auth = inject(AuthService);
+
+  /** Route-driven state of the mobile navigation drawer (`?nav=1`). */
+  mobileMenuOpen = input(false);
+  mobileMenu = output<void>();
 
   readonly badgeVariantInfo = ColorVariant.INFO;
   readonly userEmail = computed(() => this.auth.user()?.email || '');
@@ -33,6 +39,10 @@ export class PlatformTopbarComponent {
       ? 'PLATFORM_ROLE_BADGE_SUPPORT_ENGINEER'
       : 'PLATFORM_ROLE_BADGE_SUPER_ADMIN'
   );
+
+  openMobileMenu(): void {
+    this.mobileMenu.emit();
+  }
 
   logout() {
     this.auth.logout();

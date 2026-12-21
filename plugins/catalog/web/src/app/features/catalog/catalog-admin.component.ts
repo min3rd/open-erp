@@ -111,6 +111,7 @@ interface ParentGroup {
   ],
   providers: [PathListStateService],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'flex min-h-0 flex-1 flex-col overflow-hidden' },
   templateUrl: './catalog-admin.component.html'
 })
 export class CatalogAdminComponent implements OnInit {
@@ -151,8 +152,8 @@ export class CatalogAdminComponent implements OnInit {
   readonly itemsLoading = signal<boolean>(false);
   readonly itemsError = signal<boolean>(false);
   readonly page = signal<number>(0);
-  readonly size = signal<number>(20);
-  readonly pageSizeOptions = [10, 20, 50, 100];
+  readonly size = signal<number>(100);
+  readonly pageSizeOptions = [20, 50, 100, 200];
   readonly sortField = signal<string>('');
   readonly sortDirection = signal<'asc' | 'desc'>('asc');
   readonly totalItems = signal<number>(0);

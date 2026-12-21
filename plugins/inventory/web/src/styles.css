@@ -22,12 +22,39 @@
 }
 
 /* REWORK 4: the data-view host is itself a flex item of the screen; without
-   min-width:0 its automatic minimum size is the table's max-content width. */
+   min-width:0 its automatic minimum size is the table's max-content width.
+   BUG-771: the host must also stretch as a flex column so the table scroll
+   region gets a bounded height and the footer stays inside the viewport. */
 app-inventory-data-view {
   display: flex;
+  flex-direction: column;
+  flex: 1 1 0%;
+  min-height: 0;
   min-width: 0;
   max-width: 100%;
   width: 100%;
+}
+
+/* BUG-771: the Angular custom element host around the plugin shell is inline
+   by default; make it fill the Core module host height chain. */
+app-inventory-plugin-shell {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0%;
+  min-height: 0;
+  min-width: 0;
+  height: 100%;
+  width: 100%;
+}
+
+/* BUG-771: routed plugin screens fill the shell below the two-level nav. */
+.inventory-router-container > router-outlet + * {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0%;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .inventory-table-scroll {
@@ -79,9 +106,8 @@ app-inventory-data-view {
   pointer-events: auto;
 }
 
-/* The shared app-table renders only <thead>/<tbody> — there is no <tfoot> to
-   pin. The real footer is div#<prefix>-footer outside this scroll region, so
-   the former sticky-tfoot rule was dead code and has been removed. */
+/* The shared app-table renders only <thead>/<tbody>; the footer is projected
+   into the shared `[table-footer]` slot (footerId on app-table). */
 
 /* Keep the minimum column set readable: wide content scrolls horizontally
    inside this region instead of wrapping cells to fit 390px. */
@@ -114,8 +140,9 @@ app-inventory-data-view {
 }
 
 /* §11.3 / §11.5: safe-area lives in the plugin scope only. Core chrome and
-   the Core-owned viewport meta remain the host owner's responsibility. */
-.inventory-embed [id$='-footer'] {
+   the Core-owned viewport meta remain the host owner's responsibility.
+   Applied through a class (Stable ID §4.3 forbids #id selectors in CSS). */
+.inventory-embed .inventory-data-view-footer {
   padding-bottom: calc(0.25rem + env(safe-area-inset-bottom, 0px));
 }
 
@@ -191,12 +218,6 @@ app-inventory-data-view {
     flex: 0 0 auto;
     min-width: 9rem;
   }
-  /* A real floor so the region never collapses to 0px, but proportional to
-     vh so resize 844→720 still shrinks it (QA scrollTop>=60, clientHeight>=120). */
-  .inventory-table-scroll {
-    min-height: 30vh;
-  }
-
   /* Fade the right edge of the scrollable tab strip so the last tab is
      discoverable by swiping. The tab itself stays fully clickable. */
   .inventory-nav-scroll {
@@ -295,4 +316,144 @@ app-inventory-nav {
   .inventory-embed .inventory-toast-stack {
     width: min(24rem, calc(100vw - 1rem));
   }
+}
+
+/* ---------------- Rework 5 — map, grid, home variants & detail spacing ---------------- */
+
+/* Shared detail-list row fallback for non app-detail-item places. */
+.inventory-detail-row {
+  display: grid;
+  grid-template-columns: minmax(6.5rem, 8.5rem) minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: start;
+}
+
+.inventory-home-action-btn button {
+  min-height: 3rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: normal;
+}
+
+/* BUG-768: the mobile touch floor rule `.inventory-embed app-sharp-button button`
+   has higher specificity than `.inventory-home-action-btn button`; keep the V4
+   quick actions at 48px on mobile (56px on desktop). */
+.inventory-embed .inventory-home-action-btn button {
+  min-height: 3rem;
+}
+
+@media (min-width: 1024px) {
+  .inventory-embed .inventory-home-action-btn button {
+    min-height: 3.5rem;
+  }
+}
+
+/* Leaflet map container & marker (manual control styling, no external assets). */
+.inventory-map-canvas {
+  position: relative;
+  z-index: 0;
+  min-height: 14rem;
+  overflow: hidden;
+}
+
+.inventory-map-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 400;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--color-surface, #fff) 82%, transparent);
+  font-size: 0.6875rem;
+  color: var(--color-muted, #6b7280);
+}
+
+.inventory-map-marker-wrapper {
+  background: transparent;
+  border: 0;
+}
+
+.inventory-map-marker {
+  display: block;
+  width: 24px;
+  height: 24px;
+  border-radius: 0;
+  background: var(--color-accent, #2563eb);
+  border: 2px solid var(--color-surface, #fff);
+  box-shadow: 0 0 0 1px var(--color-accent, #2563eb);
+}
+
+.inventory-embed .leaflet-container {
+  font: 12px/1.2 inherit;
+}
+
+.inventory-embed .leaflet-control-zoom a {
+  min-width: 2.5rem;
+  min-height: 2.5rem;
+  line-height: 2.5rem;
+}
+
+/* Location grid (CSS grid, no library). */
+.inventory-location-grid-scroll {
+  max-width: 100%;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.inventory-location-grid-table {
+  display: grid;
+  gap: 0.25rem;
+  min-width: max-content;
+  align-items: stretch;
+}
+
+.inventory-grid-head,
+.inventory-grid-rowhead {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2rem;
+  border: 1px solid var(--color-border-default, #e5e7eb);
+  background: var(--color-surface-muted, #f5f5f5);
+  padding: 0.125rem 0.375rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--color-muted, #6b7280);
+}
+
+.inventory-grid-rowhead {
+  justify-content: flex-start;
+  white-space: nowrap;
+}
+
+.inventory-grid-cell {
+  border-radius: 0;
+  cursor: pointer;
+}
+
+.inventory-grid-cell:hover {
+  background: var(--color-surface-muted, #f5f5f5);
+}
+
+.inventory-grid-cell:focus-visible {
+  outline: 2px solid var(--color-accent, #2563eb);
+  outline-offset: -2px;
+}
+
+.inventory-grid-cell-selected {
+  font-weight: 600;
+}
+
+.inventory-location-grid-selected {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+}
+
+.inventory-form-error-slot {
+  min-width: 0;
+}
+
+.inventory-home-content {
+  scrollbar-width: thin;
 }

@@ -1,5 +1,7 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { Router, RouterOutlet } from '@angular/router';
+import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { filter, map } from 'rxjs';
 import { AuthService } from '../../core/services/auth.service';
 import { ModuleContextService } from '../../core/services/module-context.service';
 import {
@@ -70,9 +72,38 @@ export class SettingsLayoutComponent implements OnInit {
   moduleContext = inject(ModuleContextService);
   private moduleHost = inject(ModuleHostService);
   private router = inject(Router);
+  private route = inject(ActivatedRoute);
+  private destroyRef = inject(DestroyRef);
 
   /** Drawer layout: whether the section menu drawer is open. */
   readonly menuOpen = signal(false);
+
+  /** Current pathname; drives query-param ownership on module routes. */
+  private readonly currentPath = toSignal(
+    this.router.events.pipe(
+      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+      map((event) => event.urlAfterRedirects.split('?')[0]),
+    ),
+    { initialValue: this.router.url.split('?')[0] },
+  );
+
+  /** Route-driven mobile off-canvas state (F5/Back/Forward safe). */
+  private readonly queryParams = toSignal(this.route.queryParamMap, {
+    initialValue: this.route.snapshot.queryParamMap,
+  });
+
+  /**
+   * Module plugin routes own `?nav=1` for their own mobile navigation (BUG-767);
+   * the settings off-canvas uses `?settingsNav=1` there. On normal settings
+   * routes it keeps `?nav=1`.
+   */
+  private readonly isModuleAppRoute = computed(() =>
+    /^\/settings\/apps\/[^/]+(?:\/|$)/.test(this.currentPath()),
+  );
+  private mobileNavParam(): 'settingsNav' | 'nav' {
+    return this.isModuleAppRoute() ? 'settingsNav' : 'nav';
+  }
+  readonly mobileNavOpen = computed(() => this.queryParams().get(this.mobileNavParam()) === '1');
 
   /** Resolved menu placement (per-user preference, else the theme default). */
   readonly navTop = computed(() => this.theme.navLayout() === LayoutId.TOP);
@@ -94,25 +125,60 @@ export class SettingsLayoutComponent implements OnInit {
     void this.moduleHost.loadManifest(true);
   }
 
+  constructor() {
+    // A successful menu navigation closes the desktop drawer; mobile state is
+    // URL-driven and closes when the link navigation drops the nav param.
+    this.router.events
+      .pipe(
+        filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(() => {
+        if (this.menuOpen()) {
+          this.menuOpen.set(false);
+        }
+      });
+  }
+
   /**
    * Menu tree: the top layout renders level 1 as dropdowns, every other layout
    * flattens it. Icons come from the shared IconName set (menu items must be
    * recognisable in the icon-only rail).
    */
   private readonly menuTree: ReadonlyArray<SettingsMenuNode> = [
-    { path: '/settings/roles', labelKey: 'IAM_ROLE_MANAGEMENT', icon: IconName.SHIELD, permission: 'core:role:manage' },
+    {
+      path: '/settings/roles',
+      labelKey: 'IAM_ROLE_MANAGEMENT',
+      icon: IconName.SHIELD,
+      permission: 'core:role:manage',
+      itemId: 'settings-nav-item-roles'
+    },
     {
       labelKey: 'SETTINGS_GROUP_DATA',
       icon: IconName.FILE_TEXT,
+      itemId: 'settings-nav-group-data',
       children: [
-        { path: '/settings/sample-records', labelKey: 'SAMPLE_RECORDS_TITLE', icon: IconName.FILE_TEXT, permission: 'core:sample-record:read' }
+        {
+          path: '/settings/sample-records',
+          labelKey: 'SAMPLE_RECORDS_TITLE',
+          icon: IconName.FILE_TEXT,
+          permission: 'core:sample-record:read',
+          itemId: 'settings-nav-item-sample-records'
+        }
       ]
     },
     {
       labelKey: 'SETTINGS_GROUP_SYSTEM',
       icon: IconName.PACKAGE,
+      itemId: 'settings-nav-group-system',
       children: [
-        { path: '/settings/system', labelKey: 'SETTINGS_SYSTEM_TITLE', icon: IconName.SETTINGS, permission: 'core:tenant:settings-manage' },
+        {
+          path: '/settings/system',
+          labelKey: 'SETTINGS_SYSTEM_TITLE',
+          icon: IconName.SETTINGS,
+          permission: 'core:tenant:settings-manage',
+          itemId: 'settings-nav-item-system'
+        },
         {
           path: '/settings/modules',
           labelKey: 'MODULE_ADMIN_MENU',
@@ -161,19 +227,30 @@ export class SettingsLayoutComponent implements OnInit {
             labelKey: child.title_key ?? '',
             icon: child.icon,
             permission: child.permission,
-            itemId: child.itemId,
+            itemId: child.itemId ?? this.moduleChildItemId(moduleKey, child),
           }));
         const group: SettingsMenuNode = {
           labelKey: entry.title_key,
           icon: IconName.GRID,
           permission: entry.permission,
-          itemId: entry.itemId,
+          itemId: `settings-nav-group-${moduleKey}`,
         };
         // Until the Core manifest DTO forwards `children`, keep the previous
         // single-link behaviour instead of dropping the menu entry entirely.
-        return children.length ? { ...group, children } : { ...group, path: `/settings/apps/${moduleKey}` };
+        return children.length
+          ? { ...group, children }
+          : {
+              ...group,
+              path: `/settings/apps/${moduleKey}`,
+              itemId: entry.itemId ?? `settings-nav-item-${moduleKey}`,
+            };
       });
   });
+
+  private moduleChildItemId(moduleKey: string, child: ModuleMenuChild): string {
+    const segment = (child.route ?? '').split('/').filter(Boolean).pop() ?? 'item';
+    return `settings-nav-item-${moduleKey}-${segment}`.replace(/[^a-zA-Z0-9-]/g, '-').toLowerCase();
+  }
 
   private filterNodes(nodes: ReadonlyArray<SettingsMenuNode>): ReadonlyArray<SettingsMenuNode> {
     return nodes
@@ -198,6 +275,27 @@ export class SettingsLayoutComponent implements OnInit {
 
   openAccount() {
     this.router.navigate(['/account/detail']);
+  }
+
+  openMobileNav(): void {
+    const param = this.mobileNavParam();
+    const queryParams: Record<string, string | null> = param === 'settingsNav'
+      ? { settingsNav: '1', nav: null }
+      : { nav: '1' };
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams,
+      queryParamsHandling: 'merge',
+    });
+  }
+
+  closeMobileNav(): void {
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { nav: null, settingsNav: null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
   }
 
   logout() {

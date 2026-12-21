@@ -38,7 +38,6 @@ import com.vn9melody.openerp.modules.platform.service.PlatformLoginService;
 @ApplicationScoped
 public class AuthService {
     private static final Logger LOG = Logger.getLogger(AuthService.class);
-    private static final long ACCESS_TOKEN_TTL_SECONDS = 900;
     private static final long RESET_TOKEN_TTL_SECONDS = 900;
     private static final int RESET_TOKEN_BYTES = 32;
     private static final Pattern TENANT_SLUG_PATTERN = Pattern.compile("^[a-z0-9]([a-z0-9-]{1,62})$");
@@ -388,11 +387,16 @@ public class AuthService {
     }
 
     private AuthResponse issueTokensForTenant(User user, Tenant tenant, String role, String device, String ipAddress) {
-        String sessionId = sessionManager.createSession(user.id, device, ipAddress);
+        String sessionId = UUID.randomUUID().toString();
+        Instant absoluteExpiresAt = Instant.now()
+            .plusSeconds(jwtTokenService.getRefreshAbsoluteTtlSeconds());
+        JwtTokenService.IssuedRefreshToken refresh = jwtTokenService.issueRefreshToken(
+            user.id, tenant.id, role, sessionId, absoluteExpiresAt, 1);
+        sessionManager.createSession(sessionId, user.id, device, ipAddress, refresh.jti(),
+            refresh.token());
         Set<String> permissions = resolvePermissionsForToken(tenant.id, user.id);
         String accessToken = jwtTokenService.generateAccessToken(
             user.id, user.email, tenant.id, role, sessionId, permissions);
-        String refreshToken = jwtTokenService.generateRefreshToken(user.id, tenant.id, role, sessionId);
 
         UserProfile profile = UserProfile.findByUserId(user.id);
         String rbacRole = resolveRbacRole(tenant.id, user.id);
@@ -408,7 +412,13 @@ public class AuthService {
             rbacRole
         );
 
-        return AuthResponse.forSuccess(accessToken, refreshToken, sessionId, (int) ACCESS_TOKEN_TTL_SECONDS, userInfo);
+        return AuthResponse.forSuccess(accessToken, refresh.token(), sessionId,
+            (int) accessTokenTtlSeconds(), userInfo);
+    }
+
+    /** ADR-S13-009 D1 — access token TTL comes from openerp.auth.* config. */
+    public long accessTokenTtlSeconds() {
+        return jwtTokenService.getAccessTokenTtlSeconds();
     }
 
     /**
@@ -447,42 +457,103 @@ public class AuthService {
 
     @Transactional
     public RefreshTokenResponse refresh(String refreshToken) {
+        if (refreshToken == null || refreshToken.isBlank()) {
+            throw invalidRefreshToken();
+        }
         JsonWebToken jwt;
         try {
             jwt = jwtTokenService.parseToken(refreshToken);
         } catch (Exception e) {
-            throw new ApiException(401, ErrorCode.AUTH_REFRESH_TOKEN_INVALID_OR_REVOKED, "Refresh token is invalid or revoked");
+            cleanupExpiredSessionFromUnverifiedToken(refreshToken);
+            throw invalidRefreshToken();
         }
 
         if (!JwtTokenService.TYPE_REFRESH.equals(jwt.getClaim("type"))) {
-            throw new ApiException(401, ErrorCode.AUTH_REFRESH_TOKEN_INVALID_OR_REVOKED, "Refresh token is invalid or revoked");
+            throw invalidRefreshToken();
         }
 
         UUID userId;
         try {
             userId = UUID.fromString(jwt.getSubject());
         } catch (Exception e) {
-            throw new ApiException(401, ErrorCode.AUTH_REFRESH_TOKEN_INVALID_OR_REVOKED, "Refresh token is invalid or revoked");
+            throw invalidRefreshToken();
         }
 
         String sessionId = jwt.getClaim("session_id");
-        if (sessionId == null || !sessionManager.isSessionActive(userId, sessionId)) {
-            throw new ApiException(401, ErrorCode.AUTH_REFRESH_TOKEN_INVALID_OR_REVOKED, "Refresh token is invalid or revoked");
+        String presentedJti = jwt.getTokenID();
+        if (sessionId == null || sessionId.isBlank() || presentedJti == null
+            || presentedJti.isBlank()) {
+            throw invalidRefreshToken();
+        }
+        if (!sessionManager.isSessionActive(userId, sessionId)) {
+            sessionManager.revokeIfAbsoluteExpired(userId, sessionId, Instant.now());
+            throw invalidRefreshToken();
         }
 
         User user = User.findById(userId);
         if (user == null || user.status != AccountStatus.ACTIVE) {
-            throw new ApiException(401, ErrorCode.AUTH_REFRESH_TOKEN_INVALID_OR_REVOKED, "Refresh token is invalid or revoked");
+            throw invalidRefreshToken();
         }
 
-        String tenantIdClaim = jwt.getClaim("tenant_id");
-        UUID tenantId = tenantIdClaim != null ? UUID.fromString(tenantIdClaim) : null;
-        String role = jwt.getClaim("role");
+        UUID tenantId;
+        String role;
+        try {
+            String tenantIdClaim = jwt.getClaim("tenant_id");
+            tenantId = tenantIdClaim != null ? UUID.fromString(tenantIdClaim) : null;
+            role = jwt.getClaim("role");
+        } catch (Exception e) {
+            throw invalidRefreshToken();
+        }
+
+        SessionManager.RotateResult rotated = sessionManager.rotateRefreshToken(
+            userId, sessionId, presentedJti, refreshToken,
+            (absoluteExpiresAt, generation) -> {
+                JwtTokenService.IssuedRefreshToken issued = jwtTokenService.issueRefreshToken(
+                    userId, tenantId, role, sessionId, absoluteExpiresAt, generation);
+                return new SessionManager.IssuedRefresh(issued.jti(), issued.token());
+            });
+        if (rotated.outcome() == SessionManager.RotationOutcome.EXPIRED
+            || rotated.outcome() == SessionManager.RotationOutcome.NOT_FOUND
+            || rotated.outcome() == SessionManager.RotationOutcome.REUSE_REVOKED
+            || rotated.session() == null || rotated.refreshToken() == null) {
+            throw invalidRefreshToken();
+        }
 
         Set<String> permissions = resolvePermissionsForToken(tenantId, userId);
         String accessToken = jwtTokenService.generateAccessToken(
             userId, user.email, tenantId, role, sessionId, permissions);
-        return new RefreshTokenResponse(accessToken, (int) ACCESS_TOKEN_TTL_SECONDS);
+        Instant now = Instant.now();
+        int refreshExpiresIn = (int) Math.max(0L,
+            Duration.between(now, rotated.session().getAbsoluteExpiresAt()).getSeconds());
+        return new RefreshTokenResponse(accessToken, (int) accessTokenTtlSeconds(),
+            rotated.refreshToken(), refreshExpiresIn, sessionId);
+    }
+
+    private static ApiException invalidRefreshToken() {
+        return new ApiException(401, ErrorCode.AUTH_REFRESH_TOKEN_INVALID_OR_REVOKED,
+            "Refresh token is invalid or revoked");
+    }
+
+    /**
+     * When a refresh JWT is already expired (absolute deadline reached) the JWT
+     * parser rejects it before rotation; peek at the claims without verification
+     * only to delete the server-side session whose absolute deadline has passed.
+     */
+    private void cleanupExpiredSessionFromUnverifiedToken(String refreshToken) {
+        try {
+            JsonWebToken jwt = jwtTokenService.parseTokenWithoutVerification(refreshToken);
+            if (!JwtTokenService.TYPE_REFRESH.equals(jwt.getClaim("type"))) {
+                return;
+            }
+            UUID userId = UUID.fromString(jwt.getSubject());
+            String sessionId = jwt.getClaim("session_id");
+            if (sessionId == null || sessionId.isBlank()) {
+                return;
+            }
+            sessionManager.revokeIfAbsoluteExpired(userId, sessionId, Instant.now());
+        } catch (Exception ignored) {
+            // Malformed/foreign token: nothing to clean up.
+        }
     }
 
     public void logout(UUID userId, String sessionId, String jti, long ttlSeconds) {

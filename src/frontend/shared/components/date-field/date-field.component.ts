@@ -20,8 +20,11 @@ export class DateFieldComponent {
   placeholder = input<string>('dd/mm/yyyy');
   disabled = input<boolean>(false);
   ariaLabel = input<string>('');
+  error = input<string>('');
+  errorId = input<string>('');
 
   readonly invalid = signal(false);
+  readonly resolvedErrorId = computed(() => this.errorId() || (this.inputId() ? `${this.inputId()}-error` : ''));
   readonly display = computed(() => {
     const iso = this.value();
     if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) {

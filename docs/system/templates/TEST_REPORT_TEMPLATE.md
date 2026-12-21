@@ -13,6 +13,38 @@
 
 > **Quy tắc bất biến (theo [agent_qa.md](../../../.agents/rules/agent_qa.md) §2):** mỗi sprint chỉ có một TR canonical. Mọi lần chạy lại, retest, sửa bug, bổ sung ảnh hoặc QA lại UI đều cập nhật **file này**, tăng version và ghi lịch sử; không tạo report thứ hai.
 
+## 0. Tài khoản test và dữ liệu test (đọc trước khi test)
+
+> Mục bắt buộc ở đầu TR (theo [agent_qa.md](../../../.agents/rules/agent_qa.md) §2.3): người đọc phải biết môi trường, tài khoản và dữ liệu để manual test ngay mà không phải tìm ở cuối báo cáo. Giữ mục này ngắn gọn, bảng markdown hợp lệ; chi tiết permission/fixture có thể trỏ phụ lục cuối TR.
+
+### 0.1. Môi trường truy cập
+
+| Hạng mục | Giá trị |
+| :--- | :--- |
+| Ứng dụng / URL | <web URL, trang đăng nhập; API base> |
+| Tenant | <tên tenant, UUID> |
+| Module / phân hệ ACTIVE | <danh sách module bật> |
+| Hạ tầng / baseline | <commit/build, container/dịch vụ thật, ngày> |
+| Cảnh báo phạm vi | <repo public/chỉ local QA; không dùng credential cho production> |
+
+### 0.2. Tài khoản test
+
+| # | Email/username | Mật khẩu / nguồn cấp credential | Role claim | Vai trò | Permission chính | Đăng nhập đã xác nhận |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| 1 | <email> | <mật khẩu QA local hoặc nguồn cấp credential> | <role> | <mô tả vai trò> | <permission chính / link chi tiết> | <HTTP 200 + code / Not Run> |
+
+- Không ghi JWT/refresh token/access token/hash/mật khẩu DB. Chỉ ghi mật khẩu fixture QA local khi có ngoại lệ Owner-directed, kèm cảnh báo repo public và chỉ dùng local QA (khuyến nghị đổi/xóa sau manual test).
+- Nếu danh sách permission đầy đủ nằm ở phụ lục cuối, bảng đầu phải đủ để đăng nhập và biết vai trò.
+
+### 0.3. Dữ liệu test / fixture
+
+| Fixture | ID / mã | Tên / thuộc tính chính | Nguồn / seed |
+| :--- | :--- | :--- | :--- |
+| <kho/SKU/lô/chứng từ/kiểm kê...> | <UUID/mã> | <mô tả ngắn> | <tệp seed/script/API; đặc điểm additive> |
+
+- Cách seed lại: <lệnh/script/đường dẫn; ghi rõ nếu không commit>.
+- Ghi chú dữ liệu additive của đợt chạy: <mã, số lượng, không xóa fixture>.
+
 ## 1. Tóm tắt và verdict
 
 <Tóm tắt phạm vi, kết quả chính, verdict: PASS / FAIL / CONDITIONAL; nêu rõ Critical/High còn mở.>

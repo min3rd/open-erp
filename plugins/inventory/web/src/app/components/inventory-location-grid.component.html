@@ -1,0 +1,225 @@
+<div class="space-y-1.5">
+  <div class="flex flex-wrap items-end gap-1.5">
+    <div class="inline-flex items-center gap-0.5 border border-default p-0.5">
+      <button
+        type="button"
+        id="inventory-location-grid-btn-view-grid"
+        class="inline-flex min-h-10 min-w-10 items-center justify-center px-2 text-xs font-semibold sm:min-h-8"
+        [class.bg-accent]="view() === 'grid'"
+        [class.text-accent-contrast]="view() === 'grid'"
+        [class.text-ink]="view() !== 'grid'"
+        [attr.aria-pressed]="view() === 'grid'"
+        (click)="updateView('grid')"
+      >
+        {{ 'inventory.location.view.grid' | translate }}
+      </button>
+      <button
+        type="button"
+        id="inventory-location-grid-btn-view-list"
+        class="inline-flex min-h-10 min-w-10 items-center justify-center px-2 text-xs font-semibold sm:min-h-8"
+        [class.bg-accent]="view() === 'list'"
+        [class.text-accent-contrast]="view() === 'list'"
+        [class.text-ink]="view() !== 'list'"
+        [attr.aria-pressed]="view() === 'list'"
+        (click)="updateView('list')"
+      >
+        {{ 'inventory.location.view.list' | translate }}
+      </button>
+    </div>
+
+    <div class="min-w-[9rem]">
+      <label for="inventory-location-grid-filter-zone" class="inventory-filter-label block pb-0.5 text-[11px] font-medium text-ink">
+        {{ 'inventory.location.grid.filter.zone' | translate }}
+      </label>
+      <select
+        id="inventory-location-grid-filter-zone"
+        class="h-8 w-full border border-default bg-surface px-1.5 py-1 text-xs text-ink"
+        [value]="activeZone()?.id ?? ''"
+        (change)="onZoneChange($event)"
+      >
+        @for (zone of zones(); track zone.id) {
+          <option
+            [id]="'inventory-location-grid-filter-zone-option-' + zone.id"
+            [value]="zone.id"
+            [selected]="zone.id === activeZone()?.id"
+          >
+            {{ zone.code }}{{ zone.name && zone.name !== zone.code ? ' - ' + zone.name : '' }}
+          </option>
+        }
+      </select>
+    </div>
+
+    @if (canManage()) {
+      <app-sharp-button
+        buttonId="inventory-location-grid-btn-create"
+        size="sm"
+        shape="sharp"
+        variant="outline"
+        (clicked)="openWizard()"
+      >
+        {{ 'inventory.location.grid.btn.create' | translate }}
+      </app-sharp-button>
+    }
+  </div>
+
+  @if (view() === 'grid') {
+    <div id="inventory-location-grid" class="space-y-1.5 border border-default p-1.5">
+      @if (loading()) {
+        <div id="inventory-location-grid-skeleton" role="status" class="space-y-1 p-2 text-[11px] text-muted">
+          <span>{{ 'inventory.location.grid.loading' | translate }}</span>
+          <div class="h-6 w-full animate-pulse bg-surface-muted"></div>
+          <div class="h-6 w-full animate-pulse bg-surface-muted"></div>
+        </div>
+      } @else if (errorText()) {
+        <div id="inventory-location-grid-error" role="alert" class="flex flex-wrap items-center gap-2 border border-danger/40 px-2 py-1 text-[11px] text-danger">
+          <span>{{ errorText() }}</span>
+          <app-sharp-button
+            buttonId="inventory-location-grid-btn-retry"
+            size="sm"
+            shape="sharp"
+            variant="outline"
+            (clicked)="retry.emit()"
+          >
+            {{ 'inventory.location.grid.btn.retry' | translate }}
+          </app-sharp-button>
+        </div>
+      } @else if (!gridBins().length) {
+        <div id="inventory-location-grid-empty" class="border border-default bg-surface-muted px-2 py-3 text-center text-[11px] text-muted">
+          {{ 'inventory.location.grid.empty' | translate }}
+        </div>
+      } @else {
+        <div id="inventory-location-grid-scroll" class="inventory-location-grid-scroll max-h-[60vh] min-w-0 overflow-auto">
+          <div
+            id="inventory-location-grid-table"
+            role="grid"
+            class="inventory-location-grid-table"
+            [style.grid-template-columns]="gridTemplateColumns()"
+          >
+            <div role="columnheader" class="inventory-grid-head inventory-grid-corner">
+              {{ 'inventory.location.grid.title' | translate }}
+            </div>
+            @for (col of gridCols(); track col) {
+              <div
+                [id]="'inventory-location-grid-col-' + col"
+                role="columnheader"
+                class="inventory-grid-head text-center"
+                [attr.aria-label]="'inventory.location.grid.col_aria' | translate: { col: col }"
+              >
+                {{ col }}
+              </div>
+            }
+
+            @for (row of gridRows(); track row; let rowIndex = $index) {
+              <div
+                [id]="'inventory-location-grid-row-' + row"
+                role="rowheader"
+                class="inventory-grid-rowhead"
+                [attr.title]="rackLabel(row)"
+              >
+                {{ rackLabel(row) }}
+              </div>
+              @for (col of gridCols(); track col; let colIndex = $index) {
+                @if (cellAt(row, col); as bin) {
+                  <button
+                    type="button"
+                    role="gridcell"
+                    [id]="'inventory-location-grid-cell-' + bin.id"
+                    class="inventory-grid-cell flex min-h-10 min-w-10 flex-col items-start justify-center gap-0.5 border p-1 text-start text-[11px] leading-tight"
+                    [class.inventory-grid-cell-selected]="selectedBinId() === bin.id"
+                    [class.bg-accent]="selectedBinId() === bin.id"
+                    [class.text-accent-contrast]="selectedBinId() === bin.id"
+                    [class.border-accent]="selectedBinId() === bin.id"
+                    [class.border-default]="selectedBinId() !== bin.id"
+                    [class.bg-surface-muted]="bin.is_frozen || bin.is_active === false"
+                    [attr.aria-selected]="selectedBinId() === bin.id"
+                    [attr.aria-label]="cellAria(bin)"
+                    [attr.title]="binTitle(bin)"
+                    (click)="selectBin(bin)"
+                    (keydown)="onCellKeydown($event, rowIndex, colIndex)"
+                  >
+                    <span class="font-mono text-[11px] truncate max-w-full">{{ bin.code }}</span>
+                    @if (binStatusKey(bin); as statusKey) {
+                      <span class="border border-current px-0.5 text-[9px] uppercase">{{ statusKey | translate }}</span>
+                    }
+                  </button>
+                } @else {
+                  <div role="gridcell" aria-hidden="true" class="inventory-grid-cell-empty flex min-h-10 min-w-10 items-center justify-center border border-dashed border-default text-[11px] text-muted">
+                    {{ 'COMMON_EMPTY_VALUE' | translate }}
+                  </div>
+                }
+              }
+            }
+          </div>
+        </div>
+      }
+
+      @if (selectedBin(); as selected) {
+        <div id="inventory-location-grid-selected" class="inventory-location-grid-selected flex flex-wrap items-center gap-1.5 border border-default bg-surface-muted px-2 py-1 text-[11px]">
+          <span>{{ 'inventory.location.grid.selected' | translate: { code: selected.code } }}</span>
+          <span id="inventory-location-grid-selected-code" class="font-mono text-ink">{{ selected.code }}</span>
+          <span class="text-muted">{{ binTitle(selected) }}</span>
+          @if (canManage()) {
+            @if (selected.is_frozen) {
+              <app-sharp-button
+                [buttonId]="'inventory-location-grid-btn-unfreeze-' + selected.id"
+                size="sm"
+                shape="sharp"
+                variant="outline"
+                (clicked)="requestFreeze(selected, false)"
+              >
+                {{ 'inventory.location.grid.btn.unfreeze' | translate }}
+              </app-sharp-button>
+            } @else {
+              <app-sharp-button
+                [buttonId]="'inventory-location-grid-btn-freeze-' + selected.id"
+                size="sm"
+                shape="sharp"
+                variant="outline"
+                (clicked)="requestFreeze(selected, true)"
+              >
+                {{ 'inventory.location.grid.btn.freeze' | translate }}
+              </app-sharp-button>
+            }
+            @if (!selected.is_default && !selected.is_frozen) {
+              <app-sharp-button
+                [buttonId]="'inventory-location-grid-btn-default-' + selected.id"
+                size="sm"
+                shape="sharp"
+                variant="outline"
+                (clicked)="setDefault.emit(selected)"
+              >
+                {{ 'inventory.location.grid.btn.default' | translate }}
+              </app-sharp-button>
+            }
+          }
+          <app-sharp-button
+            [buttonId]="'inventory-location-grid-btn-detail-' + selected.id"
+            size="sm"
+            shape="sharp"
+            variant="ghost"
+            (clicked)="selectDetailForList(selected)"
+          >
+            {{ 'inventory.location.grid.btn.detail' | translate }}
+          </app-sharp-button>
+        </div>
+      }
+
+      @if (legacyBins().length) {
+        <p id="inventory-location-grid-legacy-note" class="text-[11px] text-muted">
+          {{ 'inventory.location.grid.legacy_note' | translate }}
+        </p>
+        <div id="inventory-location-grid-legacy-list" class="space-y-0.5 border border-default p-1">
+          @for (bin of legacyBins(); track bin.id) {
+            <div [id]="'inventory-location-grid-legacy-row-' + bin.id" class="flex flex-wrap items-center gap-1.5 border-b border-default px-1 py-0.5 text-[11px] last:border-b-0">
+              <span class="font-mono text-ink">{{ bin.code }}</span>
+              @if (bin.name && bin.name !== bin.code) {
+                <span class="text-muted">{{ bin.name }}</span>
+              }
+              <span class="text-muted">{{ binStatusText(bin) }}</span>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  }
+</div>

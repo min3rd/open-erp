@@ -6,6 +6,13 @@ Tất cả các thay đổi quan trọng trong dự án sẽ được ghi nhận
 
 ## [Unreleased]
 
+### Sprint 13 — REWORK 5 hoàn tất + follow-up 2026-12-21 (footer bảng, TR 8.2, rule QA tài khoản/dữ liệu test, commit/push/PR #176)
+
+- **Nguồn**: 10 yêu cầu trực tiếp Chủ dự án 2026-12-19 (Rework 5 — `RAW/BENCH-S13-003`, `ANL-S13-007..009`, `CONF-S13-005`, `SOL-S13-003`, `ADR-S13-008..010`, `DES-ARCH/DB/API/UI` Rework 5; `FEAT-86`, `TASK-772..783`, `BUG-761..779`, `REFACTOR-31`) và phản hồi trực tiếp Chủ dự án 2026-12-21 (follow-up: footer bảng, TR lỗi định dạng/thiếu tài khoản-dữ liệu test ở đầu, rule QA, commit/PR) — **Owner-directed**; nghiệm thu khách hàng/reviewer độc lập **Pending**.
+- **Rework 5 (2026-12-19)**: QA `TR-S13-001` 8.0 Fail (13 bug `BUG-767..779`) → FIX1 2 gói → QA retest **8.1 Pass** (12/12 `AC-S13-005`, 13/13 bug Verified — Done, 0 Critical/High/Medium mở; 12 flow/183 bước 179 Pass/0 Fail/2 Blocked/2 Not Run; backend 93 test PG/Redis thật; API 47/47; 149 PNG evidence); PM gate `REV-S13-006` 1.0 **PASS phạm vi Rework 5 (Owner-directed)**; guides 3.1/0.5/0.4; đóng `FEAT-86`, `TASK-772..783`, `BUG-761..779`, `REFACTOR-31`.
+- **Follow-up 2026-12-21**: `BUG-781` Medium footer bảng inventory dồn trái — sửa `PaginationComponent` host `block w-full min-w-0` + wrapper footer inventory `w-full min-w-0` (build `inventory:ui:build`/`web:build` EXIT 0; browser retest **Blocked do Docker Desktop STOPPED** — chưa Verified/Done); `TR-S13-001` **8.2** (sửa dòng 6 metadata + quét toàn bộ bảng 0 lệch cột, thêm `## 0 Tài khoản test và dữ liệu test` đầu TR); rule `.agents/rules/agent_qa.md` §2.3/§2.6 + `docs/system/templates/TEST_REPORT_TEMPLATE.md` bắt buộc mục `0` đầu mọi TR canonical; `TASK-784..786`, `HANDOFF-S13-REWORK5-FOLLOWUP-DEV/-QA`, `REV-S13-007`; reading guide **3.3**.
+- **Kiểm chứng**: xem `REV-S13-007` §6 + `TR-S13-001` 8.2 §21; `check-docs` 0 lỗi; secret scan 0 secret mới (ngoại lệ Owner-directed QA local §17/§0; 3 JWT lịch sử đã redact); commit/push + PR #176 cập nhật theo chỉ thị Chủ dự án (chi tiết `REV-S13-007` §6).
+
 ### Sprint 13 — REWORK 4 mở: làm lại toàn bộ Sprint 13 theo nghiệp vụ thực tế 4 vai nhân sự & UI hoàn thiện/thân thiện (2026-12-18)
 
 - **Nguồn**: yêu cầu trực tiếp Chủ dự án trong phiên chính 2026-12-18 (nguyên văn tại [READ-S13-001 1.6](../sprints/sprint_13_plugin_inventory/00_READING_GUIDE.md) §10.1); Owner-directed — khách hàng/reviewer độc lập Pending.

@@ -82,7 +82,7 @@ export class BatchJobsComponent implements OnInit {
   readonly total = signal(0);
   readonly loading = signal(false);
   readonly page = signal(0);
-  readonly size = signal(20);
+  readonly size = signal(100);
   readonly status = signal('');
   readonly jobType = signal('');
   readonly search = signal('');
@@ -172,7 +172,7 @@ export class BatchJobsComponent implements OnInit {
     }
     const query = this.nav.query();
     this.page.set(Number(query.get('page') ?? 0) || 0);
-    this.size.set(Number(query.get('size') ?? 20) || 20);
+    this.size.set(Number(query.get('size') ?? 100) || 100);
     this.status.set(query.get('status') ?? '');
     this.jobType.set(query.get('jobType') ?? '');
     this.search.set(query.get('q') ?? '');

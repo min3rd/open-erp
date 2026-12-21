@@ -4,6 +4,7 @@
   [title]="(mode() === 'create' ? 'inventory.warehouse.create.title' : 'inventory.warehouse.detail.title') | translate"
   width="w-screen max-w-2xl"
   [zIndex]="50"
+  [shiftLeft]="true"
   (close)="requestClose()"
 >
   <div class="space-y-1.5 p-2">
@@ -12,30 +13,28 @@
     @if (mode() === 'create') {
       <div id="inventory-warehouse-detail-form" class="space-y-1.5">
         <div class="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-          <div>
-            <app-sharp-input
-              inputId="inventory-warehouse-drawer-input-code"
-              type="text"
-              [label]="'inventory.warehouse.field.code' | translate"
-              [placeholder]="'inventory.col.code' | translate"
-              [value]="code()"
-              [required]="true"
-              (valueChange)="code.set($event)"
-            />
-            <app-inventory-field-error errorId="inventory-warehouse-drawer-input-code-error" [message]="fieldError('code')" field="code" />
-          </div>
-          <div>
-            <app-sharp-input
-              inputId="inventory-warehouse-drawer-input-name"
-              type="text"
-              [label]="'inventory.col.name' | translate"
-              [placeholder]="'inventory.col.name' | translate"
-              [value]="name()"
-              [required]="true"
-              (valueChange)="name.set($event)"
-            />
-            <app-inventory-field-error errorId="inventory-warehouse-drawer-input-name-error" [message]="fieldError('name')" field="name" />
-          </div>
+          <app-sharp-input
+            inputId="inventory-warehouse-drawer-input-code"
+            type="text"
+            [label]="'inventory.warehouse.field.code' | translate"
+            [placeholder]="'inventory.col.code' | translate"
+            [value]="code()"
+            [required]="true"
+            [error]="fieldError('code')"
+            errorId="inventory-warehouse-drawer-input-code-error"
+            (valueChange)="code.set($event)"
+          />
+          <app-sharp-input
+            inputId="inventory-warehouse-drawer-input-name"
+            type="text"
+            [label]="'inventory.col.name' | translate"
+            [placeholder]="'inventory.col.name' | translate"
+            [value]="name()"
+            [required]="true"
+            [error]="fieldError('name')"
+            errorId="inventory-warehouse-drawer-input-name-error"
+            (valueChange)="name.set($event)"
+          />
           <app-sharp-input
             inputId="inventory-warehouse-drawer-input-name-en"
             type="text"
@@ -51,35 +50,36 @@
               [options]="branchOptions()"
               [value]="branchId()"
               [disabled]="!branchesAvailable()"
+              [error]="fieldError('branch_id')"
+              errorId="inventory-warehouse-drawer-input-branch-error"
               (valueChange)="branchId.set($event)"
             />
-            <app-inventory-field-error errorId="inventory-warehouse-drawer-input-branch-error" [message]="fieldError('branch_id')" field="branch_id" />
             @if (!branchesAvailable()) {
               <p class="text-[11px] text-muted">{{ 'inventory.branch.unavailable' | translate }}</p>
             }
           </div>
-          <div>
-            <app-sharp-select
-              inputId="inventory-warehouse-drawer-input-type"
-              [label]="'inventory.warehouse.field.type' | translate"
-              [options]="warehouseTypeOptions"
-              [value]="warehouseType()"
-              (valueChange)="warehouseType.set($event)"
-            />
-            <app-inventory-field-error errorId="inventory-warehouse-drawer-input-type-error" [message]="fieldError('warehouse_type')" field="warehouse_type" />
-          </div>
+          <app-sharp-select
+            inputId="inventory-warehouse-drawer-input-type"
+            [label]="'inventory.warehouse.field.type' | translate"
+            [options]="warehouseTypeOptions"
+            [value]="warehouseType()"
+            [error]="fieldError('warehouse_type')"
+            errorId="inventory-warehouse-drawer-input-type-error"
+            (valueChange)="warehouseType.set($event)"
+          />
           <div>
             <app-sharp-select
               inputId="inventory-warehouse-drawer-input-bin-mode"
               [label]="'inventory.warehouse.field.bin_mode' | translate"
               [options]="binModeOptions"
               [value]="binMode()"
+              [error]="fieldError('bin_mode')"
+              errorId="inventory-warehouse-drawer-input-bin-mode-error"
               (valueChange)="binMode.set($event)"
             />
-            <app-inventory-field-error errorId="inventory-warehouse-drawer-input-bin-mode-error" [message]="fieldError('bin_mode')" field="bin_mode" />
             <p class="text-[11px] text-muted">{{ 'inventory.warehouse.field.bin_mode_hint' | translate }}</p>
           </div>
-          <div>
+          <div class="flex items-center gap-2">
             <app-sharp-toggle
               buttonId="inventory-warehouse-drawer-input-allow-negative"
               [checked]="allowNegative()"
@@ -90,7 +90,7 @@
             />
             <span class="text-[11px] text-muted">{{ 'inventory.warehouse.field.allow_negative' | translate }}</span>
           </div>
-          <div>
+          <div class="flex items-center gap-2">
             <app-sharp-toggle
               buttonId="inventory-warehouse-drawer-input-require-qc"
               [checked]="requireQc()"
@@ -102,10 +102,24 @@
             <span class="text-[11px] text-muted">{{ 'inventory.warehouse.field.require_qc' | translate }}</span>
           </div>
         </div>
+
+        <app-inventory-warehouse-map
+          [latitude]="latitude()"
+          [longitude]="longitude()"
+          [address]="address()"
+          [editable]="mapEditable()"
+          [externalErrors]="fieldErrors()"
+          (latitudeChange)="onLatitudeChange($event)"
+          (longitudeChange)="onLongitudeChange($event)"
+          (addressChange)="onAddressChange($event)"
+          (cleared)="onLocationCleared()"
+        />
       </div>
-      @if (errorText()) {
-        <p id="inventory-warehouse-error" role="alert" class="border border-danger/40 px-2 py-1 text-xs text-danger">{{ errorText() }}</p>
-      }
+      <div id="inventory-warehouse-error" role="alert" class="inventory-form-error-slot min-h-9 text-xs text-danger">
+        @if (errorText()) {
+          <p class="border border-danger/40 px-2 py-1">{{ errorText() }}</p>
+        }
+      </div>
     } @else if (warehouse(); as w) {
       <div id="inventory-warehouse-drawer-band" class="flex flex-wrap items-center gap-1.5 border-b border-default pb-1">
         <span class="font-mono text-sm text-ink">{{ w.code }}</span>
@@ -119,8 +133,10 @@
         class="inventory-tab-strip"
         hostId="inventory-warehouse-tabs"
         tabIdPrefix="inventory-warehouse"
+        [groups]="tabGroups"
         [tabs]="tabs"
         [activeId]="tab()"
+        panelId="inventory-warehouse-tabpanel"
         (activeChange)="changeTab($event)"
       />
 
@@ -128,44 +144,79 @@
         @if (editMode()) {
           <div id="inventory-warehouse-edit-form" class="space-y-1.5">
             <div class="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-              <div>
-                <app-sharp-input inputId="inventory-warehouse-drawer-input-code" type="text" [label]="'inventory.warehouse.field.code' | translate" [value]="w.code" [disabled]="true" />
-              </div>
-              <div>
-                <app-sharp-input inputId="inventory-warehouse-drawer-input-name" type="text" [label]="'inventory.col.name' | translate" [value]="name()" [required]="true" (valueChange)="name.set($event)" />
-                <app-inventory-field-error errorId="inventory-warehouse-drawer-input-name-error" [message]="fieldError('name')" field="name" />
-              </div>
+              <app-sharp-input inputId="inventory-warehouse-drawer-input-code" type="text" [label]="'inventory.warehouse.field.code' | translate" [value]="w.code" [disabled]="true" />
+              <app-sharp-input
+                inputId="inventory-warehouse-drawer-input-name"
+                type="text"
+                [label]="'inventory.col.name' | translate"
+                [value]="name()"
+                [required]="true"
+                [error]="fieldError('name')"
+                errorId="inventory-warehouse-drawer-input-name-error"
+                (valueChange)="name.set($event)"
+              />
               <app-sharp-input inputId="inventory-warehouse-drawer-input-name-en" type="text" [label]="'inventory.warehouse.field.name_en' | translate" [value]="nameEn()" (valueChange)="nameEn.set($event)" />
-              <div>
-                <app-sharp-select inputId="inventory-warehouse-drawer-input-branch" [label]="'inventory.warehouse.field.branch' | translate" [options]="branchOptions()" [value]="branchId()" [disabled]="!branchesAvailable()" (valueChange)="branchId.set($event)" />
-                <app-inventory-field-error errorId="inventory-warehouse-drawer-input-branch-error" [message]="fieldError('branch_id')" field="branch_id" />
-              </div>
-              <div>
+              <app-sharp-select
+                inputId="inventory-warehouse-drawer-input-branch"
+                [label]="'inventory.warehouse.field.branch' | translate"
+                [options]="branchOptions()"
+                [value]="branchId()"
+                [disabled]="!branchesAvailable()"
+                [error]="fieldError('branch_id')"
+                errorId="inventory-warehouse-drawer-input-branch-error"
+                (valueChange)="branchId.set($event)"
+              />
+              <div class="flex items-center gap-2">
                 <app-sharp-toggle buttonId="inventory-warehouse-drawer-input-allow-negative" [checked]="allowNegative()" [ariaLabel]="'inventory.warehouse.field.allow_negative' | translate" size="touch" (checkedChange)="allowNegative.set($event)" />
                 <span class="text-[11px] text-muted">{{ 'inventory.warehouse.field.allow_negative' | translate }}</span>
               </div>
-              <div>
+              <div class="flex items-center gap-2">
                 <app-sharp-toggle buttonId="inventory-warehouse-drawer-input-require-qc" [checked]="requireQc()" [ariaLabel]="'inventory.warehouse.field.require_qc' | translate" size="touch" (checkedChange)="requireQc.set($event)" />
                 <span class="text-[11px] text-muted">{{ 'inventory.warehouse.field.require_qc' | translate }}</span>
               </div>
             </div>
+
+            <app-inventory-warehouse-map
+              [latitude]="latitude()"
+              [longitude]="longitude()"
+              [address]="address()"
+              [editable]="mapEditable()"
+              [externalErrors]="fieldErrors()"
+              (latitudeChange)="onLatitudeChange($event)"
+              (longitudeChange)="onLongitudeChange($event)"
+              (addressChange)="onAddressChange($event)"
+              (cleared)="onLocationCleared()"
+            />
+
             <p class="text-[11px] text-muted" [title]="'inventory.warehouse.field.immutable_hint' | translate">
               {{ 'inventory.warehouse.field.type' | translate }}: {{ ('enum.inventory.warehouse_type.' + w.warehouse_type) | translate }} ·
               {{ 'inventory.warehouse.field.bin_mode' | translate }}: {{ ('enum.inventory.bin_mode.' + w.bin_mode) | translate }}
             </p>
           </div>
         } @else {
-          <div id="inventory-warehouse-detail-info" class="grid grid-cols-1 gap-0.5 text-xs sm:grid-cols-2">
-            <div><span class="text-muted">{{ 'inventory.warehouse.field.code' | translate }}:</span> <span class="font-mono text-ink">{{ w.code }}</span></div>
-            <div><span class="text-muted">{{ 'inventory.col.name' | translate }}:</span> <span class="text-ink">{{ w.name }}</span></div>
-            <div><span class="text-muted">{{ 'inventory.warehouse.field.name_en' | translate }}:</span> <span class="text-ink">{{ w.name_en || ('inventory.value.none' | translate) }}</span></div>
-            <div><span class="text-muted">{{ 'inventory.warehouse.field.branch' | translate }}:</span> <span class="text-ink">{{ branchText(w) }}</span></div>
-            <div><span class="text-muted">{{ 'inventory.warehouse.field.type' | translate }}:</span> <span class="text-ink">{{ ('enum.inventory.warehouse_type.' + w.warehouse_type) | translate }}</span></div>
-            <div><span class="text-muted">{{ 'inventory.warehouse.field.bin_mode' | translate }}:</span> <span class="text-ink">{{ ('enum.inventory.bin_mode.' + w.bin_mode) | translate }}</span></div>
-            <div><span class="text-muted">{{ 'inventory.warehouse.field.allow_negative' | translate }}:</span> <span class="text-ink">{{ (w.allow_negative_stock ? 'COMMON_YES' : 'COMMON_NO') | translate }}</span></div>
-            <div><span class="text-muted">{{ 'inventory.warehouse.field.require_qc' | translate }}:</span> <span class="text-ink">{{ (w.require_qc ? 'COMMON_YES' : 'COMMON_NO') | translate }}</span></div>
-            <div><span class="text-muted">{{ 'inventory.col.form_version' | translate }}:</span> <span class="text-ink">{{ w.form_version || ('inventory.value.none' | translate) }}</span></div>
-            <div><span class="text-muted">{{ 'inventory.col.status' | translate }}:</span> <span class="text-ink">@if (isActive()) { {{ 'enum.inventory.active_status.ACTIVE' | translate }} } @else { {{ 'enum.inventory.active_status.INACTIVE' | translate }} }</span></div>
+          <div id="inventory-warehouse-detail-info" class="space-y-1.5">
+            <app-detail-list listId="inventory-warehouse-detail-list" [columns]="2">
+              <app-detail-item labelKey="inventory.warehouse.field.code" valueId="inventory-warehouse-detail-value-code" [value]="w.code" [mono]="true" />
+              <app-detail-item labelKey="inventory.col.name" valueId="inventory-warehouse-detail-value-name" [value]="w.name" />
+              <app-detail-item labelKey="inventory.warehouse.field.name_en" valueId="inventory-warehouse-detail-value-name-en" [value]="w.name_en" />
+              <app-detail-item labelKey="inventory.warehouse.field.branch" valueId="inventory-warehouse-detail-value-branch" [value]="branchText(w)" />
+              <app-detail-item labelKey="inventory.warehouse.field.type" valueId="inventory-warehouse-detail-value-type" [value]="('enum.inventory.warehouse_type.' + w.warehouse_type) | translate" />
+              <app-detail-item labelKey="inventory.warehouse.field.bin_mode" valueId="inventory-warehouse-detail-value-bin-mode" [value]="('enum.inventory.bin_mode.' + w.bin_mode) | translate" />
+              <app-detail-item labelKey="inventory.warehouse.field.allow_negative" valueId="inventory-warehouse-detail-value-allow-negative" [value]="(w.allow_negative_stock ? 'COMMON_YES' : 'COMMON_NO') | translate" />
+              <app-detail-item labelKey="inventory.warehouse.field.require_qc" valueId="inventory-warehouse-detail-value-require-qc" [value]="(w.require_qc ? 'COMMON_YES' : 'COMMON_NO') | translate" />
+              <app-detail-item labelKey="inventory.col.form_version" valueId="inventory-warehouse-detail-value-form-version" [value]="w.form_version" />
+              <app-detail-item labelKey="inventory.col.status" valueId="inventory-warehouse-detail-value-status" [value]="isActive() ? ('enum.inventory.active_status.ACTIVE' | translate) : ('enum.inventory.active_status.INACTIVE' | translate)" />
+              <app-detail-item labelKey="inventory.warehouse.field.latitude" valueId="inventory-warehouse-detail-value-latitude" [value]="latitude()" [mono]="true" />
+              <app-detail-item labelKey="inventory.warehouse.field.longitude" valueId="inventory-warehouse-detail-value-longitude" [value]="longitude()" [mono]="true" />
+              <app-detail-item labelKey="inventory.warehouse.field.address" valueId="inventory-warehouse-detail-value-address" [value]="address()" />
+            </app-detail-list>
+
+            <app-inventory-warehouse-map
+              [latitude]="latitude()"
+              [longitude]="longitude()"
+              [address]="address()"
+              [editable]="false"
+            />
           </div>
         }
 
@@ -183,14 +234,16 @@
             (cancel)="cancelConfirm()"
           />
         } @else if (errorText()) {
-          <p id="inventory-warehouse-confirm-error" role="alert" class="border border-danger/40 px-2 py-1 text-xs text-danger">{{ errorText() }}</p>
+          <div id="inventory-warehouse-error" role="alert" class="inventory-form-error-slot min-h-9 text-xs text-danger">
+            <p class="border border-danger/40 px-2 py-1">{{ errorText() }}</p>
+          </div>
         }
       } @else {
         <div id="inventory-warehouse-locations" class="space-y-1.5">
           @if (binModeNone()) {
             <p id="inventory-warehouse-none-note" class="text-[11px] text-muted">{{ 'inventory.warehouse.bin_mode.none_note' | translate }}</p>
           } @else {
-            @if (!loadingLocations() && !bins().length) {
+            @if (!loadingLocations() && !bins().length && !gridError()) {
               <div id="inventory-warehouse-bins-warning" class="flex flex-wrap items-center gap-1.5 border border-warning/40 px-2 py-1 text-[11px] text-warning">
                 <span>{{ 'inventory.warehouse.warning.no_bins' | translate }}</span>
               </div>
@@ -208,91 +261,111 @@
             }
           </div>
 
-          @if (loadingLocations()) {
-            <app-skeleton skeletonId="inventory-location-skeleton" variant="block" />
-          } @else {
-            @if (zones().length) {
-              <div class="space-y-0.5">
-                <div class="text-[11px] font-semibold uppercase tracking-wider text-muted">{{ 'inventory.location.zones' | translate }}</div>
-                @for (zone of zones(); track zone.id) {
-                  <div [id]="'inventory-zone-row-' + zone.id" class="flex flex-wrap items-center justify-between gap-1 border border-default px-1.5 py-0.5 text-xs">
-                    <span><span class="font-mono">{{ zone.code }}</span> - {{ zone.name }}</span>
-                    @if (canManage() && !binModeNone()) {
-                      <span class="inline-flex flex-wrap gap-1">
-                        <app-sharp-button [buttonId]="'inventory-zone-btn-add-rack-' + zone.id" size="sm" shape="sharp" variant="ghost" (clicked)="addRack(zone.id)">
-                          {{ 'inventory.location.rack.add' | translate }}
-                        </app-sharp-button>
-                        <app-sharp-button [buttonId]="'inventory-zone-btn-add-bin-' + zone.id" size="sm" shape="sharp" variant="ghost" (clicked)="addBin('', zone.id)">
-                          {{ 'inventory.location.bin.add' | translate }}
-                        </app-sharp-button>
-                      </span>
-                    }
-                  </div>
-                }
-              </div>
-            }
-            @if (racks().length) {
-              <div class="space-y-0.5">
-                <div class="text-[11px] font-semibold uppercase tracking-wider text-muted">{{ 'inventory.location.racks' | translate }}</div>
-                @for (rack of racks(); track rack.id) {
-                  <div [id]="'inventory-rack-row-' + rack.id" class="flex flex-wrap items-center justify-between gap-1 border border-default px-1.5 py-0.5 text-xs">
-                    <span><span class="font-mono">{{ rack.code }}</span> - {{ rack.name }}</span>
-                    @if (canManage() && !binModeNone()) {
-                      <app-sharp-button [buttonId]="'inventory-rack-btn-add-bin-' + rack.id" size="sm" shape="sharp" variant="ghost" (clicked)="addBin(rack.id, rack.zone_id || '')">
-                        {{ 'inventory.location.bin.add' | translate }}
-                      </app-sharp-button>
-                    }
-                  </div>
-                }
-              </div>
-            }
+          @if (!binModeNone()) {
+            <app-inventory-location-grid
+              [bins]="bins()"
+              [racks]="racks()"
+              [zones]="zones()"
+              [canManage]="canManage()"
+              [loading]="loadingLocations()"
+              [errorText]="gridError()"
+              [selectedBinId]="selectedGridBinId()"
+              (freeze)="onGridFreeze($event)"
+              (setDefault)="onGridDefault($event)"
+              (detail)="onGridDetail($event)"
+              (retry)="retryLocations()"
+            />
 
-            <div class="space-y-0.5">
-              <div class="text-[11px] font-semibold uppercase tracking-wider text-muted">{{ 'inventory.location.bins' | translate }}</div>
-              @if (!bins().length) {
-                <div id="inventory-bin-list-empty" class="text-[11px] text-muted">{{ 'inventory.bin.empty' | translate }}</div>
-              }
-              <div id="inventory-bin-list-table" class="border border-default">
-                @for (bin of bins(); track bin.id) {
-                  <div
-                    [id]="'inventory-bin-list-row-' + bin.id"
-                    class="inventory-bin-row flex flex-wrap items-center justify-between gap-1 border-b border-default px-1.5 py-0.5 text-xs last:border-b-0"
-                    [class.is-highlight]="highlightBinId() === bin.id"
-                  >
-                    <span class="flex flex-wrap items-center gap-1.5">
-                      <span class="font-mono text-ink">{{ bin.code }}</span>
-                      <span class="text-muted">{{ bin.name || '' }}</span>
-                      <span class="text-[11px] text-muted">{{ bin.zone_code || ('inventory.warehouse.unassigned' | translate) }} · {{ bin.rack_code || ('inventory.warehouse.unassigned' | translate) }}</span>
-                      @if (bin.is_default) {
-                        <app-badge [badgeId]="'inventory-bin-badge-default-' + bin.id" class="inline-flex">{{ 'inventory.bin.default' | translate }}</app-badge>
-                      }
-                      @if (bin.is_frozen) {
-                        <app-badge [badgeId]="'inventory-bin-badge-frozen-' + bin.id" class="inline-flex" variant="warning">{{ 'inventory.bin.frozen' | translate }}</app-badge>
-                        <span class="text-[11px] text-muted" [title]="bin.freeze_reason || ('inventory.bin.frozen_reason_unknown' | translate)">{{ bin.freeze_reason || ('inventory.bin.frozen_reason_unknown' | translate) }}</span>
-                      }
-                    </span>
-                    @if (canManage()) {
-                      <span class="inline-flex flex-wrap items-center gap-1">
-                        @if (!bin.is_default && !bin.is_frozen) {
-                          <app-sharp-button [buttonId]="'inventory-bin-btn-default-' + bin.id" size="sm" shape="sharp" variant="outline" (clicked)="requestDefaultBin(bin)">
-                            {{ 'inventory.bin.set_default' | translate }}
-                          </app-sharp-button>
+            @if (locationsView() === 'list') {
+              @if (loadingLocations()) {
+                <app-skeleton skeletonId="inventory-location-skeleton" variant="block" />
+              } @else if (!gridError()) {
+                @if (zones().length) {
+                  <div class="space-y-0.5">
+                    <div class="text-[11px] font-semibold uppercase tracking-wider text-muted">{{ 'inventory.location.zones' | translate }}</div>
+                    @for (zone of zones(); track zone.id) {
+                      <div [id]="'inventory-zone-row-' + zone.id" class="flex flex-wrap items-center justify-between gap-1 border border-default px-1.5 py-0.5 text-xs">
+                        <span class="text-ink">{{ zoneLabel(zone) }}</span>
+                        @if (canManage()) {
+                          <span class="inline-flex flex-wrap gap-1">
+                            <app-sharp-button [buttonId]="'inventory-zone-btn-add-rack-' + zone.id" size="sm" shape="sharp" variant="ghost" (clicked)="addRack(zone.id)">
+                              {{ 'inventory.location.rack.add' | translate }}
+                            </app-sharp-button>
+                            <app-sharp-button [buttonId]="'inventory-zone-btn-add-bin-' + zone.id" size="sm" shape="sharp" variant="ghost" (clicked)="addBin('', zone.id)">
+                              {{ 'inventory.location.bin.add' | translate }}
+                            </app-sharp-button>
+                          </span>
                         }
-                        @if (bin.is_frozen) {
-                          <app-sharp-button [buttonId]="'inventory-bin-btn-unfreeze-' + bin.id" size="sm" shape="sharp" variant="outline" (clicked)="freezeBin(bin, false)">
-                            {{ 'inventory.bin.unfreeze' | translate }}
-                          </app-sharp-button>
-                        } @else {
-                          <app-sharp-button [buttonId]="'inventory-bin-btn-freeze-' + bin.id" size="sm" shape="sharp" variant="outline" (clicked)="freezeBin(bin, true)">
-                            {{ 'inventory.bin.freeze' | translate }}
-                          </app-sharp-button>
-                        }
-                      </span>
+                      </div>
                     }
                   </div>
                 }
-              </div>
-            </div>
+                @if (racks().length) {
+                  <div class="space-y-0.5">
+                    <div class="text-[11px] font-semibold uppercase tracking-wider text-muted">{{ 'inventory.location.racks' | translate }}</div>
+                    @for (rack of racks(); track rack.id) {
+                      <div [id]="'inventory-rack-row-' + rack.id" class="flex flex-wrap items-center justify-between gap-1 border border-default px-1.5 py-0.5 text-xs">
+                        <span class="text-ink">{{ rackLabel(rack) }}</span>
+                        @if (canManage()) {
+                          <app-sharp-button [buttonId]="'inventory-rack-btn-add-bin-' + rack.id" size="sm" shape="sharp" variant="ghost" (clicked)="addBin(rack.id, rack.zone_id || '')">
+                            {{ 'inventory.location.bin.add' | translate }}
+                          </app-sharp-button>
+                        }
+                      </div>
+                    }
+                  </div>
+                }
+
+                <div class="space-y-0.5">
+                  <div class="text-[11px] font-semibold uppercase tracking-wider text-muted">{{ 'inventory.location.bins' | translate }}</div>
+                  @if (!bins().length) {
+                    <div id="inventory-bin-list-empty" class="text-[11px] text-muted">{{ 'inventory.bin.empty' | translate }}</div>
+                  }
+                  <div id="inventory-bin-list-table" class="border border-default">
+                    @for (bin of bins(); track bin.id) {
+                      <div
+                        [id]="'inventory-bin-list-row-' + bin.id"
+                        class="inventory-bin-row flex flex-wrap items-center justify-between gap-1 border-b border-default px-1.5 py-0.5 text-xs last:border-b-0"
+                        [class.is-highlight]="highlightBinId() === bin.id"
+                      >
+                        <span class="flex flex-wrap items-center gap-1.5">
+                          <span class="font-mono text-ink">{{ bin.code }}</span>
+                          @if (binName(bin); as name) {
+                            <span class="text-muted">{{ name }}</span>
+                          }
+                          <span class="text-[11px] text-muted">{{ binZoneLabel(bin) }} · {{ binRackLabel(bin) }}</span>
+                          @if (bin.is_default) {
+                            <app-badge [badgeId]="'inventory-bin-badge-default-' + bin.id" class="inline-flex">{{ 'inventory.bin.default' | translate }}</app-badge>
+                          }
+                          @if (bin.is_frozen) {
+                            <app-badge [badgeId]="'inventory-bin-badge-frozen-' + bin.id" class="inline-flex" variant="warning">{{ 'inventory.bin.frozen' | translate }}</app-badge>
+                            <span class="text-[11px] text-muted" [title]="bin.freeze_reason || ('inventory.bin.frozen_reason_unknown' | translate)">{{ bin.freeze_reason || ('inventory.bin.frozen_reason_unknown' | translate) }}</span>
+                          }
+                        </span>
+                        @if (canManage()) {
+                          <span class="inline-flex flex-wrap items-center gap-1">
+                            @if (!bin.is_default && !bin.is_frozen) {
+                              <app-sharp-button [buttonId]="'inventory-bin-btn-default-' + bin.id" size="sm" shape="sharp" variant="outline" (clicked)="requestDefaultBin(bin)">
+                                {{ 'inventory.bin.set_default' | translate }}
+                              </app-sharp-button>
+                            }
+                            @if (bin.is_frozen) {
+                              <app-sharp-button [buttonId]="'inventory-bin-btn-unfreeze-' + bin.id" size="sm" shape="sharp" variant="outline" (clicked)="freezeBin(bin, false)">
+                                {{ 'inventory.bin.unfreeze' | translate }}
+                              </app-sharp-button>
+                            } @else {
+                              <app-sharp-button [buttonId]="'inventory-bin-btn-freeze-' + bin.id" size="sm" shape="sharp" variant="outline" (clicked)="freezeBin(bin, true)">
+                                {{ 'inventory.bin.freeze' | translate }}
+                              </app-sharp-button>
+                            }
+                          </span>
+                        }
+                      </div>
+                    }
+                  </div>
+                </div>
+              }
+            }
 
             @if (confirmMode() === 'default-bin') {
               <app-inventory-confirm-summary
@@ -308,7 +381,9 @@
                 (cancel)="cancelConfirm()"
               />
             } @else if (errorText()) {
-              <p id="inventory-warehouse-confirm-error" role="alert" class="border border-danger/40 px-2 py-1 text-xs text-danger">{{ errorText() }}</p>
+              <div id="inventory-warehouse-error" role="alert" class="inventory-form-error-slot min-h-9 text-xs text-danger">
+                <p class="border border-danger/40 px-2 py-1">{{ errorText() }}</p>
+              </div>
             }
           }
         </div>
@@ -350,3 +425,16 @@
     </app-sharp-button>
   </div>
 </app-drawer>
+
+@if (gridWizardOpen() && warehouse(); as w) {
+  <app-inventory-location-grid-wizard
+    [warehouseId]="w.id"
+    [zones]="zones()"
+    [racks]="racks()"
+    [bins]="bins()"
+    [canManage]="canManage()"
+    [initialZoneId]="state.get('zone')"
+    (saved)="onWizardSaved($event)"
+    (closed)="closeWizard()"
+  />
+}

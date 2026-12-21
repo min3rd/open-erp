@@ -30,12 +30,13 @@ export class InventoryWarehousePickerComponent {
   readonly value = input('');
   readonly disabled = input(false);
   readonly ariaLabel = input('');
+  readonly error = input('');
+  readonly errorId = input('');
   readonly valueChange = output<WarehouseSelection>();
 
   readonly warehouses = signal<WarehouseDto[]>([]);
   readonly loading = signal(false);
   readonly loaded = signal(false);
-  readonly error = signal(false);
 
   constructor() {
     this.loadAll();
@@ -61,11 +62,14 @@ export class InventoryWarehousePickerComponent {
         error: () => {
           this.loading.set(false);
           this.loaded.set(true);
-          this.error.set(true);
         },
       });
     };
     fetchPage(0);
+  }
+
+  resolvedErrorId(): string {
+    return this.errorId() || `${this.inputId()}-error`;
   }
 
   optionId(warehouse: WarehouseDto): string {
