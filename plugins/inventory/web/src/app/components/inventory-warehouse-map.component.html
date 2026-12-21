@@ -68,7 +68,7 @@
     }
 
     @if (editable()) {
-      <p class="text-[11px] text-muted">{{ 'inventory.warehouse.map.pick_hint' | translate }}</p>
+      <p id="inventory-warehouse-map-pick-hint" class="text-[11px] text-muted">{{ 'inventory.warehouse.map.pick_hint' | translate }}</p>
 
       @if (cfg.geocoder_enabled) {
         <div class="space-y-1">
@@ -142,6 +142,10 @@
           {{ 'inventory.warehouse.map.btn.clear' | translate }}
         </app-sharp-button>
       </div>
+    } @else {
+      <p id="inventory-warehouse-map-readonly-hint" class="text-[11px] text-muted">
+        {{ 'inventory.warehouse.map.read_only_hint' | translate }}
+      </p>
     }
 
     @if (statusText()) {
@@ -156,14 +160,6 @@
       [attr.aria-label]="'inventory.warehouse.map.attribution_label' | translate"
     >
       <span>{{ cfg.tile_attribution }}</span>
-      @if (cfg.tile_attribution_url) {
-        <a
-          [href]="cfg.tile_attribution_url"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="underline hover:text-ink"
-        >{{ 'inventory.warehouse.map.attribution_label' | translate }}</a>
-      }
     </div>
   }
 

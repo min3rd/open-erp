@@ -13,8 +13,8 @@ import {
   viewChild,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { HttpBackend, HttpHeaders, HttpRequest, HttpResponse } from '@angular/common/http';
-import { firstValueFrom, timeout } from 'rxjs';
+import { HttpBackend, HttpEventType, HttpHeaders, HttpRequest, HttpResponse } from '@angular/common/http';
+import { filter, firstValueFrom, timeout } from 'rxjs';
 import * as L from 'leaflet';
 import { IconComponent, I18nService, SharpButtonComponent, SharpInputComponent, TranslatePipe } from '@shared';
 import { InventoryApiService, MapConfigDto } from '../core/inventory-api.service';
@@ -34,8 +34,27 @@ const DEFAULT_CENTER: [number, number] = [16.0, 107.0];
 const DEFAULT_ZOOM = 5;
 const SELECTED_ZOOM = 15;
 const MAX_RESULTS = 5;
+const SEARCH_CACHE_LIMIT = 50;
 
 let cachedMapConfig: MapConfigDto | null = null;
+const searchCache = new Map<string, GeocodeResult[]>();
+
+/** Build a display label for a Photon GeoJSON feature (BUG-784). */
+function photonDisplayName(properties: Record<string, unknown> | undefined, lat: number, lon: number): string {
+  const text = (key: string): string => {
+    const value = properties?.[key];
+    return typeof value === 'string' ? value.trim() : '';
+  };
+  const street = [text('housenumber'), text('street')].filter(Boolean).join(' ');
+  const cityLine = [text('postcode'), text('city') || text('district')].filter(Boolean).join(' ');
+  const parts: string[] = [];
+  for (const part of [text('name'), street, cityLine, text('state'), text('country')]) {
+    if (part && !parts.includes(part)) {
+      parts.push(part);
+    }
+  }
+  return parts.length ? parts.join(', ') : `${formatCoordinate(lat)}, ${formatCoordinate(lon)}`;
+}
 
 /**
  * Warehouse map (DES-UI-S13-003 §4 / TASK-777 / BUG-763).
@@ -401,6 +420,13 @@ export class InventoryWarehouseMapComponent {
     if (!query || this.searchBusy()) {
       return;
     }
+    const cacheKey = query.toLowerCase();
+    const cached = searchCache.get(cacheKey);
+    if (cached) {
+      this.searchStatus.set(cached.length ? '' : 'empty');
+      this.results.set(cached);
+      return;
+    }
     const now = Date.now();
     if (this.lastSearchAt && now - this.lastSearchAt < 1000) {
       this.searchStatus.set('rate_limited');
@@ -415,17 +441,48 @@ export class InventoryWarehouseMapComponent {
     this.searchBusy.set(true);
     this.searchStatus.set('');
     this.results.set([]);
-    const url = `${base}${base.includes('?') ? '&' : '?'}format=jsonv2&limit=${MAX_RESULTS}&q=${encodeURIComponent(query)}`;
+    // BUG-784: Photon (GeoJSON) does not take `format=jsonv2`; keep it only for legacy array-style geocoders.
+    const isPhoton = /photon/i.test(base) || /\/api\/?(\?|$)/i.test(base);
+    const params = `${isPhoton ? '' : 'format=jsonv2&'}limit=${MAX_RESULTS}&q=${encodeURIComponent(query)}`;
+    const url = `${base}${base.includes('?') ? '&' : '?'}${params}`;
     try {
       const request = new HttpRequest('GET', url, null, {
         responseType: 'json',
         headers: new HttpHeaders({ Accept: 'application/json' }),
       });
-      const event = await firstValueFrom(this.httpBackend.handle(request).pipe(timeout(8000)));
+      // HttpBackend emits the Sent event before the response; wait for the actual response (BUG-784).
+      const event = await firstValueFrom(
+        this.httpBackend.handle(request).pipe(
+          filter((httpEvent) => httpEvent.type === HttpEventType.Response),
+          timeout(8000),
+        ),
+      );
       const response = event as HttpResponse<unknown>;
-      const raw = Array.isArray(response.body) ? response.body : [];
-      const parsed: GeocodeResult[] = [];
-      for (const item of raw.slice(0, MAX_RESULTS)) {
+      const parsed = this.parseSearchResults(response.body);
+      if (searchCache.size >= SEARCH_CACHE_LIMIT) {
+        searchCache.clear();
+      }
+      searchCache.set(cacheKey, parsed);
+      this.searchBusy.set(false);
+      if (!parsed.length) {
+        this.searchStatus.set('empty');
+        return;
+      }
+      this.results.set(parsed);
+    } catch {
+      this.searchBusy.set(false);
+      this.searchStatus.set('error');
+    }
+  }
+
+  /** Parse both Photon GeoJSON (`features`) and legacy array responses `[{ lat, lon, display_name }]` (BUG-784). */
+  private parseSearchResults(body: unknown): GeocodeResult[] {
+    const parsed: GeocodeResult[] = [];
+    if (Array.isArray(body)) {
+      for (const item of body.slice(0, MAX_RESULTS)) {
+        if (!item || typeof item !== 'object') {
+          continue;
+        }
         const record = item as Record<string, unknown>;
         const lat = Number(record['lat']);
         const lon = Number(record['lon']);
@@ -437,16 +494,39 @@ export class InventoryWarehouseMapComponent {
           : `${formatCoordinate(lat)}, ${formatCoordinate(lon)}`;
         parsed.push({ lat, lon, display_name: displayName });
       }
-      this.searchBusy.set(false);
-      if (!parsed.length) {
-        this.searchStatus.set('empty');
-        return;
-      }
-      this.results.set(parsed);
-    } catch {
-      this.searchBusy.set(false);
-      this.searchStatus.set('error');
+      return parsed;
     }
+    if (body && typeof body === 'object') {
+      // Photon: { type: 'FeatureCollection', features: [{ geometry: { coordinates: [lon, lat] }, properties }] }
+      const features = (body as { features?: unknown }).features;
+      if (!Array.isArray(features)) {
+        return parsed;
+      }
+      for (const item of features.slice(0, MAX_RESULTS)) {
+        if (!item || typeof item !== 'object') {
+          continue;
+        }
+        const feature = item as {
+          geometry?: { coordinates?: unknown };
+          properties?: Record<string, unknown>;
+        };
+        const coordinates = feature.geometry?.coordinates;
+        if (!Array.isArray(coordinates) || coordinates.length < 2) {
+          continue;
+        }
+        const lon = Number(coordinates[0]);
+        const lat = Number(coordinates[1]);
+        if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
+          continue;
+        }
+        parsed.push({
+          lat,
+          lon,
+          display_name: photonDisplayName(feature.properties, lat, lon),
+        });
+      }
+    }
+    return parsed;
   }
 
   private destroyMap(): void {

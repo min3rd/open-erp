@@ -104,6 +104,11 @@ Mọi màn hình hiển thị danh sách/dữ liệu nghiệp vụ và component
   - Mọi bảng dữ liệu nghiệp vụ bắt buộc hỗ trợ **Context Menu (`contextmenu`)** cung cấp đầy đủ các chức năng thao tác khả dụng (theo quyền của người dùng), bao gồm tối thiểu: Xem chi tiết / Mở Drawer, Sửa, Sao chép giá trị/mã, Thao tác nghiệp vụ (Duyệt/Từ chối/Khóa/Mở khóa...), Xóa/Lưu trữ, Lọc nhanh theo giá trị ô đang chọn, Sắp xếp, Cấu hình cột.
   - Context Menu phải tuân thủ **Zero-Emoji**, icon SVG độc lập, **100% i18n**, đóng bằng `Esc` hoặc click ra ngoài, tự định vị không tràn mép viewport; trên Mobile (`390x844px`) phải có nút hành động/menu chạm tối thiểu `>= 40px` thay thế thao tác chuột phải mà vẫn không tràn ngang (`overflow = 0`).
 
+### 7.3. Khả Năng Cuộn Tới Nội Dung (Scroll Reachability — bổ sung 2026-12-21)
+- Mọi màn hình/module UI trong shell (kể cả module host, Shadow DOM/Light DOM) phải bảo đảm nội dung vượt chiều cao hoặc chiều ngang đều tới được bằng cuộn (wheel/touch/scrollbar). **Cấm cắt nội dung bằng `overflow: hidden`/`clip` mà không có vùng cuộn thay thế** ở bất kỳ ancestor nào (module host, root screen, wrapper grid/flex).
+- Vùng cuộn phải đủ lớn để sử dụng (không bị bóp còn vài px khi viewport thấp do header/tab/filter chiếm hết chiều cao); không tạo double scrollbar vô ích; header/tab/footer cố định khi cần nhưng không được chặn nội dung cuộn tới cuối.
+- Kiểm tối thiểu ở Desktop `>= 1280px` (1440×1000, 1366×768), dải rail `768–1023px` (840×700), Mobile `390×844` và viewport thấp (`~840×560`); áp dụng cho cả 10 module và core settings, không chỉ module vừa sửa.
+
 ## 8. Định Danh Phần Tử Bắt Buộc Cho Kiểm Thử Script (Stable Element ID Invariant)
 
 Mọi component và phần tử giao diện phải có `id` ổn định để QA/automation chọn trực tiếp bằng selector `#id`. Không dùng text hiển thị (đổi theo i18n), class Tailwind (đổi theo style) hoặc cấu trúc DOM (đổi khi refactor) làm selector kiểm thử.

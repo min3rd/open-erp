@@ -245,13 +245,15 @@ class InventoryWarehouseLocationTest extends InventoryApiTestBase {
         assertStatus(config, 200);
         assertEquals(Boolean.TRUE, config.jsonPath().getBoolean("success"));
         assertEquals("INV_MAP_CONFIG_SUCCESS", config.jsonPath().getString("code"));
-        assertEquals("https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+        // BUG-784: default provider is Esri ArcGIS World Street Map ({z}/{y}/{x}) + Photon geocoder.
+        assertEquals(
+            "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
             config.jsonPath().getString("data.tile_url_template"));
-        assertTrue(config.jsonPath().getString("data.tile_attribution").contains("OpenStreetMap"));
-        assertEquals("https://www.openstreetmap.org/copyright",
+        assertTrue(config.jsonPath().getString("data.tile_attribution").contains("Esri"));
+        assertEquals("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer",
             config.jsonPath().getString("data.tile_attribution_url"));
         assertEquals(19, config.jsonPath().getInt("data.max_zoom"));
-        assertEquals("https://nominatim.openstreetmap.org/search",
+        assertEquals("https://photon.komoot.io/api/",
             config.jsonPath().getString("data.geocoder_url"));
         assertEquals(Boolean.TRUE, config.jsonPath().getBoolean("data.geocoder_enabled"));
 

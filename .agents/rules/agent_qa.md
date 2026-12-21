@@ -91,6 +91,7 @@ Thiếu bất kỳ mục nào ở trên thì TR ở trạng thái `Draft`/`Incom
 - [ ] Mọi AC có flow/kịch bản hoặc lý do `Not Run`/`Blocked`.
 - [ ] Mỗi flow có bước, actual/expected, kết quả và nhánh lỗi liên quan.
 - [ ] Toàn bộ ảnh nghiệm thu được nhúng trong TR, caption đúng, file tồn tại, đúng baseline.
+- [ ] **Nếu thay đổi shared layout/module host/CSS toàn cục/theme hoặc bug liên quan hiển thị:** đã quét toàn bộ màn 10 module + core settings ở Desktop (`1440×1000`, `1366×768`), dải rail `768–1023px` (`840×700`), Mobile `390×844`, viewport thấp (`~840×560`); mọi nội dung vượt khung có vùng cuộn và wheel/touch tới được nội dung cuối (không bị cắt bởi `overflow-hidden`, không có vùng cuộn quá nhỏ/double scrollbar), đã ghi matrix kết quả + ảnh mới từ bundle cuối.
 - [ ] Defect có severity/trạng thái/retest; không còn `Critical`/`High` mở.
 - [ ] Có kiểm chứng bổ trợ và ghi rõ giới hạn chưa kiểm.
 - [ ] Sign-off và kết luận khớp kết quả thực tế, không điền sẵn Pass.

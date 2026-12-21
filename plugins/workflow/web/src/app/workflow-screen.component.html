@@ -83,7 +83,7 @@
   </nav>
 
   <!-- Main Content Body -->
-  <main class="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden p-3 sm:p-5">
+  <main class="op-wf-main flex min-h-0 flex-1 flex-col gap-3 overflow-hidden p-3 sm:p-5">
     @if (error(); as code) {
       <div class="flex items-start justify-between gap-2 border border-red-300 bg-red-50 p-2.5 text-[11px] text-red-800 dark:border-red-800 dark:bg-red-950/40 dark:text-red-200" role="alert">
         <div class="flex items-center gap-2">
@@ -288,7 +288,7 @@
 
       <!-- ============================ BUILDER TAB (VISUAL NODE GRAPH STUDIO) ============================ -->
       @case ('builder') {
-        <div class="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden">
+        <div class="op-wf-tab flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overflow-x-hidden">
           <!-- Top Studio Bar -->
           <div class="flex shrink-0 flex-wrap items-end justify-between gap-2 border border-default bg-surface p-2">
             <div class="flex flex-wrap items-end gap-2">
@@ -391,9 +391,9 @@
           </div>
 
           <!-- Split Studio: [Visual Node Flowchart Canvas with SVG Connectors] | [Right Step Property & User/Role Picker Inspector] -->
-          <div class="grid min-h-0 flex-1 gap-2 xl:grid-cols-[minmax(0,1fr)_24rem]">
+          <div class="grid min-h-0 flex-1 grid-cols-1 gap-2 xl:grid-cols-[minmax(0,1fr)_24rem]">
             <!-- 1. VISUAL FLOWCHART GRAPH CANVAS -->
-            <section class="flex min-h-0 flex-col border border-default bg-surface">
+            <section class="flex min-h-0 min-w-0 flex-col border border-default bg-surface">
               <div class="flex flex-wrap items-center justify-between gap-2 border-b border-default bg-surface-muted px-3 py-1.5">
                 <div class="flex items-center gap-2">
                   <app-icon [hostId]="'workflow-screen-icon-20'" name="grid" size="sm" [decorative]="true" />
@@ -619,7 +619,7 @@
             </section>
 
             <!-- 2. RIGHT INSPECTOR: Step Properties & Searchable User / Role / Step Pickers (Zero Raw UUIDs) -->
-            <section class="min-h-0 overflow-y-auto border border-default bg-surface">
+            <section class="min-h-0 min-w-0 overflow-y-auto border border-default bg-surface">
               @if (selectedNode(); as node) {
                 <div class="flex items-center justify-between gap-2 border-b border-default bg-surface-muted px-2.5 py-1.5">
                   <h2 class="text-[10px] font-semibold uppercase tracking-wider">{{ 'PLUGIN_WORKFLOW_PROPERTIES' | translate }}</h2>
@@ -893,7 +893,7 @@
           </span>
         </div>
 
-        <div class="grid min-h-0 flex-1 gap-2 overflow-hidden max-xl:overflow-y-auto xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] xl:grid-rows-[minmax(0,1fr)]">
+        <div class="op-wf-tab grid min-h-0 flex-1 grid-cols-1 gap-2 overflow-hidden max-xl:overflow-y-auto xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] xl:grid-rows-[minmax(0,1fr)]">
           <app-table
             class="flex min-h-0 flex-1 flex-col max-xl:h-[45dvh]"
             [tableId]="'workflow-screen-tbl-3'"
@@ -940,7 +940,7 @@
             </ng-template>
           </app-table>
 
-          <section class="min-h-0 overflow-y-auto border border-default bg-surface max-xl:max-h-[45dvh]">
+          <section class="min-h-0 min-w-0 overflow-y-auto border border-default bg-surface max-xl:max-h-[45dvh]">
             @if (runLoading()) {
               <p class="p-4 text-center text-[11px] text-muted">{{ 'COMMON_LOADING' | translate }}</p>
             } @else if (selectedRun(); as run) {
@@ -1042,7 +1042,7 @@
 
       <!-- ============================ REPORTS TAB ============================ -->
       @case ('reports') {
-        <div class="min-h-0 flex-1 space-y-3 overflow-y-auto">
+        <div class="op-wf-tab min-h-0 flex-1 space-y-3 overflow-y-auto">
         <div class="flex flex-wrap items-center justify-between gap-2 border border-default bg-surface p-2">
           <div class="flex items-center gap-2">
             <app-sharp-button [buttonId]="'workflow-screen-btn-24'" size="sm" variant="ghost" [shape]="'sharp'" (clicked)="loadReports()">

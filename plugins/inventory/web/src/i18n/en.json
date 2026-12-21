@@ -1013,6 +1013,7 @@
   "inventory.warehouse.map.geocoder.disabled": "Place search is disabled; enter coordinates manually.",
   "inventory.warehouse.map.current": "Selected location",
   "inventory.warehouse.map.pick_hint": "Click the map or drag the pin to choose a location.",
+  "inventory.warehouse.map.read_only_hint": "View only — warehouse:manage permission is required to pick a location.",
   "inventory.warehouse.map.attribution_label": "Map attribution",
   "inventory.warehouse.field.latitude": "Latitude",
   "inventory.warehouse.field.longitude": "Longitude",

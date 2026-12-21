@@ -10,7 +10,7 @@
     </div>
   } @else {
     @if (warehouseContextVisible()) {
-      <div [id]="hostId() + '-warehouse-context'" class="flex shrink-0 flex-wrap items-center gap-1.5 border-b border-default px-2 py-1 text-xs">
+      <div [id]="hostId() + '-warehouse-context'" class="inventory-warehouse-context flex shrink-0 flex-wrap items-center gap-1.5 border-b border-default px-2 py-1 text-xs">
         <span class="text-[11px] uppercase tracking-wider text-muted">{{ 'inventory.tooltip.warehouse_context' | translate }}</span>
         @if (canReadWarehouse()) {
           <select
@@ -166,7 +166,6 @@
       [canReadAudit]="canAudit()"
       (saved)="refreshList()"
       (created)="onWarehouseCreated($event)"
-      (close)="refreshList()"
     />
   } @else if (screenKey() === 'skus') {
     <app-inventory-sku-drawer
@@ -175,7 +174,6 @@
       [canManage]="canSkuManage()"
       (saved)="refreshList()"
       (created)="onSkuCreated($event)"
-      (close)="refreshList()"
     />
   } @else {
     <app-inventory-create-drawer
@@ -195,7 +193,6 @@
     (openLocation)="onOpenLocation($event)"
     (openFreeze)="onOpenFreeze($event)"
     (openAudit)="onWarehouseAudit($event)"
-    (close)="refreshList()"
   />
 } @else if (drawer() === 'sku') {
   <app-inventory-sku-drawer
@@ -204,7 +201,6 @@
     [canManage]="canSkuManage()"
     (saved)="refreshList()"
     (created)="onSkuCreated($event)"
-    (close)="refreshList()"
   />
 } @else if (drawer() === 'location') {
   <app-inventory-location-drawer

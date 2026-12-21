@@ -24,7 +24,11 @@
 /* REWORK 4: the data-view host is itself a flex item of the screen; without
    min-width:0 its automatic minimum size is the table's max-content width.
    BUG-771: the host must also stretch as a flex column so the table scroll
-   region gets a bounded height and the footer stays inside the viewport. */
+   region gets a bounded height and the footer stays inside the viewport.
+   BUG-783: if the viewport is so short that the compacted header + the
+   minimum table height (incl. footer) no longer fit inside the Core main
+   (which is overflow-hidden), this host becomes the vertical scroll region
+   instead of cutting the footer off. */
 app-inventory-data-view {
   display: flex;
   flex-direction: column;
@@ -33,6 +37,8 @@ app-inventory-data-view {
   min-width: 0;
   max-width: 100%;
   width: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 
 /* BUG-771: the Angular custom element host around the plugin shell is inline
@@ -456,4 +462,97 @@ app-inventory-nav {
 
 .inventory-home-content {
   scrollbar-width: thin;
+}
+
+/* ---------------- Follow-up 2 (2026-12-21) — BUG-783 low-height footer guard ---------------- */
+
+/* BUG-783: the data table host must always keep its sticky header, a scroll
+   region and the pagination footer. The shared wrapper is overflow-hidden, so
+   letting the host shrink to 0 clips the footer; this floor plus the scrollable
+   data-view host above guarantees the footer is never cut. */
+.inventory-embed app-table {
+  min-height: 7.5rem;
+}
+
+/* Low viewport height (dev tools docked, landscape phone, small windows): use
+   the mobile compaction pattern on every width — drop the decorative stats /
+   section bar, one horizontally scrollable filter row, compact top chrome and
+   footer padding — so the sticky table + footer stay inside the Core main. */
+@media (max-height: 640px) {
+  .inventory-embed .inventory-stats,
+  .inventory-embed .inventory-section-bar {
+    display: none;
+  }
+
+  /* Compact the two-level inventory nav rows without shrinking controls. */
+  .inventory-embed .inventory-nav-scroll > div {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
+  .inventory-embed .inventory-warehouse-context {
+    flex-wrap: nowrap;
+    align-items: center;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
+  .inventory-embed .inventory-warehouse-context > span:first-child {
+    min-width: 0;
+    flex: 1 1 auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .inventory-embed .inventory-warehouse-context > select {
+    flex: 0 0 auto;
+  }
+
+  .inventory-embed .inventory-dv-toolbar {
+    align-items: center;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
+  /* Breadcrumb/subtitle repeat the title and are decorative; hide them so the
+     toolbar keeps only its title + actions on short viewports. */
+  .inventory-embed .inventory-dv-breadcrumb,
+  .inventory-embed .inventory-dv-subtitle {
+    display: none;
+  }
+
+  .inventory-embed .inventory-filters {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: flex-end;
+    gap: 0.5rem;
+    overflow-x: auto;
+    padding: 0.25rem 0.5rem;
+  }
+
+  .inventory-embed .inventory-filter-field {
+    flex: 0 0 auto;
+    min-width: 9rem;
+  }
+
+  /* Keep filter labels readable at 12px but not 40px tall (only interactive
+     controls keep their >=40px touch floor). */
+  .inventory-embed .inventory-filter-label {
+    min-height: 1rem;
+  }
+
+  .inventory-embed .inventory-data-view-footer {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .inventory-embed .inventory-data-view-footer app-pagination > div {
+    padding-top: 0.125rem;
+    padding-bottom: 0.125rem;
+    row-gap: 0.125rem;
+  }
+
+  .inventory-embed app-table {
+    min-height: 6rem;
+  }
 }
