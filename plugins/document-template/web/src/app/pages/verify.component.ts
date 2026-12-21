@@ -1,7 +1,18 @@
 import { CommonModule } from '@angular/common';
 import { Component, Input, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { BadgeComponent, ColorVariant, I18nService, IconComponent, SharpButtonComponent, TranslatePipe } from '@shared';
+import {
+  BadgeComponent,
+  ColorVariant,
+  FormActionsComponent,
+  FormGridComponent,
+  I18nService,
+  IconComponent,
+  PageHeaderComponent,
+  SharpButtonComponent,
+  SharpTextareaComponent,
+  TranslatePipe
+} from '@shared';
 import { QrVerifyResult } from '../models/doctpl.model';
 import { DoctplErrorPipe, DoctplLabelPipe } from '../pipes/doctpl-label.pipe';
 import { DoctplService } from '../services/doctpl.service';
@@ -9,7 +20,7 @@ import { DoctplService } from '../services/doctpl.service';
 @Component({
   selector: 'app-doctpl-verify',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslatePipe, DoctplLabelPipe, DoctplErrorPipe, BadgeComponent, IconComponent, SharpButtonComponent],
+  imports: [CommonModule, FormsModule, TranslatePipe, DoctplLabelPipe, DoctplErrorPipe, BadgeComponent, IconComponent, SharpButtonComponent, PageHeaderComponent, FormGridComponent, FormActionsComponent, SharpTextareaComponent],
   templateUrl: './verify.component.html',
 })
 export class VerifyComponent implements OnInit {

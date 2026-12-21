@@ -16,6 +16,7 @@ import {
   ModuleRouteChangePayload,
 } from '../module-host.model';
 import { ModuleHostService } from '../module-host.service';
+import { versionModuleAssetUrl } from '../module-build-token';
 import { appendModuleShadowBaseStyle, copyModuleThemeTokens } from '../module-theme-tokens';
 
 @Component({
@@ -232,7 +233,9 @@ export class ModuleWebComponentLoaderComponent implements AfterViewInit, OnDestr
       return;
     }
     const stylesEntry = `${cleanEntry.slice(0, slash + 1)}styles.css`;
-    const stylesKey = this.hostService.entryUrl(stylesEntry);
+    // BUG-789: version un-hashed module styles with the build token so browsers
+    // holding an older cached stylesheet URL fetch the new build.
+    const stylesKey = versionModuleAssetUrl(this.hostService.entryUrl(stylesEntry));
     if (!shadowRoot && ModuleWebComponentLoaderComponent.loadedStyles.has(stylesKey)) {
       return;
     }

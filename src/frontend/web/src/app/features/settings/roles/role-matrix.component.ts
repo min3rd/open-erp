@@ -20,12 +20,18 @@ import {
   SelectOption,
   SharpButtonComponent,
   SharpInputComponent,
+  SharpSelectComponent,
   SharpToggleComponent,
   SkeletonTableComponent,
   TranslatePipe,
   dataScopeFieldKey,
   dataOperationLabelKey,
   dataScopeLabelKey
+,
+  FilterFieldComponent,
+  FilterToolbarComponent,
+  PageHeaderComponent,
+  SkeletonComponent
 } from '@shared';
 
 import { AuthService } from '../../../core/services/auth.service';
@@ -48,6 +54,7 @@ interface PermissionGroup {
     BadgeComponent,
     SharpButtonComponent,
     SharpInputComponent,
+    SharpSelectComponent,
     SharpToggleComponent,
     SkeletonTableComponent,
     TranslatePipe,
@@ -55,6 +62,11 @@ interface PermissionGroup {
     AssignUsersDrawerComponent,
     RequirePermissionDirective,
     ContextMenuTriggerDirective
+  ,
+    FilterFieldComponent,
+    FilterToolbarComponent,
+    PageHeaderComponent,
+    SkeletonComponent
   ],
   providers: [PathListStateService],
   templateUrl: './role-matrix.component.html'
@@ -340,6 +352,11 @@ export class RoleMatrixComponent implements OnInit, OnDestroy {
         this.showError(err);
       }
     });
+  }
+
+  scopeSelectId(resource: string, operation: string): string {
+    const slug = `${resource}-${operation}`.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    return `settings-roles-scope-${slug}`;
   }
 
   getScope(resource: string, operation: DataOperation): DataScope {

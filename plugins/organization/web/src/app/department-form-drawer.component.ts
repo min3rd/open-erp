@@ -15,6 +15,9 @@ import {
   SharpInputComponent,
   SharpSelectComponent,
   TranslatePipe
+,
+  FormActionsComponent,
+  FormGridComponent
 } from '@shared';
 
 import { OrgService } from './org.service';
@@ -30,6 +33,9 @@ import { OrgService } from './org.service';
     SharpSelectComponent,
     SharpButtonComponent,
     TranslatePipe
+  ,
+    FormActionsComponent,
+    FormGridComponent
   ],
   templateUrl: './department-form-drawer.component.html'
 })

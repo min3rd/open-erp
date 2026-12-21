@@ -1,0 +1,288 @@
+{
+ "startedAt": "2026-12-21T17:40:14.434Z",
+ "checks": {
+  "deeplink.B_wins_no_flash_A": {
+   "ok": true,
+   "detail": {
+    "flashA": false,
+    "sawB": true,
+    "seen": [
+     "txt:Tất cả kho",
+     "sel:QA4-W2",
+     "txt:QA4-W2 - Kho QA4 W2 (FULL_TREE)"
+    ]
+   }
+  },
+  "deeplink.B_single_data_load_no_A_or_empty": {
+   "ok": true,
+   "detail": [
+    {
+     "m": "GET",
+     "path": "/api/v1/inventory/receipts",
+     "search": "?page=0&size=100&sort=posting_at&direction=desc&warehouse_id=fdaf3ae7-691a-4153-8440-3d1439243190"
+    }
+   ]
+  },
+  "deeplink.no_push_history": {
+   "ok": true,
+   "detail": {
+    "hist": [
+     {
+      "kind": "replace",
+      "u": "/settings/apps/inventory/receipts?warehouse=QA4-W2"
+     }
+    ]
+   }
+  },
+  "deeplink.memory_updated_to_B": {
+   "ok": true,
+   "detail": {
+    "stored": "QA4-W2"
+   }
+  },
+  "deeplink.F5_keeps_B": {
+   "ok": true,
+   "detail": null
+  },
+  "url_invalid.banner_reset_not_apply_memory": {
+   "ok": true,
+   "detail": {
+    "url": "/settings/apps/inventory/receipts?warehouse=NO-SUCH-WH-QA7",
+    "banner": true,
+    "resetBtn": true,
+    "bannerText": "Không có quyền với kho này Đặt lại",
+    "picker": "",
+    "storedBeforeReset": "QA4-W2"
+   }
+  },
+  "url_forbidden.reset_clears_memory_and_url": {
+   "ok": true,
+   "detail": {
+    "ui": {
+     "url": "/settings/apps/inventory/receipts",
+     "picker": "",
+     "chip": "Tất cả kho",
+     "banner": false
+    },
+    "stored": null
+   }
+  },
+  "url_forbidden.after_reset_next_screen_all": {
+   "ok": true,
+   "detail": {
+    "url": "/settings/apps/inventory/stock",
+    "picker": ""
+   }
+  },
+  "deeplink.console_clean": {
+   "ok": true,
+   "detail": {
+    "consoleErrors": [],
+    "knownExpected": 0,
+    "pageErrors": [],
+    "badResponses": [],
+    "failedRequests": []
+   }
+  },
+  "cross_user.V1_no_context_A_dom_url_request": {
+   "ok": true,
+   "detail": {
+    "v1Ui": {
+     "url": "/settings/apps/inventory/stock",
+     "picker": "",
+     "chip": "Tất cả kho",
+     "label": "Kho đang thao tác"
+    },
+    "v1DataReqs": [
+     {
+      "m": "GET",
+      "path": "/api/v1/inventory/stock-balances",
+      "search": "?page=0&size=100&sort=available_qty&direction=asc"
+     }
+    ]
+   }
+  },
+  "cross_user.V1_no_extra_ctx_key": {
+   "ok": true,
+   "detail": {
+    "keys": [
+     "openerp.ctx.v1.inventory.28482da4-16b0-4c2f-8f3f-f0f2cc9a8c78.46bc051d-e84f-48eb-892f-0db325f4de4c"
+    ]
+   }
+  },
+  "cross_user.admin_key_untouched": {
+   "ok": true,
+   "detail": {
+    "same": true
+   }
+  },
+  "cross_tenant.fake_other_tenant_key_not_read": {
+   "ok": true,
+   "detail": {
+    "url": "/settings/apps/inventory/stock",
+    "picker": "",
+    "fakePresent": true,
+    "fakeValue": "QA4-W1"
+   }
+  },
+  "cross_tenant.restore_admin_A": {
+   "ok": true,
+   "detail": null
+  },
+  "cross_user.console_clean": {
+   "ok": true,
+   "detail": {
+    "consoleErrors": [],
+    "knownExpected": 0,
+    "pageErrors": [],
+    "badResponses": [],
+    "failedRequests": []
+   }
+  },
+  "neg.no_warehouse_read_no_context_bar_0_key": {
+   "ok": true,
+   "detail": {
+    "negState": {
+     "bar": 0,
+     "picker": 0,
+     "forbidden": 1
+    },
+    "keys": [],
+    "console": 0
+   }
+  },
+  "storage.corrupt_json_fallback_all": {
+   "ok": true,
+   "detail": {
+    "detail": {
+     "ok": true,
+     "url": "/settings/apps/inventory/stock",
+     "picker": ""
+    },
+    "err": null,
+    "console": [],
+    "pageErrors": [],
+    "keys": [
+     "openerp.ctx.v1.inventory.28482da4-16b0-4c2f-8f3f-f0f2cc9a8c78.46bc051d-e84f-48eb-892f-0db325f4de4c"
+    ]
+   }
+  },
+  "storage.wrong_version_v2_ignored": {
+   "ok": true,
+   "detail": {
+    "detail": {
+     "ok": true,
+     "url": "/settings/apps/inventory/stock"
+    },
+    "err": null,
+    "console": [],
+    "pageErrors": [],
+    "keys": [
+     "openerp.ctx.v1.inventory.28482da4-16b0-4c2f-8f3f-f0f2cc9a8c78.46bc051d-e84f-48eb-892f-0db325f4de4c"
+    ]
+   }
+  },
+  "storage.unknown_fields_sanitized_then_rewrite_clean": {
+   "ok": false,
+   "detail": {
+    "detail": {
+     "ok": false,
+     "env": {
+      "v": 1,
+      "sections": {
+       "context": {
+        "warehouseCode": "QA4-W2"
+       },
+       "evil": {
+        "a": "b"
+       }
+      }
+     },
+     "bytes": 74
+    },
+    "err": null,
+    "console": [],
+    "pageErrors": [],
+    "keys": [
+     "openerp.ctx.v1.inventory.28482da4-16b0-4c2f-8f3f-f0f2cc9a8c78.46bc051d-e84f-48eb-892f-0db325f4de4c"
+    ]
+   }
+  },
+  "storage.oversized_envelope_ignored": {
+   "ok": false,
+   "detail": {
+    "detail": {
+     "ok": false,
+     "st": {
+      "url": "/settings/apps/inventory/stock?warehouse=QA4-W1",
+      "picker": "QA4-W1",
+      "chip": "QA4-W1 - Kho QA4 W1 (NONE)"
+     },
+     "afterSelectB": {
+      "url": "/settings/apps/inventory/stock?warehouse=QA4-W2",
+      "bytes": 3076,
+      "stored": "QA4-W1",
+      "hasJunk": true
+     }
+    },
+    "err": null,
+    "console": [],
+    "pageErrors": [],
+    "keys": [
+     "openerp.ctx.v1.inventory.28482da4-16b0-4c2f-8f3f-f0f2cc9a8c78.46bc051d-e84f-48eb-892f-0db325f4de4c"
+    ]
+   }
+  },
+  "storage.unsafe_warehouse_code_dropped": {
+   "ok": true,
+   "detail": {
+    "detail": {
+     "ok": true,
+     "rawStored": "<script>alert(1)</script>",
+     "applied": {
+      "url": "/settings/apps/inventory/stock",
+      "picker": "",
+      "chip": "Tất cả kho"
+     }
+    },
+    "err": null,
+    "console": [],
+    "pageErrors": [],
+    "keys": [
+     "openerp.ctx.v1.inventory.28482da4-16b0-4c2f-8f3f-f0f2cc9a8c78.46bc051d-e84f-48eb-892f-0db325f4de4c"
+    ]
+   }
+  },
+  "storage.storage_blocked_ui_works_no_console": {
+   "ok": true,
+   "detail": {
+    "detail": {
+     "ok": true,
+     "chip": "QA4-W1 - Kho QA4 W1 (NONE)"
+    },
+    "err": null,
+    "console": [],
+    "pageErrors": [],
+    "keys": []
+   }
+  }
+ },
+ "steps": [],
+ "writes": [],
+ "shots": [
+  "evidence/followup5-2026-12-21/f02-url-first-history/1440x1000/01-deeplink-B-wins-over-memory-A.png",
+  "evidence/followup5-2026-12-21/f02-url-first-history/1440x1000/02-url-forbidden-banner-reset.png",
+  "evidence/followup5-2026-12-21/f03-security-storage/1440x1000/01-cross-user-V1-no-admin-context.png"
+ ],
+ "notes": [
+  "Only one tenant exists for QA (auth/me/tenants count=1; platform tenants 403 PLATFORM_ACCESS_DENIED) -> real second-tenant login Not Run; fake other-tenant key simulation executed.",
+  "Cross-user isolation verified with real UI logout/login (admin -> V1 -> admin) on persistent profile."
+ ],
+ "finishedAt": "2026-12-21T17:40:59.251Z",
+ "fail": [
+  "storage.unknown_fields_sanitized_then_rewrite_clean",
+  "storage.oversized_envelope_ignored"
+ ],
+ "passCount": 20,
+ "failCount": 2
+}

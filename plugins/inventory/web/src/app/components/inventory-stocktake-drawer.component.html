@@ -2,7 +2,7 @@
   [isOpen]="true"
   panelId="inventory-stocktake-drawer-panel"
   [title]="'inventory.stocktake.title' | translate"
-  width="w-screen max-w-2xl"
+  width="w-screen max-w-2xl min-w-0"
   [zIndex]="50"
   (close)="requestClose()"
 >
@@ -167,17 +167,16 @@
       } @else if (status() === 'REVIEWING') {
         @if (step() <= 2) {
           <div id="inventory-stocktake-review-section" class="space-y-1.5">
-            <div class="flex flex-wrap items-center gap-1.5 border border-default p-1.5 text-xs">
+            <div class="border border-default p-1.5 text-xs">
               <app-sharp-toggle
                 buttonId="inventory-stocktake-toggle-threshold-check"
+                [label]="'inventory.stocktake.threshold.label' | translate"
+                [hint]="'inventory.stocktake.threshold.hint' | translate"
                 [checked]="thresholdCheck()"
                 [ariaLabel]="'inventory.stocktake.threshold.label' | translate"
-                [title]="'inventory.stocktake.threshold.hint' | translate"
                 size="touch"
                 (checkedChange)="setThresholdCheck($event)"
               />
-              <span class="text-ink">{{ 'inventory.stocktake.threshold.label' | translate }}</span>
-              <span class="text-[11px] text-muted">{{ 'inventory.stocktake.threshold.hint' | translate }}</span>
             </div>
 
             @if (!lines().length) {
@@ -291,9 +290,16 @@
     }
   </div>
 
-  <div drawer-footer class="flex flex-wrap items-center gap-2">
+  <div drawer-footer>
+    <app-form-actions actionsId="inventory-stocktake-drawer-actions">
+    @if (canCreateNext()) {
+      <app-sharp-button buttonId="inventory-stocktake-drawer-btn-create-next" size="sm" shape="sharp" variant="outline" (clicked)="emitCreateNext()">
+        {{ 'inventory.create.next.stocktake' | translate: { code: createNextWarehouseCode() } }}
+      </app-sharp-button>
+    }
     <app-sharp-button buttonId="inventory-stocktake-drawer-close" size="sm" shape="sharp" variant="outline" (clicked)="requestClose()">
       {{ 'COMMON_CLOSE' | translate }}
     </app-sharp-button>
+    </app-form-actions>
   </div>
 </app-drawer>

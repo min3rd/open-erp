@@ -24,6 +24,13 @@ import {
   TableComponent,
   TranslatePipe,
   formatDateTime
+,
+  FilterFieldComponent,
+  FilterToolbarComponent,
+  FormActionsComponent,
+  FormGridComponent,
+  PageHeaderComponent,
+  SkeletonComponent
 } from '@shared';
 
 import { ModuleAdminService, PlatformModuleSummary } from '../../../core/services/module-admin.service';
@@ -98,6 +105,13 @@ const MOBILE_COLUMNS = ['module', 'platforms', 'actions'];
     SharpSelectComponent,
     SkeletonTableComponent,
     IconComponent
+  ,
+    FilterFieldComponent,
+    FilterToolbarComponent,
+    FormActionsComponent,
+    FormGridComponent,
+    PageHeaderComponent,
+    SkeletonComponent
   ],
   templateUrl: './platform-module-admin.component.html'
 })

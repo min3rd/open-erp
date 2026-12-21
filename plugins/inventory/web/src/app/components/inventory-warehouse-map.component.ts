@@ -16,7 +16,16 @@ import { CommonModule } from '@angular/common';
 import { HttpBackend, HttpEventType, HttpHeaders, HttpRequest, HttpResponse } from '@angular/common/http';
 import { filter, firstValueFrom, timeout } from 'rxjs';
 import * as L from 'leaflet';
-import { IconComponent, I18nService, SharpButtonComponent, SharpInputComponent, TranslatePipe } from '@shared';
+import {
+  IconComponent,
+  I18nService,
+  SharpButtonComponent,
+  SharpInputComponent,
+  TranslatePipe,
+  FormGridComponent,
+  InfoTooltipComponent,
+  InputGroupComponent
+} from '@shared';
 import { InventoryApiService, MapConfigDto } from '../core/inventory-api.service';
 import {
   formatCoordinate,
@@ -71,6 +80,10 @@ function photonDisplayName(properties: Record<string, unknown> | undefined, lat:
     SharpInputComponent,
     IconComponent,
     TranslatePipe,
+
+    FormGridComponent,
+    InfoTooltipComponent,
+    InputGroupComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './inventory-warehouse-map.component.html',

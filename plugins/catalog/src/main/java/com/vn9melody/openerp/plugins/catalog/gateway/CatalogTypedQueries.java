@@ -318,7 +318,7 @@ public final class CatalogTypedQueries {
         }
         if (!options && params.get("relation_type") != null
                 && !String.valueOf(params.get("relation_type")).isBlank()) {
-            edgeExists("t", "relationType", String.valueOf(params.get("relation_type")),
+            edgeExists("t", "relationType", asRelationType(params.get("relation_type")),
                     params.get("as_of"), tenantId, where, b);
         }
         String orderBy = options ? "t.code ASC" : adminOrder(params, b);
@@ -354,7 +354,7 @@ public final class CatalogTypedQueries {
                     params.get("as_of"), tenantId, where, b);
         }
         if (params.get("relation_type") != null && !String.valueOf(params.get("relation_type")).isBlank()) {
-            edgeExists("t", "relationType", String.valueOf(params.get("relation_type")),
+            edgeExists("t", "relationType", asRelationType(params.get("relation_type")),
                     params.get("as_of"), tenantId, where, b);
         }
         return pagedSelect(ITEM, where, b, "t.code ASC, t.version DESC", 20000, 20000, true, params);

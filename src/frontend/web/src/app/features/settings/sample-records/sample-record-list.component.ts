@@ -24,12 +24,22 @@ import {
   TranslatePipe,
   flattenDepartments,
   formatDateTime
+,
+  PageHeaderComponent,
+  SharpButtonComponent,
+  SkeletonComponent
 } from '@shared';
 
 import { AuthService } from '../../../core/services/auth.service';
 import { OrganizationService } from '../../../core/services/organization.service';
 import { SampleRecordService } from '../../../core/services/sample-record.service';
-import { PathListState, PathListStateService } from '@shared';
+import {
+  PathListState,
+  PathListStateService,
+  isValidWorkingContextId,
+  readWorkingContextSection,
+  writeWorkingContextSection
+} from '@shared';
 import { SampleRecordFormDrawerComponent } from './sample-record-form-drawer.component';
 
 @Component({
@@ -45,6 +55,10 @@ import { SampleRecordFormDrawerComponent } from './sample-record-form-drawer.com
     TranslatePipe,
     SampleRecordFormDrawerComponent,
     RequirePermissionDirective
+  ,
+    PageHeaderComponent,
+    SharpButtonComponent,
+    SkeletonComponent
   ],
   providers: [PathListStateService],
   templateUrl: './sample-record-list.component.html'
@@ -86,6 +100,8 @@ export class SampleRecordListComponent implements OnInit {
 
   private loadedListKey = '';
   private currentState: PathListState | null = null;
+  private hydratedPageSize = false;
+  readonly pageSizeOptions = [20, 50, 100, 200];
 
   readonly columns: TableColumn[] = [
     { key: 'title', labelKey: 'SAMPLE_RECORD_COL_TITLE' },
@@ -108,7 +124,79 @@ export class SampleRecordListComponent implements OnInit {
     this.listState.bind('/settings/sample-records', (state) => this.applyState(state));
   }
 
+  private settingsIdentity(): { scope: 'core-settings'; tenantId: string; userId: string } | null {
+    const user = this.auth.user();
+    const tenantId = user?.tenant_id;
+    const userId = user?.user_id ?? user?.id;
+    if (!isValidWorkingContextId(tenantId) || !isValidWorkingContextId(userId)) {
+      return null;
+    }
+    return { scope: 'core-settings', tenantId, userId };
+  }
+
+  private sanitizeSampleRecordsMemory(raw: unknown): { pageSize?: number } | null {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+      return null;
+    }
+    const record = raw as Record<string, unknown>;
+    const pageSize = record['pageSize'];
+    if (typeof pageSize === 'number' && this.pageSizeOptions.includes(pageSize) && pageSize !== 100) {
+      return { pageSize };
+    }
+    return {};
+  }
+
+  private readSampleRecordsMemory(): { pageSize?: number } {
+    const identity = this.settingsIdentity();
+    if (!identity) {
+      return {};
+    }
+    return readWorkingContextSection(
+      identity,
+      'sampleRecords',
+      (raw) => this.sanitizeSampleRecordsMemory(raw),
+    ) ?? {};
+  }
+
+  private writeSampleRecordsMemory(pageSize: number): void {
+    const identity = this.settingsIdentity();
+    if (!identity) {
+      return;
+    }
+    const next = pageSize !== 100 && this.pageSizeOptions.includes(pageSize) ? { pageSize } : {};
+    writeWorkingContextSection(
+      identity,
+      'sampleRecords',
+      next,
+      (raw) => this.sanitizeSampleRecordsMemory(raw),
+    );
+  }
+
   private applyState(state: PathListState): void {
+    if (!this.hydratedPageSize) {
+      this.hydratedPageSize = true;
+      const isDefaultPath = state.filter === 'all'
+        && state.sort === '-'
+        && state.pageSize === 100
+        && state.page === 1
+        && !state.id
+        && state.mode === 'list';
+      if (isDefaultPath) {
+        const memory = this.readSampleRecordsMemory();
+        if (memory.pageSize && memory.pageSize !== 100) {
+          // DES-UI-S13-005 §5.7 — hydrate the remembered page size with replace
+          // before the first list request.
+          void this.listState.set(
+            { pageSize: memory.pageSize, page: 1 },
+            undefined,
+            undefined,
+            { history: 'replace' },
+          );
+          return;
+        }
+      }
+    }
+    this.writeSampleRecordsMemory(state.pageSize);
     this.page.set(state.page - 1);
     this.size.set(state.pageSize);
     this.currentState = state;
@@ -155,6 +243,11 @@ export class SampleRecordListComponent implements OnInit {
 
   changePage(nextPage: number) {
     this.updateState({ page: nextPage + 1 });
+  }
+
+  changePageSize(size: number) {
+    const next = this.pageSizeOptions.includes(size) ? size : 100;
+    this.updateState({ pageSize: next, page: 1 });
   }
 
   statusVariant(status: string): ColorVariant {

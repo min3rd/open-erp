@@ -1,0 +1,7 @@
+{
+  "markdownFiles": 295,
+  "checkedLinks": 6048,
+  "checkedItems": 915,
+  "checkedDocumentIds": 234,
+  "errors": []
+}

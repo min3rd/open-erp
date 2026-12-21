@@ -11,9 +11,11 @@ import {
   TranslatePipe,
   SharpButtonComponent,
   SharpInputComponent,
+  SharpSelectComponent,
   ButtonType,
   ColorVariant,
   CompanySize,
+  SelectOption,
   apiMessage,
 } from '@shared';
 
@@ -32,7 +34,8 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     TranslateDirective,
     TranslatePipe,
     SharpButtonComponent,
-    SharpInputComponent
+    SharpInputComponent,
+    SharpSelectComponent
   ],
   templateUrl: './register-business.component.html'
 })
@@ -47,6 +50,12 @@ export class RegisterBusinessComponent {
   readonly companySizeSmall = CompanySize.SMALL;
   readonly companySizeMedium = CompanySize.MEDIUM;
   readonly companySizeEnterprise = CompanySize.ENTERPRISE;
+  readonly companySizeOptions: SelectOption[] = [
+    { value: CompanySize.MICRO, labelKey: 'AUTH_COMPANY_SIZE_MICRO' },
+    { value: CompanySize.SMALL, labelKey: 'AUTH_COMPANY_SIZE_SMALL' },
+    { value: CompanySize.MEDIUM, labelKey: 'AUTH_COMPANY_SIZE_MEDIUM' },
+    { value: CompanySize.ENTERPRISE, labelKey: 'AUTH_COMPANY_SIZE_ENTERPRISE' }
+  ];
 
   tenantName = '';
   tenantSlug = '';

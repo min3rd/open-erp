@@ -1,0 +1,1148 @@
+{
+ "startedAt": "2026-12-21T18:01:43.589Z",
+ "checks": {
+  "attendance.tab_written_memory_requests": {
+   "ok": true,
+   "detail": {
+    "key": "openerp.ctx.v1.attendance.28482da4-16b0-4c2f-8f3f-f0f2cc9a8c78.46bc051d-e84f-48eb-892f-0db325f4de4c",
+    "state": {
+     "tab": "requests"
+    }
+   }
+  },
+  "attendance.root_hydrates_requests_replace": {
+   "ok": false,
+   "detail": {
+    "url": "/settings/apps/attendance?tab=self&page=0&size=100",
+    "active": "Chấm công của tôi",
+    "hist": [
+     {
+      "kind": "replace",
+      "u": "/settings/apps/attendance"
+     },
+     {
+      "kind": "push",
+      "u": "/settings/apps/attendance"
+     }
+    ],
+    "state": {
+     "tab": "requests"
+    }
+   }
+  },
+  "attendance.deeplink_approvals_wins_url_first": {
+   "ok": true,
+   "detail": {
+    "state": {
+     "tab": "approvals"
+    },
+    "url": "/settings/apps/attendance/approvals?tab=approvals"
+   }
+  },
+  "attendance.F5_keeps_approvals": {
+   "ok": true,
+   "detail": {
+    "url": "/settings/apps/attendance/approvals?tab=approvals",
+    "tab": {
+     "text": "Duyệt đơn",
+     "cls": "inline-flex min-h-8 shrink-0 items-center gap-1 whitespace-nowrap border-b-2 px-2 text-[10.5px] font-medium transition-colors cursor-pointer border-accent text-ink font-bold",
+     "tid": "tab-approvals",
+     "ariaSelected": null,
+     "ariaPressed": null
+    }
+   }
+  },
+  "attendance.admin_timesheets_deeplink_ty_ts_url_first": {
+   "ok": true,
+   "detail": {
+    "st": {
+     "url": "/settings/apps/attendance/admin/timesheets?tab=admin-timesheets&sub=periods&ty=2025&ts=LOCKED&page=0&size=100",
+     "year": "",
+     "status": "LOCKED"
+    },
+    "state": {
+     "tab": "admin-timesheets",
+     "adminTimesheetYear": "2025",
+     "adminTimesheetStatus": "LOCKED"
+    }
+   }
+  },
+  "attendance.admin_timesheets_hydrates_ty_ts_replace": {
+   "ok": true,
+   "detail": {
+    "url": "/settings/apps/attendance/admin/timesheets?tab=admin-timesheets&sub=periods&ty=2025&ts=LOCKED&page=0&size=100",
+    "status": "LOCKED",
+    "hist": [
+     {
+      "kind": "replace",
+      "u": "/settings/apps/attendance/admin/timesheets?sub=periods"
+     },
+     {
+      "kind": "replace",
+      "u": "/settings/apps/attendance/admin/timesheets?sub=periods"
+     }
+    ]
+   }
+  },
+  "attendance.admin_timesheets_F5_keeps_ty_ts": {
+   "ok": true,
+   "detail": {
+    "url": "/settings/apps/attendance/admin/timesheets?tab=admin-timesheets&sub=periods&ty=2025&ts=LOCKED&page=0&size=100",
+    "status": "LOCKED"
+   }
+  },
+  "attendance.admin_timesheets_invalid_ty_ts_ignored": {
+   "ok": true,
+   "detail": {
+    "st": {
+     "url": "/settings/apps/attendance/admin/timesheets?tab=admin-timesheets&sub=periods&page=0&size=100",
+     "year": "ALL",
+     "status": "ALL"
+    },
+    "state": {
+     "tab": "admin-timesheets"
+    },
+    "note": "Safe ASCII token (e.g. OPEN/LOCKED) is accepted by design (token an toàn); invalid pattern/characters ignored."
+   }
+  },
+  "attendance.memory_only_safe_state_keys": {
+   "ok": true,
+   "detail": {
+    "stateKeys": [
+     "tab"
+    ],
+    "bytes": 51
+   }
+  },
+  "attendance.kiosk_no_memory_read_or_write": {
+   "ok": true,
+   "detail": {
+    "before": {
+     "tab": "my-timesheet"
+    },
+    "during": {
+     "tab": "my-timesheet"
+    },
+    "kioskUrl": "/settings/apps/attendance/kiosk",
+    "kioskReqs": []
+   }
+  },
+  "attendance.after_kiosk_root_applies_remembered_tab": {
+   "ok": false,
+   "detail": {
+    "actual": {
+     "url": "/settings/apps/attendance?tab=self&page=0&size=100",
+     "active": {
+      "text": "Chấm công của tôi",
+      "cls": "inline-flex min-h-8 shrink-0 items-center gap-1 whitespace-nowrap border-b-2 px-2 text-[10.5px] font-medium transition-colors cursor-pointer border-accent text-ink font-bold",
+      "tid": "tab-self",
+      "ariaSelected": null,
+      "ariaPressed": null
+     }
+    },
+    "expected": "my-timesheet from memory"
+   }
+  },
+  "attendance.console_clean": {
+   "ok": true,
+   "detail": {
+    "consoleErrors": [],
+    "knownExpected": 0,
+    "pageErrors": [],
+    "badResponses": [],
+    "failedRequests": []
+   }
+  },
+  "catalog.user_edits_url_and_memory": {
+   "ok": true,
+   "detail": {
+    "url": "/settings/apps/catalog/COMMUNE/-/100/1/-/list?status=INACTIVE&relation_type=HIERARCHY&view=tree",
+    "tenantMem": {
+     "filter": "COMMUNE",
+     "status": "INACTIVE",
+     "relationType": "HIERARCHY",
+     "view": "tree"
+    }
+   }
+  },
+  "catalog.default_route_hydrates_filter_status_view_replace": {
+   "ok": false,
+   "detail": {
+    "url": "/settings/apps/catalog/all/-/100/1/-/list",
+    "hist": [
+     {
+      "kind": "replace",
+      "u": "/settings/apps/catalog"
+     },
+     {
+      "kind": "push",
+      "u": "/settings/apps/catalog"
+     }
+    ],
+    "status": "INACTIVE"
+   }
+  },
+  "catalog.deeplink_wins_url_first_updates_memory": {
+   "ok": true,
+   "detail": {
+    "url": "/settings/apps/catalog/all/-/100/1/-/list?status=ACTIVE&view=multi",
+    "status": "ACTIVE",
+    "tenant": {
+     "filter": "COMMUNE",
+     "status": "ACTIVE",
+     "relationType": "HIERARCHY",
+     "view": "multi"
+    }
+   }
+  },
+  "catalog.console_clean": {
+   "ok": false,
+   "detail": {
+    "net500Count": 3,
+    "net500Sample": [
+     {
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+      "url": "/api/v1/catalog/types/COMMUNE/items?relation_type=HIERARCHY&status=INACTIVE&page=0&size=100",
+      "line": 0
+     },
+     {
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+      "url": "/api/v1/catalog/types/COMMUNE/items?relation_type=HIERARCHY&status=INACTIVE&page=0&size=100",
+      "line": 0
+     }
+    ],
+    "otherErrors": [],
+    "pageErrors": [],
+    "note": "network 500 from /api/v1/catalog/types/{code}/items?relation_type=... (BUG-806); 0 app-level errors"
+   }
+  },
+  "doctpl.deeplink_url_first_written_memory": {
+   "ok": true,
+   "detail": {
+    "state": {
+     "status": "ACTIVE",
+     "scope": "TENANT",
+     "module": "custom"
+    },
+    "st": {
+     "url": "/settings/apps/document-template/templates?status=ACTIVE&scope=TENANT&module=custom",
+     "status": "ACTIVE",
+     "module": "custom",
+     "scopeTenant": {
+      "text": "Doanh nghiệp",
+      "cls": "inline-flex shrink-0 items-center gap-1.5 transition-colors cursor-pointer font-sans border px-2.5 py-1 text-xs min-h-[28px] max-sm:min-h-10 rounded-none bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 border-slate-900 dark:border-slate-100 font-bold shadow-xs",
+      "tid": "btn-filter-TENANT",
+      "ariaSelected": "true",
+      "ariaPressed": null
+     },
+     "scopeAll": {
+      "text": "Tất cả",
+      "cls": "inline-flex shrink-0 items-center gap-1.5 transition-colors cursor-pointer font-sans border px-2.5 py-1 text-xs min-h-[28px] max-sm:min-h-10 rounded-none bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white border-slate-300 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-700 font-medium",
+      "tid": "btn-filter-ALL",
+      "ariaSelected": "false",
+      "ariaPressed": null
+     }
+    }
+   }
+  },
+  "doctpl.edits_update_url_and_memory_clear_all": {
+   "ok": true,
+   "detail": {
+    "url": "/settings/apps/document-template/templates?status=ARCHIVED&module=custom&page=0",
+    "mem": {
+     "status": "ARCHIVED",
+     "module": "custom"
+    }
+   }
+  },
+  "doctpl.hydrates_status_module_replace": {
+   "ok": true,
+   "detail": {
+    "url": "/settings/apps/document-template/templates?status=ARCHIVED&module=custom",
+    "hist": [
+     {
+      "kind": "replace",
+      "u": "/settings/apps/document-template/templates"
+     },
+     {
+      "kind": "replace",
+      "u": "/settings/apps/document-template/templates"
+     }
+    ],
+    "status": "ARCHIVED"
+   }
+  },
+  "doctpl.F5_keeps_status_module": {
+   "ok": true,
+   "detail": {
+    "url": "/settings/apps/document-template/templates?status=ARCHIVED&module=custom",
+    "status": "ARCHIVED"
+   }
+  },
+  "doctpl.search_not_in_memory": {
+   "ok": true,
+   "detail": {
+    "mem": {
+     "status": "ARCHIVED",
+     "module": "custom"
+    }
+   }
+  },
+  "doctpl.deeplink_wins_url_first": {
+   "ok": true,
+   "detail": {
+    "url": "/settings/apps/document-template/templates?scope=BRANCH&status=ALL&module=custom",
+    "mem": {
+     "scope": "BRANCH",
+     "module": "custom"
+    }
+   }
+  },
+  "doctpl.console_clean": {
+   "ok": true,
+   "detail": {
+    "consoleErrors": [],
+    "knownExpected": 0,
+    "pageErrors": [],
+    "badResponses": [],
+    "failedRequests": []
+   }
+  },
+  "employee.tab_directory_written_memory": {
+   "ok": true,
+   "detail": {
+    "active": true,
+    "state": {
+     "tab": "directory"
+    },
+    "key": "openerp.ctx.v1.employee.28482da4-16b0-4c2f-8f3f-f0f2cc9a8c78.46bc051d-e84f-48eb-892f-0db325f4de4c"
+   }
+  },
+  "employee.root_hydrates_tab_replace": {
+   "ok": true,
+   "detail": {
+    "url": "/settings/apps/employee?tab=directory",
+    "hist": [
+     {
+      "kind": "replace",
+      "u": "/settings/apps/employee"
+     },
+     {
+      "kind": "replace",
+      "u": "/settings/apps/employee"
+     }
+    ]
+   }
+  },
+  "employee.F5_keeps_tab_directory": {
+   "ok": true,
+   "detail": {
+    "f5url": "/settings/apps/employee?tab=directory"
+   }
+  },
+  "employee.deeplink_list_status_type_url_first": {
+   "ok": true,
+   "detail": {
+    "st": {
+     "url": "/settings/apps/employee?tab=list&status=ACTIVE&type=EMPLOYEE",
+     "status": "ACTIVE",
+     "type": "EMPLOYEE",
+     "listActive": true
+    },
+    "state": {
+     "tab": "list",
+     "status": "ACTIVE",
+     "type": "EMPLOYEE"
+    }
+   }
+  },
+  "employee.root_hydrates_tab_status_type_replace": {
+   "ok": true,
+   "detail": {
+    "url": "/settings/apps/employee?tab=list&status=ACTIVE&type=EMPLOYEE",
+    "status": "ACTIVE",
+    "type": "EMPLOYEE",
+    "hist": [
+     {
+      "kind": "replace",
+      "u": "/settings/apps/employee"
+     },
+     {
+      "kind": "replace",
+      "u": "/settings/apps/employee"
+     }
+    ]
+   }
+  },
+  "employee.search_not_in_url_or_memory": {
+   "ok": true,
+   "detail": {
+    "urlBefore": "/settings/apps/employee?tab=list&status=ACTIVE&type=EMPLOYEE",
+    "urlAfter": "/settings/apps/employee?tab=list&status=ACTIVE&type=EMPLOYEE",
+    "searchVal": "QA",
+    "state": {
+     "tab": "list",
+     "status": "ACTIVE",
+     "type": "EMPLOYEE"
+    }
+   }
+  },
+  "employee.page_url_first_and_not_remembered": {
+   "ok": true,
+   "detail": {
+    "pg1": {
+     "url": "/settings/apps/employee?tab=list&status=ACTIVE&type=EMPLOYEE&page=1",
+     "prevDisabled": false
+    },
+    "pg0": {
+     "url": "/settings/apps/employee?tab=list&status=ACTIVE&type=EMPLOYEE",
+     "prevDisabled": true
+    },
+    "state": {
+     "tab": "list",
+     "status": "ACTIVE",
+     "type": "EMPLOYEE"
+    }
+   }
+  },
+  "employee.clear_filters_clears_url_memory": {
+   "ok": true,
+   "detail": {
+    "url": "/settings/apps/employee?tab=list",
+    "state": {
+     "tab": "list"
+    },
+    "status": "",
+    "type": ""
+   }
+  },
+  "employee.console_clean": {
+   "ok": true,
+   "detail": {
+    "consoleErrors": [],
+    "knownExpected": 9,
+    "pageErrors": [],
+    "badResponses": [
+     "404 /api/v1/employee/me",
+     "404 /api/v1/employee/me",
+     "404 /api/v1/employee/me",
+     "404 /api/v1/employee/me",
+     "404 /api/v1/employee/me",
+     "404 /api/v1/employee/me",
+     "404 /api/v1/employee/me",
+     "404 /api/v1/employee/me",
+     "404 /api/v1/employee/me"
+    ],
+    "failedRequests": []
+   }
+  },
+  "modules.ui_filters_url_and_memory": {
+   "ok": true,
+   "detail": {
+    "url": "/settings/modules?status=ACTIVE&platform=desktop&size=50",
+    "modules": {
+     "status": "ACTIVE",
+     "platform": "desktop",
+     "size": 50
+    }
+   }
+  },
+  "modules.columns_url_written_memory": {
+   "ok": true,
+   "detail": {
+    "columnOrder": [
+     "status",
+     "module",
+     "platforms",
+     "dependencies",
+     "dependents",
+     "order",
+     "updated",
+     "actions"
+    ],
+    "visibleColumns": [
+     "status",
+     "module",
+     "platforms",
+     "actions"
+    ]
+   }
+  },
+  "modules.root_hydrates_filters_size_cols_replace": {
+   "ok": true,
+   "detail": {
+    "url": "/settings/modules?status=ACTIVE&platform=desktop&size=50&cols=status,module,platforms,actions&colOrder=status,module,platforms,dependencies,dependents,order,updated,actions",
+    "hist": [
+     {
+      "kind": "replace",
+      "u": "/settings/modules"
+     },
+     {
+      "kind": "replace",
+      "u": "/settings/modules"
+     }
+    ]
+   }
+  },
+  "modules.F5_keeps_filters": {
+   "ok": true,
+   "detail": {
+    "url": "/settings/modules?status=ACTIVE&platform=desktop&size=50&cols=status,module,platforms,actions&colOrder=status,module,platforms,dependencies,dependents,order,updated,actions",
+    "status": "ACTIVE",
+    "size": "50"
+   }
+  },
+  "modules.deeplink_wins_url_first": {
+   "ok": true,
+   "detail": {
+    "url": "/settings/modules?status=INACTIVE&platform=mobile&size=50&cols=status,module,platforms,actions&colOrder=status,module,platforms,dependencies,dependents,order,updated,actions",
+    "modules": {
+     "status": "INACTIVE",
+     "platform": "mobile",
+     "size": 50,
+     "visibleColumns": [
+      "status",
+      "module",
+      "platforms",
+      "actions"
+     ],
+     "columnOrder": [
+      "status",
+      "module",
+      "platforms",
+      "dependencies",
+      "dependents",
+      "order",
+      "updated",
+      "actions"
+     ]
+    }
+   }
+  },
+  "modules.clear_filters_resets_status_platform_keeps_size_cols": {
+   "ok": true,
+   "detail": {
+    "url": "/settings/modules?size=50&cols=status,module,platforms,actions&colOrder=status,module,platforms,dependencies,dependents,order,updated,actions",
+    "modules": {
+     "size": 50,
+     "visibleColumns": [
+      "status",
+      "module",
+      "platforms",
+      "actions"
+     ],
+     "columnOrder": [
+      "status",
+      "module",
+      "platforms",
+      "dependencies",
+      "dependents",
+      "order",
+      "updated",
+      "actions"
+     ]
+    },
+    "sizeSelect": "50"
+   }
+  },
+  "modules.console_clean": {
+   "ok": true,
+   "detail": {
+    "consoleErrors": [],
+    "knownExpected": 0,
+    "pageErrors": [],
+    "badResponses": [],
+    "failedRequests": []
+   }
+  },
+  "sample_records.pageSize_written_url_memory": {
+   "ok": true,
+   "detail": {
+    "url": "/settings/sample-records/all/-/20/1/-/list",
+    "mem": {
+     "pageSize": 20
+    }
+   }
+  },
+  "sample_records.root_hydrates_pageSize_replace": {
+   "ok": true,
+   "detail": {
+    "hyd": {
+     "url": "/settings/sample-records/all/-/20/1/-/list",
+     "size": "20"
+    },
+    "hist": [
+     {
+      "kind": "replace",
+      "u": "/settings/sample-records"
+     },
+     {
+      "kind": "replace",
+      "u": "/settings/sample-records/all/-/100/1/-/list"
+     }
+    ]
+   }
+  },
+  "sample_records.deeplink_pageSize_wins_url_first": {
+   "ok": true,
+   "detail": {
+    "dl": {
+     "url": "/settings/sample-records/all/-/50/1/-/list",
+     "size": "50"
+    },
+    "mem": {
+     "pageSize": 50
+    }
+   }
+  },
+  "sample_records.pageSize_100_clears_memory": {
+   "ok": true,
+   "detail": {
+    "mem": null,
+    "url": "/settings/sample-records/all/-/100/1/-/list"
+   }
+  },
+  "sample_records.console_clean": {
+   "ok": true,
+   "detail": {
+    "consoleErrors": [],
+    "knownExpected": 0,
+    "pageErrors": [],
+    "badResponses": [],
+    "failedRequests": []
+   }
+  },
+  "reports.xnt_defaults_month_to_today_written_memory": {
+   "ok": true,
+   "detail": {
+    "url": "/settings/apps/inventory/reports?from=2026-12-01&to=2026-12-22",
+    "fromDisplay": "01/12/2026",
+    "toDisplay": "22/12/2026",
+    "period": {
+     "from": "2026-12-01",
+     "to": "2026-12-22"
+    }
+   }
+  },
+  "reports.xnt_period_written_url_memory": {
+   "ok": true,
+   "detail": {
+    "url": "/settings/apps/inventory/reports?from=2026-11-01&to=2026-11-15",
+    "period": {
+     "from": "2026-11-01",
+     "to": "2026-11-15"
+    }
+   }
+  },
+  "reports.xnt_hydrates_period_replace": {
+   "ok": true,
+   "detail": {
+    "url": "/settings/apps/inventory/reports?from=2026-11-01&to=2026-11-15",
+    "fromDisplay": "01/11/2026",
+    "toDisplay": "15/11/2026",
+    "hist": [
+     {
+      "kind": "replace",
+      "u": "/settings/apps/inventory/reports"
+     },
+     {
+      "kind": "replace",
+      "u": "/settings/apps/inventory/reports"
+     }
+    ]
+   }
+  },
+  "reports.xnt_deeplink_both_wins_updates_memory": {
+   "ok": true,
+   "detail": {
+    "period": {
+     "from": "2026-10-01",
+     "to": "2026-10-31"
+    },
+    "url": "/settings/apps/inventory/reports?report=xnt&from=2026-10-01&to=2026-10-31"
+   }
+  },
+  "reports.xnt_one_param_no_memory_backfill": {
+   "ok": true,
+   "detail": {
+    "url": "/settings/apps/inventory/reports?report=xnt&from=2026-09-01",
+    "fromDisplay": "01/09/2026",
+    "toDisplay": "",
+    "period": {
+     "from": "2026-10-01",
+     "to": "2026-10-31"
+    }
+   }
+  },
+  "reports.xnt_invalid_range_not_stored": {
+   "ok": true,
+   "detail": {
+    "period": {
+     "from": "2026-10-01",
+     "to": "2026-10-31"
+    },
+    "url": "/settings/apps/inventory/reports?report=xnt&from=2026-12-20&to=2026-12-01"
+   }
+  },
+  "reports.console_clean": {
+   "ok": true,
+   "detail": {
+    "consoleErrors": [],
+    "knownExpected": 0,
+    "pageErrors": [],
+    "badResponses": [],
+    "failedRequests": []
+   }
+  }
+ },
+ "details": {
+  "attendanceHydrate": {
+   "st": {
+    "url": "/settings/apps/attendance?tab=self&page=0&size=100",
+    "tab": {
+     "text": "Đơn của tôi",
+     "cls": "inline-flex min-h-8 shrink-0 items-center gap-1 whitespace-nowrap border-b-2 px-2 text-[10.5px] font-medium transition-colors cursor-pointer border-transparent text-muted hover:text-ink",
+     "tid": "tab-requests",
+     "ariaSelected": null,
+     "ariaPressed": null
+    },
+    "active": {
+     "text": "Chấm công của tôi",
+     "cls": "inline-flex min-h-8 shrink-0 items-center gap-1 whitespace-nowrap border-b-2 px-2 text-[10.5px] font-medium transition-colors cursor-pointer border-accent text-ink font-bold",
+     "tid": "tab-self",
+     "ariaSelected": null,
+     "ariaPressed": null
+    }
+   },
+   "hist": [
+    {
+     "kind": "replace",
+     "u": "/settings/apps/attendance"
+    },
+    {
+     "kind": "push",
+     "u": "/settings/apps/attendance"
+    }
+   ],
+   "state": {
+    "tab": "requests"
+   }
+  },
+  "attendanceTyTsDeepLink": {
+   "st": {
+    "url": "/settings/apps/attendance/admin/timesheets?tab=admin-timesheets&sub=periods&ty=2025&ts=LOCKED&page=0&size=100",
+    "year": "",
+    "status": "LOCKED"
+   },
+   "state": {
+    "tab": "admin-timesheets",
+    "adminTimesheetYear": "2025",
+    "adminTimesheetStatus": "LOCKED"
+   }
+  },
+  "attendanceTyTsHydrate": {
+   "st": {
+    "url": "/settings/apps/attendance/admin/timesheets?tab=admin-timesheets&sub=periods&ty=2025&ts=LOCKED&page=0&size=100",
+    "year": "",
+    "status": "LOCKED"
+   },
+   "hist": [
+    {
+     "kind": "replace",
+     "u": "/settings/apps/attendance/admin/timesheets?sub=periods"
+    },
+    {
+     "kind": "replace",
+     "u": "/settings/apps/attendance/admin/timesheets?sub=periods"
+    }
+   ]
+  },
+  "attendanceMyPeriod": {
+   "optionCount": 0,
+   "state": {
+    "tab": "my-timesheet"
+   },
+   "url": "/settings/apps/attendance/my-timesheet?tab=my-timesheet"
+  },
+  "attendanceAfterKiosk": {
+   "url": "/settings/apps/attendance?tab=self&page=0&size=100",
+   "active": {
+    "text": "Chấm công của tôi",
+    "cls": "inline-flex min-h-8 shrink-0 items-center gap-1 whitespace-nowrap border-b-2 px-2 text-[10.5px] font-medium transition-colors cursor-pointer border-accent text-ink font-bold",
+    "tid": "tab-self",
+    "ariaSelected": null,
+    "ariaPressed": null
+   }
+  },
+  "catalogEdits": {
+   "afterType": "/settings/apps/catalog/all/-/100/1/-/list",
+   "afterEdits": {
+    "url": "/settings/apps/catalog/COMMUNE/-/100/1/-/list?status=INACTIVE&relation_type=HIERARCHY&view=tree",
+    "status": "INACTIVE",
+    "asOf": "",
+    "relation": "HIERARCHY",
+    "view": {
+     "text": "Cây",
+     "cls": "inline-flex min-h-10 min-w-10 items-center justify-center px-1.5 py-0.5 text-[10px] border sm:min-h-0 sm:min-w-0 sm:h-8 bg-accent/10 border-accent/60 text-ink",
+     "tid": null,
+     "ariaSelected": null,
+     "ariaPressed": "true"
+    }
+   },
+   "relOpts": [
+    "HIERARCHY"
+   ],
+   "tenantMem": {
+    "filter": "COMMUNE",
+    "status": "INACTIVE",
+    "relationType": "HIERARCHY",
+    "view": "tree"
+   },
+   "sections": [
+    "tenant"
+   ]
+  },
+  "catalogHydrate": {
+   "hyd": {
+    "url": "/settings/apps/catalog/all/-/100/1/-/list",
+    "status": "INACTIVE",
+    "view": {
+     "text": "Cây",
+     "cls": "inline-flex min-h-10 min-w-10 items-center justify-center px-1.5 py-0.5 text-[10px] border sm:min-h-0 sm:min-w-0 sm:h-8 bg-accent/10 border-accent/60 text-ink",
+     "tid": null,
+     "ariaSelected": null,
+     "ariaPressed": "true"
+    },
+    "filterPath": {
+     "text": "Danh sách",
+     "cls": "inline-flex min-h-10 min-w-10 items-center justify-center px-1.5 py-0.5 text-[10px] border sm:min-h-0 sm:min-w-0 sm:h-8 border-default hover:bg-surface-muted text-muted",
+     "tid": null,
+     "ariaSelected": null,
+     "ariaPressed": "false"
+    }
+   },
+   "hist": [
+    {
+     "kind": "replace",
+     "u": "/settings/apps/catalog"
+    },
+    {
+     "kind": "push",
+     "u": "/settings/apps/catalog"
+    }
+   ]
+  },
+  "doctplUrlFirst": {
+   "st": {
+    "url": "/settings/apps/document-template/templates?status=ACTIVE&scope=TENANT&module=custom",
+    "status": "ACTIVE",
+    "module": "custom",
+    "scopeTenant": {
+     "text": "Doanh nghiệp",
+     "cls": "inline-flex shrink-0 items-center gap-1.5 transition-colors cursor-pointer font-sans border px-2.5 py-1 text-xs min-h-[28px] max-sm:min-h-10 rounded-none bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 border-slate-900 dark:border-slate-100 font-bold shadow-xs",
+     "tid": "btn-filter-TENANT",
+     "ariaSelected": "true",
+     "ariaPressed": null
+    },
+    "scopeAll": {
+     "text": "Tất cả",
+     "cls": "inline-flex shrink-0 items-center gap-1.5 transition-colors cursor-pointer font-sans border px-2.5 py-1 text-xs min-h-[28px] max-sm:min-h-10 rounded-none bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white border-slate-300 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-700 font-medium",
+     "tid": "btn-filter-ALL",
+     "ariaSelected": "false",
+     "ariaPressed": null
+    }
+   },
+   "mem": {
+    "status": "ACTIVE",
+    "scope": "TENANT",
+    "module": "custom"
+   }
+  },
+  "doctplAfterEdits": {
+   "st": {
+    "url": "/settings/apps/document-template/templates?status=ARCHIVED&module=custom&page=0",
+    "scopeAll": {
+     "text": "Tất cả",
+     "cls": "inline-flex shrink-0 items-center gap-1.5 transition-colors cursor-pointer font-sans border px-2.5 py-1 text-xs min-h-[28px] max-sm:min-h-10 rounded-none bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 border-slate-900 dark:border-slate-100 font-bold shadow-xs",
+     "tid": "btn-filter-ALL",
+     "ariaSelected": "true",
+     "ariaPressed": null
+    }
+   },
+   "mem": {
+    "status": "ARCHIVED",
+    "module": "custom"
+   }
+  },
+  "doctplHydrate": {
+   "hyd": {
+    "url": "/settings/apps/document-template/templates?status=ARCHIVED&module=custom",
+    "status": "ARCHIVED",
+    "scopeAll": {
+     "text": "Tất cả",
+     "cls": "inline-flex shrink-0 items-center gap-1.5 transition-colors cursor-pointer font-sans border px-2.5 py-1 text-xs min-h-[28px] max-sm:min-h-10 rounded-none bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 border-slate-900 dark:border-slate-100 font-bold shadow-xs",
+     "tid": "btn-filter-ALL",
+     "ariaSelected": "true",
+     "ariaPressed": null
+    }
+   },
+   "hist": [
+    {
+     "kind": "replace",
+     "u": "/settings/apps/document-template/templates"
+    },
+    {
+     "kind": "replace",
+     "u": "/settings/apps/document-template/templates"
+    }
+   ]
+  },
+  "employeeHydrate": {
+   "st": {
+    "url": "/settings/apps/employee?tab=directory",
+    "tabDir": true
+   },
+   "hist": [
+    {
+     "kind": "replace",
+     "u": "/settings/apps/employee"
+    },
+    {
+     "kind": "replace",
+     "u": "/settings/apps/employee"
+    }
+   ]
+  },
+  "employeeHydrateFilters": {
+   "hyd": {
+    "url": "/settings/apps/employee?tab=list&status=ACTIVE&type=EMPLOYEE",
+    "status": "ACTIVE",
+    "type": "EMPLOYEE",
+    "listActive": true
+   },
+   "hist": [
+    {
+     "kind": "replace",
+     "u": "/settings/apps/employee"
+    },
+    {
+     "kind": "replace",
+     "u": "/settings/apps/employee"
+    }
+   ]
+  },
+  "employeeConsole": {
+   "consoleErrors": [],
+   "knownExpected": 9,
+   "pageErrors": [],
+   "badResponses": [
+    "404 /api/v1/employee/me",
+    "404 /api/v1/employee/me",
+    "404 /api/v1/employee/me",
+    "404 /api/v1/employee/me",
+    "404 /api/v1/employee/me",
+    "404 /api/v1/employee/me",
+    "404 /api/v1/employee/me",
+    "404 /api/v1/employee/me",
+    "404 /api/v1/employee/me"
+   ],
+   "failedRequests": []
+  },
+  "modulesEdits": {
+   "st": {
+    "url": "/settings/modules?status=ACTIVE&platform=desktop&size=50",
+    "status": "ACTIVE",
+    "platform": "desktop",
+    "size": "50"
+   },
+   "modulesMem": {
+    "status": "ACTIVE",
+    "platform": "desktop",
+    "size": 50
+   },
+   "sections": [
+    "modules"
+   ]
+  },
+  "modulesCols": {
+   "url": "/settings/modules?status=ACTIVE&platform=desktop&size=50&cols=module,status,platforms,actions&colOrder=status,module,platforms,actions",
+   "modules": {
+    "status": "ACTIVE",
+    "platform": "desktop",
+    "size": 50,
+    "visibleColumns": [
+     "status",
+     "module",
+     "platforms",
+     "actions"
+    ],
+    "columnOrder": [
+     "status",
+     "module",
+     "platforms",
+     "dependencies",
+     "dependents",
+     "order",
+     "updated",
+     "actions"
+    ]
+   }
+  },
+  "modulesHydrate": {
+   "hyd": {
+    "url": "/settings/modules?status=ACTIVE&platform=desktop&size=50&cols=status,module,platforms,actions&colOrder=status,module,platforms,dependencies,dependents,order,updated,actions",
+    "status": "ACTIVE",
+    "platform": "desktop",
+    "size": "50"
+   },
+   "hist": [
+    {
+     "kind": "replace",
+     "u": "/settings/modules"
+    },
+    {
+     "kind": "replace",
+     "u": "/settings/modules"
+    }
+   ]
+  },
+  "modulesCleared": {
+   "url": "/settings/modules?size=50&cols=status,module,platforms,actions&colOrder=status,module,platforms,dependencies,dependents,order,updated,actions",
+   "modules": {
+    "size": 50,
+    "visibleColumns": [
+     "status",
+     "module",
+     "platforms",
+     "actions"
+    ],
+    "columnOrder": [
+     "status",
+     "module",
+     "platforms",
+     "dependencies",
+     "dependents",
+     "order",
+     "updated",
+     "actions"
+    ]
+   }
+  },
+  "sampleEdits": {
+   "url": "/settings/sample-records/all/-/20/1/-/list",
+   "optVals": [
+    "20",
+    "50",
+    "100",
+    "200"
+   ],
+   "mem": {
+    "pageSize": 20
+   }
+  },
+  "sampleHydrate": {
+   "hyd": {
+    "url": "/settings/sample-records/all/-/20/1/-/list",
+    "size": "20"
+   },
+   "hist": [
+    {
+     "kind": "replace",
+     "u": "/settings/sample-records"
+    },
+    {
+     "kind": "replace",
+     "u": "/settings/sample-records/all/-/100/1/-/list"
+    }
+   ]
+  },
+  "reportDefaults": {
+   "url": "/settings/apps/inventory/reports?from=2026-12-01&to=2026-12-22",
+   "fromDisplay": "01/12/2026",
+   "toDisplay": "22/12/2026",
+   "fromIso": "2026-12-01",
+   "toIso": "2026-12-22",
+   "period": {
+    "from": "2026-12-01",
+    "to": "2026-12-22"
+   }
+  },
+  "reportEdits": {
+   "url": "/settings/apps/inventory/reports?from=2026-11-01&to=2026-11-15",
+   "fromDisplay": "01/11/2026",
+   "toDisplay": "15/11/2026",
+   "period": {
+    "from": "2026-11-01",
+    "to": "2026-11-15"
+   }
+  },
+  "reportHydrate": {
+   "hyd": {
+    "url": "/settings/apps/inventory/reports?from=2026-11-01&to=2026-11-15",
+    "from": "01/11/2026",
+    "to": "15/11/2026"
+   },
+   "hist": [
+    {
+     "kind": "replace",
+     "u": "/settings/apps/inventory/reports"
+    },
+    {
+     "kind": "replace",
+     "u": "/settings/apps/inventory/reports"
+    }
+   ]
+  },
+  "reportOneParam": {
+   "url": "/settings/apps/inventory/reports?report=xnt&from=2026-09-01",
+   "fromDisplay": "01/09/2026",
+   "toDisplay": "",
+   "period": {
+    "from": "2026-10-01",
+    "to": "2026-10-31"
+   }
+  }
+ },
+ "notes": [],
+ "shots": [
+  "evidence/followup5-2026-12-21/f07-p1-quickwins/1440x1000/01-attendance-root-hydration-actual-self.png",
+  "evidence/followup5-2026-12-21/f07-p1-quickwins/1440x1000/02-attendance-admin-timesheets-ty-ts-hydrated.png",
+  "evidence/followup5-2026-12-21/f07-p1-quickwins/1440x1000/03-attendance-kiosk-no-memory.png",
+  "evidence/followup5-2026-12-21/f07-p1-quickwins/1440x1000/04-catalog-filters-tree-memory.png",
+  "evidence/followup5-2026-12-21/f07-p1-quickwins/1440x1000/05-doctpl-templates-hydrated.png",
+  "evidence/followup5-2026-12-21/f07-p1-quickwins/1440x1000/06-employee-list-filters-hydrated.png",
+  "evidence/followup5-2026-12-21/f07-p1-quickwins/1440x1000/07-module-admin-filters-columns-memory.png",
+  "evidence/followup5-2026-12-21/f07-p1-quickwins/1440x1000/08-sample-records-pageSize-hydrated.png",
+  "evidence/followup5-2026-12-21/f07-p1-quickwins/1440x1000/09-inventory-xnt-period-hydrated.png"
+ ],
+ "notRun": [
+  "attendance mpy/mpm period memory: no my-timesheet period fixture for admin (API /api/v1/attendance/my-timesheets returns 0 items; V1–V4 403) — URL parse executed, period selection/memory roundtrip Not Run.",
+  "catalog system scope: tenant admin gets 403 PLATFORM_ACCESS_DENIED on /api/v1/catalog/system/types and the web host mounts only catalogScope=tenant (plugin-main routes); system-section memory separation not verifiable E2E (code read: catalogMemorySection() switches tenant/system section)."
+ ],
+ "catalogConsole": {
+  "net500Count": 3,
+  "net500Sample": [
+   {
+    "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "url": "/api/v1/catalog/types/COMMUNE/items?relation_type=HIERARCHY&status=INACTIVE&page=0&size=100",
+    "line": 0
+   },
+   {
+    "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "url": "/api/v1/catalog/types/COMMUNE/items?relation_type=HIERARCHY&status=INACTIVE&page=0&size=100",
+    "line": 0
+   }
+  ],
+  "otherErrors": [],
+  "pageErrors": []
+ },
+ "finishedAt": "2026-12-21T18:04:02.663Z",
+ "fail": [
+  "attendance.root_hydrates_requests_replace",
+  "attendance.after_kiosk_root_applies_remembered_tab",
+  "catalog.default_route_hydrates_filter_status_view_replace",
+  "catalog.console_clean"
+ ],
+ "passCount": 47,
+ "failCount": 4
+}

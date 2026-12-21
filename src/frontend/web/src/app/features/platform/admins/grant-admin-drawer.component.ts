@@ -11,6 +11,9 @@ import {
   SharpInputComponent,
   SharpSelectComponent,
   TranslatePipe
+,
+  FormActionsComponent,
+  FormGridComponent
 } from '@shared';
 import { PlatformService } from '../../../core/services/platform.service';
 
@@ -25,6 +28,9 @@ import { PlatformService } from '../../../core/services/platform.service';
     SharpSelectComponent,
     SharpButtonComponent,
     TranslatePipe
+  ,
+    FormActionsComponent,
+    FormGridComponent
   ],
   templateUrl: './grant-admin-drawer.component.html'
 })

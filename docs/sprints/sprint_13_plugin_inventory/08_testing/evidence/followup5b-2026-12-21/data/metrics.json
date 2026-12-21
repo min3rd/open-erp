@@ -1,0 +1,134 @@
+{
+ "at": "2026-12-21T20:06:11.145Z",
+ "source": "Số đo thực từ data/p0-main.json, smart-defaults-continue.json, home-scan-row.json, url-first-security.json, forbidden-branch.json, entry-legacy-apps.json, bug-807.json, bug-808.json, bug-806.json, bug-805.json, p1-quickwins.json, regression.json",
+ "warehouseSelectionAggregate": {
+  "baseline": {
+   "totalSelectionsAcrossS_F87_01_06": 9,
+   "repeatedSelectionsAfterFirst": 8
+  },
+  "measured8_11": {
+   "totalSelectionsAcrossS_F87_01_06": 1,
+   "repeatedSelectionsAfterFirst": 0,
+   "source": "p0-main.json selectionsTotal=1 (chỉ lần chọn A chủ đích đầu luồng); các check back/forward/reopen/logout-login/leave-return đều 0 selection"
+  },
+  "reduction": {
+   "total": "-88.9%",
+   "repeated": "-100%",
+   "target": ">= 80% lần chọn lặp lại",
+   "met": true
+  }
+ },
+ "items": {
+  "S-F87-01": {
+   "before": "6 thao tác, 2 lần chọn kho",
+   "after": "5 thao tác, 1 lần chọn kho; chu kỳ sau 0 lần chọn (prefill A + PURCHASE_IN)",
+   "result": "Pass",
+   "evidence": "p0-main.json selectA.*, quick_receipt.*, receipt_posted_real (PN-F34DB063 POSTED), S-F87-01.second_cycle_zero_selection_prefill_A"
+  },
+  "S-F87-02": {
+   "before": "+3 thao tác, +2 lần chọn kho",
+   "after": "Qua /apps/inventory bare, /apps/inventory/ và /apps/inventory/home: +1 thao tác, 0 lần chọn; URL ?warehouse=QA4-W1; history chỉ replace; 1 request overview A; Back về /account/detail; 0 loop; drawer prefill A. Lưu ý: /settings/apps/inventory (root settings, không phải /apps/inventory) còn lỗi riêng BUG-809 Medium",
+   "result": "Pass",
+   "evidence": "bug-803.json 22/22; entry-legacy-apps.json 22/22"
+  },
+  "S-F87-03": {
+   "before": "2 lần chọn kho",
+   "after": "0 lần chọn; key còn sau logout; UI logout/login giữ A",
+   "result": "Pass",
+   "evidence": "p0-main.json logout.key_retained_after_logout, logout_login_ui.same_user_keeps_A"
+  },
+  "S-F87-04": {
+   "before": "2 thao tác + 1 selection",
+   "after": "Mở \"Tạo phiếu mới cùng kho\": 1 click, 0 selection; form sạch prefill A + PURCHASE_IN; không tạo trùng; giữ list state; Hủy về list giữ A",
+   "result": "Pass",
+   "evidence": "p0-main.json create_next.*; smart-defaults-continue.json create_next.preserves_filter_sort_page_columns"
+  },
+  "S-F87-05": {
+   "before": "5 thao tác, 1 selection",
+   "after": "Từ chi tiết kho: 1 quick action click (script đếm 2 click gồm mở chi tiết + bấm nút), 0 selection; đúng màn + ?warehouse=A&drawer=create&kind=...; quyền V4/V2/V1 đúng",
+   "result": "Pass",
+   "evidence": "home-scan-row.json quick_actions.*, S-F87-05 (beforeClicks 5 -> afterClicks 2, afterSelections 0)"
+  },
+  "S-F87-06": {
+   "before": "2 thao tác, 1 selection",
+   "after": "1 click, 0 selection; /stock-card?sku=X&warehouse=A; row lot giữ kho A; row stock/drawer tạo nhập prefill SKU + kho A",
+   "result": "Pass",
+   "evidence": "home-scan-row.json row_sku.*, row_lot.*, row_stock.*, stock_drawer.*, S-F87-06 (beforeClicks 2 -> afterClicks 1)"
+  },
+  "S-F87-07": {
+   "before": "Chưa có bộ nhớ",
+   "after": "0 lần chọn lại; ALL lưu tường minh; URL không tự thêm warehouse=A; stock không warehouse_id; forget hoạt động",
+   "result": "Pass",
+   "evidence": "p0-main.json ALL.*, forget.*"
+  },
+  "S-F87-08": {
+   "before": "URL B thắng (không có bộ nhớ)",
+   "after": "B thắng, flashA:false, 1 request dữ liệu B, chỉ replace, memory=B, F5 giữ B",
+   "result": "Pass",
+   "evidence": "url-first-security.json deeplink.*"
+  },
+  "S-F87-09": {
+   "before": "Chưa có bộ nhớ",
+   "after": "403 INV_WAREHOUSE_FORBIDDEN -> retry đúng 1 lần ALL 200, 0 request kho cấm, không banner, key clear, URL sạch; deep link forbidden vẫn banner + reset; 0 app console.error",
+   "result": "Pass",
+   "evidence": "forbidden-branch.json 10/10; url-first-security.json url_invalid.*, url_forbidden.*"
+  },
+  "S-F87-10": {
+   "before": "Chưa có bộ nhớ",
+   "after": "User V1 cùng tenant sạch ngữ cảnh A, key riêng, key admin nguyên; NEG 0 key/0 bar, API 403; tenant giả không đọc; real T2 Not Run (1 tenant)",
+   "result": "Pass (một phần)",
+   "evidence": "url-first-security.json cross_user.*, cross_tenant.*, neg.*"
+  },
+  "S-F87-11": {
+   "before": "3 lần chọn UoM",
+   "measured": "3 lần chọn -> 1 lần chọn (PCS) + đổi BOX nhớ cho lần sau; -66.7%; 0 dữ liệu nhạy cảm; 0 console",
+   "result": "Pass",
+   "evidence": "smart-defaults-continue.json S-F87-11.* (beforeSelections 3 -> afterSelections 1, finalPrefill BOX)"
+  },
+  "S-F87-12": {
+   "before": "9 lần chọn",
+   "measured": "9 lần chọn -> 3 lần chọn (-66.7%) cho 3 kho; prefill PHYSICAL/NONE/branch context; không hợp lệ fallback im lặng; 0 dữ liệu nhạy cảm",
+   "result": "Pass",
+   "evidence": "smart-defaults-continue.json S-F87-12.* (beforeSelections 9 -> afterSelections 3)"
+  },
+  "S-F87-13": {
+   "before": "Mỗi màn 1-2 lần chọn lại/mất trạng thái",
+   "measured": "attendance root hydrate tab bằng replace 0 push/F5/kiosk không đọc-ghi memory/empty -> self/deep link thắng; catalog route mặc định hydrate URL COMMUNE+status+relation_type+view bằng replace 0 push trước khi tải dữ liệu lọc; doctpl/employee/modules/sample-records/reports đạt; mpy/mpm + catalog system Not Run",
+   "result": "Pass (Not Run 2 tiểu mục)",
+   "evidence": "bug-807.json 14/14; bug-808.json 10/10; p1-quickwins.json 51/51"
+  },
+  "S-F87-14": {
+   "before": "Chọn lại 2 ngày",
+   "measured": "0 lần chọn lại; default đầu tháng -> hôm nay ghi URL+memory; đổi kỳ ghi URL+memory; URL thiếu hydrate replace; deep link đủ 2 tham số thắng; 1 tham số không bù; khoảng ngày sai không lưu",
+   "result": "Pass",
+   "evidence": "p1-quickwins.json reports.* 7/7"
+  }
+ },
+ "checksTotals": {
+  "p0-main": "32/32",
+  "screens-v1": "3/3",
+  "bug-803/entry-legacy-apps": "22/22",
+  "bug-804": "9/9",
+  "bug-805": "7/7",
+  "bug-806": "21/21",
+  "bug-807": "14/14",
+  "bug-808": "10/10",
+  "bug-809 (new defect)": "8 Pass / 10 Fail",
+  "url-first-security": "22/22",
+  "forbidden-branch": "10/10",
+  "smart-defaults-continue": "18/18",
+  "home-scan-row": "21/21",
+  "mobile-dyad": "13/13",
+  "p1-quickwins": "51/51",
+  "regression": "25/25",
+  "all_pass_checks": 278
+ },
+ "notRun": [
+  "Real cross-tenant T2: chỉ 1 tenant qa-s22-demo; mô phỏng key tenant giả (không đọc)",
+  "Q-F87-04 đúng 1 kho được phép: fixture 55 kho active (59 sau additive)",
+  "attendance mpy/mpm: admin my-timesheets 0 bản ghi, V1–V4 403",
+  "catalog system scope: 403 PLATFORM_ACCESS_DENIED, host chỉ tenant mount",
+  "P2: organization/form/workflow URL state, in-app-notification, office-webapp, legacy localStorage keys, recent/presets, mobile Ionic native, server preference",
+  "Backend full suite: chỉ re-run catalog (4/4) trên PG/Redis thật; suite khác không re-run đợt này"
+ ]
+}

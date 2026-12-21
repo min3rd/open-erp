@@ -4,14 +4,20 @@ import { FormsModule } from '@angular/forms';
 import { AccountService } from '../../../core/services/account.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { environment } from '../../../../environments/environment';
-import { 
-  I18nService, 
-  TranslateDirective, 
+import {
+  I18nService,
+  TranslateDirective,
   TranslatePipe,
   SharpButtonComponent,
   SharpInputComponent,
+  SelectOption,
   UserProfileData,
   apiMessage
+,
+  FormActionsComponent,
+  FormFieldComponent,
+  FormGridComponent,
+  SharpSelectComponent
 } from '@shared';
 
 @Component({
@@ -24,6 +30,11 @@ import {
     TranslatePipe,
     SharpButtonComponent,
     SharpInputComponent
+  ,
+    FormActionsComponent,
+    FormFieldComponent,
+    FormGridComponent,
+    SharpSelectComponent
   ],
   templateUrl: './account-detail-tab.component.html'
 })
@@ -39,6 +50,16 @@ export class AccountDetailTabComponent implements OnInit {
   profileAvatarUrl = '';
   profileLanguage = 'vi';
   profileTimezone = 'Asia/Ho_Chi_Minh';
+
+  readonly languageOptions: SelectOption[] = [
+    { value: 'vi', labelKey: 'COMMON_LANG_VI', id: 'dashboard-account-detail-language-vi' },
+    { value: 'en', labelKey: 'COMMON_LANG_EN', id: 'dashboard-account-detail-language-en' }
+  ];
+
+  readonly timezoneOptions: SelectOption[] = [
+    { value: 'Asia/Ho_Chi_Minh', labelKey: 'ACCOUNT_TIMEZONE_OPTION_HCM', id: 'dashboard-account-detail-timezone-hcm' },
+    { value: 'UTC', labelKey: 'ACCOUNT_TIMEZONE_OPTION_UTC', id: 'dashboard-account-detail-timezone-utc' }
+  ];
 
   loadingProfileUpdate = signal<boolean>(false);
   profileSuccess = signal<string | null>(null);

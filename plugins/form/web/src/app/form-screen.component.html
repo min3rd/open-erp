@@ -1,33 +1,25 @@
 <section class="flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-surface-muted text-xs text-ink">
-  <!-- Workspace Header -->
-  <header class="border-b border-default bg-surface px-4 py-4 sm:px-6">
-    <div class="flex flex-wrap items-start justify-between gap-3">
-      <div class="min-w-0">
-        <div class="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted">
-          <app-icon [hostId]="'form-screen-icon-1'" name="file-text" size="sm" [decorative]="true" />
-          <span>{{ 'PLUGIN_FORM_WORKSPACE' | translate }}</span>
-        </div>
-        <div class="flex items-center gap-1.5">
-          <h1 class="mt-1 text-lg font-semibold tracking-tight text-ink">{{ 'PLUGIN_FORM_TITLE' | translate }}</h1>
-          <span class="inline-flex cursor-help text-muted hover:text-ink" [title]="'PLUGIN_FORM_SUBTITLE' | translate">
-            <app-icon [hostId]="'form-screen-icon-2'" name="help-circle" size="xs" [decorative]="true" />
-          </span>
-        </div>
-      </div>
-      <div class="flex flex-wrap items-center gap-2">
-        @if (canManage()) {
-          <app-sharp-button [buttonId]="'form-screen-btn-1'" size="sm" shape="sharp" (clicked)="openCreate()">
-            <span class="inline-flex items-center gap-1"><app-icon [hostId]="'form-screen-icon-3'" name="plus" size="sm" [decorative]="true" />{{ 'PLUGIN_FORM_NEW' | translate }}</span>
-          </app-sharp-button>
-        }
-        <app-sharp-button [buttonId]="'form-screen-btn-2'" variant="ghost" size="sm" shape="sharp" (clicked)="loadForms()">
-          <span class="inline-flex items-center gap-1"><app-icon [hostId]="'form-screen-icon-4'" name="refresh-cw" size="sm" [decorative]="true" />{{ 'COMMON_REFRESH' | translate }}</span>
+  <app-page-header
+    hostId="form-screen-header"
+    titleId="form-screen-title"
+    titleKey="PLUGIN_FORM_TITLE"
+    infoTooltipKey="PLUGIN_FORM_SUBTITLE"
+    infoTooltipId="form-screen-info"
+  >
+    <div page-header-actions class="flex flex-wrap items-center gap-1">
+      @if (canManage()) {
+        <app-sharp-button [buttonId]="'form-screen-btn-1'" size="sm" shape="sharp" (clicked)="openCreate()">
+          <span class="inline-flex items-center gap-1"><app-icon [hostId]="'form-screen-icon-3'" name="plus" size="sm" [decorative]="true" />{{ 'PLUGIN_FORM_NEW' | translate }}</span>
         </app-sharp-button>
-      </div>
+      }
+      <app-sharp-button [buttonId]="'form-screen-btn-2'" variant="ghost" size="sm" shape="sharp" (clicked)="loadForms()">
+        <span class="inline-flex items-center gap-1"><app-icon [hostId]="'form-screen-icon-4'" name="refresh-cw" size="sm" [decorative]="true" />{{ 'COMMON_REFRESH' | translate }}</span>
+      </app-sharp-button>
     </div>
+  </app-page-header>
 
-    <!-- 4-Card KPI Row -->
-    <div class="mt-3 grid grid-cols-2 gap-2 xl:grid-cols-4">
+  <div class="shrink-0 border-b border-default bg-surface px-2 py-2 sm:px-3">
+    <div class="grid grid-cols-2 gap-1.5 xl:grid-cols-4">
       <div class="border border-default bg-surface p-2.5" [title]="'PLUGIN_FORM_KPI_TOTAL_HINT' | translate">
         <div class="flex items-center justify-between gap-2 text-[10px] font-semibold uppercase tracking-wider text-muted">
           <span>{{ 'PLUGIN_FORM_KPI_TOTAL' | translate }}</span>
@@ -57,7 +49,7 @@
         <p class="mt-1 text-xl font-semibold leading-none text-accent">{{ selected() ? responses().length : intakeRate() }}</p>
       </div>
     </div>
-  </header>
+  </div>
 
   <!-- Navigation Tab Strip -->
   <nav class="flex gap-1 overflow-x-auto border-b border-default bg-surface px-3 sm:px-5" [attr.aria-label]="'PLUGIN_FORM_TITLE' | translate">
@@ -107,34 +99,45 @@
     @switch (tab()) {
       <!-- ============================ FORMS LIST ============================ -->
       @case ('forms') {
-        <div class="flex shrink-0 flex-wrap items-center justify-between gap-2 border border-default bg-surface p-2">
-          <div class="flex flex-wrap items-center gap-2">
-            <div class="w-64 max-w-full">
-              <app-sharp-input
-                [inputId]="'form-screen-inp-1'"
-                [ariaLabel]="'PLUGIN_FORM_SEARCH' | translate"
-                [placeholder]="'PLUGIN_FORM_SEARCH' | translate"
-                [value]="listSearch()"
-                (valueChange)="listSearch.set($event)"
-              />
-            </div>
-            <div class="w-44">
-              <app-sharp-select
-                [inputId]="'form-screen-sel-1'"
-                [ariaLabel]="'PLUGIN_FORM_STATUS' | translate"
-                [options]="statusOptions"
-                [value]="statusFilter()"
-                (valueChange)="statusFilter.set($event)"
-              />
-            </div>
+        <app-filter-toolbar hostId="form-screen-list-filters" columns="3">
+          <app-filter-field
+            fieldId="form-screen-list-filter-search-field"
+            labelKey="PLUGIN_FORM_SEARCH"
+            labelId="form-screen-list-filter-search-label"
+            forId="form-screen-inp-1"
+          >
+            <app-sharp-input
+              [inputId]="'form-screen-inp-1'"
+              type="search"
+              [placeholder]="'PLUGIN_FORM_SEARCH' | translate"
+              [value]="listSearch()"
+              [reserveErrorSpace]="false"
+              (valueChange)="listSearch.set($event)"
+            />
+          </app-filter-field>
+          <app-filter-field
+            fieldId="form-screen-list-filter-status-field"
+            labelKey="PLUGIN_FORM_STATUS"
+            labelId="form-screen-list-filter-status-label"
+            forId="form-screen-sel-1"
+          >
+            <app-sharp-select
+              [inputId]="'form-screen-sel-1'"
+              [options]="statusOptions"
+              [value]="statusFilter()"
+              [reserveErrorSpace]="false"
+              (valueChange)="statusFilter.set($event)"
+            />
+          </app-filter-field>
+          <div filter-actions>
             <app-sharp-button [buttonId]="'form-screen-btn-3'" size="sm" variant="ghost" [shape]="'sharp'" (clicked)="loadForms()">
               <span class="inline-flex items-center gap-1"><app-icon [hostId]="'form-screen-icon-12'" name="refresh-cw" [size]="'sm'" [decorative]="true" />{{ 'COMMON_REFRESH' | translate }}</span>
             </app-sharp-button>
+            <span class="self-center font-mono text-[10px] uppercase tracking-wider text-muted">
+              {{ filteredForms().length }} / {{ forms().length }}
+            </span>
           </div>
-          <span class="font-mono text-[10px] uppercase tracking-wider text-muted">
-            {{ filteredForms().length }} / {{ forms().length }}
-          </span>
-        </div>
+        </app-filter-toolbar>
 
         <app-table
           class="flex min-h-0 flex-1 flex-col"
@@ -199,9 +202,9 @@
       @case ('builder') {
         <div class="op-form-tab flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overflow-x-hidden">
           <!-- Top Studio Bar: Form Title, Structure Mode (Section/Page/Step), Grid Cols, Responsive Viewport & Save/Publish -->
-          <div class="flex shrink-0 flex-wrap items-end justify-between gap-2 border border-default bg-surface p-2">
-            <div class="flex flex-wrap items-end gap-2">
-              <div class="w-56">
+          <div class="flex shrink-0 flex-col gap-2 border border-default bg-surface p-2">
+            <app-form-grid gridId="form-screen-builder-config-grid" columns="4">
+              <div class="min-w-0">
                 <app-sharp-input
                   [inputId]="'form-screen-inp-2'"
                   [label]="'PLUGIN_FORM_FIELD_TITLE' | translate"
@@ -209,7 +212,7 @@
                   (valueChange)="onTitleChange($event)"
                 />
               </div>
-              <div class="w-40">
+              <div class="min-w-0">
                 <app-sharp-select
                   [inputId]="'form-screen-sel-2'"
                   [label]="'PLUGIN_FORM_LAYOUT_MODE' | translate"
@@ -218,7 +221,7 @@
                   (valueChange)="setStructureMode($event)"
                 />
               </div>
-              <div class="w-36">
+              <div class="min-w-0">
                 <app-sharp-select
                   [inputId]="'form-screen-sel-3'"
                   [label]="'PLUGIN_FORM_DESKTOP_COLS' | translate"
@@ -227,7 +230,7 @@
                   (valueChange)="setDefaultDesktopCols($event)"
                 />
               </div>
-              <div class="w-36">
+              <div class="min-w-0">
                 <app-sharp-select
                   [inputId]="'form-screen-sel-4'"
                   [label]="'PLUGIN_FORM_MOBILE_COLS' | translate"
@@ -236,6 +239,10 @@
                   (valueChange)="setDefaultMobileCols($event)"
                 />
               </div>
+            </app-form-grid>
+
+            <app-form-actions actionsId="form-screen-builder-actions" align="between">
+              <div class="flex min-w-0 flex-wrap items-center gap-1.5">
               <!-- Viewport Switcher (Desktop vs Mobile 390px Live Preview) -->
               <div class="inline-flex border border-default bg-surface-muted p-0.5">
                 <app-sharp-button
@@ -257,9 +264,6 @@
                   <span class="inline-flex items-center gap-1"><app-icon [hostId]="'form-screen-icon-15'" name="file-text" size="sm" [decorative]="true" />Mobile 390px</span>
                 </app-sharp-button>
               </div>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-1">
               <!-- Undo / Redo Actions (FEAT: Undo/Redo Engine) -->
               <div class="inline-flex border border-default bg-surface-muted p-0.5" [attr.aria-label]="'PLUGIN_FORM_UNDO' | translate">
                 <app-sharp-button
@@ -295,6 +299,8 @@
               <app-badge [badgeId]="'form-screen-badge-2'" [variant]="statusVariant(selected()?.publish_status)" [shape]="'sharp'">
                 {{ ('PLUGIN_FORM_STATUS_' + (selected()?.publish_status ?? 'DRAFT')) | translate }}
               </app-badge>
+              </div>
+              <div class="flex min-w-0 flex-wrap items-center gap-1.5">
               @if (dirty()) {
                 <app-badge [badgeId]="'form-screen-badge-3'" variant="warning" [shape]="'sharp'">{{ 'PLUGIN_FORM_UNSAVED' | translate }}</app-badge>
               }
@@ -314,7 +320,8 @@
                   </app-sharp-button>
                 }
               }
-            </div>
+              </div>
+            </app-form-actions>
           </div>
 
           <!-- 3-Column Visual Studio: [Left Palette & Outline] | [Center Live Preview Canvas] | [Right Property Inspector] -->
@@ -823,7 +830,7 @@
                                   }
                                   @case ('PASSWORD') {
                                     <div class="relative flex items-center">
-                                      <input type="password" value="••••••••" disabled class="w-full border border-default bg-surface px-2 py-1 text-xs text-ink/70" />
+                                      <app-sharp-input [inputId]="'form-screen-pv-' + group.groupId + '-' + entry.index + '-password'" type="password" value="••••••••" [disabled]="true" [ariaLabel]="entry.item.label || entry.item.ref || 'Password'" [reserveErrorSpace]="false" />
                                       <span class="absolute end-2 text-muted"><app-icon [hostId]="'form-screen-icon-' + group.groupId + '-' + entry.index + '-29'" name="eye" size="xs" [decorative]="true" /></span>
                                     </div>
                                   }
@@ -855,43 +862,43 @@
                                   }
                                   @case ('EMAIL') {
                                     <div class="relative flex items-center">
-                                      <input type="email" placeholder="name@company.com" disabled class="w-full border border-default bg-surface px-2 py-1 ps-6 text-xs" />
+                                      <app-sharp-input [inputId]="'form-screen-pv-' + group.groupId + '-' + entry.index + '-email'" type="email" [placeholder]="entry.item.placeholder || 'name@company.com'" [disabled]="true" [ariaLabel]="entry.item.label || entry.item.ref || 'Email'" [reserveErrorSpace]="false" />
                                       <span class="absolute start-1.5 text-muted"><app-icon [hostId]="'form-screen-icon-' + group.groupId + '-' + entry.index + '-30'" name="mail" size="xs" [decorative]="true" /></span>
                                     </div>
                                   }
                                   @case ('PHONE') {
                                     <div class="relative flex items-center">
-                                      <input type="tel" placeholder="(+84) 901-234-567" disabled class="w-full border border-default bg-surface px-2 py-1 ps-6 text-xs" />
+                                      <app-sharp-input [inputId]="'form-screen-pv-' + group.groupId + '-' + entry.index + '-phone'" type="tel" [placeholder]="entry.item.placeholder || '(+84) 901-234-567'" [disabled]="true" [ariaLabel]="entry.item.label || entry.item.ref || 'Phone'" [reserveErrorSpace]="false" />
                                       <span class="absolute start-1.5 text-muted"><app-icon [hostId]="'form-screen-icon-' + group.groupId + '-' + entry.index + '-31'" name="phone" size="xs" [decorative]="true" /></span>
                                     </div>
                                   }
                                   @case ('URL') {
                                     <div class="relative flex items-center">
-                                      <input type="url" placeholder="https://..." disabled class="w-full border border-default bg-surface px-2 py-1 ps-6 text-xs" />
+                                      <app-sharp-input [inputId]="'form-screen-pv-' + group.groupId + '-' + entry.index + '-url'" type="url" [placeholder]="entry.item.placeholder || 'https://...'" [disabled]="true" [ariaLabel]="entry.item.label || entry.item.ref || 'URL'" [reserveErrorSpace]="false" />
                                       <span class="absolute start-1.5 text-muted"><app-icon [hostId]="'form-screen-icon-' + group.groupId + '-' + entry.index + '-32'" name="link" size="xs" [decorative]="true" /></span>
                                     </div>
                                   }
                                   @case ('CURRENCY') {
                                     <div class="relative flex items-center">
-                                      <input type="text" placeholder="0" disabled class="w-full border border-default bg-surface px-2 py-1 pe-12 text-end font-mono text-xs" />
+                                      <app-sharp-input [inputId]="'form-screen-pv-' + group.groupId + '-' + entry.index + '-currency'" type="text" placeholder="0" [disabled]="true" [ariaLabel]="entry.item.label || entry.item.ref || 'Amount'" [reserveErrorSpace]="false" />
                                       <span class="absolute end-2 font-mono text-[10px] font-bold text-accent">{{ entry.item.currency_symbol || entry.item.currency_code || '₫' }}</span>
                                     </div>
                                   }
                                   @case ('TIME') {
                                     <div class="relative flex items-center">
-                                      <input type="time" disabled class="w-full border border-default bg-surface px-2 py-1 ps-6 text-xs" />
+                                      <app-sharp-input [inputId]="'form-screen-pv-' + group.groupId + '-' + entry.index + '-time'" type="time" [disabled]="true" [ariaLabel]="entry.item.label || entry.item.ref || 'Time'" [reserveErrorSpace]="false" />
                                       <span class="absolute start-1.5 text-muted"><app-icon [hostId]="'form-screen-icon-' + group.groupId + '-' + entry.index + '-33'" name="clock" size="xs" [decorative]="true" /></span>
                                     </div>
                                   }
                                   @case ('DATE_RANGE') {
-                                    <div class="grid grid-cols-2 gap-1.5">
+                                    <app-form-grid gridId="form-screen-grid-1" columns="2">
                                       <div class="relative flex items-center">
-                                        <input type="date" disabled class="w-full border border-default bg-surface px-1.5 py-1 text-[11px]" />
+                                        <app-date-field [inputId]="'form-screen-pv-' + group.groupId + '-' + entry.index + '-date-from'" [disabled]="true" [reserveErrorSpace]="false" />
                                       </div>
                                       <div class="relative flex items-center">
-                                        <input type="date" disabled class="w-full border border-default bg-surface px-1.5 py-1 text-[11px]" />
+                                        <app-date-field [inputId]="'form-screen-pv-' + group.groupId + '-' + entry.index + '-date-to'" [disabled]="true" [reserveErrorSpace]="false" />
                                       </div>
-                                    </div>
+                                    </app-form-grid>
                                   }
                                   @case ('COLOR') {
                                     <div class="flex items-center gap-2">
@@ -942,20 +949,20 @@
                                     </div>
                                   }
                                   @case ('ADDRESS') {
-                                    <div class="grid grid-cols-3 gap-1.5 pt-0.5">
+                                    <app-form-grid gridId="form-screen-grid-2" columns="3" class="pt-0.5">
                                       <div class="border border-default bg-surface px-1.5 py-1 text-[10px] text-muted">▾ {{ 'PLUGIN_FORM_ADDRESS_PROVINCE' | translate }}</div>
                                       <div class="border border-default bg-surface px-1.5 py-1 text-[10px] text-muted">▾ {{ 'PLUGIN_FORM_ADDRESS_DISTRICT' | translate }}</div>
                                       <div class="border border-default bg-surface px-1.5 py-1 text-[10px] text-muted">▾ {{ 'PLUGIN_FORM_ADDRESS_WARD' | translate }}</div>
                                       <div class="col-span-3 border border-default bg-surface px-2 py-1 text-[10px] text-muted">
                                         {{ 'PLUGIN_FORM_ADDRESS_STREET' | translate }}
                                       </div>
-                                    </div>
+                                    </app-form-grid>
                                   }
                                   @case ('STATIC_TEXT') {
                                     <div class="py-1">
                                       @switch (entry.item.static_text_type) {
                                         @case ('H1') {
-                                          <h1 class="text-lg font-bold text-ink border-b border-default pb-1">{{ entry.item.label || entry.item.content }}</h1>
+                                          <h2 class="text-lg font-bold text-ink border-b border-default pb-1">{{ entry.item.label || entry.item.content }}</h2>
                                         }
                                         @case ('H2') {
                                           <h2 class="text-sm font-semibold text-ink border-b border-default pb-0.5">{{ entry.item.label || entry.item.content }}</h2>
@@ -1083,7 +1090,7 @@
                       [value]="item.description ?? ''"
                       (valueChange)="updateItem({ description: $event })"
                     />
-                    <div class="grid grid-cols-2 gap-2 border-t border-default pt-2">
+                    <app-form-grid gridId="form-screen-grid-3" columns="2" class="border-t border-default pt-2">
                       <app-sharp-select
                         [inputId]="'form-screen-sel-6'"
                         [label]="'PLUGIN_FORM_DESKTOP_COLS' | translate"
@@ -1098,7 +1105,7 @@
                         [value]="numText(item.mobile_columns ?? layoutConfig().mobile_columns ?? 1)"
                         (valueChange)="updateItem({ mobile_columns: $any(+$event) })"
                       />
-                    </div>
+                    </app-form-grid>
                   } @else {
                     <!-- Field Question Inspector -->
                     <app-sharp-input
@@ -1109,41 +1116,36 @@
                       (valueChange)="updateItem({ label: $event })"
                     />
 
-                    <div>
-                      <div class="flex items-end gap-1">
-                        <div class="min-w-0 flex-1">
-                          <app-sharp-input
-                            [inputId]="'form-screen-inp-6'"
-                            [label]="'PLUGIN_FORM_REF' | translate"
-                            [hint]="'PLUGIN_FORM_REF_HINT' | translate"
-                            [value]="item.ref ?? ''"
-                            [required]="true"
-                            (valueChange)="updateItem({ ref: sanitizeRef($event) })"
-                          />
-                        </div>
-                        <app-sharp-button [buttonId]="'form-screen-btn-19'" size="sm" variant="outline" [shape]="'sharp'" (clicked)="autoGenerateRefFromLabel()">
-                          {{ 'PLUGIN_FORM_AUTO_REF' | translate }}
-                        </app-sharp-button>
-                      </div>
-                    </div>
+                    <app-input-group hostId="form-screen-ref-group">
+                      <app-sharp-input
+                        class="min-w-0 flex-1"
+                        [inputId]="'form-screen-inp-6'"
+                        [label]="'PLUGIN_FORM_REF' | translate"
+                        [hint]="'PLUGIN_FORM_REF_HINT' | translate"
+                        [value]="item.ref ?? ''"
+                        [required]="true"
+                        (valueChange)="updateItem({ ref: sanitizeRef($event) })"
+                      />
+                      <app-sharp-button input-group-action [buttonId]="'form-screen-btn-19'" size="sm" variant="outline" [shape]="'sharp'" (clicked)="autoGenerateRefFromLabel()">
+                        {{ 'PLUGIN_FORM_AUTO_REF' | translate }}
+                      </app-sharp-button>
+                    </app-input-group>
 
-                    <div class="grid grid-cols-2 gap-2">
+                    <app-form-grid gridId="form-screen-grid-4" columns="2">
                       <app-sharp-input
                         [inputId]="'form-screen-inp-7'"
                         [label]="'PLUGIN_FORM_PLACEHOLDER' | translate"
                         [value]="item.placeholder ?? ''"
                         (valueChange)="updateItem({ placeholder: $event })"
                       />
-                      <div class="flex items-end pb-1.5">
-                        <app-sharp-toggle
-                          [buttonId]="'form-screen-tgl-1'"
-                          [checked]="!!item.required"
-                          [ariaLabel]="'PLUGIN_FORM_REQUIRED' | translate"
-                          (checkedChange)="updateItem({ required: $event })"
-                        />
-                        <span class="ms-2 text-[11px] font-medium">{{ 'PLUGIN_FORM_REQUIRED' | translate }}</span>
-                      </div>
-                    </div>
+                      <app-sharp-toggle
+                        [buttonId]="'form-screen-tgl-1'"
+                        [label]="'PLUGIN_FORM_REQUIRED' | translate"
+                        [checked]="!!item.required"
+                        [ariaLabel]="'PLUGIN_FORM_REQUIRED' | translate"
+                        (checkedChange)="updateItem({ required: $event })"
+                      />
+                    </app-form-grid>
 
                     <app-sharp-textarea
                       [inputId]="'form-screen-txt-3'"
@@ -1158,7 +1160,7 @@
                       <h3 class="text-[10px] font-semibold uppercase tracking-wider text-muted">
                         {{ 'PLUGIN_FORM_LAYOUT_RESPONSIVE_SECTION' | translate }}
                       </h3>
-                      <div class="grid grid-cols-2 gap-2">
+                      <app-form-grid gridId="form-screen-grid-5" columns="2">
                         <app-sharp-select
                           [inputId]="'form-screen-sel-8'"
                           [label]="'PLUGIN_FORM_FIELD_COL_SPAN' | translate"
@@ -1180,27 +1182,21 @@
                           [value]="numText(item.mobile_span ?? 1)"
                           (valueChange)="updateItem({ mobile_span: $any(+$event) })"
                         />
-                        <div class="flex flex-col justify-end gap-1.5 pb-1">
-                          <div class="flex items-center">
-                            <app-sharp-toggle
-                              [buttonId]="'form-screen-tgl-2'"
-                              [checked]="!!item.row_break"
-                              [ariaLabel]="'PLUGIN_FORM_ROW_BREAK' | translate"
-                              (checkedChange)="updateItem({ row_break: $event })"
-                            />
-                            <span class="ms-2 text-[11px]">{{ 'PLUGIN_FORM_ROW_BREAK' | translate }}</span>
-                          </div>
-                          <div class="flex items-center">
-                            <app-sharp-toggle
-                              [buttonId]="'form-screen-tgl-3'"
-                              [checked]="!!item.hide_on_mobile"
-                              [ariaLabel]="'PLUGIN_FORM_HIDE_ON_MOBILE' | translate"
-                              (checkedChange)="updateItem({ hide_on_mobile: $event })"
-                            />
-                            <span class="ms-2 text-[11px]">{{ 'PLUGIN_FORM_HIDE_ON_MOBILE' | translate }}</span>
-                          </div>
-                        </div>
-                      </div>
+                        <app-sharp-toggle
+                          [buttonId]="'form-screen-tgl-2'"
+                          [label]="'PLUGIN_FORM_ROW_BREAK' | translate"
+                          [checked]="!!item.row_break"
+                          [ariaLabel]="'PLUGIN_FORM_ROW_BREAK' | translate"
+                          (checkedChange)="updateItem({ row_break: $event })"
+                        />
+                        <app-sharp-toggle
+                          [buttonId]="'form-screen-tgl-3'"
+                          [label]="'PLUGIN_FORM_HIDE_ON_MOBILE' | translate"
+                          [checked]="!!item.hide_on_mobile"
+                          [ariaLabel]="'PLUGIN_FORM_HIDE_ON_MOBILE' | translate"
+                          (checkedChange)="updateItem({ hide_on_mobile: $event })"
+                        />
+                      </app-form-grid>
                     </div>
 
                     <!-- Searchable Entity Registry Mapping Picker (No Raw Strings) -->
@@ -1251,7 +1247,7 @@
                           <div class="space-y-1.5">
                             @for (option of item.options ?? []; track $index) {
                               <div class="space-y-1.5 border border-default bg-surface-muted/40 p-2">
-                                <div class="grid grid-cols-[1fr_1fr_auto] items-end gap-1.5">
+                                <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-start gap-1.5">
                                   <app-sharp-input
                                     [inputId]="'form-screen-inp-' + $index + '-8'"
                                     [label]="'PLUGIN_FORM_OPTION_LABEL' | translate"
@@ -1264,11 +1260,13 @@
                                     [value]="option.value"
                                     (valueChange)="updateOption($index, { value: $event })"
                                   />
-                                  <app-sharp-button [buttonId]="'form-screen-btn-' + $index + '-21'" size="sm" variant="ghost" [shape]="'sharp'" (clicked)="removeOption($index)">
-                                    <app-icon [hostId]="'form-screen-icon-' + $index + '-38'" name="trash-2" [size]="'sm'" [decorative]="true" />
-                                  </app-sharp-button>
+                                  <div class="flex min-w-0 flex-col sm:pt-5 sm:[&_button]:min-h-0 sm:[&_button]:h-8 [&_button]:min-h-10">
+                                    <app-sharp-button [buttonId]="'form-screen-btn-' + $index + '-21'" size="sm" variant="ghost" [shape]="'sharp'" (clicked)="removeOption($index)">
+                                      <app-icon [hostId]="'form-screen-icon-' + $index + '-38'" name="trash-2" [size]="'sm'" [decorative]="true" />
+                                    </app-sharp-button>
+                                  </div>
                                 </div>
-                                <div class="grid grid-cols-2 gap-1.5">
+                                <app-form-grid gridId="form-screen-grid-6" columns="2">
                                   <app-sharp-select
                                     [inputId]="'form-screen-sel-' + $index + '-14'"
                                     [label]="'PLUGIN_FORM_LOGIC_ACTION' | translate"
@@ -1285,7 +1283,7 @@
                                       (valueChange)="updateOptionGoto($index, $event)"
                                     />
                                   }
-                                </div>
+                                </app-form-grid>
                               </div>
                             }
                           </div>
@@ -1334,7 +1332,7 @@
                               placeholder="https://api.example.com/items hoặc /api/v1/..."
                               (valueChange)="updateItem({ api_url: $event })"
                             />
-                            <div class="grid grid-cols-2 gap-1.5">
+                            <app-form-grid gridId="form-screen-grid-7" columns="2">
                               <app-sharp-select
                                 [inputId]="'form-screen-sel-18'"
                                 [label]="'PLUGIN_FORM_API_METHOD' | translate"
@@ -1349,8 +1347,8 @@
                                 placeholder="data.items"
                                 (valueChange)="updateItem({ api_items_path: $event })"
                               />
-                            </div>
-                            <div class="grid grid-cols-2 gap-1.5">
+                            </app-form-grid>
+                            <app-form-grid gridId="form-screen-grid-8" columns="2">
                               <app-sharp-input
                                 [inputId]="'form-screen-inp-12'"
                                 [label]="'PLUGIN_FORM_API_VALUE_KEY' | translate"
@@ -1365,7 +1363,7 @@
                                 placeholder="name"
                                 (valueChange)="updateItem({ api_label_key: $event })"
                               />
-                            </div>
+                            </app-form-grid>
                             <div class="pt-1">
                               <app-sharp-button [buttonId]="'form-screen-btn-23'" size="sm" variant="outline" [shape]="'sharp'" [loading]="isFetching(item.ref)" (clicked)="testFetchOptions(item)">
                                 <span class="inline-flex items-center gap-1"><app-icon [hostId]="'form-screen-icon-40'" name="refresh-cw" size="sm" [decorative]="true" />{{ 'PLUGIN_FORM_TEST_FETCH' | translate }}</span>
@@ -1382,7 +1380,7 @@
                     }
 
                     @if (item.type === 'MATRIX') {
-                      <div class="grid grid-cols-2 gap-2 border-t border-default pt-2">
+                      <app-form-grid gridId="form-screen-grid-9" columns="2" class="border-t border-default pt-2">
                         <app-sharp-textarea
                           [inputId]="'form-screen-txt-4'"
                           [label]="'PLUGIN_FORM_MATRIX_ROWS' | translate"
@@ -1397,7 +1395,7 @@
                           [value]="(item.columns ?? []).join('\n')"
                           (valueChange)="updateListField('columns', $event)"
                         />
-                      </div>
+                      </app-form-grid>
                     }
 
                     @if (item.type === 'GRID') {
@@ -1421,7 +1419,7 @@
                           <span class="text-[10px] font-semibold uppercase tracking-wider text-muted">
                             {{ 'PLUGIN_FORM_GRID_SETTINGS' | translate }}
                           </span>
-                          <div class="grid grid-cols-3 gap-2">
+                          <app-form-grid gridId="form-screen-grid-10" columns="3">
                             <app-sharp-input
                               [inputId]="'form-screen-inp-14'"
                               [label]="'PLUGIN_FORM_GRID_DEFAULT_ROWS' | translate"
@@ -1443,8 +1441,8 @@
                               [value]="numText(item.max_rows ?? 50)"
                               (valueChange)="updateItem({ max_rows: numVal($event, 50) })"
                             />
-                          </div>
-                          <div class="grid grid-cols-2 gap-2 pt-1 border-t border-default/50">
+                          </app-form-grid>
+                          <app-form-grid gridId="form-screen-grid-11" columns="2" class="pt-1 border-t border-default/50">
                             <div class="flex items-center">
                               <app-sharp-toggle
                                 [buttonId]="'form-screen-tgl-4'"
@@ -1463,7 +1461,7 @@
                               />
                               <span class="ms-1.5 text-[10px]">{{ 'PLUGIN_FORM_GRID_ALLOW_DELETE_ROW' | translate }}</span>
                             </div>
-                          </div>
+                          </app-form-grid>
                         </div>
 
                         <div class="space-y-2">
@@ -1489,7 +1487,7 @@
                                 </button>
                               </div>
 
-                              <div class="grid grid-cols-2 gap-2">
+                              <app-form-grid gridId="form-screen-grid-12" columns="2">
                                 <app-sharp-input
                                   [inputId]="'form-screen-inp-' + col.key + '-17'"
                                   [label]="'PLUGIN_FORM_GRID_COLUMN_KEY' | translate"
@@ -1529,7 +1527,7 @@
                                   [value]="col.summary || 'NONE'"
                                   (valueChange)="updateGridColumnSummary(item, cIdx, $event)"
                                 />
-                              </div>
+                              </app-form-grid>
 
                               <div class="flex items-center pt-1">
                                 <app-sharp-toggle
@@ -1609,7 +1607,7 @@
                                         placeholder="https://api.example.com/items"
                                         (valueChange)="updateGridColumn(item, cIdx, { api_url: $event })"
                                       />
-                                      <div class="grid grid-cols-2 gap-1.5">
+                                      <app-form-grid gridId="form-screen-grid-13" columns="2">
                                         <app-sharp-select
                                           [inputId]="'form-screen-sel-' + col.key + '-24'"
                                           [label]="'PLUGIN_FORM_API_METHOD' | translate"
@@ -1624,8 +1622,8 @@
                                           placeholder="data.items"
                                           (valueChange)="updateGridColumn(item, cIdx, { api_items_path: $event })"
                                         />
-                                      </div>
-                                      <div class="grid grid-cols-2 gap-1.5">
+                                      </app-form-grid>
+                                      <app-form-grid gridId="form-screen-grid-14" columns="2">
                                         <app-sharp-input
                                           [inputId]="'form-screen-inp-' + col.key + '-24'"
                                           [label]="'PLUGIN_FORM_API_VALUE_KEY' | translate"
@@ -1640,7 +1638,7 @@
                                           placeholder="name"
                                           (valueChange)="updateGridColumn(item, cIdx, { api_label_key: $event })"
                                         />
-                                      </div>
+                                      </app-form-grid>
                                       <app-sharp-select
                                         [inputId]="'form-screen-sel-' + col.key + '-25'"
                                         [label]="'PLUGIN_FORM_GRID_COLUMN_DEPENDS_ON' | translate"
@@ -1706,7 +1704,7 @@
                     }
 
                     @if (item.type === 'FILE_UPLOAD') {
-                      <div class="grid grid-cols-2 gap-2 border-t border-default pt-2">
+                      <app-form-grid gridId="form-screen-grid-15" columns="2" class="border-t border-default pt-2">
                         <app-sharp-input
                           [inputId]="'form-screen-inp-27'"
                           [label]="'PLUGIN_FORM_FILE_MAX_FILES' | translate"
@@ -1721,7 +1719,7 @@
                           [value]="numText(item.file_limits?.max_size_mb ?? 10)"
                           (valueChange)="updateFileLimit('max_size_mb', $event)"
                         />
-                      </div>
+                      </app-form-grid>
                     }
 
                     @if (item.type === 'RATING') {
@@ -1768,7 +1766,7 @@
                     }
 
                     @if (item.type === 'CURRENCY') {
-                      <div class="grid grid-cols-2 gap-2 border-t border-default pt-2">
+                      <app-form-grid gridId="form-screen-grid-16" columns="2" class="border-t border-default pt-2">
                         <app-sharp-select
                           [inputId]="'form-screen-sel-28'"
                           [label]="'PLUGIN_FORM_CURRENCY_CODE' | translate"
@@ -1782,11 +1780,11 @@
                           [value]="item.currency_symbol || '₫'"
                           (valueChange)="updateItem({ currency_symbol: $event })"
                         />
-                      </div>
+                      </app-form-grid>
                     }
 
                     @if (item.type === 'SLIDER') {
-                      <div class="grid grid-cols-3 gap-2 border-t border-default pt-2">
+                      <app-form-grid gridId="form-screen-grid-17" columns="3" class="border-t border-default pt-2">
                         <app-sharp-input
                           [inputId]="'form-screen-inp-31'"
                           [label]="'PLUGIN_FORM_SLIDER_MIN' | translate"
@@ -1808,11 +1806,11 @@
                           [value]="numText(item.step_value ?? 1)"
                           (valueChange)="updateItem({ step_value: numVal($event, 1) })"
                         />
-                      </div>
+                      </app-form-grid>
                     }
 
                     @if (item.type === 'IMAGE_UPLOAD') {
-                      <div class="grid grid-cols-2 gap-2 border-t border-default pt-2">
+                      <app-form-grid gridId="form-screen-grid-18" columns="2" class="border-t border-default pt-2">
                         <app-sharp-input
                           [inputId]="'form-screen-inp-34'"
                           [label]="'PLUGIN_FORM_FILE_MAX_FILES' | translate"
@@ -1827,7 +1825,7 @@
                           [value]="numText(item.file_limits?.max_size_mb ?? 5)"
                           (valueChange)="updateFileLimit('max_size_mb', $event)"
                         />
-                      </div>
+                      </app-form-grid>
                     }
 
                     @if (item.type === 'REPEATER') {
@@ -1843,7 +1841,7 @@
                         <div class="space-y-1.5">
                           @for (field of item.repeater_fields ?? []; track field.key; let rIdx = $index) {
                             <div class="border border-default bg-surface-muted/30 p-2 space-y-1.5">
-                              <div class="grid grid-cols-[1fr_1fr_auto] items-end gap-1.5">
+                              <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-start gap-1.5">
                                 <app-sharp-input
                                   [inputId]="'form-screen-inp-' + field.key + '-36'"
                                   [label]="'PLUGIN_FORM_LABEL' | translate"
@@ -1856,9 +1854,11 @@
                                   [value]="field.key || ''"
                                   (valueChange)="updateRepeaterField(item, rIdx, { key: sanitizeRef($event) })"
                                 />
-                                <app-sharp-button [buttonId]="'form-screen-btn-' + field.key + '-28'" size="sm" variant="ghost" [shape]="'sharp'" (clicked)="removeRepeaterField(item, rIdx)">
-                                  <app-icon [hostId]="'form-screen-icon-' + field.key + '-45'" name="trash-2" size="sm" [decorative]="true" />
-                                </app-sharp-button>
+                                <div class="flex min-w-0 flex-col sm:pt-5 sm:[&_button]:min-h-0 sm:[&_button]:h-8 [&_button]:min-h-10">
+                                  <app-sharp-button [buttonId]="'form-screen-btn-' + field.key + '-28'" size="sm" variant="ghost" [shape]="'sharp'" (clicked)="removeRepeaterField(item, rIdx)">
+                                    <app-icon [hostId]="'form-screen-icon-' + field.key + '-45'" name="trash-2" size="sm" [decorative]="true" />
+                                  </app-sharp-button>
+                                </div>
                               </div>
                             </div>
                           }
@@ -2144,7 +2144,7 @@
     [zIndex]="60"
     (close)="closeFormDrawer()"
   >
-    <div class="space-y-3 p-4">
+    <app-form-grid gridId="form-screen-meta-form" columns="1" class="p-3">
       <app-sharp-input
         [inputId]="'form-screen-inp-39'"
         [label]="'PLUGIN_FORM_FIELD_TITLE' | translate"
@@ -2168,14 +2168,16 @@
         [value]="draft().description"
         (valueChange)="patchDraft({ description: $event })"
       />
-    </div>
-    <div drawer-footer class="flex items-center gap-2">
+    </app-form-grid>
+    <div drawer-footer>
+      <app-form-actions actionsId="form-screen-meta-actions">
       <app-sharp-button [buttonId]="'form-screen-btn-33'" size="sm" variant="outline" [shape]="'sharp'" (clicked)="closeFormDrawer()">
         {{ 'COMMON_CANCEL' | translate }}
       </app-sharp-button>
       <app-sharp-button [buttonId]="'form-screen-btn-34'" size="sm" variant="primary" [shape]="'sharp'" [loading]="busy()" (clicked)="saveMeta()">
         {{ 'COMMON_SAVE' | translate }}
       </app-sharp-button>
+      </app-form-actions>
     </div>
   </app-drawer>
 
@@ -2188,7 +2190,7 @@
     [zIndex]="70"
     (close)="publishOpen.set(false)"
   >
-    <div class="space-y-3 p-4">
+    <app-form-grid gridId="form-screen-publish-form" columns="1" class="p-3">
       <p class="text-[11px] text-muted">{{ 'PLUGIN_FORM_PUBLISH_HINT' | translate }}</p>
       <app-sharp-select
         [inputId]="'form-screen-sel-29'"
@@ -2217,14 +2219,16 @@
           <code class="font-mono">/public/forms/{{ selected()?.slug }}</code>
         </div>
       }
-    </div>
-    <div drawer-footer class="flex items-center gap-2">
+    </app-form-grid>
+    <div drawer-footer>
+      <app-form-actions actionsId="form-screen-publish-actions">
       <app-sharp-button [buttonId]="'form-screen-btn-35'" size="sm" variant="outline" [shape]="'sharp'" (clicked)="publishOpen.set(false)">
         {{ 'COMMON_CANCEL' | translate }}
       </app-sharp-button>
       <app-sharp-button [buttonId]="'form-screen-btn-36'" size="sm" variant="primary" [shape]="'sharp'" [loading]="busy()" (clicked)="confirmPublish()">
         {{ 'PLUGIN_FORM_PUBLISH' | translate }}
       </app-sharp-button>
+      </app-form-actions>
     </div>
   </app-drawer>
 
@@ -2419,7 +2423,7 @@
                   }
                   @case ('PASSWORD') {
                     <div class="relative flex items-center">
-                      <input type="password" value="••••••••" disabled class="w-full border border-default bg-surface px-2 py-1 text-xs text-ink/70" />
+                      <app-sharp-input [inputId]="'form-screen-drw-pv-' + group.groupId + '-' + entry.index + '-password'" type="password" value="••••••••" [disabled]="true" [ariaLabel]="entry.item.label || entry.item.ref || 'Password'" [reserveErrorSpace]="false" />
                       <span class="absolute end-2 text-muted"><app-icon [hostId]="'form-screen-icon-' + group.groupId + '-' + entry.index + '-52'" name="eye" size="xs" [decorative]="true" /></span>
                     </div>
                   }
@@ -2451,43 +2455,43 @@
                   }
                   @case ('EMAIL') {
                     <div class="relative flex items-center">
-                      <input type="email" placeholder="name@company.com" disabled class="w-full border border-default bg-surface px-2 py-1 ps-6 text-xs" />
+                      <app-sharp-input [inputId]="'form-screen-drw-pv-' + group.groupId + '-' + entry.index + '-email'" type="email" [placeholder]="entry.item.placeholder || 'name@company.com'" [disabled]="true" [ariaLabel]="entry.item.label || entry.item.ref || 'Email'" [reserveErrorSpace]="false" />
                       <span class="absolute start-1.5 text-muted"><app-icon [hostId]="'form-screen-icon-' + group.groupId + '-' + entry.index + '-53'" name="mail" size="xs" [decorative]="true" /></span>
                     </div>
                   }
                   @case ('PHONE') {
                     <div class="relative flex items-center">
-                      <input type="tel" placeholder="(+84) 901-234-567" disabled class="w-full border border-default bg-surface px-2 py-1 ps-6 text-xs" />
+                      <app-sharp-input [inputId]="'form-screen-drw-pv-' + group.groupId + '-' + entry.index + '-phone'" type="tel" [placeholder]="entry.item.placeholder || '(+84) 901-234-567'" [disabled]="true" [ariaLabel]="entry.item.label || entry.item.ref || 'Phone'" [reserveErrorSpace]="false" />
                       <span class="absolute start-1.5 text-muted"><app-icon [hostId]="'form-screen-icon-' + group.groupId + '-' + entry.index + '-54'" name="phone" size="xs" [decorative]="true" /></span>
                     </div>
                   }
                   @case ('URL') {
                     <div class="relative flex items-center">
-                      <input type="url" placeholder="https://..." disabled class="w-full border border-default bg-surface px-2 py-1 ps-6 text-xs" />
+                      <app-sharp-input [inputId]="'form-screen-drw-pv-' + group.groupId + '-' + entry.index + '-url'" type="url" [placeholder]="entry.item.placeholder || 'https://...'" [disabled]="true" [ariaLabel]="entry.item.label || entry.item.ref || 'URL'" [reserveErrorSpace]="false" />
                       <span class="absolute start-1.5 text-muted"><app-icon [hostId]="'form-screen-icon-' + group.groupId + '-' + entry.index + '-55'" name="link" size="xs" [decorative]="true" /></span>
                     </div>
                   }
                   @case ('CURRENCY') {
                     <div class="relative flex items-center">
-                      <input type="text" placeholder="0" disabled class="w-full border border-default bg-surface px-2 py-1 pe-12 text-end font-mono text-xs" />
+                      <app-sharp-input [inputId]="'form-screen-drw-pv-' + group.groupId + '-' + entry.index + '-currency'" type="text" placeholder="0" [disabled]="true" [ariaLabel]="entry.item.label || entry.item.ref || 'Amount'" [reserveErrorSpace]="false" />
                       <span class="absolute end-2 font-mono text-[10px] font-bold text-accent">{{ entry.item.currency_symbol || entry.item.currency_code || '₫' }}</span>
                     </div>
                   }
                   @case ('TIME') {
                     <div class="relative flex items-center">
-                      <input type="time" disabled class="w-full border border-default bg-surface px-2 py-1 ps-6 text-xs" />
+                      <app-sharp-input [inputId]="'form-screen-drw-pv-' + group.groupId + '-' + entry.index + '-time'" type="time" [disabled]="true" [ariaLabel]="entry.item.label || entry.item.ref || 'Time'" [reserveErrorSpace]="false" />
                       <span class="absolute start-1.5 text-muted"><app-icon [hostId]="'form-screen-icon-' + group.groupId + '-' + entry.index + '-56'" name="clock" size="xs" [decorative]="true" /></span>
                     </div>
                   }
                   @case ('DATE_RANGE') {
-                    <div class="grid grid-cols-2 gap-1.5">
+                    <app-form-grid gridId="form-screen-grid-19" columns="2">
                       <div class="relative flex items-center">
-                        <input type="date" disabled class="w-full border border-default bg-surface px-1.5 py-1 text-[11px]" />
+                        <app-date-field [inputId]="'form-screen-drw-pv-' + group.groupId + '-' + entry.index + '-date-from'" [disabled]="true" [reserveErrorSpace]="false" />
                       </div>
                       <div class="relative flex items-center">
-                        <input type="date" disabled class="w-full border border-default bg-surface px-1.5 py-1 text-[11px]" />
+                        <app-date-field [inputId]="'form-screen-drw-pv-' + group.groupId + '-' + entry.index + '-date-to'" [disabled]="true" [reserveErrorSpace]="false" />
                       </div>
-                    </div>
+                    </app-form-grid>
                   }
                   @case ('COLOR') {
                     <div class="flex items-center gap-2">
@@ -2538,20 +2542,20 @@
                     </div>
                   }
                   @case ('ADDRESS') {
-                    <div class="grid grid-cols-3 gap-1.5 pt-0.5">
+                    <app-form-grid gridId="form-screen-grid-20" columns="3" class="pt-0.5">
                       <div class="border border-default bg-surface px-1.5 py-1 text-[10px] text-muted">▾ {{ 'PLUGIN_FORM_ADDRESS_PROVINCE' | translate }}</div>
                       <div class="border border-default bg-surface px-1.5 py-1 text-[10px] text-muted">▾ {{ 'PLUGIN_FORM_ADDRESS_DISTRICT' | translate }}</div>
                       <div class="border border-default bg-surface px-1.5 py-1 text-[10px] text-muted">▾ {{ 'PLUGIN_FORM_ADDRESS_WARD' | translate }}</div>
                       <div class="col-span-3 border border-default bg-surface px-2 py-1 text-[10px] text-muted">
                         {{ 'PLUGIN_FORM_ADDRESS_STREET' | translate }}
                       </div>
-                    </div>
+                    </app-form-grid>
                   }
                   @case ('STATIC_TEXT') {
                     <div class="py-1">
                       @switch (entry.item.static_text_type) {
                         @case ('H1') {
-                          <h1 class="text-lg font-bold text-ink border-b border-default pb-1">{{ entry.item.label || entry.item.content }}</h1>
+                          <h2 class="text-lg font-bold text-ink border-b border-default pb-1">{{ entry.item.label || entry.item.content }}</h2>
                         }
                         @case ('H2') {
                           <h2 class="text-sm font-semibold text-ink border-b border-default pb-0.5">{{ entry.item.label || entry.item.content }}</h2>
@@ -2622,10 +2626,12 @@
         </div>
       }
     </div>
-    <div drawer-footer class="flex items-center">
-      <app-sharp-button [buttonId]="'form-screen-btn-37'" size="sm" variant="outline" [shape]="'sharp'" (clicked)="previewOpen.set(false)">
-        {{ 'COMMON_CLOSE' | translate }}
-      </app-sharp-button>
+    <div drawer-footer>
+      <app-form-actions actionsId="form-screen-preview-actions" align="start">
+        <app-sharp-button [buttonId]="'form-screen-btn-37'" size="sm" variant="outline" [shape]="'sharp'" (clicked)="previewOpen.set(false)">
+          {{ 'COMMON_CLOSE' | translate }}
+        </app-sharp-button>
+      </app-form-actions>
     </div>
   </app-drawer>
 </section>

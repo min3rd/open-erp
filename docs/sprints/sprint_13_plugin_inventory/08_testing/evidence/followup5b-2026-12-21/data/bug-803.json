@@ -1,0 +1,1022 @@
+{
+ "startedAt": "2026-12-21T19:39:32.064Z",
+ "checks": {
+  "bare_A.final_url_home_with_warehouse_A_chip_picker_A": {
+   "ok": true,
+   "detail": {
+    "url": "/settings/apps/inventory/home?warehouse=QA4-W1",
+    "hlen": 5,
+    "chip": "QA4-W1 - Kho QA4 W1 (NONE)",
+    "picker": "QA4-W1"
+   }
+  },
+  "bare_A.hydrate_replace_no_push_history_plus1": {
+   "ok": true,
+   "detail": {
+    "hist": [
+     {
+      "kind": "replace",
+      "u": "/apps/inventory"
+     },
+     {
+      "kind": "replace",
+      "u": "/settings/apps/inventory/home"
+     }
+    ],
+    "before": 4,
+    "after": 5
+   }
+  },
+  "bare_A.single_overview_scoped_A": {
+   "ok": true,
+   "detail": [
+    "/api/v1/inventory/workspace/overview?warehouse_id=5adefac1-616e-446a-a1c1-b241165a9f0a"
+   ]
+  },
+  "bare_A.back_returns_account_detail_no_loop": {
+   "ok": true,
+   "detail": [
+    {
+     "url": "/account/detail",
+     "hlen": 5,
+     "inInventory": false
+    },
+    {
+     "url": "/settings/apps/inventory/home?warehouse=QA4-W1",
+     "hlen": 5,
+     "inInventory": true
+    }
+   ]
+  },
+  "bare_A.console_clean": {
+   "ok": true,
+   "detail": {
+    "consoleErrors": [],
+    "knownExpected": 0,
+    "pageErrors": [],
+    "badResponses": [],
+    "failedRequests": []
+   }
+  },
+  "bare_ALL.no_param_chip_all_replace_single_overview_back": {
+   "ok": true,
+   "detail": {
+    "target": "/apps/inventory",
+    "memory": "ALL",
+    "leave": {
+     "url": "/account/detail",
+     "hlen": 3
+    },
+    "arrived": {
+     "url": "/settings/apps/inventory/home",
+     "hlen": 4,
+     "chip": "Tất cả kho",
+     "picker": ""
+    },
+    "hist": [
+     {
+      "kind": "replace",
+      "u": "/apps/inventory"
+     }
+    ],
+    "histPush": 0,
+    "histReplace": 1,
+    "overviewCount": 1,
+    "overview": [
+     "/api/v1/inventory/workspace/overview"
+    ],
+    "backs": [
+     {
+      "url": "/account/detail",
+      "hlen": 4,
+      "inInventory": false
+     }
+    ],
+    "clean": {
+     "consoleErrors": [],
+     "knownExpected": 0,
+     "pageErrors": [],
+     "badResponses": [],
+     "failedRequests": []
+    }
+   }
+  },
+  "bare_ALL.console_clean": {
+   "ok": true,
+   "detail": {
+    "consoleErrors": [],
+    "knownExpected": 0,
+    "pageErrors": [],
+    "badResponses": [],
+    "failedRequests": []
+   }
+  },
+  "bare_none.home_no_param_chip_all_replace_single_overview_back": {
+   "ok": true,
+   "detail": {
+    "target": "/apps/inventory",
+    "memory": "none",
+    "leave": {
+     "url": "/account/detail",
+     "hlen": 2
+    },
+    "arrived": {
+     "url": "/settings/apps/inventory/home",
+     "hlen": 3,
+     "chip": "Tất cả kho",
+     "picker": ""
+    },
+    "hist": [
+     {
+      "kind": "replace",
+      "u": "/apps/inventory"
+     }
+    ],
+    "histPush": 0,
+    "histReplace": 1,
+    "overviewCount": 1,
+    "overview": [
+     "/api/v1/inventory/workspace/overview"
+    ],
+    "backs": [
+     {
+      "url": "/account/detail",
+      "hlen": 3,
+      "inInventory": false
+     }
+    ],
+    "clean": {
+     "consoleErrors": [],
+     "knownExpected": 0,
+     "pageErrors": [],
+     "badResponses": [],
+     "failedRequests": []
+    }
+   }
+  },
+  "bare_none.console_clean": {
+   "ok": true,
+   "detail": {
+    "consoleErrors": [],
+    "knownExpected": 0,
+    "pageErrors": [],
+    "badResponses": [],
+    "failedRequests": []
+   }
+  },
+  "slash_A.final_url_home_with_warehouse_A_chip_picker_A": {
+   "ok": true,
+   "detail": {
+    "url": "/settings/apps/inventory/home?warehouse=QA4-W1",
+    "hlen": 5,
+    "chip": "QA4-W1 - Kho QA4 W1 (NONE)",
+    "picker": "QA4-W1"
+   }
+  },
+  "slash_A.hydrate_replace_no_push_history_plus1": {
+   "ok": true,
+   "detail": {
+    "hist": [
+     {
+      "kind": "replace",
+      "u": "/apps/inventory/"
+     },
+     {
+      "kind": "replace",
+      "u": "/settings/apps/inventory/home"
+     }
+    ],
+    "before": 4,
+    "after": 5
+   }
+  },
+  "slash_A.single_overview_scoped_A": {
+   "ok": true,
+   "detail": [
+    "/api/v1/inventory/workspace/overview?warehouse_id=5adefac1-616e-446a-a1c1-b241165a9f0a"
+   ]
+  },
+  "slash_A.back_returns_account_detail_no_loop": {
+   "ok": true,
+   "detail": [
+    {
+     "url": "/account/detail",
+     "hlen": 5,
+     "inInventory": false
+    },
+    {
+     "url": "/settings/apps/inventory/home?warehouse=QA4-W1",
+     "hlen": 5,
+     "inInventory": true
+    }
+   ]
+  },
+  "slash_A.console_clean": {
+   "ok": true,
+   "detail": {
+    "consoleErrors": [],
+    "knownExpected": 0,
+    "pageErrors": [],
+    "badResponses": [],
+    "failedRequests": []
+   }
+  },
+  "slash_ALL.no_param_chip_all_replace_single_overview_back": {
+   "ok": true,
+   "detail": {
+    "target": "/apps/inventory/",
+    "memory": "ALL",
+    "leave": {
+     "url": "/account/detail",
+     "hlen": 3
+    },
+    "arrived": {
+     "url": "/settings/apps/inventory/home",
+     "hlen": 4,
+     "chip": "Tất cả kho",
+     "picker": ""
+    },
+    "hist": [
+     {
+      "kind": "replace",
+      "u": "/apps/inventory/"
+     }
+    ],
+    "histPush": 0,
+    "histReplace": 1,
+    "overviewCount": 1,
+    "overview": [
+     "/api/v1/inventory/workspace/overview"
+    ],
+    "backs": [
+     {
+      "url": "/account/detail",
+      "hlen": 4,
+      "inInventory": false
+     }
+    ],
+    "clean": {
+     "consoleErrors": [],
+     "knownExpected": 0,
+     "pageErrors": [],
+     "badResponses": [],
+     "failedRequests": []
+    }
+   }
+  },
+  "slash_ALL.console_clean": {
+   "ok": true,
+   "detail": {
+    "consoleErrors": [],
+    "knownExpected": 0,
+    "pageErrors": [],
+    "badResponses": [],
+    "failedRequests": []
+   }
+  },
+  "slash_none.home_no_param_chip_all_replace_single_overview_back": {
+   "ok": true,
+   "detail": {
+    "target": "/apps/inventory/",
+    "memory": "none",
+    "leave": {
+     "url": "/account/detail",
+     "hlen": 2
+    },
+    "arrived": {
+     "url": "/settings/apps/inventory/home",
+     "hlen": 3,
+     "chip": "Tất cả kho",
+     "picker": ""
+    },
+    "hist": [
+     {
+      "kind": "replace",
+      "u": "/apps/inventory/"
+     }
+    ],
+    "histPush": 0,
+    "histReplace": 1,
+    "overviewCount": 1,
+    "overview": [
+     "/api/v1/inventory/workspace/overview"
+    ],
+    "backs": [
+     {
+      "url": "/account/detail",
+      "hlen": 3,
+      "inInventory": false
+     }
+    ],
+    "clean": {
+     "consoleErrors": [],
+     "knownExpected": 0,
+     "pageErrors": [],
+     "badResponses": [],
+     "failedRequests": []
+    }
+   }
+  },
+  "slash_none.console_clean": {
+   "ok": true,
+   "detail": {
+    "consoleErrors": [],
+    "knownExpected": 0,
+    "pageErrors": [],
+    "badResponses": [],
+    "failedRequests": []
+   }
+  },
+  "control_home.A.url_replace_single_overview_back": {
+   "ok": true,
+   "detail": {
+    "target": "/apps/inventory/home",
+    "memory": "A",
+    "leave": {
+     "url": "/account/detail",
+     "hlen": 4
+    },
+    "arrived": {
+     "url": "/settings/apps/inventory/home?warehouse=QA4-W1",
+     "hlen": 5,
+     "chip": "QA4-W1 - Kho QA4 W1 (NONE)",
+     "picker": "QA4-W1"
+    },
+    "hist": [
+     {
+      "kind": "replace",
+      "u": "/apps/inventory/home"
+     },
+     {
+      "kind": "replace",
+      "u": "/settings/apps/inventory/home"
+     }
+    ],
+    "histPush": 0,
+    "histReplace": 2,
+    "overviewCount": 1,
+    "overview": [
+     "/api/v1/inventory/workspace/overview?warehouse_id=5adefac1-616e-446a-a1c1-b241165a9f0a"
+    ],
+    "backs": [
+     {
+      "url": "/account/detail",
+      "hlen": 5,
+      "inInventory": false
+     }
+    ],
+    "clean": {
+     "consoleErrors": [],
+     "knownExpected": 0,
+     "pageErrors": [],
+     "badResponses": [],
+     "failedRequests": []
+    }
+   }
+  },
+  "control_home.console_clean": {
+   "ok": true,
+   "detail": {
+    "consoleErrors": [],
+    "knownExpected": 0,
+    "pageErrors": [],
+    "badResponses": [],
+    "failedRequests": []
+   }
+  },
+  "bare_A.drawer_prefill_A": {
+   "ok": true,
+   "detail": {
+    "url": "/settings/apps/inventory/receipts?warehouse=QA4-W1&drawer=create&kind=receipt",
+    "wh": "QA4-W1",
+    "type": "PURCHASE_IN"
+   }
+  },
+  "bare_A_1366.state_ok_console_clean": {
+   "ok": true,
+   "detail": {
+    "st": {
+     "url": "/settings/apps/inventory/home?warehouse=QA4-W1",
+     "chip": "QA4-W1 - Kho QA4 W1 (NONE)"
+    },
+    "clean": {
+     "consoleErrors": [],
+     "knownExpected": 0,
+     "pageErrors": [],
+     "badResponses": [],
+     "failedRequests": []
+    }
+   }
+  }
+ },
+ "cases": {
+  "bare_A_shot_collision": "followup5-2026-12-21/f02-url-first-history/1440x1000/04-legacy-apps-inventory-home-control-after-back.png",
+  "bare_A": {
+   "target": "/apps/inventory",
+   "memory": "A",
+   "leave": {
+    "url": "/account/detail",
+    "hlen": 4
+   },
+   "arrived": {
+    "url": "/settings/apps/inventory/home?warehouse=QA4-W1",
+    "hlen": 5,
+    "chip": "QA4-W1 - Kho QA4 W1 (NONE)",
+    "picker": "QA4-W1"
+   },
+   "hist": [
+    {
+     "kind": "replace",
+     "u": "/apps/inventory"
+    },
+    {
+     "kind": "replace",
+     "u": "/settings/apps/inventory/home"
+    }
+   ],
+   "histPush": 0,
+   "histReplace": 2,
+   "overviewCount": 1,
+   "overview": [
+    "/api/v1/inventory/workspace/overview?warehouse_id=5adefac1-616e-446a-a1c1-b241165a9f0a"
+   ],
+   "backs": [
+    {
+     "url": "/account/detail",
+     "hlen": 5,
+     "inInventory": false
+    },
+    {
+     "url": "/settings/apps/inventory/home?warehouse=QA4-W1",
+     "hlen": 5,
+     "inInventory": true
+    }
+   ],
+   "clean": {
+    "consoleErrors": [],
+    "knownExpected": 0,
+    "pageErrors": [],
+    "badResponses": [],
+    "failedRequests": []
+   }
+  },
+  "bare_ALL": {
+   "target": "/apps/inventory",
+   "memory": "ALL",
+   "leave": {
+    "url": "/account/detail",
+    "hlen": 3
+   },
+   "arrived": {
+    "url": "/settings/apps/inventory/home",
+    "hlen": 4,
+    "chip": "Tất cả kho",
+    "picker": ""
+   },
+   "hist": [
+    {
+     "kind": "replace",
+     "u": "/apps/inventory"
+    }
+   ],
+   "histPush": 0,
+   "histReplace": 1,
+   "overviewCount": 1,
+   "overview": [
+    "/api/v1/inventory/workspace/overview"
+   ],
+   "backs": [
+    {
+     "url": "/account/detail",
+     "hlen": 4,
+     "inInventory": false
+    }
+   ],
+   "clean": {
+    "consoleErrors": [],
+    "knownExpected": 0,
+    "pageErrors": [],
+    "badResponses": [],
+    "failedRequests": []
+   }
+  },
+  "bare_none": {
+   "target": "/apps/inventory",
+   "memory": "none",
+   "leave": {
+    "url": "/account/detail",
+    "hlen": 2
+   },
+   "arrived": {
+    "url": "/settings/apps/inventory/home",
+    "hlen": 3,
+    "chip": "Tất cả kho",
+    "picker": ""
+   },
+   "hist": [
+    {
+     "kind": "replace",
+     "u": "/apps/inventory"
+    }
+   ],
+   "histPush": 0,
+   "histReplace": 1,
+   "overviewCount": 1,
+   "overview": [
+    "/api/v1/inventory/workspace/overview"
+   ],
+   "backs": [
+    {
+     "url": "/account/detail",
+     "hlen": 3,
+     "inInventory": false
+    }
+   ],
+   "clean": {
+    "consoleErrors": [],
+    "knownExpected": 0,
+    "pageErrors": [],
+    "badResponses": [],
+    "failedRequests": []
+   }
+  },
+  "slash_A": {
+   "target": "/apps/inventory/",
+   "memory": "A",
+   "leave": {
+    "url": "/account/detail",
+    "hlen": 4
+   },
+   "arrived": {
+    "url": "/settings/apps/inventory/home?warehouse=QA4-W1",
+    "hlen": 5,
+    "chip": "QA4-W1 - Kho QA4 W1 (NONE)",
+    "picker": "QA4-W1"
+   },
+   "hist": [
+    {
+     "kind": "replace",
+     "u": "/apps/inventory/"
+    },
+    {
+     "kind": "replace",
+     "u": "/settings/apps/inventory/home"
+    }
+   ],
+   "histPush": 0,
+   "histReplace": 2,
+   "overviewCount": 1,
+   "overview": [
+    "/api/v1/inventory/workspace/overview?warehouse_id=5adefac1-616e-446a-a1c1-b241165a9f0a"
+   ],
+   "backs": [
+    {
+     "url": "/account/detail",
+     "hlen": 5,
+     "inInventory": false
+    },
+    {
+     "url": "/settings/apps/inventory/home?warehouse=QA4-W1",
+     "hlen": 5,
+     "inInventory": true
+    }
+   ],
+   "clean": {
+    "consoleErrors": [],
+    "knownExpected": 0,
+    "pageErrors": [],
+    "badResponses": [],
+    "failedRequests": []
+   }
+  },
+  "slash_ALL": {
+   "target": "/apps/inventory/",
+   "memory": "ALL",
+   "leave": {
+    "url": "/account/detail",
+    "hlen": 3
+   },
+   "arrived": {
+    "url": "/settings/apps/inventory/home",
+    "hlen": 4,
+    "chip": "Tất cả kho",
+    "picker": ""
+   },
+   "hist": [
+    {
+     "kind": "replace",
+     "u": "/apps/inventory/"
+    }
+   ],
+   "histPush": 0,
+   "histReplace": 1,
+   "overviewCount": 1,
+   "overview": [
+    "/api/v1/inventory/workspace/overview"
+   ],
+   "backs": [
+    {
+     "url": "/account/detail",
+     "hlen": 4,
+     "inInventory": false
+    }
+   ],
+   "clean": {
+    "consoleErrors": [],
+    "knownExpected": 0,
+    "pageErrors": [],
+    "badResponses": [],
+    "failedRequests": []
+   }
+  },
+  "slash_none": {
+   "target": "/apps/inventory/",
+   "memory": "none",
+   "leave": {
+    "url": "/account/detail",
+    "hlen": 2
+   },
+   "arrived": {
+    "url": "/settings/apps/inventory/home",
+    "hlen": 3,
+    "chip": "Tất cả kho",
+    "picker": ""
+   },
+   "hist": [
+    {
+     "kind": "replace",
+     "u": "/apps/inventory/"
+    }
+   ],
+   "histPush": 0,
+   "histReplace": 1,
+   "overviewCount": 1,
+   "overview": [
+    "/api/v1/inventory/workspace/overview"
+   ],
+   "backs": [
+    {
+     "url": "/account/detail",
+     "hlen": 3,
+     "inInventory": false
+    }
+   ],
+   "clean": {
+    "consoleErrors": [],
+    "knownExpected": 0,
+    "pageErrors": [],
+    "badResponses": [],
+    "failedRequests": []
+   }
+  },
+  "home_A_control": {
+   "target": "/apps/inventory/home",
+   "memory": "A",
+   "leave": {
+    "url": "/account/detail",
+    "hlen": 4
+   },
+   "arrived": {
+    "url": "/settings/apps/inventory/home?warehouse=QA4-W1",
+    "hlen": 5,
+    "chip": "QA4-W1 - Kho QA4 W1 (NONE)",
+    "picker": "QA4-W1"
+   },
+   "hist": [
+    {
+     "kind": "replace",
+     "u": "/apps/inventory/home"
+    },
+    {
+     "kind": "replace",
+     "u": "/settings/apps/inventory/home"
+    }
+   ],
+   "histPush": 0,
+   "histReplace": 2,
+   "overviewCount": 1,
+   "overview": [
+    "/api/v1/inventory/workspace/overview?warehouse_id=5adefac1-616e-446a-a1c1-b241165a9f0a"
+   ],
+   "backs": [
+    {
+     "url": "/account/detail",
+     "hlen": 5,
+     "inInventory": false
+    }
+   ],
+   "clean": {
+    "consoleErrors": [],
+    "knownExpected": 0,
+    "pageErrors": [],
+    "badResponses": [],
+    "failedRequests": []
+   }
+  },
+  "drawer_prefill": {
+   "url": "/settings/apps/inventory/receipts?warehouse=QA4-W1&drawer=create&kind=receipt",
+   "wh": "QA4-W1",
+   "type": "PURCHASE_IN"
+  },
+  "bare_ALL_1366": {
+   "url": "/settings/apps/inventory/home",
+   "chip": "Tất cả kho"
+  },
+  "settings_root_A": {
+   "target": "/settings/apps/inventory",
+   "memory": "A",
+   "leave": {
+    "url": "/account/detail",
+    "hlen": 4
+   },
+   "arrived": {
+    "url": "/settings/apps/inventory/home?warehouse=QA4-W1",
+    "hlen": 6,
+    "chip": "QA4-W1 - Kho QA4 W1 (NONE)",
+    "picker": "QA4-W1"
+   },
+   "hist": [
+    {
+     "kind": "replace",
+     "u": "/settings/apps/inventory"
+    },
+    {
+     "kind": "push",
+     "u": "/settings/apps/inventory"
+    },
+    {
+     "kind": "replace",
+     "u": "/settings/apps/inventory/home"
+    }
+   ],
+   "histPush": 1,
+   "histReplace": 2,
+   "overviewCount": 2,
+   "overview": [
+    "/api/v1/inventory/workspace/overview?warehouse_id=5adefac1-616e-446a-a1c1-b241165a9f0a",
+    "/api/v1/inventory/workspace/overview?warehouse_id=5adefac1-616e-446a-a1c1-b241165a9f0a"
+   ],
+   "backs": [
+    {
+     "url": "/settings/apps/inventory/home?warehouse=QA4-W1",
+     "hlen": 6,
+     "inInventory": true
+    }
+   ],
+   "clean": {
+    "consoleErrors": [],
+    "knownExpected": 0,
+    "pageErrors": [],
+    "badResponses": [],
+    "failedRequests": []
+   }
+  },
+  "settings_root_ALL": {
+   "target": "/settings/apps/inventory",
+   "memory": "ALL",
+   "leave": {
+    "url": "/account/detail",
+    "hlen": 3
+   },
+   "arrived": {
+    "url": "/settings/apps/inventory/home",
+    "hlen": 5,
+    "chip": "Tất cả kho",
+    "picker": ""
+   },
+   "hist": [
+    {
+     "kind": "replace",
+     "u": "/settings/apps/inventory"
+    },
+    {
+     "kind": "push",
+     "u": "/settings/apps/inventory"
+    }
+   ],
+   "histPush": 1,
+   "histReplace": 1,
+   "overviewCount": 2,
+   "overview": [
+    "/api/v1/inventory/workspace/overview",
+    "/api/v1/inventory/workspace/overview"
+   ],
+   "backs": [
+    {
+     "url": "/settings/apps/inventory/home",
+     "hlen": 5,
+     "inInventory": true
+    }
+   ],
+   "clean": {
+    "consoleErrors": [],
+    "knownExpected": 0,
+    "pageErrors": [],
+    "badResponses": [],
+    "failedRequests": []
+   }
+  },
+  "settings_root_none": {
+   "target": "/settings/apps/inventory",
+   "memory": "none",
+   "leave": {
+    "url": "/account/detail",
+    "hlen": 2
+   },
+   "arrived": {
+    "url": "/settings/apps/inventory/home",
+    "hlen": 4,
+    "chip": "Tất cả kho",
+    "picker": ""
+   },
+   "hist": [
+    {
+     "kind": "replace",
+     "u": "/settings/apps/inventory"
+    },
+    {
+     "kind": "push",
+     "u": "/settings/apps/inventory"
+    }
+   ],
+   "histPush": 1,
+   "histReplace": 1,
+   "overviewCount": 2,
+   "overview": [
+    "/api/v1/inventory/workspace/overview",
+    "/api/v1/inventory/workspace/overview"
+   ],
+   "backs": [
+    {
+     "url": "/settings/apps/inventory/home",
+     "hlen": 4,
+     "inInventory": true
+    }
+   ],
+   "clean": {
+    "consoleErrors": [],
+    "knownExpected": 0,
+    "pageErrors": [],
+    "badResponses": [],
+    "failedRequests": []
+   }
+  },
+  "settings_root_slash_A": {
+   "target": "/settings/apps/inventory/",
+   "memory": "A",
+   "leave": {
+    "url": "/account/detail",
+    "hlen": 4
+   },
+   "arrived": {
+    "url": "/settings/apps/inventory/home?warehouse=QA4-W1",
+    "hlen": 6,
+    "chip": "QA4-W1 - Kho QA4 W1 (NONE)",
+    "picker": "QA4-W1"
+   },
+   "hist": [
+    {
+     "kind": "replace",
+     "u": "/settings/apps/inventory/"
+    },
+    {
+     "kind": "push",
+     "u": "/settings/apps/inventory"
+    },
+    {
+     "kind": "replace",
+     "u": "/settings/apps/inventory/home"
+    }
+   ],
+   "histPush": 1,
+   "histReplace": 2,
+   "overviewCount": 2,
+   "overview": [
+    "/api/v1/inventory/workspace/overview?warehouse_id=5adefac1-616e-446a-a1c1-b241165a9f0a",
+    "/api/v1/inventory/workspace/overview?warehouse_id=5adefac1-616e-446a-a1c1-b241165a9f0a"
+   ],
+   "backs": [
+    {
+     "url": "/settings/apps/inventory/home?warehouse=QA4-W1",
+     "hlen": 6,
+     "inInventory": true
+    }
+   ],
+   "clean": {
+    "consoleErrors": [],
+    "knownExpected": 0,
+    "pageErrors": [],
+    "badResponses": [],
+    "failedRequests": []
+   }
+  },
+  "settings_root_slash_ALL": {
+   "target": "/settings/apps/inventory/",
+   "memory": "ALL",
+   "leave": {
+    "url": "/account/detail",
+    "hlen": 3
+   },
+   "arrived": {
+    "url": "/settings/apps/inventory/home",
+    "hlen": 5,
+    "chip": "Tất cả kho",
+    "picker": ""
+   },
+   "hist": [
+    {
+     "kind": "replace",
+     "u": "/settings/apps/inventory/"
+    },
+    {
+     "kind": "push",
+     "u": "/settings/apps/inventory"
+    }
+   ],
+   "histPush": 1,
+   "histReplace": 1,
+   "overviewCount": 2,
+   "overview": [
+    "/api/v1/inventory/workspace/overview",
+    "/api/v1/inventory/workspace/overview"
+   ],
+   "backs": [
+    {
+     "url": "/settings/apps/inventory/home",
+     "hlen": 5,
+     "inInventory": true
+    }
+   ],
+   "clean": {
+    "consoleErrors": [],
+    "knownExpected": 0,
+    "pageErrors": [],
+    "badResponses": [],
+    "failedRequests": []
+   }
+  },
+  "settings_root_slash_none": {
+   "target": "/settings/apps/inventory/",
+   "memory": "none",
+   "leave": {
+    "url": "/account/detail",
+    "hlen": 2
+   },
+   "arrived": {
+    "url": "/settings/apps/inventory/home",
+    "hlen": 4,
+    "chip": "Tất cả kho",
+    "picker": ""
+   },
+   "hist": [
+    {
+     "kind": "replace",
+     "u": "/settings/apps/inventory/"
+    },
+    {
+     "kind": "push",
+     "u": "/settings/apps/inventory"
+    }
+   ],
+   "histPush": 1,
+   "histReplace": 1,
+   "overviewCount": 2,
+   "overview": [
+    "/api/v1/inventory/workspace/overview",
+    "/api/v1/inventory/workspace/overview"
+   ],
+   "backs": [
+    {
+     "url": "/settings/apps/inventory/home",
+     "hlen": 4,
+     "inInventory": true
+    }
+   ],
+   "clean": {
+    "consoleErrors": [],
+    "knownExpected": 0,
+    "pageErrors": [],
+    "badResponses": [],
+    "failedRequests": []
+   }
+  }
+ },
+ "shots": [
+  "evidence/followup5b-2026-12-21/f01-bug803-legacy-entry/1366x768/02-bare-entry-home-A-url-hydrated-1366x768.png",
+  "evidence/followup5b-2026-12-21/f01-bug803-legacy-entry/1366x768/03-bare-entry-drawer-prefill-A-1366x768.png",
+  "evidence/followup5b-2026-12-21/f01-bug803-legacy-entry/1366x768/04-bare-entry-all-memory-home-1366x768.png"
+ ],
+ "notes": [
+  "`/settings/apps/inventory` (+ trailing slash) is the module-root settings path without screen segment; tested per work order \"nếu áp dụng\" and recorded separately as BUG-809 (still push/+2 history/2 overview/Back stuck)."
+ ],
+ "fixture": {
+  "A": "QA4-W1",
+  "warehouseId": "5adefac1-616e-446a-a1c1-b241165a9f0a",
+  "tenantId": "28482da4-16b0-4c2f-8f3f-f0f2cc9a8c78",
+  "v4UserId": "a4d00000-0000-4000-8000-000000000004"
+ },
+ "finishedAt": "2026-12-21T19:41:12.003Z",
+ "fail": [],
+ "passCount": 22,
+ "failCount": 0
+}

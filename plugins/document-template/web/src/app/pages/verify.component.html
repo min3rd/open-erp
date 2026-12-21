@@ -1,30 +1,29 @@
 <section id="doctpl-verify-root" class="flex min-h-0 flex-1 flex-col overflow-auto bg-surface-muted p-3">
   <div class="mx-auto w-full max-w-2xl">
-    <div class="flex items-center gap-2 border border-default bg-surface p-2.5">
-      <span class="inline-flex h-9 w-9 items-center justify-center border border-default bg-surface-muted">
-        <app-icon [hostId]="'document-template-verify-icon-1'" name="shield" size="sm"></app-icon>
-      </span>
-      <div class="flex min-w-0 items-center gap-1">
-        <span class="text-sm font-semibold">{{ 'doctpl.verify.title' | translate }}</span>
-        <app-icon
-          [hostId]="'document-template-verify-icon-2'" name="info" size="xs" class="text-muted"
-                  [title]="'doctpl.tooltip.verify' | translate"
-                  [attr.aria-label]="'doctpl.tooltip.verify' | translate"></app-icon>
-      </div>
-    </div>
+    <app-page-header
+      hostId="doctpl-verify-header"
+      titleId="doctpl-verify-title"
+      titleKey="doctpl.verify.title"
+      infoTooltipKey="doctpl.tooltip.verify"
+      infoTooltipId="document-template-verify-info"
+    />
     <div class="mt-2 border border-default bg-surface p-2.5">
-      <label class="block text-xs">
-        <span class="mb-1 block text-muted">{{ 'doctpl.verify.token' | translate }}</span>
-        <textarea id="doctpl-verify-token" class="h-20 w-full border border-default bg-surface p-2 font-mono text-[11px]"
-                  [value]="input()" (input)="input.set($any($event.target).value)"
-                  [placeholder]="'doctpl.placeholder.token' | translate"></textarea>
-      </label>
-      <div class="mt-2 flex flex-wrap items-center gap-2">
+      <app-form-grid gridId="doctpl-verify-form" columns="1">
+        <app-sharp-textarea
+          inputId="doctpl-verify-token"
+          [label]="'doctpl.verify.token' | translate"
+          [rows]="4"
+          [placeholder]="'doctpl.placeholder.token' | translate"
+          [value]="input()"
+          (valueChange)="input.set($event)"
+        />
+      </app-form-grid>
+      <app-form-actions actionsId="doctpl-verify-actions" align="start">
         <app-sharp-button variant="primary" [buttonId]="'doctpl-verify-btn-submit'" [loading]="loading()" (clicked)="verify()">{{ 'doctpl.verify.action' | translate }}</app-sharp-button>
         @if (error()) {
           <span id="doctpl-verify-error" class="text-xs text-red-600" [title]="error()">{{ error() | doctplError }}</span>
         }
-      </div>
+      </app-form-actions>
     </div>
 
     @if (result(); as data) {

@@ -1,6 +1,9 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { SharpButtonComponent, TranslatePipe } from '@shared';
+import {
+  SharpButtonComponent,
+  TranslatePipe
+} from '@shared';
 
 export interface ConfirmLine {
   labelKey: string;

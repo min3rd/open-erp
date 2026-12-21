@@ -1,0 +1,21 @@
+<section [attr.id]="sectionId() || null" class="flex min-w-0 flex-col gap-1.5">
+  @if (titleKey() || infoTooltipKey()) {
+    <div class="flex h-4 min-w-0 items-center gap-1">
+      @if (titleKey()) {
+        <h3
+          [attr.id]="titleId() || null"
+          class="min-w-0 truncate text-[11px] font-semibold uppercase tracking-wider leading-4 text-muted"
+        >
+          {{ titleKey() | translate }}
+        </h3>
+      }
+      @if (infoTooltipKey()) {
+        <app-info-tooltip
+          [infoId]="infoTooltipId()"
+          [tooltipKey]="infoTooltipKey()"
+        />
+      }
+    </div>
+  }
+  <ng-content></ng-content>
+</section>

@@ -32,14 +32,15 @@
         </div>
       </div>
 
-      <app-sharp-select
-        [inputId]="'platform-tenants-tenant-quota-drawer-sel-1'"
-        [label]="'PLATFORM_TENANT_QUOTA_PLAN' | translate"
-        [options]="planOptions"
-        [(value)]="planTier"
-      />
-
-      <div class="grid grid-cols-2 gap-2">
+      <app-form-grid gridId="platform-tenants-tenant-quota-drawer-form" columns="2">
+        <div class="sm:col-span-2">
+          <app-sharp-select
+            [inputId]="'platform-tenants-tenant-quota-drawer-sel-1'"
+            [label]="'PLATFORM_TENANT_QUOTA_PLAN' | translate"
+            [options]="planOptions"
+            [(value)]="planTier"
+          />
+        </div>
         <app-sharp-input
           [inputId]="'platform-tenants-tenant-quota-drawer-inp-1'"
           type="number"
@@ -52,7 +53,7 @@
           [label]="'PLATFORM_TENANT_QUOTA_MAX_STORAGE' | translate"
           [(value)]="maxStorageMb"
         />
-      </div>
+      </app-form-grid>
 
       <app-module-switch-list [tenantId]="current.tenant_id" />
 
@@ -71,7 +72,9 @@
   }
 
   <div drawer-footer>
-    <app-sharp-button [buttonId]="'platform-tenants-tenant-quota-drawer-btn-1'" variant="secondary" (clicked)="onClose()">{{ 'COMMON_CANCEL' | translate }}</app-sharp-button>
-    <app-sharp-button [buttonId]="'platform-tenants-tenant-quota-drawer-btn-2'" [loading]="saving()" (clicked)="save()">{{ 'COMMON_SAVE' | translate }}</app-sharp-button>
+    <app-form-actions actionsId="platform-tenants-tenant-quota-drawer-actions">
+      <app-sharp-button size="sm" shape="sharp" variant="outline" [buttonId]="'platform-tenants-tenant-quota-drawer-btn-1'" (clicked)="onClose()">{{ 'COMMON_CANCEL' | translate }}</app-sharp-button>
+      <app-sharp-button size="sm" shape="sharp" [buttonId]="'platform-tenants-tenant-quota-drawer-btn-2'" [loading]="saving()" (clicked)="save()">{{ 'COMMON_SAVE' | translate }}</app-sharp-button>
+    </app-form-actions>
   </div>
 </app-drawer>

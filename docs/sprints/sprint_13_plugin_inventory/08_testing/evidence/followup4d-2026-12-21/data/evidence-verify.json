@@ -1,0 +1,157 @@
+{
+ "at": "2026-12-21T15:36:22.382Z",
+ "newFiles": 391,
+ "newPng": 364,
+ "uniqueMd5": 293,
+ "internalDupPairs": 71,
+ "internalDup": [
+  [
+   "f01-matrix-ab\\1440x1000\\15-employee.png",
+   "f02-filters-c\\1440x1000\\015-employee.png"
+  ],
+  [
+   "f01-matrix-ab\\1440x1000\\17-form.png",
+   "f02-filters-c\\1440x1000\\019-form-forms.png"
+  ],
+  [
+   "f01-matrix-ab\\1440x1000\\19-catalog.png",
+   "f02-filters-c\\1440x1000\\035-catalog.png"
+  ],
+  [
+   "f01-matrix-ab\\1440x1000\\26-core-modules.png",
+   "f02-filters-c\\1440x1000\\048-core-modules.png"
+  ],
+  [
+   "f01-matrix-ab\\390x844\\15-employee.png",
+   "f02-filters-c\\390x844\\123-employee.png"
+  ],
+  [
+   "f01-matrix-ab\\390x844\\17-form.png",
+   "f02-filters-c\\390x844\\127-form-forms.png"
+  ],
+  [
+   "f01-matrix-ab\\390x844\\18-attendance.png",
+   "f02-filters-c\\390x844\\130-attendance-requests.png"
+  ],
+  [
+   "f01-matrix-ab\\390x844\\20-document-template.png",
+   "f02-filters-c\\390x844\\144-doctpl-templates.png"
+  ],
+  [
+   "f01-matrix-ab\\390x844\\26-core-modules.png",
+   "f02-filters-c\\390x844\\156-core-modules.png"
+  ],
+  [
+   "f01-matrix-ab\\840x700\\15-employee.png",
+   "f02-filters-c\\840x700\\069-employee.png"
+  ]
+ ],
+ "oldFiles": 2101,
+ "oldPng": 1984,
+ "crossDirMd5Overlap": 76,
+ "overlapSamples": [
+  "f01-matrix-ab\\1440x1000\\22-org-structure.png",
+  "f01-matrix-ab\\1440x1000\\23-office-webapp.png",
+  "f01-matrix-ab\\1440x1000\\25-core-roles.png",
+  "f01-matrix-ab\\1440x1000\\27-core-system.png",
+  "f01-matrix-ab\\1440x1000\\29-auth-login.png"
+ ],
+ "badPng": [],
+ "dims": {
+  "1440x1000": 171,
+  "390x844": 122,
+  "840x700": 61,
+  "840x560": 3,
+  "911x433": 4,
+  "800x420": 1,
+  "860x440": 1,
+  "900x450": 1
+ },
+ "filesByDir": {
+  "data": 22,
+  "f01-matrix-ab/1440x1000": 33,
+  "f01-matrix-ab/390x844": 33,
+  "f01-matrix-ab/840x700": 33,
+  "f02-filters-c/1440x1000": 15,
+  "f02-filters-c/390x844": 7,
+  "f02-filters-c/840x700": 4,
+  "f02-filters-c/state": 1,
+  "f03-forms-d/1440x1000": 62,
+  "f03-forms-d/390x844": 56,
+  "f03-forms-d/840x700": 16,
+  "f03-forms-d/extra": 8,
+  "f04-copy-b/1440x1000": 8,
+  "f05-regression/1440x1000": 5,
+  "f05-regression/390x844": 2,
+  "f05-regression/840x560": 3,
+  "f05-regression/840x700": 1,
+  "f05-regression/911x433": 1,
+  "f06-bug-verify/1440x1000": 29,
+  "f06-bug-verify/390x844": 24,
+  "f06-bug-verify/800x420": 1,
+  "f06-bug-verify/840x700": 7,
+  "f06-bug-verify/860x440": 1,
+  "f06-bug-verify/900x450": 1,
+  "f06-bug-verify/911x433": 3,
+  "f06-bug-verify/doctpl-1440x1000": 10,
+  "f09-cache": 3,
+  "regression-results.json": 1,
+  "resupp-scroll-results.json": 1
+ },
+ "pngByDir": {
+  "f01-matrix-ab/1440x1000": 33,
+  "f01-matrix-ab/390x844": 33,
+  "f01-matrix-ab/840x700": 33,
+  "f02-filters-c/1440x1000": 15,
+  "f02-filters-c/390x844": 7,
+  "f02-filters-c/840x700": 4,
+  "f02-filters-c/state": 1,
+  "f03-forms-d/1440x1000": 62,
+  "f03-forms-d/390x844": 56,
+  "f03-forms-d/840x700": 16,
+  "f03-forms-d/extra": 8,
+  "f04-copy-b/1440x1000": 8,
+  "f05-regression/1440x1000": 5,
+  "f05-regression/390x844": 2,
+  "f05-regression/840x560": 3,
+  "f05-regression/840x700": 1,
+  "f05-regression/911x433": 1,
+  "f06-bug-verify/1440x1000": 29,
+  "f06-bug-verify/390x844": 24,
+  "f06-bug-verify/800x420": 1,
+  "f06-bug-verify/840x700": 7,
+  "f06-bug-verify/860x440": 1,
+  "f06-bug-verify/900x450": 1,
+  "f06-bug-verify/911x433": 3,
+  "f06-bug-verify/doctpl-1440x1000": 10
+ },
+ "nonPngNew": [
+  "data/baseline.json",
+  "data/bug801-roles.json",
+  "data/bugs-a.json",
+  "data/bugs-a2.json",
+  "data/bugs-b.json",
+  "data/check-docs.txt",
+  "data/copy-en-switch-verify.json",
+  "data/copy-en.json",
+  "data/copy-forms.json",
+  "data/d-catalog2.json",
+  "data/d-catalog3.json",
+  "data/d-extra.json",
+  "data/d-rerun.json",
+  "data/evidence-verify.json",
+  "data/filters-c.json",
+  "data/form-builder-toggle-probe.json",
+  "data/forms-d.json",
+  "data/i18n-check.txt",
+  "data/matrix-ab.json",
+  "data/route-state-verify.json",
+  "data/route-state.json",
+  "data/static-b.json",
+  "f09-cache/headers-check.json",
+  "f09-cache/headers-check.txt",
+  "f09-cache/warm-cache-network.json",
+  "regression-results.json",
+  "resupp-scroll-results.json"
+ ]
+}

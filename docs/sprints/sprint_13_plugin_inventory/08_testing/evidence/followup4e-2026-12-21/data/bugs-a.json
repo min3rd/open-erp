@@ -1,0 +1,1188 @@
+{
+ "at": "2026-12-21T16:12:37.500Z",
+ "api": {
+  "templatesStatus": 200,
+  "code": "DOCTPL_TEMPLATE_LIST_SUCCESS",
+  "itemCount": 1,
+  "keys": [
+   "template_id",
+   "template_code",
+   "name",
+   "module_code",
+   "entity_type",
+   "form_id",
+   "scope_level",
+   "branch_id",
+   "branch_name",
+   "lang",
+   "designer_mode",
+   "paper_preset",
+   "active_version_id",
+   "active_version_number",
+   "version_status",
+   "source_format",
+   "system_readonly",
+   "status",
+   "updated_at"
+  ],
+  "camelKeys": [],
+  "snakePresent": {
+   "template_id": true,
+   "template_code": true,
+   "module_code": true,
+   "scope_level": true,
+   "active_version_id": true,
+   "active_version_number": true,
+   "version_status": true,
+   "updated_at": true
+  },
+  "detailStatus": 200,
+  "detailCode": "DOCTPL_TEMPLATE_GET_SUCCESS",
+  "activeVersionIdPresent": true,
+  "versionsCount": 1,
+  "detailSummaryKeys": [
+   "template_id",
+   "template_code",
+   "name",
+   "module_code",
+   "entity_type",
+   "form_id",
+   "scope_level",
+   "branch_id",
+   "branch_name",
+   "lang",
+   "designer_mode",
+   "paper_preset",
+   "active_version_id",
+   "active_version_number",
+   "version_status",
+   "source_format",
+   "system_readonly",
+   "status",
+   "updated_at"
+  ],
+  "dataSourcesStatus": 200,
+  "dataSourcesCode": "DOCTPL_DATA_SOURCE_LIST_SUCCESS",
+  "dataSourcesVersion": "975f8c83-bb88-422a-946e-81a152d0ae1a",
+  "templateId": "b6b44a4a-1a33-42b7-9494-c7a63c2436e5",
+  "employeeDocuments": {
+   "status": 200,
+   "code": "EMPLOYEE_DOCUMENT_LIST_SUCCESS",
+   "items": 0,
+   "success": true
+  },
+  "v2Stocktakes": {
+   "status": 200,
+   "code": "INV_STOCKTAKE_LIST_SUCCESS"
+  }
+ },
+ "doctpl": {
+  "screens": {
+   "templates": {
+    "path": "/settings/apps/document-template",
+    "finalPath": "/settings/apps/document-template",
+    "rawKeys": [],
+    "undef": [],
+    "bad405": [],
+    "consoleErrors": [],
+    "pageErrors": [],
+    "badResponses": [],
+    "shot": null
+   },
+   "outputs": {
+    "path": "/settings/apps/document-template/outputs",
+    "finalPath": "/settings/apps/document-template/outputs",
+    "rawKeys": [],
+    "undef": [],
+    "bad405": [],
+    "consoleErrors": [],
+    "pageErrors": [],
+    "badResponses": [],
+    "shot": null
+   },
+   "emails": {
+    "path": "/settings/apps/document-template/emails",
+    "finalPath": "/settings/apps/document-template/emails",
+    "rawKeys": [],
+    "undef": [],
+    "bad405": [],
+    "consoleErrors": [],
+    "pageErrors": [],
+    "badResponses": [],
+    "shot": null
+   },
+   "batch-jobs": {
+    "path": "/settings/apps/document-template/batch-jobs",
+    "finalPath": "/settings/apps/document-template/batch-jobs",
+    "rawKeys": [],
+    "undef": [],
+    "bad405": [],
+    "consoleErrors": [],
+    "pageErrors": [],
+    "badResponses": [],
+    "shot": null
+   },
+   "settings-mail": {
+    "path": "/settings/apps/document-template/settings?settingsTab=mail",
+    "finalPath": "/settings/apps/document-template/settings?settingsTab=mail",
+    "rawKeys": [],
+    "undef": [],
+    "bad405": [],
+    "consoleErrors": [],
+    "pageErrors": [],
+    "badResponses": [],
+    "shot": null
+   },
+   "settings-sod": {
+    "path": "/settings/apps/document-template/settings?settingsTab=sod",
+    "finalPath": "/settings/apps/document-template/settings?settingsTab=sod",
+    "rawKeys": [],
+    "undef": [],
+    "bad405": [],
+    "consoleErrors": [],
+    "pageErrors": [],
+    "badResponses": [],
+    "shot": null
+   },
+   "settings-brands": {
+    "path": "/settings/apps/document-template/settings?settingsTab=brands",
+    "finalPath": "/settings/apps/document-template/settings?settingsTab=brands",
+    "rawKeys": [],
+    "undef": [],
+    "bad405": [],
+    "consoleErrors": [],
+    "pageErrors": [],
+    "badResponses": [],
+    "shot": null
+   },
+   "settings-params": {
+    "path": "/settings/apps/document-template/settings?settingsTab=params",
+    "finalPath": "/settings/apps/document-template/settings?settingsTab=params",
+    "rawKeys": [],
+    "undef": [],
+    "bad405": [],
+    "consoleErrors": [],
+    "pageErrors": [],
+    "badResponses": [],
+    "shot": null
+   },
+   "batch-create-drawer": {
+    "path": "/settings/apps/document-template/batch-jobs?drawer=create",
+    "finalPath": "/settings/apps/document-template/batch-jobs?drawer=create",
+    "rawKeys": [],
+    "undef": [],
+    "bad405": [],
+    "consoleErrors": [],
+    "pageErrors": [],
+    "badResponses": [],
+    "shot": null
+   },
+   "output-drawer": {
+    "path": "/settings/apps/document-template/outputs?drawer=output&snapshotId=1217f67b-0c08-4ac7-8243-34ef9981da10",
+    "finalPath": "/settings/apps/document-template/outputs?drawer=output&snapshotId=1217f67b-0c08-4ac7-8243-34ef9981da10",
+    "rawKeys": [],
+    "undef": [],
+    "bad405": [],
+    "consoleErrors": [],
+    "pageErrors": [],
+    "badResponses": []
+   },
+   "verify": {
+    "path": "/settings/apps/document-template/verify/qa-dummy-token",
+    "finalPath": "/settings/apps/document-template/verify/qa-dummy-token",
+    "rawKeys": [],
+    "undef": [],
+    "bad405": [],
+    "consoleErrors": [
+     {
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "/api/v1/doctpl/verify/qa-dummy-token",
+      "line": 0
+     }
+    ],
+    "pageErrors": [],
+    "badResponses": [
+     "404 /api/v1/doctpl/verify/qa-dummy-token"
+    ],
+    "shot": null
+   }
+  },
+  "registry": {
+   "1440x1000": {
+    "rows": [
+     {
+      "id": "doctpl-templates-row-b6b44a4a-1a33-42b7-9494-c7a63c2436e5",
+      "text": "Mẫu QA S22 QA_S22_TEMPLATE custom DOANH NGHIỆP Thiết kế in v1 ĐÃ PHÁT HÀNH 03:50:57 18/12/2026 Thiết kế",
+      "cells": [
+       "Mẫu QA S22 QA_S22_TEMPLATE",
+       "custom",
+       "DOANH NGHIỆP",
+       "Thiết kế in",
+       "v1",
+       "ĐÃ PHÁT HÀNH",
+       "03:50:57 18/12/2026",
+       "Thiết kế"
+      ]
+     }
+    ],
+    "ths": [
+     "MẪU",
+     "PHÂN HỆ",
+     "PHẠM VI",
+     "CHẾ ĐỘ",
+     "PHIÊN BẢN",
+     "TRẠNG THÁI",
+     "CẬP NHẬT",
+     "THAO TÁC"
+    ],
+    "openBtnId": "doctpl-templates-row-b6b44a4a-1a33-42b7-9494-c7a63c2436e5-open",
+    "dupIds": [],
+    "overflowPx": 0,
+    "shot": null,
+    "consoleErrors": [],
+    "pageErrors": [],
+    "badResponses": []
+   },
+   "840x700": {
+    "rows": [
+     {
+      "id": "doctpl-templates-row-b6b44a4a-1a33-42b7-9494-c7a63c2436e5",
+      "text": "Mẫu QA S22 QA_S22_TEMPLATE custom DOANH NGHIỆP Thiết kế in v1 ĐÃ PHÁT HÀNH 03:50:57 18/12/2026",
+      "cells": [
+       "Mẫu QA S22 QA_S22_TEMPLATE",
+       "custom",
+       "DOANH NGHIỆP",
+       "Thiết kế in",
+       "v1",
+       "ĐÃ PHÁT HÀNH",
+       "03:50:57 18/12/2026",
+       ""
+      ]
+     }
+    ],
+    "ths": [
+     "MẪU",
+     "PHÂN HỆ",
+     "PHẠM VI",
+     "CHẾ ĐỘ",
+     "PHIÊN BẢN",
+     "TRẠNG THÁI",
+     "CẬP NHẬT",
+     "THAO TÁC"
+    ],
+    "openBtnId": "doctpl-templates-row-b6b44a4a-1a33-42b7-9494-c7a63c2436e5-open",
+    "dupIds": [],
+    "overflowPx": 0,
+    "shot": null,
+    "consoleErrors": [],
+    "pageErrors": [],
+    "badResponses": []
+   },
+   "390x844": {
+    "rows": [
+     {
+      "id": "doctpl-templates-row-b6b44a4a-1a33-42b7-9494-c7a63c2436e5",
+      "text": "Mẫu QA S22 QA_S22_TEMPLATE DOANH NGHIỆP ĐÃ PHÁT HÀNH",
+      "cells": [
+       "Mẫu QA S22 QA_S22_TEMPLATE",
+       "DOANH NGHIỆP",
+       "ĐÃ PHÁT HÀNH",
+       ""
+      ]
+     }
+    ],
+    "ths": [
+     "MẪU",
+     "PHẠM VI",
+     "TRẠNG THÁI",
+     "THAO TÁC"
+    ],
+    "openBtnId": "doctpl-templates-row-b6b44a4a-1a33-42b7-9494-c7a63c2436e5-open",
+    "dupIds": [],
+    "overflowPx": 0,
+    "shot": null,
+    "consoleErrors": [],
+    "pageErrors": [],
+    "badResponses": []
+   }
+  },
+  "studio": {
+   "1440x1000": {
+    "url": "/settings/apps/document-template/studio/b6b44a4a-1a33-42b7-9494-c7a63c2436e5",
+    "rootPresent": true,
+    "h1": [
+     {
+      "id": "doctpl-studio-title",
+      "text": "MẪU QA S22"
+     }
+    ],
+    "overflowPx": 0,
+    "textHasUndefined": false,
+    "bodyText": "ERP OPEN-ERP / QA S22 Demo TENANT_ADMIN Q QA Admin CÀI ĐẶT QUẢN TRỊ Quản Lý Vai Trò & Phân Quyền DỮ LIỆU HỆ THỐNG Chấm công & Bảng công Danh mục Thiết kế & Kết xuất Tài liệu Nhân sự Biểu mẫu động Thôn",
+    "apiCalls": [
+     {
+      "s": 200,
+      "path": "/api/v1/doctpl/data-source-catalog",
+      "query": "?page=0&size=100"
+     },
+     {
+      "s": 200,
+      "path": "/api/v1/doctpl/templates/<id>",
+      "query": ""
+     },
+     {
+      "s": 200,
+      "path": "/api/v1/doctpl/templates/<id>",
+      "query": ""
+     },
+     {
+      "s": 200,
+      "path": "/api/v1/doctpl/templates/<id>/versions/<id>/data-sources",
+      "query": "?size=200"
+     },
+     {
+      "s": 200,
+      "path": "/api/v1/doctpl/templates/<id>/versions/<id>/data-sources",
+      "query": "?size=200"
+     },
+     {
+      "s": 200,
+      "path": "/api/v1/doctpl/merge-fields",
+      "query": "?template_version_id=975f8c83-bb88-422a-946e-81a152d0ae1a"
+     },
+     {
+      "s": 200,
+      "path": "/api/v1/doctpl/data-source-catalog",
+      "query": "?page=0&size=100"
+     },
+     {
+      "s": 200,
+      "path": "/api/v1/doctpl/templates/<id>",
+      "query": ""
+     },
+     {
+      "s": 200,
+      "path": "/api/v1/doctpl/merge-fields",
+      "query": "?template_version_id=975f8c83-bb88-422a-946e-81a152d0ae1a"
+     },
+     {
+      "s": 200,
+      "path": "/api/v1/doctpl/templates/<id>",
+      "query": ""
+     },
+     {
+      "s": 200,
+      "path": "/api/v1/doctpl/templates/<id>/versions/<id>/data-sources",
+      "query": "?size=200"
+     },
+     {
+      "s": 200,
+      "path": "/api/v1/doctpl/templates/<id>/versions/<id>/data-sources",
+      "query": "?size=200"
+     },
+     {
+      "s": 200,
+      "path": "/api/v1/doctpl/merge-fields",
+      "query": "?template_version_id=975f8c83-bb88-422a-946e-81a152d0ae1a"
+     },
+     {
+      "s": 200,
+      "path": "/api/v1/doctpl/merge-fields",
+      "query": "?template_version_id=975f8c83-bb88-422a-946e-81a152d0ae1a"
+     }
+    ],
+    "dataSourcesCalls": [
+     {
+      "s": 200,
+      "path": "/api/v1/doctpl/templates/<id>/versions/<id>/data-sources",
+      "query": "?size=200"
+     },
+     {
+      "s": 200,
+      "path": "/api/v1/doctpl/templates/<id>/versions/<id>/data-sources",
+      "query": "?size=200"
+     },
+     {
+      "s": 200,
+      "path": "/api/v1/doctpl/templates/<id>/versions/<id>/data-sources",
+      "query": "?size=200"
+     },
+     {
+      "s": 200,
+      "path": "/api/v1/doctpl/templates/<id>/versions/<id>/data-sources",
+      "query": "?size=200"
+     }
+    ],
+    "badVersionCalls": [],
+    "calls405": [],
+    "consoleErrors": [],
+    "pageErrors": [],
+    "badResponses": [],
+    "pass": true,
+    "shot": null
+   },
+   "840x700": {
+    "url": "/settings/apps/document-template/studio/b6b44a4a-1a33-42b7-9494-c7a63c2436e5",
+    "rootPresent": true,
+    "h1": [
+     {
+      "id": "doctpl-studio-title",
+      "text": "MẪU QA S22"
+     }
+    ],
+    "overflowPx": 0,
+    "textHasUndefined": false,
+    "bodyText": "ERP OPEN-ERP CÀI ĐẶT QUẢN TRỊ Quản Lý Vai Trò & Phân Quyền DỮ LIỆU HỆ THỐNG Chấm công & Bảng công Danh mục Thiết kế & Kết xuất Tài liệu Nhân sự Biểu mẫu động Thông báo QUẢN LÝ KHO Office WebApp Cơ Cấu",
+    "apiCalls": [
+     {
+      "s": 200,
+      "path": "/api/v1/doctpl/data-source-catalog",
+      "query": "?page=0&size=100"
+     },
+     {
+      "s": 200,
+      "path": "/api/v1/doctpl/templates/<id>",
+      "query": ""
+     },
+     {
+      "s": 200,
+      "path": "/api/v1/doctpl/templates/<id>",
+      "query": ""
+     },
+     {
+      "s": 200,
+      "path": "/api/v1/doctpl/templates/<id>/versions/<id>/data-sources",
+      "query": "?size=200"
+     },
+     {
+      "s": 200,
+      "path": "/api/v1/doctpl/data-source-catalog",
+      "query": "?page=0&size=100"
+     },
+     {
+      "s": 200,
+      "path": "/api/v1/doctpl/templates/<id>/versions/<id>/data-sources",
+      "query": "?size=200"
+     },
+     {
+      "s": 200,
+      "path": "/api/v1/doctpl/templates/<id>",
+      "query": ""
+     },
+     {
+      "s": 200,
+      "path": "/api/v1/doctpl/merge-fields",
+      "query": "?template_version_id=975f8c83-bb88-422a-946e-81a152d0ae1a"
+     },
+     {
+      "s": 200,
+      "path": "/api/v1/doctpl/templates/<id>",
+      "query": ""
+     },
+     {
+      "s": 200,
+      "path": "/api/v1/doctpl/merge-fields",
+      "query": "?template_version_id=975f8c83-bb88-422a-946e-81a152d0ae1a"
+     },
+     {
+      "s": 200,
+      "path": "/api/v1/doctpl/templates/<id>/versions/<id>/data-sources",
+      "query": "?size=200"
+     },
+     {
+      "s": 200,
+      "path": "/api/v1/doctpl/templates/<id>/versions/<id>/data-sources",
+      "query": "?size=200"
+     },
+     {
+      "s": 200,
+      "path": "/api/v1/doctpl/merge-fields",
+      "query": "?template_version_id=975f8c83-bb88-422a-946e-81a152d0ae1a"
+     },
+     {
+      "s": 200,
+      "path": "/api/v1/doctpl/merge-fields",
+      "query": "?template_version_id=975f8c83-bb88-422a-946e-81a152d0ae1a"
+     }
+    ],
+    "dataSourcesCalls": [
+     {
+      "s": 200,
+      "path": "/api/v1/doctpl/templates/<id>/versions/<id>/data-sources",
+      "query": "?size=200"
+     },
+     {
+      "s": 200,
+      "path": "/api/v1/doctpl/templates/<id>/versions/<id>/data-sources",
+      "query": "?size=200"
+     },
+     {
+      "s": 200,
+      "path": "/api/v1/doctpl/templates/<id>/versions/<id>/data-sources",
+      "query": "?size=200"
+     },
+     {
+      "s": 200,
+      "path": "/api/v1/doctpl/templates/<id>/versions/<id>/data-sources",
+      "query": "?size=200"
+     }
+    ],
+    "badVersionCalls": [],
+    "calls405": [],
+    "consoleErrors": [],
+    "pageErrors": [],
+    "badResponses": [],
+    "pass": true,
+    "shot": null
+   },
+   "390x844": {
+    "url": "/settings/apps/document-template/studio/b6b44a4a-1a33-42b7-9494-c7a63c2436e5",
+    "rootPresent": true,
+    "h1": [
+     {
+      "id": "doctpl-studio-title",
+      "text": "MẪU QA S22"
+     }
+    ],
+    "overflowPx": 0,
+    "textHasUndefined": false,
+    "bodyText": "ERP Menu MẪU QA S22 Trình duyệt DOANH NGHIỆP ĐÃ PHÁT HÀNH QA_S22_TEMPLATE v1 · A4 v1 · Đã phát hành Studio chỉ đọc trên Mobile — mở Desktop để thiết kế QA_S22_TEMPLATE · v1 NGUỒN DỮ LIỆU Chưa có nguồn",
+    "apiCalls": [
+     {
+      "s": 200,
+      "path": "/api/v1/doctpl/data-source-catalog",
+      "query": "?page=0&size=100"
+     },
+     {
+      "s": 200,
+      "path": "/api/v1/doctpl/templates/<id>",
+      "query": ""
+     },
+     {
+      "s": 200,
+      "path": "/api/v1/doctpl/templates/<id>",
+      "query": ""
+     },
+     {
+      "s": 200,
+      "path": "/api/v1/doctpl/templates/<id>/versions/<id>/data-sources",
+      "query": "?size=200"
+     },
+     {
+      "s": 200,
+      "path": "/api/v1/doctpl/data-source-catalog",
+      "query": "?page=0&size=100"
+     },
+     {
+      "s": 200,
+      "path": "/api/v1/doctpl/templates/<id>",
+      "query": ""
+     },
+     {
+      "s": 200,
+      "path": "/api/v1/doctpl/templates/<id>/versions/<id>/data-sources",
+      "query": "?size=200"
+     },
+     {
+      "s": 200,
+      "path": "/api/v1/doctpl/merge-fields",
+      "query": "?template_version_id=975f8c83-bb88-422a-946e-81a152d0ae1a"
+     },
+     {
+      "s": 200,
+      "path": "/api/v1/doctpl/templates/<id>",
+      "query": ""
+     },
+     {
+      "s": 200,
+      "path": "/api/v1/doctpl/templates/<id>/versions/<id>/data-sources",
+      "query": "?size=200"
+     },
+     {
+      "s": 200,
+      "path": "/api/v1/doctpl/merge-fields",
+      "query": "?template_version_id=975f8c83-bb88-422a-946e-81a152d0ae1a"
+     },
+     {
+      "s": 200,
+      "path": "/api/v1/doctpl/templates/<id>/versions/<id>/data-sources",
+      "query": "?size=200"
+     },
+     {
+      "s": 200,
+      "path": "/api/v1/doctpl/merge-fields",
+      "query": "?template_version_id=975f8c83-bb88-422a-946e-81a152d0ae1a"
+     },
+     {
+      "s": 200,
+      "path": "/api/v1/doctpl/merge-fields",
+      "query": "?template_version_id=975f8c83-bb88-422a-946e-81a152d0ae1a"
+     }
+    ],
+    "dataSourcesCalls": [
+     {
+      "s": 200,
+      "path": "/api/v1/doctpl/templates/<id>/versions/<id>/data-sources",
+      "query": "?size=200"
+     },
+     {
+      "s": 200,
+      "path": "/api/v1/doctpl/templates/<id>/versions/<id>/data-sources",
+      "query": "?size=200"
+     },
+     {
+      "s": 200,
+      "path": "/api/v1/doctpl/templates/<id>/versions/<id>/data-sources",
+      "query": "?size=200"
+     },
+     {
+      "s": 200,
+      "path": "/api/v1/doctpl/templates/<id>/versions/<id>/data-sources",
+      "query": "?size=200"
+     }
+    ],
+    "badVersionCalls": [],
+    "calls405": [],
+    "consoleErrors": [],
+    "pageErrors": [],
+    "badResponses": [],
+    "pass": true,
+    "shot": null
+   }
+  },
+  "sourceEditor": {
+   "1440x1000": {
+    "clicked": false,
+    "drawerPresent": false,
+    "visible": false,
+    "url": "/settings/apps/document-template/studio/b6b44a4a-1a33-42b7-9494-c7a63c2436e5",
+    "textHasUndefined": false,
+    "dataSourcesCalls": [],
+    "m405": [],
+    "consoleErrors": [],
+    "pageErrors": [],
+    "badResponses": [],
+    "pass": false,
+    "shot": null
+   },
+   "390x844": {
+    "clicked": false,
+    "drawerPresent": false,
+    "visible": false,
+    "url": "/settings/apps/document-template/studio/b6b44a4a-1a33-42b7-9494-c7a63c2436e5",
+    "textHasUndefined": false,
+    "dataSourcesCalls": [],
+    "m405": [],
+    "consoleErrors": [],
+    "pageErrors": [],
+    "badResponses": [],
+    "pass": false,
+    "shot": null
+   }
+  }
+ },
+ "employee": {
+  "tabs": {},
+  "runs": {
+   "1440x1000": {
+    "tabInfo": {
+     "profile": {
+      "id": "employee-drawer-tab-profile",
+      "present": true,
+      "clicked": true,
+      "active": null,
+      "textSample": "SỬA NHÂN VIÊN Hồ sơ Phân công Hợp đồng Tài liệu THÔNG TIN CƠ BẢN Mã nhân viên * Họ tên * Trạng thái Nháp Đang làm việc Thử việc Tạm nghỉ Đã nghỉ Nghỉ hưu Loại lao động Nhân viên Cộng tác viên Thực tập LIÊN HỆ Địa chỉ Email Số điện thoại Ghi chú CHO NGHỈ VIỆC Ngày nghỉ việc Lý do nghỉ việc Cho nghỉ v",
+      "emptyState": false,
+      "consoleErrors": [],
+      "badResponses": [],
+      "shot": null
+     },
+     "assignments": {
+      "id": "employee-drawer-tab-assignments",
+      "present": true,
+      "clicked": true,
+      "active": null,
+      "textSample": "SỬA NHÂN VIÊN Hồ sơ Phân công Hợp đồng Tài liệu Phân công Lịch sử vị trí công việc. Chỉ nên có một phân công chính đang hiệu lực. Thêm phân công CHỨC DANH CHI NHÁNH / PHÒNG BAN THỜI GIAN CHÍNH TRẠNG THÁI Chuyên viên QA S22 Chi nhánh QA S22 Phòng Nhân sự QA S22 1/1/2026 → — CHÍNH ĐANG LÀM VIỆC Trang ",
+      "emptyState": false,
+      "consoleErrors": [],
+      "badResponses": [],
+      "shot": null
+     },
+     "contracts": {
+      "id": "employee-drawer-tab-contracts",
+      "present": true,
+      "clicked": true,
+      "active": null,
+      "textSample": "SỬA NHÂN VIÊN Hồ sơ Phân công Hợp đồng Tài liệu Hợp đồng Hợp đồng lao động và thời hạn hiệu lực. Thêm hợp đồng SỐ HỢP ĐỒNG LOẠI HỢP ĐỒNG THỜI HẠN TRẠNG THÁI THAO TÁC Chưa có hợp đồng. Trang 1/1 · 0 Trước Sau",
+      "emptyState": false,
+      "consoleErrors": [],
+      "badResponses": [],
+      "shot": null
+     },
+     "documents": {
+      "id": "employee-drawer-tab-documents",
+      "present": true,
+      "clicked": true,
+      "active": null,
+      "textSample": "SỬA NHÂN VIÊN Hồ sơ Phân công Hợp đồng Tài liệu Tài liệu Hợp đồng, chứng chỉ và tài liệu nhân viên khác. Loại tài liệu Hợp đồng lao động CCCD / CMND Bằng cấp Chứng chỉ Bảo hiểm Thuế CV / Sơ yếu lý lịch Giấy khám sức khỏe Khác Tài liệu Tải lên Chưa có tài liệu.",
+      "emptyState": true,
+      "consoleErrors": [],
+      "badResponses": [],
+      "shot": null
+     }
+    },
+    "duplicateIds": [],
+    "docResponses": [
+     {
+      "s": 200,
+      "path": "/api/v1/employee/employees/<id>/documents"
+     }
+    ],
+    "consoleErrors": [],
+    "pageErrors": [],
+    "badResponses": []
+   },
+   "390x844": {
+    "tabInfo": {
+     "profile": {
+      "id": "employee-drawer-tab-profile",
+      "present": true,
+      "clicked": true,
+      "active": null,
+      "textSample": "SỬA NHÂN VIÊN Hồ sơ Phân công Hợp đồng Tài liệu THÔNG TIN CƠ BẢN Mã nhân viên * Họ tên * Trạng thái Nháp Đang làm việc Thử việc Tạm nghỉ Đã nghỉ Nghỉ hưu Loại lao động Nhân viên Cộng tác viên Thực tập LIÊN HỆ Địa chỉ Email Số điện thoại Ghi chú CHO NGHỈ VIỆC Ngày nghỉ việc Lý do nghỉ việc Cho nghỉ v",
+      "emptyState": false,
+      "consoleErrors": [],
+      "badResponses": []
+     },
+     "assignments": {
+      "id": "employee-drawer-tab-assignments",
+      "present": true,
+      "clicked": true,
+      "active": null,
+      "textSample": "SỬA NHÂN VIÊN Hồ sơ Phân công Hợp đồng Tài liệu Phân công Lịch sử vị trí công việc. Chỉ nên có một phân công chính đang hiệu lực. Thêm phân công CHỨC DANH CHI NHÁNH / PHÒNG BAN THỜI GIAN CHÍNH TRẠNG THÁI Chuyên viên QA S22 Chi nhánh QA S22 Phòng Nhân sự QA S22 1/1/2026 → — CHÍNH ĐANG LÀM VIỆC Trang ",
+      "emptyState": false,
+      "consoleErrors": [],
+      "badResponses": []
+     },
+     "contracts": {
+      "id": "employee-drawer-tab-contracts",
+      "present": true,
+      "clicked": true,
+      "active": null,
+      "textSample": "SỬA NHÂN VIÊN Hồ sơ Phân công Hợp đồng Tài liệu Hợp đồng Hợp đồng lao động và thời hạn hiệu lực. Thêm hợp đồng SỐ HỢP ĐỒNG LOẠI HỢP ĐỒNG THỜI HẠN TRẠNG THÁI THAO TÁC Chưa có hợp đồng. Trang 1/1 · 0 Trước Sau",
+      "emptyState": false,
+      "consoleErrors": [],
+      "badResponses": []
+     },
+     "documents": {
+      "id": "employee-drawer-tab-documents",
+      "present": true,
+      "clicked": true,
+      "active": null,
+      "textSample": "SỬA NHÂN VIÊN Hồ sơ Phân công Hợp đồng Tài liệu Tài liệu Hợp đồng, chứng chỉ và tài liệu nhân viên khác. Loại tài liệu Hợp đồng lao động CCCD / CMND Bằng cấp Chứng chỉ Bảo hiểm Thuế CV / Sơ yếu lý lịch Giấy khám sức khỏe Khác Tài liệu Tải lên Chưa có tài liệu.",
+      "emptyState": true,
+      "consoleErrors": [],
+      "badResponses": [],
+      "shot": null
+     }
+    },
+    "duplicateIds": [],
+    "docResponses": [
+     {
+      "s": 200,
+      "path": "/api/v1/employee/employees/<id>/documents"
+     }
+    ],
+    "consoleErrors": [],
+    "pageErrors": [],
+    "badResponses": []
+   }
+  },
+  "summary": {
+   "allPresent": true,
+   "any500": false,
+   "docs200": true,
+   "anyDup": false,
+   "pass800": true,
+   "pass797": true
+  }
+ },
+ "bug790": {
+  "inventory-lots|1440x1000": {
+   "h1": {
+    "id": "inventory-lot-title",
+    "text": "QUẢN LÝ LÔ & SERIAL"
+   },
+   "h1s": [
+    {
+     "id": "inventory-lot-title",
+     "text": "QUẢN LÝ LÔ & SERIAL"
+    }
+   ],
+   "activeTabs": [
+    {
+     "id": "inventory-lot-tabs-group-lots",
+     "exists": true,
+     "ariaSelected": "true",
+     "text": "Lô & serial",
+     "active": true
+    },
+    {
+     "id": "inventory-lot-tab-lots",
+     "exists": true,
+     "ariaSelected": "true",
+     "text": "Lô",
+     "active": true
+    }
+   ],
+   "overflowPx": 0,
+   "shot": null,
+   "dup": false
+  },
+  "document-template|1440x1000": {
+   "h1": {
+    "id": "doctpl-templates-title",
+    "text": "QUẢN LÝ KHO MẪU"
+   },
+   "h1s": [
+    {
+     "id": "doctpl-templates-title",
+     "text": "QUẢN LÝ KHO MẪU"
+    }
+   ],
+   "activeTabs": [
+    {
+     "id": "doctpl-app-tab-templates",
+     "exists": true,
+     "ariaSelected": "true",
+     "text": "Kho mẫu",
+     "active": true
+    }
+   ],
+   "overflowPx": 0,
+   "shot": null,
+   "dup": false
+  },
+  "inventory-lots|840x700": {
+   "h1": {
+    "id": "inventory-lot-title",
+    "text": "QUẢN LÝ LÔ & SERIAL"
+   },
+   "h1s": [
+    {
+     "id": "inventory-lot-title",
+     "text": "QUẢN LÝ LÔ & SERIAL"
+    }
+   ],
+   "activeTabs": [
+    {
+     "id": "inventory-lot-tabs-group-lots",
+     "exists": true,
+     "ariaSelected": "true",
+     "text": "Lô & serial",
+     "active": true
+    },
+    {
+     "id": "inventory-lot-tab-lots",
+     "exists": true,
+     "ariaSelected": "true",
+     "text": "Lô",
+     "active": true
+    }
+   ],
+   "overflowPx": 0,
+   "shot": null,
+   "dup": false
+  },
+  "document-template|840x700": {
+   "h1": {
+    "id": "doctpl-templates-title",
+    "text": "QUẢN LÝ KHO MẪU"
+   },
+   "h1s": [
+    {
+     "id": "doctpl-templates-title",
+     "text": "QUẢN LÝ KHO MẪU"
+    }
+   ],
+   "activeTabs": [
+    {
+     "id": "doctpl-app-tab-templates",
+     "exists": true,
+     "ariaSelected": "true",
+     "text": "Kho mẫu",
+     "active": true
+    }
+   ],
+   "overflowPx": 0,
+   "shot": null,
+   "dup": false
+  },
+  "inventory-lots|390x844": {
+   "h1": {
+    "id": "inventory-lot-title",
+    "text": "QUẢN LÝ LÔ & SERIAL"
+   },
+   "h1s": [
+    {
+     "id": "inventory-lot-title",
+     "text": "QUẢN LÝ LÔ & SERIAL"
+    }
+   ],
+   "activeTabs": [
+    {
+     "id": "inventory-lot-tabs-group-lots",
+     "exists": true,
+     "ariaSelected": "true",
+     "text": "Lô & serial",
+     "active": true
+    },
+    {
+     "id": "inventory-lot-tab-lots",
+     "exists": true,
+     "ariaSelected": "true",
+     "text": "Lô",
+     "active": true
+    }
+   ],
+   "overflowPx": 0,
+   "shot": null,
+   "dup": false
+  },
+  "document-template|390x844": {
+   "h1": {
+    "id": "doctpl-templates-title",
+    "text": "QUẢN LÝ KHO MẪU"
+   },
+   "h1s": [
+    {
+     "id": "doctpl-templates-title",
+     "text": "QUẢN LÝ KHO MẪU"
+    }
+   ],
+   "activeTabs": [
+    {
+     "id": "doctpl-app-tab-templates",
+     "exists": true,
+     "ariaSelected": "true",
+     "text": "",
+     "active": true
+    }
+   ],
+   "overflowPx": 0,
+   "shot": null,
+   "dup": false
+  }
+ },
+ "bug796": {
+  "warehouse-create|1440x1000": {
+   "panel": true,
+   "buttons": [
+    {
+     "id": "inventory-warehouse-drawer-close",
+     "text": "Đóng (Esc)",
+     "x": 1298,
+     "y": 946,
+     "h": 32,
+     "primary": false
+    },
+    {
+     "id": "inventory-warehouse-drawer-save",
+     "text": "Lưu",
+     "x": 1375,
+     "y": 946,
+     "h": 32,
+     "primary": true
+    }
+   ],
+   "pass": true,
+   "shot": null
+  },
+  "sku-create|1440x1000": {
+   "panel": true,
+   "buttons": [
+    {
+     "id": "inventory-sku-drawer-close",
+     "text": "Đóng (Esc)",
+     "x": 1298,
+     "y": 946,
+     "h": 32,
+     "primary": false
+    },
+    {
+     "id": "inventory-sku-drawer-save",
+     "text": "Lưu",
+     "x": 1375,
+     "y": 946,
+     "h": 32,
+     "primary": true
+    }
+   ],
+   "pass": true,
+   "shot": null
+  },
+  "warehouse-create|390x844": {
+   "panel": true,
+   "buttons": [
+    {
+     "id": "inventory-warehouse-drawer-close",
+     "text": "Đóng (Esc)",
+     "x": 244,
+     "y": 786,
+     "h": 40,
+     "primary": false
+    },
+    {
+     "id": "inventory-warehouse-drawer-save",
+     "text": "Lưu",
+     "x": 326,
+     "y": 786,
+     "h": 40,
+     "primary": true
+    }
+   ],
+   "pass": true,
+   "shot": null
+  },
+  "sku-create|390x844": {
+   "panel": true,
+   "buttons": [
+    {
+     "id": "inventory-sku-drawer-close",
+     "text": "Đóng (Esc)",
+     "x": 244,
+     "y": 786,
+     "h": 40,
+     "primary": false
+    },
+    {
+     "id": "inventory-sku-drawer-save",
+     "text": "Lưu",
+     "x": 326,
+     "y": 786,
+     "h": 40,
+     "primary": true
+    }
+   ],
+   "pass": true,
+   "shot": null
+  }
+ },
+ "bug798": {
+  "stocktake": {
+   "found": true,
+   "rect": {
+    "x": 8,
+    "y": 150,
+    "w": 374,
+    "right": 382
+   },
+   "wrapperRect": {
+    "x": 8,
+    "w": 374,
+    "right": 382
+   },
+   "cls": "bg-surface border-default border-s duration-300 ease-in-out flex flex-col max-w-2xl min-w-0 pb-[env(safe-area-inset-bottom)] rounded-container shadow-2xl transform transition-transform translate-x-0 w-screen",
+   "overflowPx": 0,
+   "panelScrollOverflow": 0,
+   "insideContainer": true,
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "catalog-api": {
+   "found": true,
+   "rect": {
+    "x": 8,
+    "y": 101,
+    "w": 374,
+    "right": 382
+   },
+   "wrapperRect": {
+    "x": 8,
+    "w": 374,
+    "right": 382
+   },
+   "cls": "bg-surface border-default border-s duration-300 ease-in-out flex flex-col max-w-xl min-w-0 pb-[env(safe-area-inset-bottom)] rounded-container shadow-2xl transform transition-transform translate-x-0 w-screen",
+   "overflowPx": 0,
+   "panelScrollOverflow": 0,
+   "insideContainer": true,
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "warehouse-create": {
+   "found": true,
+   "rect": {
+    "x": 8,
+    "y": 150,
+    "w": 374,
+    "right": 382
+   },
+   "wrapperRect": {
+    "x": 8,
+    "w": 374,
+    "right": 382
+   },
+   "cls": "bg-surface border-default border-s duration-300 ease-in-out flex flex-col max-w-2xl min-w-0 pb-[env(safe-area-inset-bottom)] rounded-container shadow-2xl transform transition-transform translate-x-0 w-screen",
+   "overflowPx": 0,
+   "panelScrollOverflow": 0,
+   "insideContainer": true,
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "sku-create": {
+   "found": true,
+   "rect": {
+    "x": 8,
+    "y": 150,
+    "w": 374,
+    "right": 382
+   },
+   "wrapperRect": {
+    "x": 8,
+    "w": 374,
+    "right": 382
+   },
+   "cls": "bg-surface border-default border-s duration-300 ease-in-out flex flex-col max-w-2xl min-w-0 pb-[env(safe-area-inset-bottom)] rounded-container shadow-2xl transform transition-transform translate-x-0 w-screen",
+   "overflowPx": 0,
+   "panelScrollOverflow": 0,
+   "insideContainer": true,
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  },
+  "catalog-item": {
+   "found": true,
+   "rect": {
+    "x": 8,
+    "y": 101,
+    "w": 374,
+    "right": 382
+   },
+   "wrapperRect": {
+    "x": 8,
+    "w": 374,
+    "right": 382
+   },
+   "cls": "bg-surface border-default border-s duration-300 ease-in-out flex flex-col max-w-3xl min-w-0 pb-[env(safe-area-inset-bottom)] rounded-container shadow-2xl transform transition-transform translate-x-0 w-screen",
+   "overflowPx": 0,
+   "panelScrollOverflow": 0,
+   "insideContainer": true,
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": []
+  }
+ }
+}

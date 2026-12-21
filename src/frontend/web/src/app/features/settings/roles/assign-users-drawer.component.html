@@ -8,89 +8,97 @@
   [shiftLeft]="true"
   (close)="onClose()"
 >
-  <div class="space-y-3">
+  <app-form-field
+    fieldId="settings-roles-assign-users-filter-search-field"
+    labelKey="COMMON_SEARCH"
+    labelId="settings-roles-assign-users-filter-search-label"
+    forId="settings-roles-assign-users-drawer-inp-1"
+    [reserveErrorSpace]="false"
+  >
     <app-sharp-input
-      [inputId]="'settings-roles-assign-users-drawer-inp-1'"
-      [label]="'COMMON_SEARCH' | translate"
+      inputId="settings-roles-assign-users-drawer-inp-1"
       [placeholder]="'IAM_ASSIGN_USERS_SEARCH' | translate"
       [value]="userSearch()"
+      [reserveErrorSpace]="false"
       (valueChange)="onSearchChange($event)"
     />
+  </app-form-field>
 
-    <div class="rounded-container border border-default max-h-48 overflow-y-auto divide-y divide-default">
-      @if (loadingUsers()) {
-        <div class="px-2 py-3 text-center text-[11px] text-muted">{{ 'COMMON_LOADING' | translate }}</div>
-      } @else {
-        @for (user of users(); track user.id) {
-          <button
-            type="button"
-            class="w-full text-start rounded-control px-2 py-1.5 text-[11px] hover:bg-surface-muted transition-colors"
-            [class.bg-surface-muted]="selectedUser()?.id === user.id"
-            (click)="selectUser(user)"
-          >
-            <div class="flex items-center justify-between gap-2">
-              <div class="min-w-0">
-                <div class="font-medium truncate">{{ user.full_name || user.email }}</div>
-                <div class="text-[10px] font-mono text-muted truncate">{{ user.email }}</div>
-              </div>
-              <app-badge [badgeId]="'settings-roles-assign-users-drawer-badge-' + user.id + '-1'" [variant]="statusVariant(user.status)">{{ statusLabelKey(user.status) | translate }}</app-badge>
+  <div class="rounded-container border border-default max-h-48 overflow-y-auto divide-y divide-default">
+    @if (loadingUsers()) {
+      <div class="px-2 py-3 text-center text-[11px] text-muted">{{ 'COMMON_LOADING' | translate }}</div>
+    } @else {
+      @for (user of users(); track user.id) {
+        <button
+          type="button"
+          [id]="'settings-roles-assign-users-drawer-user-' + user.id"
+          class="w-full text-start rounded-control px-2 py-1.5 text-[11px] hover:bg-surface-muted transition-colors min-h-10 sm:min-h-0"
+          [class.bg-surface-muted]="selectedUser()?.id === user.id"
+          (click)="selectUser(user)"
+        >
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="font-medium truncate">{{ user.full_name || user.email }}</div>
+              <div class="text-[10px] font-mono text-muted truncate">{{ user.email }}</div>
             </div>
-          </button>
-        } @empty {
-          <div class="px-2 py-3 text-center text-[11px] text-muted">{{ 'IAM_ASSIGN_USERS_NO_USER' | translate }}</div>
-        }
-        @if (hasMore()) {
-          <button
-            type="button"
-            class="w-full rounded-control px-2 py-1.5 text-[11px] text-center text-ink hover:bg-surface-muted"
-            [disabled]="loadingMore()"
-            (click)="loadMore()"
-          >
-            {{ (loadingMore() ? 'COMMON_LOADING' : 'COMMON_LOAD_MORE') | translate }}
-          </button>
-        }
+            <app-badge [badgeId]="'settings-roles-assign-users-drawer-badge-' + user.id + '-1'" [variant]="statusVariant(user.status)">{{ statusLabelKey(user.status) | translate }}</app-badge>
+          </div>
+        </button>
+      } @empty {
+        <div class="px-2 py-3 text-center text-[11px] text-muted">{{ 'IAM_ASSIGN_USERS_NO_USER' | translate }}</div>
       }
-    </div>
+      @if (hasMore()) {
+        <button
+          type="button"
+          id="settings-roles-assign-users-drawer-load-more"
+          class="w-full rounded-control px-2 py-1.5 text-[11px] text-center text-ink hover:bg-surface-muted min-h-10 sm:min-h-0"
+          [disabled]="loadingMore()"
+          (click)="loadMore()"
+        >
+          {{ (loadingMore() ? 'COMMON_LOADING' : 'COMMON_LOAD_MORE') | translate }}
+        </button>
+      }
+    }
+  </div>
 
-    @if (selectedUser(); as user) {
-      <div class="space-y-1.5">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-[10px] font-semibold uppercase tracking-wider text-muted">
-            {{ 'IAM_ASSIGN_USERS_CURRENT' | translate }}
-          </span>
-          <span class="text-[10px] font-mono text-muted truncate">{{ user.email }}</span>
-        </div>
+  @if (selectedUser(); as user) {
+    <div class="space-y-1.5">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-[10px] font-semibold uppercase tracking-wider text-muted">
+          {{ 'IAM_ASSIGN_USERS_CURRENT' | translate }}
+        </span>
+        <span class="text-[10px] font-mono text-muted truncate">{{ user.email }}</span>
+      </div>
+      <div class="space-y-1">
         @if (loadingRoles()) {
           <div class="text-[11px] text-muted">{{ 'COMMON_LOADING' | translate }}</div>
         } @else {
           @for (entry of rolesForSaving(); track entry.item.id) {
-            <div class="flex items-center justify-between rounded-control border border-default px-2 py-1">
-              <div class="min-w-0">
-                <div class="text-[11px] font-medium truncate">{{ entry.item.name }}</div>
-                <div class="text-[10px] font-mono text-muted">{{ entry.item.code }}</div>
-              </div>
-              <app-sharp-toggle
-                [buttonId]="'settings-roles-assign-users-drawer-tgl-' + entry.item.id + '-1'"
-                [checked]="entry.checked"
-                [disabled]="entry.item.is_system && entry.item.code === 'TENANT_OWNER'"
-                [ariaLabel]="entry.item.name"
-                (checkedChange)="toggleRole(entry.item.id, $event)"
-              />
-            </div>
+            <app-sharp-toggle
+              [buttonId]="'settings-roles-assign-users-drawer-tgl-' + entry.item.id + '-1'"
+              [label]="entry.item.name"
+              [labelId]="'settings-roles-assign-users-drawer-tgl-label-' + entry.item.id"
+              [hint]="entry.item.code"
+              [checked]="entry.checked"
+              [disabled]="entry.item.is_system && entry.item.code === 'TENANT_OWNER'"
+              (checkedChange)="toggleRole(entry.item.id, $event)"
+            />
           }
         }
       </div>
-    }
+    </div>
+  }
 
-    @if (errorText()) {
-      <div class="rounded-container border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/40 px-2 py-1.5 text-[11px] text-red-700 dark:text-red-300">
-        {{ errorText() }}
-      </div>
-    }
-  </div>
+  @if (errorText()) {
+    <div class="rounded-container border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/40 px-2 py-1.5 text-[11px] text-red-700 dark:text-red-300">
+      {{ errorText() }}
+    </div>
+  }
 
   <div drawer-footer>
-    <app-sharp-button [buttonId]="'settings-roles-assign-users-drawer-btn-1'" variant="secondary" (clicked)="onClose()">{{ 'COMMON_CANCEL' | translate }}</app-sharp-button>
-    <app-sharp-button [buttonId]="'settings-roles-assign-users-drawer-btn-2'" [loading]="saving()" (clicked)="save()">{{ 'COMMON_SAVE' | translate }}</app-sharp-button>
+    <app-form-actions actionsId="settings-roles-assign-users-drawer-actions">
+      <app-sharp-button size="sm" shape="sharp" variant="outline" [buttonId]="'settings-roles-assign-users-drawer-btn-1'" (clicked)="onClose()">{{ 'COMMON_CANCEL' | translate }}</app-sharp-button>
+      <app-sharp-button size="sm" shape="sharp" [buttonId]="'settings-roles-assign-users-drawer-btn-2'" [loading]="saving()" (clicked)="save()">{{ 'COMMON_SAVE' | translate }}</app-sharp-button>
+    </app-form-actions>
   </div>
 </app-drawer>

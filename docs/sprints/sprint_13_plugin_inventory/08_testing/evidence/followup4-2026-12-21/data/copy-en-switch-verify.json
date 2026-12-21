@@ -1,0 +1,27 @@
+{
+ "at": "2026-12-21T12:10:22.062Z",
+ "note": "Re-verified UI language switch via user menu on /settings/apps/inventory/warehouses (copy-en.mjs second click toggled the menu closed; menu stays open after selecting a language so switching back vi is done without re-clicking the trigger).",
+ "steps": [
+  {
+   "step": "initial",
+   "h1": "DANH MỤC KHO",
+   "lang": "vi",
+   "menuOpen": false
+  },
+  {
+   "step": "open user menu + select en",
+   "h1": "WAREHOUSES",
+   "lang": "en",
+   "menuOpen": true,
+   "selVal": "en"
+  },
+  {
+   "step": "select vi in same open menu",
+   "h1": "DANH MỤC KHO",
+   "lang": "vi",
+   "menuOpen": true,
+   "selVal": "vi"
+  }
+ ],
+ "pass": true
+}

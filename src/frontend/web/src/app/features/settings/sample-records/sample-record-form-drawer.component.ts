@@ -15,6 +15,9 @@ import {
   SharpInputComponent,
   SharpSelectComponent,
   TranslatePipe
+,
+  FormActionsComponent,
+  FormGridComponent
 } from '@shared';
 
 import { SampleRecordService } from '../../../core/services/sample-record.service';
@@ -30,6 +33,9 @@ import { SampleRecordService } from '../../../core/services/sample-record.servic
     SharpSelectComponent,
     SharpButtonComponent,
     TranslatePipe
+  ,
+    FormActionsComponent,
+    FormGridComponent
   ],
   templateUrl: './sample-record-form-drawer.component.html'
 })

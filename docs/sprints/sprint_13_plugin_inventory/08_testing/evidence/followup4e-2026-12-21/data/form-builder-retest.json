@@ -1,0 +1,989 @@
+{
+ "at": "2026-12-21T15:55:55.855Z",
+ "baselineFormMainMd5": "c298523c5394aded2594461ae96c7013",
+ "cases": {
+  "1440x1000": {
+   "vp": "1440x1000",
+   "measure": {
+    "path": "/settings/apps/form",
+    "items": {
+     "form-screen-tgl-1": {
+      "id": "form-screen-tgl-1",
+      "tag": "button",
+      "rect": {
+       "x": 1235,
+       "y": 717.7,
+       "w": 32,
+       "h": 32,
+       "right": 1267,
+       "bottom": 749.7
+      },
+      "hostTag": "app-sharp-toggle",
+      "hostRect": {
+       "x": 1235,
+       "y": 697.7,
+       "w": 162,
+       "h": 74,
+       "right": 1397,
+       "bottom": 771.7
+      },
+      "role": "switch",
+      "ariaChecked": "true",
+      "ariaLabel": "Bắt buộc",
+      "ariaLabelledby": null,
+      "labelCount": 1,
+      "labelText": "Bắt buộc",
+      "labelTextOccurrences": 1,
+      "labelRect": {
+       "x": 1235,
+       "y": 697.7,
+       "w": 44.2,
+       "h": 16,
+       "right": 1279.2,
+       "bottom": 713.7
+      },
+      "labelRowRect": {
+       "x": 1235,
+       "y": 697.7,
+       "w": 162,
+       "h": 16,
+       "right": 1397,
+       "bottom": 713.7
+      },
+      "labelFor": "form-screen-tgl-1",
+      "labelTitle": "Bắt buộc",
+      "errSlot": {
+       "h": 18,
+       "cls": "h-[18px] overflow-hidden truncate text-[11px] leading-[18px] text-danger"
+      }
+     },
+     "form-screen-tgl-2": {
+      "id": "form-screen-tgl-2",
+      "tag": "button",
+      "rect": {
+       "x": 1235,
+       "y": 1017,
+       "w": 32,
+       "h": 32,
+       "right": 1267,
+       "bottom": 1049
+      },
+      "hostTag": "app-sharp-toggle",
+      "hostRect": {
+       "x": 1235,
+       "y": 997,
+       "w": 162,
+       "h": 74,
+       "right": 1397,
+       "bottom": 1071
+      },
+      "role": "switch",
+      "ariaChecked": "false",
+      "ariaLabel": "Ngắt xuống hàng mới",
+      "ariaLabelledby": null,
+      "labelCount": 1,
+      "labelText": "Ngắt xuống hàng mới",
+      "labelTextOccurrences": 1,
+      "labelRect": {
+       "x": 1235,
+       "y": 997,
+       "w": 109.9,
+       "h": 16,
+       "right": 1344.9,
+       "bottom": 1013
+      },
+      "labelRowRect": {
+       "x": 1235,
+       "y": 997,
+       "w": 162,
+       "h": 16,
+       "right": 1397,
+       "bottom": 1013
+      },
+      "labelFor": "form-screen-tgl-2",
+      "labelTitle": "Ngắt xuống hàng mới",
+      "errSlot": {
+       "h": 18,
+       "cls": "h-[18px] overflow-hidden truncate text-[11px] leading-[18px] text-danger"
+      }
+     },
+     "form-screen-tgl-3": {
+      "id": "form-screen-tgl-3",
+      "tag": "button",
+      "rect": {
+       "x": 1067,
+       "y": 1097,
+       "w": 32,
+       "h": 32,
+       "right": 1099,
+       "bottom": 1129
+      },
+      "hostTag": "app-sharp-toggle",
+      "hostRect": {
+       "x": 1067,
+       "y": 1077,
+       "w": 162,
+       "h": 74,
+       "right": 1229,
+       "bottom": 1151
+      },
+      "role": "switch",
+      "ariaChecked": "false",
+      "ariaLabel": "Ẩn trên giao diện Mobile",
+      "ariaLabelledby": null,
+      "labelCount": 1,
+      "labelText": "Ẩn trên giao diện Mobile",
+      "labelTextOccurrences": 1,
+      "labelRect": {
+       "x": 1067,
+       "y": 1077,
+       "w": 124.7,
+       "h": 16,
+       "right": 1191.7,
+       "bottom": 1093
+      },
+      "labelRowRect": {
+       "x": 1067,
+       "y": 1077,
+       "w": 162,
+       "h": 16,
+       "right": 1229,
+       "bottom": 1093
+      },
+      "labelFor": "form-screen-tgl-3",
+      "labelTitle": "Ẩn trên giao diện Mobile",
+      "errSlot": {
+       "h": 18,
+       "cls": "h-[18px] overflow-hidden truncate text-[11px] leading-[18px] text-danger"
+      }
+     },
+     "form-screen-inp-7": {
+      "id": "form-screen-inp-7",
+      "tag": "input",
+      "rect": {
+       "x": 1067,
+       "y": 717.7,
+       "w": 162,
+       "h": 32,
+       "right": 1229,
+       "bottom": 749.7
+      },
+      "hostTag": "app-sharp-input",
+      "hostRect": {
+       "x": 1067,
+       "y": 697.7,
+       "w": 162,
+       "h": 74,
+       "right": 1229,
+       "bottom": 771.7
+      },
+      "role": null,
+      "ariaChecked": null,
+      "ariaLabel": null,
+      "ariaLabelledby": null,
+      "labelCount": 1,
+      "labelText": "Gợi ý nhập",
+      "labelTextOccurrences": 1,
+      "labelRect": {
+       "x": 1067,
+       "y": 697.7,
+       "w": 54.1,
+       "h": 16,
+       "right": 1121.1,
+       "bottom": 713.7
+      },
+      "labelRowRect": {
+       "x": 1067,
+       "y": 697.7,
+       "w": 162,
+       "h": 16,
+       "right": 1229,
+       "bottom": 713.7
+      },
+      "labelFor": "form-screen-inp-7",
+      "labelTitle": "Gợi ý nhập",
+      "errSlot": {
+       "h": 18,
+       "cls": "h-[18px] overflow-hidden truncate text-[11px] leading-[18px] text-danger"
+      }
+     },
+     "form-screen-sel-10": {
+      "id": "form-screen-sel-10",
+      "tag": "select",
+      "rect": {
+       "x": 1067,
+       "y": 1017,
+       "w": 162,
+       "h": 32,
+       "right": 1229,
+       "bottom": 1049
+      },
+      "hostTag": "app-sharp-select",
+      "hostRect": {
+       "x": 1067,
+       "y": 997,
+       "w": 162,
+       "h": 74,
+       "right": 1229,
+       "bottom": 1071
+      },
+      "role": null,
+      "ariaChecked": null,
+      "ariaLabel": null,
+      "ariaLabelledby": null,
+      "labelCount": 1,
+      "labelText": "Hiển thị trên Mobile",
+      "labelTextOccurrences": 1,
+      "labelRect": {
+       "x": 1067,
+       "y": 997,
+       "w": 100.7,
+       "h": 16,
+       "right": 1167.7,
+       "bottom": 1013
+      },
+      "labelRowRect": {
+       "x": 1067,
+       "y": 997,
+       "w": 162,
+       "h": 16,
+       "right": 1229,
+       "bottom": 1013
+      },
+      "labelFor": "form-screen-sel-10",
+      "labelTitle": "Hiển thị trên Mobile",
+      "errSlot": {
+       "h": 18,
+       "cls": "h-[18px] overflow-hidden truncate text-[11px] leading-[18px] text-danger"
+      }
+     }
+    },
+    "grids": {
+     "form-screen-grid-4": {
+      "rect": {
+       "x": 1067,
+       "y": 697.7,
+       "w": 330,
+       "h": 74,
+       "right": 1397,
+       "bottom": 771.7
+      },
+      "childCount": 2,
+      "children": [
+       {
+        "tag": "app-sharp-input",
+        "rect": {
+         "x": 1067,
+         "y": 697.7,
+         "w": 162,
+         "h": 74,
+         "right": 1229,
+         "bottom": 771.7
+        }
+       },
+       {
+        "tag": "app-sharp-toggle",
+        "rect": {
+         "x": 1235,
+         "y": 697.7,
+         "w": 162,
+         "h": 74,
+         "right": 1397,
+         "bottom": 771.7
+        }
+       }
+      ],
+      "allInside": true
+     },
+     "form-screen-grid-5": {
+      "rect": {
+       "x": 1067,
+       "y": 917,
+       "w": 330,
+       "h": 234,
+       "right": 1397,
+       "bottom": 1151
+      },
+      "childCount": 5,
+      "children": [
+       {
+        "tag": "app-sharp-select",
+        "rect": {
+         "x": 1067,
+         "y": 917,
+         "w": 162,
+         "h": 74,
+         "right": 1229,
+         "bottom": 991
+        }
+       },
+       {
+        "tag": "app-sharp-select",
+        "rect": {
+         "x": 1235,
+         "y": 917,
+         "w": 162,
+         "h": 74,
+         "right": 1397,
+         "bottom": 991
+        }
+       },
+       {
+        "tag": "app-sharp-select",
+        "rect": {
+         "x": 1067,
+         "y": 997,
+         "w": 162,
+         "h": 74,
+         "right": 1229,
+         "bottom": 1071
+        }
+       },
+       {
+        "tag": "app-sharp-toggle",
+        "rect": {
+         "x": 1235,
+         "y": 997,
+         "w": 162,
+         "h": 74,
+         "right": 1397,
+         "bottom": 1071
+        }
+       },
+       {
+        "tag": "app-sharp-toggle",
+        "rect": {
+         "x": 1067,
+         "y": 1077,
+         "w": 162,
+         "h": 74,
+         "right": 1229,
+         "bottom": 1151
+        }
+       }
+      ],
+      "allInside": true
+     }
+    },
+    "overflowPx": 0,
+    "docOverflowPx": 0,
+    "dupIds": [],
+    "idCounts": {
+     "form-screen-tgl-1": 1,
+     "form-screen-tgl-2": 1,
+     "form-screen-tgl-3": 1,
+     "form-screen-inp-7": 1,
+     "form-screen-sel-10": 1
+    },
+    "togglesRendered": 3,
+    "accessDeniedText": false,
+    "visibleHead": "BIỂU MẪU ĐỘNG Tạo biểu mẫu mới Làm mới TỔNG BIỂU MẪU 4 ĐANG MỞ 1 BẢN NHÁP 3 LƯỢT PHẢN HỒI 0 Biểu mẫu 4 Thiết kế 1 Câu trả lời Tổng hợp Tiêu đề biểu mẫu Chế độ b"
+   },
+   "topDelta": {
+    "tgl1_vs_inp7": 0,
+    "tgl2_vs_sel10": 0,
+    "tgl1_vs_tgl2": -299.3
+   },
+   "heightDelta": {
+    "tgl1_vs_inp7": 0,
+    "tgl2_vs_sel10": 0
+   },
+   "labelRowHeights": {
+    "form-screen-tgl-1": 16,
+    "form-screen-tgl-2": 16,
+    "form-screen-tgl-3": 16,
+    "form-screen-inp-7": 16,
+    "form-screen-sel-10": 16
+   },
+   "labelRowCounts": {
+    "form-screen-tgl-1": 1,
+    "form-screen-tgl-2": 1,
+    "form-screen-tgl-3": 1
+   },
+   "shotDefault": "evidence/followup4e-2026-12-21/f01-form-builder/1440x1000/01-form-builder-default.png",
+   "shotTgl1Off": "evidence/followup4e-2026-12-21/f01-form-builder/1440x1000/02-behavior-tgl1-off.png",
+   "shotTgl2On": "evidence/followup4e-2026-12-21/f01-form-builder/1440x1000/03-behavior-tgl2-on.png",
+   "behavior": {
+    "form-screen-tgl-1": {
+     "before": "true",
+     "after": "false",
+     "restored": "true",
+     "toggled": true,
+     "restoredOk": true
+    },
+    "form-screen-tgl-2": {
+     "before": "false",
+     "after": "true",
+     "restored": "false",
+     "toggled": true,
+     "restoredOk": true
+    },
+    "form-screen-tgl-3": {
+     "before": "false",
+     "after": "true",
+     "restored": "false",
+     "toggled": true,
+     "restoredOk": true
+    }
+   },
+   "afterRestoreStable": true,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "writeRequests": []
+  },
+  "840x700": {
+   "vp": "840x700",
+   "measure": {
+    "path": "/settings/apps/form",
+    "items": {
+     "form-screen-tgl-1": {
+      "id": "form-screen-tgl-1",
+      "tag": "button",
+      "rect": {
+       "x": 551,
+       "y": 2209.5,
+       "w": 32,
+       "h": 32,
+       "right": 583,
+       "bottom": 2241.5
+      },
+      "hostTag": "app-sharp-toggle",
+      "hostRect": {
+       "x": 551,
+       "y": 2189.5,
+       "w": 246,
+       "h": 74,
+       "right": 797,
+       "bottom": 2263.5
+      },
+      "role": "switch",
+      "ariaChecked": "true",
+      "ariaLabel": "Bắt buộc",
+      "ariaLabelledby": null,
+      "labelCount": 1,
+      "labelText": "Bắt buộc",
+      "labelTextOccurrences": 1,
+      "labelRect": {
+       "x": 551,
+       "y": 2189.5,
+       "w": 44.2,
+       "h": 16,
+       "right": 595.2,
+       "bottom": 2205.5
+      },
+      "labelRowRect": {
+       "x": 551,
+       "y": 2189.5,
+       "w": 246,
+       "h": 16,
+       "right": 797,
+       "bottom": 2205.5
+      },
+      "labelFor": "form-screen-tgl-1",
+      "labelTitle": "Bắt buộc",
+      "errSlot": {
+       "h": 18,
+       "cls": "h-[18px] overflow-hidden truncate text-[11px] leading-[18px] text-danger"
+      }
+     },
+     "form-screen-tgl-2": {
+      "id": "form-screen-tgl-2",
+      "tag": "button",
+      "rect": {
+       "x": 551,
+       "y": 2508.8,
+       "w": 32,
+       "h": 32,
+       "right": 583,
+       "bottom": 2540.8
+      },
+      "hostTag": "app-sharp-toggle",
+      "hostRect": {
+       "x": 551,
+       "y": 2488.8,
+       "w": 246,
+       "h": 74,
+       "right": 797,
+       "bottom": 2562.8
+      },
+      "role": "switch",
+      "ariaChecked": "false",
+      "ariaLabel": "Ngắt xuống hàng mới",
+      "ariaLabelledby": null,
+      "labelCount": 1,
+      "labelText": "Ngắt xuống hàng mới",
+      "labelTextOccurrences": 1,
+      "labelRect": {
+       "x": 551,
+       "y": 2488.8,
+       "w": 109.9,
+       "h": 16,
+       "right": 660.9,
+       "bottom": 2504.8
+      },
+      "labelRowRect": {
+       "x": 551,
+       "y": 2488.8,
+       "w": 246,
+       "h": 16,
+       "right": 797,
+       "bottom": 2504.8
+      },
+      "labelFor": "form-screen-tgl-2",
+      "labelTitle": "Ngắt xuống hàng mới",
+      "errSlot": {
+       "h": 18,
+       "cls": "h-[18px] overflow-hidden truncate text-[11px] leading-[18px] text-danger"
+      }
+     },
+     "form-screen-tgl-3": {
+      "id": "form-screen-tgl-3",
+      "tag": "button",
+      "rect": {
+       "x": 299,
+       "y": 2588.8,
+       "w": 32,
+       "h": 32,
+       "right": 331,
+       "bottom": 2620.8
+      },
+      "hostTag": "app-sharp-toggle",
+      "hostRect": {
+       "x": 299,
+       "y": 2568.8,
+       "w": 246,
+       "h": 74,
+       "right": 545,
+       "bottom": 2642.8
+      },
+      "role": "switch",
+      "ariaChecked": "false",
+      "ariaLabel": "Ẩn trên giao diện Mobile",
+      "ariaLabelledby": null,
+      "labelCount": 1,
+      "labelText": "Ẩn trên giao diện Mobile",
+      "labelTextOccurrences": 1,
+      "labelRect": {
+       "x": 299,
+       "y": 2568.8,
+       "w": 124.7,
+       "h": 16,
+       "right": 423.7,
+       "bottom": 2584.8
+      },
+      "labelRowRect": {
+       "x": 299,
+       "y": 2568.8,
+       "w": 246,
+       "h": 16,
+       "right": 545,
+       "bottom": 2584.8
+      },
+      "labelFor": "form-screen-tgl-3",
+      "labelTitle": "Ẩn trên giao diện Mobile",
+      "errSlot": {
+       "h": 18,
+       "cls": "h-[18px] overflow-hidden truncate text-[11px] leading-[18px] text-danger"
+      }
+     },
+     "form-screen-inp-7": {
+      "id": "form-screen-inp-7",
+      "tag": "input",
+      "rect": {
+       "x": 299,
+       "y": 2209.5,
+       "w": 246,
+       "h": 32,
+       "right": 545,
+       "bottom": 2241.5
+      },
+      "hostTag": "app-sharp-input",
+      "hostRect": {
+       "x": 299,
+       "y": 2189.5,
+       "w": 246,
+       "h": 74,
+       "right": 545,
+       "bottom": 2263.5
+      },
+      "role": null,
+      "ariaChecked": null,
+      "ariaLabel": null,
+      "ariaLabelledby": null,
+      "labelCount": 1,
+      "labelText": "Gợi ý nhập",
+      "labelTextOccurrences": 1,
+      "labelRect": {
+       "x": 299,
+       "y": 2189.5,
+       "w": 54.1,
+       "h": 16,
+       "right": 353.1,
+       "bottom": 2205.5
+      },
+      "labelRowRect": {
+       "x": 299,
+       "y": 2189.5,
+       "w": 246,
+       "h": 16,
+       "right": 545,
+       "bottom": 2205.5
+      },
+      "labelFor": "form-screen-inp-7",
+      "labelTitle": "Gợi ý nhập",
+      "errSlot": {
+       "h": 18,
+       "cls": "h-[18px] overflow-hidden truncate text-[11px] leading-[18px] text-danger"
+      }
+     },
+     "form-screen-sel-10": {
+      "id": "form-screen-sel-10",
+      "tag": "select",
+      "rect": {
+       "x": 299,
+       "y": 2508.8,
+       "w": 246,
+       "h": 32,
+       "right": 545,
+       "bottom": 2540.8
+      },
+      "hostTag": "app-sharp-select",
+      "hostRect": {
+       "x": 299,
+       "y": 2488.8,
+       "w": 246,
+       "h": 74,
+       "right": 545,
+       "bottom": 2562.8
+      },
+      "role": null,
+      "ariaChecked": null,
+      "ariaLabel": null,
+      "ariaLabelledby": null,
+      "labelCount": 1,
+      "labelText": "Hiển thị trên Mobile",
+      "labelTextOccurrences": 1,
+      "labelRect": {
+       "x": 299,
+       "y": 2488.8,
+       "w": 100.7,
+       "h": 16,
+       "right": 399.7,
+       "bottom": 2504.8
+      },
+      "labelRowRect": {
+       "x": 299,
+       "y": 2488.8,
+       "w": 246,
+       "h": 16,
+       "right": 545,
+       "bottom": 2504.8
+      },
+      "labelFor": "form-screen-sel-10",
+      "labelTitle": "Hiển thị trên Mobile",
+      "errSlot": {
+       "h": 18,
+       "cls": "h-[18px] overflow-hidden truncate text-[11px] leading-[18px] text-danger"
+      }
+     }
+    },
+    "grids": {
+     "form-screen-grid-4": {
+      "rect": {
+       "x": 299,
+       "y": 2189.5,
+       "w": 498,
+       "h": 74,
+       "right": 797,
+       "bottom": 2263.5
+      },
+      "childCount": 2,
+      "children": [
+       {
+        "tag": "app-sharp-input",
+        "rect": {
+         "x": 299,
+         "y": 2189.5,
+         "w": 246,
+         "h": 74,
+         "right": 545,
+         "bottom": 2263.5
+        }
+       },
+       {
+        "tag": "app-sharp-toggle",
+        "rect": {
+         "x": 551,
+         "y": 2189.5,
+         "w": 246,
+         "h": 74,
+         "right": 797,
+         "bottom": 2263.5
+        }
+       }
+      ],
+      "allInside": true
+     },
+     "form-screen-grid-5": {
+      "rect": {
+       "x": 299,
+       "y": 2408.8,
+       "w": 498,
+       "h": 234,
+       "right": 797,
+       "bottom": 2642.8
+      },
+      "childCount": 5,
+      "children": [
+       {
+        "tag": "app-sharp-select",
+        "rect": {
+         "x": 299,
+         "y": 2408.8,
+         "w": 246,
+         "h": 74,
+         "right": 545,
+         "bottom": 2482.8
+        }
+       },
+       {
+        "tag": "app-sharp-select",
+        "rect": {
+         "x": 551,
+         "y": 2408.8,
+         "w": 246,
+         "h": 74,
+         "right": 797,
+         "bottom": 2482.8
+        }
+       },
+       {
+        "tag": "app-sharp-select",
+        "rect": {
+         "x": 299,
+         "y": 2488.8,
+         "w": 246,
+         "h": 74,
+         "right": 545,
+         "bottom": 2562.8
+        }
+       },
+       {
+        "tag": "app-sharp-toggle",
+        "rect": {
+         "x": 551,
+         "y": 2488.8,
+         "w": 246,
+         "h": 74,
+         "right": 797,
+         "bottom": 2562.8
+        }
+       },
+       {
+        "tag": "app-sharp-toggle",
+        "rect": {
+         "x": 299,
+         "y": 2568.8,
+         "w": 246,
+         "h": 74,
+         "right": 545,
+         "bottom": 2642.8
+        }
+       }
+      ],
+      "allInside": true
+     }
+    },
+    "overflowPx": 0,
+    "docOverflowPx": 0,
+    "dupIds": [],
+    "idCounts": {
+     "form-screen-tgl-1": 1,
+     "form-screen-tgl-2": 1,
+     "form-screen-tgl-3": 1,
+     "form-screen-inp-7": 1,
+     "form-screen-sel-10": 1
+    },
+    "togglesRendered": 3,
+    "accessDeniedText": false,
+    "visibleHead": "BIỂU MẪU ĐỘNG Tạo biểu mẫu mới Làm mới TỔNG BIỂU MẪU 4 ĐANG MỞ 1 BẢN NHÁP 3 LƯỢT PHẢN HỒI 0 Biểu mẫu 4 Thiết kế 1 Câu trả lời Tổng hợp Tiêu đề biểu mẫu Chế độ b"
+   },
+   "topDelta": {
+    "tgl1_vs_inp7": 0,
+    "tgl2_vs_sel10": 0,
+    "tgl1_vs_tgl2": -299.3
+   },
+   "heightDelta": {
+    "tgl1_vs_inp7": 0,
+    "tgl2_vs_sel10": 0
+   },
+   "labelRowHeights": {
+    "form-screen-tgl-1": 16,
+    "form-screen-tgl-2": 16,
+    "form-screen-tgl-3": 16,
+    "form-screen-inp-7": 16,
+    "form-screen-sel-10": 16
+   },
+   "labelRowCounts": {
+    "form-screen-tgl-1": 1,
+    "form-screen-tgl-2": 1,
+    "form-screen-tgl-3": 1
+   },
+   "shotDefault": "evidence/followup4e-2026-12-21/f01-form-builder/840x700/01-form-builder-default.png",
+   "shotTgl1Off": "evidence/followup4e-2026-12-21/f01-form-builder/840x700/02-behavior-tgl1-off.png",
+   "behavior": {
+    "form-screen-tgl-1": {
+     "before": "true",
+     "after": "false",
+     "restored": "true",
+     "toggled": true,
+     "restoredOk": true
+    },
+    "form-screen-tgl-2": {
+     "before": "false",
+     "after": "true",
+     "restored": "false",
+     "toggled": true,
+     "restoredOk": true
+    },
+    "form-screen-tgl-3": {
+     "before": "false",
+     "after": "true",
+     "restored": "false",
+     "toggled": true,
+     "restoredOk": true
+    }
+   },
+   "afterRestoreStable": true,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "writeRequests": []
+  },
+  "390x844": {
+   "vp": "390x844",
+   "measure": {
+    "path": "/settings/apps/form",
+    "items": {
+     "form-screen-tgl-1": null,
+     "form-screen-tgl-2": null,
+     "form-screen-tgl-3": null,
+     "form-screen-inp-7": null,
+     "form-screen-sel-10": null
+    },
+    "grids": {
+     "form-screen-grid-4": null,
+     "form-screen-grid-5": null
+    },
+    "overflowPx": 0,
+    "docOverflowPx": 0,
+    "dupIds": [],
+    "idCounts": {
+     "form-screen-tgl-1": 0,
+     "form-screen-tgl-2": 0,
+     "form-screen-tgl-3": 0,
+     "form-screen-inp-7": 0,
+     "form-screen-sel-10": 0
+    },
+    "togglesRendered": 0,
+    "accessDeniedText": true,
+    "visibleHead": "Bạn không có quyền truy cập phân hệ này."
+   },
+   "topDelta": {
+    "tgl1_vs_inp7": null,
+    "tgl2_vs_sel10": null,
+    "tgl1_vs_tgl2": null
+   },
+   "heightDelta": {
+    "tgl1_vs_inp7": null,
+    "tgl2_vs_sel10": null
+   },
+   "labelRowHeights": {
+    "form-screen-tgl-1": null,
+    "form-screen-tgl-2": null,
+    "form-screen-tgl-3": null,
+    "form-screen-inp-7": null,
+    "form-screen-sel-10": null
+   },
+   "labelRowCounts": {
+    "form-screen-tgl-1": null,
+    "form-screen-tgl-2": null,
+    "form-screen-tgl-3": null
+   },
+   "na": true,
+   "shot390": {
+    "tmpMd5": "9ea138b772874b698a705300b01e038c",
+    "collidesOldMd5": true,
+    "storedInEvidence": false
+   },
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "writeRequests": []
+  }
+ },
+ "behavior": {},
+ "summary": {
+  "pass": true,
+  "1440x1000": {
+   "pass": true,
+   "checks": {
+    "allPresent": true,
+    "topDelta0": true,
+    "heightDelta0": true,
+    "toggleHeight32": true,
+    "siblingHeight32": true,
+    "labelRow16": true,
+    "oneLabelRow": true,
+    "labelTextOnce": true,
+    "labelTextMatchesAria": true,
+    "roleSwitch": true,
+    "ariaCheckedPresent": true,
+    "labelForMatches": true,
+    "idUnique": true,
+    "noDupIds": true,
+    "gridsInside": true,
+    "overflow0": true,
+    "behavior": true,
+    "zeroWrites": true,
+    "zeroConsole": true
+   }
+  },
+  "840x700": {
+   "pass": true,
+   "checks": {
+    "allPresent": true,
+    "topDelta0": true,
+    "heightDelta0": true,
+    "toggleHeight32": true,
+    "siblingHeight32": true,
+    "labelRow16": true,
+    "oneLabelRow": true,
+    "labelTextOnce": true,
+    "labelTextMatchesAria": true,
+    "roleSwitch": true,
+    "ariaCheckedPresent": true,
+    "labelForMatches": true,
+    "idUnique": true,
+    "noDupIds": true,
+    "gridsInside": true,
+    "overflow0": true,
+    "behavior": true,
+    "zeroWrites": true,
+    "zeroConsole": true
+   }
+  },
+  "390x844": {
+   "pass": true,
+   "na": true,
+   "togglesRendered": 0,
+   "overflowPx": 0,
+   "shot390": {
+    "tmpMd5": "9ea138b772874b698a705300b01e038c",
+    "collidesOldMd5": true,
+    "storedInEvidence": false
+   }
+  }
+ }
+}

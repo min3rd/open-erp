@@ -1,40 +1,38 @@
 <section id="employee-screen-root" class="flex min-h-full flex-col bg-surface-muted text-xs text-ink">
-  <header class="border-b border-default bg-surface px-4 py-4 sm:px-6">
-    <div class="flex flex-wrap items-start justify-between gap-3">
-      <div class="min-w-0">
-        <div class="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted">
-          <app-icon [hostId]="'employee-screen-icon-1'" name="grid" size="sm" [decorative]="true" />
-          <span>{{ 'PLUGIN_EMPLOYEE_WORKSPACE' | translate }}</span>
-        </div>
-        <h1 class="mt-1 text-lg font-semibold tracking-tight text-ink">{{ 'PLUGIN_EMPLOYEE_TITLE' | translate }}</h1>
-        <p class="mt-1 max-w-2xl text-xs leading-relaxed text-muted">{{ headerSubtitleKey | translate }}</p>
-      </div>
-      <div class="flex flex-wrap items-center gap-2">
-        @if (can('employee:profile:export')) {
-          <app-sharp-button [buttonId]="'employee-export'" variant="outline" size="sm" shape="sharp" (clicked)="exportEmployees()">
-            <span class="inline-flex items-center gap-1"><app-icon [hostId]="'employee-screen-icon-2'" name="download" size="sm" [decorative]="true" />{{ 'PLUGIN_EMPLOYEE_EXPORT' | translate }}</span>
-          </app-sharp-button>
-        }
-        @if (can('employee:profile:import')) {
-          <label class="inline-flex min-h-10 cursor-pointer items-center gap-1 border border-default bg-surface px-3 text-[11px] font-semibold hover:bg-surface-muted sm:min-h-8">
-            <app-icon [hostId]="'employee-screen-icon-3'" name="upload" size="sm" [decorative]="true" />
-            {{ 'PLUGIN_EMPLOYEE_IMPORT' | translate }}
-            <input id="employee-import-file" type="file" accept=".json,application/json" class="hidden" (change)="onImportFile($event)" />
-          </label>
-        }
-        @if (can('employee:profile:create')) {
-          <app-sharp-button [buttonId]="'employee-create'" size="sm" shape="sharp" (clicked)="openCreate()">
-            <span class="inline-flex items-center gap-1"><app-icon [hostId]="'employee-screen-icon-4'" name="plus" size="sm" [decorative]="true" />{{ 'PLUGIN_EMPLOYEE_CREATE' | translate }}</span>
-          </app-sharp-button>
-        }
-        <app-sharp-button [buttonId]="'employee-refresh'" variant="ghost" size="sm" shape="sharp" (clicked)="load()">
-          <span class="inline-flex items-center gap-1"><app-icon [hostId]="'employee-screen-icon-5'" name="refresh-cw" size="sm" [decorative]="true" />{{ 'COMMON_REFRESH' | translate }}</span>
+  <app-page-header
+    hostId="employee-screen-header"
+    titleId="employee-screen-title"
+    titleKey="PLUGIN_EMPLOYEE_TITLE"
+    [infoTooltipKey]="headerSubtitleKey"
+    infoTooltipId="employee-screen-info"
+  >
+    <div page-header-actions class="flex flex-wrap items-center gap-1">
+      @if (can('employee:profile:export')) {
+        <app-sharp-button [buttonId]="'employee-export'" variant="outline" size="sm" shape="sharp" (clicked)="exportEmployees()">
+          <span class="inline-flex items-center gap-1"><app-icon [hostId]="'employee-screen-icon-2'" name="download" size="sm" [decorative]="true" />{{ 'PLUGIN_EMPLOYEE_EXPORT' | translate }}</span>
         </app-sharp-button>
-      </div>
+      }
+      @if (can('employee:profile:import')) {
+        <label class="inline-flex min-h-10 cursor-pointer items-center gap-1 border border-default bg-surface px-3 text-[11px] font-semibold hover:bg-surface-muted sm:min-h-8">
+          <app-icon [hostId]="'employee-screen-icon-3'" name="upload" size="sm" [decorative]="true" />
+          {{ 'PLUGIN_EMPLOYEE_IMPORT' | translate }}
+          <input id="employee-import-file" type="file" accept=".json,application/json" class="hidden" (change)="onImportFile($event)" />
+        </label>
+      }
+      @if (can('employee:profile:create')) {
+        <app-sharp-button [buttonId]="'employee-create'" size="sm" shape="sharp" (clicked)="openCreate()">
+          <span class="inline-flex items-center gap-1"><app-icon [hostId]="'employee-screen-icon-4'" name="plus" size="sm" [decorative]="true" />{{ 'PLUGIN_EMPLOYEE_CREATE' | translate }}</span>
+        </app-sharp-button>
+      }
+      <app-sharp-button [buttonId]="'employee-refresh'" variant="ghost" size="sm" shape="sharp" (clicked)="load()">
+        <span class="inline-flex items-center gap-1"><app-icon [hostId]="'employee-screen-icon-5'" name="refresh-cw" size="sm" [decorative]="true" />{{ 'COMMON_REFRESH' | translate }}</span>
+      </app-sharp-button>
     </div>
+  </app-page-header>
 
-    @if (can('employee:profile:read')) {
-      <div class="mt-4 grid grid-cols-2 gap-2 xl:grid-cols-4">
+  @if (can('employee:profile:read')) {
+    <div class="shrink-0 border-b border-default bg-surface px-2 py-2 sm:px-3">
+      <div class="grid grid-cols-2 gap-1.5 xl:grid-cols-4">
         <div class="border border-default bg-surface p-3">
           <div class="flex items-center justify-between gap-2 text-[10px] font-semibold uppercase tracking-wider text-muted">
             <span>{{ 'PLUGIN_EMPLOYEE_KPI_TOTAL' | translate }}</span>
@@ -68,8 +66,8 @@
           <p class="mt-1 text-[11px] text-muted">{{ 'PLUGIN_EMPLOYEE_KPI_LEFT_HINT' | translate }}</p>
         </div>
       </div>
-    }
-  </header>
+    </div>
+  }
 
   <nav class="flex gap-1 overflow-x-auto border-b border-default bg-surface px-3 sm:px-5" [attr.aria-label]="'PLUGIN_EMPLOYEE_TITLE' | translate">
     @for (item of tabs; track item.key) {
@@ -164,14 +162,23 @@
               }
             </div>
             @if (can('employee:self:update')) {
-              <div class="flex flex-wrap items-end gap-2 border-b border-default p-2.5">
-                <app-sharp-select
-                  [inputId]="'employee-screen-sel-1'" class="min-w-32 flex-1" [label]="'PLUGIN_EMPLOYEE_DOCUMENT_TYPE' | translate"
-                  [options]="documentTypeOptions" [(value)]="selfDocumentType" />
-                <input type="file" class="min-h-10 max-w-full border border-default bg-surface px-2 py-1 text-[11px] sm:min-h-8" (change)="onSelfFile($event)" />
-                <app-sharp-button [buttonId]="'employee-screen-btn-2'" size="sm" shape="sharp" [disabled]="saving() || !selfFile" (clicked)="uploadSelfDocument()">
-                  {{ 'PLUGIN_EMPLOYEE_DOCUMENT_UPLOAD' | translate }}
-                </app-sharp-button>
+              <div class="border-b border-default p-2.5">
+                <app-form-grid gridId="employee-self-document-form" columns="2">
+                  <app-sharp-select
+                    [inputId]="'employee-screen-sel-1'" [label]="'PLUGIN_EMPLOYEE_DOCUMENT_TYPE' | translate"
+                    [options]="documentTypeOptions" [(value)]="selfDocumentType" />
+                  <div class="flex flex-col gap-1">
+                    <span class="h-4 text-[11px] font-medium leading-4 text-ink">{{ 'PLUGIN_EMPLOYEE_DOCUMENTS' | translate }}</span>
+                    <input type="file" class="min-h-10 max-w-full border border-default bg-surface px-2 py-1 text-[11px] sm:min-h-8" (change)="onSelfFile($event)" />
+                  </div>
+                  <div class="sm:col-span-2">
+                    <app-form-actions actionsId="employee-self-document-actions">
+                      <app-sharp-button [buttonId]="'employee-screen-btn-2'" size="sm" shape="sharp" [disabled]="saving() || !selfFile" (clicked)="uploadSelfDocument()">
+                        {{ 'PLUGIN_EMPLOYEE_DOCUMENT_UPLOAD' | translate }}
+                      </app-sharp-button>
+                    </app-form-actions>
+                  </div>
+                </app-form-grid>
               </div>
             }
             <div class="grid gap-2 p-2.5">
@@ -311,15 +318,16 @@
                 <p class="mt-1 max-w-2xl text-[11px] leading-relaxed text-muted">{{ 'PLUGIN_EMPLOYEE_ONBOARDING_DESC' | translate }}</p>
               </div>
               <div class="border-b border-default p-3">
-                <div class="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
+                <app-input-group hostId="employee-onboarding-invite-group">
                   <app-sharp-input
+                    class="min-w-0 flex-1"
                     [inputId]="'employee-screen-inp-1'" type="email" [label]="'AUTH_EMAIL_LABEL' | translate"
                     [placeholder]="'AUTH_EMAIL_PLACEHOLDER' | translate"
                     [hint]="'PLUGIN_EMPLOYEE_INVITE_HINT' | translate" [(value)]="inviteEmail" />
-                  <app-sharp-button [buttonId]="'employee-screen-btn-5'" size="sm" shape="sharp" [disabled]="saving()" (clicked)="addInvite()">
+                  <app-sharp-button input-group-action [buttonId]="'employee-screen-btn-5'" size="sm" shape="sharp" [disabled]="saving()" (clicked)="addInvite()">
                     {{ 'PLUGIN_EMPLOYEE_INVITE' | translate }}
                   </app-sharp-button>
-                </div>
+                </app-input-group>
                 @if (lastInviteLink(); as link) {
                   <div class="mt-2 space-y-1 border border-emerald-300 bg-emerald-50 p-2 text-[11px] dark:border-emerald-800 dark:bg-emerald-950/40">
                     <div class="flex flex-wrap items-center gap-2">
@@ -384,15 +392,16 @@
                 <p class="mt-1 max-w-2xl text-[11px] leading-relaxed text-muted">{{ 'PLUGIN_EMPLOYEE_CAMPAIGNS_DESC' | translate }}</p>
               </div>
               <div class="border-b border-default p-3">
-                <div class="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
+                <app-input-group hostId="employee-campaign-create-group">
                   <app-sharp-input
+                    class="min-w-0 flex-1"
                     [inputId]="'employee-screen-inp-2'" [label]="'PLUGIN_EMPLOYEE_CAMPAIGN_NAME' | translate"
                     [placeholder]="'PLUGIN_EMPLOYEE_CAMPAIGN_PLACEHOLDER' | translate"
                     [hint]="'PLUGIN_EMPLOYEE_CAMPAIGN_HINT' | translate" [(value)]="campaignName" />
-                  <app-sharp-button [buttonId]="'employee-screen-btn-6'" size="sm" shape="sharp" [disabled]="saving()" (clicked)="addCampaign()">
+                  <app-sharp-button input-group-action [buttonId]="'employee-screen-btn-6'" size="sm" shape="sharp" [disabled]="saving()" (clicked)="addCampaign()">
                     {{ 'PLUGIN_EMPLOYEE_CREATE' | translate }}
                   </app-sharp-button>
-                </div>
+                </app-input-group>
               </div>
               <div class="overflow-x-auto">
                 <table class="w-full min-w-[34rem] text-xs">
@@ -492,41 +501,59 @@
         </section>
       </div>
     } @else if (tab() === 'list') {
-      <div class="flex flex-wrap items-end gap-2 border border-default bg-surface p-3">
-        <label class="min-w-52 flex-1">
-          <span class="mb-1 block text-[11px] font-medium text-muted">{{ 'COMMON_SEARCH' | translate }}</span>
-          <span class="relative block">
-            <app-icon [hostId]="'employee-screen-icon-16'" name="search" size="sm" [decorative]="true" class="pointer-events-none absolute start-2 top-1/2 -translate-y-1/2 text-muted" />
-            <input id="employee-list-search" type="search" class="min-h-10 w-full border border-default bg-surface ps-8 pe-2 text-xs sm:min-h-8"
-              [placeholder]="'PLUGIN_EMPLOYEE_SEARCH_PLACEHOLDER' | translate"
-              [ngModel]="search()" (ngModelChange)="onSearchChange($event)" />
-          </span>
-        </label>
-        <label>
-          <span class="mb-1 block text-[11px] font-medium text-muted">{{ 'COMMON_STATUS' | translate }}</span>
-          <select id="employee-list-filter-status" class="min-h-10 border border-default bg-surface px-2 text-xs sm:min-h-8" [ngModel]="statusFilter()" (ngModelChange)="onStatusFilterChange($event)">
-            <option value="">{{ 'PLUGIN_EMPLOYEE_ALL_STATUS' | translate }}</option>
-            @for (option of employeeStatusOptions; track option.value) {
-              <option [value]="option.value">{{ (option.labelKey || option.value) | translate }}</option>
-            }
-          </select>
-        </label>
-        <label>
-          <span class="mb-1 block text-[11px] font-medium text-muted">{{ 'PLUGIN_EMPLOYEE_TYPE' | translate }}</span>
-          <select id="employee-list-filter-type" class="min-h-10 border border-default bg-surface px-2 text-xs sm:min-h-8" [ngModel]="typeFilter()" (ngModelChange)="onTypeFilterChange($event)">
-            <option value="">{{ 'PLUGIN_EMPLOYEE_ALL_TYPES' | translate }}</option>
-            @for (option of employeeTypeOptions; track option.value) {
-              <option [value]="option.value">{{ (option.labelKey || option.value) | translate }}</option>
-            }
-          </select>
-        </label>
-        @if (hasFilters) {
-          <button id="employee-list-clear-filters" type="button" class="min-h-10 border border-default px-2 text-[11px] font-semibold hover:bg-surface-muted sm:min-h-8" (click)="clearFilters()">
-            {{ 'PLUGIN_EMPLOYEE_CLEAR_FILTERS' | translate }}
-          </button>
-        }
-        <span class="ms-auto pb-1 text-[11px] text-muted">{{ filteredEmployees().length }} / {{ employees().length }}</span>
-      </div>
+      <app-filter-toolbar hostId="employee-list-filters" columns="3">
+        <app-filter-field
+          fieldId="employee-list-filter-search-field"
+          labelId="employee-list-filter-search-label"
+          labelKey="COMMON_SEARCH"
+          forId="employee-list-search"
+        >
+          <app-sharp-input
+            inputId="employee-list-search"
+            type="search"
+            [placeholder]="'PLUGIN_EMPLOYEE_SEARCH_PLACEHOLDER' | translate"
+            [value]="search()"
+            [reserveErrorSpace]="false"
+            (valueChange)="onSearchChange($event)"
+          />
+        </app-filter-field>
+        <app-filter-field
+          fieldId="employee-list-filter-status-field"
+          labelId="employee-list-filter-status-label"
+          labelKey="COMMON_STATUS"
+          forId="employee-list-filter-status"
+        >
+          <app-sharp-select
+            inputId="employee-list-filter-status"
+            [options]="employeeStatusFilterOptions"
+            [value]="statusFilter()"
+            [reserveErrorSpace]="false"
+            (valueChange)="onStatusFilterChange($event)"
+          />
+        </app-filter-field>
+        <app-filter-field
+          fieldId="employee-list-filter-type-field"
+          labelId="employee-list-filter-type-label"
+          labelKey="PLUGIN_EMPLOYEE_TYPE"
+          forId="employee-list-filter-type"
+        >
+          <app-sharp-select
+            inputId="employee-list-filter-type"
+            [options]="employeeTypeFilterOptions"
+            [value]="typeFilter()"
+            [reserveErrorSpace]="false"
+            (valueChange)="onTypeFilterChange($event)"
+          />
+        </app-filter-field>
+        <div filter-actions class="flex items-center gap-1.5">
+          @if (hasFilters) {
+            <app-sharp-button buttonId="employee-list-clear-filters" size="sm" variant="outline" shape="sharp" (clicked)="clearFilters()">
+              {{ 'PLUGIN_EMPLOYEE_CLEAR_FILTERS' | translate }}
+            </app-sharp-button>
+          }
+          <span class="text-[11px] text-muted">{{ filteredEmployees().length }} / {{ employees().length }}</span>
+        </div>
+      </app-filter-toolbar>
 
       <div class="border border-default bg-surface">
         <div class="flex items-center justify-between border-b border-default px-3 py-2">
@@ -796,41 +823,46 @@
               <p class="text-[10px] font-semibold uppercase tracking-wider text-muted">{{ 'PLUGIN_EMPLOYEE_CONFIG_EDIT_STEP' | translate }}</p>
             </div>
             @if (selectedApproval(); as step) {
-              <div class="space-y-2 p-3">
-                <label class="block">
-                  <span class="mb-1 block text-[11px] font-medium text-ink">{{ 'PLUGIN_EMPLOYEE_CONFIG_STEP_NO' | translate }}</span>
-                  <input type="number" min="1" class="min-h-10 w-full border border-default bg-surface px-2 text-xs sm:min-h-8" [(ngModel)]="step.step_no" />
-                </label>
-                <app-sharp-select
-                  [inputId]="'employee-screen-sel-2'" [label]="'PLUGIN_EMPLOYEE_CONFIG_SCOPE_TYPE' | translate"
-                  [options]="approvalScopeOptions" [value]="step.scope_type"
-                  (valueChange)="step.scope_type = $event; step.scope_id = undefined" />
-                @if (step.scope_type !== 'TENANT') {
-                  @if (scopeIdOptions(step).length) {
-                    <app-sharp-select
-                      [inputId]="'employee-screen-sel-3'" [label]="'PLUGIN_EMPLOYEE_CONFIG_SCOPE_TARGET' | translate"
-                      [options]="scopeIdOptions(step)" [value]="step.scope_id || ''"
-                      (valueChange)="step.scope_id = $event" />
-                  } @else {
-                    <app-sharp-input
-                      [inputId]="'employee-screen-inp-3'" [label]="'PLUGIN_EMPLOYEE_CONFIG_SCOPE_ID' | translate"
-                      [hint]="'PLUGIN_EMPLOYEE_CONFIG_SCOPE_ID_HINT' | translate"
-                      [value]="step.scope_id || ''" (valueChange)="step.scope_id = $event" />
-                  }
-                }
-                <app-sharp-select
-                  [inputId]="'employee-screen-sel-4'" [label]="'PLUGIN_EMPLOYEE_CONFIG_FIELD_GROUP' | translate"
-                  [options]="fieldGroupOptions" [value]="step.field_group"
-                  (valueChange)="step.field_group = $event" />
-                <app-sharp-select
-                  [inputId]="'employee-screen-sel-5'" [label]="'PLUGIN_EMPLOYEE_CONFIG_APPROVER_TYPE' | translate"
-                  [options]="approverTypeOptions" [value]="step.approver_type"
-                  (valueChange)="step.approver_type = $event" />
-                @if (step.approver_type === 'USER') {
+              <div class="p-3">
+                <app-form-grid gridId="employee-config-step-form" columns="1">
                   <app-sharp-input
-                    [inputId]="'employee-screen-inp-4'" [label]="'PLUGIN_EMPLOYEE_CONFIG_APPROVER_ID' | translate"
-                    [value]="step.approver_id || ''" (valueChange)="step.approver_id = $event" />
-                }
+                    inputId="employee-config-step-no"
+                    type="number"
+                    [label]="'PLUGIN_EMPLOYEE_CONFIG_STEP_NO' | translate"
+                    [value]="step.step_no?.toString() || ''"
+                    (valueChange)="step.step_no = +$event"
+                  />
+                  <app-sharp-select
+                    [inputId]="'employee-screen-sel-2'" [label]="'PLUGIN_EMPLOYEE_CONFIG_SCOPE_TYPE' | translate"
+                    [options]="approvalScopeOptions" [value]="step.scope_type"
+                    (valueChange)="step.scope_type = $event; step.scope_id = undefined" />
+                  @if (step.scope_type !== 'TENANT') {
+                    @if (scopeIdOptions(step).length) {
+                      <app-sharp-select
+                        [inputId]="'employee-screen-sel-3'" [label]="'PLUGIN_EMPLOYEE_CONFIG_SCOPE_TARGET' | translate"
+                        [options]="scopeIdOptions(step)" [value]="step.scope_id || ''"
+                        (valueChange)="step.scope_id = $event" />
+                    } @else {
+                      <app-sharp-input
+                        [inputId]="'employee-screen-inp-3'" [label]="'PLUGIN_EMPLOYEE_CONFIG_SCOPE_ID' | translate"
+                        [hint]="'PLUGIN_EMPLOYEE_CONFIG_SCOPE_ID_HINT' | translate"
+                        [value]="step.scope_id || ''" (valueChange)="step.scope_id = $event" />
+                    }
+                  }
+                  <app-sharp-select
+                    [inputId]="'employee-screen-sel-4'" [label]="'PLUGIN_EMPLOYEE_CONFIG_FIELD_GROUP' | translate"
+                    [options]="fieldGroupOptions" [value]="step.field_group"
+                    (valueChange)="step.field_group = $event" />
+                  <app-sharp-select
+                    [inputId]="'employee-screen-sel-5'" [label]="'PLUGIN_EMPLOYEE_CONFIG_APPROVER_TYPE' | translate"
+                    [options]="approverTypeOptions" [value]="step.approver_type"
+                    (valueChange)="step.approver_type = $event" />
+                  @if (step.approver_type === 'USER') {
+                    <app-sharp-input
+                      [inputId]="'employee-screen-inp-4'" [label]="'PLUGIN_EMPLOYEE_CONFIG_APPROVER_ID' | translate"
+                      [value]="step.approver_id || ''" (valueChange)="step.approver_id = $event" />
+                  }
+                </app-form-grid>
               </div>
             } @else {
               <p class="p-3 text-[11px] text-muted">{{ 'PLUGIN_EMPLOYEE_CONFIG_SELECT_STEP' | translate }}</p>
@@ -854,6 +886,7 @@
         <nav class="flex gap-1 overflow-x-auto border-b border-default pb-2" [attr.aria-label]="'PLUGIN_EMPLOYEE_EDIT' | translate">
           @for (section of drawerSections; track section.key) {
             <button type="button"
+              [attr.id]="'employee-drawer-tab-' + section.key"
               class="inline-flex min-h-10 shrink-0 items-center gap-1.5 border-b-2 px-2.5 text-[11px] font-medium transition-colors"
               [class.border-accent]="drawerSection() === section.key"
               [class.text-ink]="drawerSection() === section.key"
@@ -869,9 +902,8 @@
 
       @switch (drawerSection()) {
         @case ('profile') {
-          <section class="space-y-2">
-            <p class="text-[10px] font-semibold uppercase tracking-wider text-muted">{{ 'PLUGIN_EMPLOYEE_SECTION_BASIC' | translate }}</p>
-            <div class="grid gap-2 sm:grid-cols-2">
+          <app-form-section sectionId="employee-drawer-section-basic" titleKey="PLUGIN_EMPLOYEE_SECTION_BASIC">
+            <app-form-grid gridId="employee-drawer-basic-grid" columns="2">
               <app-sharp-input [inputId]="'employee-drawer-code'" [label]="'PLUGIN_EMPLOYEE_CODE' | translate" [required]="true" [disabled]="!canEditSelected"
                 [value]="form.employee_code || ''" (valueChange)="form.employee_code = $event" />
               <app-sharp-input [inputId]="'employee-drawer-name'" [label]="'PLUGIN_EMPLOYEE_NAME' | translate" [required]="true" [disabled]="!canEditSelected"
@@ -882,55 +914,47 @@
               <app-sharp-select [inputId]="'employee-drawer-type'" [label]="'PLUGIN_EMPLOYEE_TYPE' | translate" [disabled]="!canEditSelected"
                 [options]="employeeTypeOptions" [value]="form.employee_type || 'EMPLOYEE'"
                 (valueChange)="form.employee_type = $event" />
-            </div>
-          </section>
+            </app-form-grid>
+          </app-form-section>
 
-          <section class="space-y-2 border-t border-default pt-3">
-            <p class="text-[10px] font-semibold uppercase tracking-wider text-muted">{{ 'PLUGIN_EMPLOYEE_CONTACT' | translate }}</p>
-            <div class="grid gap-2 sm:grid-cols-2">
+          <app-form-section sectionId="employee-drawer-section-contact" titleKey="PLUGIN_EMPLOYEE_CONTACT" class="border-t border-default pt-3">
+            <app-form-grid gridId="employee-drawer-contact-grid" columns="2">
               <app-sharp-input [inputId]="'employee-drawer-email'" type="email" [label]="'AUTH_EMAIL_LABEL' | translate" [disabled]="!canEditSelected"
                 [value]="form.work_email || ''" (valueChange)="form.work_email = $event" />
               <app-sharp-input [inputId]="'employee-drawer-phone'" type="tel" [label]="'ACCOUNT_PHONE_LABEL' | translate" [disabled]="!canEditSelected"
                 [value]="form.phone || ''" (valueChange)="form.phone = $event" />
-            </div>
-            <label class="block">
-              <span class="mb-1 block text-[11px] font-medium text-ink">{{ 'PLUGIN_EMPLOYEE_NOTES' | translate }}</span>
-              <textarea id="employee-drawer-notes" rows="3" class="w-full border border-default bg-surface px-2 py-1.5 text-xs disabled:opacity-60"
-                [disabled]="!canEditSelected" [(ngModel)]="form.notes"></textarea>
-            </label>
-          </section>
+              <app-sharp-textarea class="sm:col-span-2" inputId="employee-drawer-notes" [rows]="3" [label]="'PLUGIN_EMPLOYEE_NOTES' | translate"
+                [disabled]="!canEditSelected" [value]="form.notes || ''" (valueChange)="form.notes = $event" />
+            </app-form-grid>
+          </app-form-section>
 
           @if (selected() && can('employee:profile:archive')) {
-            <section class="space-y-2 border border-rose-300 bg-rose-50 p-3 dark:border-rose-900 dark:bg-rose-950/30">
-              <p class="flex items-center gap-1.5 text-[11px] font-semibold text-rose-700 dark:text-rose-300">
-                <app-icon [hostId]="'employee-screen-icon-23'" name="alert-triangle" size="sm" [decorative]="true" />
-                {{ 'PLUGIN_EMPLOYEE_OFFBOARD_SECTION' | translate }}
-              </p>
-              <div class="grid gap-2 sm:grid-cols-2">
-                <label class="block">
-                  <span class="mb-1 block text-[11px] text-rose-700 dark:text-rose-300">{{ 'PLUGIN_EMPLOYEE_EXIT_DATE' | translate }}</span>
-                  <input id="employee-drawer-exit-date" type="date" class="min-h-10 w-full border border-rose-300 bg-surface px-2 text-xs sm:min-h-8 dark:border-rose-900" [(ngModel)]="form.exit_date" />
-                </label>
-                <label class="block">
-                  <span class="mb-1 block text-[11px] text-rose-700 dark:text-rose-300">{{ 'PLUGIN_EMPLOYEE_EXIT_REASON' | translate }}</span>
-                  <input id="employee-drawer-exit-reason" type="text" class="min-h-10 w-full border border-rose-300 bg-surface px-2 text-xs sm:min-h-8 dark:border-rose-900" [(ngModel)]="form.exit_reason" />
-                </label>
-              </div>
-              <app-sharp-button [buttonId]="'employee-drawer-offboard'" variant="danger" size="sm" shape="sharp" [disabled]="saving()" (clicked)="offboard()">
-                {{ 'PLUGIN_EMPLOYEE_OFFBOARD' | translate }}
-              </app-sharp-button>
-            </section>
+            <app-form-section sectionId="employee-drawer-section-offboard" titleKey="PLUGIN_EMPLOYEE_OFFBOARD_SECTION" class="border border-rose-300 bg-rose-50 p-3 dark:border-rose-900 dark:bg-rose-950/30">
+              <app-form-grid gridId="employee-drawer-offboard-grid" columns="2">
+                <app-date-field inputId="employee-drawer-exit-date" [label]="'PLUGIN_EMPLOYEE_EXIT_DATE' | translate"
+                  [value]="form.exit_date || ''" (valueChange)="form.exit_date = $event" />
+                <app-sharp-input inputId="employee-drawer-exit-reason" [label]="'PLUGIN_EMPLOYEE_EXIT_REASON' | translate"
+                  [value]="form.exit_reason || ''" (valueChange)="form.exit_reason = $event" />
+              </app-form-grid>
+              <app-form-actions actionsId="employee-drawer-offboard-actions" align="start">
+                <app-sharp-button [buttonId]="'employee-drawer-offboard'" variant="danger" size="sm" shape="sharp" [disabled]="saving()" (clicked)="offboard()">
+                  {{ 'PLUGIN_EMPLOYEE_OFFBOARD' | translate }}
+                </app-sharp-button>
+              </app-form-actions>
+            </app-form-section>
           }
 
           @if (!canEditSelected && selected()) {
             <p class="border border-default bg-surface-muted p-2.5 text-[11px] text-muted">{{ 'PLUGIN_EMPLOYEE_READ_ONLY' | translate }}</p>
           }
 
-          <div class="flex justify-end gap-2 border-t border-default pt-3">
-            <app-sharp-button [buttonId]="'employee-drawer-cancel'" variant="outline" size="sm" shape="sharp" (clicked)="closeDrawer()">{{ 'COMMON_CANCEL' | translate }}</app-sharp-button>
-            @if (canEditSelected) {
-              <app-sharp-button [buttonId]="'employee-drawer-save'" size="sm" shape="sharp" [disabled]="saving()" (clicked)="save()">{{ 'COMMON_SAVE' | translate }}</app-sharp-button>
-            }
+          <div class="border-t border-default pt-3">
+            <app-form-actions actionsId="employee-drawer-profile-actions">
+              <app-sharp-button [buttonId]="'employee-drawer-cancel'" variant="outline" size="sm" shape="sharp" (clicked)="closeDrawer()">{{ 'COMMON_CANCEL' | translate }}</app-sharp-button>
+              @if (canEditSelected) {
+                <app-sharp-button [buttonId]="'employee-drawer-save'" size="sm" shape="sharp" [disabled]="saving()" (clicked)="save()">{{ 'COMMON_SAVE' | translate }}</app-sharp-button>
+              }
+            </app-form-actions>
           </div>
         }
 
@@ -950,7 +974,7 @@
 
             @if (assignmentFormOpen()) {
               <div class="space-y-2 border border-default bg-surface-muted p-3">
-                <div class="grid gap-2 sm:grid-cols-2">
+                <app-form-grid gridId="employee-assignment-form-grid" columns="2">
                   <app-sharp-select [inputId]="'employee-drawer-assignment-branch'" [label]="'PLUGIN_EMPLOYEE_BRANCH' | translate" [required]="true"
                     [hint]="branches().length ? '' : ('PLUGIN_EMPLOYEE_NO_ORG_UNITS' | translate)"
                     [options]="branchOptions" [value]="assignmentForm.branch_id"
@@ -963,31 +987,22 @@
                   <app-sharp-select [inputId]="'employee-drawer-assignment-manager'" [label]="'PLUGIN_EMPLOYEE_MANAGER' | translate"
                     [options]="employeeOptions(selected()?.id)" [value]="assignmentForm.manager_employee_id || ''"
                     (valueChange)="assignmentForm.manager_employee_id = $event || undefined" />
-                  <label class="block">
-                    <span class="mb-1 block text-[11px] font-medium text-ink">{{ 'PLUGIN_EMPLOYEE_VALID_FROM' | translate }}</span>
-                    <input id="employee-drawer-assignment-valid-from" type="date" class="min-h-10 w-full border border-default bg-surface px-2 text-xs sm:min-h-8"
-                      [(ngModel)]="assignmentForm.valid_from" />
-                  </label>
-                  <label class="block">
-                    <span class="mb-1 block text-[11px] font-medium text-ink">{{ 'PLUGIN_EMPLOYEE_VALID_TO' | translate }}</span>
-                    <input id="employee-drawer-assignment-valid-to" type="date" class="min-h-10 w-full border border-default bg-surface px-2 text-xs sm:min-h-8"
-                      [(ngModel)]="assignmentForm.valid_to" />
-                  </label>
+                  <app-date-field inputId="employee-drawer-assignment-valid-from" [label]="'PLUGIN_EMPLOYEE_VALID_FROM' | translate"
+                    [value]="assignmentForm.valid_from || ''" (valueChange)="assignmentForm.valid_from = $event" />
+                  <app-date-field inputId="employee-drawer-assignment-valid-to" [label]="'PLUGIN_EMPLOYEE_VALID_TO' | translate"
+                    [value]="assignmentForm.valid_to || ''" (valueChange)="assignmentForm.valid_to = $event" />
                   <app-sharp-select [inputId]="'employee-drawer-assignment-status'" [label]="'COMMON_STATUS' | translate" [options]="assignmentStatusOptions"
                     [value]="assignmentForm.status || 'ACTIVE'" (valueChange)="assignmentForm.status = $event" />
-                  <label class="flex min-h-10 items-center gap-2 text-[11px] font-medium sm:min-h-8 sm:mt-5">
-                    <app-sharp-toggle [buttonId]="'employee-drawer-assignment-primary'" [checked]="assignmentForm.is_primary ?? false" size="touch"
-                      [ariaLabel]="'PLUGIN_EMPLOYEE_ASSIGNMENT_PRIMARY' | translate"
-                      (checkedChange)="assignmentForm.is_primary = $event" />
-                    {{ 'PLUGIN_EMPLOYEE_ASSIGNMENT_PRIMARY' | translate }}
-                  </label>
-                </div>
-                <div class="flex justify-end gap-2">
+                  <app-sharp-toggle buttonId="employee-drawer-assignment-primary" labelId="employee-drawer-assignment-primary-label"
+                    [label]="'PLUGIN_EMPLOYEE_ASSIGNMENT_PRIMARY' | translate" [checked]="assignmentForm.is_primary ?? false" size="touch"
+                    (checkedChange)="assignmentForm.is_primary = $event" />
+                </app-form-grid>
+                <app-form-actions actionsId="employee-drawer-assignment-actions">
                   <app-sharp-button [buttonId]="'employee-drawer-assignment-cancel'" variant="outline" size="sm" shape="sharp" (clicked)="cancelAssignmentForm()">{{ 'COMMON_CANCEL' | translate }}</app-sharp-button>
                   <app-sharp-button [buttonId]="'employee-drawer-assignment-save'" size="sm" shape="sharp"
                     [disabled]="saving() || !assignmentForm.branch_id || !assignmentForm.department_id || !assignmentForm.job_title"
                     (clicked)="saveAssignment()">{{ 'COMMON_SAVE' | translate }}</app-sharp-button>
-                </div>
+                </app-form-actions>
               </div>
             }
 
@@ -1048,31 +1063,25 @@
 
             @if (contractFormOpen()) {
               <div class="space-y-2 border border-default bg-surface-muted p-3">
-                <div class="grid gap-2 sm:grid-cols-2">
+                <app-form-grid gridId="employee-contract-form-grid" columns="2">
                   <app-sharp-select [inputId]="'employee-drawer-contract-type'" [label]="'PLUGIN_EMPLOYEE_CONTRACT_TYPE' | translate" [required]="true"
                     [options]="contractTypeOptions" [value]="contractForm.contract_type"
                     (valueChange)="contractForm.contract_type = $event" />
                   <app-sharp-input [inputId]="'employee-drawer-contract-no'" [label]="'PLUGIN_EMPLOYEE_CONTRACT_NO' | translate" [required]="true"
                     [value]="contractForm.contract_no" (valueChange)="contractForm.contract_no = $event" />
-                  <label class="block">
-                    <span class="mb-1 block text-[11px] font-medium text-ink">{{ 'PLUGIN_EMPLOYEE_VALID_FROM' | translate }}</span>
-                    <input id="employee-drawer-contract-valid-from" type="date" class="min-h-10 w-full border border-default bg-surface px-2 text-xs sm:min-h-8"
-                      [(ngModel)]="contractForm.start_date" />
-                  </label>
-                  <label class="block">
-                    <span class="mb-1 block text-[11px] font-medium text-ink">{{ 'PLUGIN_EMPLOYEE_VALID_TO' | translate }}</span>
-                    <input id="employee-drawer-contract-valid-to" type="date" class="min-h-10 w-full border border-default bg-surface px-2 text-xs sm:min-h-8"
-                      [(ngModel)]="contractForm.end_date" />
-                  </label>
+                  <app-date-field inputId="employee-drawer-contract-valid-from" [label]="'PLUGIN_EMPLOYEE_VALID_FROM' | translate"
+                    [value]="contractForm.start_date || ''" (valueChange)="contractForm.start_date = $event" />
+                  <app-date-field inputId="employee-drawer-contract-valid-to" [label]="'PLUGIN_EMPLOYEE_VALID_TO' | translate"
+                    [value]="contractForm.end_date || ''" (valueChange)="contractForm.end_date = $event" />
                   <app-sharp-select [inputId]="'employee-drawer-contract-status'" [label]="'COMMON_STATUS' | translate" [options]="contractStatusOptions"
                     [value]="contractForm.status || 'ACTIVE'" (valueChange)="contractForm.status = $event" />
-                </div>
-                <div class="flex justify-end gap-2">
+                </app-form-grid>
+                <app-form-actions actionsId="employee-drawer-contract-actions">
                   <app-sharp-button [buttonId]="'employee-drawer-contract-cancel'" variant="outline" size="sm" shape="sharp" (clicked)="cancelContractForm()">{{ 'COMMON_CANCEL' | translate }}</app-sharp-button>
                   <app-sharp-button [buttonId]="'employee-drawer-contract-save'" size="sm" shape="sharp"
                     [disabled]="saving() || !contractForm.contract_no || !contractForm.contract_type"
                     (clicked)="saveContract()">{{ 'COMMON_SAVE' | translate }}</app-sharp-button>
-                </div>
+                </app-form-actions>
               </div>
             }
 
@@ -1128,13 +1137,22 @@
               <p class="mt-1 text-[11px] text-muted">{{ 'PLUGIN_EMPLOYEE_DOCUMENTS_DESC' | translate }}</p>
             </div>
             @if (can('employee:document:manage')) {
-              <div class="flex flex-wrap items-end gap-2 border border-default bg-surface-muted p-3">
-                <app-sharp-select [inputId]="'employee-drawer-document-type'" class="min-w-32 flex-1" [label]="'PLUGIN_EMPLOYEE_DOCUMENT_TYPE' | translate"
-                  [options]="documentTypeOptions" [(value)]="documentType" />
-                <input id="employee-drawer-document-file" type="file" class="min-h-10 max-w-full border border-default bg-surface px-2 py-1 text-[11px] sm:min-h-8" (change)="onDocumentFile($event)" />
-                <app-sharp-button [buttonId]="'employee-drawer-document-upload'" size="sm" shape="sharp" [disabled]="saving() || !selectedFile" (clicked)="uploadDocument()">
-                  {{ 'PLUGIN_EMPLOYEE_DOCUMENT_UPLOAD' | translate }}
-                </app-sharp-button>
+              <div class="border border-default bg-surface-muted p-3">
+                <app-form-grid gridId="employee-document-upload-form" columns="2">
+                  <app-sharp-select [inputId]="'employee-drawer-document-type'" [label]="'PLUGIN_EMPLOYEE_DOCUMENT_TYPE' | translate"
+                    [options]="documentTypeOptions" [(value)]="documentType" />
+                  <div class="flex flex-col gap-1">
+                    <span class="h-4 text-[11px] font-medium leading-4 text-ink">{{ 'PLUGIN_EMPLOYEE_DOCUMENTS' | translate }}</span>
+                    <input id="employee-drawer-document-file" type="file" class="min-h-10 max-w-full border border-default bg-surface px-2 py-1 text-[11px] sm:min-h-8" (change)="onDocumentFile($event)" />
+                  </div>
+                  <div class="sm:col-span-2">
+                    <app-form-actions actionsId="employee-document-upload-actions">
+                      <app-sharp-button [buttonId]="'employee-drawer-document-upload'" size="sm" shape="sharp" [disabled]="saving() || !selectedFile" (clicked)="uploadDocument()">
+                        {{ 'PLUGIN_EMPLOYEE_DOCUMENT_UPLOAD' | translate }}
+                      </app-sharp-button>
+                    </app-form-actions>
+                  </div>
+                </app-form-grid>
               </div>
             }
             <div class="grid gap-2 sm:grid-cols-2">
@@ -1220,28 +1238,32 @@
           </div>
         }
         @if (request.status === 'PENDING' && can('employee:change-request:approve')) {
-          <section class="space-y-2 border-t border-default pt-3">
-            <app-sharp-input [inputId]="'employee-drawer-reject-reason'" [label]="'PLUGIN_EMPLOYEE_REJECT_REASON' | translate" [(value)]="rejectReason" />
-            <div class="flex gap-2">
-              <app-sharp-button [buttonId]="'employee-drawer-approve'" size="sm" shape="sharp" [disabled]="saving()" (clicked)="approve()">{{ 'PLUGIN_EMPLOYEE_APPROVE' | translate }}</app-sharp-button>
+          <app-form-section sectionId="employee-drawer-request-decision" titleKey="PLUGIN_EMPLOYEE_REJECT_REASON">
+            <app-form-grid gridId="employee-drawer-request-decision-grid" columns="1">
+              <app-sharp-input [inputId]="'employee-drawer-reject-reason'" [label]="'PLUGIN_EMPLOYEE_REJECT_REASON' | translate" [(value)]="rejectReason" />
+            </app-form-grid>
+            <app-form-actions actionsId="employee-drawer-request-decision-actions">
               <app-sharp-button [buttonId]="'employee-drawer-reject'" variant="danger" size="sm" shape="sharp" [disabled]="saving()" (clicked)="reject()">{{ 'PLUGIN_EMPLOYEE_REJECT' | translate }}</app-sharp-button>
-            </div>
-          </section>
+              <app-sharp-button [buttonId]="'employee-drawer-approve'" size="sm" shape="sharp" [disabled]="saving()" (clicked)="approve()">{{ 'PLUGIN_EMPLOYEE_APPROVE' | translate }}</app-sharp-button>
+            </app-form-actions>
+          </app-form-section>
         }
       </div>
     }
   } @else {
     <div class="space-y-4">
       <p class="border border-default bg-surface-muted p-3 text-[11px] leading-relaxed text-muted">{{ 'PLUGIN_EMPLOYEE_SELF_DISCLAIMER' | translate }}</p>
-      <div class="grid gap-2 sm:grid-cols-2">
+      <app-form-grid gridId="employee-drawer-self-grid" columns="2">
         @for (field of selfFields; track field) {
           <app-sharp-input [inputId]="'employee-drawer-self-' + field" [label]="('PLUGIN_EMPLOYEE_FIELD_' + field.toUpperCase()) | translate"
             [value]="selfChanges[field] || ''" (valueChange)="selfChanges[field] = $event" />
         }
-      </div>
-      <div class="flex justify-end gap-2 border-t border-default pt-3">
-        <app-sharp-button [buttonId]="'employee-drawer-self-cancel'" variant="outline" size="sm" shape="sharp" (clicked)="closeDrawer()">{{ 'COMMON_CANCEL' | translate }}</app-sharp-button>
-        <app-sharp-button [buttonId]="'employee-drawer-self-submit'" size="sm" shape="sharp" [disabled]="saving()" (clicked)="submitSelfRequest()">{{ 'PLUGIN_EMPLOYEE_SUBMIT_REQUEST' | translate }}</app-sharp-button>
+      </app-form-grid>
+      <div class="border-t border-default pt-3">
+        <app-form-actions actionsId="employee-drawer-self-actions">
+          <app-sharp-button [buttonId]="'employee-drawer-self-cancel'" variant="outline" size="sm" shape="sharp" (clicked)="closeDrawer()">{{ 'COMMON_CANCEL' | translate }}</app-sharp-button>
+          <app-sharp-button [buttonId]="'employee-drawer-self-submit'" size="sm" shape="sharp" [disabled]="saving()" (clicked)="submitSelfRequest()">{{ 'PLUGIN_EMPLOYEE_SUBMIT_REQUEST' | translate }}</app-sharp-button>
+        </app-form-actions>
       </div>
     </div>
   }

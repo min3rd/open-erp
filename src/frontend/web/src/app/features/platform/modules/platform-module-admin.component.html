@@ -1,34 +1,60 @@
 <section id="platform-modules-screen" class="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden" [attr.aria-busy]="loading()">
-  <div class="flex min-w-0 items-center gap-1.5">
-    <h1 class="text-sm font-bold uppercase tracking-wider text-ink">{{ 'MODULE_ADMIN_PLATFORM_TITLE' | translate }}</h1>
-    <span class="inline-flex items-center text-muted" [attr.title]="'MODULE_ADMIN_PLATFORM_HELP_TOOLTIP' | translate">
-      <app-icon [hostId]="'platform-modules-help-icon'" name="help-circle" size="xs" [labelKey]="'MODULE_ADMIN_PLATFORM_HELP_TOOLTIP'" />
-    </span>
-  </div>
+  <app-page-header
+    hostId="platform-modules-header"
+    titleId="platform-module-admin-title"
+    titleKey="MODULE_ADMIN_PLATFORM_TITLE"
+    infoTooltipId="platform-modules-help-icon"
+    infoTooltipKey="MODULE_ADMIN_PLATFORM_HELP_TOOLTIP"
+  />
 
-  <div id="platform-modules-toolbar" class="flex flex-wrap items-end gap-1.5 rounded-container border border-default bg-surface p-1.5">
-    <div class="w-full sm:w-64 [&_input]:min-h-10 sm:[&_input]:min-h-0">
+  <app-filter-toolbar hostId="platform-modules-toolbar">
+    <app-filter-field
+      fieldId="platform-modules-filter-search-field"
+      labelKey="COMMON_SEARCH"
+      labelId="platform-modules-filter-search-label"
+      forId="platform-modules-search"
+    >
       <app-sharp-input
         [inputId]="'platform-modules-search'"
-        [label]="'COMMON_SEARCH' | translate"
         [placeholder]="'MODULE_ADMIN_SEARCH_PLACEHOLDER' | translate"
         [value]="searchInput()"
+        [reserveErrorSpace]="false"
         (valueChange)="onSearchInput($event)"
         (keyup.enter)="commitSearchOnEnter()"
       />
-    </div>
+    </app-filter-field>
 
     @if (!isMobile()) {
-      <div class="w-40 [&_select]:min-h-10 sm:[&_select]:min-h-0">
+      <app-filter-field
+        fieldId="platform-modules-filter-platform-field"
+        labelKey="MODULE_ADMIN_COL_PLATFORMS"
+        labelId="platform-modules-filter-platform-label"
+        forId="platform-modules-filter-platform"
+      >
         <app-sharp-select
           [inputId]="'platform-modules-filter-platform'"
-          [label]="'MODULE_ADMIN_COL_PLATFORMS' | translate"
           [options]="platformOptions"
           [value]="platformFilter()"
+          [reserveErrorSpace]="false"
           (valueChange)="setPlatformFilter($event)"
         />
-      </div>
+      </app-filter-field>
+      <app-filter-field
+        fieldId="platform-modules-filter-page-size-field"
+        labelKey="MODULE_ADMIN_PAGE_SIZE"
+        labelId="platform-modules-filter-page-size-label"
+        forId="platform-modules-page-size"
+      >
+        <app-sharp-select
+          [inputId]="'platform-modules-page-size'"
+          [options]="pageSizeOptions"
+          [value]="pageSizeValue()"
+          [reserveErrorSpace]="false"
+          (valueChange)="setPageSize($event)"
+        />
+      </app-filter-field>
       <app-table-columns
+        filter-actions
         [columns]="columnOptions()"
         [order]="query().columnOrder"
         [hidden]="hiddenColumns()"
@@ -46,18 +72,10 @@
         (orderChange)="onColumnOrderChange($event)"
         (hiddenChange)="onColumnHiddenChange($event)"
       />
-      <div class="w-32 [&_select]:min-h-10 sm:[&_select]:min-h-0">
-        <app-sharp-select
-          [inputId]="'platform-modules-page-size'"
-          [label]="'MODULE_ADMIN_PAGE_SIZE' | translate"
-          [options]="pageSizeOptions"
-          [value]="pageSizeValue()"
-          (valueChange)="setPageSize($event)"
-        />
-      </div>
     }
 
     <app-sharp-button
+      filter-actions
       [buttonId]="'platform-modules-refresh'"
       [size]="sizeSm"
       [variant]="variantSecondary"
@@ -70,6 +88,7 @@
 
     @if (isMobile()) {
       <app-sharp-button
+        filter-actions
         [buttonId]="'platform-modules-toolbar-mobile'"
         [size]="sizeSm"
         [variant]="variantSecondary"
@@ -80,7 +99,7 @@
         {{ 'MODULE_ADMIN_FILTERS_TITLE' | translate }}
       </app-sharp-button>
     }
-  </div>
+  </app-filter-toolbar>
 
   @if (toastMessage()) {
     <div id="platform-modules-toast" role="status" aria-live="polite" class="flex items-center justify-between gap-2 rounded-container border border-emerald-300 bg-emerald-50 px-2 py-1.5 text-[11px] text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300">
@@ -246,9 +265,11 @@
         </div>
 
         <div drawer-footer>
-          <app-sharp-button [buttonId]="'platform-modules-drawer-detail-dismiss'" [variant]="variantSecondary" (clicked)="closeDetailDrawer()">
-            {{ 'MODULE_ADMIN_DRAWER_CLOSE' | translate }}
-          </app-sharp-button>
+          <app-form-actions actionsId="platform-modules-drawer-detail-actions">
+            <app-sharp-button size="sm" shape="sharp" variant="outline" [buttonId]="'platform-modules-drawer-detail-dismiss'" (clicked)="closeDetailDrawer()">
+              {{ 'MODULE_ADMIN_DRAWER_CLOSE' | translate }}
+            </app-sharp-button>
+          </app-form-actions>
         </div>
       </app-drawer>
     }
@@ -262,22 +283,24 @@
       width="w-[360px] max-w-[100vw]"
       (close)="closeFiltersDrawer()"
     >
-      <div class="space-y-3 [&_select]:min-h-10">
+      <div class="space-y-3">
         <p id="platform-modules-filters-desc" class="text-[11px] text-muted">{{ 'MODULE_ADMIN_FILTERS_DESC' | translate }}</p>
-        <app-sharp-select
-          [inputId]="'platform-modules-filter-platform'"
-          [label]="'MODULE_ADMIN_COL_PLATFORMS' | translate"
-          [options]="platformOptions"
-          [value]="platformFilter()"
-          (valueChange)="setPlatformFilter($event)"
-        />
-        <app-sharp-select
-          [inputId]="'platform-modules-page-size'"
-          [label]="'MODULE_ADMIN_PAGE_SIZE' | translate"
-          [options]="pageSizeOptions"
-          [value]="pageSizeValue()"
-          (valueChange)="setPageSize($event)"
-        />
+        <app-form-grid gridId="platform-modules-filters-drawer-form" columns="1">
+          <app-sharp-select
+            [inputId]="'platform-modules-filter-platform'"
+            [label]="'MODULE_ADMIN_COL_PLATFORMS' | translate"
+            [options]="platformOptions"
+            [value]="platformFilter()"
+            (valueChange)="setPlatformFilter($event)"
+          />
+          <app-sharp-select
+            [inputId]="'platform-modules-page-size'"
+            [label]="'MODULE_ADMIN_PAGE_SIZE' | translate"
+            [options]="pageSizeOptions"
+            [value]="pageSizeValue()"
+            (valueChange)="setPageSize($event)"
+          />
+        </app-form-grid>
         <div class="pt-1">
           <div class="pb-1 text-[10px] font-semibold uppercase tracking-wider text-muted">{{ 'MODULE_ADMIN_COLUMN_VISIBILITY' | translate }}</div>
           <app-table-columns
@@ -300,11 +323,11 @@
             (hiddenChange)="onColumnHiddenChange($event)"
           />
         </div>
-        <div class="pt-1">
-          <app-sharp-button [buttonId]="'platform-modules-filters-apply'" [variant]="variantPrimary" (clicked)="closeFiltersDrawer()">
+        <app-form-actions actionsId="platform-modules-filters-drawer-actions">
+          <app-sharp-button size="sm" shape="sharp" [buttonId]="'platform-modules-filters-apply'" [variant]="variantPrimary" (clicked)="closeFiltersDrawer()">
             {{ 'COMMON_APPLY' | translate }}
           </app-sharp-button>
-        </div>
+        </app-form-actions>
       </div>
     </app-drawer>
   }

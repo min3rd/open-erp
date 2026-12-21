@@ -25,6 +25,7 @@ import {
 } from '../../models/catalog.model';
 import { CatalogService } from '../../services/catalog.service';
 import { IconComponent } from '../icon/icon.component';
+import { InfoTooltipComponent } from '../info-tooltip/info-tooltip.component';
 import { SkeletonComponent } from '../skeleton/skeleton.component';
 
 const SEARCH_DEBOUNCE_MS = 250;
@@ -48,7 +49,7 @@ const EMPTY_PAGE: PagedData<CatalogOptionItem> = {
 @Component({
   selector: 'app-catalog-picker',
   standalone: true,
-  imports: [TranslatePipe, IconComponent, SkeletonComponent],
+  imports: [TranslatePipe, IconComponent, InfoTooltipComponent, SkeletonComponent],
   templateUrl: './catalog-picker.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
@@ -83,6 +84,16 @@ export class CatalogPickerComponent {
   disabled = input<boolean>(false);
   /** Shared design token; controls the field/row text density. */
   size = input<SizeVariant | `${SizeVariant}`>(SizeVariant.SM);
+  /** Optional field anatomy (DES-UI-S13-004 §2.10). Empty label keeps legacy inline usage. */
+  label = input<string>('');
+  required = input<boolean>(false);
+  hint = input<string>('');
+  infoTooltipKey = input<string>('');
+  infoTooltipId = input<string>('');
+  error = input<string | null>(null);
+  errorId = input<string>('');
+  /** Reserve the 18px error row when the field renders its own error slot. */
+  reserveErrorSpace = input<boolean>(true);
 
   /** Selected value(s): `CatalogItemRef` in single mode, array in multi mode. */
   selectionChange = output<CatalogItemRef | CatalogItemRef[] | null>();
@@ -114,6 +125,19 @@ export class CatalogPickerComponent {
   /** Stable id forwarded to the search input; the listbox derives `<inputId>-list`. */
   inputId = input<string>('');
   readonly listId = computed<string | null>(() => this.inputId() ? `${this.inputId()}-list` : null);
+  readonly errorText = computed(() => (this.error() ?? '').trim());
+  readonly hasError = computed(() => this.errorText().length > 0);
+  readonly errorElementId = computed(() => {
+    const explicit = this.errorId();
+    if (explicit) {
+      return explicit;
+    }
+    const control = this.inputId();
+    return control ? `${control}-error` : null;
+  });
+  readonly showLabelRow = computed(
+    () => this.label().trim().length > 0 || this.hint().trim().length > 0 || this.infoTooltipKey().trim().length > 0
+  );
 
   readonly freeText = computed(() => this.query().trim());
   readonly hasMore = computed(() => this.totalPages() > 0 && this.page() + 1 < this.totalPages());

@@ -1,0 +1,296 @@
+{
+ "startedAt": "2026-12-21T20:01:45.355Z",
+ "checks": {
+  "setup.edits_url_and_memory_tenant_whitelist": {
+   "ok": true,
+   "detail": {
+    "edits": "/settings/apps/catalog/COMMUNE/-/100/1/-/list?status=INACTIVE&relation_type=HIERARCHY&view=tree",
+    "tenant": {
+     "filter": "COMMUNE",
+     "status": "INACTIVE",
+     "relationType": "HIERARCHY",
+     "view": "tree"
+    },
+    "bytes": 111
+   }
+  },
+  "default_route_hydrates_url_replace_no_push": {
+   "ok": true,
+   "detail": {
+    "st": {
+     "url": "/settings/apps/catalog/COMMUNE/-/100/1/-/list?status=INACTIVE&relation_type=HIERARCHY&view=tree",
+     "status": "INACTIVE",
+     "relation": "HIERARCHY",
+     "viewTree": "true",
+     "viewMulti": "false",
+     "viewList": "false"
+    },
+    "hist": [
+     {
+      "kind": "replace",
+      "u": "/settings/apps/catalog"
+     },
+     {
+      "kind": "replace",
+      "u": "/settings/apps/catalog"
+     },
+     {
+      "kind": "replace",
+      "u": "/settings/apps/catalog/all/-/100/1/-/list"
+     }
+    ]
+   }
+  },
+  "default_route_controls_match_url": {
+   "ok": true,
+   "detail": {
+    "url": "/settings/apps/catalog/COMMUNE/-/100/1/-/list?status=INACTIVE&relation_type=HIERARCHY&view=tree",
+    "status": "INACTIVE",
+    "relation": "HIERARCHY",
+    "viewTree": "true",
+    "viewMulti": "false",
+    "viewList": "false"
+   }
+  },
+  "default_route_data_loaded_filtered_after_hydrate": {
+   "ok": true,
+   "detail": [
+    "/api/v1/catalog/types/COMMUNE/items?relation_type=HIERARCHY&status=INACTIVE&page=0&size=100",
+    "/api/v1/catalog/types/COMMUNE/items?relation_type=HIERARCHY&status=INACTIVE&page=0&size=100"
+   ]
+  },
+  "all_route_hydrates_url_replace_no_push": {
+   "ok": true,
+   "detail": {
+    "st": {
+     "url": "/settings/apps/catalog/COMMUNE/-/100/1/-/list?status=INACTIVE&relation_type=HIERARCHY&view=tree",
+     "status": "INACTIVE",
+     "relation": "HIERARCHY",
+     "viewTree": "true",
+     "viewMulti": "false",
+     "viewList": "false"
+    },
+    "hist": [
+     {
+      "kind": "replace",
+      "u": "/settings/apps/catalog/all/-/100/1/-/list"
+     },
+     {
+      "kind": "replace",
+      "u": "/settings/apps/catalog/all/-/100/1/-/list"
+     }
+    ]
+   }
+  },
+  "all_route_controls_and_data_match": {
+   "ok": true,
+   "detail": {
+    "st": {
+     "url": "/settings/apps/catalog/COMMUNE/-/100/1/-/list?status=INACTIVE&relation_type=HIERARCHY&view=tree",
+     "status": "INACTIVE",
+     "relation": "HIERARCHY",
+     "viewTree": "true",
+     "viewMulti": "false",
+     "viewList": "false"
+    },
+    "itemReqs": [
+     "/api/v1/catalog/types/COMMUNE/items?relation_type=HIERARCHY&status=INACTIVE&page=0&size=100"
+    ]
+   }
+  },
+  "deeplink_wins_url_first_updates_memory": {
+   "ok": true,
+   "detail": {
+    "ui": {
+     "url": "/settings/apps/catalog/COMMUNE/-/100/1/-/list?status=ACTIVE&relation_type=HIERARCHY&view=multi",
+     "status": "ACTIVE",
+     "relation": "HIERARCHY",
+     "viewTree": "false",
+     "viewMulti": "true",
+     "viewList": "false"
+    },
+    "tenant": {
+     "filter": "COMMUNE",
+     "status": "ACTIVE",
+     "relationType": "HIERARCHY",
+     "view": "multi"
+    }
+   }
+  },
+  "query_only_edit_updates_url_and_reloads_data": {
+   "ok": true,
+   "detail": {
+    "ui": {
+     "url": "/settings/apps/catalog/COMMUNE/-/100/1/-/list?status=INACTIVE&relation_type=HIERARCHY&view=multi",
+     "status": "INACTIVE",
+     "relation": "HIERARCHY",
+     "viewTree": "false",
+     "viewMulti": "true",
+     "viewList": "false"
+    },
+    "recentReqs": [
+     "/api/v1/catalog/types/COMMUNE/items?relation_type=HIERARCHY&status=INACTIVE&page=0&size=100",
+     "/api/v1/catalog/types/COMMUNE/items?relation_type=HIERARCHY&status=ACTIVE&page=0&size=100",
+     "/api/v1/catalog/types/COMMUNE/items?relation_type=HIERARCHY&status=INACTIVE&page=0&size=100"
+    ]
+   }
+  },
+  "click_type_updates_url_and_loads_new_type": {
+   "ok": true,
+   "detail": {
+    "ui": {
+     "url": "/settings/apps/catalog/JOB/-/100/1/-/list?status=INACTIVE&relation_type=HIERARCHY&view=multi",
+     "status": "INACTIVE",
+     "relation": "",
+     "viewTree": "false",
+     "viewMulti": "true",
+     "viewList": "false"
+    },
+    "reqs": [
+     "/api/v1/catalog/types/JOB/items?relation_type=HIERARCHY&status=INACTIVE&page=0&size=100"
+    ]
+   }
+  },
+  "console_clean_no_500": {
+   "ok": true,
+   "detail": {
+    "consoleErrors": [],
+    "knownExpected": 0,
+    "pageErrors": [],
+    "badResponses": [],
+    "failedRequests": []
+   }
+  }
+ },
+ "cases": {
+  "setup_edits": {
+   "edits": {
+    "url": "/settings/apps/catalog/COMMUNE/-/100/1/-/list?status=INACTIVE&relation_type=HIERARCHY&view=tree",
+    "status": "INACTIVE",
+    "relation": "HIERARCHY",
+    "viewTree": "true",
+    "viewMulti": "false",
+    "viewList": "false"
+   },
+   "mem": {
+    "tenant": {
+     "filter": "COMMUNE",
+     "status": "INACTIVE",
+     "relationType": "HIERARCHY",
+     "view": "tree"
+    }
+   }
+  },
+  "default_route": {
+   "st": {
+    "url": "/settings/apps/catalog/COMMUNE/-/100/1/-/list?status=INACTIVE&relation_type=HIERARCHY&view=tree",
+    "status": "INACTIVE",
+    "relation": "HIERARCHY",
+    "viewTree": "true",
+    "viewMulti": "false",
+    "viewList": "false"
+   },
+   "hist": [
+    {
+     "kind": "replace",
+     "u": "/settings/apps/catalog"
+    },
+    {
+     "kind": "replace",
+     "u": "/settings/apps/catalog"
+    },
+    {
+     "kind": "replace",
+     "u": "/settings/apps/catalog/all/-/100/1/-/list"
+    }
+   ],
+   "itemReqs": [
+    "/api/v1/catalog/types/COMMUNE/items?relation_type=HIERARCHY&status=INACTIVE&page=0&size=100",
+    "/api/v1/catalog/types/COMMUNE/items?relation_type=HIERARCHY&status=INACTIVE&page=0&size=100"
+   ]
+  },
+  "all_route": {
+   "st": {
+    "url": "/settings/apps/catalog/COMMUNE/-/100/1/-/list?status=INACTIVE&relation_type=HIERARCHY&view=tree",
+    "status": "INACTIVE",
+    "relation": "HIERARCHY",
+    "viewTree": "true",
+    "viewMulti": "false",
+    "viewList": "false"
+   },
+   "hist": [
+    {
+     "kind": "replace",
+     "u": "/settings/apps/catalog/all/-/100/1/-/list"
+    },
+    {
+     "kind": "replace",
+     "u": "/settings/apps/catalog/all/-/100/1/-/list"
+    }
+   ],
+   "itemReqs": [
+    "/api/v1/catalog/types/COMMUNE/items?relation_type=HIERARCHY&status=INACTIVE&page=0&size=100"
+   ]
+  },
+  "deeplink": {
+   "ui": {
+    "url": "/settings/apps/catalog/COMMUNE/-/100/1/-/list?status=ACTIVE&relation_type=HIERARCHY&view=multi",
+    "status": "ACTIVE",
+    "relation": "HIERARCHY",
+    "viewTree": "false",
+    "viewMulti": "true",
+    "viewList": "false"
+   },
+   "tenant": {
+    "filter": "COMMUNE",
+    "status": "ACTIVE",
+    "relationType": "HIERARCHY",
+    "view": "multi"
+   }
+  },
+  "query_edit": {
+   "ui": {
+    "url": "/settings/apps/catalog/COMMUNE/-/100/1/-/list?status=INACTIVE&relation_type=HIERARCHY&view=multi",
+    "status": "INACTIVE",
+    "relation": "HIERARCHY",
+    "viewTree": "false",
+    "viewMulti": "true",
+    "viewList": "false"
+   },
+   "recentReqs": [
+    "/api/v1/catalog/types/COMMUNE/items?relation_type=HIERARCHY&status=INACTIVE&page=0&size=100",
+    "/api/v1/catalog/types/COMMUNE/items?relation_type=HIERARCHY&status=ACTIVE&page=0&size=100",
+    "/api/v1/catalog/types/COMMUNE/items?relation_type=HIERARCHY&status=INACTIVE&page=0&size=100"
+   ]
+  },
+  "click_type": {
+   "ui": {
+    "url": "/settings/apps/catalog/JOB/-/100/1/-/list?status=INACTIVE&relation_type=HIERARCHY&view=multi",
+    "status": "INACTIVE",
+    "relation": "",
+    "viewTree": "false",
+    "viewMulti": "true",
+    "viewList": "false"
+   },
+   "reqs": [
+    "/api/v1/catalog/types/JOB/items?relation_type=HIERARCHY&status=INACTIVE&page=0&size=100"
+   ]
+  }
+ },
+ "shots": [
+  "evidence/followup5b-2026-12-21/f06-bug808-catalog-default-route/1024x800/01-catalog-default-route-hydrated-commune-inactive-tree-1024x800.png",
+  "evidence/followup5b-2026-12-21/f06-bug808-catalog-default-route/1440x1000/02-catalog-deeplink-active-multi-wins.png"
+ ],
+ "notes": [],
+ "console": {
+  "consoleErrors": [],
+  "knownExpected": 0,
+  "pageErrors": [],
+  "badResponses": [],
+  "failedRequests": []
+ },
+ "finishedAt": "2026-12-21T20:02:01.805Z",
+ "fail": [],
+ "passCount": 10,
+ "failCount": 0
+}

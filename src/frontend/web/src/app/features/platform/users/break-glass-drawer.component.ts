@@ -11,6 +11,9 @@ import {
   SharpInputComponent,
   SharpTextareaComponent,
   TranslatePipe
+,
+  FormActionsComponent,
+  FormGridComponent
 } from '@shared';
 
 import { PlatformService } from '../../../core/services/platform.service';
@@ -26,6 +29,9 @@ import { PlatformService } from '../../../core/services/platform.service';
     SharpTextareaComponent,
     SharpButtonComponent,
     TranslatePipe
+  ,
+    FormActionsComponent,
+    FormGridComponent
   ],
   templateUrl: './break-glass-drawer.component.html'
 })

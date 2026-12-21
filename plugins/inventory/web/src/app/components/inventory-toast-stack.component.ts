@@ -1,6 +1,10 @@
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { IconComponent, SharpButtonComponent, TranslatePipe } from '@shared';
+import {
+  IconComponent,
+  SharpButtonComponent,
+  TranslatePipe
+} from '@shared';
 import { InventoryToastService, InventoryToastType } from '../core/inventory-toast.service';
 
 /**

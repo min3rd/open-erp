@@ -1,12 +1,13 @@
 import { Component, computed, input, model, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IconComponent } from '../icon/icon.component';
+import { InfoTooltipComponent } from '../info-tooltip/info-tooltip.component';
 
 /** Month input displayed as `mm/yyyy`; model stays `yyyy-MM`. */
 @Component({
   selector: 'app-month-field',
   standalone: true,
-  imports: [CommonModule, IconComponent],
+  imports: [CommonModule, IconComponent, InfoTooltipComponent],
   templateUrl: './month-field.component.html',
   host: { class: 'block' },
 })
@@ -17,11 +18,24 @@ export class MonthFieldComponent {
   placeholder = input<string>('mm/yyyy');
   disabled = input<boolean>(false);
   ariaLabel = input<string>('');
+  /** Optional stable QA hook forwarded to the visible text input. */
+  dataTestId = input<string>('');
+  label = input<string>('');
+  required = input<boolean>(false);
+  hint = input<string>('');
+  infoTooltipKey = input<string>('');
+  infoTooltipId = input<string>('');
   error = input<string>('');
   errorId = input<string>('');
+  /** Reserve the 18px error row even when empty (prevents layout shift). */
+  reserveErrorSpace = input<boolean>(true);
 
   readonly invalid = signal(false);
   readonly resolvedErrorId = computed(() => this.errorId() || (this.inputId() ? `${this.inputId()}-error` : ''));
+  readonly hasError = computed(() => this.error().trim().length > 0);
+  readonly describedBy = computed(() =>
+    this.hasError() || this.invalid() ? this.resolvedErrorId() || null : null
+  );
   readonly display = computed(() => {
     const value = this.value();
     const match = /^(\d{4})-(\d{2})$/.exec(value || '');

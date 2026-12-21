@@ -7,16 +7,21 @@ import {
   ContextMenuComponent,
   ContextMenuItem,
   DrawerComponent,
+  FilterFieldComponent,
+  FilterToolbarComponent,
+  FormActionsComponent,
   I18nService,
   IconComponent,
+  PageHeaderComponent,
   PaginationComponent,
   SelectOption,
   SharpButtonComponent,
+  SharpInputComponent,
   SharpSelectComponent,
   TableColumn,
   TableComponent,
   TableColumnsComponent,
-  TranslatePipe,
+  TranslatePipe
 } from '@shared';
 import { DOCUMENT_FORMATS, OutputSnapshot } from '../models/doctpl.model';
 import { DoctplErrorPipe, DoctplLabelPipe } from '../pipes/doctpl-label.pipe';
@@ -32,8 +37,9 @@ const PREFS_KEY = 'openerp.doctpl.table.outputs.prefs';
   standalone: true,
   imports: [
     CommonModule, FormsModule, TranslatePipe, DoctplLabelPipe, DoctplErrorPipe,
-    BadgeComponent, DrawerComponent, IconComponent, PaginationComponent,
-    SharpButtonComponent, SharpSelectComponent, TableComponent, TableColumnsComponent,
+    BadgeComponent, DrawerComponent, FilterFieldComponent, FilterToolbarComponent, FormActionsComponent,
+    IconComponent, PageHeaderComponent, PaginationComponent,
+    SharpButtonComponent, SharpInputComponent, SharpSelectComponent, TableComponent, TableColumnsComponent,
     ContextMenuComponent,
   ],
   templateUrl: './output-history.component.html',
@@ -88,6 +94,7 @@ export class OutputHistoryComponent implements OnInit {
   ];
 
   readonly pageSizeOptions = [20, 50, 100, 200];
+  readonly pageSizeSelectOptions: SelectOption[] = this.pageSizeOptions.map((option) => ({ value: String(option), label: String(option) }));
   readonly totalPages = computed(() => this.size() > 0 ? Math.ceil(this.total() / this.size()) : 0);
   readonly columnOptions = this.columns.map((column) => ({ key: column.key, labelKey: column.labelKey }));
   readonly visibleColumns = computed(() => {

@@ -3,11 +3,12 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '../../i18n/translate.pipe';
 import { SelectOption } from '../../models/ui.model';
+import { InfoTooltipComponent } from '../info-tooltip/info-tooltip.component';
 
 @Component({
   selector: 'app-sharp-select',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslatePipe],
+  imports: [CommonModule, FormsModule, TranslatePipe, InfoTooltipComponent],
   templateUrl: './sharp-select.component.html',
   host: { class: 'block' }
 })
@@ -19,6 +20,12 @@ export class SharpSelectComponent {
   label = input<string>('');
   options = input<SelectOption[]>([]);
   hint = input<string>('');
+  /** Optional accessible name for label-less selects (e.g. table cell/filter compact contexts). */
+  ariaLabel = input<string>('');
+  /** Optional stable QA hook forwarded to the single native `<select>`. */
+  dataTestId = input<string>('');
+  infoTooltipKey = input<string>('');
+  infoTooltipId = input<string>('');
   error = input<string | null>(null);
   /** Stable id for the single error slot; defaults to `<inputId>-error`. */
   errorId = input<string>('');

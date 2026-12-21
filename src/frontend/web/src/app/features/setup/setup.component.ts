@@ -14,6 +14,10 @@ import {
   IconComponent,
   BadgeComponent,
   ButtonType
+,
+  FormActionsComponent,
+  FormGridComponent,
+  PageHeaderComponent
 } from '@shared';
 import { Subscription, interval } from 'rxjs';
 
@@ -35,6 +39,10 @@ type SetupStep = 1 | 2 | 3;
     SharpInputComponent,
     IconComponent,
     BadgeComponent
+  ,
+    FormActionsComponent,
+    FormGridComponent,
+    PageHeaderComponent
   ],
   templateUrl: './setup.component.html'
 })

@@ -93,7 +93,7 @@
                 <span class="text-muted">{{ 'inventory.col.qty' | translate }}: {{ qtyText(line.qty ?? line.base_qty) }} {{ line.uom_code || '' }}</span>
               </div>
               <div [id]="'inventory-issue-line-warehouse-' + line.id" class="text-[11px] text-muted">{{ lineWarehouseText(line) }}</div>
-              <div class="grid grid-cols-1 items-end gap-1.5 sm:grid-cols-2 lg:grid-cols-4">
+              <app-form-grid gridId="inventory-issue-drawer-grid-1" columns="4">
                 <app-sharp-input
                   [inputId]="'inventory-issue-input-picked-qty-' + line.id"
                   type="number"
@@ -132,7 +132,7 @@
                     (valueChange)="setBinId(line.id, $event.binId)"
                   />
                 }
-              </div>
+              </app-form-grid>
             </div>
           }
 
@@ -284,9 +284,16 @@
     }
   </div>
 
-  <div drawer-footer class="flex flex-wrap items-center gap-2">
+  <div drawer-footer>
+    <app-form-actions actionsId="inventory-issue-drawer-actions">
+    @if (canCreateNext()) {
+      <app-sharp-button buttonId="inventory-issue-drawer-btn-create-next" size="sm" shape="sharp" variant="outline" (clicked)="emitCreateNext()">
+        {{ 'inventory.create.next.issue' | translate: { code: createNextWarehouseCode() } }}
+      </app-sharp-button>
+    }
     <app-sharp-button buttonId="inventory-issue-drawer-close" size="sm" shape="sharp" variant="outline" (clicked)="requestClose()">
       {{ 'COMMON_CLOSE' | translate }}
     </app-sharp-button>
+    </app-form-actions>
   </div>
 </app-drawer>

@@ -9,34 +9,17 @@
       </app-sharp-button>
     </div>
   } @else {
-    @if (warehouseContextVisible()) {
-      <div [id]="hostId() + '-warehouse-context'" class="inventory-warehouse-context flex shrink-0 flex-wrap items-center gap-1.5 border-b border-default px-2 py-1 text-xs">
-        <span class="text-[11px] uppercase tracking-wider text-muted">{{ 'inventory.tooltip.warehouse_context' | translate }}</span>
-        @if (canReadWarehouse()) {
-          <select
-            [id]="hostId() + '-warehouse-picker'"
-            class="h-8 max-w-48 border border-default bg-surface px-1.5 text-xs text-ink"
-            [attr.aria-label]="'inventory.filter.warehouse' | translate"
-            [value]="warehouseCode()"
-            (change)="onContextWarehouseChange($event)"
-          >
-            <option [id]="hostId() + '-warehouse-picker-option-all'" value="">{{ 'COMMON_ALL' | translate }}</option>
-            @for (warehouse of warehouses(); track warehouse.id) {
-              <option
-                [id]="hostId() + '-warehouse-picker-option-' + warehouse.id"
-                [value]="warehouse.code"
-                [selected]="warehouse.code === warehouseCode()"
-              >
-                {{ warehouse.code }} - {{ warehouse.name }}
-              </option>
-            }
-          </select>
-        }
-        @if (selectedWarehouseText()) {
-          <span [id]="hostId() + '-warehouse-context-value'" class="truncate text-ink">{{ selectedWarehouseText() }}</span>
-        }
-      </div>
-    }
+    <app-inventory-context-bar
+      [hostId]="hostId()"
+      [warehouses]="warehouses()"
+      [valueCode]="warehouseCode()"
+      [valueText]="contextValueText()"
+      [showPicker]="screenKey() !== 'stock-card' && screenKey() !== 'reports'"
+      [showForget]="showForgetWarehouse()"
+      [canReadWarehouse]="canReadWarehouse()"
+      (warehouseChange)="onWarehousePickerChange($event)"
+      (forget)="onForgetWarehouse()"
+    />
 
     @if (hasChips()) {
       <div class="flex shrink-0 flex-wrap items-center gap-1 border-b border-default px-2 py-1 text-xs">
@@ -141,6 +124,8 @@
         [contextMenuResolver]="contextMenuResolver"
         [rowPrimaryAction]="rowPrimaryAction"
         [hideActions]="hideToolbarActions()"
+        [filtersOpen]="filtersOpen()"
+        (filtersToggle)="toggleFilters()"
         (filterChange)="onFilterChange($event)"
         (sortChange)="onSortChange($event)"
         (pageChange)="onPageChange($event)"
@@ -269,15 +254,27 @@
             }
           </app-detail-list>
         </div>
-        <app-sharp-button buttonId="inventory-stock-card-link" size="sm" shape="sharp" variant="outline" (clicked)="stockCardFromStock()">
-          {{ 'inventory.context.view_card' | translate }}
-        </app-sharp-button>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <app-sharp-button buttonId="inventory-stock-card-link" size="sm" shape="sharp" variant="outline" (clicked)="stockCardFromStock()">
+            {{ 'inventory.context.view_card' | translate }}
+          </app-sharp-button>
+          @if (canVoucherManage()) {
+            <app-sharp-button buttonId="inventory-stock-drawer-btn-create-receipt" size="sm" shape="sharp" variant="outline" (clicked)="createReceiptFromStock()">
+              {{ 'inventory.context.create_receipt' | translate }}
+            </app-sharp-button>
+            <app-sharp-button buttonId="inventory-stock-drawer-btn-create-issue" size="sm" shape="sharp" variant="outline" (clicked)="createIssueFromStock()">
+              {{ 'inventory.context.create_issue' | translate }}
+            </app-sharp-button>
+          }
+        </div>
       }
     </div>
-    <div drawer-footer class="flex flex-wrap items-center gap-2">
-      <app-sharp-button buttonId="inventory-stock-drawer-close" size="sm" shape="sharp" variant="outline" (clicked)="closeStockDrawer()">
-        {{ 'COMMON_CLOSE' | translate }}
-      </app-sharp-button>
+    <div drawer-footer>
+      <app-form-actions actionsId="inventory-stock-drawer-actions">
+        <app-sharp-button buttonId="inventory-stock-drawer-close" size="sm" shape="sharp" variant="outline" (clicked)="closeStockDrawer()">
+          {{ 'COMMON_CLOSE' | translate }}
+        </app-sharp-button>
+      </app-form-actions>
     </div>
   </app-drawer>
 } @else if (drawer() === 'entry') {
@@ -310,10 +307,12 @@
         </div>
       }
     </div>
-    <div drawer-footer class="flex flex-wrap items-center gap-2">
-      <app-sharp-button buttonId="inventory-stock-card-drawer-close" size="sm" shape="sharp" variant="outline" (clicked)="closeEntryDrawer()">
-        {{ 'COMMON_CLOSE' | translate }}
-      </app-sharp-button>
+    <div drawer-footer>
+      <app-form-actions actionsId="inventory-stock-card-drawer-actions">
+        <app-sharp-button buttonId="inventory-stock-card-drawer-close" size="sm" shape="sharp" variant="outline" (clicked)="closeEntryDrawer()">
+          {{ 'COMMON_CLOSE' | translate }}
+        </app-sharp-button>
+      </app-form-actions>
     </div>
   </app-drawer>
 } @else if (drawer() === 'receipt') {
@@ -323,9 +322,11 @@
     [canPost]="canVoucherPost()"
     [canApprove]="canApprove()"
     [canAudit]="canAudit()"
+    [canCreate]="canVoucherManage()"
     (saved)="refreshList()"
     (openAudit)="onDrawerAudit('receipt', $event)"
     (openReverse)="onDrawerReverse($event)"
+    (createNext)="onCreateNext($event)"
   />
 } @else if (drawer() === 'issue') {
   <app-inventory-issue-drawer
@@ -334,9 +335,11 @@
     [canPost]="canVoucherPost()"
     [canApprove]="canApprove()"
     [canAudit]="canAudit()"
+    [canCreate]="canVoucherManage()"
     (saved)="refreshList()"
     (openAudit)="onDrawerAudit('issue', $event)"
     (openReverse)="onDrawerReverse($event)"
+    (createNext)="onCreateNext($event)"
   />
 } @else if (drawer() === 'transfer') {
   <app-inventory-transfer-drawer
@@ -345,9 +348,11 @@
     [canPost]="canVoucherPost()"
     [canApprove]="canApprove()"
     [canAudit]="canAudit()"
+    [canCreate]="canVoucherManage()"
     (saved)="refreshList()"
     (openAudit)="onDrawerAudit('transfer', $event)"
     (openReverse)="onDrawerReverse($event)"
+    (createNext)="onCreateNext($event)"
   />
 } @else if (drawer() === 'stocktake') {
   <app-inventory-stocktake-drawer
@@ -355,9 +360,11 @@
     [canManage]="canStocktakeManage()"
     [canApprove]="canApprove()"
     [canAudit]="canAudit()"
+    [canCreate]="canStocktakeManage()"
     (saved)="refreshList()"
     (openAudit)="onDrawerAudit('stocktake', $event)"
     (voucherOpen)="onStocktakeVoucherOpen($event)"
+    (createNext)="onCreateNext($event)"
   />
 } @else if (drawer() === 'period-create') {
   <app-inventory-period-drawer

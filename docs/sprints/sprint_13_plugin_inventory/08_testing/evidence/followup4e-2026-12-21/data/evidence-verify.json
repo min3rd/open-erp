@@ -1,0 +1,55 @@
+{
+ "at": "2026-12-21T16:20:51.320Z",
+ "sessionStart": "2026-12-21T15:55:21.602Z",
+ "newFiles": 26,
+ "newPng": 6,
+ "uniqueMd5": 6,
+ "internalDupPairs": 0,
+ "internalDup": [],
+ "oldFiles": 2492,
+ "oldPng": 2348,
+ "crossDirMd5OverlapPng": 0,
+ "overlapPngSamples": [],
+ "crossDirMd5OverlapAllFiles": 0,
+ "overlapAllSamples": [],
+ "oldModifiedAfterStartCount": 0,
+ "oldModifiedAfterStart": [],
+ "badPng": [],
+ "dims": {
+  "1440x1000": 3,
+  "840x700": 3
+ },
+ "filesByDir": {
+  "data": 16,
+  "f01-form-builder/1440x1000": 3,
+  "f01-form-builder/840x700": 3,
+  "f09-cache": 3,
+  "resupp-scroll-results.json": 1
+ },
+ "pngByDir": {
+  "f01-form-builder/1440x1000": 3,
+  "f01-form-builder/840x700": 3
+ },
+ "nonPngNew": [
+  "data/840-toggles-probe.json",
+  "data/baseline.json",
+  "data/bug801-period.json",
+  "data/bug801-roles.json",
+  "data/bugs-a.json",
+  "data/bugs-a2.json",
+  "data/bugs-b.json",
+  "data/check-docs.txt",
+  "data/d-rerun.json",
+  "data/evidence-verify.json",
+  "data/filters-c.json",
+  "data/form-builder-retest.json",
+  "data/forms-d.json",
+  "data/i18n-check.txt",
+  "data/matrix-ab.json",
+  "data/regression-results.json",
+  "f09-cache/headers-check.json",
+  "f09-cache/headers-check.txt",
+  "f09-cache/warm-cache-network.json",
+  "resupp-scroll-results.json"
+ ]
+}

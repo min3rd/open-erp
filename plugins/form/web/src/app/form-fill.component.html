@@ -1,6 +1,11 @@
 <div class="min-h-screen bg-surface-muted px-3 py-6 text-xs text-ink">
   <div class="mx-auto w-full max-w-3xl space-y-3">
     @if (loading()) {
+      <app-page-header
+        hostId="form-fill-loading-header"
+        titleId="form-fill-loading-title"
+        titleKey="COMMON_LOADING"
+      />
       <div class="border border-default bg-surface p-6">
         <div class="mb-3 h-4 w-48 animate-pulse bg-surface-muted"></div>
         <div class="space-y-2">
@@ -11,11 +16,15 @@
         <p class="mt-4 text-[11px] text-muted">{{ 'COMMON_LOADING' | translate }}</p>
       </div>
     } @else if (submitted()) {
+      <app-page-header
+        hostId="form-fill-submitted-header"
+        titleId="form-fill-submitted-title"
+        titleKey="PLUGIN_FORM_FILL_THANKS"
+      />
       <div class="border border-default bg-surface p-6 text-center">
         <span class="mx-auto mb-3 flex h-12 w-12 items-center justify-center border border-emerald-300 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300">
           <app-icon [hostId]="'form-fill-icon-1'" name="check" [size]="'lg'" [decorative]="true" />
         </span>
-        <h1 class="text-base font-semibold">{{ 'PLUGIN_FORM_FILL_THANKS' | translate }}</h1>
         <p class="mt-1 text-[11px] text-muted">
           {{ 'PLUGIN_FORM_FILL_REFERENCE' | translate }}:
           <code class="font-mono text-ink">{{ submitted() }}</code>
@@ -26,12 +35,14 @@
       </div>
     } @else {
       <!-- Title -->
-      <header class="border border-default bg-surface p-3">
-        <h1 class="text-base font-semibold leading-tight">{{ title() }}</h1>
-        @if (description()) {
-          <p class="mt-1 text-[11px] text-muted">{{ description() }}</p>
-        }
-        <div class="mt-2 flex items-center gap-2">
+      <app-page-header
+        hostId="form-fill-header"
+        titleId="form-fill-title"
+        [titleText]="title()"
+        [subtitleText]="description()"
+      />
+      <div class="border border-default bg-surface p-3">
+        <div class="flex items-center gap-2">
           <div class="h-1.5 flex-1 bg-surface-muted">
             <div class="h-1.5 bg-accent transition-[width] duration-300" [style.width.%]="progressPercent()"></div>
           </div>
@@ -39,7 +50,7 @@
             {{ answeredCount() }} / {{ visibleQuestions().length }}
           </span>
         </div>
-      </header>
+      </div>
 
       @if (error()) {
         <div class="flex items-start gap-1.5 border border-red-300 bg-red-50 px-2 py-1.5 text-[11px] text-red-700 dark:border-red-800 dark:bg-red-950/40 dark:text-red-300" role="alert">
@@ -141,7 +152,7 @@
               <div class="p-2 sm:col-span-full">
                 @switch (item.static_text_type) {
                   @case ('H1') {
-                    <h1 class="text-base font-bold text-ink border-b border-default pb-1">{{ item.label || item.content }}</h1>
+                    <h2 class="text-base font-bold text-ink border-b border-default pb-1">{{ item.label || item.content }}</h2>
                   }
                   @case ('H2') {
                     <h2 class="text-sm font-semibold text-ink border-b border-default pb-0.5">{{ item.label || item.content }}</h2>
@@ -203,46 +214,47 @@
 
                 @switch (item.type) {
                   @case ('SHORT_TEXT') {
-                    <input
-                      [id]="'input-' + item.ref"
+                    <app-sharp-input
+                      [inputId]="'input-' + item.ref"
                       type="text"
-                      class="w-full border border-default bg-surface px-2 py-1.5 text-xs text-ink placeholder:text-muted focus:outline-none focus:ring-1 focus:ring-accent"
-                      [class.border-red-500]="isInvalid(item)"
+                      [ariaLabel]="item.label || item.ref || ''"
                       [placeholder]="item.placeholder ?? ''"
-                      [ngModel]="textAnswer(item)"
-                      (ngModelChange)="setAnswer(item.ref ?? '', $event)"
+                      [value]="textAnswer(item)"
+                      [reserveErrorSpace]="false"
+                      [error]="isInvalid(item) ? ('PLUGIN_FORM_FILL_REQUIRED' | translate) : null"
+                      (valueChange)="setAnswer(item.ref ?? '', $event)"
                     />
                   }
                   @case ('LONG_TEXT') {
-                    <textarea
-                      [id]="'input-' + item.ref"
-                      rows="4"
-                      class="w-full resize-y border border-default bg-surface px-2 py-1.5 text-xs text-ink placeholder:text-muted focus:outline-none focus:ring-1 focus:ring-accent"
-                      [class.border-red-500]="isInvalid(item)"
+                    <app-sharp-textarea
+                      [inputId]="'input-' + item.ref"
+                      [rows]="4"
+                      [ariaLabel]="item.label || item.ref || ''"
                       [placeholder]="item.placeholder ?? ''"
-                      [ngModel]="textAnswer(item)"
-                      (ngModelChange)="setAnswer(item.ref ?? '', $event)"
-                    ></textarea>
+                      [value]="textAnswer(item)"
+                      [reserveErrorSpace]="false"
+                      (valueChange)="setAnswer(item.ref ?? '', $event)"
+                    />
                   }
                   @case ('NUMBER') {
-                    <input
-                      [id]="'input-' + item.ref"
+                    <app-sharp-input
+                      [inputId]="'input-' + item.ref"
                       type="number"
-                      class="w-full border border-default bg-surface px-2 py-1.5 text-xs text-ink placeholder:text-muted focus:outline-none focus:ring-1 focus:ring-accent"
-                      [class.border-red-500]="isInvalid(item)"
+                      [ariaLabel]="item.label || item.ref || ''"
                       [placeholder]="item.placeholder ?? ''"
-                      [ngModel]="textAnswer(item)"
-                      (ngModelChange)="setAnswer(item.ref ?? '', $event)"
+                      [value]="textAnswer(item)"
+                      [reserveErrorSpace]="false"
+                      [error]="isInvalid(item) ? ('PLUGIN_FORM_FILL_REQUIRED' | translate) : null"
+                      (valueChange)="setAnswer(item.ref ?? '', $event)"
                     />
                   }
                   @case ('DATE') {
-                    <input
-                      [id]="'input-' + item.ref"
-                      type="date"
-                      class="w-full border border-default bg-surface px-2 py-1.5 text-xs text-ink focus:outline-none focus:ring-1 focus:ring-accent"
-                      [class.border-red-500]="isInvalid(item)"
-                      [ngModel]="textAnswer(item)"
-                      (ngModelChange)="setAnswer(item.ref ?? '', $event)"
+                    <app-date-field
+                      [inputId]="'input-' + item.ref"
+                      [ariaLabel]="item.label || item.ref || ''"
+                      [value]="textAnswer(item)"
+                      [reserveErrorSpace]="false"
+                      (valueChange)="setAnswer(item.ref ?? '', $event)"
                     />
                   }
                   @case ('RATING') {
@@ -308,22 +320,16 @@
                     </div>
                   }
                   @case ('DROPDOWN') {
-                    <select
-                      [id]="'input-' + item.ref"
-                      [attr.aria-label]="item.label || item.ref"
-                      class="w-full border border-default bg-surface px-1.5 py-1.5 text-xs text-ink focus:outline-none focus:ring-1 focus:ring-accent"
-                      [class.border-red-500]="isInvalid(item)"
-                      [disabled]="item.depends_on ? !answers()[item.depends_on] : false"
-                      [ngModel]="textAnswer(item)"
-                      (ngModelChange)="setAnswer(item.ref ?? '', $event)"
-                    >
-                      <option value="">
-                        {{ (item.depends_on && !answers()[item.depends_on] ? 'PLUGIN_FORM_SELECT_PARENT_FIRST' : 'PLUGIN_FORM_SELECT_PLACEHOLDER') | translate }}
-                      </option>
-                      @for (option of filteredOptions(item); track option.value) {
-                        <option [value]="option.value">{{ option.label ?? option.value }}</option>
-                      }
-                    </select>
+                    <app-sharp-select
+                      [inputId]="'input-' + item.ref"
+                      [ariaLabel]="item.label || item.ref || ''"
+                      [options]="selectOptionsFor(item)"
+                      [value]="textAnswer(item)"
+                      [disabled]="!!(item.depends_on && !answers()[item.depends_on])"
+                      [reserveErrorSpace]="false"
+                      [error]="isInvalid(item) ? ('PLUGIN_FORM_FILL_REQUIRED' | translate) : null"
+                      (valueChange)="setAnswer(item.ref ?? '', $event)"
+                    />
                   }
                   @case ('MATRIX') {
                     <div class="overflow-x-auto border border-default" [class.border-red-500]="isInvalid(item)">
@@ -367,7 +373,7 @@
                           {{ getGridRows(item).length }} {{ 'PLUGIN_FORM_GRID_ROWS_UNIT' | translate }}
                         </span>
                       </div>
-                      
+
                       <table class="w-full border-collapse">
                         <thead class="bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300">
                           <tr>
@@ -388,91 +394,81 @@
                           </tr>
                         </thead>
                         <tbody>
-                          @for (row of getGridRows(item); track $index) {
+                          @for (row of getGridRows(item); track $index; let gridRowIndex = $index) {
                             <tr class="hover:bg-neutral-50 dark:hover:bg-neutral-800/40">
                               <td class="border border-neutral-300 dark:border-neutral-700 px-1 py-1 text-center font-mono text-[11px] text-muted bg-neutral-100/60 dark:bg-neutral-800/40 select-none">
-                                {{ $index + 1 }}
+                                {{ gridRowIndex + 1 }}
                               </td>
                               @for (col of gridColumns(item); track col.key) {
-                                <td class="border border-neutral-300 dark:border-neutral-700 p-0.5">
+                                <td class="border border-neutral-300 dark:border-neutral-700 p-0.5 align-middle">
                                   @if (col.type === 'FORMULA') {
                                     <div
                                       class="flex items-center justify-end px-2 py-1 font-mono text-xs font-semibold text-accent bg-accent/5 select-all"
-                                      [attr.aria-label]="(col.label || col.key) + ' #' + ($index + 1)"
+                                      [attr.aria-label]="(col.label || col.key) + ' #' + (gridRowIndex + 1)"
                                     >
                                       <span>{{ gridRowFormulaValue(item, row, col) }}</span>
                                     </div>
                                   } @else if (col.type === 'NUMBER') {
-                                    <input
+                                    <app-sharp-input
+                                      [inputId]="'fill-' + (item.ref ?? '') + '-cell-' + gridRowIndex + '-' + col.key"
                                       type="number"
-                                      class="w-full border-0 bg-transparent px-2 py-1 text-xs text-end font-mono focus:ring-1 focus:ring-accent focus:bg-white dark:focus:bg-neutral-900 outline-none"
+                                      [ariaLabel]="(col.label || col.key) + ' #' + (gridRowIndex + 1)"
+                                      [title]="(col.label || col.key) + ' #' + (gridRowIndex + 1)"
                                       [placeholder]="col.placeholder || '0'"
-                                      [attr.aria-label]="(col.label || col.key) + ' #' + ($index + 1)"
-                                      [title]="(col.label || col.key) + ' #' + ($index + 1)"
-                                      [ngModel]="row[col.key]"
-                                      (ngModelChange)="onGridCellChange(item, row, col, $event)"
+                                      [value]="gridCellText(row[col.key])"
+                                      [reserveErrorSpace]="false"
+                                      (valueChange)="onGridCellChange(item, row, col, $event)"
                                     />
                                   } @else if (col.type === 'DATE') {
-                                    <input
-                                      type="date"
-                                      class="w-full border-0 bg-transparent px-2 py-1 text-xs font-mono focus:ring-1 focus:ring-accent focus:bg-white dark:focus:bg-neutral-900 outline-none"
-                                      [attr.aria-label]="(col.label || col.key) + ' #' + ($index + 1)"
-                                      [title]="(col.label || col.key) + ' #' + ($index + 1)"
-                                      [ngModel]="row[col.key]"
-                                      (ngModelChange)="onGridCellChange(item, row, col, $event)"
+                                    <app-date-field
+                                      [inputId]="'fill-' + (item.ref ?? '') + '-cell-' + gridRowIndex + '-' + col.key"
+                                      [ariaLabel]="(col.label || col.key) + ' #' + (gridRowIndex + 1)"
+                                      [value]="gridCellText(row[col.key])"
+                                      [reserveErrorSpace]="false"
+                                      (valueChange)="onGridCellChange(item, row, col, $event)"
                                     />
                                   } @else if (col.type === 'SELECT') {
-                                    @let isLocked = isGridColumnLocked(item, row, col);
-                                    @let colOpts = getGridColumnOptions(item, row, col);
-                                    <select
-                                      class="w-full border-0 bg-transparent px-2 py-1 text-xs focus:ring-1 focus:ring-accent focus:bg-white dark:focus:bg-neutral-900 outline-none"
-                                      [class.opacity-50]="isLocked"
-                                      [disabled]="isLocked"
-                                      [attr.disabled]="isLocked ? '' : null"
-                                      [attr.aria-label]="(col.label || col.key) + ' #' + ($index + 1)"
-                                      [title]="isLocked ? ('PLUGIN_FORM_SELECT_PARENT_FIRST' | translate) : (col.label || col.key)"
-                                      [ngModel]="row[col.key]"
-                                      (ngModelChange)="onGridCellChange(item, row, col, $event)"
-                                    >
-                                      <option value="">
-                                        {{ (isLocked ? 'PLUGIN_FORM_SELECT_PARENT_FIRST' : 'PLUGIN_FORM_SELECT_PLACEHOLDER') | translate }}
-                                      </option>
-                                      @for (opt of colOpts; track opt.value) {
-                                        <option [value]="opt.value">{{ opt.label || opt.value }}</option>
-                                      }
-                                    </select>
+                                    <app-sharp-select
+                                      [inputId]="'fill-' + (item.ref ?? '') + '-cell-' + gridRowIndex + '-' + col.key"
+                                      [ariaLabel]="(col.label || col.key) + ' #' + (gridRowIndex + 1)"
+                                      [options]="gridCellSelectOptions(item, row, col)"
+                                      [value]="gridCellText(row[col.key])"
+                                      [disabled]="isGridColumnLocked(item, row, col)"
+                                      [reserveErrorSpace]="false"
+                                      (valueChange)="onGridCellChange(item, row, col, $event)"
+                                    />
                                   } @else {
-                                    <input
+                                    <app-sharp-input
+                                      [inputId]="'fill-' + (item.ref ?? '') + '-cell-' + gridRowIndex + '-' + col.key"
                                       type="text"
-                                      class="w-full border-0 bg-transparent px-2 py-1 text-xs focus:ring-1 focus:ring-accent focus:bg-white dark:focus:bg-neutral-900 outline-none"
+                                      [ariaLabel]="(col.label || col.key) + ' #' + (gridRowIndex + 1)"
+                                      [title]="(col.label || col.key) + ' #' + (gridRowIndex + 1)"
                                       [placeholder]="col.placeholder || ''"
-                                      [attr.aria-label]="(col.label || col.key) + ' #' + ($index + 1)"
-                                      [title]="(col.label || col.key) + ' #' + ($index + 1)"
-                                      [ngModel]="row[col.key]"
-                                      (ngModelChange)="onGridCellChange(item, row, col, $event)"
+                                      [value]="gridCellText(row[col.key])"
+                                      [reserveErrorSpace]="false"
+                                      (valueChange)="onGridCellChange(item, row, col, $event)"
                                     />
                                   }
                                 </td>
                               }
                               @if (item.allow_delete_row !== false) {
-                                <td class="border border-neutral-300 dark:border-neutral-700 p-0 text-center">
-                                  <button
-                                    type="button"
-                                    class="h-full w-full py-1 text-xs text-muted hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors cursor-pointer"
+                                <td class="border border-neutral-300 dark:border-neutral-700 p-0.5 text-center align-middle">
+                                  <app-sharp-button
+                                    [buttonId]="'fill-' + (item.ref ?? '') + '-grid-del-' + gridRowIndex"
+                                    size="sm" variant="ghost" shape="sharp"
                                     [disabled]="getGridRows(item).length <= (item.min_rows ?? 1)"
-                                    [class.opacity-30]="getGridRows(item).length <= (item.min_rows ?? 1)"
                                     [title]="'PLUGIN_FORM_GRID_DELETE_ROW' | translate"
-                                    [attr.aria-label]="'PLUGIN_FORM_GRID_DELETE_ROW' | translate"
-                                    (click)="removeGridRow(item, $index)"
+                                    [ariaLabel]="'PLUGIN_FORM_GRID_DELETE_ROW' | translate"
+                                    (clicked)="removeGridRow(item, gridRowIndex)"
                                   >
-                                    ✕
-                                  </button>
+                                    <app-icon [hostId]="'form-fill-icon-' + $index + '-grid-del-' + gridRowIndex" name="x" size="xs" [decorative]="true" />
+                                  </app-sharp-button>
                                 </td>
                               }
                             </tr>
                           }
                         </tbody>
-                        
+
                         <tfoot class="border-t-2 border-neutral-400 dark:border-neutral-600 bg-neutral-100/90 dark:bg-neutral-800/90 font-semibold text-[11px]">
                           <tr>
                             <td class="border border-neutral-300 dark:border-neutral-700 px-1 py-1.5 text-center font-bold text-accent select-none">
@@ -497,16 +493,16 @@
 
                       @if (item.allow_add_row !== false) {
                         <div class="flex items-center justify-between border-t border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800/40 p-1.5">
-                          <button
-                            type="button"
-                            class="inline-flex items-center gap-1 border border-neutral-300 dark:border-neutral-600 bg-white dark:bg-neutral-800 px-2.5 py-1 text-xs font-medium text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-700 transition-colors shadow-2xs cursor-pointer"
+                          <app-sharp-button
+                            [buttonId]="'fill-' + (item.ref ?? '') + '-grid-add'"
+                            size="sm" variant="outline" shape="sharp"
                             [title]="'PLUGIN_FORM_GRID_ADD_ROW' | translate"
-                            [attr.aria-label]="'PLUGIN_FORM_GRID_ADD_ROW' | translate"
-                            (click)="addGridRow(item)"
+                            [ariaLabel]="'PLUGIN_FORM_GRID_ADD_ROW' | translate"
+                            (clicked)="addGridRow(item)"
                           >
-                            <span class="text-accent font-bold">+</span>
-                            <span>{{ 'PLUGIN_FORM_GRID_ADD_ROW' | translate }}</span>
-                          </button>
+                            <app-icon [hostId]="'form-fill-icon-' + $index + '-grid-add'" name="plus" size="xs" [decorative]="true" />
+                            {{ 'PLUGIN_FORM_GRID_ADD_ROW' | translate }}
+                          </app-sharp-button>
                         </div>
                       }
                     </div>
@@ -543,61 +539,50 @@
                     </div>
                   }
                   @case ('PASSWORD') {
-                    <div class="relative flex items-center">
-                      <input
-                        [id]="'input-' + item.ref"
+                    <app-input-group [hostId]="'fill-' + item.ref + '-password-group'" [labelRowOffset]="false">
+                      <app-sharp-input class="min-w-0 flex-1"
+                        [inputId]="'input-' + item.ref"
                         [type]="isPasswordVisible(item.ref ?? '') ? 'text' : 'password'"
-                        class="w-full border border-default bg-surface px-2 py-1.5 pe-8 text-xs text-ink placeholder:text-muted focus:outline-none focus:ring-1 focus:ring-accent"
-                        [class.border-red-500]="isInvalid(item)"
+                        [ariaLabel]="item.label || item.ref || ''"
                         [placeholder]="item.placeholder ?? ''"
-                        [ngModel]="textAnswer(item)"
-                        (ngModelChange)="setAnswer(item.ref ?? '', $event)"
+                        [value]="textAnswer(item)"
+                        [reserveErrorSpace]="false"
+                        (valueChange)="setAnswer(item.ref ?? '', $event)"
                       />
-                      <button
-                        type="button"
-                        class="absolute end-1.5 p-1 text-muted hover:text-ink cursor-pointer"
+                      <app-sharp-button input-group-action [buttonId]="'fill-' + item.ref + '-password-toggle'"
+                        size="sm" variant="outline" shape="sharp"
+                        [ariaLabel]="(isPasswordVisible(item.ref ?? '') ? 'PLUGIN_FORM_PASSWORD_HIDE' : 'PLUGIN_FORM_PASSWORD_SHOW') | translate"
                         [title]="(isPasswordVisible(item.ref ?? '') ? 'PLUGIN_FORM_PASSWORD_HIDE' : 'PLUGIN_FORM_PASSWORD_SHOW') | translate"
-                        (click)="togglePassword(item.ref ?? '')"
-                      >
+                        (clicked)="togglePassword(item.ref ?? '')">
                         <app-icon [hostId]="'form-fill-icon-' + $index + '-5'" [name]="isPasswordVisible(item.ref ?? '') ? 'eye-off' : 'eye'" size="xs" [decorative]="true" />
-                      </button>
-                    </div>
+                      </app-sharp-button>
+                    </app-input-group>
                   }
                   @case ('HIDDEN') {
                     <input type="hidden" [id]="'input-' + item.ref" [value]="textAnswer(item) || item.default_value || ''" />
                   }
                   @case ('CHECKBOX') {
-                    <label class="flex cursor-pointer items-center gap-2 border border-default p-2 hover:bg-surface-muted transition-colors" [class.border-red-500]="isInvalid(item)">
-                      <input
-                        type="checkbox"
-                        class="h-4 w-4 accent-accent cursor-pointer"
+                    <div class="border border-default p-2" [class.border-red-500]="isInvalid(item)">
+                      <app-sharp-toggle
+                        [buttonId]="'fill-' + item.ref + '-checkbox'"
+                        [label]="item.label || item.placeholder || item.ref || ''"
+                        [required]="!!item.required"
                         [checked]="!!answerOf(item)"
-                        (change)="setAnswer(item.ref ?? '', $any($event.target).checked)"
+                        size="touch"
+                        [reserveErrorSpace]="false"
+                        (checkedChange)="setAnswer(item.ref ?? '', $event)"
                       />
-                      <span class="text-xs">{{ item.label || item.placeholder || item.ref }}</span>
-                      @if (item.required) {
-                        <span class="text-red-600">*</span>
-                      }
-                    </label>
+                    </div>
                   }
                   @case ('SWITCH') {
                     <div class="flex items-center gap-2.5 pt-0.5">
-                      <button
-                        type="button"
-                        role="switch"
-                        [attr.aria-checked]="!!answerOf(item)"
-                        class="relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-1"
-                        [class.bg-accent]="!!answerOf(item)"
-                        [class.bg-neutral-300]="!answerOf(item)"
-                        [class.dark:bg-neutral-600]="!answerOf(item)"
-                        (click)="setAnswer(item.ref ?? '', !answerOf(item))"
-                      >
-                        <span
-                          class="pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-sm ring-0 transition duration-200 ease-in-out"
-                          [class.translate-x-4]="!!answerOf(item)"
-                          [class.translate-x-0]="!answerOf(item)"
-                        ></span>
-                      </button>
+                      <app-sharp-toggle
+                        [buttonId]="'fill-' + item.ref + '-switch'"
+                        [ariaLabel]="item.label || item.ref || ''"
+                        [checked]="!!answerOf(item)"
+                        size="touch"
+                        (checkedChange)="setAnswer(item.ref ?? '', $event)"
+                      />
                       <span class="text-xs text-ink select-none cursor-pointer" (click)="setAnswer(item.ref ?? '', !answerOf(item))">
                         {{ item.placeholder || (answerOf(item) ? ('COMMON_ENABLED' | translate) : ('COMMON_DISABLED' | translate)) }}
                       </span>
@@ -629,14 +614,17 @@
                       </div>
                       @if (isMultiSelectOpen(item.ref ?? '')) {
                         <div class="absolute z-30 start-0 end-0 mt-1 max-h-48 overflow-y-auto border border-default bg-surface shadow-md p-1 space-y-1">
-                          <input
-                            type="text"
-                            class="w-full border border-default bg-surface-muted px-2 py-1 text-xs outline-none"
-                            [placeholder]="'COMMON_SEARCH' | translate"
-                            [ngModel]="getMultiSelectQuery(item.ref ?? '')"
-                            (ngModelChange)="setMultiSelectQuery(item.ref ?? '', $event)"
-                            (click)="$event.stopPropagation()"
-                          />
+                          <span (click)="$event.stopPropagation()">
+                            <app-sharp-input
+                              [inputId]="'fill-' + item.ref + '-multi-search'"
+                              type="search"
+                              [ariaLabel]="'COMMON_SEARCH' | translate"
+                              [placeholder]="'COMMON_SEARCH' | translate"
+                              [value]="getMultiSelectQuery(item.ref ?? '')"
+                              [reserveErrorSpace]="false"
+                              (valueChange)="setMultiSelectQuery(item.ref ?? '', $event)"
+                            />
+                          </span>
                           @for (opt of multiSelectFilteredOptions(item); track opt.value) {
                             <div
                               class="flex items-center justify-between px-2 py-1 text-xs hover:bg-surface-muted cursor-pointer"
@@ -653,97 +641,60 @@
                     </div>
                   }
                   @case ('EMAIL') {
-                    <div class="relative flex items-center">
-                      <input
-                        [id]="'input-' + item.ref"
-                        type="email"
-                        class="w-full border border-default bg-surface px-2 py-1.5 ps-7 text-xs text-ink placeholder:text-muted focus:outline-none focus:ring-1 focus:ring-accent"
-                        [class.border-red-500]="isInvalid(item)"
-                        [placeholder]="item.placeholder ?? 'name@example.com'"
-                        [ngModel]="textAnswer(item)"
-                        (ngModelChange)="setAnswer(item.ref ?? '', $event)"
-                      />
-                      <span class="absolute start-2 text-muted"><app-icon [hostId]="'form-fill-icon-' + $index + '-6'" name="mail" size="xs" [decorative]="true" /></span>
-                    </div>
+                    <app-sharp-input [inputId]="'input-' + item.ref" type="email"
+                      [ariaLabel]="item.label || item.ref || ''"
+                      [placeholder]="item.placeholder ?? 'name@example.com'"
+                      [value]="textAnswer(item)" [reserveErrorSpace]="false"
+                      [error]="isInvalid(item) ? ('PLUGIN_FORM_FILL_REQUIRED' | translate) : null"
+                      (valueChange)="setAnswer(item.ref ?? '', $event)" />
                   }
                   @case ('PHONE') {
-                    <div class="relative flex items-center">
-                      <input
-                        [id]="'input-' + item.ref"
-                        type="tel"
-                        class="w-full border border-default bg-surface px-2 py-1.5 ps-7 text-xs text-ink placeholder:text-muted focus:outline-none focus:ring-1 focus:ring-accent"
-                        [class.border-red-500]="isInvalid(item)"
-                        [placeholder]="item.placeholder ?? '(+84) 901-234-567'"
-                        [ngModel]="textAnswer(item)"
-                        (ngModelChange)="setAnswer(item.ref ?? '', $event)"
-                      />
-                      <span class="absolute start-2 text-muted"><app-icon [hostId]="'form-fill-icon-' + $index + '-7'" name="phone" size="xs" [decorative]="true" /></span>
-                    </div>
+                    <app-sharp-input [inputId]="'input-' + item.ref" type="tel"
+                      [ariaLabel]="item.label || item.ref || ''"
+                      [placeholder]="item.placeholder ?? '(+84) 901-234-567'"
+                      [value]="textAnswer(item)" [reserveErrorSpace]="false"
+                      [error]="isInvalid(item) ? ('PLUGIN_FORM_FILL_REQUIRED' | translate) : null"
+                      (valueChange)="setAnswer(item.ref ?? '', $event)" />
                   }
                   @case ('URL') {
-                    <div class="relative flex items-center">
-                      <input
-                        [id]="'input-' + item.ref"
-                        type="url"
-                        class="w-full border border-default bg-surface px-2 py-1.5 ps-7 text-xs text-ink placeholder:text-muted focus:outline-none focus:ring-1 focus:ring-accent"
-                        [class.border-red-500]="isInvalid(item)"
-                        [placeholder]="item.placeholder ?? 'https://example.com'"
-                        [ngModel]="textAnswer(item)"
-                        (ngModelChange)="setAnswer(item.ref ?? '', $event)"
-                      />
-                      <span class="absolute start-2 text-muted"><app-icon [hostId]="'form-fill-icon-' + $index + '-8'" name="link" size="xs" [decorative]="true" /></span>
-                    </div>
+                    <app-sharp-input [inputId]="'input-' + item.ref" type="url"
+                      [ariaLabel]="item.label || item.ref || ''"
+                      [placeholder]="item.placeholder ?? 'https://example.com'"
+                      [value]="textAnswer(item)" [reserveErrorSpace]="false"
+                      [error]="isInvalid(item) ? ('PLUGIN_FORM_FILL_REQUIRED' | translate) : null"
+                      (valueChange)="setAnswer(item.ref ?? '', $event)" />
                   }
                   @case ('CURRENCY') {
-                    <div class="relative flex items-center">
-                      <input
-                        [id]="'input-' + item.ref"
-                        type="number"
-                        class="w-full border border-default bg-surface px-2 py-1.5 pe-12 text-end font-mono text-xs text-ink placeholder:text-muted focus:outline-none focus:ring-1 focus:ring-accent"
-                        [class.border-red-500]="isInvalid(item)"
-                        [placeholder]="item.placeholder ?? '0'"
-                        [ngModel]="textAnswer(item)"
-                        (ngModelChange)="setAnswer(item.ref ?? '', $event)"
-                      />
-                      <span class="absolute end-2 font-mono text-xs font-bold text-accent">
-                        {{ item.currency_symbol || item.currency_code || '₫' }}
-                      </span>
-                    </div>
+                    <app-sharp-input [inputId]="'input-' + item.ref" type="number"
+                      [ariaLabel]="item.label || item.ref || ''"
+                      [placeholder]="item.placeholder ?? '0'"
+                      [hint]="item.currency_symbol || item.currency_code || '₫'"
+                      [value]="textAnswer(item)" [reserveErrorSpace]="false"
+                      (valueChange)="setAnswer(item.ref ?? '', $event)" />
                   }
                   @case ('TIME') {
-                    <div class="relative flex items-center">
-                      <input
-                        [id]="'input-' + item.ref"
-                        type="time"
-                        class="w-full border border-default bg-surface px-2 py-1.5 ps-7 text-xs text-ink focus:outline-none focus:ring-1 focus:ring-accent"
-                        [class.border-red-500]="isInvalid(item)"
-                        [ngModel]="textAnswer(item)"
-                        (ngModelChange)="setAnswer(item.ref ?? '', $event)"
-                      />
-                      <span class="absolute start-2 text-muted"><app-icon [hostId]="'form-fill-icon-' + $index + '-9'" name="clock" size="xs" [decorative]="true" /></span>
-                    </div>
+                    <app-sharp-input [inputId]="'input-' + item.ref" type="time"
+                      [ariaLabel]="item.label || item.ref || ''"
+                      [value]="textAnswer(item)" [reserveErrorSpace]="false"
+                      (valueChange)="setAnswer(item.ref ?? '', $event)" />
                   }
                   @case ('DATE_RANGE') {
-                    <div class="grid grid-cols-2 gap-2" [class.border]="isInvalid(item)" [class.border-red-500]="isInvalid(item)">
-                      <div>
-                        <span class="mb-0.5 block text-[10px] text-muted">{{ 'PLUGIN_FORM_DATE_RANGE_FROM' | translate }}</span>
-                        <input
-                          type="date"
-                          class="w-full border border-default bg-surface px-2 py-1 text-xs text-ink focus:outline-none focus:ring-1 focus:ring-accent"
-                          [value]="dateRangeValue(item, 'from')"
-                          (change)="setDateRangeValue(item, 'from', $any($event.target).value)"
-                        />
-                      </div>
-                      <div>
-                        <span class="mb-0.5 block text-[10px] text-muted">{{ 'PLUGIN_FORM_DATE_RANGE_TO' | translate }}</span>
-                        <input
-                          type="date"
-                          class="w-full border border-default bg-surface px-2 py-1 text-xs text-ink focus:outline-none focus:ring-1 focus:ring-accent"
-                          [value]="dateRangeValue(item, 'to')"
-                          (change)="setDateRangeValue(item, 'to', $any($event.target).value)"
-                        />
-                      </div>
-                    </div>
+                    <app-form-grid [gridId]="'fill-' + item.ref + '-range-grid'" columns="2">
+                      <app-date-field
+                        [inputId]="'fill-' + item.ref + '-from'"
+                        [label]="'PLUGIN_FORM_DATE_RANGE_FROM' | translate"
+                        [value]="dateRangeValue(item, 'from')"
+                        [reserveErrorSpace]="false"
+                        (valueChange)="setDateRangeValue(item, 'from', $event)"
+                      />
+                      <app-date-field
+                        [inputId]="'fill-' + item.ref + '-to'"
+                        [label]="'PLUGIN_FORM_DATE_RANGE_TO' | translate"
+                        [value]="dateRangeValue(item, 'to')"
+                        [reserveErrorSpace]="false"
+                        (valueChange)="setDateRangeValue(item, 'to', $event)"
+                      />
+                    </app-form-grid>
                   }
                   @case ('COLOR') {
                     <div class="flex items-center gap-2">
@@ -754,11 +705,13 @@
                         [ngModel]="textAnswer(item) || item.default_value || '#2563eb'"
                         (ngModelChange)="setAnswer(item.ref ?? '', $event)"
                       />
-                      <input
+                      <app-sharp-input class="w-32"
+                        [inputId]="'fill-' + item.ref + '-hex'"
                         type="text"
-                        class="w-24 border border-default bg-surface px-2 py-1 font-mono text-xs text-ink uppercase"
-                        [ngModel]="textAnswer(item) || item.default_value || '#2563eb'"
-                        (ngModelChange)="setAnswer(item.ref ?? '', $event)"
+                        [ariaLabel]="item.label || item.ref || ''"
+                        [value]="textAnswer(item) || item.default_value || '#2563eb'"
+                        [reserveErrorSpace]="false"
+                        (valueChange)="setAnswer(item.ref ?? '', $event)"
                       />
                     </div>
                   }
@@ -833,14 +786,15 @@
                         <span class="px-1 hover:text-ink cursor-pointer">• List</span>
                         <span class="px-1 hover:text-ink cursor-pointer">1. List</span>
                       </div>
-                      <textarea
-                        [id]="'input-' + item.ref"
-                        rows="4"
-                        class="w-full resize-y border-0 bg-transparent px-2 py-1.5 text-xs text-ink placeholder:text-muted focus:outline-none"
+                      <app-sharp-textarea
+                        [inputId]="'input-' + item.ref"
+                        [rows]="4"
+                        [ariaLabel]="item.label || item.ref || ''"
                         [placeholder]="item.placeholder ?? ''"
-                        [ngModel]="textAnswer(item)"
-                        (ngModelChange)="setAnswer(item.ref ?? '', $event)"
-                      ></textarea>
+                        [value]="textAnswer(item)"
+                        [reserveErrorSpace]="false"
+                        (valueChange)="setAnswer(item.ref ?? '', $event)"
+                      />
                     </div>
                   }
                   @case ('SLIDER') {
@@ -868,59 +822,43 @@
                   }
                   @case ('ADDRESS') {
                     <div class="space-y-2" [class.border]="isInvalid(item)" [class.border-red-500]="isInvalid(item)">
-                      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                        <div>
-                          <label class="block text-[10px] text-muted mb-0.5">{{ 'PLUGIN_FORM_ADDRESS_PROVINCE' | translate }}</label>
-                          <select
-                            class="w-full border border-default bg-surface px-1.5 py-1 text-xs text-ink focus:ring-1 focus:ring-accent outline-none"
-                            [value]="addressValue(item, 'province')"
-                            (change)="setAddressValue(item, 'province', $any($event.target).value)"
-                          >
-                            <option value="">{{ 'PLUGIN_FORM_ADDRESS_CHOOSE_PROVINCE' | translate }}</option>
-                            @for (p of vnProvinces; track p.code) {
-                              <option [value]="p.code">{{ p.name }}</option>
-                            }
-                          </select>
-                        </div>
-                        <div>
-                          <label class="block text-[10px] text-muted mb-0.5">{{ 'PLUGIN_FORM_ADDRESS_DISTRICT' | translate }}</label>
-                          <select
-                            class="w-full border border-default bg-surface px-1.5 py-1 text-xs text-ink focus:ring-1 focus:ring-accent outline-none"
-                            [disabled]="!addressValue(item, 'province')"
-                            [value]="addressValue(item, 'district')"
-                            (change)="setAddressValue(item, 'district', $any($event.target).value)"
-                          >
-                            <option value="">{{ 'PLUGIN_FORM_ADDRESS_CHOOSE_DISTRICT' | translate }}</option>
-                            @for (d of getDistrictsFor(item); track d.code) {
-                              <option [value]="d.code">{{ d.name }}</option>
-                            }
-                          </select>
-                        </div>
-                        <div>
-                          <label class="block text-[10px] text-muted mb-0.5">{{ 'PLUGIN_FORM_ADDRESS_WARD' | translate }}</label>
-                          <select
-                            class="w-full border border-default bg-surface px-1.5 py-1 text-xs text-ink focus:ring-1 focus:ring-accent outline-none"
-                            [disabled]="!addressValue(item, 'district')"
-                            [value]="addressValue(item, 'ward')"
-                            (change)="setAddressValue(item, 'ward', $any($event.target).value)"
-                          >
-                            <option value="">{{ 'PLUGIN_FORM_ADDRESS_CHOOSE_WARD' | translate }}</option>
-                            @for (w of getWardsFor(item); track w.code) {
-                              <option [value]="w.code">{{ w.name }}</option>
-                            }
-                          </select>
-                        </div>
-                      </div>
-                      <div>
-                        <label class="block text-[10px] text-muted mb-0.5">{{ 'PLUGIN_FORM_ADDRESS_STREET' | translate }}</label>
-                        <input
-                          type="text"
-                          class="w-full border border-default bg-surface px-2 py-1 text-xs text-ink focus:ring-1 focus:ring-accent outline-none"
-                          [placeholder]="'PLUGIN_FORM_ADDRESS_STREET' | translate"
-                          [value]="addressValue(item, 'street')"
-                          (input)="setAddressValue(item, 'street', $any($event.target).value)"
+                      <app-form-grid [gridId]="'fill-' + item.ref + '-address-grid'" columns="3">
+                        <app-sharp-select
+                          [inputId]="'fill-' + item.ref + '-province'"
+                          [label]="'PLUGIN_FORM_ADDRESS_PROVINCE' | translate"
+                          [options]="provinceOptions()"
+                          [value]="addressValue(item, 'province')"
+                          [reserveErrorSpace]="false"
+                          (valueChange)="setAddressValue(item, 'province', $event)"
                         />
-                      </div>
+                        <app-sharp-select
+                          [inputId]="'fill-' + item.ref + '-district'"
+                          [label]="'PLUGIN_FORM_ADDRESS_DISTRICT' | translate"
+                          [options]="districtOptions(item)"
+                          [value]="addressValue(item, 'district')"
+                          [disabled]="!addressValue(item, 'province')"
+                          [reserveErrorSpace]="false"
+                          (valueChange)="setAddressValue(item, 'district', $event)"
+                        />
+                        <app-sharp-select
+                          [inputId]="'fill-' + item.ref + '-ward'"
+                          [label]="'PLUGIN_FORM_ADDRESS_WARD' | translate"
+                          [options]="wardOptions(item)"
+                          [value]="addressValue(item, 'ward')"
+                          [disabled]="!addressValue(item, 'district')"
+                          [reserveErrorSpace]="false"
+                          (valueChange)="setAddressValue(item, 'ward', $event)"
+                        />
+                      </app-form-grid>
+                      <app-sharp-input
+                        [inputId]="'fill-' + item.ref + '-street'"
+                        type="text"
+                        [label]="'PLUGIN_FORM_ADDRESS_STREET' | translate"
+                        [placeholder]="'PLUGIN_FORM_ADDRESS_STREET' | translate"
+                        [value]="addressValue(item, 'street')"
+                        [reserveErrorSpace]="false"
+                        (valueChange)="setAddressValue(item, 'street', $event)"
+                      />
                     </div>
                   }
                   @case ('REPEATER') {
@@ -929,60 +867,59 @@
                         @for (row of getRepeaterRows(item); track $index; let rIdx = $index) {
                           <div class="border border-default bg-surface-muted/30 p-2 space-y-1.5">
                             <div class="flex items-center justify-between border-b border-default/50 pb-1 text-[10px] text-muted font-medium">
-                              <span>Mục #{{ rIdx + 1 }}</span>
+                              <span>{{ rIdx + 1 }}</span>
                               @if (getRepeaterRows(item).length > 1) {
-                                <button
-                                  type="button"
-                                  class="text-red-600 hover:underline cursor-pointer"
-                                  (click)="removeRepeaterRow(item, rIdx)"
-                                >
-                                  {{ 'PLUGIN_FORM_REPEATER_REMOVE' | translate }}
-                                </button>
+                                <app-sharp-button
+                                  [buttonId]="'fill-' + item.ref + '-repeater-remove-' + rIdx"
+                                  size="sm" variant="ghost" shape="sharp"
+                                  (clicked)="removeRepeaterRow(item, rIdx)"
+                                >{{ 'PLUGIN_FORM_REPEATER_REMOVE' | translate }}</app-sharp-button>
                               }
                             </div>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <app-form-grid [gridId]="'fill-' + item.ref + '-repeater-row-' + rIdx" columns="2">
                               @for (rf of getRepeaterFields(item); track rf.key) {
-                                <div>
-                                  <label class="block text-[10px] text-muted mb-0.5">{{ rf.label }}</label>
-                                  @if (rf.type === 'LONG_TEXT') {
-                                    <textarea
-                                      rows="2"
-                                      class="w-full border border-default bg-surface px-1.5 py-1 text-xs focus:ring-1 focus:ring-accent outline-none"
-                                      [value]="row[rf.key] || ''"
-                                      (input)="onRepeaterCellChange(item, rIdx, rf.key, $any($event.target).value)"
-                                    ></textarea>
-                                  } @else {
-                                    <input
-                                      type="text"
-                                      class="w-full border border-default bg-surface px-1.5 py-1 text-xs focus:ring-1 focus:ring-accent outline-none"
-                                      [value]="row[rf.key] || ''"
-                                      (input)="onRepeaterCellChange(item, rIdx, rf.key, $any($event.target).value)"
-                                    />
-                                  }
-                                </div>
+                                @if (rf.type === 'LONG_TEXT') {
+                                  <app-sharp-textarea
+                                    [inputId]="'fill-' + item.ref + '-row-' + rIdx + '-' + rf.key"
+                                    [label]="rf.label"
+                                    [rows]="2"
+                                    [value]="repeaterCellText(row, rf.key)"
+                                    [reserveErrorSpace]="false"
+                                    (valueChange)="onRepeaterCellChange(item, rIdx, rf.key, $event)"
+                                  />
+                                } @else {
+                                  <app-sharp-input
+                                    [inputId]="'fill-' + item.ref + '-row-' + rIdx + '-' + rf.key"
+                                    type="text"
+                                    [label]="rf.label"
+                                    [value]="repeaterCellText(row, rf.key)"
+                                    [reserveErrorSpace]="false"
+                                    (valueChange)="onRepeaterCellChange(item, rIdx, rf.key, $event)"
+                                  />
+                                }
                               }
-                            </div>
+                            </app-form-grid>
                           </div>
                         }
                       </div>
-                      <button
-                        type="button"
-                        class="inline-flex items-center gap-1 border border-default bg-surface px-2.5 py-1 text-xs font-medium hover:bg-surface-muted transition-colors cursor-pointer"
-                        (click)="addRepeaterRow(item)"
+                      <app-sharp-button
+                        [buttonId]="'fill-' + item.ref + '-repeater-add'"
+                        size="sm" variant="outline" shape="sharp"
+                        (clicked)="addRepeaterRow(item)"
                       >
-                        <span class="text-accent font-bold">+</span>
-                        <span>{{ 'PLUGIN_FORM_REPEATER_ADD' | translate }}</span>
-                      </button>
+                        <app-icon [hostId]="'form-fill-icon-' + item.ref + '-repeater-add'" name="plus" size="xs" [decorative]="true" />
+                        {{ 'PLUGIN_FORM_REPEATER_ADD' | translate }}
+                      </app-sharp-button>
                     </div>
                   }
                   @default {
-                    <input
-                      [id]="'input-' + item.ref"
-                      [attr.aria-label]="item.label || item.ref"
+                    <app-sharp-input
+                      [inputId]="'input-' + item.ref"
+                      [ariaLabel]="item.label || item.ref || ''"
                       type="text"
-                      class="w-full border border-default bg-surface px-2 py-1.5 text-xs text-ink focus:outline-none focus:ring-1 focus:ring-accent"
-                      [ngModel]="textAnswer(item)"
-                      (ngModelChange)="setAnswer(item.ref ?? '', $event)"
+                      [value]="textAnswer(item)"
+                      [reserveErrorSpace]="false"
+                      (valueChange)="setAnswer(item.ref ?? '', $event)"
                     />
                   }
                 }
@@ -993,65 +930,66 @@
 
         @if (!isWizard() || isLastStep()) {
           <div class="border border-default bg-surface p-3">
-            <label class="block">
-              <span class="mb-1 block text-[11px] font-medium">{{ 'PLUGIN_FORM_RESPONSE_EMAIL' | translate }}</span>
-              <input
+            <app-form-grid gridId="form-fill-response-email-grid" columns="1">
+              <app-sharp-input
+                inputId="form-fill-responder-email"
                 type="email"
-                class="w-full border border-default bg-surface px-2 py-1.5 text-xs text-ink placeholder:text-muted focus:outline-none focus:ring-1 focus:ring-accent"
-                [attr.aria-label]="'PLUGIN_FORM_RESPONSE_EMAIL' | translate"
+                [label]="'PLUGIN_FORM_RESPONSE_EMAIL' | translate"
+                [ariaLabel]="'PLUGIN_FORM_RESPONSE_EMAIL' | translate"
                 [placeholder]="'PLUGIN_FORM_EMAIL_PLACEHOLDER' | translate"
-                [ngModel]="email()"
-                (ngModelChange)="email.set($event)"
-                name="responder_email"
+                [hint]="'PLUGIN_FORM_EMAIL_HINT' | translate"
+                [value]="email()"
+                (valueChange)="email.set($event)"
               />
-              <span class="mt-0.5 block text-[10px] text-muted">{{ 'PLUGIN_FORM_EMAIL_HINT' | translate }}</span>
-            </label>
+            </app-form-grid>
           </div>
         }
 
-        <div class="flex items-center justify-between gap-2 border border-default bg-surface p-3">
-          <div>
-            @if (isWizard() && !isFirstStep()) {
-              <app-sharp-button
-                [buttonId]="'form-fill-btn-2'"
-                type="button"
-                size="md"
-                variant="outline"
-                [shape]="'sharp'"
-                (clicked)="prevStep()"
-              >
-                ← {{ 'PLUGIN_FORM_PREV_STEP' | translate }}
-              </app-sharp-button>
-            } @else {
-              <p class="text-[10px] text-muted">{{ 'PLUGIN_FORM_FILL_REQUIRED_HINT' | translate }}</p>
-            }
-          </div>
-          <div class="flex items-center gap-2">
-            @if (isWizard() && !isLastStep()) {
-              <app-sharp-button
-                [buttonId]="'form-fill-btn-3'"
-                type="button"
-                size="md"
-                variant="primary"
-                [shape]="'sharp'"
-                (clicked)="nextStep()"
-              >
-                {{ 'PLUGIN_FORM_NEXT_STEP' | translate }} →
-              </app-sharp-button>
-            } @else {
-              <app-sharp-button
-                [buttonId]="'form-fill-btn-4'"
-                type="submit"
-                size="md"
-                variant="primary"
-                [shape]="'sharp'"
-                [loading]="busy()"
-                [disabled]="uploadingRef() !== ''"
-              >
-                {{ 'PLUGIN_FORM_FILL_SUBMIT' | translate }}
-              </app-sharp-button>
-            }
-          </div>
+        <div class="border border-default bg-surface p-3">
+          <app-form-actions actionsId="form-fill-footer-actions" align="between" class="max-sm:[&_button]:w-full">
+            <div>
+              @if (isWizard() && !isFirstStep()) {
+                <app-sharp-button
+                  [buttonId]="'form-fill-btn-2'"
+                  type="button"
+                  size="md"
+                  variant="outline"
+                  [shape]="'sharp'"
+                  (clicked)="prevStep()"
+                >
+                  {{ 'PLUGIN_FORM_PREV_STEP' | translate }}
+                </app-sharp-button>
+              } @else {
+                <p class="text-[10px] text-muted">{{ 'PLUGIN_FORM_FILL_REQUIRED_HINT' | translate }}</p>
+              }
+            </div>
+            <div class="flex max-sm:w-full max-sm:flex-col items-center gap-2 max-sm:[&_button]:w-full">
+              @if (isWizard() && !isLastStep()) {
+                <app-sharp-button
+                  [buttonId]="'form-fill-btn-3'"
+                  type="button"
+                  size="md"
+                  variant="primary"
+                  [shape]="'sharp'"
+                  (clicked)="nextStep()"
+                >
+                  {{ 'PLUGIN_FORM_NEXT_STEP' | translate }}
+                </app-sharp-button>
+              } @else {
+                <app-sharp-button
+                  [buttonId]="'form-fill-btn-4'"
+                  type="submit"
+                  size="md"
+                  variant="primary"
+                  [shape]="'sharp'"
+                  [loading]="busy()"
+                  [disabled]="uploadingRef() !== ''"
+                >
+                  {{ 'PLUGIN_FORM_FILL_SUBMIT' | translate }}
+                </app-sharp-button>
+              }
+            </div>
+          </app-form-actions>
         </div>
       </form>
     }

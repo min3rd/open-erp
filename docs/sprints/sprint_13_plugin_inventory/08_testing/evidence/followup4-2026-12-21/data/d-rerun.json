@@ -1,0 +1,8236 @@
+{
+ "at": "2026-12-21T12:05:07.813Z",
+ "cases": {
+  "1440x1000|attendance-request-drawer": {
+   "key": "attendance-request-drawer",
+   "vp": "1440x1000",
+   "prepErr": null,
+   "panelFound": true,
+   "panel": {
+    "id": "attendance-screen-drw-1",
+    "rect": {
+     "x": 980,
+     "y": 60,
+     "w": 448,
+     "h": 928,
+     "right": 1428,
+     "bottom": 988
+    },
+    "inViewport": true,
+    "overflowX": 0,
+    "body": {
+     "rect": {
+      "x": 981,
+      "y": 109,
+      "w": 447,
+      "h": 818,
+      "right": 1428,
+      "bottom": 927
+     },
+     "clientHeight": 818,
+     "scrollHeight": 818,
+     "scrollTop": 0,
+     "paddingBottom": "32px",
+     "overflowY": "auto"
+    },
+    "footer": {
+     "rect": {
+      "x": 981,
+      "y": 927,
+      "w": 447,
+      "h": 61,
+      "right": 1428,
+      "bottom": 988
+     },
+     "bg": "rgb(245, 245, 245)",
+     "borderTop": "1px",
+     "buttons": [
+      {
+       "id": "attendance-screen-footer-btn-1",
+       "text": "Hủy",
+       "rect": {
+        "x": 1309.6,
+        "y": 938,
+        "w": 38.1,
+        "h": 40,
+        "right": 1347.7,
+        "bottom": 978
+       },
+       "primary": false,
+       "variantClass": "bg-transparent border border-default cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none f"
+      },
+      {
+       "id": "attendance-screen-footer-btn-2",
+       "text": "Gửi đơn",
+       "rect": {
+        "x": 1353.7,
+        "y": 938,
+        "w": 58.3,
+        "h": 40,
+        "right": 1412,
+        "bottom": 978
+       },
+       "primary": true,
+       "variantClass": "bg-accent border border-transparent cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none fo"
+      }
+     ],
+     "gaps": [
+      6
+     ]
+    },
+    "innerDrawerFooter": {
+     "id": null,
+     "cls": "",
+     "hasBg": false,
+     "hasBorderT": false
+    },
+    "hasFormActions": true,
+    "formActionsIds": [
+     null
+    ]
+   },
+   "fieldCount": 4,
+   "controlCount": 4,
+   "rawControls": [],
+   "groups": [],
+   "rows": [
+    {
+     "top": 125,
+     "n": 1,
+     "ids": [
+      "attendance-screen-request-type"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": []
+    },
+    {
+     "top": 187,
+     "n": 2,
+     "ids": [
+      "attendance-screen-date-6",
+      "attendance-screen-date-7"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": [
+      6
+     ]
+    },
+    {
+     "top": 249,
+     "n": 1,
+     "ids": [
+      "attendance-screen-request-reason"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": []
+    }
+   ],
+   "fields": [
+    {
+     "id": "attendance-screen-request-type",
+     "comp": "app-sharp-select",
+     "label": "Loại đơn *",
+     "h": 32,
+     "rect": {
+      "x": 997,
+      "y": 145,
+      "w": 415,
+      "h": 32,
+      "right": 1412,
+      "bottom": 177
+     },
+     "lbl": {
+      "x": 997,
+      "y": 125,
+      "w": 51.2,
+      "h": 16,
+      "right": 1048.2,
+      "bottom": 141
+     },
+     "toggle": false,
+     "err": null
+    },
+    {
+     "id": "attendance-screen-date-6",
+     "comp": "app-date-field",
+     "label": "Từ ngày",
+     "h": 32,
+     "rect": {
+      "x": 997,
+      "y": 207,
+      "w": 204.5,
+      "h": 32,
+      "right": 1201.5,
+      "bottom": 239
+     },
+     "lbl": {
+      "x": 997,
+      "y": 187,
+      "w": 40.3,
+      "h": 16,
+      "right": 1037.3,
+      "bottom": 203
+     },
+     "toggle": false,
+     "err": null
+    },
+    {
+     "id": "attendance-screen-date-7",
+     "comp": "app-date-field",
+     "label": "Đến ngày",
+     "h": 32,
+     "rect": {
+      "x": 1207.5,
+      "y": 207,
+      "w": 204.5,
+      "h": 32,
+      "right": 1412,
+      "bottom": 239
+     },
+     "lbl": {
+      "x": 1207.5,
+      "y": 187,
+      "w": 47.6,
+      "h": 16,
+      "right": 1255.1,
+      "bottom": 203
+     },
+     "toggle": false,
+     "err": null
+    },
+    {
+     "id": "attendance-screen-request-reason",
+     "comp": "app-sharp-textarea",
+     "label": "Lý do *",
+     "h": 78,
+     "rect": {
+      "x": 997,
+      "y": 269,
+      "w": 415,
+      "h": 78,
+      "right": 1412,
+      "bottom": 347
+     },
+     "lbl": {
+      "x": 997,
+      "y": 249,
+      "w": 34.6,
+      "h": 16,
+      "right": 1031.6,
+      "bottom": 265
+     },
+     "toggle": false,
+     "err": null
+    }
+   ],
+   "scroll": {
+    "scrollMaxed": true,
+    "body": {
+     "scrollTop": 0,
+     "scrollHeight": 818,
+     "clientHeight": 818,
+     "rect": {
+      "x": 981,
+      "y": 109,
+      "w": 447,
+      "h": 818,
+      "right": 1428,
+      "bottom": 927
+     }
+    },
+    "footer": {
+     "x": 981,
+     "y": 927,
+     "w": 447,
+     "h": 61,
+     "right": 1428,
+     "bottom": 988
+    },
+    "last": {
+     "tag": "app-sharp-textarea",
+     "id": null,
+     "rect": {
+      "x": 997,
+      "y": 249,
+      "w": 415,
+      "h": 105,
+      "right": 1412,
+      "bottom": 354
+     }
+    },
+    "clearance": 573
+   },
+   "extra": {
+    "innerWidth": 1440,
+    "clientWidth": 1440,
+    "scrollWidth": 1440,
+    "bodyClientWidth": 1440,
+    "panelRect": {
+     "x": 980,
+     "w": 448,
+     "right": 1428,
+     "left": 980
+    },
+    "wrapperRect": {
+     "x": 268,
+     "w": 1160,
+     "right": 1428,
+     "cls": "fixed inset-0 overflow-hidden transition-opacity duration-200"
+    },
+    "panelCls": "bg-surface border-default border-s duration-300 ease-in-out flex flex-col max-w-md pb-[env(safe-area-inset-bottom)] rounded-container shadow-2xl transform transition-transform translate-x-0 w-screen",
+    "h1": [
+     {
+      "id": "attendance-screen-title",
+      "text": "CHẤM CÔNG & BẢNG CÔNG"
+     }
+    ],
+    "rawList": [
+     {
+      "id": "attendance-screen-requests-filter-type",
+      "tag": "select",
+      "type": null,
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full px-2 py-1 text-xs bg-surface bo",
+      "inShared": true
+     },
+     {
+      "id": "attendance-screen-requests-filter-status",
+      "tag": "select",
+      "type": null,
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full px-2 py-1 text-xs bg-surface bo",
+      "inShared": true
+     },
+     {
+      "id": "attendance-screen-date-1",
+      "tag": "input",
+      "type": "text",
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full min-w-0 border border-default b",
+      "inShared": true
+     },
+     {
+      "id": "attendance-screen-date-2",
+      "tag": "input",
+      "type": "text",
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full min-w-0 border border-default b",
+      "inShared": true
+     },
+     {
+      "id": "attendance-screen-pag-2-size",
+      "tag": "select",
+      "type": null,
+      "h": 40,
+      "cls": "min-h-10 min-w-10 border border-default bg-surface",
+      "inShared": false
+     },
+     {
+      "id": "attendance-screen-request-type",
+      "tag": "select",
+      "type": null,
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full px-2 py-1 text-xs bg-surface bo",
+      "inShared": true
+     },
+     {
+      "id": "attendance-screen-date-6",
+      "tag": "input",
+      "type": "text",
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full min-w-0 border border-default b",
+      "inShared": true
+     },
+     {
+      "id": "attendance-screen-date-7",
+      "tag": "input",
+      "type": "text",
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full min-w-0 border border-default b",
+      "inShared": true
+     },
+     {
+      "id": "attendance-screen-request-reason",
+      "tag": "textarea",
+      "type": null,
+      "h": 78,
+      "cls": "min-h-10 w-full px-2.5 py-1.5 text-xs bg-surface b",
+      "inShared": true
+     }
+    ],
+    "bodyText": "CHẤM CÔNG & BẢNG CÔNG\nTổng quan\nTạo đơn mới\nXuất CSV\nLàm mới\nChấm công của tôi\nĐơn của tôi\nBảng công của tôi\nCông phòng ban\nDuyệt đơn\nBảng công kỳ\nCa làm việc & Lịch\nCông ngày\nNhật ký chấm công\nQuản lý nghỉ phép\nBáo cáo & Xuất dữ liệu\nCấu hình Quy trình\nQuản trị Kiosk Chi nhánh\nLịch sử hoạt động\nĐƠN"
+   },
+   "eval": {
+    "issues": [
+     "footer btn attendance-screen-footer-btn-1 h=40!=32±1",
+     "footer btn attendance-screen-footer-btn-2 h=40!=32±1"
+    ],
+    "pass": false
+   },
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "shot": "evidence/followup4-2026-12-21/f03-forms-d/1440x1000/018-attendance-request-drawer.png"
+  },
+  "1440x1000|form-fill-public": {
+   "key": "form-fill-public",
+   "vp": "1440x1000",
+   "prepErr": null,
+   "panelFound": false,
+   "panel": null,
+   "fieldCount": 3,
+   "controlCount": 3,
+   "rawControls": [],
+   "groups": [],
+   "rows": [
+    {
+     "top": 234.6,
+     "n": 1,
+     "ids": [
+      "input-full_name"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": []
+    },
+    {
+     "top": 321.3,
+     "n": 1,
+     "ids": [
+      "input-note"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": []
+    },
+    {
+     "top": 406.3,
+     "n": 1,
+     "ids": [
+      "form-fill-responder-email"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": []
+    }
+   ],
+   "fields": [
+    {
+     "id": "input-full_name",
+     "comp": "app-sharp-input",
+     "label": "Họ và tên *",
+     "h": 32,
+     "rect": {
+      "x": 372,
+      "y": 234.6,
+      "w": 696,
+      "h": 32,
+      "right": 1068,
+      "bottom": 266.6
+     },
+     "lbl": {
+      "x": 372,
+      "y": 216,
+      "w": 696,
+      "h": 14.7,
+      "right": 1068,
+      "bottom": 230.6
+     },
+     "toggle": false,
+     "err": null
+    },
+    {
+     "id": "input-note",
+     "comp": "app-sharp-input",
+     "label": "Ghi chú",
+     "h": 32,
+     "rect": {
+      "x": 372,
+      "y": 321.3,
+      "w": 696,
+      "h": 32,
+      "right": 1068,
+      "bottom": 353.3
+     },
+     "lbl": {
+      "x": 372,
+      "y": 302.6,
+      "w": 696,
+      "h": 14.7,
+      "right": 1068,
+      "bottom": 317.3
+     },
+     "toggle": false,
+     "err": null
+    },
+    {
+     "id": "form-fill-responder-email",
+     "comp": "app-sharp-input",
+     "label": "Email người gửi",
+     "h": 32,
+     "rect": {
+      "x": 361,
+      "y": 426.3,
+      "w": 718,
+      "h": 32,
+      "right": 1079,
+      "bottom": 458.3
+     },
+     "lbl": {
+      "x": 361,
+      "y": 406.3,
+      "w": 78.9,
+      "h": 16,
+      "right": 439.9,
+      "bottom": 422.3
+     },
+     "toggle": false,
+     "err": ""
+    }
+   ],
+   "scroll": null,
+   "extra": {
+    "innerWidth": 1440,
+    "clientWidth": 1440,
+    "scrollWidth": 1440,
+    "bodyClientWidth": 1440,
+    "panelRect": null,
+    "wrapperRect": null,
+    "panelCls": null,
+    "h1": [
+     {
+      "id": "form-fill-title",
+      "text": "BIỂU MẪU QA S22"
+     }
+    ],
+    "rawList": [],
+    "bodyText": ""
+   },
+   "eval": {
+    "issues": [],
+    "pass": true
+   },
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "shot": "evidence/followup4-2026-12-21/f03-forms-d/1440x1000/027-form-fill-public.png"
+  },
+  "1440x1000|inv-warehouse-create": {
+   "key": "inv-warehouse-create",
+   "vp": "1440x1000",
+   "prepErr": null,
+   "panelFound": true,
+   "panel": {
+    "id": "inventory-warehouse-drawer-panel",
+    "rect": {
+     "x": 756,
+     "y": 123.3,
+     "w": 672,
+     "h": 864.7,
+     "right": 1428,
+     "bottom": 988
+    },
+    "inViewport": true,
+    "overflowX": 0,
+    "body": {
+     "rect": {
+      "x": 757,
+      "y": 172.3,
+      "w": 671,
+      "h": 754.7,
+      "right": 1428,
+      "bottom": 927
+     },
+     "clientHeight": 755,
+     "scrollHeight": 1159,
+     "scrollTop": 0,
+     "paddingBottom": "32px",
+     "overflowY": "auto"
+    },
+    "footer": {
+     "rect": {
+      "x": 757,
+      "y": 927,
+      "w": 671,
+      "h": 61,
+      "right": 1428,
+      "bottom": 988
+     },
+     "bg": "rgb(245, 245, 245)",
+     "borderTop": "1px",
+     "buttons": [
+      {
+       "id": "inventory-warehouse-drawer-save",
+       "text": "Lưu",
+       "rect": {
+        "x": 1297.9,
+        "y": 938,
+        "w": 36.7,
+        "h": 40,
+        "right": 1334.5,
+        "bottom": 978
+       },
+       "primary": true,
+       "variantClass": "bg-accent border border-transparent cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none fo"
+      },
+      {
+       "id": "inventory-warehouse-drawer-close",
+       "text": "Đóng (Esc)",
+       "rect": {
+        "x": 1340.5,
+        "y": 938,
+        "w": 71.5,
+        "h": 40,
+        "right": 1412,
+        "bottom": 978
+       },
+       "primary": false,
+       "variantClass": "bg-transparent border border-default cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none f"
+      }
+     ],
+     "gaps": [
+      6
+     ]
+    },
+    "innerDrawerFooter": {
+     "id": null,
+     "cls": "",
+     "hasBg": false,
+     "hasBorderT": false
+    },
+    "hasFormActions": true,
+    "formActionsIds": [
+     null
+    ]
+   },
+   "fieldCount": 12,
+   "controlCount": 12,
+   "rawControls": [],
+   "groups": [
+    {
+     "id": "inventory-warehouse-map-search-group",
+     "rect": {
+      "x": 788,
+      "y": 917.3,
+      "w": 609,
+      "h": 60,
+      "right": 1397,
+      "bottom": 977.3
+     },
+     "controls": [
+      {
+       "id": "inventory-warehouse-map-input-search",
+       "tag": "input",
+       "rect": {
+        "x": 788,
+        "y": 937.3,
+        "w": 524.9,
+        "h": 32,
+        "right": 1312.9,
+        "bottom": 969.3
+       }
+      }
+     ],
+     "buttons": [
+      {
+       "id": "inventory-warehouse-map-btn-search",
+       "text": "Tìm vị trí",
+       "rect": {
+        "x": 1318.9,
+        "y": 937.3,
+        "w": 78.1,
+        "h": 40,
+        "right": 1397,
+        "bottom": 977.3
+       }
+      }
+     ],
+     "topDelta": 0,
+     "heightDelta": 8,
+     "bottomDelta": 8,
+     "wrapped": false
+    }
+   ],
+   "rows": [
+    {
+     "top": 196.3,
+     "n": 2,
+     "ids": [
+      "inventory-warehouse-drawer-input-code",
+      "inventory-warehouse-drawer-input-name"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": [
+      6
+     ]
+    },
+    {
+     "top": 276.3,
+     "n": 2,
+     "ids": [
+      "inventory-warehouse-drawer-input-name-en",
+      "inventory-warehouse-drawer-input-branch"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": [
+      6
+     ]
+    },
+    {
+     "top": 356.3,
+     "n": 2,
+     "ids": [
+      "inventory-warehouse-drawer-input-type",
+      "inventory-warehouse-drawer-input-bin-mode"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": [
+      6
+     ]
+    },
+    {
+     "top": 436.3,
+     "n": 2,
+     "ids": [
+      "inventory-warehouse-drawer-input-allow-negative",
+      "inventory-warehouse-drawer-input-require-qc"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": [
+      6
+     ]
+    },
+    {
+     "top": 917.3,
+     "n": 1,
+     "ids": [
+      "inventory-warehouse-map-input-search"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": []
+    },
+    {
+     "top": 1088.6,
+     "n": 2,
+     "ids": [
+      "inventory-warehouse-drawer-input-latitude",
+      "inventory-warehouse-drawer-input-longitude"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": [
+      6
+     ]
+    },
+    {
+     "top": 1168.6,
+     "n": 1,
+     "ids": [
+      "inventory-warehouse-drawer-input-address"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": []
+    }
+   ],
+   "fields": [
+    {
+     "id": "inventory-warehouse-drawer-input-code",
+     "comp": "app-sharp-input",
+     "label": "Mã kho *",
+     "h": 32,
+     "rect": {
+      "x": 781,
+      "y": 216.3,
+      "w": 308.5,
+      "h": 32,
+      "right": 1089.5,
+      "bottom": 248.3
+     },
+     "lbl": {
+      "x": 781,
+      "y": 196.3,
+      "w": 45.5,
+      "h": 16,
+      "right": 826.5,
+      "bottom": 212.3
+     },
+     "toggle": false,
+     "err": ""
+    },
+    {
+     "id": "inventory-warehouse-drawer-input-name",
+     "comp": "app-sharp-input",
+     "label": "Tên *",
+     "h": 32,
+     "rect": {
+      "x": 1095.5,
+      "y": 216.3,
+      "w": 308.5,
+      "h": 32,
+      "right": 1404,
+      "bottom": 248.3
+     },
+     "lbl": {
+      "x": 1095.5,
+      "y": 196.3,
+      "w": 25.1,
+      "h": 16,
+      "right": 1120.6,
+      "bottom": 212.3
+     },
+     "toggle": false,
+     "err": ""
+    },
+    {
+     "id": "inventory-warehouse-drawer-input-name-en",
+     "comp": "app-sharp-input",
+     "label": "Tên tiếng Anh",
+     "h": 32,
+     "rect": {
+      "x": 781,
+      "y": 296.3,
+      "w": 308.5,
+      "h": 32,
+      "right": 1089.5,
+      "bottom": 328.3
+     },
+     "lbl": {
+      "x": 781,
+      "y": 276.3,
+      "w": 69.3,
+      "h": 16,
+      "right": 850.3,
+      "bottom": 292.3
+     },
+     "toggle": false,
+     "err": ""
+    },
+    {
+     "id": "inventory-warehouse-drawer-input-branch",
+     "comp": "app-sharp-select",
+     "label": "Chi nhánh",
+     "h": 32,
+     "rect": {
+      "x": 1095.5,
+      "y": 296.3,
+      "w": 308.5,
+      "h": 32,
+      "right": 1404,
+      "bottom": 328.3
+     },
+     "lbl": {
+      "x": 1095.5,
+      "y": 276.3,
+      "w": 50.5,
+      "h": 16,
+      "right": 1146,
+      "bottom": 292.3
+     },
+     "toggle": false,
+     "err": ""
+    },
+    {
+     "id": "inventory-warehouse-drawer-input-type",
+     "comp": "app-sharp-select",
+     "label": "Loại kho",
+     "h": 32,
+     "rect": {
+      "x": 781,
+      "y": 376.3,
+      "w": 308.5,
+      "h": 32,
+      "right": 1089.5,
+      "bottom": 408.3
+     },
+     "lbl": {
+      "x": 781,
+      "y": 356.3,
+      "w": 42.3,
+      "h": 16,
+      "right": 823.3,
+      "bottom": 372.3
+     },
+     "toggle": false,
+     "err": ""
+    },
+    {
+     "id": "inventory-warehouse-drawer-input-bin-mode",
+     "comp": "app-sharp-select",
+     "label": "Chế độ ô kệ",
+     "h": 32,
+     "rect": {
+      "x": 1095.5,
+      "y": 376.3,
+      "w": 308.5,
+      "h": 32,
+      "right": 1404,
+      "bottom": 408.3
+     },
+     "lbl": {
+      "x": 1095.5,
+      "y": 356.3,
+      "w": 59.6,
+      "h": 16,
+      "right": 1155.1,
+      "bottom": 372.3
+     },
+     "toggle": false,
+     "err": ""
+    },
+    {
+     "id": "inventory-warehouse-drawer-input-allow-negative",
+     "comp": "app-sharp-toggle",
+     "label": "Cho phép tồn âm",
+     "h": 32,
+     "rect": {
+      "x": 781,
+      "y": 460.3,
+      "w": 32,
+      "h": 32,
+      "right": 813,
+      "bottom": 492.3
+     },
+     "lbl": {
+      "x": 781,
+      "y": 436.3,
+      "w": 86.8,
+      "h": 16,
+      "right": 867.8,
+      "bottom": 452.3
+     },
+     "toggle": true,
+     "err": ""
+    },
+    {
+     "id": "inventory-warehouse-drawer-input-require-qc",
+     "comp": "app-sharp-toggle",
+     "label": "Yêu cầu QC",
+     "h": 32,
+     "rect": {
+      "x": 1095.5,
+      "y": 460.3,
+      "w": 32,
+      "h": 32,
+      "right": 1127.5,
+      "bottom": 492.3
+     },
+     "lbl": {
+      "x": 1095.5,
+      "y": 436.3,
+      "w": 56.2,
+      "h": 16,
+      "right": 1151.7,
+      "bottom": 452.3
+     },
+     "toggle": true,
+     "err": ""
+    },
+    {
+     "id": "inventory-warehouse-map-input-search",
+     "comp": "app-sharp-input",
+     "label": "Tìm vị trí",
+     "h": 32,
+     "rect": {
+      "x": 788,
+      "y": 937.3,
+      "w": 524.9,
+      "h": 32,
+      "right": 1312.9,
+      "bottom": 969.3
+     },
+     "lbl": {
+      "x": 788,
+      "y": 917.3,
+      "w": 44.1,
+      "h": 16,
+      "right": 832.1,
+      "bottom": 933.3
+     },
+     "toggle": false,
+     "err": null
+    },
+    {
+     "id": "inventory-warehouse-drawer-input-latitude",
+     "comp": "app-sharp-input",
+     "label": "Vĩ độ",
+     "h": 32,
+     "rect": {
+      "x": 788,
+      "y": 1108.6,
+      "w": 301.5,
+      "h": 32,
+      "right": 1089.5,
+      "bottom": 1140.6
+     },
+     "lbl": {
+      "x": 788,
+      "y": 1088.6,
+      "w": 26.7,
+      "h": 16,
+      "right": 814.7,
+      "bottom": 1104.6
+     },
+     "toggle": false,
+     "err": ""
+    },
+    {
+     "id": "inventory-warehouse-drawer-input-longitude",
+     "comp": "app-sharp-input",
+     "label": "Kinh độ",
+     "h": 32,
+     "rect": {
+      "x": 1095.5,
+      "y": 1108.6,
+      "w": 301.5,
+      "h": 32,
+      "right": 1397,
+      "bottom": 1140.6
+     },
+     "lbl": {
+      "x": 1095.5,
+      "y": 1088.6,
+      "w": 38.7,
+      "h": 16,
+      "right": 1134.2,
+      "bottom": 1104.6
+     },
+     "toggle": false,
+     "err": ""
+    },
+    {
+     "id": "inventory-warehouse-drawer-input-address",
+     "comp": "app-sharp-input",
+     "label": "Địa chỉ",
+     "h": 32,
+     "rect": {
+      "x": 788,
+      "y": 1188.6,
+      "w": 609,
+      "h": 32,
+      "right": 1397,
+      "bottom": 1220.6
+     },
+     "lbl": {
+      "x": 788,
+      "y": 1168.6,
+      "w": 34,
+      "h": 16,
+      "right": 822,
+      "bottom": 1184.6
+     },
+     "toggle": false,
+     "err": ""
+    }
+   ],
+   "scroll": {
+    "scrollMaxed": true,
+    "body": {
+     "scrollTop": 404,
+     "scrollHeight": 1159,
+     "clientHeight": 755,
+     "rect": {
+      "x": 757,
+      "y": 172,
+      "w": 671,
+      "h": 755,
+      "right": 1428,
+      "bottom": 927
+     }
+    },
+    "footer": {
+     "x": 757,
+     "y": 927,
+     "w": 671,
+     "h": 61,
+     "right": 1428,
+     "bottom": 988
+    },
+    "last": {
+     "tag": "app-sharp-input",
+     "id": null,
+     "rect": {
+      "x": 788,
+      "y": 765,
+      "w": 609,
+      "h": 74,
+      "right": 1397,
+      "bottom": 839
+     }
+    },
+    "clearance": 88
+   },
+   "extra": {
+    "innerWidth": 1440,
+    "clientWidth": 1440,
+    "scrollWidth": 1440,
+    "bodyClientWidth": 1440,
+    "panelRect": {
+     "x": 756,
+     "w": 672,
+     "right": 1428,
+     "left": 756
+    },
+    "wrapperRect": {
+     "x": 268,
+     "w": 1160,
+     "right": 1428,
+     "cls": "fixed inset-0 overflow-hidden transition-opacity duration-200"
+    },
+    "panelCls": "bg-surface border-default border-s duration-300 ease-in-out flex flex-col max-w-2xl pb-[env(safe-area-inset-bottom)] rounded-container shadow-2xl transform transition-transform translate-x-0 w-screen",
+    "h1": [
+     {
+      "id": "inventory-warehouse-title",
+      "text": "DANH MỤC KHO"
+     }
+    ],
+    "rawList": [
+     {
+      "id": "inventory-warehouse-filter-q",
+      "tag": "input",
+      "type": "text",
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full px-2.5 py-1 text-xs bg-surface ",
+      "inShared": true
+     },
+     {
+      "id": "inventory-warehouse-filter-status",
+      "tag": "select",
+      "type": null,
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full px-2 py-1 text-xs bg-surface bo",
+      "inShared": true
+     },
+     {
+      "id": "inventory-warehouse-filter-branch",
+      "tag": "select",
+      "type": null,
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full px-2 py-1 text-xs bg-surface bo",
+      "inShared": true
+     },
+     {
+      "id": "inventory-warehouse-pagination-size",
+      "tag": "select",
+      "type": null,
+      "h": 40,
+      "cls": "min-h-10 min-w-10 border border-default bg-surface",
+      "inShared": false
+     },
+     {
+      "id": "inventory-warehouse-drawer-input-code",
+      "tag": "input",
+      "type": "text",
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full px-2.5 py-1 text-xs bg-surface ",
+      "inShared": true
+     },
+     {
+      "id": "inventory-warehouse-drawer-input-name",
+      "tag": "input",
+      "type": "text",
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full px-2.5 py-1 text-xs bg-surface ",
+      "inShared": true
+     },
+     {
+      "id": "inventory-warehouse-drawer-input-name-en",
+      "tag": "input",
+      "type": "text",
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full px-2.5 py-1 text-xs bg-surface ",
+      "inShared": true
+     },
+     {
+      "id": "inventory-warehouse-drawer-input-branch",
+      "tag": "select",
+      "type": null,
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full px-2 py-1 text-xs bg-surface bo",
+      "inShared": true
+     },
+     {
+      "id": "inventory-warehouse-drawer-input-type",
+      "tag": "select",
+      "type": null,
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full px-2 py-1 text-xs bg-surface bo",
+      "inShared": true
+     },
+     {
+      "id": "inventory-warehouse-drawer-input-bin-mode",
+      "tag": "select",
+      "type": null,
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full px-2 py-1 text-xs bg-surface bo",
+      "inShared": true
+     },
+     {
+      "id": "inventory-warehouse-map-input-search",
+      "tag": "input",
+      "type": "text",
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full px-2.5 py-1 text-xs bg-surface ",
+      "inShared": true
+     },
+     {
+      "id": "inventory-warehouse-drawer-input-latitude",
+      "tag": "input",
+      "type": "number",
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full px-2.5 py-1 text-xs bg-surface ",
+      "inShared": true
+     },
+     {
+      "id": "inventory-warehouse-drawer-input-longitude",
+      "tag": "input",
+      "type": "number",
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full px-2.5 py-1 text-xs bg-surface ",
+      "inShared": true
+     },
+     {
+      "id": "inventory-warehouse-drawer-input-address",
+      "tag": "input",
+      "type": "text",
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full px-2.5 py-1 text-xs bg-surface ",
+      "inShared": true
+     }
+    ],
+    "bodyText": "Tổng quan\nDanh mục\nChứng từ\nTồn & Báo cáo\nKiểm soát\nKho & vị trí\nSKU & UoM\nLô & Serial\nDANH MỤC KHO\nCột hiển thị\nĐặt lại\nLàm mới\nTìm kiếm\n\nTrạng thái\nTất cả\nĐang hoạt động\nNgừng hoạt động\n\nChi nhánh\nTất cả\nQA-S22-BR - Chi nhánh QA S22\n\nThiếu ô kệ\n\nCó ô khóa\n\nMÃ\n\tTÊN\tLOẠI\tCHẾ ĐỘ Ô KỆ\tCHI NHÁNH\tTRẠNG "
+   },
+   "eval": {
+    "issues": [
+     "label-control delta inventory-warehouse-drawer-input-allow-negative=24 (expect ~20)",
+     "label-control delta inventory-warehouse-drawer-input-require-qc=24 (expect ~20)",
+     "input-group inventory-warehouse-map-search-group heightDelta=8",
+     "input-group inventory-warehouse-map-search-group btn inventory-warehouse-map-btn-search h=40!=32±1",
+     "footer btn inventory-warehouse-drawer-save h=40!=32±1",
+     "footer btn inventory-warehouse-drawer-close h=40!=32±1",
+     "footer primary not last (inventory-warehouse-drawer-save,inventory-warehouse-drawer-close)"
+    ],
+    "pass": false
+   },
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "shot": null
+  },
+  "1440x1000|inv-sku-detail": {
+   "key": "inv-sku-detail",
+   "vp": "1440x1000",
+   "prepErr": null,
+   "panelFound": true,
+   "panel": {
+    "id": "inventory-sku-drawer-panel",
+    "rect": {
+     "x": 756,
+     "y": 123.3,
+     "w": 672,
+     "h": 864.7,
+     "right": 1428,
+     "bottom": 988
+    },
+    "inViewport": true,
+    "overflowX": 0,
+    "body": {
+     "rect": {
+      "x": 757,
+      "y": 172.3,
+      "w": 671,
+      "h": 754.7,
+      "right": 1428,
+      "bottom": 927
+     },
+     "clientHeight": 755,
+     "scrollHeight": 755,
+     "scrollTop": 0,
+     "paddingBottom": "32px",
+     "overflowY": "auto"
+    },
+    "footer": {
+     "rect": {
+      "x": 757,
+      "y": 927,
+      "w": 671,
+      "h": 61,
+      "right": 1428,
+      "bottom": 988
+     },
+     "bg": "rgb(245, 245, 245)",
+     "borderTop": "1px",
+     "buttons": [
+      {
+       "id": "inventory-sku-btn-edit",
+       "text": "Sửa",
+       "rect": {
+        "x": 1181.3,
+        "y": 938,
+        "w": 36.6,
+        "h": 40,
+        "right": 1217.9,
+        "bottom": 978
+       },
+       "primary": false,
+       "variantClass": "bg-transparent border border-default cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none f"
+      },
+      {
+       "id": "inventory-sku-btn-status-toggle",
+       "text": "Đổi trạng thái SKU",
+       "rect": {
+        "x": 1223.9,
+        "y": 938,
+        "w": 110.7,
+        "h": 40,
+        "right": 1334.5,
+        "bottom": 978
+       },
+       "primary": false,
+       "variantClass": "bg-transparent border border-default cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none f"
+      },
+      {
+       "id": "inventory-sku-drawer-close",
+       "text": "Đóng (Esc)",
+       "rect": {
+        "x": 1340.5,
+        "y": 938,
+        "w": 71.5,
+        "h": 40,
+        "right": 1412,
+        "bottom": 978
+       },
+       "primary": false,
+       "variantClass": "bg-transparent border border-default cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none f"
+      }
+     ],
+     "gaps": [
+      6,
+      6
+     ]
+    },
+    "innerDrawerFooter": {
+     "id": null,
+     "cls": "",
+     "hasBg": false,
+     "hasBorderT": false
+    },
+    "hasFormActions": true,
+    "formActionsIds": [
+     null
+    ]
+   },
+   "fieldCount": 2,
+   "controlCount": 2,
+   "rawControls": [],
+   "groups": [
+    {
+     "id": "inventory-sku-drawer-uom-add-group",
+     "rect": {
+      "x": 781,
+      "y": 458.3,
+      "w": 623,
+      "h": 74,
+      "right": 1404,
+      "bottom": 532.3
+     },
+     "controls": [
+      {
+       "id": "inventory-sku-drawer-input-uom-code",
+       "tag": "input",
+       "rect": {
+        "x": 781,
+        "y": 478.3,
+        "w": 265.3,
+        "h": 32,
+        "right": 1046.3,
+        "bottom": 510.3
+       }
+      },
+      {
+       "id": "inventory-sku-drawer-input-uom-factor",
+       "tag": "input",
+       "rect": {
+        "x": 1052.3,
+        "y": 478.3,
+        "w": 265.3,
+        "h": 32,
+        "right": 1317.6,
+        "bottom": 510.3
+       }
+      }
+     ],
+     "buttons": [
+      {
+       "id": "inventory-sku-drawer-btn-add-uom",
+       "text": "Thêm đơn vị",
+       "rect": {
+        "x": 1323.6,
+        "y": 478.3,
+        "w": 80.4,
+        "h": 40,
+        "right": 1404,
+        "bottom": 518.3
+       }
+      }
+     ],
+     "topDelta": 0,
+     "heightDelta": 8,
+     "bottomDelta": 8,
+     "wrapped": false
+    }
+   ],
+   "rows": [
+    {
+     "top": 458.3,
+     "n": 2,
+     "ids": [
+      "inventory-sku-drawer-input-uom-code",
+      "inventory-sku-drawer-input-uom-factor"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": [
+      6
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "id": "inventory-sku-drawer-input-uom-code",
+     "comp": "app-sharp-input",
+     "label": "Mã đơn vị",
+     "h": 32,
+     "rect": {
+      "x": 781,
+      "y": 478.3,
+      "w": 265.3,
+      "h": 32,
+      "right": 1046.3,
+      "bottom": 510.3
+     },
+     "lbl": {
+      "x": 781,
+      "y": 458.3,
+      "w": 50.3,
+      "h": 16,
+      "right": 831.3,
+      "bottom": 474.3
+     },
+     "toggle": false,
+     "err": ""
+    },
+    {
+     "id": "inventory-sku-drawer-input-uom-factor",
+     "comp": "app-sharp-input",
+     "label": "Hệ số quy đổi",
+     "h": 32,
+     "rect": {
+      "x": 1052.3,
+      "y": 478.3,
+      "w": 265.3,
+      "h": 32,
+      "right": 1317.6,
+      "bottom": 510.3
+     },
+     "lbl": {
+      "x": 1052.3,
+      "y": 458.3,
+      "w": 69.1,
+      "h": 16,
+      "right": 1121.4,
+      "bottom": 474.3
+     },
+     "toggle": false,
+     "err": ""
+    }
+   ],
+   "scroll": {
+    "scrollMaxed": true,
+    "body": {
+     "scrollTop": 0,
+     "scrollHeight": 755,
+     "clientHeight": 755,
+     "rect": {
+      "x": 757,
+      "y": 172,
+      "w": 671,
+      "h": 755,
+      "right": 1428,
+      "bottom": 927
+     }
+    },
+    "footer": {
+     "x": 757,
+     "y": 927,
+     "w": 671,
+     "h": 61,
+     "right": 1428,
+     "bottom": 988
+    },
+    "last": {
+     "tag": "app-sharp-input",
+     "id": null,
+     "rect": {
+      "x": 1052,
+      "y": 458,
+      "w": 265,
+      "h": 74,
+      "right": 1318,
+      "bottom": 532
+     }
+    },
+    "clearance": 395
+   },
+   "extra": {
+    "innerWidth": 1440,
+    "clientWidth": 1440,
+    "scrollWidth": 1440,
+    "bodyClientWidth": 1440,
+    "panelRect": {
+     "x": 756,
+     "w": 672,
+     "right": 1428,
+     "left": 756
+    },
+    "wrapperRect": {
+     "x": 268,
+     "w": 1160,
+     "right": 1428,
+     "cls": "fixed inset-0 overflow-hidden transition-opacity duration-200"
+    },
+    "panelCls": "bg-surface border-default border-s duration-300 ease-in-out flex flex-col max-w-2xl pb-[env(safe-area-inset-bottom)] rounded-container shadow-2xl transform transition-transform translate-x-0 w-screen",
+    "h1": [
+     {
+      "id": "inventory-sku-title",
+      "text": "HÀNG HÓA LƯU KHO"
+     }
+    ],
+    "rawList": [
+     {
+      "id": "inventory-sku-filter-q",
+      "tag": "input",
+      "type": "text",
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full px-2.5 py-1 text-xs bg-surface ",
+      "inShared": true
+     },
+     {
+      "id": "inventory-sku-filter-tracking_mode",
+      "tag": "select",
+      "type": null,
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full px-2 py-1 text-xs bg-surface bo",
+      "inShared": true
+     },
+     {
+      "id": "inventory-sku-filter-status",
+      "tag": "select",
+      "type": null,
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full px-2 py-1 text-xs bg-surface bo",
+      "inShared": true
+     },
+     {
+      "id": "inventory-sku-pagination-size",
+      "tag": "select",
+      "type": null,
+      "h": 40,
+      "cls": "min-h-10 min-w-10 border border-default bg-surface",
+      "inShared": false
+     },
+     {
+      "id": "inventory-sku-drawer-input-uom-code",
+      "tag": "input",
+      "type": "text",
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full px-2.5 py-1 text-xs bg-surface ",
+      "inShared": true
+     },
+     {
+      "id": "inventory-sku-drawer-input-uom-factor",
+      "tag": "input",
+      "type": "number",
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full px-2.5 py-1 text-xs bg-surface ",
+      "inShared": true
+     }
+    ],
+    "bodyText": "Tổng quan\nDanh mục\nChứng từ\nTồn & Báo cáo\nKiểm soát\nKho & vị trí\nSKU & UoM\nLô & Serial\nHÀNG HÓA LƯU KHO\nCột hiển thị\nĐặt lại\nLàm mới\nTìm kiếm\n\nChế độ truy xuất\nTất cả\nKhông truy xuất\nTheo lô & hạn sử dụng\nTheo số sê-ri\n\nTrạng thái\nTất cả\nĐang hoạt động\nNgừng hoạt động\n\nMÃ SKU\n\tTÊN\tĐƠN VỊ CƠ BẢN\tCHẾ "
+   },
+   "eval": {
+    "issues": [
+     "input-group inventory-sku-drawer-uom-add-group heightDelta=8",
+     "input-group inventory-sku-drawer-uom-add-group btn inventory-sku-drawer-btn-add-uom h=40!=32±1",
+     "footer btn inventory-sku-btn-edit h=40!=32±1",
+     "footer btn inventory-sku-btn-status-toggle h=40!=32±1",
+     "footer btn inventory-sku-drawer-close h=40!=32±1"
+    ],
+    "pass": false
+   },
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "shot": null
+  },
+  "1440x1000|inv-sku-create": {
+   "key": "inv-sku-create",
+   "vp": "1440x1000",
+   "prepErr": null,
+   "panelFound": true,
+   "panel": {
+    "id": "inventory-sku-drawer-panel",
+    "rect": {
+     "x": 756,
+     "y": 123.3,
+     "w": 672,
+     "h": 864.7,
+     "right": 1428,
+     "bottom": 988
+    },
+    "inViewport": true,
+    "overflowX": 0,
+    "body": {
+     "rect": {
+      "x": 757,
+      "y": 172.3,
+      "w": 671,
+      "h": 754.7,
+      "right": 1428,
+      "bottom": 927
+     },
+     "clientHeight": 755,
+     "scrollHeight": 755,
+     "scrollTop": 0,
+     "paddingBottom": "32px",
+     "overflowY": "auto"
+    },
+    "footer": {
+     "rect": {
+      "x": 757,
+      "y": 927,
+      "w": 671,
+      "h": 61,
+      "right": 1428,
+      "bottom": 988
+     },
+     "bg": "rgb(245, 245, 245)",
+     "borderTop": "1px",
+     "buttons": [
+      {
+       "id": "inventory-sku-drawer-save",
+       "text": "Lưu",
+       "rect": {
+        "x": 1297.9,
+        "y": 938,
+        "w": 36.7,
+        "h": 40,
+        "right": 1334.5,
+        "bottom": 978
+       },
+       "primary": true,
+       "variantClass": "bg-accent border border-transparent cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none fo"
+      },
+      {
+       "id": "inventory-sku-drawer-close",
+       "text": "Đóng (Esc)",
+       "rect": {
+        "x": 1340.5,
+        "y": 938,
+        "w": 71.5,
+        "h": 40,
+        "right": 1412,
+        "bottom": 978
+       },
+       "primary": false,
+       "variantClass": "bg-transparent border border-default cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none f"
+      }
+     ],
+     "gaps": [
+      6
+     ]
+    },
+    "innerDrawerFooter": {
+     "id": null,
+     "cls": "",
+     "hasBg": false,
+     "hasBorderT": false
+    },
+    "hasFormActions": true,
+    "formActionsIds": [
+     null
+    ]
+   },
+   "fieldCount": 10,
+   "controlCount": 10,
+   "rawControls": [],
+   "groups": [],
+   "rows": [
+    {
+     "top": 196.3,
+     "n": 2,
+     "ids": [
+      "inventory-sku-drawer-input-code",
+      "inventory-sku-drawer-input-name"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": [
+      6
+     ]
+    },
+    {
+     "top": 276.3,
+     "n": 2,
+     "ids": [
+      "inventory-sku-drawer-input-name-en",
+      "inventory-sku-drawer-input-barcode"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": [
+      6
+     ]
+    },
+    {
+     "top": 356.3,
+     "n": 2,
+     "ids": [
+      "inventory-sku-drawer-input-category",
+      "inventory-sku-drawer-input-tracking"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": [
+      6
+     ]
+    },
+    {
+     "top": 436.3,
+     "n": 2,
+     "ids": [
+      "inventory-sku-drawer-input-min-qty",
+      "inventory-sku-drawer-input-max-qty"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": [
+      6
+     ]
+    },
+    {
+     "top": 516.3,
+     "n": 1,
+     "ids": [
+      "inventory-sku-drawer-input-safety-stock"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": []
+    },
+    {
+     "top": 625.3,
+     "n": 1,
+     "ids": [
+      "inventory-sku-drawer-input-base-uom-code"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": []
+    }
+   ],
+   "fields": [
+    {
+     "id": "inventory-sku-drawer-input-code",
+     "comp": "app-sharp-input",
+     "label": "Mã SKU *",
+     "h": 32,
+     "rect": {
+      "x": 781,
+      "y": 216.3,
+      "w": 308.5,
+      "h": 32,
+      "right": 1089.5,
+      "bottom": 248.3
+     },
+     "lbl": {
+      "x": 781,
+      "y": 196.3,
+      "w": 47.2,
+      "h": 16,
+      "right": 828.2,
+      "bottom": 212.3
+     },
+     "toggle": false,
+     "err": ""
+    },
+    {
+     "id": "inventory-sku-drawer-input-name",
+     "comp": "app-sharp-input",
+     "label": "Tên *",
+     "h": 32,
+     "rect": {
+      "x": 1095.5,
+      "y": 216.3,
+      "w": 308.5,
+      "h": 32,
+      "right": 1404,
+      "bottom": 248.3
+     },
+     "lbl": {
+      "x": 1095.5,
+      "y": 196.3,
+      "w": 25.1,
+      "h": 16,
+      "right": 1120.6,
+      "bottom": 212.3
+     },
+     "toggle": false,
+     "err": ""
+    },
+    {
+     "id": "inventory-sku-drawer-input-name-en",
+     "comp": "app-sharp-input",
+     "label": "Tên tiếng Anh",
+     "h": 32,
+     "rect": {
+      "x": 781,
+      "y": 296.3,
+      "w": 308.5,
+      "h": 32,
+      "right": 1089.5,
+      "bottom": 328.3
+     },
+     "lbl": {
+      "x": 781,
+      "y": 276.3,
+      "w": 69.3,
+      "h": 16,
+      "right": 850.3,
+      "bottom": 292.3
+     },
+     "toggle": false,
+     "err": ""
+    },
+    {
+     "id": "inventory-sku-drawer-input-barcode",
+     "comp": "app-sharp-input",
+     "label": "Mã vạch",
+     "h": 32,
+     "rect": {
+      "x": 1095.5,
+      "y": 296.3,
+      "w": 308.5,
+      "h": 32,
+      "right": 1404,
+      "bottom": 328.3
+     },
+     "lbl": {
+      "x": 1095.5,
+      "y": 276.3,
+      "w": 41.8,
+      "h": 16,
+      "right": 1137.3,
+      "bottom": 292.3
+     },
+     "toggle": false,
+     "err": ""
+    },
+    {
+     "id": "inventory-sku-drawer-input-category",
+     "comp": "app-sharp-input",
+     "label": "Danh mục",
+     "h": 32,
+     "rect": {
+      "x": 781,
+      "y": 376.3,
+      "w": 308.5,
+      "h": 32,
+      "right": 1089.5,
+      "bottom": 408.3
+     },
+     "lbl": {
+      "x": 781,
+      "y": 356.3,
+      "w": 50.8,
+      "h": 16,
+      "right": 831.8,
+      "bottom": 372.3
+     },
+     "toggle": false,
+     "err": ""
+    },
+    {
+     "id": "inventory-sku-drawer-input-tracking",
+     "comp": "app-sharp-select",
+     "label": "Chế độ theo dõi",
+     "h": 32,
+     "rect": {
+      "x": 1095.5,
+      "y": 376.3,
+      "w": 308.5,
+      "h": 32,
+      "right": 1404,
+      "bottom": 408.3
+     },
+     "lbl": {
+      "x": 1095.5,
+      "y": 356.3,
+      "w": 80.3,
+      "h": 16,
+      "right": 1175.8,
+      "bottom": 372.3
+     },
+     "toggle": false,
+     "err": ""
+    },
+    {
+     "id": "inventory-sku-drawer-input-min-qty",
+     "comp": "app-sharp-input",
+     "label": "Tồn tối thiểu",
+     "h": 32,
+     "rect": {
+      "x": 781,
+      "y": 456.3,
+      "w": 308.5,
+      "h": 32,
+      "right": 1089.5,
+      "bottom": 488.3
+     },
+     "lbl": {
+      "x": 781,
+      "y": 436.3,
+      "w": 64,
+      "h": 16,
+      "right": 845,
+      "bottom": 452.3
+     },
+     "toggle": false,
+     "err": ""
+    },
+    {
+     "id": "inventory-sku-drawer-input-max-qty",
+     "comp": "app-sharp-input",
+     "label": "Tồn tối đa",
+     "h": 32,
+     "rect": {
+      "x": 1095.5,
+      "y": 456.3,
+      "w": 308.5,
+      "h": 32,
+      "right": 1404,
+      "bottom": 488.3
+     },
+     "lbl": {
+      "x": 1095.5,
+      "y": 436.3,
+      "w": 51,
+      "h": 16,
+      "right": 1146.5,
+      "bottom": 452.3
+     },
+     "toggle": false,
+     "err": ""
+    },
+    {
+     "id": "inventory-sku-drawer-input-safety-stock",
+     "comp": "app-sharp-input",
+     "label": "Tồn an toàn",
+     "h": 32,
+     "rect": {
+      "x": 781,
+      "y": 536.3,
+      "w": 308.5,
+      "h": 32,
+      "right": 1089.5,
+      "bottom": 568.3
+     },
+     "lbl": {
+      "x": 781,
+      "y": 516.3,
+      "w": 59.8,
+      "h": 16,
+      "right": 840.8,
+      "bottom": 532.3
+     },
+     "toggle": false,
+     "err": ""
+    },
+    {
+     "id": "inventory-sku-drawer-input-base-uom-code",
+     "comp": "app-sharp-input",
+     "label": "Đơn vị cơ bản *",
+     "h": 32,
+     "rect": {
+      "x": 788,
+      "y": 645.3,
+      "w": 609,
+      "h": 32,
+      "right": 1397,
+      "bottom": 677.3
+     },
+     "lbl": {
+      "x": 788,
+      "y": 625.3,
+      "w": 77.1,
+      "h": 16,
+      "right": 865.1,
+      "bottom": 641.3
+     },
+     "toggle": false,
+     "err": ""
+    }
+   ],
+   "scroll": {
+    "scrollMaxed": true,
+    "body": {
+     "scrollTop": 0,
+     "scrollHeight": 755,
+     "clientHeight": 755,
+     "rect": {
+      "x": 757,
+      "y": 172,
+      "w": 671,
+      "h": 755,
+      "right": 1428,
+      "bottom": 927
+     }
+    },
+    "footer": {
+     "x": 757,
+     "y": 927,
+     "w": 671,
+     "h": 61,
+     "right": 1428,
+     "bottom": 988
+    },
+    "last": {
+     "tag": "button",
+     "id": "inventory-sku-drawer-btn-add-uom-row",
+     "rect": {
+      "x": 788,
+      "y": 705,
+      "w": 80,
+      "h": 25,
+      "right": 868,
+      "bottom": 730
+     }
+    },
+    "clearance": 197
+   },
+   "extra": {
+    "innerWidth": 1440,
+    "clientWidth": 1440,
+    "scrollWidth": 1440,
+    "bodyClientWidth": 1440,
+    "panelRect": {
+     "x": 756,
+     "w": 672,
+     "right": 1428,
+     "left": 756
+    },
+    "wrapperRect": {
+     "x": 268,
+     "w": 1160,
+     "right": 1428,
+     "cls": "fixed inset-0 overflow-hidden transition-opacity duration-200"
+    },
+    "panelCls": "bg-surface border-default border-s duration-300 ease-in-out flex flex-col max-w-2xl pb-[env(safe-area-inset-bottom)] rounded-container shadow-2xl transform transition-transform translate-x-0 w-screen",
+    "h1": [
+     {
+      "id": "inventory-sku-title",
+      "text": "HÀNG HÓA LƯU KHO"
+     }
+    ],
+    "rawList": [
+     {
+      "id": "inventory-sku-filter-q",
+      "tag": "input",
+      "type": "text",
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full px-2.5 py-1 text-xs bg-surface ",
+      "inShared": true
+     },
+     {
+      "id": "inventory-sku-filter-tracking_mode",
+      "tag": "select",
+      "type": null,
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full px-2 py-1 text-xs bg-surface bo",
+      "inShared": true
+     },
+     {
+      "id": "inventory-sku-filter-status",
+      "tag": "select",
+      "type": null,
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full px-2 py-1 text-xs bg-surface bo",
+      "inShared": true
+     },
+     {
+      "id": "inventory-sku-pagination-size",
+      "tag": "select",
+      "type": null,
+      "h": 40,
+      "cls": "min-h-10 min-w-10 border border-default bg-surface",
+      "inShared": false
+     },
+     {
+      "id": "inventory-sku-drawer-input-code",
+      "tag": "input",
+      "type": "text",
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full px-2.5 py-1 text-xs bg-surface ",
+      "inShared": true
+     },
+     {
+      "id": "inventory-sku-drawer-input-name",
+      "tag": "input",
+      "type": "text",
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full px-2.5 py-1 text-xs bg-surface ",
+      "inShared": true
+     },
+     {
+      "id": "inventory-sku-drawer-input-name-en",
+      "tag": "input",
+      "type": "text",
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full px-2.5 py-1 text-xs bg-surface ",
+      "inShared": true
+     },
+     {
+      "id": "inventory-sku-drawer-input-barcode",
+      "tag": "input",
+      "type": "text",
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full px-2.5 py-1 text-xs bg-surface ",
+      "inShared": true
+     },
+     {
+      "id": "inventory-sku-drawer-input-category",
+      "tag": "input",
+      "type": "text",
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full px-2.5 py-1 text-xs bg-surface ",
+      "inShared": true
+     },
+     {
+      "id": "inventory-sku-drawer-input-tracking",
+      "tag": "select",
+      "type": null,
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full px-2 py-1 text-xs bg-surface bo",
+      "inShared": true
+     },
+     {
+      "id": "inventory-sku-drawer-input-min-qty",
+      "tag": "input",
+      "type": "number",
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full px-2.5 py-1 text-xs bg-surface ",
+      "inShared": true
+     },
+     {
+      "id": "inventory-sku-drawer-input-max-qty",
+      "tag": "input",
+      "type": "number",
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full px-2.5 py-1 text-xs bg-surface ",
+      "inShared": true
+     },
+     {
+      "id": "inventory-sku-drawer-input-safety-stock",
+      "tag": "input",
+      "type": "number",
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full px-2.5 py-1 text-xs bg-surface ",
+      "inShared": true
+     },
+     {
+      "id": "inventory-sku-drawer-input-base-uom-code",
+      "tag": "input",
+      "type": "text",
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full px-2.5 py-1 text-xs bg-surface ",
+      "inShared": true
+     }
+    ],
+    "bodyText": "Tổng quan\nDanh mục\nChứng từ\nTồn & Báo cáo\nKiểm soát\nKho & vị trí\nSKU & UoM\nLô & Serial\nHÀNG HÓA LƯU KHO\nCột hiển thị\nĐặt lại\nLàm mới\nTìm kiếm\n\nChế độ truy xuất\nTất cả\nKhông truy xuất\nTheo lô & hạn sử dụng\nTheo số sê-ri\n\nTrạng thái\nTất cả\nĐang hoạt động\nNgừng hoạt động\n\nMÃ SKU\n\tTÊN\tĐƠN VỊ CƠ BẢN\tCHẾ "
+   },
+   "eval": {
+    "issues": [
+     "footer btn inventory-sku-drawer-save h=40!=32±1",
+     "footer btn inventory-sku-drawer-close h=40!=32±1",
+     "footer primary not last (inventory-sku-drawer-save,inventory-sku-drawer-close)"
+    ],
+    "pass": false
+   },
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "shot": null
+  },
+  "1440x1000|inv-location-drawer": {
+   "key": "inv-location-drawer",
+   "vp": "1440x1000",
+   "prepErr": null,
+   "panelFound": true,
+   "panel": {
+    "id": "inventory-location-drawer-panel",
+    "rect": {
+     "x": 916,
+     "y": 123.3,
+     "w": 512,
+     "h": 864.7,
+     "right": 1428,
+     "bottom": 988
+    },
+    "inViewport": true,
+    "overflowX": 0,
+    "body": {
+     "rect": {
+      "x": 917,
+      "y": 172.3,
+      "w": 511,
+      "h": 754.7,
+      "right": 1428,
+      "bottom": 927
+     },
+     "clientHeight": 755,
+     "scrollHeight": 755,
+     "scrollTop": 0,
+     "paddingBottom": "32px",
+     "overflowY": "auto"
+    },
+    "footer": {
+     "rect": {
+      "x": 917,
+      "y": 927,
+      "w": 511,
+      "h": 61,
+      "right": 1428,
+      "bottom": 988
+     },
+     "bg": "rgb(245, 245, 245)",
+     "borderTop": "1px",
+     "buttons": [
+      {
+       "id": "inventory-location-cancel",
+       "text": "Hủy bỏ",
+       "rect": {
+        "x": 1315,
+        "y": 938,
+        "w": 54.3,
+        "h": 40,
+        "right": 1369.3,
+        "bottom": 978
+       },
+       "primary": false,
+       "variantClass": "bg-transparent border border-default cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none f"
+      },
+      {
+       "id": "inventory-location-save",
+       "text": "Lưu",
+       "rect": {
+        "x": 1375.3,
+        "y": 938,
+        "w": 36.7,
+        "h": 40,
+        "right": 1412,
+        "bottom": 978
+       },
+       "primary": true,
+       "variantClass": "bg-accent border border-transparent cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none fo"
+      }
+     ],
+     "gaps": [
+      6
+     ]
+    },
+    "innerDrawerFooter": {
+     "id": null,
+     "cls": "",
+     "hasBg": false,
+     "hasBorderT": false
+    },
+    "hasFormActions": true,
+    "formActionsIds": [
+     null
+    ]
+   },
+   "fieldCount": 4,
+   "controlCount": 4,
+   "rawControls": [],
+   "groups": [],
+   "rows": [
+    {
+     "top": 196.3,
+     "n": 2,
+     "ids": [
+      "inventory-location-input-code",
+      "inventory-location-input-name"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": [
+      6
+     ]
+    },
+    {
+     "top": 276.3,
+     "n": 2,
+     "ids": [
+      "inventory-location-input-zone",
+      "inventory-location-input-rack"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": [
+      6
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "id": "inventory-location-input-code",
+     "comp": "app-sharp-input",
+     "label": "Mã *",
+     "h": 32,
+     "rect": {
+      "x": 941,
+      "y": 216.3,
+      "w": 228.5,
+      "h": 32,
+      "right": 1169.5,
+      "bottom": 248.3
+     },
+     "lbl": {
+      "x": 941,
+      "y": 196.3,
+      "w": 23.7,
+      "h": 16,
+      "right": 964.7,
+      "bottom": 212.3
+     },
+     "toggle": false,
+     "err": ""
+    },
+    {
+     "id": "inventory-location-input-name",
+     "comp": "app-sharp-input",
+     "label": "Tên",
+     "h": 32,
+     "rect": {
+      "x": 1175.5,
+      "y": 216.3,
+      "w": 228.5,
+      "h": 32,
+      "right": 1404,
+      "bottom": 248.3
+     },
+     "lbl": {
+      "x": 1175.5,
+      "y": 196.3,
+      "w": 17.3,
+      "h": 16,
+      "right": 1192.8,
+      "bottom": 212.3
+     },
+     "toggle": false,
+     "err": ""
+    },
+    {
+     "id": "inventory-location-input-zone",
+     "comp": "app-sharp-select",
+     "label": "Khu vực",
+     "h": 32,
+     "rect": {
+      "x": 941,
+      "y": 296.3,
+      "w": 228.5,
+      "h": 32,
+      "right": 1169.5,
+      "bottom": 328.3
+     },
+     "lbl": {
+      "x": 941,
+      "y": 276.3,
+      "w": 40.2,
+      "h": 16,
+      "right": 981.2,
+      "bottom": 292.3
+     },
+     "toggle": false,
+     "err": ""
+    },
+    {
+     "id": "inventory-location-input-rack",
+     "comp": "app-sharp-select",
+     "label": "Dãy kệ",
+     "h": 32,
+     "rect": {
+      "x": 1175.5,
+      "y": 296.3,
+      "w": 228.5,
+      "h": 32,
+      "right": 1404,
+      "bottom": 328.3
+     },
+     "lbl": {
+      "x": 1175.5,
+      "y": 276.3,
+      "w": 33.9,
+      "h": 16,
+      "right": 1209.4,
+      "bottom": 292.3
+     },
+     "toggle": false,
+     "err": ""
+    }
+   ],
+   "scroll": {
+    "scrollMaxed": true,
+    "body": {
+     "scrollTop": 0,
+     "scrollHeight": 755,
+     "clientHeight": 755,
+     "rect": {
+      "x": 917,
+      "y": 172,
+      "w": 511,
+      "h": 755,
+      "right": 1428,
+      "bottom": 927
+     }
+    },
+    "footer": {
+     "x": 917,
+     "y": 927,
+     "w": 511,
+     "h": 61,
+     "right": 1428,
+     "bottom": 988
+    },
+    "last": {
+     "tag": "app-sharp-select",
+     "id": null,
+     "rect": {
+      "x": 1176,
+      "y": 276,
+      "w": 229,
+      "h": 74,
+      "right": 1404,
+      "bottom": 350
+     }
+    },
+    "clearance": 577
+   },
+   "extra": {
+    "innerWidth": 1440,
+    "clientWidth": 1440,
+    "scrollWidth": 1440,
+    "bodyClientWidth": 1440,
+    "panelRect": {
+     "x": 916,
+     "w": 512,
+     "right": 1428,
+     "left": 916
+    },
+    "wrapperRect": {
+     "x": 268,
+     "w": 1160,
+     "right": 1428,
+     "cls": "fixed inset-0 overflow-hidden transition-opacity duration-200"
+    },
+    "panelCls": "bg-surface border-default border-s duration-300 ease-in-out flex flex-col max-w-lg pb-[env(safe-area-inset-bottom)] rounded-container shadow-2xl transform transition-transform translate-x-0 w-screen",
+    "h1": [
+     {
+      "id": "inventory-warehouse-title",
+      "text": "DANH MỤC KHO"
+     }
+    ],
+    "rawList": [
+     {
+      "id": "inventory-warehouse-filter-q",
+      "tag": "input",
+      "type": "text",
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full px-2.5 py-1 text-xs bg-surface ",
+      "inShared": true
+     },
+     {
+      "id": "inventory-warehouse-filter-status",
+      "tag": "select",
+      "type": null,
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full px-2 py-1 text-xs bg-surface bo",
+      "inShared": true
+     },
+     {
+      "id": "inventory-warehouse-filter-branch",
+      "tag": "select",
+      "type": null,
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full px-2 py-1 text-xs bg-surface bo",
+      "inShared": true
+     },
+     {
+      "id": "inventory-warehouse-pagination-size",
+      "tag": "select",
+      "type": null,
+      "h": 40,
+      "cls": "min-h-10 min-w-10 border border-default bg-surface",
+      "inShared": false
+     },
+     {
+      "id": "inventory-location-input-code",
+      "tag": "input",
+      "type": "text",
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full px-2.5 py-1 text-xs bg-surface ",
+      "inShared": true
+     },
+     {
+      "id": "inventory-location-input-name",
+      "tag": "input",
+      "type": "text",
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full px-2.5 py-1 text-xs bg-surface ",
+      "inShared": true
+     },
+     {
+      "id": "inventory-location-input-zone",
+      "tag": "select",
+      "type": null,
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full px-2 py-1 text-xs bg-surface bo",
+      "inShared": true
+     },
+     {
+      "id": "inventory-location-input-rack",
+      "tag": "select",
+      "type": null,
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full px-2 py-1 text-xs bg-surface bo",
+      "inShared": true
+     }
+    ],
+    "bodyText": "Tổng quan\nDanh mục\nChứng từ\nTồn & Báo cáo\nKiểm soát\nKho & vị trí\nSKU & UoM\nLô & Serial\nDANH MỤC KHO\nCột hiển thị\nĐặt lại\nLàm mới\nTìm kiếm\n\nTrạng thái\nTất cả\nĐang hoạt động\nNgừng hoạt động\n\nChi nhánh\nTất cả\nQA-S22-BR - Chi nhánh QA S22\n\nThiếu ô kệ\n\nCó ô khóa\n\nMÃ\n\tTÊN\tLOẠI\tCHẾ ĐỘ Ô KỆ\tCHI NHÁNH\tTRẠNG "
+   },
+   "eval": {
+    "issues": [
+     "footer btn inventory-location-cancel h=40!=32±1",
+     "footer btn inventory-location-save h=40!=32±1"
+    ],
+    "pass": false
+   },
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "shot": null
+  },
+  "1440x1000|catalog-item-drawer": {
+   "key": "catalog-item-drawer",
+   "vp": "1440x1000",
+   "prepErr": null,
+   "panelFound": true,
+   "panel": {
+    "id": "catalog-admin-drawer-item",
+    "rect": {
+     "x": 660,
+     "y": 60,
+     "w": 768,
+     "h": 928,
+     "right": 1428,
+     "bottom": 988
+    },
+    "inViewport": true,
+    "overflowX": 0,
+    "body": {
+     "rect": {
+      "x": 661,
+      "y": 117.7,
+      "w": 767,
+      "h": 809.3,
+      "right": 1428,
+      "bottom": 927
+     },
+     "clientHeight": 809,
+     "scrollHeight": 809,
+     "scrollTop": 0,
+     "paddingBottom": "32px",
+     "overflowY": "auto"
+    },
+    "footer": {
+     "rect": {
+      "x": 661,
+      "y": 927,
+      "w": 767,
+      "h": 61,
+      "right": 1428,
+      "bottom": 988
+     },
+     "bg": "rgb(245, 245, 245)",
+     "borderTop": "1px",
+     "buttons": [
+      {
+       "id": "catalog-item-drawer-btn-6",
+       "text": "Hủy bỏ",
+       "rect": {
+        "x": 1315,
+        "y": 938,
+        "w": 54.3,
+        "h": 40,
+        "right": 1369.3,
+        "bottom": 978
+       },
+       "primary": false,
+       "variantClass": "bg-surface-muted border border-default cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none"
+      },
+      {
+       "id": "catalog-item-drawer-btn-7",
+       "text": "Lưu",
+       "rect": {
+        "x": 1375.3,
+        "y": 938,
+        "w": 36.7,
+        "h": 40,
+        "right": 1412,
+        "bottom": 978
+       },
+       "primary": true,
+       "variantClass": "bg-accent border border-transparent cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none fo"
+      }
+     ],
+     "gaps": [
+      6
+     ]
+    },
+    "innerDrawerFooter": {
+     "id": null,
+     "cls": "",
+     "hasBg": false,
+     "hasBorderT": false
+    },
+    "hasFormActions": true,
+    "formActionsIds": [
+     null
+    ]
+   },
+   "fieldCount": 6,
+   "controlCount": 6,
+   "rawControls": [],
+   "groups": [],
+   "rows": [
+    {
+     "top": 198,
+     "n": 2,
+     "ids": [
+      "catalog-item-drawer-inp-1",
+      "catalog-item-drawer-inp-2"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": [
+      6
+     ]
+    },
+    {
+     "top": 278,
+     "n": 2,
+     "ids": [
+      "catalog-item-drawer-inp-3",
+      "catalog-item-drawer-inp-4"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": [
+      6
+     ]
+    },
+    {
+     "top": 358,
+     "n": 1,
+     "ids": [
+      "catalog-item-drawer-sel-1"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": []
+    },
+    {
+     "top": 444,
+     "n": 1,
+     "ids": [
+      "catalog-item-drawer-txt-1"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": []
+    }
+   ],
+   "fields": [
+    {
+     "id": "catalog-item-drawer-inp-1",
+     "comp": "app-sharp-input",
+     "label": "Mã *",
+     "h": 32,
+     "rect": {
+      "x": 677,
+      "y": 218,
+      "w": 364.5,
+      "h": 32,
+      "right": 1041.5,
+      "bottom": 250
+     },
+     "lbl": {
+      "x": 677,
+      "y": 198,
+      "w": 23.7,
+      "h": 16,
+      "right": 700.7,
+      "bottom": 214
+     },
+     "toggle": false,
+     "err": ""
+    },
+    {
+     "id": "catalog-item-drawer-inp-2",
+     "comp": "app-sharp-input",
+     "label": "Tên *",
+     "h": 32,
+     "rect": {
+      "x": 1047.5,
+      "y": 218,
+      "w": 364.5,
+      "h": 32,
+      "right": 1412,
+      "bottom": 250
+     },
+     "lbl": {
+      "x": 1047.5,
+      "y": 198,
+      "w": 25.1,
+      "h": 16,
+      "right": 1072.6,
+      "bottom": 214
+     },
+     "toggle": false,
+     "err": ""
+    },
+    {
+     "id": "catalog-item-drawer-inp-3",
+     "comp": "app-sharp-input",
+     "label": "Tên tiếng Anh",
+     "h": 32,
+     "rect": {
+      "x": 677,
+      "y": 298,
+      "w": 364.5,
+      "h": 32,
+      "right": 1041.5,
+      "bottom": 330
+     },
+     "lbl": {
+      "x": 677,
+      "y": 278,
+      "w": 69.3,
+      "h": 16,
+      "right": 746.3,
+      "bottom": 294
+     },
+     "toggle": false,
+     "err": ""
+    },
+    {
+     "id": "catalog-item-drawer-inp-4",
+     "comp": "app-sharp-input",
+     "label": "Thứ tự",
+     "h": 32,
+     "rect": {
+      "x": 1047.5,
+      "y": 298,
+      "w": 364.5,
+      "h": 32,
+      "right": 1412,
+      "bottom": 330
+     },
+     "lbl": {
+      "x": 1047.5,
+      "y": 278,
+      "w": 33.2,
+      "h": 16,
+      "right": 1080.7,
+      "bottom": 294
+     },
+     "toggle": false,
+     "err": ""
+    },
+    {
+     "id": "catalog-item-drawer-sel-1",
+     "comp": "app-sharp-select",
+     "label": "Trạng thái",
+     "h": 32,
+     "rect": {
+      "x": 677,
+      "y": 378,
+      "w": 364.5,
+      "h": 32,
+      "right": 1041.5,
+      "bottom": 410
+     },
+     "lbl": {
+      "x": 677,
+      "y": 358,
+      "w": 50.1,
+      "h": 16,
+      "right": 727.1,
+      "bottom": 374
+     },
+     "toggle": false,
+     "err": ""
+    },
+    {
+     "id": "catalog-item-drawer-txt-1",
+     "comp": "app-sharp-textarea",
+     "label": "Mô tả",
+     "h": 62,
+     "rect": {
+      "x": 677,
+      "y": 464,
+      "w": 735,
+      "h": 62,
+      "right": 1412,
+      "bottom": 526
+     },
+     "lbl": {
+      "x": 677,
+      "y": 444,
+      "w": 29.5,
+      "h": 16,
+      "right": 706.5,
+      "bottom": 460
+     },
+     "toggle": false,
+     "err": ""
+    }
+   ],
+   "scroll": {
+    "scrollMaxed": true,
+    "body": {
+     "scrollTop": 0,
+     "scrollHeight": 809,
+     "clientHeight": 809,
+     "rect": {
+      "x": 661,
+      "y": 118,
+      "w": 767,
+      "h": 809,
+      "right": 1428,
+      "bottom": 927
+     }
+    },
+    "footer": {
+     "x": 661,
+     "y": 927,
+     "w": 767,
+     "h": 61,
+     "right": 1428,
+     "bottom": 988
+    },
+    "last": {
+     "tag": "app-sharp-textarea",
+     "id": null,
+     "rect": {
+      "x": 677,
+      "y": 444,
+      "w": 735,
+      "h": 107,
+      "right": 1412,
+      "bottom": 551
+     }
+    },
+    "clearance": 376
+   },
+   "extra": {
+    "innerWidth": 1440,
+    "clientWidth": 1440,
+    "scrollWidth": 1440,
+    "bodyClientWidth": 1440,
+    "panelRect": {
+     "x": 660,
+     "w": 768,
+     "right": 1428,
+     "left": 660
+    },
+    "wrapperRect": {
+     "x": 268,
+     "w": 1160,
+     "right": 1428,
+     "cls": "fixed inset-0 overflow-hidden transition-opacity duration-200"
+    },
+    "panelCls": "bg-surface border-default border-s duration-300 ease-in-out flex flex-col max-w-3xl pb-[env(safe-area-inset-bottom)] rounded-container shadow-2xl transform transition-transform translate-x-0 w-screen",
+    "h1": [
+     {
+      "id": "catalog-admin-title",
+      "text": "DANH MỤC"
+     }
+    ],
+    "rawList": [
+     {
+      "id": "catalog-admin-type-search",
+      "tag": "input",
+      "type": "text",
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full px-2.5 py-1 text-xs bg-surface ",
+      "inShared": true
+     },
+     {
+      "id": "catalog-admin-search",
+      "tag": "input",
+      "type": "text",
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full px-2.5 py-1 text-xs bg-surface ",
+      "inShared": true
+     },
+     {
+      "id": "catalog-admin-filter-status",
+      "tag": "select",
+      "type": null,
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full px-2 py-1 text-xs bg-surface bo",
+      "inShared": true
+     },
+     {
+      "id": "catalog-admin-filter-as-of",
+      "tag": "input",
+      "type": "text",
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full min-w-0 border border-default b",
+      "inShared": true
+     },
+     {
+      "id": "catalog-admin-filter-relation",
+      "tag": "select",
+      "type": null,
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full px-2 py-1 text-xs bg-surface bo",
+      "inShared": true
+     },
+     {
+      "id": "catalog-item-drawer-inp-1",
+      "tag": "input",
+      "type": "text",
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full px-2.5 py-1 text-xs bg-surface ",
+      "inShared": true
+     },
+     {
+      "id": "catalog-item-drawer-inp-2",
+      "tag": "input",
+      "type": "text",
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full px-2.5 py-1 text-xs bg-surface ",
+      "inShared": true
+     },
+     {
+      "id": "catalog-item-drawer-inp-3",
+      "tag": "input",
+      "type": "text",
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full px-2.5 py-1 text-xs bg-surface ",
+      "inShared": true
+     },
+     {
+      "id": "catalog-item-drawer-inp-4",
+      "tag": "input",
+      "type": "number",
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full px-2.5 py-1 text-xs bg-surface ",
+      "inShared": true
+     },
+     {
+      "id": "catalog-item-drawer-sel-1",
+      "tag": "select",
+      "type": null,
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full px-2 py-1 text-xs bg-surface bo",
+      "inShared": true
+     },
+     {
+      "id": "catalog-item-drawer-txt-1",
+      "tag": "textarea",
+      "type": null,
+      "h": 62,
+      "cls": "min-h-10 w-full px-2.5 py-1.5 text-xs bg-surface b",
+      "inShared": true
+     }
+    ],
+    "bodyText": "DANH MỤC\nNhập / Xuất danh mục\n+ Thêm loại\n+ Thêm bản ghi\nLOẠI DANH MỤC\nTìm kiếm\nXã/Phường\nCOMMUNE\nTREE\nHỆ THỐNG\nQuận/Huyện\nDISTRICT\nTREE\nHỆ THỐNG\nNgành\nINDUSTRY\nDAG\nHỆ THỐNG\nNghề\nJOB\nDAG\nHỆ THỐNG\nNHẬP TỰ DO\nTỉnh/Thành phố\nPROVINCE\nTREE\nHỆ THỐNG\nQA_S22_TYPE_NAME\nQA_S22_TYPE\nFLAT\nNHẬP TỰ DO\nBẢN GHI\n· "
+   },
+   "eval": {
+    "issues": [
+     "footer btn catalog-item-drawer-btn-6 h=40!=32±1",
+     "footer btn catalog-item-drawer-btn-7 h=40!=32±1"
+    ],
+    "pass": false
+   },
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "shot": null
+  },
+  "1440x1000|workflow-builder": {
+   "key": "workflow-builder",
+   "vp": "1440x1000",
+   "prepErr": null,
+   "panelFound": false,
+   "panel": null,
+   "fieldCount": 5,
+   "controlCount": 5,
+   "rawControls": [],
+   "groups": [
+    {
+     "id": "workflow-screen-node-id-group",
+     "rect": {
+      "x": 1035,
+      "y": 535.3,
+      "w": 362,
+      "h": 74,
+      "right": 1397,
+      "bottom": 609.3
+     },
+     "controls": [
+      {
+       "id": "workflow-screen-inp-5",
+       "tag": "input",
+       "rect": {
+        "x": 1035,
+        "y": 555.3,
+        "w": 283.1,
+        "h": 32,
+        "right": 1318.1,
+        "bottom": 587.3
+       }
+      }
+     ],
+     "buttons": [
+      {
+       "id": "workflow-screen-btn-20",
+       "text": "Tự sinh mã",
+       "rect": {
+        "x": 1324.1,
+        "y": 555.3,
+        "w": 72.9,
+        "h": 40,
+        "right": 1397,
+        "bottom": 595.3
+       }
+      }
+     ],
+     "topDelta": 0,
+     "heightDelta": 8,
+     "bottomDelta": 8,
+     "wrapped": false
+    }
+   ],
+   "rows": [
+    {
+     "top": 262,
+     "n": 2,
+     "ids": [
+      "workflow-screen-inp-3",
+      "workflow-screen-sel-3"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": [
+      6
+     ]
+    },
+    {
+     "top": 449.3,
+     "n": 1,
+     "ids": [
+      "workflow-screen-inp-4"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": []
+    },
+    {
+     "top": 535.3,
+     "n": 1,
+     "ids": [
+      "workflow-screen-inp-5"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": []
+    },
+    {
+     "top": 621.3,
+     "n": 1,
+     "ids": [
+      "workflow-screen-sel-4"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": []
+    }
+   ],
+   "fields": [
+    {
+     "id": "workflow-screen-inp-3",
+     "comp": "app-sharp-input",
+     "label": "Mã luồng",
+     "h": 32,
+     "rect": {
+      "x": 297,
+      "y": 282,
+      "w": 548,
+      "h": 32,
+      "right": 845,
+      "bottom": 314
+     },
+     "lbl": {
+      "x": 297,
+      "y": 262,
+      "w": 47.8,
+      "h": 16,
+      "right": 344.8,
+      "bottom": 278
+     },
+     "toggle": false,
+     "err": ""
+    },
+    {
+     "id": "workflow-screen-sel-3",
+     "comp": "app-sharp-select",
+     "label": "Loại bước",
+     "h": 32,
+     "rect": {
+      "x": 851,
+      "y": 282,
+      "w": 548,
+      "h": 32,
+      "right": 1399,
+      "bottom": 314
+     },
+     "lbl": {
+      "x": 851,
+      "y": 262,
+      "w": 49,
+      "h": 16,
+      "right": 900,
+      "bottom": 278
+     },
+     "toggle": false,
+     "err": ""
+    },
+    {
+     "id": "workflow-screen-inp-4",
+     "comp": "app-sharp-input",
+     "label": "Tên bước",
+     "h": 32,
+     "rect": {
+      "x": 1035,
+      "y": 469.3,
+      "w": 362,
+      "h": 32,
+      "right": 1397,
+      "bottom": 501.3
+     },
+     "lbl": {
+      "x": 1035,
+      "y": 449.3,
+      "w": 45.7,
+      "h": 16,
+      "right": 1080.7,
+      "bottom": 465.3
+     },
+     "toggle": false,
+     "err": ""
+    },
+    {
+     "id": "workflow-screen-inp-5",
+     "comp": "app-sharp-input",
+     "label": "Mã bước *",
+     "h": 32,
+     "rect": {
+      "x": 1035,
+      "y": 555.3,
+      "w": 283.1,
+      "h": 32,
+      "right": 1318.1,
+      "bottom": 587.3
+     },
+     "lbl": {
+      "x": 1035,
+      "y": 535.3,
+      "w": 52.1,
+      "h": 16,
+      "right": 1087.1,
+      "bottom": 551.3
+     },
+     "toggle": false,
+     "err": ""
+    },
+    {
+     "id": "workflow-screen-sel-4",
+     "comp": "app-sharp-select",
+     "label": "Loại bước",
+     "h": 32,
+     "rect": {
+      "x": 1035,
+      "y": 641.3,
+      "w": 362,
+      "h": 32,
+      "right": 1397,
+      "bottom": 673.3
+     },
+     "lbl": {
+      "x": 1035,
+      "y": 621.3,
+      "w": 49,
+      "h": 16,
+      "right": 1084,
+      "bottom": 637.3
+     },
+     "toggle": false,
+     "err": ""
+    }
+   ],
+   "scroll": null,
+   "extra": {
+    "innerWidth": 1440,
+    "clientWidth": 1440,
+    "scrollWidth": 1440,
+    "bodyClientWidth": 1440,
+    "panelRect": null,
+    "wrapperRect": null,
+    "panelCls": null,
+    "h1": [
+     {
+      "id": "workflow-screen-title",
+      "text": "QUY TRÌNH PHÊ DUYỆT"
+     }
+    ],
+    "rawList": [
+     {
+      "id": "workflow-screen-inp-3",
+      "tag": "input",
+      "type": "text",
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full px-2.5 py-1 text-xs bg-surface ",
+      "inShared": true
+     },
+     {
+      "id": "workflow-screen-sel-3",
+      "tag": "select",
+      "type": null,
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full px-2 py-1 text-xs bg-surface bo",
+      "inShared": true
+     },
+     {
+      "id": "workflow-screen-inp-4",
+      "tag": "input",
+      "type": "text",
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full px-2.5 py-1 text-xs bg-surface ",
+      "inShared": true
+     },
+     {
+      "id": "workflow-screen-inp-5",
+      "tag": "input",
+      "type": "text",
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full px-2.5 py-1 text-xs bg-surface ",
+      "inShared": true
+     },
+     {
+      "id": "workflow-screen-sel-4",
+      "tag": "select",
+      "type": null,
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full px-2 py-1 text-xs bg-surface bo",
+      "inShared": true
+     }
+    ],
+    "bodyText": "QUY TRÌNH PHÊ DUYỆT\nLuồng mới\nLàm mới\nTỔNG LƯỢT CHẠY\n\n3\n\nCHỜ XỬ LÝ\n\n0\n\nVIỆC QUÁ HẠN\n\n0\n\nQUY TRÌNH HOẠT ĐỘNG\n\n2\n\nViệc của tôi\nLuồng\n2\nThiết kế\n2\nLượt chạy\n3\nBáo cáo\nMã luồng\n\nLoại bước\nBắt đầu\nPhê duyệt\nCông việc\nĐiều kiện\nSong song\nGọi kết nối tự động tự động\nCập nhật đối tượng tự động\nGửi thông báo"
+   },
+   "eval": {
+    "issues": [
+     "input-group workflow-screen-node-id-group heightDelta=8",
+     "input-group workflow-screen-node-id-group btn workflow-screen-btn-20 h=40!=32±1"
+    ],
+    "pass": false
+   },
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "shot": null
+  },
+  "1440x1000|employee-create-drawer": {
+   "key": "employee-create-drawer",
+   "vp": "1440x1000",
+   "prepErr": null,
+   "panelFound": true,
+   "panel": {
+    "id": "employee-drawer",
+    "rect": {
+     "x": 756,
+     "y": 60,
+     "w": 672,
+     "h": 928,
+     "right": 1428,
+     "bottom": 988
+    },
+    "inViewport": true,
+    "overflowX": 0,
+    "body": {
+     "rect": {
+      "x": 757,
+      "y": 109,
+      "w": 671,
+      "h": 879,
+      "right": 1428,
+      "bottom": 988
+     },
+     "clientHeight": 879,
+     "scrollHeight": 879,
+     "scrollTop": 0,
+     "paddingBottom": "32px",
+     "overflowY": "auto"
+    },
+    "footer": null,
+    "innerDrawerFooter": null,
+    "hasFormActions": true,
+    "formActionsIds": [
+     null
+    ]
+   },
+   "fieldCount": 7,
+   "controlCount": 7,
+   "rawControls": [],
+   "groups": [],
+   "rows": [
+    {
+     "top": 147,
+     "n": 2,
+     "ids": [
+      "employee-drawer-code",
+      "employee-drawer-name"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": [
+      6
+     ]
+    },
+    {
+     "top": 227,
+     "n": 2,
+     "ids": [
+      "employee-drawer-status",
+      "employee-drawer-type"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": [
+      6
+     ]
+    },
+    {
+     "top": 352,
+     "n": 2,
+     "ids": [
+      "employee-drawer-email",
+      "employee-drawer-phone"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": [
+      6
+     ]
+    },
+    {
+     "top": 432,
+     "n": 1,
+     "ids": [
+      "employee-drawer-notes"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": []
+    }
+   ],
+   "fields": [
+    {
+     "id": "employee-drawer-code",
+     "comp": "app-sharp-input",
+     "label": "Mã nhân viên *",
+     "h": 32,
+     "rect": {
+      "x": 773,
+      "y": 167,
+      "w": 316.5,
+      "h": 32,
+      "right": 1089.5,
+      "bottom": 199
+     },
+     "lbl": {
+      "x": 773,
+      "y": 147,
+      "w": 75.5,
+      "h": 16,
+      "right": 848.5,
+      "bottom": 163
+     },
+     "toggle": false,
+     "err": ""
+    },
+    {
+     "id": "employee-drawer-name",
+     "comp": "app-sharp-input",
+     "label": "Họ tên *",
+     "h": 32,
+     "rect": {
+      "x": 1095.5,
+      "y": 167,
+      "w": 316.5,
+      "h": 32,
+      "right": 1412,
+      "bottom": 199
+     },
+     "lbl": {
+      "x": 1095.5,
+      "y": 147,
+      "w": 41.7,
+      "h": 16,
+      "right": 1137.2,
+      "bottom": 163
+     },
+     "toggle": false,
+     "err": ""
+    },
+    {
+     "id": "employee-drawer-status",
+     "comp": "app-sharp-select",
+     "label": "Trạng thái",
+     "h": 32,
+     "rect": {
+      "x": 773,
+      "y": 247,
+      "w": 316.5,
+      "h": 32,
+      "right": 1089.5,
+      "bottom": 279
+     },
+     "lbl": {
+      "x": 773,
+      "y": 227,
+      "w": 50.1,
+      "h": 16,
+      "right": 823.1,
+      "bottom": 243
+     },
+     "toggle": false,
+     "err": ""
+    },
+    {
+     "id": "employee-drawer-type",
+     "comp": "app-sharp-select",
+     "label": "Loại lao động",
+     "h": 32,
+     "rect": {
+      "x": 1095.5,
+      "y": 247,
+      "w": 316.5,
+      "h": 32,
+      "right": 1412,
+      "bottom": 279
+     },
+     "lbl": {
+      "x": 1095.5,
+      "y": 227,
+      "w": 68.1,
+      "h": 16,
+      "right": 1163.6,
+      "bottom": 243
+     },
+     "toggle": false,
+     "err": ""
+    },
+    {
+     "id": "employee-drawer-email",
+     "comp": "app-sharp-input",
+     "label": "Địa chỉ Email",
+     "h": 32,
+     "rect": {
+      "x": 773,
+      "y": 372,
+      "w": 316.5,
+      "h": 32,
+      "right": 1089.5,
+      "bottom": 404
+     },
+     "lbl": {
+      "x": 773,
+      "y": 352,
+      "w": 63.9,
+      "h": 16,
+      "right": 836.9,
+      "bottom": 368
+     },
+     "toggle": false,
+     "err": ""
+    },
+    {
+     "id": "employee-drawer-phone",
+     "comp": "app-sharp-input",
+     "label": "Số điện thoại",
+     "h": 32,
+     "rect": {
+      "x": 1095.5,
+      "y": 372,
+      "w": 316.5,
+      "h": 32,
+      "right": 1412,
+      "bottom": 404
+     },
+     "lbl": {
+      "x": 1095.5,
+      "y": 352,
+      "w": 66,
+      "h": 16,
+      "right": 1161.5,
+      "bottom": 368
+     },
+     "toggle": false,
+     "err": ""
+    },
+    {
+     "id": "employee-drawer-notes",
+     "comp": "app-sharp-textarea",
+     "label": "Ghi chú",
+     "h": 62,
+     "rect": {
+      "x": 773,
+      "y": 452,
+      "w": 639,
+      "h": 62,
+      "right": 1412,
+      "bottom": 514
+     },
+     "lbl": {
+      "x": 773,
+      "y": 432,
+      "w": 38,
+      "h": 16,
+      "right": 811,
+      "bottom": 448
+     },
+     "toggle": false,
+     "err": ""
+    }
+   ],
+   "scroll": {
+    "scrollMaxed": true,
+    "body": {
+     "scrollTop": 0,
+     "scrollHeight": 879,
+     "clientHeight": 879,
+     "rect": {
+      "x": 757,
+      "y": 109,
+      "w": 671,
+      "h": 879,
+      "right": 1428,
+      "bottom": 988
+     }
+    },
+    "footer": null,
+    "last": {
+     "tag": "app-form-actions",
+     "id": null,
+     "rect": {
+      "x": 773,
+      "y": 568,
+      "w": 639,
+      "h": 40,
+      "right": 1412,
+      "bottom": 608
+     }
+    },
+    "clearance": null
+   },
+   "extra": {
+    "innerWidth": 1440,
+    "clientWidth": 1440,
+    "scrollWidth": 1440,
+    "bodyClientWidth": 1440,
+    "panelRect": null,
+    "wrapperRect": null,
+    "panelCls": null,
+    "h1": [],
+    "rawList": [],
+    "bodyText": ""
+   },
+   "eval": {
+    "issues": [],
+    "pass": true
+   },
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "shot": null
+  },
+  "840x700|attendance-request-drawer": {
+   "key": "attendance-request-drawer",
+   "vp": "840x700",
+   "prepErr": null,
+   "panelFound": true,
+   "panel": {
+    "id": "attendance-screen-drw-1",
+    "rect": {
+     "x": 380,
+     "y": 56,
+     "w": 448,
+     "h": 632,
+     "right": 828,
+     "bottom": 688
+    },
+    "inViewport": true,
+    "overflowX": 0,
+    "body": {
+     "rect": {
+      "x": 381,
+      "y": 105,
+      "w": 447,
+      "h": 522,
+      "right": 828,
+      "bottom": 627
+     },
+     "clientHeight": 522,
+     "scrollHeight": 522,
+     "scrollTop": 0,
+     "paddingBottom": "32px",
+     "overflowY": "auto"
+    },
+    "footer": {
+     "rect": {
+      "x": 381,
+      "y": 627,
+      "w": 447,
+      "h": 61,
+      "right": 828,
+      "bottom": 688
+     },
+     "bg": "rgb(245, 245, 245)",
+     "borderTop": "1px",
+     "buttons": [
+      {
+       "id": "attendance-screen-footer-btn-1",
+       "text": "Hủy",
+       "rect": {
+        "x": 709.6,
+        "y": 638,
+        "w": 38.1,
+        "h": 40,
+        "right": 747.7,
+        "bottom": 678
+       },
+       "primary": false,
+       "variantClass": "bg-transparent border border-default cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none f"
+      },
+      {
+       "id": "attendance-screen-footer-btn-2",
+       "text": "Gửi đơn",
+       "rect": {
+        "x": 753.7,
+        "y": 638,
+        "w": 58.3,
+        "h": 40,
+        "right": 812,
+        "bottom": 678
+       },
+       "primary": true,
+       "variantClass": "bg-accent border border-transparent cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none fo"
+      }
+     ],
+     "gaps": [
+      6
+     ]
+    },
+    "innerDrawerFooter": {
+     "id": null,
+     "cls": "",
+     "hasBg": false,
+     "hasBorderT": false
+    },
+    "hasFormActions": true,
+    "formActionsIds": [
+     null
+    ]
+   },
+   "fieldCount": 4,
+   "controlCount": 4,
+   "rawControls": [],
+   "groups": [],
+   "rows": [
+    {
+     "top": 121,
+     "n": 1,
+     "ids": [
+      "attendance-screen-request-type"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": []
+    },
+    {
+     "top": 183,
+     "n": 2,
+     "ids": [
+      "attendance-screen-date-6",
+      "attendance-screen-date-7"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": [
+      6
+     ]
+    },
+    {
+     "top": 245,
+     "n": 1,
+     "ids": [
+      "attendance-screen-request-reason"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": []
+    }
+   ],
+   "fields": [
+    {
+     "id": "attendance-screen-request-type",
+     "comp": "app-sharp-select",
+     "label": "Loại đơn *",
+     "h": 32,
+     "rect": {
+      "x": 397,
+      "y": 141,
+      "w": 415,
+      "h": 32,
+      "right": 812,
+      "bottom": 173
+     },
+     "lbl": {
+      "x": 397,
+      "y": 121,
+      "w": 51.2,
+      "h": 16,
+      "right": 448.2,
+      "bottom": 137
+     },
+     "toggle": false,
+     "err": null
+    },
+    {
+     "id": "attendance-screen-date-6",
+     "comp": "app-date-field",
+     "label": "Từ ngày",
+     "h": 32,
+     "rect": {
+      "x": 397,
+      "y": 203,
+      "w": 204.5,
+      "h": 32,
+      "right": 601.5,
+      "bottom": 235
+     },
+     "lbl": {
+      "x": 397,
+      "y": 183,
+      "w": 40.3,
+      "h": 16,
+      "right": 437.3,
+      "bottom": 199
+     },
+     "toggle": false,
+     "err": null
+    },
+    {
+     "id": "attendance-screen-date-7",
+     "comp": "app-date-field",
+     "label": "Đến ngày",
+     "h": 32,
+     "rect": {
+      "x": 607.5,
+      "y": 203,
+      "w": 204.5,
+      "h": 32,
+      "right": 812,
+      "bottom": 235
+     },
+     "lbl": {
+      "x": 607.5,
+      "y": 183,
+      "w": 47.6,
+      "h": 16,
+      "right": 655.1,
+      "bottom": 199
+     },
+     "toggle": false,
+     "err": null
+    },
+    {
+     "id": "attendance-screen-request-reason",
+     "comp": "app-sharp-textarea",
+     "label": "Lý do *",
+     "h": 78,
+     "rect": {
+      "x": 397,
+      "y": 265,
+      "w": 415,
+      "h": 78,
+      "right": 812,
+      "bottom": 343
+     },
+     "lbl": {
+      "x": 397,
+      "y": 245,
+      "w": 34.6,
+      "h": 16,
+      "right": 431.6,
+      "bottom": 261
+     },
+     "toggle": false,
+     "err": null
+    }
+   ],
+   "scroll": {
+    "scrollMaxed": true,
+    "body": {
+     "scrollTop": 0,
+     "scrollHeight": 522,
+     "clientHeight": 522,
+     "rect": {
+      "x": 381,
+      "y": 105,
+      "w": 447,
+      "h": 522,
+      "right": 828,
+      "bottom": 627
+     }
+    },
+    "footer": {
+     "x": 381,
+     "y": 627,
+     "w": 447,
+     "h": 61,
+     "right": 828,
+     "bottom": 688
+    },
+    "last": {
+     "tag": "app-sharp-textarea",
+     "id": null,
+     "rect": {
+      "x": 397,
+      "y": 245,
+      "w": 415,
+      "h": 105,
+      "right": 812,
+      "bottom": 350
+     }
+    },
+    "clearance": 277
+   },
+   "extra": {
+    "innerWidth": 840,
+    "clientWidth": 840,
+    "scrollWidth": 840,
+    "bodyClientWidth": 840,
+    "panelRect": {
+     "x": 380,
+     "w": 448,
+     "right": 828,
+     "left": 380
+    },
+    "wrapperRect": {
+     "x": 268,
+     "w": 560,
+     "right": 828,
+     "cls": "fixed inset-0 overflow-hidden transition-opacity duration-200"
+    },
+    "panelCls": "bg-surface border-default border-s duration-300 ease-in-out flex flex-col max-w-md pb-[env(safe-area-inset-bottom)] rounded-container shadow-2xl transform transition-transform translate-x-0 w-screen",
+    "h1": [
+     {
+      "id": "attendance-screen-title",
+      "text": "CHẤM CÔNG & BẢNG CÔNG"
+     }
+    ],
+    "rawList": [
+     {
+      "id": "attendance-screen-requests-filter-type",
+      "tag": "select",
+      "type": null,
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full px-2 py-1 text-xs bg-surface bo",
+      "inShared": true
+     },
+     {
+      "id": "attendance-screen-requests-filter-status",
+      "tag": "select",
+      "type": null,
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full px-2 py-1 text-xs bg-surface bo",
+      "inShared": true
+     },
+     {
+      "id": "attendance-screen-date-1",
+      "tag": "input",
+      "type": "text",
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full min-w-0 border border-default b",
+      "inShared": true
+     },
+     {
+      "id": "attendance-screen-date-2",
+      "tag": "input",
+      "type": "text",
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full min-w-0 border border-default b",
+      "inShared": true
+     },
+     {
+      "id": "attendance-screen-pag-2-size",
+      "tag": "select",
+      "type": null,
+      "h": 40,
+      "cls": "min-h-10 min-w-10 border border-default bg-surface",
+      "inShared": false
+     },
+     {
+      "id": "attendance-screen-request-type",
+      "tag": "select",
+      "type": null,
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full px-2 py-1 text-xs bg-surface bo",
+      "inShared": true
+     },
+     {
+      "id": "attendance-screen-date-6",
+      "tag": "input",
+      "type": "text",
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full min-w-0 border border-default b",
+      "inShared": true
+     },
+     {
+      "id": "attendance-screen-date-7",
+      "tag": "input",
+      "type": "text",
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full min-w-0 border border-default b",
+      "inShared": true
+     },
+     {
+      "id": "attendance-screen-request-reason",
+      "tag": "textarea",
+      "type": null,
+      "h": 78,
+      "cls": "min-h-10 w-full px-2.5 py-1.5 text-xs bg-surface b",
+      "inShared": true
+     }
+    ],
+    "bodyText": "CHẤM CÔNG & BẢNG CÔNG\nTổng quan\nTạo đơn mới\nXuất CSV\nLàm mới\nChấm công của tôi\nĐơn của tôi\nBảng công của tôi\nCông phòng ban\nDuyệt đơn\nBảng công kỳ\nCa làm việc & Lịch\nCông ngày\nNhật ký chấm công\nQuản lý nghỉ phép\nBáo cáo & Xuất dữ liệu\nCấu hình Quy trình\nQuản trị Kiosk Chi nhánh\nLịch sử hoạt động\nĐƠN"
+   },
+   "eval": {
+    "issues": [
+     "footer btn attendance-screen-footer-btn-1 h=40!=32±1",
+     "footer btn attendance-screen-footer-btn-2 h=40!=32±1"
+    ],
+    "pass": false
+   },
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "shot": "evidence/followup4-2026-12-21/f03-forms-d/840x700/068-attendance-request-drawer.png"
+  },
+  "840x700|form-fill-public": {
+   "key": "form-fill-public",
+   "vp": "840x700",
+   "prepErr": null,
+   "panelFound": false,
+   "panel": null,
+   "fieldCount": 3,
+   "controlCount": 3,
+   "rawControls": [],
+   "groups": [],
+   "rows": [
+    {
+     "top": 234.6,
+     "n": 1,
+     "ids": [
+      "input-full_name"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": []
+    },
+    {
+     "top": 321.3,
+     "n": 1,
+     "ids": [
+      "input-note"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": []
+    },
+    {
+     "top": 406.3,
+     "n": 1,
+     "ids": [
+      "form-fill-responder-email"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": []
+    }
+   ],
+   "fields": [
+    {
+     "id": "input-full_name",
+     "comp": "app-sharp-input",
+     "label": "Họ và tên *",
+     "h": 32,
+     "rect": {
+      "x": 72,
+      "y": 234.6,
+      "w": 696,
+      "h": 32,
+      "right": 768,
+      "bottom": 266.6
+     },
+     "lbl": {
+      "x": 72,
+      "y": 216,
+      "w": 696,
+      "h": 14.7,
+      "right": 768,
+      "bottom": 230.6
+     },
+     "toggle": false,
+     "err": null
+    },
+    {
+     "id": "input-note",
+     "comp": "app-sharp-input",
+     "label": "Ghi chú",
+     "h": 32,
+     "rect": {
+      "x": 72,
+      "y": 321.3,
+      "w": 696,
+      "h": 32,
+      "right": 768,
+      "bottom": 353.3
+     },
+     "lbl": {
+      "x": 72,
+      "y": 302.6,
+      "w": 696,
+      "h": 14.7,
+      "right": 768,
+      "bottom": 317.3
+     },
+     "toggle": false,
+     "err": null
+    },
+    {
+     "id": "form-fill-responder-email",
+     "comp": "app-sharp-input",
+     "label": "Email người gửi",
+     "h": 32,
+     "rect": {
+      "x": 61,
+      "y": 426.3,
+      "w": 718,
+      "h": 32,
+      "right": 779,
+      "bottom": 458.3
+     },
+     "lbl": {
+      "x": 61,
+      "y": 406.3,
+      "w": 78.9,
+      "h": 16,
+      "right": 139.9,
+      "bottom": 422.3
+     },
+     "toggle": false,
+     "err": ""
+    }
+   ],
+   "scroll": null,
+   "extra": {
+    "innerWidth": 840,
+    "clientWidth": 840,
+    "scrollWidth": 840,
+    "bodyClientWidth": 840,
+    "panelRect": null,
+    "wrapperRect": null,
+    "panelCls": null,
+    "h1": [
+     {
+      "id": "form-fill-title",
+      "text": "BIỂU MẪU QA S22"
+     }
+    ],
+    "rawList": [],
+    "bodyText": ""
+   },
+   "eval": {
+    "issues": [],
+    "pass": true
+   },
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "shot": "evidence/followup4-2026-12-21/f03-forms-d/840x700/071-form-fill-public.png"
+  },
+  "840x700|inv-warehouse-create": {
+   "key": "inv-warehouse-create",
+   "vp": "840x700",
+   "prepErr": null,
+   "panelFound": true,
+   "panel": {
+    "id": "inventory-warehouse-drawer-panel",
+    "rect": {
+     "x": 268,
+     "y": 119.3,
+     "w": 560,
+     "h": 568.7,
+     "right": 828,
+     "bottom": 688
+    },
+    "inViewport": true,
+    "overflowX": 0,
+    "body": {
+     "rect": {
+      "x": 269,
+      "y": 168.3,
+      "w": 559,
+      "h": 458.7,
+      "right": 828,
+      "bottom": 627
+     },
+     "clientHeight": 459,
+     "scrollHeight": 1159,
+     "scrollTop": 0,
+     "paddingBottom": "32px",
+     "overflowY": "auto"
+    },
+    "footer": {
+     "rect": {
+      "x": 269,
+      "y": 627,
+      "w": 559,
+      "h": 61,
+      "right": 828,
+      "bottom": 688
+     },
+     "bg": "rgb(245, 245, 245)",
+     "borderTop": "1px",
+     "buttons": [
+      {
+       "id": "inventory-warehouse-drawer-save",
+       "text": "Lưu",
+       "rect": {
+        "x": 697.9,
+        "y": 638,
+        "w": 36.7,
+        "h": 40,
+        "right": 734.5,
+        "bottom": 678
+       },
+       "primary": true,
+       "variantClass": "bg-accent border border-transparent cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none fo"
+      },
+      {
+       "id": "inventory-warehouse-drawer-close",
+       "text": "Đóng (Esc)",
+       "rect": {
+        "x": 740.5,
+        "y": 638,
+        "w": 71.5,
+        "h": 40,
+        "right": 812,
+        "bottom": 678
+       },
+       "primary": false,
+       "variantClass": "bg-transparent border border-default cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none f"
+      }
+     ],
+     "gaps": [
+      6
+     ]
+    },
+    "innerDrawerFooter": {
+     "id": null,
+     "cls": "",
+     "hasBg": false,
+     "hasBorderT": false
+    },
+    "hasFormActions": true,
+    "formActionsIds": [
+     null
+    ]
+   },
+   "fieldCount": 12,
+   "controlCount": 12,
+   "rawControls": [],
+   "groups": [
+    {
+     "id": "inventory-warehouse-map-search-group",
+     "rect": {
+      "x": 300,
+      "y": 913.3,
+      "w": 497,
+      "h": 60,
+      "right": 797,
+      "bottom": 973.3
+     },
+     "controls": [
+      {
+       "id": "inventory-warehouse-map-input-search",
+       "tag": "input",
+       "rect": {
+        "x": 300,
+        "y": 933.3,
+        "w": 412.9,
+        "h": 32,
+        "right": 712.9,
+        "bottom": 965.3
+       }
+      }
+     ],
+     "buttons": [
+      {
+       "id": "inventory-warehouse-map-btn-search",
+       "text": "Tìm vị trí",
+       "rect": {
+        "x": 718.9,
+        "y": 933.3,
+        "w": 78.1,
+        "h": 40,
+        "right": 797,
+        "bottom": 973.3
+       }
+      }
+     ],
+     "topDelta": 0,
+     "heightDelta": 8,
+     "bottomDelta": 8,
+     "wrapped": false
+    }
+   ],
+   "rows": [
+    {
+     "top": 192.3,
+     "n": 2,
+     "ids": [
+      "inventory-warehouse-drawer-input-code",
+      "inventory-warehouse-drawer-input-name"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": [
+      6
+     ]
+    },
+    {
+     "top": 272.3,
+     "n": 2,
+     "ids": [
+      "inventory-warehouse-drawer-input-name-en",
+      "inventory-warehouse-drawer-input-branch"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": [
+      6
+     ]
+    },
+    {
+     "top": 352.3,
+     "n": 2,
+     "ids": [
+      "inventory-warehouse-drawer-input-type",
+      "inventory-warehouse-drawer-input-bin-mode"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": [
+      6
+     ]
+    },
+    {
+     "top": 432.3,
+     "n": 2,
+     "ids": [
+      "inventory-warehouse-drawer-input-allow-negative",
+      "inventory-warehouse-drawer-input-require-qc"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": [
+      6
+     ]
+    },
+    {
+     "top": 913.3,
+     "n": 1,
+     "ids": [
+      "inventory-warehouse-map-input-search"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": []
+    },
+    {
+     "top": 1084.6,
+     "n": 2,
+     "ids": [
+      "inventory-warehouse-drawer-input-latitude",
+      "inventory-warehouse-drawer-input-longitude"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": [
+      6
+     ]
+    },
+    {
+     "top": 1164.6,
+     "n": 1,
+     "ids": [
+      "inventory-warehouse-drawer-input-address"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": []
+    }
+   ],
+   "fields": [
+    {
+     "id": "inventory-warehouse-drawer-input-code",
+     "comp": "app-sharp-input",
+     "label": "Mã kho *",
+     "h": 32,
+     "rect": {
+      "x": 293,
+      "y": 212.3,
+      "w": 252.5,
+      "h": 32,
+      "right": 545.5,
+      "bottom": 244.3
+     },
+     "lbl": {
+      "x": 293,
+      "y": 192.3,
+      "w": 45.5,
+      "h": 16,
+      "right": 338.5,
+      "bottom": 208.3
+     },
+     "toggle": false,
+     "err": ""
+    },
+    {
+     "id": "inventory-warehouse-drawer-input-name",
+     "comp": "app-sharp-input",
+     "label": "Tên *",
+     "h": 32,
+     "rect": {
+      "x": 551.5,
+      "y": 212.3,
+      "w": 252.5,
+      "h": 32,
+      "right": 804,
+      "bottom": 244.3
+     },
+     "lbl": {
+      "x": 551.5,
+      "y": 192.3,
+      "w": 25.1,
+      "h": 16,
+      "right": 576.6,
+      "bottom": 208.3
+     },
+     "toggle": false,
+     "err": ""
+    },
+    {
+     "id": "inventory-warehouse-drawer-input-name-en",
+     "comp": "app-sharp-input",
+     "label": "Tên tiếng Anh",
+     "h": 32,
+     "rect": {
+      "x": 293,
+      "y": 292.3,
+      "w": 252.5,
+      "h": 32,
+      "right": 545.5,
+      "bottom": 324.3
+     },
+     "lbl": {
+      "x": 293,
+      "y": 272.3,
+      "w": 69.3,
+      "h": 16,
+      "right": 362.3,
+      "bottom": 288.3
+     },
+     "toggle": false,
+     "err": ""
+    },
+    {
+     "id": "inventory-warehouse-drawer-input-branch",
+     "comp": "app-sharp-select",
+     "label": "Chi nhánh",
+     "h": 32,
+     "rect": {
+      "x": 551.5,
+      "y": 292.3,
+      "w": 252.5,
+      "h": 32,
+      "right": 804,
+      "bottom": 324.3
+     },
+     "lbl": {
+      "x": 551.5,
+      "y": 272.3,
+      "w": 50.5,
+      "h": 16,
+      "right": 602,
+      "bottom": 288.3
+     },
+     "toggle": false,
+     "err": ""
+    },
+    {
+     "id": "inventory-warehouse-drawer-input-type",
+     "comp": "app-sharp-select",
+     "label": "Loại kho",
+     "h": 32,
+     "rect": {
+      "x": 293,
+      "y": 372.3,
+      "w": 252.5,
+      "h": 32,
+      "right": 545.5,
+      "bottom": 404.3
+     },
+     "lbl": {
+      "x": 293,
+      "y": 352.3,
+      "w": 42.3,
+      "h": 16,
+      "right": 335.3,
+      "bottom": 368.3
+     },
+     "toggle": false,
+     "err": ""
+    },
+    {
+     "id": "inventory-warehouse-drawer-input-bin-mode",
+     "comp": "app-sharp-select",
+     "label": "Chế độ ô kệ",
+     "h": 32,
+     "rect": {
+      "x": 551.5,
+      "y": 372.3,
+      "w": 252.5,
+      "h": 32,
+      "right": 804,
+      "bottom": 404.3
+     },
+     "lbl": {
+      "x": 551.5,
+      "y": 352.3,
+      "w": 59.6,
+      "h": 16,
+      "right": 611.1,
+      "bottom": 368.3
+     },
+     "toggle": false,
+     "err": ""
+    },
+    {
+     "id": "inventory-warehouse-drawer-input-allow-negative",
+     "comp": "app-sharp-toggle",
+     "label": "Cho phép tồn âm",
+     "h": 32,
+     "rect": {
+      "x": 293,
+      "y": 456.3,
+      "w": 32,
+      "h": 32,
+      "right": 325,
+      "bottom": 488.3
+     },
+     "lbl": {
+      "x": 293,
+      "y": 432.3,
+      "w": 86.8,
+      "h": 16,
+      "right": 379.8,
+      "bottom": 448.3
+     },
+     "toggle": true,
+     "err": ""
+    },
+    {
+     "id": "inventory-warehouse-drawer-input-require-qc",
+     "comp": "app-sharp-toggle",
+     "label": "Yêu cầu QC",
+     "h": 32,
+     "rect": {
+      "x": 551.5,
+      "y": 456.3,
+      "w": 32,
+      "h": 32,
+      "right": 583.5,
+      "bottom": 488.3
+     },
+     "lbl": {
+      "x": 551.5,
+      "y": 432.3,
+      "w": 56.2,
+      "h": 16,
+      "right": 607.7,
+      "bottom": 448.3
+     },
+     "toggle": true,
+     "err": ""
+    },
+    {
+     "id": "inventory-warehouse-map-input-search",
+     "comp": "app-sharp-input",
+     "label": "Tìm vị trí",
+     "h": 32,
+     "rect": {
+      "x": 300,
+      "y": 933.3,
+      "w": 412.9,
+      "h": 32,
+      "right": 712.9,
+      "bottom": 965.3
+     },
+     "lbl": {
+      "x": 300,
+      "y": 913.3,
+      "w": 44.1,
+      "h": 16,
+      "right": 344.1,
+      "bottom": 929.3
+     },
+     "toggle": false,
+     "err": null
+    },
+    {
+     "id": "inventory-warehouse-drawer-input-latitude",
+     "comp": "app-sharp-input",
+     "label": "Vĩ độ",
+     "h": 32,
+     "rect": {
+      "x": 300,
+      "y": 1104.6,
+      "w": 245.5,
+      "h": 32,
+      "right": 545.5,
+      "bottom": 1136.6
+     },
+     "lbl": {
+      "x": 300,
+      "y": 1084.6,
+      "w": 26.7,
+      "h": 16,
+      "right": 326.7,
+      "bottom": 1100.6
+     },
+     "toggle": false,
+     "err": ""
+    },
+    {
+     "id": "inventory-warehouse-drawer-input-longitude",
+     "comp": "app-sharp-input",
+     "label": "Kinh độ",
+     "h": 32,
+     "rect": {
+      "x": 551.5,
+      "y": 1104.6,
+      "w": 245.5,
+      "h": 32,
+      "right": 797,
+      "bottom": 1136.6
+     },
+     "lbl": {
+      "x": 551.5,
+      "y": 1084.6,
+      "w": 38.7,
+      "h": 16,
+      "right": 590.2,
+      "bottom": 1100.6
+     },
+     "toggle": false,
+     "err": ""
+    },
+    {
+     "id": "inventory-warehouse-drawer-input-address",
+     "comp": "app-sharp-input",
+     "label": "Địa chỉ",
+     "h": 32,
+     "rect": {
+      "x": 300,
+      "y": 1184.6,
+      "w": 497,
+      "h": 32,
+      "right": 797,
+      "bottom": 1216.6
+     },
+     "lbl": {
+      "x": 300,
+      "y": 1164.6,
+      "w": 34,
+      "h": 16,
+      "right": 334,
+      "bottom": 1180.6
+     },
+     "toggle": false,
+     "err": ""
+    }
+   ],
+   "scroll": {
+    "scrollMaxed": true,
+    "body": {
+     "scrollTop": 700,
+     "scrollHeight": 1159,
+     "clientHeight": 459,
+     "rect": {
+      "x": 269,
+      "y": 168,
+      "w": 559,
+      "h": 459,
+      "right": 828,
+      "bottom": 627
+     }
+    },
+    "footer": {
+     "x": 269,
+     "y": 627,
+     "w": 559,
+     "h": 61,
+     "right": 828,
+     "bottom": 688
+    },
+    "last": {
+     "tag": "app-sharp-input",
+     "id": null,
+     "rect": {
+      "x": 300,
+      "y": 465,
+      "w": 497,
+      "h": 74,
+      "right": 797,
+      "bottom": 539
+     }
+    },
+    "clearance": 88
+   },
+   "extra": {
+    "innerWidth": 840,
+    "clientWidth": 840,
+    "scrollWidth": 840,
+    "bodyClientWidth": 840,
+    "panelRect": {
+     "x": 268,
+     "w": 560,
+     "right": 828,
+     "left": 268
+    },
+    "wrapperRect": {
+     "x": 268,
+     "w": 560,
+     "right": 828,
+     "cls": "fixed inset-0 overflow-hidden transition-opacity duration-200"
+    },
+    "panelCls": "bg-surface border-default border-s duration-300 ease-in-out flex flex-col max-w-2xl pb-[env(safe-area-inset-bottom)] rounded-container shadow-2xl transform transition-transform translate-x-0 w-screen",
+    "h1": [
+     {
+      "id": "inventory-warehouse-title",
+      "text": "DANH MỤC KHO"
+     }
+    ],
+    "rawList": [
+     {
+      "id": "inventory-warehouse-filter-q",
+      "tag": "input",
+      "type": "text",
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full px-2.5 py-1 text-xs bg-surface ",
+      "inShared": true
+     },
+     {
+      "id": "inventory-warehouse-filter-status",
+      "tag": "select",
+      "type": null,
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full px-2 py-1 text-xs bg-surface bo",
+      "inShared": true
+     },
+     {
+      "id": "inventory-warehouse-filter-branch",
+      "tag": "select",
+      "type": null,
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full px-2 py-1 text-xs bg-surface bo",
+      "inShared": true
+     },
+     {
+      "id": "inventory-warehouse-pagination-size",
+      "tag": "select",
+      "type": null,
+      "h": 40,
+      "cls": "min-h-10 min-w-10 border border-default bg-surface",
+      "inShared": false
+     },
+     {
+      "id": "inventory-warehouse-drawer-input-code",
+      "tag": "input",
+      "type": "text",
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full px-2.5 py-1 text-xs bg-surface ",
+      "inShared": true
+     },
+     {
+      "id": "inventory-warehouse-drawer-input-name",
+      "tag": "input",
+      "type": "text",
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full px-2.5 py-1 text-xs bg-surface ",
+      "inShared": true
+     },
+     {
+      "id": "inventory-warehouse-drawer-input-name-en",
+      "tag": "input",
+      "type": "text",
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full px-2.5 py-1 text-xs bg-surface ",
+      "inShared": true
+     },
+     {
+      "id": "inventory-warehouse-drawer-input-branch",
+      "tag": "select",
+      "type": null,
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full px-2 py-1 text-xs bg-surface bo",
+      "inShared": true
+     },
+     {
+      "id": "inventory-warehouse-drawer-input-type",
+      "tag": "select",
+      "type": null,
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full px-2 py-1 text-xs bg-surface bo",
+      "inShared": true
+     },
+     {
+      "id": "inventory-warehouse-drawer-input-bin-mode",
+      "tag": "select",
+      "type": null,
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full px-2 py-1 text-xs bg-surface bo",
+      "inShared": true
+     },
+     {
+      "id": "inventory-warehouse-map-input-search",
+      "tag": "input",
+      "type": "text",
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full px-2.5 py-1 text-xs bg-surface ",
+      "inShared": true
+     },
+     {
+      "id": "inventory-warehouse-drawer-input-latitude",
+      "tag": "input",
+      "type": "number",
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full px-2.5 py-1 text-xs bg-surface ",
+      "inShared": true
+     },
+     {
+      "id": "inventory-warehouse-drawer-input-longitude",
+      "tag": "input",
+      "type": "number",
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full px-2.5 py-1 text-xs bg-surface ",
+      "inShared": true
+     },
+     {
+      "id": "inventory-warehouse-drawer-input-address",
+      "tag": "input",
+      "type": "text",
+      "h": 32,
+      "cls": "h-10 sm:h-8 w-full px-2.5 py-1 text-xs bg-surface ",
+      "inShared": true
+     }
+    ],
+    "bodyText": "Tổng quan\nDanh mục\nChứng từ\nTồn & Báo cáo\nKiểm soát\nKho & vị trí\nSKU & UoM\nLô & Serial\nDANH MỤC KHO\nCột hiển thị\nĐặt lại\nLàm mới\nTìm kiếm\n\nTrạng thái\nTất cả\nĐang hoạt động\nNgừng hoạt động\n\nChi nhánh\nTất cả\nQA-S22-BR - Chi nhánh QA S22\n\nThiếu ô kệ\n\nCó ô khóa\n\nMÃ\n\tTÊN\tLOẠI\tCHẾ ĐỘ Ô KỆ\tCHI NHÁNH\tTRẠNG "
+   },
+   "eval": {
+    "issues": [
+     "label-control delta inventory-warehouse-drawer-input-allow-negative=24 (expect ~20)",
+     "label-control delta inventory-warehouse-drawer-input-require-qc=24 (expect ~20)",
+     "input-group inventory-warehouse-map-search-group heightDelta=8",
+     "input-group inventory-warehouse-map-search-group btn inventory-warehouse-map-btn-search h=40!=32±1",
+     "footer btn inventory-warehouse-drawer-save h=40!=32±1",
+     "footer btn inventory-warehouse-drawer-close h=40!=32±1",
+     "footer primary not last (inventory-warehouse-drawer-save,inventory-warehouse-drawer-close)"
+    ],
+    "pass": false
+   },
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "shot": null
+  },
+  "390x844|attendance-request-drawer": {
+   "key": "attendance-request-drawer",
+   "vp": "390x844",
+   "prepErr": null,
+   "panelFound": true,
+   "panel": {
+    "id": "attendance-screen-drw-1",
+    "rect": {
+     "x": 8,
+     "y": 101,
+     "w": 374,
+     "h": 735,
+     "right": 382,
+     "bottom": 836
+    },
+    "inViewport": true,
+    "overflowX": 0,
+    "body": {
+     "rect": {
+      "x": 9,
+      "y": 166,
+      "w": 373,
+      "h": 609,
+      "right": 382,
+      "bottom": 775
+     },
+     "clientHeight": 609,
+     "scrollHeight": 609,
+     "scrollTop": 0,
+     "paddingBottom": "32px",
+     "overflowY": "auto"
+    },
+    "footer": {
+     "rect": {
+      "x": 9,
+      "y": 775,
+      "w": 373,
+      "h": 61,
+      "right": 382,
+      "bottom": 836
+     },
+     "bg": "rgb(245, 245, 245)",
+     "borderTop": "1px",
+     "buttons": [
+      {
+       "id": "attendance-screen-footer-btn-1",
+       "text": "Hủy",
+       "rect": {
+        "x": 261.7,
+        "y": 786,
+        "w": 40,
+        "h": 40,
+        "right": 301.7,
+        "bottom": 826
+       },
+       "primary": false,
+       "variantClass": "bg-transparent border border-default cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none f"
+      },
+      {
+       "id": "attendance-screen-footer-btn-2",
+       "text": "Gửi đơn",
+       "rect": {
+        "x": 307.7,
+        "y": 786,
+        "w": 58.3,
+        "h": 40,
+        "right": 366,
+        "bottom": 826
+       },
+       "primary": true,
+       "variantClass": "bg-accent border border-transparent cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none fo"
+      }
+     ],
+     "gaps": [
+      6
+     ]
+    },
+    "innerDrawerFooter": {
+     "id": null,
+     "cls": "",
+     "hasBg": false,
+     "hasBorderT": false
+    },
+    "hasFormActions": true,
+    "formActionsIds": [
+     null
+    ]
+   },
+   "fieldCount": 4,
+   "controlCount": 4,
+   "rawControls": [],
+   "groups": [],
+   "rows": [
+    {
+     "top": 182,
+     "n": 1,
+     "ids": [
+      "attendance-screen-request-type"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": []
+    },
+    {
+     "top": 252,
+     "n": 1,
+     "ids": [
+      "attendance-screen-date-6"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": []
+    },
+    {
+     "top": 322,
+     "n": 1,
+     "ids": [
+      "attendance-screen-date-7"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": []
+    },
+    {
+     "top": 392,
+     "n": 1,
+     "ids": [
+      "attendance-screen-request-reason"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": []
+    }
+   ],
+   "fields": [
+    {
+     "id": "attendance-screen-request-type",
+     "comp": "app-sharp-select",
+     "label": "Loại đơn *",
+     "h": 40,
+     "rect": {
+      "x": 25,
+      "y": 202,
+      "w": 341,
+      "h": 40,
+      "right": 366,
+      "bottom": 242
+     },
+     "lbl": {
+      "x": 25,
+      "y": 182,
+      "w": 51.2,
+      "h": 16,
+      "right": 76.2,
+      "bottom": 198
+     },
+     "toggle": false,
+     "err": null
+    },
+    {
+     "id": "attendance-screen-date-6",
+     "comp": "app-date-field",
+     "label": "Từ ngày",
+     "h": 40,
+     "rect": {
+      "x": 25,
+      "y": 272,
+      "w": 341,
+      "h": 40,
+      "right": 366,
+      "bottom": 312
+     },
+     "lbl": {
+      "x": 25,
+      "y": 252,
+      "w": 40.3,
+      "h": 16,
+      "right": 65.3,
+      "bottom": 268
+     },
+     "toggle": false,
+     "err": null
+    },
+    {
+     "id": "attendance-screen-date-7",
+     "comp": "app-date-field",
+     "label": "Đến ngày",
+     "h": 40,
+     "rect": {
+      "x": 25,
+      "y": 342,
+      "w": 341,
+      "h": 40,
+      "right": 366,
+      "bottom": 382
+     },
+     "lbl": {
+      "x": 25,
+      "y": 322,
+      "w": 47.6,
+      "h": 16,
+      "right": 72.6,
+      "bottom": 338
+     },
+     "toggle": false,
+     "err": null
+    },
+    {
+     "id": "attendance-screen-request-reason",
+     "comp": "app-sharp-textarea",
+     "label": "Lý do *",
+     "h": 78,
+     "rect": {
+      "x": 25,
+      "y": 412,
+      "w": 341,
+      "h": 78,
+      "right": 366,
+      "bottom": 490
+     },
+     "lbl": {
+      "x": 25,
+      "y": 392,
+      "w": 34.6,
+      "h": 16,
+      "right": 59.6,
+      "bottom": 408
+     },
+     "toggle": false,
+     "err": null
+    }
+   ],
+   "scroll": {
+    "scrollMaxed": true,
+    "body": {
+     "scrollTop": 0,
+     "scrollHeight": 609,
+     "clientHeight": 609,
+     "rect": {
+      "x": 9,
+      "y": 166,
+      "w": 373,
+      "h": 609,
+      "right": 382,
+      "bottom": 775
+     }
+    },
+    "footer": {
+     "x": 9,
+     "y": 775,
+     "w": 373,
+     "h": 61,
+     "right": 382,
+     "bottom": 836
+    },
+    "last": {
+     "tag": "app-sharp-textarea",
+     "id": null,
+     "rect": {
+      "x": 25,
+      "y": 392,
+      "w": 341,
+      "h": 105,
+      "right": 366,
+      "bottom": 497
+     }
+    },
+    "clearance": 278
+   },
+   "extra": {
+    "innerWidth": 390,
+    "clientWidth": 390,
+    "scrollWidth": 390,
+    "bodyClientWidth": 390,
+    "panelRect": {
+     "x": 8,
+     "w": 374,
+     "right": 382,
+     "left": 8
+    },
+    "wrapperRect": {
+     "x": 8,
+     "w": 374,
+     "right": 382,
+     "cls": "fixed inset-0 overflow-hidden transition-opacity duration-200"
+    },
+    "panelCls": "bg-surface border-default border-s duration-300 ease-in-out flex flex-col max-w-md pb-[env(safe-area-inset-bottom)] rounded-container shadow-2xl transform transition-transform translate-x-0 w-screen",
+    "h1": [
+     {
+      "id": "attendance-screen-mobile-title",
+      "text": "Chấm công & Bảng công"
+     }
+    ],
+    "rawList": [
+     {
+      "id": "attendance-screen-request-type",
+      "tag": "select",
+      "type": null,
+      "h": 40,
+      "cls": "h-10 sm:h-8 w-full px-2 py-1 text-xs bg-surface bo",
+      "inShared": true
+     },
+     {
+      "id": "attendance-screen-date-6",
+      "tag": "input",
+      "type": "text",
+      "h": 40,
+      "cls": "h-10 sm:h-8 w-full min-w-0 border border-default b",
+      "inShared": true
+     },
+     {
+      "id": "attendance-screen-date-7",
+      "tag": "input",
+      "type": "text",
+      "h": 40,
+      "cls": "h-10 sm:h-8 w-full min-w-0 border border-default b",
+      "inShared": true
+     },
+     {
+      "id": "attendance-screen-request-reason",
+      "tag": "textarea",
+      "type": null,
+      "h": 78,
+      "cls": "min-h-10 w-full px-2.5 py-1.5 text-xs bg-surface b",
+      "inShared": true
+     }
+    ],
+    "bodyText": "Chấm công & Bảng công\nVẮNG MẶT\nĐƠN CỦA TÔI\n+ Tạo đơn mới\nChưa có đơn từ nào\nTẠO ĐƠN MỚI\nLoại đơn *\nNghỉ phép (LEAVE)\nLàm thêm giờ (OT) (OVERTIME)\nGiải trình công / Quên chấm công (ATTENDANCE_FIX)\nXin đi muộn / Về sớm (LATE_EARLY)\nĐi công tác (BUSINESS_TRIP)\nĐổi ca làm việc (SHIFT_SWAP)\nTừ ngày\nĐến n"
+   },
+   "eval": {
+    "issues": [],
+    "pass": true
+   },
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "shot": "evidence/followup4-2026-12-21/f03-forms-d/390x844/096-attendance-request-drawer.png"
+  },
+  "390x844|form-fill-public": {
+   "key": "form-fill-public",
+   "vp": "390x844",
+   "prepErr": null,
+   "panelFound": false,
+   "panel": null,
+   "fieldCount": 3,
+   "controlCount": 3,
+   "rawControls": [],
+   "groups": [],
+   "rows": [
+    {
+     "top": 234.6,
+     "n": 1,
+     "ids": [
+      "input-full_name"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": []
+    },
+    {
+     "top": 329.3,
+     "n": 1,
+     "ids": [
+      "input-note"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": []
+    },
+    {
+     "top": 422.3,
+     "n": 1,
+     "ids": [
+      "form-fill-responder-email"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": []
+    }
+   ],
+   "fields": [
+    {
+     "id": "input-full_name",
+     "comp": "app-sharp-input",
+     "label": "Họ và tên *",
+     "h": 40,
+     "rect": {
+      "x": 48,
+      "y": 234.6,
+      "w": 294,
+      "h": 40,
+      "right": 342,
+      "bottom": 274.6
+     },
+     "lbl": {
+      "x": 48,
+      "y": 216,
+      "w": 294,
+      "h": 14.7,
+      "right": 342,
+      "bottom": 230.6
+     },
+     "toggle": false,
+     "err": null
+    },
+    {
+     "id": "input-note",
+     "comp": "app-sharp-input",
+     "label": "Ghi chú",
+     "h": 40,
+     "rect": {
+      "x": 48,
+      "y": 329.3,
+      "w": 294,
+      "h": 40,
+      "right": 342,
+      "bottom": 369.3
+     },
+     "lbl": {
+      "x": 48,
+      "y": 310.6,
+      "w": 294,
+      "h": 14.7,
+      "right": 342,
+      "bottom": 325.3
+     },
+     "toggle": false,
+     "err": null
+    },
+    {
+     "id": "form-fill-responder-email",
+     "comp": "app-sharp-input",
+     "label": "Email người gửi",
+     "h": 40,
+     "rect": {
+      "x": 37,
+      "y": 442.3,
+      "w": 316,
+      "h": 40,
+      "right": 353,
+      "bottom": 482.3
+     },
+     "lbl": {
+      "x": 37,
+      "y": 422.3,
+      "w": 78.9,
+      "h": 16,
+      "right": 115.9,
+      "bottom": 438.3
+     },
+     "toggle": false,
+     "err": ""
+    }
+   ],
+   "scroll": null,
+   "extra": {
+    "innerWidth": 390,
+    "clientWidth": 390,
+    "scrollWidth": 390,
+    "bodyClientWidth": 390,
+    "panelRect": null,
+    "wrapperRect": null,
+    "panelCls": null,
+    "h1": [
+     {
+      "id": "form-fill-title",
+      "text": "BIỂU MẪU QA S22"
+     }
+    ],
+    "rawList": [],
+    "bodyText": ""
+   },
+   "eval": {
+    "issues": [],
+    "pass": true
+   },
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "shot": "evidence/followup4-2026-12-21/f03-forms-d/390x844/102-form-fill-public.png"
+  },
+  "390x844|inv-warehouse-create": {
+   "key": "inv-warehouse-create",
+   "vp": "390x844",
+   "prepErr": null,
+   "panelFound": true,
+   "panel": {
+    "id": "inventory-warehouse-drawer-panel",
+    "rect": {
+     "x": 8,
+     "y": 150,
+     "w": 374,
+     "h": 686,
+     "right": 382,
+     "bottom": 836
+    },
+    "inViewport": true,
+    "overflowX": 0,
+    "body": {
+     "rect": {
+      "x": 9,
+      "y": 215,
+      "w": 373,
+      "h": 560,
+      "right": 382,
+      "bottom": 775
+     },
+     "clientHeight": 560,
+     "scrollHeight": 1667,
+     "scrollTop": 0,
+     "paddingBottom": "32px",
+     "overflowY": "auto"
+    },
+    "footer": {
+     "rect": {
+      "x": 9,
+      "y": 775,
+      "w": 373,
+      "h": 61,
+      "right": 382,
+      "bottom": 836
+     },
+     "bg": "rgb(245, 245, 245)",
+     "borderTop": "1px",
+     "buttons": [
+      {
+       "id": "inventory-warehouse-drawer-save",
+       "text": "Lưu",
+       "rect": {
+        "x": 243.7,
+        "y": 786,
+        "w": 40,
+        "h": 40,
+        "right": 283.7,
+        "bottom": 826
+       },
+       "primary": true,
+       "variantClass": "bg-accent border border-transparent cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none fo"
+      },
+      {
+       "id": "inventory-warehouse-drawer-close",
+       "text": "Đóng (Esc)",
+       "rect": {
+        "x": 289.7,
+        "y": 786,
+        "w": 76.3,
+        "h": 40,
+        "right": 366,
+        "bottom": 826
+       },
+       "primary": false,
+       "variantClass": "bg-transparent border border-default cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none f"
+      }
+     ],
+     "gaps": [
+      6
+     ]
+    },
+    "innerDrawerFooter": {
+     "id": null,
+     "cls": "",
+     "hasBg": false,
+     "hasBorderT": false
+    },
+    "hasFormActions": true,
+    "formActionsIds": [
+     null
+    ]
+   },
+   "fieldCount": 12,
+   "controlCount": 12,
+   "rawControls": [],
+   "groups": [
+    {
+     "id": "inventory-warehouse-map-search-group",
+     "rect": {
+      "x": 40,
+      "y": 1272,
+      "w": 311,
+      "h": 110,
+      "right": 351,
+      "bottom": 1382
+     },
+     "controls": [
+      {
+       "id": "inventory-warehouse-map-input-search",
+       "tag": "input",
+       "rect": {
+        "x": 40,
+        "y": 1292,
+        "w": 311,
+        "h": 40,
+        "right": 351,
+        "bottom": 1332
+       }
+      }
+     ],
+     "buttons": [
+      {
+       "id": "inventory-warehouse-map-btn-search",
+       "text": "Tìm vị trí",
+       "rect": {
+        "x": 40,
+        "y": 1342,
+        "w": 311,
+        "h": 40,
+        "right": 351,
+        "bottom": 1382
+       }
+      }
+     ],
+     "topDelta": 50,
+     "heightDelta": 0,
+     "bottomDelta": 50,
+     "wrapped": true
+    }
+   ],
+   "rows": [
+    {
+     "top": 239,
+     "n": 1,
+     "ids": [
+      "inventory-warehouse-drawer-input-code"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": []
+    },
+    {
+     "top": 327,
+     "n": 1,
+     "ids": [
+      "inventory-warehouse-drawer-input-name"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": []
+    },
+    {
+     "top": 415,
+     "n": 1,
+     "ids": [
+      "inventory-warehouse-drawer-input-name-en"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": []
+    },
+    {
+     "top": 503,
+     "n": 1,
+     "ids": [
+      "inventory-warehouse-drawer-input-branch"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": []
+    },
+    {
+     "top": 591,
+     "n": 1,
+     "ids": [
+      "inventory-warehouse-drawer-input-type"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": []
+    },
+    {
+     "top": 679,
+     "n": 1,
+     "ids": [
+      "inventory-warehouse-drawer-input-bin-mode"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": []
+    },
+    {
+     "top": 767,
+     "n": 1,
+     "ids": [
+      "inventory-warehouse-drawer-input-allow-negative"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": []
+    },
+    {
+     "top": 855,
+     "n": 1,
+     "ids": [
+      "inventory-warehouse-drawer-input-require-qc"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": []
+    },
+    {
+     "top": 1272,
+     "n": 1,
+     "ids": [
+      "inventory-warehouse-map-input-search"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": []
+    },
+    {
+     "top": 1535.3,
+     "n": 1,
+     "ids": [
+      "inventory-warehouse-drawer-input-latitude"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": []
+    },
+    {
+     "top": 1623.3,
+     "n": 1,
+     "ids": [
+      "inventory-warehouse-drawer-input-longitude"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": []
+    },
+    {
+     "top": 1711.3,
+     "n": 1,
+     "ids": [
+      "inventory-warehouse-drawer-input-address"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": []
+    }
+   ],
+   "fields": [
+    {
+     "id": "inventory-warehouse-drawer-input-code",
+     "comp": "app-sharp-input",
+     "label": "Mã kho *",
+     "h": 40,
+     "rect": {
+      "x": 33,
+      "y": 259,
+      "w": 325,
+      "h": 40,
+      "right": 358,
+      "bottom": 299
+     },
+     "lbl": {
+      "x": 33,
+      "y": 239,
+      "w": 45.5,
+      "h": 16,
+      "right": 78.5,
+      "bottom": 255
+     },
+     "toggle": false,
+     "err": ""
+    },
+    {
+     "id": "inventory-warehouse-drawer-input-name",
+     "comp": "app-sharp-input",
+     "label": "Tên *",
+     "h": 40,
+     "rect": {
+      "x": 33,
+      "y": 347,
+      "w": 325,
+      "h": 40,
+      "right": 358,
+      "bottom": 387
+     },
+     "lbl": {
+      "x": 33,
+      "y": 327,
+      "w": 25.1,
+      "h": 16,
+      "right": 58.1,
+      "bottom": 343
+     },
+     "toggle": false,
+     "err": ""
+    },
+    {
+     "id": "inventory-warehouse-drawer-input-name-en",
+     "comp": "app-sharp-input",
+     "label": "Tên tiếng Anh",
+     "h": 40,
+     "rect": {
+      "x": 33,
+      "y": 435,
+      "w": 325,
+      "h": 40,
+      "right": 358,
+      "bottom": 475
+     },
+     "lbl": {
+      "x": 33,
+      "y": 415,
+      "w": 69.3,
+      "h": 16,
+      "right": 102.3,
+      "bottom": 431
+     },
+     "toggle": false,
+     "err": ""
+    },
+    {
+     "id": "inventory-warehouse-drawer-input-branch",
+     "comp": "app-sharp-select",
+     "label": "Chi nhánh",
+     "h": 40,
+     "rect": {
+      "x": 33,
+      "y": 523,
+      "w": 325,
+      "h": 40,
+      "right": 358,
+      "bottom": 563
+     },
+     "lbl": {
+      "x": 33,
+      "y": 503,
+      "w": 50.5,
+      "h": 16,
+      "right": 83.5,
+      "bottom": 519
+     },
+     "toggle": false,
+     "err": ""
+    },
+    {
+     "id": "inventory-warehouse-drawer-input-type",
+     "comp": "app-sharp-select",
+     "label": "Loại kho",
+     "h": 40,
+     "rect": {
+      "x": 33,
+      "y": 611,
+      "w": 325,
+      "h": 40,
+      "right": 358,
+      "bottom": 651
+     },
+     "lbl": {
+      "x": 33,
+      "y": 591,
+      "w": 42.3,
+      "h": 16,
+      "right": 75.3,
+      "bottom": 607
+     },
+     "toggle": false,
+     "err": ""
+    },
+    {
+     "id": "inventory-warehouse-drawer-input-bin-mode",
+     "comp": "app-sharp-select",
+     "label": "Chế độ ô kệ",
+     "h": 40,
+     "rect": {
+      "x": 33,
+      "y": 699,
+      "w": 325,
+      "h": 40,
+      "right": 358,
+      "bottom": 739
+     },
+     "lbl": {
+      "x": 33,
+      "y": 679,
+      "w": 59.6,
+      "h": 16,
+      "right": 92.6,
+      "bottom": 695
+     },
+     "toggle": false,
+     "err": ""
+    },
+    {
+     "id": "inventory-warehouse-drawer-input-allow-negative",
+     "comp": "app-sharp-toggle",
+     "label": "Cho phép tồn âm",
+     "h": 40,
+     "rect": {
+      "x": 33,
+      "y": 787,
+      "w": 40,
+      "h": 40,
+      "right": 73,
+      "bottom": 827
+     },
+     "lbl": {
+      "x": 33,
+      "y": 767,
+      "w": 86.8,
+      "h": 16,
+      "right": 119.8,
+      "bottom": 783
+     },
+     "toggle": true,
+     "err": ""
+    },
+    {
+     "id": "inventory-warehouse-drawer-input-require-qc",
+     "comp": "app-sharp-toggle",
+     "label": "Yêu cầu QC",
+     "h": 40,
+     "rect": {
+      "x": 33,
+      "y": 875,
+      "w": 40,
+      "h": 40,
+      "right": 73,
+      "bottom": 915
+     },
+     "lbl": {
+      "x": 33,
+      "y": 855,
+      "w": 56.2,
+      "h": 16,
+      "right": 89.2,
+      "bottom": 871
+     },
+     "toggle": true,
+     "err": ""
+    },
+    {
+     "id": "inventory-warehouse-map-input-search",
+     "comp": "app-sharp-input",
+     "label": "Tìm vị trí",
+     "h": 40,
+     "rect": {
+      "x": 40,
+      "y": 1292,
+      "w": 311,
+      "h": 40,
+      "right": 351,
+      "bottom": 1332
+     },
+     "lbl": {
+      "x": 40,
+      "y": 1272,
+      "w": 44.1,
+      "h": 16,
+      "right": 84.1,
+      "bottom": 1288
+     },
+     "toggle": false,
+     "err": null
+    },
+    {
+     "id": "inventory-warehouse-drawer-input-latitude",
+     "comp": "app-sharp-input",
+     "label": "Vĩ độ",
+     "h": 40,
+     "rect": {
+      "x": 40,
+      "y": 1555.3,
+      "w": 311,
+      "h": 40,
+      "right": 351,
+      "bottom": 1595.3
+     },
+     "lbl": {
+      "x": 40,
+      "y": 1535.3,
+      "w": 26.7,
+      "h": 16,
+      "right": 66.7,
+      "bottom": 1551.3
+     },
+     "toggle": false,
+     "err": ""
+    },
+    {
+     "id": "inventory-warehouse-drawer-input-longitude",
+     "comp": "app-sharp-input",
+     "label": "Kinh độ",
+     "h": 40,
+     "rect": {
+      "x": 40,
+      "y": 1643.3,
+      "w": 311,
+      "h": 40,
+      "right": 351,
+      "bottom": 1683.3
+     },
+     "lbl": {
+      "x": 40,
+      "y": 1623.3,
+      "w": 38.7,
+      "h": 16,
+      "right": 78.7,
+      "bottom": 1639.3
+     },
+     "toggle": false,
+     "err": ""
+    },
+    {
+     "id": "inventory-warehouse-drawer-input-address",
+     "comp": "app-sharp-input",
+     "label": "Địa chỉ",
+     "h": 40,
+     "rect": {
+      "x": 40,
+      "y": 1731.3,
+      "w": 311,
+      "h": 40,
+      "right": 351,
+      "bottom": 1771.3
+     },
+     "lbl": {
+      "x": 40,
+      "y": 1711.3,
+      "w": 34,
+      "h": 16,
+      "right": 74,
+      "bottom": 1727.3
+     },
+     "toggle": false,
+     "err": ""
+    }
+   ],
+   "scroll": {
+    "scrollMaxed": true,
+    "body": {
+     "scrollTop": 1107,
+     "scrollHeight": 1667,
+     "clientHeight": 560,
+     "rect": {
+      "x": 9,
+      "y": 215,
+      "w": 373,
+      "h": 560,
+      "right": 382,
+      "bottom": 775
+     }
+    },
+    "footer": {
+     "x": 9,
+     "y": 775,
+     "w": 373,
+     "h": 61,
+     "right": 382,
+     "bottom": 836
+    },
+    "last": {
+     "tag": "app-sharp-input",
+     "id": null,
+     "rect": {
+      "x": 40,
+      "y": 604,
+      "w": 311,
+      "h": 82,
+      "right": 351,
+      "bottom": 686
+     }
+    },
+    "clearance": 89
+   },
+   "extra": {
+    "innerWidth": 390,
+    "clientWidth": 390,
+    "scrollWidth": 390,
+    "bodyClientWidth": 390,
+    "panelRect": {
+     "x": 8,
+     "w": 374,
+     "right": 382,
+     "left": 8
+    },
+    "wrapperRect": {
+     "x": 8,
+     "w": 374,
+     "right": 382,
+     "cls": "fixed inset-0 overflow-hidden transition-opacity duration-200"
+    },
+    "panelCls": "bg-surface border-default border-s duration-300 ease-in-out flex flex-col max-w-2xl pb-[env(safe-area-inset-bottom)] rounded-container shadow-2xl transform transition-transform translate-x-0 w-screen",
+    "h1": [
+     {
+      "id": "inventory-warehouse-title",
+      "text": "DANH MỤC KHO"
+     }
+    ],
+    "rawList": [
+     {
+      "id": "inventory-warehouse-filter-q",
+      "tag": "input",
+      "type": "text",
+      "h": 40,
+      "cls": "h-10 sm:h-8 w-full px-2.5 py-1 text-xs bg-surface ",
+      "inShared": true
+     },
+     {
+      "id": "inventory-warehouse-filter-status",
+      "tag": "select",
+      "type": null,
+      "h": 40,
+      "cls": "h-10 sm:h-8 w-full px-2 py-1 text-xs bg-surface bo",
+      "inShared": true
+     },
+     {
+      "id": "inventory-warehouse-filter-branch",
+      "tag": "select",
+      "type": null,
+      "h": 40,
+      "cls": "h-10 sm:h-8 w-full px-2 py-1 text-xs bg-surface bo",
+      "inShared": true
+     },
+     {
+      "id": "inventory-warehouse-pagination-size",
+      "tag": "select",
+      "type": null,
+      "h": 40,
+      "cls": "min-h-10 min-w-10 border border-default bg-surface",
+      "inShared": false
+     },
+     {
+      "id": "inventory-warehouse-drawer-input-code",
+      "tag": "input",
+      "type": "text",
+      "h": 40,
+      "cls": "h-10 sm:h-8 w-full px-2.5 py-1 text-xs bg-surface ",
+      "inShared": true
+     },
+     {
+      "id": "inventory-warehouse-drawer-input-name",
+      "tag": "input",
+      "type": "text",
+      "h": 40,
+      "cls": "h-10 sm:h-8 w-full px-2.5 py-1 text-xs bg-surface ",
+      "inShared": true
+     },
+     {
+      "id": "inventory-warehouse-drawer-input-name-en",
+      "tag": "input",
+      "type": "text",
+      "h": 40,
+      "cls": "h-10 sm:h-8 w-full px-2.5 py-1 text-xs bg-surface ",
+      "inShared": true
+     },
+     {
+      "id": "inventory-warehouse-drawer-input-branch",
+      "tag": "select",
+      "type": null,
+      "h": 40,
+      "cls": "h-10 sm:h-8 w-full px-2 py-1 text-xs bg-surface bo",
+      "inShared": true
+     },
+     {
+      "id": "inventory-warehouse-drawer-input-type",
+      "tag": "select",
+      "type": null,
+      "h": 40,
+      "cls": "h-10 sm:h-8 w-full px-2 py-1 text-xs bg-surface bo",
+      "inShared": true
+     },
+     {
+      "id": "inventory-warehouse-drawer-input-bin-mode",
+      "tag": "select",
+      "type": null,
+      "h": 40,
+      "cls": "h-10 sm:h-8 w-full px-2 py-1 text-xs bg-surface bo",
+      "inShared": true
+     },
+     {
+      "id": "inventory-warehouse-map-input-search",
+      "tag": "input",
+      "type": "text",
+      "h": 40,
+      "cls": "h-10 sm:h-8 w-full px-2.5 py-1 text-xs bg-surface ",
+      "inShared": true
+     },
+     {
+      "id": "inventory-warehouse-drawer-input-latitude",
+      "tag": "input",
+      "type": "number",
+      "h": 40,
+      "cls": "h-10 sm:h-8 w-full px-2.5 py-1 text-xs bg-surface ",
+      "inShared": true
+     },
+     {
+      "id": "inventory-warehouse-drawer-input-longitude",
+      "tag": "input",
+      "type": "number",
+      "h": 40,
+      "cls": "h-10 sm:h-8 w-full px-2.5 py-1 text-xs bg-surface ",
+      "inShared": true
+     },
+     {
+      "id": "inventory-warehouse-drawer-input-address",
+      "tag": "input",
+      "type": "text",
+      "h": 40,
+      "cls": "h-10 sm:h-8 w-full px-2.5 py-1 text-xs bg-surface ",
+      "inShared": true
+     }
+    ],
+    "bodyText": "Menu\nDANH MỤC KHO\nĐặt lại\nLàm mới\nTìm kiếm\n\nTrạng thái\nTất cả\nĐang hoạt động\nNgừng hoạt động\n\nChi nhánh\nTất cả\nQA-S22-BR - Chi nhánh QA S22\n\nThiếu ô kệ\n\nCó ô khóa\n\nMÃ\n\tTÊN\tLOẠI\tCHẾ ĐỘ Ô KỆ\tCHI NHÁNH\tTRẠNG THÁI\tCHO PHÉP TỒN ÂM\tYÊU CẦU QC\tPHIÊN BẢN\tTHAO TÁC\nQA-S22-WH\tKho QA S22\tKho vật lý\tÔ đơn giản\tC"
+   },
+   "eval": {
+    "issues": [
+     "footer primary not last (inventory-warehouse-drawer-save,inventory-warehouse-drawer-close)"
+    ],
+    "pass": false
+   },
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "shot": null
+  },
+  "390x844|inv-sku-detail": {
+   "key": "inv-sku-detail",
+   "vp": "390x844",
+   "prepErr": null,
+   "panelFound": true,
+   "panel": {
+    "id": "inventory-sku-drawer-panel",
+    "rect": {
+     "x": 8,
+     "y": 150,
+     "w": 374,
+     "h": 686,
+     "right": 382,
+     "bottom": 836
+    },
+    "inViewport": true,
+    "overflowX": 0,
+    "body": {
+     "rect": {
+      "x": 9,
+      "y": 215,
+      "w": 373,
+      "h": 560,
+      "right": 382,
+      "bottom": 775
+     },
+     "clientHeight": 560,
+     "scrollHeight": 717,
+     "scrollTop": 0,
+     "paddingBottom": "32px",
+     "overflowY": "auto"
+    },
+    "footer": {
+     "rect": {
+      "x": 9,
+      "y": 775,
+      "w": 373,
+      "h": 61,
+      "right": 382,
+      "bottom": 836
+     },
+     "bg": "rgb(245, 245, 245)",
+     "borderTop": "1px",
+     "buttons": [
+      {
+       "id": "inventory-sku-btn-edit",
+       "text": "Sửa",
+       "rect": {
+        "x": 118.6,
+        "y": 786,
+        "w": 40,
+        "h": 40,
+        "right": 158.6,
+        "bottom": 826
+       },
+       "primary": false,
+       "variantClass": "bg-transparent border border-default cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none f"
+      },
+      {
+       "id": "inventory-sku-btn-status-toggle",
+       "text": "Đổi trạng thái SKU",
+       "rect": {
+        "x": 164.6,
+        "y": 786,
+        "w": 119.1,
+        "h": 40,
+        "right": 283.7,
+        "bottom": 826
+       },
+       "primary": false,
+       "variantClass": "bg-transparent border border-default cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none f"
+      },
+      {
+       "id": "inventory-sku-drawer-close",
+       "text": "Đóng (Esc)",
+       "rect": {
+        "x": 289.7,
+        "y": 786,
+        "w": 76.3,
+        "h": 40,
+        "right": 366,
+        "bottom": 826
+       },
+       "primary": false,
+       "variantClass": "bg-transparent border border-default cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none f"
+      }
+     ],
+     "gaps": [
+      6,
+      6
+     ]
+    },
+    "innerDrawerFooter": {
+     "id": null,
+     "cls": "",
+     "hasBg": false,
+     "hasBorderT": false
+    },
+    "hasFormActions": true,
+    "formActionsIds": [
+     null
+    ]
+   },
+   "fieldCount": 2,
+   "controlCount": 2,
+   "rawControls": [],
+   "groups": [
+    {
+     "id": "inventory-sku-drawer-uom-add-group",
+     "rect": {
+      "x": 33,
+      "y": 633.7,
+      "w": 325,
+      "h": 216,
+      "right": 358,
+      "bottom": 849.7
+     },
+     "controls": [
+      {
+       "id": "inventory-sku-drawer-input-uom-code",
+       "tag": "input",
+       "rect": {
+        "x": 33,
+        "y": 653.7,
+        "w": 325,
+        "h": 40,
+        "right": 358,
+        "bottom": 693.7
+       }
+      },
+      {
+       "id": "inventory-sku-drawer-input-uom-factor",
+       "tag": "input",
+       "rect": {
+        "x": 33,
+        "y": 741.7,
+        "w": 325,
+        "h": 40,
+        "right": 358,
+        "bottom": 781.7
+       }
+      }
+     ],
+     "buttons": [
+      {
+       "id": "inventory-sku-drawer-btn-add-uom",
+       "text": "Thêm đơn vị",
+       "rect": {
+        "x": 33,
+        "y": 809.7,
+        "w": 325,
+        "h": 40,
+        "right": 358,
+        "bottom": 849.7
+       }
+      }
+     ],
+     "topDelta": 156,
+     "heightDelta": 0,
+     "bottomDelta": 156,
+     "wrapped": true
+    }
+   ],
+   "rows": [
+    {
+     "top": 633.7,
+     "n": 1,
+     "ids": [
+      "inventory-sku-drawer-input-uom-code"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": []
+    },
+    {
+     "top": 721.7,
+     "n": 1,
+     "ids": [
+      "inventory-sku-drawer-input-uom-factor"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": []
+    }
+   ],
+   "fields": [
+    {
+     "id": "inventory-sku-drawer-input-uom-code",
+     "comp": "app-sharp-input",
+     "label": "Mã đơn vị",
+     "h": 40,
+     "rect": {
+      "x": 33,
+      "y": 653.7,
+      "w": 325,
+      "h": 40,
+      "right": 358,
+      "bottom": 693.7
+     },
+     "lbl": {
+      "x": 33,
+      "y": 633.7,
+      "w": 50.3,
+      "h": 16,
+      "right": 83.3,
+      "bottom": 649.7
+     },
+     "toggle": false,
+     "err": ""
+    },
+    {
+     "id": "inventory-sku-drawer-input-uom-factor",
+     "comp": "app-sharp-input",
+     "label": "Hệ số quy đổi",
+     "h": 40,
+     "rect": {
+      "x": 33,
+      "y": 741.7,
+      "w": 325,
+      "h": 40,
+      "right": 358,
+      "bottom": 781.7
+     },
+     "lbl": {
+      "x": 33,
+      "y": 721.7,
+      "w": 69.1,
+      "h": 16,
+      "right": 102.1,
+      "bottom": 737.7
+     },
+     "toggle": false,
+     "err": ""
+    }
+   ],
+   "scroll": {
+    "scrollMaxed": true,
+    "body": {
+     "scrollTop": 157,
+     "scrollHeight": 717,
+     "clientHeight": 560,
+     "rect": {
+      "x": 9,
+      "y": 215,
+      "w": 373,
+      "h": 560,
+      "right": 382,
+      "bottom": 775
+     }
+    },
+    "footer": {
+     "x": 9,
+     "y": 775,
+     "w": 373,
+     "h": 61,
+     "right": 382,
+     "bottom": 836
+    },
+    "last": {
+     "tag": "app-input-group",
+     "id": null,
+     "rect": {
+      "x": 33,
+      "y": 477,
+      "w": 325,
+      "h": 216,
+      "right": 358,
+      "bottom": 693
+     }
+    },
+    "clearance": 82
+   },
+   "extra": {
+    "innerWidth": 390,
+    "clientWidth": 390,
+    "scrollWidth": 390,
+    "bodyClientWidth": 390,
+    "panelRect": {
+     "x": 8,
+     "w": 374,
+     "right": 382,
+     "left": 8
+    },
+    "wrapperRect": {
+     "x": 8,
+     "w": 374,
+     "right": 382,
+     "cls": "fixed inset-0 overflow-hidden transition-opacity duration-200"
+    },
+    "panelCls": "bg-surface border-default border-s duration-300 ease-in-out flex flex-col max-w-2xl pb-[env(safe-area-inset-bottom)] rounded-container shadow-2xl transform transition-transform translate-x-0 w-screen",
+    "h1": [
+     {
+      "id": "inventory-sku-title",
+      "text": "HÀNG HÓA LƯU KHO"
+     }
+    ],
+    "rawList": [
+     {
+      "id": "inventory-sku-filter-q",
+      "tag": "input",
+      "type": "text",
+      "h": 40,
+      "cls": "h-10 sm:h-8 w-full px-2.5 py-1 text-xs bg-surface ",
+      "inShared": true
+     },
+     {
+      "id": "inventory-sku-filter-tracking_mode",
+      "tag": "select",
+      "type": null,
+      "h": 40,
+      "cls": "h-10 sm:h-8 w-full px-2 py-1 text-xs bg-surface bo",
+      "inShared": true
+     },
+     {
+      "id": "inventory-sku-filter-status",
+      "tag": "select",
+      "type": null,
+      "h": 40,
+      "cls": "h-10 sm:h-8 w-full px-2 py-1 text-xs bg-surface bo",
+      "inShared": true
+     },
+     {
+      "id": "inventory-sku-pagination-size",
+      "tag": "select",
+      "type": null,
+      "h": 40,
+      "cls": "min-h-10 min-w-10 border border-default bg-surface",
+      "inShared": false
+     },
+     {
+      "id": "inventory-sku-drawer-input-uom-code",
+      "tag": "input",
+      "type": "text",
+      "h": 40,
+      "cls": "h-10 sm:h-8 w-full px-2.5 py-1 text-xs bg-surface ",
+      "inShared": true
+     },
+     {
+      "id": "inventory-sku-drawer-input-uom-factor",
+      "tag": "input",
+      "type": "number",
+      "h": 40,
+      "cls": "h-10 sm:h-8 w-full px-2.5 py-1 text-xs bg-surface ",
+      "inShared": true
+     }
+    ],
+    "bodyText": "Menu\nHÀNG HÓA LƯU KHO\nĐặt lại\nLàm mới\nTìm kiếm\n\nChế độ truy xuất\nTất cả\nKhông truy xuất\nTheo lô & hạn sử dụng\nTheo số sê-ri\n\nTrạng thái\nTất cả\nĐang hoạt động\nNgừng hoạt động\n\nMÃ SKU\n\tTÊN\tĐƠN VỊ CƠ BẢN\tCHẾ ĐỘ TRUY XUẤT\tMÃ VẠCH\tNHÓM HÀNG\tTRẠNG THÁI\tTỒN TỐI THIỂU\tTỒN TỐI ĐA\tTỒN AN TOÀN\tTHAO TÁC\nQA-S22-"
+   },
+   "eval": {
+    "issues": [],
+    "pass": true
+   },
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "shot": null
+  },
+  "390x844|inv-sku-create": {
+   "key": "inv-sku-create",
+   "vp": "390x844",
+   "prepErr": null,
+   "panelFound": true,
+   "panel": {
+    "id": "inventory-sku-drawer-panel",
+    "rect": {
+     "x": 8,
+     "y": 150,
+     "w": 374,
+     "h": 686,
+     "right": 382,
+     "bottom": 836
+    },
+    "inViewport": true,
+    "overflowX": 0,
+    "body": {
+     "rect": {
+      "x": 9,
+      "y": 215,
+      "w": 373,
+      "h": 560,
+      "right": 382,
+      "bottom": 775
+     },
+     "clientHeight": 560,
+     "scrollHeight": 1062,
+     "scrollTop": 0,
+     "paddingBottom": "32px",
+     "overflowY": "auto"
+    },
+    "footer": {
+     "rect": {
+      "x": 9,
+      "y": 775,
+      "w": 373,
+      "h": 61,
+      "right": 382,
+      "bottom": 836
+     },
+     "bg": "rgb(245, 245, 245)",
+     "borderTop": "1px",
+     "buttons": [
+      {
+       "id": "inventory-sku-drawer-save",
+       "text": "Lưu",
+       "rect": {
+        "x": 243.7,
+        "y": 786,
+        "w": 40,
+        "h": 40,
+        "right": 283.7,
+        "bottom": 826
+       },
+       "primary": true,
+       "variantClass": "bg-accent border border-transparent cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none fo"
+      },
+      {
+       "id": "inventory-sku-drawer-close",
+       "text": "Đóng (Esc)",
+       "rect": {
+        "x": 289.7,
+        "y": 786,
+        "w": 76.3,
+        "h": 40,
+        "right": 366,
+        "bottom": 826
+       },
+       "primary": false,
+       "variantClass": "bg-transparent border border-default cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none f"
+      }
+     ],
+     "gaps": [
+      6
+     ]
+    },
+    "innerDrawerFooter": {
+     "id": null,
+     "cls": "",
+     "hasBg": false,
+     "hasBorderT": false
+    },
+    "hasFormActions": true,
+    "formActionsIds": [
+     null
+    ]
+   },
+   "fieldCount": 10,
+   "controlCount": 10,
+   "rawControls": [],
+   "groups": [],
+   "rows": [
+    {
+     "top": 239,
+     "n": 1,
+     "ids": [
+      "inventory-sku-drawer-input-code"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": []
+    },
+    {
+     "top": 327,
+     "n": 1,
+     "ids": [
+      "inventory-sku-drawer-input-name"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": []
+    },
+    {
+     "top": 415,
+     "n": 1,
+     "ids": [
+      "inventory-sku-drawer-input-name-en"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": []
+    },
+    {
+     "top": 503,
+     "n": 1,
+     "ids": [
+      "inventory-sku-drawer-input-barcode"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": []
+    },
+    {
+     "top": 591,
+     "n": 1,
+     "ids": [
+      "inventory-sku-drawer-input-category"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": []
+    },
+    {
+     "top": 679,
+     "n": 1,
+     "ids": [
+      "inventory-sku-drawer-input-tracking"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": []
+    },
+    {
+     "top": 767,
+     "n": 1,
+     "ids": [
+      "inventory-sku-drawer-input-min-qty"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": []
+    },
+    {
+     "top": 855,
+     "n": 1,
+     "ids": [
+      "inventory-sku-drawer-input-max-qty"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": []
+    },
+    {
+     "top": 943,
+     "n": 1,
+     "ids": [
+      "inventory-sku-drawer-input-safety-stock"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": []
+    },
+    {
+     "top": 1060,
+     "n": 1,
+     "ids": [
+      "inventory-sku-drawer-input-base-uom-code"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": []
+    }
+   ],
+   "fields": [
+    {
+     "id": "inventory-sku-drawer-input-code",
+     "comp": "app-sharp-input",
+     "label": "Mã SKU *",
+     "h": 40,
+     "rect": {
+      "x": 33,
+      "y": 259,
+      "w": 325,
+      "h": 40,
+      "right": 358,
+      "bottom": 299
+     },
+     "lbl": {
+      "x": 33,
+      "y": 239,
+      "w": 47.2,
+      "h": 16,
+      "right": 80.2,
+      "bottom": 255
+     },
+     "toggle": false,
+     "err": ""
+    },
+    {
+     "id": "inventory-sku-drawer-input-name",
+     "comp": "app-sharp-input",
+     "label": "Tên *",
+     "h": 40,
+     "rect": {
+      "x": 33,
+      "y": 347,
+      "w": 325,
+      "h": 40,
+      "right": 358,
+      "bottom": 387
+     },
+     "lbl": {
+      "x": 33,
+      "y": 327,
+      "w": 25.1,
+      "h": 16,
+      "right": 58.1,
+      "bottom": 343
+     },
+     "toggle": false,
+     "err": ""
+    },
+    {
+     "id": "inventory-sku-drawer-input-name-en",
+     "comp": "app-sharp-input",
+     "label": "Tên tiếng Anh",
+     "h": 40,
+     "rect": {
+      "x": 33,
+      "y": 435,
+      "w": 325,
+      "h": 40,
+      "right": 358,
+      "bottom": 475
+     },
+     "lbl": {
+      "x": 33,
+      "y": 415,
+      "w": 69.3,
+      "h": 16,
+      "right": 102.3,
+      "bottom": 431
+     },
+     "toggle": false,
+     "err": ""
+    },
+    {
+     "id": "inventory-sku-drawer-input-barcode",
+     "comp": "app-sharp-input",
+     "label": "Mã vạch",
+     "h": 40,
+     "rect": {
+      "x": 33,
+      "y": 523,
+      "w": 325,
+      "h": 40,
+      "right": 358,
+      "bottom": 563
+     },
+     "lbl": {
+      "x": 33,
+      "y": 503,
+      "w": 41.8,
+      "h": 16,
+      "right": 74.8,
+      "bottom": 519
+     },
+     "toggle": false,
+     "err": ""
+    },
+    {
+     "id": "inventory-sku-drawer-input-category",
+     "comp": "app-sharp-input",
+     "label": "Danh mục",
+     "h": 40,
+     "rect": {
+      "x": 33,
+      "y": 611,
+      "w": 325,
+      "h": 40,
+      "right": 358,
+      "bottom": 651
+     },
+     "lbl": {
+      "x": 33,
+      "y": 591,
+      "w": 50.8,
+      "h": 16,
+      "right": 83.8,
+      "bottom": 607
+     },
+     "toggle": false,
+     "err": ""
+    },
+    {
+     "id": "inventory-sku-drawer-input-tracking",
+     "comp": "app-sharp-select",
+     "label": "Chế độ theo dõi",
+     "h": 40,
+     "rect": {
+      "x": 33,
+      "y": 699,
+      "w": 325,
+      "h": 40,
+      "right": 358,
+      "bottom": 739
+     },
+     "lbl": {
+      "x": 33,
+      "y": 679,
+      "w": 80.3,
+      "h": 16,
+      "right": 113.3,
+      "bottom": 695
+     },
+     "toggle": false,
+     "err": ""
+    },
+    {
+     "id": "inventory-sku-drawer-input-min-qty",
+     "comp": "app-sharp-input",
+     "label": "Tồn tối thiểu",
+     "h": 40,
+     "rect": {
+      "x": 33,
+      "y": 787,
+      "w": 325,
+      "h": 40,
+      "right": 358,
+      "bottom": 827
+     },
+     "lbl": {
+      "x": 33,
+      "y": 767,
+      "w": 64,
+      "h": 16,
+      "right": 97,
+      "bottom": 783
+     },
+     "toggle": false,
+     "err": ""
+    },
+    {
+     "id": "inventory-sku-drawer-input-max-qty",
+     "comp": "app-sharp-input",
+     "label": "Tồn tối đa",
+     "h": 40,
+     "rect": {
+      "x": 33,
+      "y": 875,
+      "w": 325,
+      "h": 40,
+      "right": 358,
+      "bottom": 915
+     },
+     "lbl": {
+      "x": 33,
+      "y": 855,
+      "w": 51,
+      "h": 16,
+      "right": 84,
+      "bottom": 871
+     },
+     "toggle": false,
+     "err": ""
+    },
+    {
+     "id": "inventory-sku-drawer-input-safety-stock",
+     "comp": "app-sharp-input",
+     "label": "Tồn an toàn",
+     "h": 40,
+     "rect": {
+      "x": 33,
+      "y": 963,
+      "w": 325,
+      "h": 40,
+      "right": 358,
+      "bottom": 1003
+     },
+     "lbl": {
+      "x": 33,
+      "y": 943,
+      "w": 59.8,
+      "h": 16,
+      "right": 92.8,
+      "bottom": 959
+     },
+     "toggle": false,
+     "err": ""
+    },
+    {
+     "id": "inventory-sku-drawer-input-base-uom-code",
+     "comp": "app-sharp-input",
+     "label": "Đơn vị cơ bản *",
+     "h": 40,
+     "rect": {
+      "x": 40,
+      "y": 1080,
+      "w": 311,
+      "h": 40,
+      "right": 351,
+      "bottom": 1120
+     },
+     "lbl": {
+      "x": 40,
+      "y": 1060,
+      "w": 77.1,
+      "h": 16,
+      "right": 117.1,
+      "bottom": 1076
+     },
+     "toggle": false,
+     "err": ""
+    }
+   ],
+   "scroll": {
+    "scrollMaxed": true,
+    "body": {
+     "scrollTop": 502,
+     "scrollHeight": 1062,
+     "clientHeight": 560,
+     "rect": {
+      "x": 9,
+      "y": 215,
+      "w": 373,
+      "h": 560,
+      "right": 382,
+      "bottom": 775
+     }
+    },
+    "footer": {
+     "x": 9,
+     "y": 775,
+     "w": 373,
+     "h": 61,
+     "right": 382,
+     "bottom": 836
+    },
+    "last": {
+     "tag": "button",
+     "id": "inventory-sku-drawer-btn-add-uom-row",
+     "rect": {
+      "x": 40,
+      "y": 646,
+      "w": 86,
+      "h": 40,
+      "right": 126,
+      "bottom": 686
+     }
+    },
+    "clearance": 89
+   },
+   "extra": {
+    "innerWidth": 390,
+    "clientWidth": 390,
+    "scrollWidth": 390,
+    "bodyClientWidth": 390,
+    "panelRect": {
+     "x": 8,
+     "w": 374,
+     "right": 382,
+     "left": 8
+    },
+    "wrapperRect": {
+     "x": 8,
+     "w": 374,
+     "right": 382,
+     "cls": "fixed inset-0 overflow-hidden transition-opacity duration-200"
+    },
+    "panelCls": "bg-surface border-default border-s duration-300 ease-in-out flex flex-col max-w-2xl pb-[env(safe-area-inset-bottom)] rounded-container shadow-2xl transform transition-transform translate-x-0 w-screen",
+    "h1": [
+     {
+      "id": "inventory-sku-title",
+      "text": "HÀNG HÓA LƯU KHO"
+     }
+    ],
+    "rawList": [
+     {
+      "id": "inventory-sku-filter-q",
+      "tag": "input",
+      "type": "text",
+      "h": 40,
+      "cls": "h-10 sm:h-8 w-full px-2.5 py-1 text-xs bg-surface ",
+      "inShared": true
+     },
+     {
+      "id": "inventory-sku-filter-tracking_mode",
+      "tag": "select",
+      "type": null,
+      "h": 40,
+      "cls": "h-10 sm:h-8 w-full px-2 py-1 text-xs bg-surface bo",
+      "inShared": true
+     },
+     {
+      "id": "inventory-sku-filter-status",
+      "tag": "select",
+      "type": null,
+      "h": 40,
+      "cls": "h-10 sm:h-8 w-full px-2 py-1 text-xs bg-surface bo",
+      "inShared": true
+     },
+     {
+      "id": "inventory-sku-pagination-size",
+      "tag": "select",
+      "type": null,
+      "h": 40,
+      "cls": "min-h-10 min-w-10 border border-default bg-surface",
+      "inShared": false
+     },
+     {
+      "id": "inventory-sku-drawer-input-code",
+      "tag": "input",
+      "type": "text",
+      "h": 40,
+      "cls": "h-10 sm:h-8 w-full px-2.5 py-1 text-xs bg-surface ",
+      "inShared": true
+     },
+     {
+      "id": "inventory-sku-drawer-input-name",
+      "tag": "input",
+      "type": "text",
+      "h": 40,
+      "cls": "h-10 sm:h-8 w-full px-2.5 py-1 text-xs bg-surface ",
+      "inShared": true
+     },
+     {
+      "id": "inventory-sku-drawer-input-name-en",
+      "tag": "input",
+      "type": "text",
+      "h": 40,
+      "cls": "h-10 sm:h-8 w-full px-2.5 py-1 text-xs bg-surface ",
+      "inShared": true
+     },
+     {
+      "id": "inventory-sku-drawer-input-barcode",
+      "tag": "input",
+      "type": "text",
+      "h": 40,
+      "cls": "h-10 sm:h-8 w-full px-2.5 py-1 text-xs bg-surface ",
+      "inShared": true
+     },
+     {
+      "id": "inventory-sku-drawer-input-category",
+      "tag": "input",
+      "type": "text",
+      "h": 40,
+      "cls": "h-10 sm:h-8 w-full px-2.5 py-1 text-xs bg-surface ",
+      "inShared": true
+     },
+     {
+      "id": "inventory-sku-drawer-input-tracking",
+      "tag": "select",
+      "type": null,
+      "h": 40,
+      "cls": "h-10 sm:h-8 w-full px-2 py-1 text-xs bg-surface bo",
+      "inShared": true
+     },
+     {
+      "id": "inventory-sku-drawer-input-min-qty",
+      "tag": "input",
+      "type": "number",
+      "h": 40,
+      "cls": "h-10 sm:h-8 w-full px-2.5 py-1 text-xs bg-surface ",
+      "inShared": true
+     },
+     {
+      "id": "inventory-sku-drawer-input-max-qty",
+      "tag": "input",
+      "type": "number",
+      "h": 40,
+      "cls": "h-10 sm:h-8 w-full px-2.5 py-1 text-xs bg-surface ",
+      "inShared": true
+     },
+     {
+      "id": "inventory-sku-drawer-input-safety-stock",
+      "tag": "input",
+      "type": "number",
+      "h": 40,
+      "cls": "h-10 sm:h-8 w-full px-2.5 py-1 text-xs bg-surface ",
+      "inShared": true
+     },
+     {
+      "id": "inventory-sku-drawer-input-base-uom-code",
+      "tag": "input",
+      "type": "text",
+      "h": 40,
+      "cls": "h-10 sm:h-8 w-full px-2.5 py-1 text-xs bg-surface ",
+      "inShared": true
+     }
+    ],
+    "bodyText": "Menu\nHÀNG HÓA LƯU KHO\nĐặt lại\nLàm mới\nTìm kiếm\n\nChế độ truy xuất\nTất cả\nKhông truy xuất\nTheo lô & hạn sử dụng\nTheo số sê-ri\n\nTrạng thái\nTất cả\nĐang hoạt động\nNgừng hoạt động\n\nMÃ SKU\n\tTÊN\tĐƠN VỊ CƠ BẢN\tCHẾ ĐỘ TRUY XUẤT\tMÃ VẠCH\tNHÓM HÀNG\tTRẠNG THÁI\tTỒN TỐI THIỂU\tTỒN TỐI ĐA\tTỒN AN TOÀN\tTHAO TÁC\nQA-S22-"
+   },
+   "eval": {
+    "issues": [
+     "footer primary not last (inventory-sku-drawer-save,inventory-sku-drawer-close)"
+    ],
+    "pass": false
+   },
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "shot": null
+  },
+  "390x844|catalog-item-drawer": {
+   "key": "catalog-item-drawer",
+   "vp": "390x844",
+   "prepErr": null,
+   "panelFound": true,
+   "panel": {
+    "id": "catalog-admin-drawer-item",
+    "rect": {
+     "x": 8,
+     "y": 101,
+     "w": 374,
+     "h": 735,
+     "right": 382,
+     "bottom": 836
+    },
+    "inViewport": true,
+    "overflowX": 0,
+    "body": {
+     "rect": {
+      "x": 9,
+      "y": 166,
+      "w": 373,
+      "h": 609,
+      "right": 382,
+      "bottom": 775
+     },
+     "clientHeight": 609,
+     "scrollHeight": 665,
+     "scrollTop": 0,
+     "paddingBottom": "32px",
+     "overflowY": "auto"
+    },
+    "footer": {
+     "rect": {
+      "x": 9,
+      "y": 775,
+      "w": 373,
+      "h": 61,
+      "right": 382,
+      "bottom": 836
+     },
+     "bg": "rgb(245, 245, 245)",
+     "borderTop": "1px",
+     "buttons": [
+      {
+       "id": "catalog-item-drawer-btn-6",
+       "text": "Hủy bỏ",
+       "rect": {
+        "x": 265.7,
+        "y": 786,
+        "w": 54.3,
+        "h": 40,
+        "right": 320,
+        "bottom": 826
+       },
+       "primary": false,
+       "variantClass": "bg-surface-muted border border-default cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none"
+      },
+      {
+       "id": "catalog-item-drawer-btn-7",
+       "text": "Lưu",
+       "rect": {
+        "x": 326,
+        "y": 786,
+        "w": 40,
+        "h": 40,
+        "right": 366,
+        "bottom": 826
+       },
+       "primary": true,
+       "variantClass": "bg-accent border border-transparent cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none fo"
+      }
+     ],
+     "gaps": [
+      6
+     ]
+    },
+    "innerDrawerFooter": {
+     "id": null,
+     "cls": "",
+     "hasBg": false,
+     "hasBorderT": false
+    },
+    "hasFormActions": true,
+    "formActionsIds": [
+     null
+    ]
+   },
+   "fieldCount": 6,
+   "controlCount": 6,
+   "rawControls": [],
+   "groups": [],
+   "rows": [
+    {
+     "top": 246.3,
+     "n": 1,
+     "ids": [
+      "catalog-item-drawer-inp-1"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": []
+    },
+    {
+     "top": 334.3,
+     "n": 1,
+     "ids": [
+      "catalog-item-drawer-inp-2"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": []
+    },
+    {
+     "top": 422.3,
+     "n": 1,
+     "ids": [
+      "catalog-item-drawer-inp-3"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": []
+    },
+    {
+     "top": 510.3,
+     "n": 1,
+     "ids": [
+      "catalog-item-drawer-inp-4"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": []
+    },
+    {
+     "top": 598.3,
+     "n": 1,
+     "ids": [
+      "catalog-item-drawer-sel-1"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": []
+    },
+    {
+     "top": 692.3,
+     "n": 1,
+     "ids": [
+      "catalog-item-drawer-txt-1"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": []
+    }
+   ],
+   "fields": [
+    {
+     "id": "catalog-item-drawer-inp-1",
+     "comp": "app-sharp-input",
+     "label": "Mã *",
+     "h": 40,
+     "rect": {
+      "x": 25,
+      "y": 266.3,
+      "w": 341,
+      "h": 40,
+      "right": 366,
+      "bottom": 306.3
+     },
+     "lbl": {
+      "x": 25,
+      "y": 246.3,
+      "w": 23.7,
+      "h": 16,
+      "right": 48.7,
+      "bottom": 262.3
+     },
+     "toggle": false,
+     "err": ""
+    },
+    {
+     "id": "catalog-item-drawer-inp-2",
+     "comp": "app-sharp-input",
+     "label": "Tên *",
+     "h": 40,
+     "rect": {
+      "x": 25,
+      "y": 354.3,
+      "w": 341,
+      "h": 40,
+      "right": 366,
+      "bottom": 394.3
+     },
+     "lbl": {
+      "x": 25,
+      "y": 334.3,
+      "w": 25.1,
+      "h": 16,
+      "right": 50.1,
+      "bottom": 350.3
+     },
+     "toggle": false,
+     "err": ""
+    },
+    {
+     "id": "catalog-item-drawer-inp-3",
+     "comp": "app-sharp-input",
+     "label": "Tên tiếng Anh",
+     "h": 40,
+     "rect": {
+      "x": 25,
+      "y": 442.3,
+      "w": 341,
+      "h": 40,
+      "right": 366,
+      "bottom": 482.3
+     },
+     "lbl": {
+      "x": 25,
+      "y": 422.3,
+      "w": 69.3,
+      "h": 16,
+      "right": 94.3,
+      "bottom": 438.3
+     },
+     "toggle": false,
+     "err": ""
+    },
+    {
+     "id": "catalog-item-drawer-inp-4",
+     "comp": "app-sharp-input",
+     "label": "Thứ tự",
+     "h": 40,
+     "rect": {
+      "x": 25,
+      "y": 530.3,
+      "w": 341,
+      "h": 40,
+      "right": 366,
+      "bottom": 570.3
+     },
+     "lbl": {
+      "x": 25,
+      "y": 510.3,
+      "w": 33.2,
+      "h": 16,
+      "right": 58.2,
+      "bottom": 526.3
+     },
+     "toggle": false,
+     "err": ""
+    },
+    {
+     "id": "catalog-item-drawer-sel-1",
+     "comp": "app-sharp-select",
+     "label": "Trạng thái",
+     "h": 40,
+     "rect": {
+      "x": 25,
+      "y": 618.3,
+      "w": 341,
+      "h": 40,
+      "right": 366,
+      "bottom": 658.3
+     },
+     "lbl": {
+      "x": 25,
+      "y": 598.3,
+      "w": 50.1,
+      "h": 16,
+      "right": 75.1,
+      "bottom": 614.3
+     },
+     "toggle": false,
+     "err": ""
+    },
+    {
+     "id": "catalog-item-drawer-txt-1",
+     "comp": "app-sharp-textarea",
+     "label": "Mô tả",
+     "h": 62,
+     "rect": {
+      "x": 25,
+      "y": 712.3,
+      "w": 341,
+      "h": 62,
+      "right": 366,
+      "bottom": 774.3
+     },
+     "lbl": {
+      "x": 25,
+      "y": 692.3,
+      "w": 29.5,
+      "h": 16,
+      "right": 54.5,
+      "bottom": 708.3
+     },
+     "toggle": false,
+     "err": ""
+    }
+   ],
+   "scroll": {
+    "scrollMaxed": true,
+    "body": {
+     "scrollTop": 56,
+     "scrollHeight": 665,
+     "clientHeight": 609,
+     "rect": {
+      "x": 9,
+      "y": 166,
+      "w": 373,
+      "h": 609,
+      "right": 382,
+      "bottom": 775
+     }
+    },
+    "footer": {
+     "x": 9,
+     "y": 775,
+     "w": 373,
+     "h": 61,
+     "right": 382,
+     "bottom": 836
+    },
+    "last": {
+     "tag": "app-sharp-textarea",
+     "id": null,
+     "rect": {
+      "x": 25,
+      "y": 636,
+      "w": 341,
+      "h": 107,
+      "right": 366,
+      "bottom": 743
+     }
+    },
+    "clearance": 32
+   },
+   "extra": {
+    "innerWidth": 390,
+    "clientWidth": 390,
+    "scrollWidth": 390,
+    "bodyClientWidth": 390,
+    "panelRect": {
+     "x": 8,
+     "w": 374,
+     "right": 382,
+     "left": 8
+    },
+    "wrapperRect": {
+     "x": 8,
+     "w": 374,
+     "right": 382,
+     "cls": "fixed inset-0 overflow-hidden transition-opacity duration-200"
+    },
+    "panelCls": "bg-surface border-default border-s duration-300 ease-in-out flex flex-col max-w-3xl pb-[env(safe-area-inset-bottom)] rounded-container shadow-2xl transform transition-transform translate-x-0 w-screen",
+    "h1": [
+     {
+      "id": "catalog-admin-title",
+      "text": "DANH MỤC"
+     }
+    ],
+    "rawList": [
+     {
+      "id": "catalog-admin-type-search",
+      "tag": "input",
+      "type": "text",
+      "h": 40,
+      "cls": "h-10 sm:h-8 w-full px-2.5 py-1 text-xs bg-surface ",
+      "inShared": true
+     },
+     {
+      "id": "catalog-admin-search",
+      "tag": "input",
+      "type": "text",
+      "h": 40,
+      "cls": "h-10 sm:h-8 w-full px-2.5 py-1 text-xs bg-surface ",
+      "inShared": true
+     },
+     {
+      "id": "catalog-admin-filter-status",
+      "tag": "select",
+      "type": null,
+      "h": 40,
+      "cls": "h-10 sm:h-8 w-full px-2 py-1 text-xs bg-surface bo",
+      "inShared": true
+     },
+     {
+      "id": "catalog-admin-filter-as-of",
+      "tag": "input",
+      "type": "text",
+      "h": 40,
+      "cls": "h-10 sm:h-8 w-full min-w-0 border border-default b",
+      "inShared": true
+     },
+     {
+      "id": "catalog-admin-filter-relation",
+      "tag": "select",
+      "type": null,
+      "h": 40,
+      "cls": "h-10 sm:h-8 w-full px-2 py-1 text-xs bg-surface bo",
+      "inShared": true
+     },
+     {
+      "id": "catalog-item-drawer-inp-1",
+      "tag": "input",
+      "type": "text",
+      "h": 40,
+      "cls": "h-10 sm:h-8 w-full px-2.5 py-1 text-xs bg-surface ",
+      "inShared": true
+     },
+     {
+      "id": "catalog-item-drawer-inp-2",
+      "tag": "input",
+      "type": "text",
+      "h": 40,
+      "cls": "h-10 sm:h-8 w-full px-2.5 py-1 text-xs bg-surface ",
+      "inShared": true
+     },
+     {
+      "id": "catalog-item-drawer-inp-3",
+      "tag": "input",
+      "type": "text",
+      "h": 40,
+      "cls": "h-10 sm:h-8 w-full px-2.5 py-1 text-xs bg-surface ",
+      "inShared": true
+     },
+     {
+      "id": "catalog-item-drawer-inp-4",
+      "tag": "input",
+      "type": "number",
+      "h": 40,
+      "cls": "h-10 sm:h-8 w-full px-2.5 py-1 text-xs bg-surface ",
+      "inShared": true
+     },
+     {
+      "id": "catalog-item-drawer-sel-1",
+      "tag": "select",
+      "type": null,
+      "h": 40,
+      "cls": "h-10 sm:h-8 w-full px-2 py-1 text-xs bg-surface bo",
+      "inShared": true
+     },
+     {
+      "id": "catalog-item-drawer-txt-1",
+      "tag": "textarea",
+      "type": null,
+      "h": 62,
+      "cls": "min-h-10 w-full px-2.5 py-1.5 text-xs bg-surface b",
+      "inShared": true
+     }
+    ],
+    "bodyText": "DANH MỤC\nNhập / Xuất danh mục\n+ Thêm loại\n+ Thêm bản ghi\nLOẠI DANH MỤC\nTìm kiếm\nXã/Phường\nCOMMUNE\nTREE\nHỆ THỐNG\nQuận/Huyện\nDISTRICT\nTREE\nHỆ THỐNG\nNgành\nINDUSTRY\nDAG\nHỆ THỐNG\nNghề\nJOB\nDAG\nHỆ THỐNG\nNHẬP TỰ DO\nTỉnh/Thành phố\nPROVINCE\nTREE\nHỆ THỐNG\nQA_S22_TYPE_NAME\nQA_S22_TYPE\nFLAT\nNHẬP TỰ DO\nBẢN GHI\n· "
+   },
+   "eval": {
+    "issues": [],
+    "pass": true
+   },
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "shot": null
+  },
+  "390x844|inv-stocktake-drawer-geom": {
+   "key": "inv-stocktake-drawer-geom",
+   "vp": "390x844",
+   "prepErr": null,
+   "panelFound": true,
+   "panel": {
+    "id": "inventory-stocktake-drawer-panel",
+    "rect": {
+     "x": -8,
+     "y": 150,
+     "w": 390,
+     "h": 686,
+     "right": 382,
+     "bottom": 836
+    },
+    "inViewport": false,
+    "overflowX": 0,
+    "body": {
+     "rect": {
+      "x": -7,
+      "y": 215,
+      "w": 389,
+      "h": 560,
+      "right": 382,
+      "bottom": 775
+     },
+     "clientHeight": 560,
+     "scrollHeight": 560,
+     "scrollTop": 0,
+     "paddingBottom": "32px",
+     "overflowY": "auto"
+    },
+    "footer": {
+     "rect": {
+      "x": -7,
+      "y": 775,
+      "w": 389,
+      "h": 61,
+      "right": 382,
+      "bottom": 836
+     },
+     "bg": "rgb(245, 245, 245)",
+     "borderTop": "1px",
+     "buttons": [
+      {
+       "id": "inventory-stocktake-drawer-close",
+       "text": "Đóng (Esc)",
+       "rect": {
+        "x": 289.7,
+        "y": 786,
+        "w": 76.3,
+        "h": 40,
+        "right": 366,
+        "bottom": 826
+       },
+       "primary": false,
+       "variantClass": "bg-transparent border border-default cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none f"
+      }
+     ],
+     "gaps": []
+    },
+    "innerDrawerFooter": {
+     "id": null,
+     "cls": "",
+     "hasBg": false,
+     "hasBorderT": false
+    },
+    "hasFormActions": true,
+    "formActionsIds": [
+     null
+    ]
+   },
+   "fieldCount": 1,
+   "controlCount": 1,
+   "rawControls": [],
+   "groups": [],
+   "rows": [
+    {
+     "top": 393,
+     "n": 1,
+     "ids": [
+      "inventory-stocktake-toggle-threshold-check"
+     ],
+     "labelTopSpread": 0,
+     "controlTopSpread": 0,
+     "controlHeightSpread": 0,
+     "gaps": []
+    }
+   ],
+   "fields": [
+    {
+     "id": "inventory-stocktake-toggle-threshold-check",
+     "comp": "app-sharp-toggle",
+     "label": "Kiểm ngưỡng chênh lệch",
+     "h": 40,
+     "rect": {
+      "x": 24,
+      "y": 413,
+      "w": 40,
+      "h": 40,
+      "right": 64,
+      "bottom": 453
+     },
+     "lbl": {
+      "x": 24,
+      "y": 393,
+      "w": 124.5,
+      "h": 16,
+      "right": 148.5,
+      "bottom": 409
+     },
+     "toggle": true,
+     "err": ""
+    }
+   ],
+   "scroll": {
+    "scrollMaxed": true,
+    "body": {
+     "scrollTop": 0,
+     "scrollHeight": 560,
+     "clientHeight": 560,
+     "rect": {
+      "x": -7,
+      "y": 215,
+      "w": 389,
+      "h": 560,
+      "right": 382,
+      "bottom": 775
+     }
+    },
+    "footer": {
+     "x": -7,
+     "y": 775,
+     "w": 389,
+     "h": 61,
+     "right": 382,
+     "bottom": 836
+    },
+    "last": {
+     "tag": "button",
+     "id": "inventory-stocktake-btn-approve",
+     "rect": {
+      "x": 17,
+      "y": 637,
+      "w": 96,
+      "h": 40,
+      "right": 113,
+      "bottom": 677
+     }
+    },
+    "clearance": 98
+   },
+   "extra": {
+    "innerWidth": 390,
+    "clientWidth": 390,
+    "scrollWidth": 390,
+    "bodyClientWidth": 390,
+    "panelRect": {
+     "x": -8,
+     "w": 390,
+     "right": 382,
+     "left": -8
+    },
+    "wrapperRect": {
+     "x": 8,
+     "w": 374,
+     "right": 382,
+     "cls": "fixed inset-0 overflow-hidden transition-opacity duration-200"
+    },
+    "panelCls": "bg-surface border-default border-s duration-300 ease-in-out flex flex-col max-w-2xl pb-[env(safe-area-inset-bottom)] rounded-container shadow-2xl transform transition-transform translate-x-0 w-screen",
+    "h1": [
+     {
+      "id": "inventory-stocktake-title",
+      "text": "KIỂM KÊ"
+     }
+    ],
+    "rawList": [
+     {
+      "id": "inventory-stocktake-warehouse-picker",
+      "tag": "select",
+      "type": null,
+      "h": 40,
+      "cls": "h-10 sm:h-8 w-full px-2 py-1 text-xs bg-surface bo",
+      "inShared": true
+     },
+     {
+      "id": "inventory-stocktake-filter-status",
+      "tag": "select",
+      "type": null,
+      "h": 40,
+      "cls": "h-10 sm:h-8 w-full px-2 py-1 text-xs bg-surface bo",
+      "inShared": true
+     },
+     {
+      "id": "inventory-stocktake-pagination-size",
+      "tag": "select",
+      "type": null,
+      "h": 40,
+      "cls": "min-h-10 min-w-10 border border-default bg-surface",
+      "inShared": false
+     }
+    ],
+    "bodyText": "Menu\nKho\nTất cả\nQA-S22-WH - Kho QA S22\nQA4-RT1-PROBE-X - Probe\nQA4-RT1-STK - Kho QA4 RT1 Stocktake\nQA4-RT1-STK-74WB6 - Kho QA4 RT1 Stocktake 74WB6\nQA4-RT1-STK-76POK - Kho QA4 RT1 Stocktake 76POK\nQA4-RT1-STK-80Y4V - Kho QA4 RT1 Stocktake 80Y4V\nQA4-RT1-W8U48 - Kho QA4 RT1 Warehouse\nQA4-RT1-WKLSW - Kho"
+   },
+   "eval": {
+    "issues": [
+     "panel outside viewport"
+    ],
+    "pass": false
+   },
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "shot": null
+  },
+  "390x844|catalog-api-drawer-geom": {
+   "key": "catalog-api-drawer-geom",
+   "vp": "390x844",
+   "prepErr": null,
+   "panelFound": true,
+   "panel": {
+    "id": "catalog-admin-drawer-api",
+    "rect": {
+     "x": -8,
+     "y": 101,
+     "w": 390,
+     "h": 735,
+     "right": 382,
+     "bottom": 836
+    },
+    "inViewport": false,
+    "overflowX": 0,
+    "body": {
+     "rect": {
+      "x": -7,
+      "y": 166,
+      "w": 389,
+      "h": 670,
+      "right": 382,
+      "bottom": 836
+     },
+     "clientHeight": 670,
+     "scrollHeight": 1304,
+     "scrollTop": 0,
+     "paddingBottom": "32px",
+     "overflowY": "auto"
+    },
+    "footer": null,
+    "innerDrawerFooter": null,
+    "hasFormActions": false,
+    "formActionsIds": []
+   },
+   "fieldCount": 0,
+   "controlCount": 0,
+   "rawControls": [],
+   "groups": [
+    {
+     "id": "catalog-api-drawer-options-group",
+     "rect": {
+      "x": 18,
+      "y": 275,
+      "w": 339,
+      "h": 73.3,
+      "right": 357,
+      "bottom": 348.3
+     },
+     "controls": [],
+     "buttons": [
+      {
+       "id": "catalog-api-drawer-btn-copy-options",
+       "text": "Sao chép",
+       "rect": {
+        "x": 18,
+        "y": 308.3,
+        "w": 339,
+        "h": 40,
+        "right": 357,
+        "bottom": 348.3
+       }
+      }
+     ],
+     "topDelta": null,
+     "heightDelta": null,
+     "bottomDelta": null,
+     "wrapped": false
+    },
+    {
+     "id": "catalog-api-drawer-sample-group",
+     "rect": {
+      "x": 18,
+      "y": 373.6,
+      "w": 339,
+      "h": 366.5,
+      "right": 357,
+      "bottom": 740.2
+     },
+     "controls": [],
+     "buttons": [
+      {
+       "id": "catalog-api-drawer-btn-copy-sample",
+       "text": "Sao chép",
+       "rect": {
+        "x": 18,
+        "y": 700.2,
+        "w": 339,
+        "h": 40,
+        "right": 357,
+        "bottom": 740.2
+       }
+      }
+     ],
+     "topDelta": null,
+     "heightDelta": null,
+     "bottomDelta": null,
+     "wrapped": false
+    },
+    {
+     "id": "catalog-api-drawer-inline-group",
+     "rect": {
+      "x": 18,
+      "y": 812.8,
+      "w": 339,
+      "h": 86.7,
+      "right": 357,
+      "bottom": 899.5
+     },
+     "controls": [],
+     "buttons": [
+      {
+       "id": "catalog-api-drawer-btn-copy-inline",
+       "text": "Sao chép",
+       "rect": {
+        "x": 18,
+        "y": 859.5,
+        "w": 339,
+        "h": 40,
+        "right": 357,
+        "bottom": 899.5
+       }
+      }
+     ],
+     "topDelta": null,
+     "heightDelta": null,
+     "bottomDelta": null,
+     "wrapped": false
+    },
+    {
+     "id": "catalog-api-drawer-resolve-group",
+     "rect": {
+      "x": 18,
+      "y": 991.5,
+      "w": 339,
+      "h": 86.7,
+      "right": 357,
+      "bottom": 1078.1
+     },
+     "controls": [],
+     "buttons": [
+      {
+       "id": "catalog-api-drawer-btn-copy-resolve",
+       "text": "Sao chép",
+       "rect": {
+        "x": 18,
+        "y": 1038.1,
+        "w": 339,
+        "h": 40,
+        "right": 357,
+        "bottom": 1078.1
+       }
+      }
+     ],
+     "topDelta": null,
+     "heightDelta": null,
+     "bottomDelta": null,
+     "wrapped": false
+    },
+    {
+     "id": "catalog-api-drawer-path-group",
+     "rect": {
+      "x": 18,
+      "y": 1150.8,
+      "w": 339,
+      "h": 73.3,
+      "right": 357,
+      "bottom": 1224.1
+     },
+     "controls": [],
+     "buttons": [
+      {
+       "id": "catalog-api-drawer-btn-copy-path",
+       "text": "Sao chép",
+       "rect": {
+        "x": 18,
+        "y": 1184.1,
+        "w": 339,
+        "h": 40,
+        "right": 357,
+        "bottom": 1224.1
+       }
+      }
+     ],
+     "topDelta": null,
+     "heightDelta": null,
+     "bottomDelta": null,
+     "wrapped": false
+    },
+    {
+     "id": "catalog-api-drawer-value-group",
+     "rect": {
+      "x": 18,
+      "y": 1356.1,
+      "w": 339,
+      "h": 73.3,
+      "right": 357,
+      "bottom": 1429.4
+     },
+     "controls": [],
+     "buttons": [
+      {
+       "id": "catalog-api-drawer-btn-copy-value",
+       "text": "Sao chép",
+       "rect": {
+        "x": 18,
+        "y": 1389.4,
+        "w": 339,
+        "h": 40,
+        "right": 357,
+        "bottom": 1429.4
+       }
+      }
+     ],
+     "topDelta": null,
+     "heightDelta": null,
+     "bottomDelta": null,
+     "wrapped": false
+    }
+   ],
+   "rows": [],
+   "fields": [],
+   "scroll": {
+    "scrollMaxed": true,
+    "body": {
+     "scrollTop": 634,
+     "scrollHeight": 1304,
+     "clientHeight": 670,
+     "rect": {
+      "x": -7,
+      "y": 166,
+      "w": 389,
+      "h": 670,
+      "right": 382,
+      "bottom": 836
+     }
+    },
+    "footer": null,
+    "last": {
+     "tag": "button",
+     "id": "catalog-api-drawer-btn-copy-value",
+     "rect": {
+      "x": 18,
+      "y": 755,
+      "w": 339,
+      "h": 40,
+      "right": 357,
+      "bottom": 795
+     }
+    },
+    "clearance": null
+   },
+   "extra": {
+    "innerWidth": 390,
+    "clientWidth": 390,
+    "scrollWidth": 390,
+    "bodyClientWidth": 390,
+    "panelRect": {
+     "x": -8,
+     "w": 390,
+     "right": 382,
+     "left": -8
+    },
+    "wrapperRect": {
+     "x": 8,
+     "w": 374,
+     "right": 382,
+     "cls": "fixed inset-0 overflow-hidden transition-opacity duration-200"
+    },
+    "panelCls": "bg-surface border-default border-s duration-300 ease-in-out flex flex-col max-w-xl pb-[env(safe-area-inset-bottom)] rounded-container shadow-2xl transform transition-transform translate-x-0 w-screen",
+    "h1": [
+     {
+      "id": "catalog-admin-title",
+      "text": "DANH MỤC"
+     }
+    ],
+    "rawList": [
+     {
+      "id": "catalog-admin-type-search",
+      "tag": "input",
+      "type": "text",
+      "h": 40,
+      "cls": "h-10 sm:h-8 w-full px-2.5 py-1 text-xs bg-surface ",
+      "inShared": true
+     },
+     {
+      "id": "catalog-admin-search",
+      "tag": "input",
+      "type": "text",
+      "h": 40,
+      "cls": "h-10 sm:h-8 w-full px-2.5 py-1 text-xs bg-surface ",
+      "inShared": true
+     },
+     {
+      "id": "catalog-admin-filter-status",
+      "tag": "select",
+      "type": null,
+      "h": 40,
+      "cls": "h-10 sm:h-8 w-full px-2 py-1 text-xs bg-surface bo",
+      "inShared": true
+     },
+     {
+      "id": "catalog-admin-filter-as-of",
+      "tag": "input",
+      "type": "text",
+      "h": 40,
+      "cls": "h-10 sm:h-8 w-full min-w-0 border border-default b",
+      "inShared": true
+     },
+     {
+      "id": "catalog-admin-filter-relation",
+      "tag": "select",
+      "type": null,
+      "h": 40,
+      "cls": "h-10 sm:h-8 w-full px-2 py-1 text-xs bg-surface bo",
+      "inShared": true
+     }
+    ],
+    "bodyText": "DANH MỤC\nNhập / Xuất danh mục\n+ Thêm loại\n+ Thêm bản ghi\nLOẠI DANH MỤC\nTìm kiếm\nXã/Phường\nCOMMUNE\nTREE\nHỆ THỐNG\nQuận/Huyện\nDISTRICT\nTREE\nHỆ THỐNG\nNgành\nINDUSTRY\nDAG\nHỆ THỐNG\nNghề\nJOB\nDAG\nHỆ THỐNG\nNHẬP TỰ DO\nTỉnh/Thành phố\nPROVINCE\nTREE\nHỆ THỐNG\nQA_S22_TYPE_NAME\nQA_S22_TYPE\nFLAT\nNHẬP TỰ DO\nBẢN GHI\n· "
+   },
+   "eval": {
+    "issues": [
+     "panel outside viewport"
+    ],
+    "pass": false
+   },
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "shot": null
+  }
+ },
+ "summary": {
+  "total": 20,
+  "pass": 7,
+  "fail": [
+   {
+    "k": "1440x1000|attendance-request-drawer",
+    "issues": [
+     "footer btn attendance-screen-footer-btn-1 h=40!=32±1",
+     "footer btn attendance-screen-footer-btn-2 h=40!=32±1"
+    ],
+    "prepErr": null
+   },
+   {
+    "k": "1440x1000|inv-warehouse-create",
+    "issues": [
+     "label-control delta inventory-warehouse-drawer-input-allow-negative=24 (expect ~20)",
+     "label-control delta inventory-warehouse-drawer-input-require-qc=24 (expect ~20)",
+     "input-group inventory-warehouse-map-search-group heightDelta=8",
+     "input-group inventory-warehouse-map-search-group btn inventory-warehouse-map-btn-search h=40!=32±1",
+     "footer btn inventory-warehouse-drawer-save h=40!=32±1",
+     "footer btn inventory-warehouse-drawer-close h=40!=32±1",
+     "footer primary not last (inventory-warehouse-drawer-save,inventory-warehouse-drawer-close)"
+    ],
+    "prepErr": null
+   },
+   {
+    "k": "1440x1000|inv-sku-detail",
+    "issues": [
+     "input-group inventory-sku-drawer-uom-add-group heightDelta=8",
+     "input-group inventory-sku-drawer-uom-add-group btn inventory-sku-drawer-btn-add-uom h=40!=32±1",
+     "footer btn inventory-sku-btn-edit h=40!=32±1",
+     "footer btn inventory-sku-btn-status-toggle h=40!=32±1",
+     "footer btn inventory-sku-drawer-close h=40!=32±1"
+    ],
+    "prepErr": null
+   },
+   {
+    "k": "1440x1000|inv-sku-create",
+    "issues": [
+     "footer btn inventory-sku-drawer-save h=40!=32±1",
+     "footer btn inventory-sku-drawer-close h=40!=32±1",
+     "footer primary not last (inventory-sku-drawer-save,inventory-sku-drawer-close)"
+    ],
+    "prepErr": null
+   },
+   {
+    "k": "1440x1000|inv-location-drawer",
+    "issues": [
+     "footer btn inventory-location-cancel h=40!=32±1",
+     "footer btn inventory-location-save h=40!=32±1"
+    ],
+    "prepErr": null
+   },
+   {
+    "k": "1440x1000|catalog-item-drawer",
+    "issues": [
+     "footer btn catalog-item-drawer-btn-6 h=40!=32±1",
+     "footer btn catalog-item-drawer-btn-7 h=40!=32±1"
+    ],
+    "prepErr": null
+   },
+   {
+    "k": "1440x1000|workflow-builder",
+    "issues": [
+     "input-group workflow-screen-node-id-group heightDelta=8",
+     "input-group workflow-screen-node-id-group btn workflow-screen-btn-20 h=40!=32±1"
+    ],
+    "prepErr": null
+   },
+   {
+    "k": "840x700|attendance-request-drawer",
+    "issues": [
+     "footer btn attendance-screen-footer-btn-1 h=40!=32±1",
+     "footer btn attendance-screen-footer-btn-2 h=40!=32±1"
+    ],
+    "prepErr": null
+   },
+   {
+    "k": "840x700|inv-warehouse-create",
+    "issues": [
+     "label-control delta inventory-warehouse-drawer-input-allow-negative=24 (expect ~20)",
+     "label-control delta inventory-warehouse-drawer-input-require-qc=24 (expect ~20)",
+     "input-group inventory-warehouse-map-search-group heightDelta=8",
+     "input-group inventory-warehouse-map-search-group btn inventory-warehouse-map-btn-search h=40!=32±1",
+     "footer btn inventory-warehouse-drawer-save h=40!=32±1",
+     "footer btn inventory-warehouse-drawer-close h=40!=32±1",
+     "footer primary not last (inventory-warehouse-drawer-save,inventory-warehouse-drawer-close)"
+    ],
+    "prepErr": null
+   },
+   {
+    "k": "390x844|inv-warehouse-create",
+    "issues": [
+     "footer primary not last (inventory-warehouse-drawer-save,inventory-warehouse-drawer-close)"
+    ],
+    "prepErr": null
+   },
+   {
+    "k": "390x844|inv-sku-create",
+    "issues": [
+     "footer primary not last (inventory-sku-drawer-save,inventory-sku-drawer-close)"
+    ],
+    "prepErr": null
+   },
+   {
+    "k": "390x844|inv-stocktake-drawer-geom",
+    "issues": [
+     "panel outside viewport"
+    ],
+    "prepErr": null
+   },
+   {
+    "k": "390x844|catalog-api-drawer-geom",
+    "issues": [
+     "panel outside viewport"
+    ],
+    "prepErr": null
+   }
+  ]
+ }
+}

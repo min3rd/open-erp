@@ -32,26 +32,28 @@
     </div>
   </div>
 
-  <div drawer-footer class="flex items-center gap-2">
-    <app-sharp-button
-      buttonId="inventory-bin-freeze-btn-confirm"
-      size="sm"
-      shape="sharp"
-      variant="primary"
-      [disabled]="busy()"
-      (clicked)="submit()"
-    >
-      {{ 'COMMON_CONFIRM' | translate }}
-    </app-sharp-button>
-    <app-sharp-button
-      buttonId="inventory-bin-freeze-btn-cancel"
-      size="sm"
-      shape="sharp"
-      variant="outline"
-      [disabled]="busy()"
-      (clicked)="close.emit()"
-    >
-      {{ 'COMMON_CANCEL' | translate }}
-    </app-sharp-button>
+  <div drawer-footer>
+    <app-form-actions actionsId="inventory-bin-freeze-drawer-actions">
+      <app-sharp-button
+        buttonId="inventory-bin-freeze-btn-cancel"
+        size="sm"
+        shape="sharp"
+        variant="outline"
+        [disabled]="busy()"
+        (clicked)="close.emit()"
+      >
+        {{ 'COMMON_CANCEL' | translate }}
+      </app-sharp-button>
+      <app-sharp-button
+        buttonId="inventory-bin-freeze-btn-confirm"
+        size="sm"
+        shape="sharp"
+        variant="primary"
+        [disabled]="busy()"
+        (clicked)="submit()"
+      >
+        {{ 'COMMON_CONFIRM' | translate }}
+      </app-sharp-button>
+    </app-form-actions>
   </div>
 </app-drawer>

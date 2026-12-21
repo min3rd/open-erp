@@ -1,0 +1,31 @@
+{
+ "at": "2026-12-21T15:16:23.027Z",
+ "shots": [
+  "evidence/followup4d-2026-12-21/f06-bug-verify/1440x1000/801-V2-warehouses-create-visible.png",
+  "evidence/followup4d-2026-12-21/f06-bug-verify/1440x1000/801-V2-receipts-create-hidden.png",
+  "evidence/followup4d-2026-12-21/f06-bug-verify/1440x1000/801-V1-warehouses-create-hidden.png",
+  "evidence/followup4d-2026-12-21/f06-bug-verify/1440x1000/801-V1-reports-export-visible.png"
+ ],
+ "states": {
+  "V2|warehouses": {
+   "btn": "inventory-warehouse-btn-create",
+   "visible": true,
+   "countInDom": 1
+  },
+  "V2|receipts": {
+   "btn": "inventory-receipt-btn-create",
+   "visible": false,
+   "countInDom": 0
+  },
+  "V1|warehouses": {
+   "btn": "inventory-warehouse-btn-create",
+   "visible": false,
+   "countInDom": 0
+  },
+  "V1|reports": {
+   "btn": "inventory-report-btn-export",
+   "visible": true,
+   "countInDom": 1
+  }
+ }
+}

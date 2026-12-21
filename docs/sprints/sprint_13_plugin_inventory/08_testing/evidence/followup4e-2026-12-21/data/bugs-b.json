@@ -1,0 +1,1965 @@
+{
+ "at": "2026-12-21T16:13:34.388Z",
+ "bug801": {
+  "admin|warehouses": {
+   "role": "admin",
+   "screen": "warehouses",
+   "expectedAction": "inventory-warehouse-btn-create",
+   "actionVisible": true,
+   "visibleButtons": [
+    "inventory-warehouse-btn-create"
+   ],
+   "allButtonsInDom": [
+    "inventory-warehouse-btn-create"
+   ],
+   "h1": [
+    {
+     "id": "inventory-warehouse-title",
+     "text": "DANH MỤC KHO"
+    }
+   ],
+   "dupIds": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "pass": true
+  },
+  "admin|skus": {
+   "role": "admin",
+   "screen": "skus",
+   "expectedAction": "inventory-sku-btn-create",
+   "actionVisible": true,
+   "visibleButtons": [
+    "inventory-sku-btn-create"
+   ],
+   "allButtonsInDom": [
+    "inventory-sku-btn-create"
+   ],
+   "h1": [
+    {
+     "id": "inventory-sku-title",
+     "text": "HÀNG HÓA LƯU KHO"
+    }
+   ],
+   "dupIds": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "pass": true
+  },
+  "admin|receipts": {
+   "role": "admin",
+   "screen": "receipts",
+   "expectedAction": "inventory-receipt-btn-create",
+   "actionVisible": true,
+   "visibleButtons": [
+    "inventory-receipt-btn-create"
+   ],
+   "allButtonsInDom": [
+    "inventory-receipt-btn-create"
+   ],
+   "h1": [
+    {
+     "id": "inventory-receipt-title",
+     "text": "PHIẾU NHẬP KHO"
+    }
+   ],
+   "dupIds": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "pass": true
+  },
+  "admin|issues": {
+   "role": "admin",
+   "screen": "issues",
+   "expectedAction": "inventory-issue-btn-create",
+   "actionVisible": true,
+   "visibleButtons": [
+    "inventory-issue-btn-create"
+   ],
+   "allButtonsInDom": [
+    "inventory-issue-btn-create"
+   ],
+   "h1": [
+    {
+     "id": "inventory-issue-title",
+     "text": "PHIẾU XUẤT KHO"
+    }
+   ],
+   "dupIds": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "pass": true
+  },
+  "admin|transfers": {
+   "role": "admin",
+   "screen": "transfers",
+   "expectedAction": "inventory-transfer-btn-create",
+   "actionVisible": true,
+   "visibleButtons": [
+    "inventory-transfer-btn-create"
+   ],
+   "allButtonsInDom": [
+    "inventory-transfer-btn-create"
+   ],
+   "h1": [
+    {
+     "id": "inventory-transfer-title",
+     "text": "CHUYỂN KHO"
+    }
+   ],
+   "dupIds": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "pass": true
+  },
+  "admin|stocktakes": {
+   "role": "admin",
+   "screen": "stocktakes",
+   "expectedAction": "inventory-stocktake-btn-create",
+   "actionVisible": true,
+   "visibleButtons": [
+    "inventory-stocktake-btn-create"
+   ],
+   "allButtonsInDom": [
+    "inventory-stocktake-btn-create"
+   ],
+   "h1": [
+    {
+     "id": "inventory-stocktake-title",
+     "text": "KIỂM KÊ"
+    }
+   ],
+   "dupIds": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "pass": true
+  },
+  "admin|reports": {
+   "role": "admin",
+   "screen": "reports",
+   "expectedAction": "inventory-report-btn-export",
+   "actionVisible": true,
+   "visibleButtons": [
+    "inventory-report-btn-export"
+   ],
+   "allButtonsInDom": [
+    "inventory-report-btn-export"
+   ],
+   "h1": [
+    {
+     "id": "inventory-report-title",
+     "text": "BÁO CÁO XUẤT NHẬP TỒN"
+    }
+   ],
+   "dupIds": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "pass": true
+  },
+  "admin|period-locks": {
+   "role": "admin",
+   "screen": "period-locks",
+   "expectedAction": "inventory-period-btn-close",
+   "actionVisible": true,
+   "visibleButtons": [
+    "inventory-period-btn-close"
+   ],
+   "allButtonsInDom": [
+    "inventory-period-btn-close"
+   ],
+   "h1": [
+    {
+     "id": "inventory-period-title",
+     "text": "KHÓA KỲ KHO"
+    }
+   ],
+   "dupIds": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "pass": true
+  },
+  "V2|warehouses": {
+   "role": "V2",
+   "screen": "warehouses",
+   "expectedAction": "inventory-warehouse-btn-create",
+   "actionVisible": true,
+   "visibleButtons": [
+    "inventory-warehouse-btn-create"
+   ],
+   "allButtonsInDom": [
+    "inventory-warehouse-btn-create"
+   ],
+   "h1": [
+    {
+     "id": "inventory-warehouse-title",
+     "text": "DANH MỤC KHO"
+    }
+   ],
+   "dupIds": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "pass": true
+  },
+  "V2|skus": {
+   "role": "V2",
+   "screen": "skus",
+   "expectedAction": "inventory-sku-btn-create",
+   "actionVisible": true,
+   "visibleButtons": [
+    "inventory-sku-btn-create"
+   ],
+   "allButtonsInDom": [
+    "inventory-sku-btn-create"
+   ],
+   "h1": [
+    {
+     "id": "inventory-sku-title",
+     "text": "HÀNG HÓA LƯU KHO"
+    }
+   ],
+   "dupIds": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "pass": true
+  },
+  "V2|receipts": {
+   "role": "V2",
+   "screen": "receipts",
+   "expectedAction": "inventory-receipt-btn-create",
+   "actionVisible": false,
+   "visibleButtons": [],
+   "allButtonsInDom": [],
+   "h1": [
+    {
+     "id": "inventory-receipt-title",
+     "text": "PHIẾU NHẬP KHO"
+    }
+   ],
+   "dupIds": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "pass": true
+  },
+  "V2|issues": {
+   "role": "V2",
+   "screen": "issues",
+   "expectedAction": "inventory-issue-btn-create",
+   "actionVisible": false,
+   "visibleButtons": [],
+   "allButtonsInDom": [],
+   "h1": [
+    {
+     "id": "inventory-issue-title",
+     "text": "PHIẾU XUẤT KHO"
+    }
+   ],
+   "dupIds": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "pass": true
+  },
+  "V2|transfers": {
+   "role": "V2",
+   "screen": "transfers",
+   "expectedAction": "inventory-transfer-btn-create",
+   "actionVisible": false,
+   "visibleButtons": [],
+   "allButtonsInDom": [],
+   "h1": [
+    {
+     "id": "inventory-transfer-title",
+     "text": "CHUYỂN KHO"
+    }
+   ],
+   "dupIds": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "pass": true
+  },
+  "V2|stocktakes": {
+   "role": "V2",
+   "screen": "stocktakes",
+   "expectedAction": "inventory-stocktake-btn-create",
+   "actionVisible": true,
+   "visibleButtons": [
+    "inventory-stocktake-btn-create"
+   ],
+   "allButtonsInDom": [
+    "inventory-stocktake-btn-create"
+   ],
+   "h1": [
+    {
+     "id": "inventory-stocktake-title",
+     "text": "KIỂM KÊ"
+    }
+   ],
+   "dupIds": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "pass": true
+  },
+  "V2|reports": {
+   "role": "V2",
+   "screen": "reports",
+   "expectedAction": "inventory-report-btn-export",
+   "actionVisible": true,
+   "visibleButtons": [
+    "inventory-report-btn-export"
+   ],
+   "allButtonsInDom": [
+    "inventory-report-btn-export"
+   ],
+   "h1": [
+    {
+     "id": "inventory-report-title",
+     "text": "BÁO CÁO XUẤT NHẬP TỒN"
+    }
+   ],
+   "dupIds": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "pass": true
+  },
+  "V2|period-locks": {
+   "role": "V2",
+   "screen": "period-locks",
+   "expectedAction": "inventory-period-btn-close",
+   "actionVisible": true,
+   "visibleButtons": [
+    "inventory-period-btn-close"
+   ],
+   "allButtonsInDom": [
+    "inventory-period-btn-close"
+   ],
+   "h1": [
+    {
+     "id": "inventory-period-title",
+     "text": "KHÓA KỲ KHO"
+    }
+   ],
+   "dupIds": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "pass": true
+  },
+  "V1|warehouses": {
+   "role": "V1",
+   "screen": "warehouses",
+   "expectedAction": "inventory-warehouse-btn-create",
+   "actionVisible": false,
+   "visibleButtons": [],
+   "allButtonsInDom": [],
+   "h1": [
+    {
+     "id": "inventory-warehouse-title",
+     "text": "DANH MỤC KHO"
+    }
+   ],
+   "dupIds": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "pass": true
+  },
+  "V1|skus": {
+   "role": "V1",
+   "screen": "skus",
+   "expectedAction": "inventory-sku-btn-create",
+   "actionVisible": false,
+   "visibleButtons": [],
+   "allButtonsInDom": [],
+   "h1": [
+    {
+     "id": "inventory-sku-title",
+     "text": "HÀNG HÓA LƯU KHO"
+    }
+   ],
+   "dupIds": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "pass": true
+  },
+  "V1|receipts": {
+   "role": "V1",
+   "screen": "receipts",
+   "expectedAction": "inventory-receipt-btn-create",
+   "actionVisible": false,
+   "visibleButtons": [],
+   "allButtonsInDom": [],
+   "h1": [
+    {
+     "id": "inventory-receipt-title",
+     "text": "PHIẾU NHẬP KHO"
+    }
+   ],
+   "dupIds": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "pass": true
+  },
+  "V1|issues": {
+   "role": "V1",
+   "screen": "issues",
+   "expectedAction": "inventory-issue-btn-create",
+   "actionVisible": false,
+   "visibleButtons": [],
+   "allButtonsInDom": [],
+   "h1": [
+    {
+     "id": "inventory-issue-title",
+     "text": "PHIẾU XUẤT KHO"
+    }
+   ],
+   "dupIds": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "pass": true
+  },
+  "V1|transfers": {
+   "role": "V1",
+   "screen": "transfers",
+   "expectedAction": "inventory-transfer-btn-create",
+   "actionVisible": false,
+   "visibleButtons": [],
+   "allButtonsInDom": [],
+   "h1": [
+    {
+     "id": "inventory-transfer-title",
+     "text": "CHUYỂN KHO"
+    }
+   ],
+   "dupIds": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "pass": true
+  },
+  "V1|stocktakes": {
+   "role": "V1",
+   "screen": "stocktakes",
+   "expectedAction": "inventory-stocktake-btn-create",
+   "actionVisible": false,
+   "visibleButtons": [],
+   "allButtonsInDom": [],
+   "h1": [
+    {
+     "id": "inventory-stocktake-title",
+     "text": "KIỂM KÊ"
+    }
+   ],
+   "dupIds": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "pass": true
+  },
+  "V1|reports": {
+   "role": "V1",
+   "screen": "reports",
+   "expectedAction": "inventory-report-btn-export",
+   "actionVisible": true,
+   "visibleButtons": [
+    "inventory-report-btn-export"
+   ],
+   "allButtonsInDom": [
+    "inventory-report-btn-export"
+   ],
+   "h1": [
+    {
+     "id": "inventory-report-title",
+     "text": "BÁO CÁO XUẤT NHẬP TỒN"
+    }
+   ],
+   "dupIds": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "pass": true
+  },
+  "V1|period-locks": {
+   "role": "V1",
+   "screen": "period-locks",
+   "expectedAction": "inventory-period-btn-close",
+   "actionVisible": true,
+   "visibleButtons": [
+    "inventory-period-btn-close"
+   ],
+   "allButtonsInDom": [
+    "inventory-period-btn-close"
+   ],
+   "h1": [
+    {
+     "id": "inventory-period-title",
+     "text": "KHÓA KỲ KHO"
+    }
+   ],
+   "dupIds": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "pass": true
+  },
+  "summary": {
+   "expAdmin": true,
+   "expV2": true,
+   "v1NoCreate": true,
+   "v1ExportClose": true,
+   "allRowsClean": true
+  },
+  "click|warehouses": {
+   "drawerPresent": true,
+   "url": "/settings/apps/inventory/warehouses?drawer=create",
+   "btnStillVisible": true,
+   "btnInDom": true,
+   "btnCount": 1,
+   "btnInHeaderVisible": 1,
+   "btnInDrawerVisible": 0,
+   "h1Count": 1,
+   "dupIds": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "pass": true,
+   "shot": null
+  },
+  "click|skus": {
+   "drawerPresent": true,
+   "url": "/settings/apps/inventory/skus?drawer=create",
+   "btnStillVisible": true,
+   "btnInDom": true,
+   "btnCount": 1,
+   "btnInHeaderVisible": 1,
+   "btnInDrawerVisible": 0,
+   "h1Count": 1,
+   "dupIds": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "pass": true,
+   "shot": null
+  },
+  "click|receipts": {
+   "drawerPresent": true,
+   "url": "/settings/apps/inventory/receipts?drawer=create&kind=receipt",
+   "btnStillVisible": true,
+   "btnInDom": true,
+   "btnCount": 1,
+   "btnInHeaderVisible": 1,
+   "btnInDrawerVisible": 0,
+   "h1Count": 1,
+   "dupIds": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "pass": true,
+   "shot": null
+  },
+  "click|issues": {
+   "drawerPresent": true,
+   "url": "/settings/apps/inventory/issues?drawer=create&kind=issue",
+   "btnStillVisible": true,
+   "btnInDom": true,
+   "btnCount": 1,
+   "btnInHeaderVisible": 1,
+   "btnInDrawerVisible": 0,
+   "h1Count": 1,
+   "dupIds": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "pass": true
+  },
+  "click|transfers": {
+   "drawerPresent": true,
+   "url": "/settings/apps/inventory/transfers?drawer=create&kind=transfer",
+   "btnStillVisible": true,
+   "btnInDom": true,
+   "btnCount": 1,
+   "btnInHeaderVisible": 1,
+   "btnInDrawerVisible": 0,
+   "h1Count": 1,
+   "dupIds": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "pass": true
+  },
+  "click|stocktakes": {
+   "drawerPresent": true,
+   "url": "/settings/apps/inventory/stocktakes?drawer=create&kind=stocktake",
+   "btnStillVisible": true,
+   "btnInDom": true,
+   "btnCount": 1,
+   "btnInHeaderVisible": 1,
+   "btnInDrawerVisible": 0,
+   "h1Count": 1,
+   "dupIds": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "pass": true
+  },
+  "click|period-locks": {
+   "drawerPresent": true,
+   "url": "/settings/apps/inventory/period-locks?drawer=period-create",
+   "btnStillVisible": true,
+   "btnInDom": true,
+   "btnCount": 1,
+   "btnInHeaderVisible": 0,
+   "btnInDrawerVisible": 1,
+   "h1Count": 1,
+   "dupIds": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "pass": true,
+   "shot": null
+  },
+  "clickExport": {
+   "responses": [
+    {
+     "s": 200,
+     "path": "/api/v1/inventory/warehouses",
+     "q": "?page=0&size=200"
+    },
+    {
+     "s": 200,
+     "path": "/api/v1/inventory/warehouses",
+     "q": "?page=0&size=50"
+    },
+    {
+     "s": 200,
+     "path": "/api/v1/inventory/reports/xnt",
+     "q": "?page=0&size=100&sort=sku_code&direction=asc&from=2026-12-01T00%3A00%3A00.000Z&to=2026-12-21T23%3A59%3A59.999Z"
+    },
+    {
+     "s": 200,
+     "path": "/api/v1/inventory/reports/xnt",
+     "q": "?page=0&size=100&sort=sku_code&direction=asc&from=2026-12-01T00%3A00%3A00.000Z&to=2026-12-21T23%3A59%3A59.999Z"
+    },
+    {
+     "s": 200,
+     "path": "/api/v1/inventory/reports/xnt/export",
+     "q": "?from=2026-12-01T00%3A00%3A00.000Z&to=2026-12-21T23%3A59%3A59.999Z&format=csv"
+    }
+   ],
+   "exportResponses": [
+    {
+     "s": 200,
+     "path": "/api/v1/inventory/reports/xnt",
+     "q": "?page=0&size=100&sort=sku_code&direction=asc&from=2026-12-01T00%3A00%3A00.000Z&to=2026-12-21T23%3A59%3A59.999Z"
+    },
+    {
+     "s": 200,
+     "path": "/api/v1/inventory/reports/xnt",
+     "q": "?page=0&size=100&sort=sku_code&direction=asc&from=2026-12-01T00%3A00%3A00.000Z&to=2026-12-21T23%3A59%3A59.999Z"
+    },
+    {
+     "s": 200,
+     "path": "/api/v1/inventory/reports/xnt/export",
+     "q": "?from=2026-12-01T00%3A00%3A00.000Z&to=2026-12-21T23%3A59%3A59.999Z&format=csv"
+    }
+   ],
+   "downloadName": "inventory-xnt.csv",
+   "toastText": "Đã xuất báo cáo CSV",
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "pass": true,
+   "shot": null
+  }
+ },
+ "bug802": {
+  "stock": {
+   "default": {
+    "url": "/settings/apps/inventory/stock",
+    "toolbarFound": true,
+    "collapsedClass": true,
+    "toolbarDisplay": "none",
+    "toolbarH": 0,
+    "toggleVisible": true,
+    "toggleId": "inventory-stock-filters-toggle",
+    "toggleH": 40,
+    "toggleW": 68,
+    "ariaExpanded": "false",
+    "ariaControls": "inventory-stock-filters",
+    "scroll": {
+     "ch": 399,
+     "sh": 2323
+    },
+    "footerVisible": true,
+    "footerRect": {
+     "y": 729,
+     "bottom": 835
+    },
+    "footerInVp": true,
+    "footerInMain": true,
+    "host": {
+     "ch": 605,
+     "sh": 605,
+     "top": 231,
+     "bottom": 836
+    },
+    "overflowPx": 0
+   },
+   "touchUnder": [],
+   "touchCount": 63,
+   "opened": {
+    "url": "/settings/apps/inventory/stock?filters=1",
+    "toolbarFound": true,
+    "expanded": true,
+    "toolbarH": 279,
+    "toolbarRect": {
+     "x": 8,
+     "right": 382,
+     "w": 374
+    },
+    "fields": [
+     {
+      "fieldId": null,
+      "ctrlId": "inventory-stock-filter-q",
+      "h": 40,
+      "w": 358,
+      "isToggle": false,
+      "labelLeftDelta": 0,
+      "labelGap": null
+     },
+     {
+      "fieldId": null,
+      "ctrlId": "inventory-stock-filter-sku",
+      "h": 40,
+      "w": 358,
+      "isToggle": false,
+      "labelLeftDelta": 0,
+      "labelGap": null
+     },
+     {
+      "fieldId": null,
+      "ctrlId": "inventory-stock-filter-below_min",
+      "h": 40,
+      "w": 40,
+      "isToggle": true,
+      "labelLeftDelta": 0,
+      "labelGap": null
+     },
+     {
+      "fieldId": null,
+      "ctrlId": "inventory-stock-filter-near_expiry",
+      "h": 40,
+      "w": 40,
+      "isToggle": true,
+      "labelLeftDelta": 0,
+      "labelGap": null
+     }
+    ],
+    "actionBtns": [],
+    "under40": [],
+    "labelNotColumn": [],
+    "ariaExpanded": "true",
+    "scroll": {
+     "ch": 120,
+     "sh": 2323
+    },
+    "footerVisible": true,
+    "footerInVp": true,
+    "overflowPx": 0,
+    "touch": {
+     "touchCount": 67,
+     "under": [],
+     "overflowPx": 0
+    }
+   },
+   "afterF5": {
+    "url": "/settings/apps/inventory/stock?filters=1",
+    "toolbarFound": true,
+    "expanded": true,
+    "toolbarH": 279,
+    "toolbarRect": {
+     "x": 8,
+     "right": 382,
+     "w": 374
+    },
+    "fields": [
+     {
+      "fieldId": null,
+      "ctrlId": "inventory-stock-filter-q",
+      "h": 40,
+      "w": 358,
+      "isToggle": false,
+      "labelLeftDelta": 0,
+      "labelGap": null
+     },
+     {
+      "fieldId": null,
+      "ctrlId": "inventory-stock-filter-sku",
+      "h": 40,
+      "w": 358,
+      "isToggle": false,
+      "labelLeftDelta": 0,
+      "labelGap": null
+     },
+     {
+      "fieldId": null,
+      "ctrlId": "inventory-stock-filter-below_min",
+      "h": 40,
+      "w": 40,
+      "isToggle": true,
+      "labelLeftDelta": 0,
+      "labelGap": null
+     },
+     {
+      "fieldId": null,
+      "ctrlId": "inventory-stock-filter-near_expiry",
+      "h": 40,
+      "w": 40,
+      "isToggle": true,
+      "labelLeftDelta": 0,
+      "labelGap": null
+     }
+    ],
+    "actionBtns": [],
+    "under40": [],
+    "labelNotColumn": [],
+    "ariaExpanded": "true",
+    "scroll": {
+     "ch": 120,
+     "sh": 2323
+    },
+    "footerVisible": true,
+    "footerInVp": true,
+    "overflowPx": 0
+   },
+   "afterBack": {
+    "url": "/settings/apps/inventory/stock?filters=1",
+    "toolbarFound": true,
+    "collapsedClass": false,
+    "toolbarDisplay": "block",
+    "toolbarH": 279,
+    "toggleVisible": true,
+    "toggleId": "inventory-stock-filters-toggle",
+    "toggleH": 40,
+    "toggleW": 68,
+    "ariaExpanded": "true",
+    "ariaControls": "inventory-stock-filters",
+    "scroll": {
+     "ch": 120,
+     "sh": 2323
+    },
+    "footerVisible": true,
+    "footerRect": {
+     "y": 729,
+     "bottom": 835
+    },
+    "footerInVp": true,
+    "footerInMain": true,
+    "host": {
+     "ch": 605,
+     "sh": 605,
+     "top": 231,
+     "bottom": 836
+    },
+    "overflowPx": 0
+   },
+   "afterCollapse": {
+    "url": "/settings/apps/inventory/stock",
+    "toolbarFound": true,
+    "collapsedClass": true,
+    "toolbarDisplay": "none",
+    "toolbarH": 0,
+    "toggleVisible": true,
+    "toggleId": "inventory-stock-filters-toggle",
+    "toggleH": 40,
+    "toggleW": 68,
+    "ariaExpanded": "false",
+    "ariaControls": "inventory-stock-filters",
+    "scroll": {
+     "ch": 399,
+     "sh": 2323
+    },
+    "footerVisible": true,
+    "footerRect": {
+     "y": 729,
+     "bottom": 835
+    },
+    "footerInVp": true,
+    "footerInMain": true,
+    "host": {
+     "ch": 605,
+     "sh": 605,
+     "top": 231,
+     "bottom": 836
+    },
+    "overflowPx": 0
+   },
+   "shotDef": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "pass": true
+  },
+  "warehouses": {
+   "default": {
+    "url": "/settings/apps/inventory/warehouses",
+    "toolbarFound": true,
+    "collapsedClass": true,
+    "toolbarDisplay": "none",
+    "toolbarH": 0,
+    "toggleVisible": true,
+    "toggleId": "inventory-warehouse-filters-toggle",
+    "toggleH": 40,
+    "toggleW": 68,
+    "ariaExpanded": "false",
+    "ariaControls": "inventory-warehouse-filters",
+    "scroll": {
+     "ch": 480,
+     "sh": 2098
+    },
+    "footerVisible": true,
+    "footerRect": {
+     "y": 729,
+     "bottom": 835
+    },
+    "footerInVp": true,
+    "footerInMain": true,
+    "host": {
+     "ch": 686,
+     "sh": 686,
+     "top": 150,
+     "bottom": 836
+    },
+    "overflowPx": 0
+   },
+   "touchUnder": [],
+   "touchCount": 58,
+   "opened": {
+    "url": "/settings/apps/inventory/warehouses?filters=1",
+    "toolbarFound": true,
+    "expanded": true,
+    "toolbarH": 353,
+    "toolbarRect": {
+     "x": 8,
+     "right": 382,
+     "w": 374
+    },
+    "fields": [
+     {
+      "fieldId": null,
+      "ctrlId": "inventory-warehouse-filter-q",
+      "h": 40,
+      "w": 358,
+      "isToggle": false,
+      "labelLeftDelta": 0,
+      "labelGap": null
+     },
+     {
+      "fieldId": null,
+      "ctrlId": "inventory-warehouse-filter-status",
+      "h": 40,
+      "w": 358,
+      "isToggle": false,
+      "labelLeftDelta": 0,
+      "labelGap": null
+     },
+     {
+      "fieldId": null,
+      "ctrlId": "inventory-warehouse-filter-branch",
+      "h": 40,
+      "w": 358,
+      "isToggle": false,
+      "labelLeftDelta": 0,
+      "labelGap": null
+     },
+     {
+      "fieldId": null,
+      "ctrlId": "inventory-warehouse-filter-missing_bins",
+      "h": 40,
+      "w": 40,
+      "isToggle": true,
+      "labelLeftDelta": 0,
+      "labelGap": null
+     },
+     {
+      "fieldId": null,
+      "ctrlId": "inventory-warehouse-filter-has_frozen_bins",
+      "h": 40,
+      "w": 40,
+      "isToggle": true,
+      "labelLeftDelta": 0,
+      "labelGap": null
+     }
+    ],
+    "actionBtns": [],
+    "under40": [],
+    "labelNotColumn": [],
+    "ariaExpanded": "true",
+    "scroll": {
+     "ch": 127,
+     "sh": 2098
+    },
+    "footerVisible": true,
+    "footerInVp": true,
+    "overflowPx": 0,
+    "touch": {
+     "touchCount": 63,
+     "under": [],
+     "overflowPx": 0
+    }
+   },
+   "afterF5": {
+    "url": "/settings/apps/inventory/warehouses?filters=1",
+    "toolbarFound": true,
+    "expanded": true,
+    "toolbarH": 353,
+    "toolbarRect": {
+     "x": 8,
+     "right": 382,
+     "w": 374
+    },
+    "fields": [
+     {
+      "fieldId": null,
+      "ctrlId": "inventory-warehouse-filter-q",
+      "h": 40,
+      "w": 358,
+      "isToggle": false,
+      "labelLeftDelta": 0,
+      "labelGap": null
+     },
+     {
+      "fieldId": null,
+      "ctrlId": "inventory-warehouse-filter-status",
+      "h": 40,
+      "w": 358,
+      "isToggle": false,
+      "labelLeftDelta": 0,
+      "labelGap": null
+     },
+     {
+      "fieldId": null,
+      "ctrlId": "inventory-warehouse-filter-branch",
+      "h": 40,
+      "w": 358,
+      "isToggle": false,
+      "labelLeftDelta": 0,
+      "labelGap": null
+     },
+     {
+      "fieldId": null,
+      "ctrlId": "inventory-warehouse-filter-missing_bins",
+      "h": 40,
+      "w": 40,
+      "isToggle": true,
+      "labelLeftDelta": 0,
+      "labelGap": null
+     },
+     {
+      "fieldId": null,
+      "ctrlId": "inventory-warehouse-filter-has_frozen_bins",
+      "h": 40,
+      "w": 40,
+      "isToggle": true,
+      "labelLeftDelta": 0,
+      "labelGap": null
+     }
+    ],
+    "actionBtns": [],
+    "under40": [],
+    "labelNotColumn": [],
+    "ariaExpanded": "true",
+    "scroll": {
+     "ch": 127,
+     "sh": 2098
+    },
+    "footerVisible": true,
+    "footerInVp": true,
+    "overflowPx": 0
+   },
+   "afterBack": null,
+   "afterCollapse": {
+    "url": "/settings/apps/inventory/warehouses",
+    "toolbarFound": true,
+    "collapsedClass": true,
+    "toolbarDisplay": "none",
+    "toolbarH": 0,
+    "toggleVisible": true,
+    "toggleId": "inventory-warehouse-filters-toggle",
+    "toggleH": 40,
+    "toggleW": 68,
+    "ariaExpanded": "false",
+    "ariaControls": "inventory-warehouse-filters",
+    "scroll": {
+     "ch": 480,
+     "sh": 2098
+    },
+    "footerVisible": true,
+    "footerRect": {
+     "y": 729,
+     "bottom": 835
+    },
+    "footerInVp": true,
+    "footerInMain": true,
+    "host": {
+     "ch": 686,
+     "sh": 686,
+     "top": 150,
+     "bottom": 836
+    },
+    "overflowPx": 0
+   },
+   "shotDef": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "pass": true
+  },
+  "skus": {
+   "default": {
+    "url": "/settings/apps/inventory/skus",
+    "toolbarFound": true,
+    "collapsedClass": true,
+    "toolbarDisplay": "none",
+    "toolbarH": 0,
+    "toggleVisible": true,
+    "toggleId": "inventory-sku-filters-toggle",
+    "toggleH": 40,
+    "toggleW": 68,
+    "ariaExpanded": "false",
+    "ariaControls": "inventory-sku-filters",
+    "scroll": {
+     "ch": 480,
+     "sh": 4528
+    },
+    "footerVisible": true,
+    "footerRect": {
+     "y": 729,
+     "bottom": 835
+    },
+    "footerInVp": true,
+    "footerInMain": true,
+    "host": {
+     "ch": 686,
+     "sh": 686,
+     "top": 150,
+     "bottom": 836
+    },
+    "overflowPx": 0
+   },
+   "touchUnder": [],
+   "touchCount": 112,
+   "opened": {
+    "url": "/settings/apps/inventory/skus?filters=1",
+    "toolbarFound": true,
+    "expanded": true,
+    "toolbarH": 221,
+    "toolbarRect": {
+     "x": 8,
+     "right": 382,
+     "w": 374
+    },
+    "fields": [
+     {
+      "fieldId": null,
+      "ctrlId": "inventory-sku-filter-q",
+      "h": 40,
+      "w": 358,
+      "isToggle": false,
+      "labelLeftDelta": 0,
+      "labelGap": null
+     },
+     {
+      "fieldId": null,
+      "ctrlId": "inventory-sku-filter-tracking_mode",
+      "h": 40,
+      "w": 358,
+      "isToggle": false,
+      "labelLeftDelta": 0,
+      "labelGap": null
+     },
+     {
+      "fieldId": null,
+      "ctrlId": "inventory-sku-filter-status",
+      "h": 40,
+      "w": 358,
+      "isToggle": false,
+      "labelLeftDelta": 0,
+      "labelGap": null
+     }
+    ],
+    "actionBtns": [],
+    "under40": [],
+    "labelNotColumn": [],
+    "ariaExpanded": "true",
+    "scroll": {
+     "ch": 259,
+     "sh": 4528
+    },
+    "footerVisible": true,
+    "footerInVp": true,
+    "overflowPx": 0,
+    "touch": {
+     "touchCount": 115,
+     "under": [],
+     "overflowPx": 0
+    }
+   },
+   "afterF5": {
+    "url": "/settings/apps/inventory/skus?filters=1",
+    "toolbarFound": true,
+    "expanded": true,
+    "toolbarH": 221,
+    "toolbarRect": {
+     "x": 8,
+     "right": 382,
+     "w": 374
+    },
+    "fields": [
+     {
+      "fieldId": null,
+      "ctrlId": "inventory-sku-filter-q",
+      "h": 40,
+      "w": 358,
+      "isToggle": false,
+      "labelLeftDelta": 0,
+      "labelGap": null
+     },
+     {
+      "fieldId": null,
+      "ctrlId": "inventory-sku-filter-tracking_mode",
+      "h": 40,
+      "w": 358,
+      "isToggle": false,
+      "labelLeftDelta": 0,
+      "labelGap": null
+     },
+     {
+      "fieldId": null,
+      "ctrlId": "inventory-sku-filter-status",
+      "h": 40,
+      "w": 358,
+      "isToggle": false,
+      "labelLeftDelta": 0,
+      "labelGap": null
+     }
+    ],
+    "actionBtns": [],
+    "under40": [],
+    "labelNotColumn": [],
+    "ariaExpanded": "true",
+    "scroll": {
+     "ch": 259,
+     "sh": 4528
+    },
+    "footerVisible": true,
+    "footerInVp": true,
+    "overflowPx": 0
+   },
+   "afterBack": null,
+   "afterCollapse": {
+    "url": "/settings/apps/inventory/skus",
+    "toolbarFound": true,
+    "collapsedClass": true,
+    "toolbarDisplay": "none",
+    "toolbarH": 0,
+    "toggleVisible": true,
+    "toggleId": "inventory-sku-filters-toggle",
+    "toggleH": 40,
+    "toggleW": 68,
+    "ariaExpanded": "false",
+    "ariaControls": "inventory-sku-filters",
+    "scroll": {
+     "ch": 480,
+     "sh": 4528
+    },
+    "footerVisible": true,
+    "footerRect": {
+     "y": 729,
+     "bottom": 835
+    },
+    "footerInVp": true,
+    "footerInMain": true,
+    "host": {
+     "ch": 686,
+     "sh": 686,
+     "top": 150,
+     "bottom": 836
+    },
+    "overflowPx": 0
+   },
+   "shotDef": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "pass": true
+  },
+  "audit": {
+   "default": {
+    "url": "/settings/apps/inventory/audit",
+    "toolbarFound": true,
+    "collapsedClass": true,
+    "toolbarDisplay": "none",
+    "toolbarH": 0,
+    "toggleVisible": true,
+    "toggleId": "inventory-audit-filters-toggle",
+    "toggleH": 40,
+    "toggleW": 68,
+    "ariaExpanded": "false",
+    "ariaControls": "inventory-audit-filters",
+    "scroll": {
+     "ch": 480,
+     "sh": 4528
+    },
+    "footerVisible": true,
+    "footerRect": {
+     "y": 729,
+     "bottom": 835
+    },
+    "footerInVp": true,
+    "footerInMain": true,
+    "host": {
+     "ch": 686,
+     "sh": 686,
+     "top": 150,
+     "bottom": 836
+    },
+    "overflowPx": 0
+   },
+   "touchUnder": [],
+   "touchCount": 111,
+   "opened": {
+    "url": "/settings/apps/inventory/audit?filters=1",
+    "toolbarFound": true,
+    "expanded": true,
+    "toolbarH": 221,
+    "toolbarRect": {
+     "x": 8,
+     "right": 382,
+     "w": 374
+    },
+    "fields": [
+     {
+      "fieldId": null,
+      "ctrlId": "inventory-audit-filter-entity_type",
+      "h": 40,
+      "w": 358,
+      "isToggle": false,
+      "labelLeftDelta": 0,
+      "labelGap": null
+     },
+     {
+      "fieldId": null,
+      "ctrlId": "inventory-audit-filter-from",
+      "h": 40,
+      "w": 358,
+      "isToggle": false,
+      "labelLeftDelta": 0,
+      "labelGap": null
+     },
+     {
+      "fieldId": null,
+      "ctrlId": "inventory-audit-filter-to",
+      "h": 40,
+      "w": 358,
+      "isToggle": false,
+      "labelLeftDelta": 0,
+      "labelGap": null
+     }
+    ],
+    "actionBtns": [],
+    "under40": [],
+    "labelNotColumn": [],
+    "ariaExpanded": "true",
+    "scroll": {
+     "ch": 259,
+     "sh": 4528
+    },
+    "footerVisible": true,
+    "footerInVp": true,
+    "overflowPx": 0,
+    "touch": {
+     "touchCount": 116,
+     "under": [],
+     "overflowPx": 0
+    }
+   },
+   "afterF5": {
+    "url": "/settings/apps/inventory/audit?filters=1",
+    "toolbarFound": true,
+    "expanded": true,
+    "toolbarH": 221,
+    "toolbarRect": {
+     "x": 8,
+     "right": 382,
+     "w": 374
+    },
+    "fields": [
+     {
+      "fieldId": null,
+      "ctrlId": "inventory-audit-filter-entity_type",
+      "h": 40,
+      "w": 358,
+      "isToggle": false,
+      "labelLeftDelta": 0,
+      "labelGap": null
+     },
+     {
+      "fieldId": null,
+      "ctrlId": "inventory-audit-filter-from",
+      "h": 40,
+      "w": 358,
+      "isToggle": false,
+      "labelLeftDelta": 0,
+      "labelGap": null
+     },
+     {
+      "fieldId": null,
+      "ctrlId": "inventory-audit-filter-to",
+      "h": 40,
+      "w": 358,
+      "isToggle": false,
+      "labelLeftDelta": 0,
+      "labelGap": null
+     }
+    ],
+    "actionBtns": [],
+    "under40": [],
+    "labelNotColumn": [],
+    "ariaExpanded": "true",
+    "scroll": {
+     "ch": 259,
+     "sh": 4528
+    },
+    "footerVisible": true,
+    "footerInVp": true,
+    "overflowPx": 0
+   },
+   "afterBack": null,
+   "afterCollapse": {
+    "url": "/settings/apps/inventory/audit",
+    "toolbarFound": true,
+    "collapsedClass": true,
+    "toolbarDisplay": "none",
+    "toolbarH": 0,
+    "toggleVisible": true,
+    "toggleId": "inventory-audit-filters-toggle",
+    "toggleH": 40,
+    "toggleW": 68,
+    "ariaExpanded": "false",
+    "ariaControls": "inventory-audit-filters",
+    "scroll": {
+     "ch": 480,
+     "sh": 4528
+    },
+    "footerVisible": true,
+    "footerRect": {
+     "y": 729,
+     "bottom": 835
+    },
+    "footerInVp": true,
+    "footerInMain": true,
+    "host": {
+     "ch": 686,
+     "sh": 686,
+     "top": 150,
+     "bottom": 836
+    },
+    "overflowPx": 0
+   },
+   "shotDef": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "pass": true
+  },
+  "desktop": {
+   "toolbarVisible": true,
+   "collapsedClass": true,
+   "toggleVisible": false,
+   "controls": [
+    {
+     "id": "inventory-stock-filter-q",
+     "h": 32
+    },
+    {
+     "id": "inventory-stock-filter-sku",
+     "h": 32
+    },
+    {
+     "id": "inventory-stock-filter-below_min",
+     "h": 32
+    },
+    {
+     "id": "inventory-stock-filter-near_expiry",
+     "h": 32
+    }
+   ],
+   "under32": [],
+   "overflowPx": 0,
+   "pass": true,
+   "shot": null,
+   "consoleErrors": [],
+   "badResponses": []
+  }
+ },
+ "bug783": {
+  "stock|911x433": {
+   "path": "/settings/apps/inventory/stock",
+   "vw": 911,
+   "vh": 433,
+   "main": {
+    "x": 256,
+    "y": 44,
+    "w": 655,
+    "h": 389,
+    "right": 911,
+    "bottom": 433
+   },
+   "footer": {
+    "x": 269,
+    "y": 374,
+    "w": 629,
+    "h": 46,
+    "right": 898,
+    "bottom": 420
+   },
+   "footerVisible": true,
+   "footerInMain": true,
+   "footerInViewport": true,
+   "scroll": {
+    "ch": 111,
+    "sh": 1890,
+    "overflowY": "auto",
+    "top": 0
+   },
+   "dataView": {
+    "id": "inventory-stock",
+    "ch": 253,
+    "sh": 253,
+    "oy": "visible",
+    "top": 0,
+    "canScroll": false,
+    "scrollHolder": true
+   },
+   "toolbarH": 61,
+   "overflowPx": 0,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "pass": true
+  },
+  "warehouses|911x433": {
+   "path": "/settings/apps/inventory/warehouses",
+   "vw": 911,
+   "vh": 433,
+   "main": {
+    "x": 256,
+    "y": 44,
+    "w": 655,
+    "h": 389,
+    "right": 911,
+    "bottom": 433
+   },
+   "footer": {
+    "x": 269,
+    "y": 374,
+    "w": 629,
+    "h": 46,
+    "right": 898,
+    "bottom": 420
+   },
+   "footerVisible": true,
+   "footerInMain": true,
+   "footerInViewport": true,
+   "scroll": {
+    "ch": 172,
+    "sh": 1501,
+    "overflowY": "auto",
+    "top": 0
+   },
+   "dataView": {
+    "id": "inventory-warehouse",
+    "ch": 314,
+    "sh": 314,
+    "oy": "visible",
+    "top": 0,
+    "canScroll": false,
+    "scrollHolder": true
+   },
+   "toolbarH": 61,
+   "overflowPx": 0,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "pass": true
+  },
+  "skus|911x433": {
+   "path": "/settings/apps/inventory/skus",
+   "vw": 911,
+   "vh": 433,
+   "main": {
+    "x": 256,
+    "y": 44,
+    "w": 655,
+    "h": 389,
+    "right": 911,
+    "bottom": 433
+   },
+   "footer": {
+    "x": 269,
+    "y": 374,
+    "w": 629,
+    "h": 46,
+    "right": 898,
+    "bottom": 420
+   },
+   "footerVisible": true,
+   "footerInMain": true,
+   "footerInViewport": true,
+   "scroll": {
+    "ch": 172,
+    "sh": 3229,
+    "overflowY": "auto",
+    "top": 0
+   },
+   "dataView": {
+    "id": "inventory-sku",
+    "ch": 314,
+    "sh": 314,
+    "oy": "visible",
+    "top": 0,
+    "canScroll": false,
+    "scrollHolder": true
+   },
+   "toolbarH": 61,
+   "overflowPx": 0,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "pass": true
+  },
+  "stock|900x450": {
+   "path": "/settings/apps/inventory/stock",
+   "vw": 900,
+   "vh": 450,
+   "main": {
+    "x": 256,
+    "y": 44,
+    "w": 644,
+    "h": 406,
+    "right": 900,
+    "bottom": 450
+   },
+   "footer": {
+    "x": 269,
+    "y": 391,
+    "w": 618,
+    "h": 46,
+    "right": 887,
+    "bottom": 437
+   },
+   "footerVisible": true,
+   "footerInMain": true,
+   "footerInViewport": true,
+   "scroll": {
+    "ch": 128,
+    "sh": 1890,
+    "overflowY": "auto",
+    "top": 0
+   },
+   "dataView": {
+    "id": "inventory-stock",
+    "ch": 270,
+    "sh": 270,
+    "oy": "visible",
+    "top": 0,
+    "canScroll": false,
+    "scrollHolder": true
+   },
+   "toolbarH": 61,
+   "overflowPx": 0,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "pass": true
+  },
+  "stock|860x440": {
+   "path": "/settings/apps/inventory/stock",
+   "vw": 860,
+   "vh": 440,
+   "main": {
+    "x": 256,
+    "y": 44,
+    "w": 604,
+    "h": 396,
+    "right": 860,
+    "bottom": 440
+   },
+   "footer": {
+    "x": 269,
+    "y": 381,
+    "w": 578,
+    "h": 46,
+    "right": 847,
+    "bottom": 427
+   },
+   "footerVisible": true,
+   "footerInMain": true,
+   "footerInViewport": true,
+   "scroll": {
+    "ch": 118,
+    "sh": 1890,
+    "overflowY": "auto",
+    "top": 0
+   },
+   "dataView": {
+    "id": "inventory-stock",
+    "ch": 260,
+    "sh": 260,
+    "oy": "visible",
+    "top": 0,
+    "canScroll": false,
+    "scrollHolder": true
+   },
+   "toolbarH": 61,
+   "overflowPx": 0,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "pass": true
+  },
+  "stock|800x420": {
+   "path": "/settings/apps/inventory/stock",
+   "vw": 800,
+   "vh": 420,
+   "main": {
+    "x": 256,
+    "y": 44,
+    "w": 544,
+    "h": 376,
+    "right": 800,
+    "bottom": 420
+   },
+   "footer": {
+    "x": 269,
+    "y": 361,
+    "w": 518,
+    "h": 46,
+    "right": 787,
+    "bottom": 407
+   },
+   "footerVisible": true,
+   "footerInMain": true,
+   "footerInViewport": true,
+   "scroll": {
+    "ch": 98,
+    "sh": 1890,
+    "overflowY": "auto",
+    "top": 0
+   },
+   "dataView": {
+    "id": "inventory-stock",
+    "ch": 240,
+    "sh": 240,
+    "oy": "visible",
+    "top": 0,
+    "canScroll": false,
+    "scrollHolder": true
+   },
+   "toolbarH": 61,
+   "overflowPx": 0,
+   "shot": null,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "pass": true
+  },
+  "stock-regression|1440x1000": {
+   "path": "/settings/apps/inventory/stock",
+   "vw": 1440,
+   "vh": 1000,
+   "main": {
+    "x": 256,
+    "y": 48,
+    "w": 1184,
+    "h": 952,
+    "right": 1440,
+    "bottom": 1000
+   },
+   "footer": {
+    "x": 269,
+    "y": 929,
+    "w": 1158,
+    "h": 58,
+    "right": 1427,
+    "bottom": 987
+   },
+   "footerVisible": true,
+   "footerInMain": true,
+   "footerInViewport": true,
+   "scroll": {
+    "ch": 508,
+    "sh": 1890,
+    "overflowY": "auto",
+    "top": 0
+   },
+   "dataView": {
+    "id": "inventory-stock",
+    "ch": 770,
+    "sh": 770,
+    "oy": "visible",
+    "top": 0,
+    "canScroll": false,
+    "scrollHolder": true
+   },
+   "toolbarH": 95,
+   "overflowPx": 0,
+   "shot": null,
+   "consoleErrors": [],
+   "badResponses": [],
+   "pass": true
+  },
+  "stock-regression|840x700": {
+   "path": "/settings/apps/inventory/stock",
+   "vw": 840,
+   "vh": 700,
+   "main": {
+    "x": 256,
+    "y": 44,
+    "w": 584,
+    "h": 656,
+    "right": 840,
+    "bottom": 700
+   },
+   "footer": {
+    "x": 269,
+    "y": 629,
+    "w": 558,
+    "h": 58,
+    "right": 827,
+    "bottom": 687
+   },
+   "footerVisible": true,
+   "footerInMain": true,
+   "footerInViewport": true,
+   "scroll": {
+    "ch": 81,
+    "sh": 1890,
+    "overflowY": "auto",
+    "top": 0
+   },
+   "dataView": {
+    "id": "inventory-stock",
+    "ch": 474,
+    "sh": 474,
+    "oy": "visible",
+    "top": 0,
+    "canScroll": false,
+    "scrollHolder": true
+   },
+   "toolbarH": 175,
+   "overflowPx": 0,
+   "shot": null,
+   "consoleErrors": [],
+   "badResponses": [],
+   "pass": true
+  },
+  "stock-regression|390x844": {
+   "path": "/settings/apps/inventory/stock",
+   "vw": 390,
+   "vh": 844,
+   "main": {
+    "x": 0,
+    "y": 93,
+    "w": 390,
+    "h": 751,
+    "right": 390,
+    "bottom": 844
+   },
+   "footer": {
+    "x": 9,
+    "y": 729,
+    "w": 372,
+    "h": 106,
+    "right": 381,
+    "bottom": 835
+   },
+   "footerVisible": true,
+   "footerInMain": true,
+   "footerInViewport": true,
+   "scroll": {
+    "ch": 399,
+    "sh": 2323,
+    "overflowY": "auto",
+    "top": 0
+   },
+   "dataView": {
+    "id": "inventory-stock",
+    "ch": 605,
+    "sh": 605,
+    "oy": "visible",
+    "top": 0,
+    "canScroll": false,
+    "scrollHolder": true
+   },
+   "toolbarH": 0,
+   "overflowPx": 0,
+   "shot": null,
+   "consoleErrors": [],
+   "badResponses": [],
+   "pass": true
+  }
+ }
+}

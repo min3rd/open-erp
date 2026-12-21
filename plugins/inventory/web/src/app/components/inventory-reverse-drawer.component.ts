@@ -12,6 +12,9 @@ import {
   SharpTextareaComponent,
   SkeletonComponent,
   TranslatePipe,
+
+  FormActionsComponent,
+  FormGridComponent
 } from '@shared';
 import {
   InventoryApiService,
@@ -41,6 +44,9 @@ import { InventoryToastStackComponent } from './inventory-toast-stack.component'
     TranslatePipe,
     InventoryConfirmSummaryComponent,
     InventoryToastStackComponent,
+
+    FormActionsComponent,
+    FormGridComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './inventory-reverse-drawer.component.html',

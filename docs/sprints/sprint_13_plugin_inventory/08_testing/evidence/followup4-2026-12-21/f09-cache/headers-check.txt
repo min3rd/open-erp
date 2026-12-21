@@ -1,0 +1,56 @@
+QA follow-up 3 static cache header verification — 2026-12-21T11:45:26.249Z
+Baseline: feat/sprint-13-rework4-inventory @ bbd537719d81b50a68de4eb83bb8dd563f85c012 (+443 working tree entries)
+Containers: openerp-web|Up 26 minutes (healthy) ; openerp-backend|Up 8 hours (healthy) ; openerp-postgres-primary|Up 9 hours (healthy) ; openerp-redis|Up 9 hours (healthy)
+
+KEY URLS (url | status | #Cache-Control | Cache-Control | ETag | Last-Modified)
+/ | 200 | 1 | no-cache | yes | yes | spaEqualsIndex=true
+/index.html | 200 | 1 | no-cache | yes | yes
+/settings/apps/inventory/warehouses | 200 | 1 | no-cache | yes | yes | spaEqualsIndex=true
+/apps/inventory | 200 | 1 | no-cache | yes | yes
+/login | 200 | 1 | no-cache | yes | yes
+/main-Y5RMQDM7.js | 200 | 1 | public, max-age=31536000, immutable | yes | yes
+/styles-4IQKZWCM.css | 200 | 1 | public, max-age=31536000, immutable | yes | yes
+/chunk-DeJKb-hH.js | 200 | 1 | public, max-age=31536000, immutable | yes | yes
+/modules/inventory/main.js | 200 | 1 | no-cache | yes | yes
+/modules/inventory/styles.css | 200 | 1 | no-cache | yes | yes
+/modules/inventory/styles.css?v=<build-token> | 200 | 1 | no-cache | yes | yes
+/modules/workflow/styles.css | 200 | 1 | no-cache | yes | yes
+/modules/form/styles.css | 200 | 1 | no-cache | yes | yes
+/modules/attendance/styles.css | 200 | 1 | no-cache | yes | yes
+/modules/inventory/i18n/vi.json | 200 | 1 | no-cache | yes | yes
+/modules/inventory/chunk-BPBwX2jw.js | 200 | 1 | no-cache | yes | yes
+/modules/nonexistent/styles.css | 404 | 1 | no-cache | no | no | notFoundIsSpaHtml=false
+/i18n/vi.json | 200 | 1 | no-cache | yes | yes
+/i18n-inventory/vi.json | 200 | 1 | no-cache | yes | yes
+/favicon.ico | 200 | 1 | no-cache | yes | yes
+/word-calibration/manifest.json | 200 | 1 | no-cache | yes | yes
+/healthz | 200 | 0 | null | no | no
+/api/v1/deployment/context | 200 | 1 | no-transform, no-store | no | no
+
+ROOT HASHED: 57/57 immutable + md5 served==local; fail=0
+ROOT NON-HASHED STATIC: 19/19 no-cache; fail=0; immutableOverrides=0
+ALL MODULE FILES: 306/306 no-cache; fail=0; immutableCount=0
+TOKEN: served meta present=true len=16 value=<build-token> recomputed=<build-token> match=true localMeta=<build-token-local> localRecompute=<build-token-local> servedVsLocalDiffers=true
+MD5: root js/css 57/57; module main.js 10/10; index served=b7bf5cdfb3a6d9b9444fb0c80a03d6bc local=79eeb85a6e5ac1f81f86a19f7a31e036 normalizedEqual=true
+  module catalog main.js served=e86a67f3b0c95a987111fda5d9b58602 local=e86a67f3b0c95a987111fda5d9b58602 match=true bytes=474729
+  module org-structure main.js served=ee504e51305a442ff3dc17ec055d4cb3 local=ee504e51305a442ff3dc17ec055d4cb3 match=true bytes=367990
+  module employee main.js served=ab32ad759494af7bbab619bfc42dcf3e local=ab32ad759494af7bbab619bfc42dcf3e match=true bytes=408945
+  module form main.js served=e901e5afa9b66b8fdea91d87f8b3d718 local=e901e5afa9b66b8fdea91d87f8b3d718 match=true bytes=555733
+  module workflow main.js served=5c147b7341c402a63d9512486e89c6ab local=5c147b7341c402a63d9512486e89c6ab match=true bytes=384472
+  module attendance main.js served=d9c4a783af5ed449a23fe29dafda00fd local=d9c4a783af5ed449a23fe29dafda00fd match=true bytes=659619
+  module document-template main.js served=4e28edec1f1fb2bcaded0e2beac2b4a1 local=4e28edec1f1fb2bcaded0e2beac2b4a1 match=true bytes=689776
+  module in-app-notification main.js served=0000acc2ae16b4d5bf359fa77104c31c local=0000acc2ae16b4d5bf359fa77104c31c match=true bytes=292448
+  module office-webapp main.js served=48a65cfef8503db198d0257ca411d117 local=48a65cfef8503db198d0257ca411d117 match=true bytes=2912046
+  module inventory main.js served=f0be1c5350e6c92f437d5ed915f66d27 local=f0be1c5350e6c92f437d5ed915f66d27 match=true bytes=1189392
+  styles catalog served=f974a31fdddca9a8f15d53067878ec82 local=78c957de9f5b21bd673852d2cbd8ed3e equal=false onlyServed=0 onlyLocal=37
+  styles org-structure served=dd2eeb2f9d2ea0abe6bec65925669862 local=2eb8d50b18c7f6ab6b90cd46da0b31df equal=false onlyServed=0 onlyLocal=37
+  styles employee served=dd2eeb2f9d2ea0abe6bec65925669862 local=2eb8d50b18c7f6ab6b90cd46da0b31df equal=false onlyServed=0 onlyLocal=37
+  styles form served=aba3b4b0481fb6d3886f7badab4591d6 local=8ee0b7dbfe08631f44f77b36f19d81fb equal=false onlyServed=0 onlyLocal=37
+  styles workflow served=84a6ab0bafd400a11a11a3fa22d95926 local=0a827a19b3e87ad510cd5915c94da25a equal=false onlyServed=0 onlyLocal=37
+  styles attendance served=32ce333255ada5385b1ebc86990850b1 local=3c2c3a9a22afa3e2a35c6e62267430f1 equal=false onlyServed=0 onlyLocal=37
+  styles document-template served=da357891b0a59b07599d854b2f4197e9 local=0679c68e6162146968619030c09284b2 equal=false onlyServed=0 onlyLocal=36
+  styles in-app-notification served=dd2eeb2f9d2ea0abe6bec65925669862 local=2eb8d50b18c7f6ab6b90cd46da0b31df equal=false onlyServed=0 onlyLocal=37
+  styles office-webapp served=78b2bf8d245c1cef7ca8af797fd44949 local=0c9577c10377432514793a68519a6e01 equal=false onlyServed=0 onlyLocal=37
+  styles inventory served=95e234f97104aff7546a0e46f16c5845 local=ef772a07133306ced75ad95d69e1e2fc equal=false onlyServed=0 onlyLocal=37
+ACCESS LOG: versionedPathOnly=true queryOrTokenInLog=false
+CONFIG: nginxTlsHasCacheOverride=false ingressHasCacheAnnotation=false smokeCachePolicyMatchesWeb=true smokeHasHealthz=false

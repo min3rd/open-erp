@@ -14,9 +14,15 @@ import {
   ApiErrorResponse,
   IconComponent,
   I18nService,
+  SelectOption,
   SharpButtonComponent,
+  SharpSelectComponent,
   SkeletonComponent,
   TranslatePipe,
+
+  FilterFieldComponent,
+  FilterToolbarComponent,
+  PageHeaderComponent
 } from '@shared';
 import {
   AuditEventDto,
@@ -33,6 +39,7 @@ import {
 } from '../core/inventory-permission.service';
 import { InventoryErrorMapper } from '../core/inventory-error.mapper';
 import { InventoryToastService } from '../core/inventory-toast.service';
+import { InventoryWorkingContextService } from '../core/inventory-working-context.service';
 import {
   formatDate,
   hasUuid,
@@ -72,6 +79,11 @@ type HomeBlock =
     TranslatePipe,
     InventoryScanBoxComponent,
     InventoryToastStackComponent,
+
+    FilterFieldComponent,
+    FilterToolbarComponent,
+    PageHeaderComponent,
+    SharpSelectComponent
   ],
   providers: [InventoryListStateService],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -86,10 +98,11 @@ export class InventoryHomeScreenComponent implements AfterViewInit {
   private perms = inject(InventoryPermissionService);
   private host = inject(ElementRef<HTMLElement>);
   readonly state = inject(InventoryListStateService);
+  readonly ctx = inject(InventoryWorkingContextService);
 
   readonly overview = signal<WorkspaceOverviewDto | null>(null);
-  readonly warehouses = signal<WarehouseDto[]>([]);
-  readonly warehousesReady = signal(false);
+  readonly warehouses = computed(() => this.ctx.warehouses());
+  readonly warehousesReady = computed(() => this.ctx.warehousesReady());
   readonly loading = signal(false);
   readonly errorText = signal('');
   readonly errorCode = signal('');
@@ -99,14 +112,25 @@ export class InventoryHomeScreenComponent implements AfterViewInit {
   private lastKey = '';
 
   readonly warehouseParam = computed(() => this.state.params()['warehouse'] ?? '');
-  readonly selectedWarehouseCode = computed(() => {
-    const code = this.warehouseParam();
-    return this.warehouses().some((item) => item.code === code) ? code : '';
+  readonly selectedWarehouseCode = computed(() => this.ctx.effectiveCode());
+  readonly selectedWarehouseId = computed(() => this.ctx.effectiveWarehouse()?.id ?? '');
+  readonly contextValueText = computed(() => {
+    const warehouse = this.ctx.effectiveWarehouse();
+    return warehouse
+      ? `${warehouse.code} - ${warehouse.name}`
+      : this.i18n.t('inventory.context.warehouse.all');
   });
-  readonly selectedWarehouseId = computed(() => {
-    const code = this.selectedWarehouseCode();
-    return code ? (this.warehouses().find((item) => item.code === code)?.id ?? '') : '';
-  });
+  readonly showForgetWarehouse = computed(
+    () => this.ctx.hasStoredWarehouse() || Boolean(this.warehouseParam()),
+  );
+  readonly warehouseOptions = computed<SelectOption[]>(() => [
+    { value: '', id: 'inventory-home-warehouse-picker-option-all', labelKey: 'inventory.home.warehouse.all' },
+    ...this.warehouses().map((warehouse) => ({
+      value: warehouse.code,
+      id: `inventory-home-warehouse-picker-option-${warehouse.id}`,
+      label: `${warehouse.code} - ${warehouse.name}`,
+    })),
+  ]);
 
   readonly ov = computed(() => this.overview());
   readonly canReadStock = computed(() => this.perms.has('inventory:stock:read'));
@@ -271,13 +295,19 @@ export class InventoryHomeScreenComponent implements AfterViewInit {
 
   constructor() {
     this.state.bind('inventory-home');
-    this.loadWarehouses();
+    this.ctx.ensureWarehouses();
     effect(() => {
-      const code = this.warehouseParam();
-      if (!this.warehousesReady()) {
-        return;
-      }
-      this.syncOverview(code);
+      this.ctx.resolveScreen({
+        screenKey: 'home',
+        urlCode: (this.state.params()['warehouse'] ?? '').trim(),
+        usesWarehouseFilter: true,
+        hydrateUrl: true,
+        onHydrate: (code) => this.state.patch({ warehouse: code, warehouse_id: null }, true),
+      });
+    });
+    effect(() => {
+      this.ctx.resolved();
+      this.syncFromContext();
     });
   }
 
@@ -291,54 +321,32 @@ export class InventoryHomeScreenComponent implements AfterViewInit {
     }, 0);
   }
 
-  private loadWarehouses(): void {
-    if (!this.perms.has('inventory:warehouse:read')) {
-      this.warehouses.set([]);
-      this.warehousesReady.set(true);
+  private syncFromContext(): void {
+    if (!this.ctx.resolved()) {
+      this.loading.set(true);
       return;
     }
-    const collected: WarehouseDto[] = [];
-    const fetchPage = (page: number): void => {
-      this.api.listWarehouses({ page, size: 50 }).subscribe({
-        next: (res) => {
-          collected.push(...(res.data?.items ?? []));
-          const totalPages = res.data?.total_pages ?? 0;
-          if (page + 1 < totalPages && page < 50) {
-            fetchPage(page + 1);
-            return;
-          }
-          this.warehouses.set(collected);
-          this.warehousesReady.set(true);
-        },
-        error: () => {
-          this.warehouses.set([]);
-          this.warehousesReady.set(true);
-        },
-      });
-    };
-    fetchPage(0);
-  }
-
-  private syncOverview(code: string): void {
-    if (code) {
-      const wh = this.warehouses().find((item) => item.code === code);
-      if (!wh) {
-        const key = `missing:${code}`;
-        if (key === this.lastKey) {
-          return;
-        }
-        this.lastKey = key;
-        this.overview.set(null);
-        this.loading.set(false);
-        this.errorText.set('');
-        this.errorCode.set('');
-        this.forbiddenWarehouse.set(this.i18n.t('inventory.error.INV_WAREHOUSE_FORBIDDEN'));
+    if (this.ctx.urlForbidden()) {
+      const code = this.warehouseParam();
+      const key = `forbidden:${code}`;
+      if (key === this.lastKey) {
         return;
       }
-      this.fetchOverview(wh.id, `id:${wh.id}`);
+      this.lastKey = key;
+      this.overview.set(null);
+      this.loading.set(false);
+      this.errorText.set('');
+      this.errorCode.set('');
+      this.forbiddenWarehouse.set(this.i18n.t('inventory.error.INV_WAREHOUSE_FORBIDDEN'));
       return;
     }
-    this.fetchOverview(null, 'all');
+    this.forbiddenWarehouse.set('');
+    const warehouse = this.ctx.effectiveWarehouse();
+    if (warehouse) {
+      this.fetchOverview(warehouse.id, `id:${warehouse.id}`);
+    } else {
+      this.fetchOverview(null, 'all');
+    }
   }
 
   private fetchOverview(warehouseId: string | null, key: string): void {
@@ -359,6 +367,15 @@ export class InventoryHomeScreenComponent implements AfterViewInit {
       error: (err: ApiErrorResponse) => {
         this.loading.set(false);
         this.overview.set(null);
+        if (this.ctx.handleMemoryForbidden(err?.code, {
+          resetUrl: () => this.state.patch({ warehouse: null, warehouse_id: null, page: null }, true),
+          retry: () => {
+            this.lastKey = '';
+            this.syncFromContext();
+          },
+        })) {
+          return;
+        }
         if (err?.code === 'INV_WAREHOUSE_FORBIDDEN') {
           this.forbiddenWarehouse.set(this.errors.text(err));
           return;
@@ -371,7 +388,7 @@ export class InventoryHomeScreenComponent implements AfterViewInit {
 
   retry(): void {
     this.lastKey = '';
-    this.syncOverview(this.warehouseParam());
+    this.syncFromContext();
   }
 
   refresh(): void {
@@ -379,16 +396,31 @@ export class InventoryHomeScreenComponent implements AfterViewInit {
       return;
     }
     this.lastKey = '';
-    this.syncOverview(this.warehouseParam());
+    this.syncFromContext();
   }
 
   clearWarehouse(): void {
-    this.state.patch({ warehouse: null });
+    this.ctx.clearStoredWarehouseForForbiddenReset();
+    this.state.patch({ warehouse: null, warehouse_id: null, page: null }, true);
+  }
+
+  forgetWarehouse(): void {
+    this.ctx.forgetWarehouse();
+    this.state.patch({ warehouse: null, warehouse_id: null, page: null });
   }
 
   onWarehouseChange(event: Event): void {
     const code = (event.target as HTMLSelectElement).value;
-    this.state.patch({ warehouse: code || null });
+    this.onWarehouseSelect(code);
+  }
+
+  onWarehouseSelect(code: string): void {
+    if (code) {
+      this.ctx.selectWarehouse(code);
+    } else {
+      this.ctx.selectAll();
+    }
+    this.state.patch({ warehouse: code || null, warehouse_id: null, page: null });
   }
 
   toggleHelp(): void {
@@ -400,7 +432,7 @@ export class InventoryHomeScreenComponent implements AfterViewInit {
   go(screen: string, query: Record<string, string> = {}, keepWarehouse = true): void {
     const params: Record<string, string> = {};
     if (keepWarehouse) {
-      const code = this.warehouseParam();
+      const code = this.ctx.effectiveCode();
       if (code) {
         params['warehouse'] = code;
       }
@@ -474,7 +506,7 @@ export class InventoryHomeScreenComponent implements AfterViewInit {
     if (event.entity_id) {
       params['entity_id'] = event.entity_id;
     }
-    const code = this.warehouseParam();
+    const code = this.ctx.effectiveCode();
     if (code) {
       params['warehouse'] = code;
     }

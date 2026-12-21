@@ -32,6 +32,10 @@ import {
   TenantModuleStatus,
   TranslatePipe,
   isModuleKey
+,
+  FilterFieldComponent,
+  FilterToolbarComponent,
+  FormActionsComponent
 } from '@shared';
 
 import { AuthService } from '../../../core/services/auth.service';
@@ -52,6 +56,10 @@ type SwitchDrawerMode = 'toggle' | 'detail' | null;
     SharpButtonComponent,
     SharpSelectComponent,
     IconComponent
+  ,
+    FilterFieldComponent,
+    FilterToolbarComponent,
+    FormActionsComponent
   ],
   templateUrl: './module-switch-list.component.html'
 })

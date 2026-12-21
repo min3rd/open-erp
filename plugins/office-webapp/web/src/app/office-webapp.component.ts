@@ -2,7 +2,11 @@ import { NgTemplateOutlet } from '@angular/common';
 import { HttpClient, HttpEventType, type HttpEvent, type HttpResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, HostListener, Input, type OnDestroy, QueryList, ViewChild, ViewChildren, computed, effect, inject, signal, untracked } from '@angular/core';
 import { DomSanitizer, type SafeHtml, type SafeResourceUrl } from '@angular/platform-browser';
-import { API_BASE_URL, I18nService, TranslatePipe, isOfficeFileName, openOfficeTarget, resolveSameOriginFileUrl } from '@shared';
+import {
+  API_BASE_URL, I18nService, TranslatePipe, isOfficeFileName, openOfficeTarget, resolveSameOriginFileUrl,
+  FilterFieldComponent, FilterToolbarComponent, FormActionsComponent, FormGridComponent, InputGroupComponent,
+  SelectOption, SharpButtonComponent, SharpInputComponent, SharpSelectComponent, SharpTextareaComponent, SharpToggleComponent,
+} from '@shared';
 import { Subject, filter, firstValueFrom, lastValueFrom, takeUntil, tap, type Observable } from 'rxjs';
 import { type OfficeDraftRecord, OfficeDraftService } from './core/persistence/office-draft.service';
 import { attr, descendants, findChild, parseXml, type XmlNode } from './core/binary/xml';
@@ -391,7 +395,7 @@ function readInkFavorite(): { color: string; width: number; style: 'pen' | 'high
   templateUrl: './office-webapp.component.html',
   styleUrl: './office-webapp.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslatePipe, NgTemplateOutlet, ExcelGridComponent],
+  imports: [TranslatePipe, NgTemplateOutlet, ExcelGridComponent, FilterFieldComponent, FilterToolbarComponent, FormActionsComponent, FormGridComponent, InputGroupComponent, SharpButtonComponent, SharpInputComponent, SharpSelectComponent, SharpTextareaComponent, SharpToggleComponent],
 })
 export class OfficeWebappComponent implements OnDestroy {
   /** Theme supplied by the Core Plugin Host (layout light/dark). */
@@ -2829,6 +2833,186 @@ export class OfficeWebappComponent implements OnDestroy {
     { code: 'ar', label: 'العربية' },
   ];
   readonly currentUiLang = computed(() => this.i18n.currentLang());
+  readonly officeRulerUnitOptions = computed<SelectOption[]>(() => [
+    { value: 'cm', label: this.i18n.t('office.settings.unitCm') },
+    { value: 'in', label: this.i18n.t('office.settings.unitIn') },
+  ]);
+  readonly officeRibbonModeOptions = computed<SelectOption[]>(() => [
+    { value: 'single', label: this.i18n.t('office.word.ribbonSingleLine') },
+    { value: 'classic', label: this.i18n.t('office.word.ribbonClassic') },
+    { value: 'tabs', label: this.i18n.t('office.word.showRibbonTabs') },
+  ]);
+  readonly officeUiLangOptions = computed<SelectOption[]>(() =>
+    this.supportedUiLangs.map((lang) => ({ value: lang.code, label: lang.label })),
+  );
+  readonly officeSharePermissionOptions = computed<SelectOption[]>(() => [
+    { value: 'READ', label: this.i18n.t('office.share.permission.read') },
+    { value: 'WRITE', label: this.i18n.t('office.share.permission.write') },
+  ]);
+  readonly officeShareFilterOptions = computed<SelectOption[]>(() => [
+    { value: 'all', label: this.i18n.t('office.table.filter.all') },
+    { value: 'READ', label: this.i18n.t('office.share.permission.read') },
+    { value: 'WRITE', label: this.i18n.t('office.share.permission.write') },
+  ]);
+  readonly officeErpTypeFilterOptions = computed<SelectOption[]>(() => [
+    { value: 'all', label: this.i18n.t('office.table.filter.all') },
+    { value: 'WORD', label: 'Word' },
+    { value: 'EXCEL', label: 'Excel' },
+    { value: 'PPT', label: 'PowerPoint' },
+    { value: 'PDF', label: 'PDF' },
+  ]);
+  readonly officeRecentTypeFilterOptions = computed<SelectOption[]>(() => [
+    { value: 'all', label: this.i18n.t('office.table.filter.all') },
+    { value: 'word', label: 'Word' },
+    { value: 'excel', label: 'Excel' },
+    { value: 'ppt', label: 'PowerPoint' },
+    { value: 'pdf', label: 'PDF' },
+  ]);
+  readonly officePageSizeOptions = computed<SelectOption[]>(() => [
+    { value: '10', label: '10' },
+    { value: '25', label: '25' },
+    { value: '50', label: '50' },
+  ]);
+  readonly officeGenSelectOptions1 = computed<SelectOption[]>(() => [
+    { value: 'cellIs', label: this.i18n.t('office.cf.cellIs') },
+    { value: 'containsText', label: this.i18n.t('office.cf.containsText') },
+    { value: 'duplicateValues', label: this.i18n.t('office.cf.duplicateValues') },
+    { value: 'uniqueValues', label: this.i18n.t('office.cf.uniqueValues') },
+    { value: 'top10', label: this.i18n.t('office.cf.top10') },
+    { value: 'aboveAverage', label: this.i18n.t('office.cf.aboveAverage') },
+    { value: 'dataBar', label: this.i18n.t('office.cf.dataBar') },
+    { value: 'colorScale', label: this.i18n.t('office.cf.colorScale') },
+    { value: 'iconSet', label: this.i18n.t('office.cf.iconSet') }
+  ]);
+  readonly officeGenSelectOptions2 = computed<SelectOption[]>(() => [
+    { value: 'r-y-g', label: 'Red - Yellow - Green' },
+    { value: 'g-y-r', label: 'Green - Yellow - Red' },
+    { value: 'r-g', label: 'Red - Green' },
+    { value: 'b-w-r', label: 'Blue - White - Red' }
+  ]);
+  readonly officeGenSelectOptions3 = computed<SelectOption[]>(() => [
+    { value: '3TrafficLights', label: '3 Traffic Lights' },
+    { value: '3Arrows', label: '3 Arrows' },
+    { value: '3Flags', label: '3 Flags' },
+    { value: '3Symbols', label: '3 Symbols' }
+  ]);
+  readonly officeGenSelectOptions4 = computed<SelectOption[]>(() => [
+    { value: 'any', label: this.i18n.t('office.dv.any') },
+    { value: 'whole', label: this.i18n.t('office.dv.whole') },
+    { value: 'decimal', label: this.i18n.t('office.dv.decimal') },
+    { value: 'list', label: this.i18n.t('office.dv.list') },
+    { value: 'date', label: this.i18n.t('office.dv.date') },
+    { value: 'time', label: this.i18n.t('office.dv.time') },
+    { value: 'textLength', label: this.i18n.t('office.dv.textLength') },
+    { value: 'custom', label: this.i18n.t('office.dv.custom') }
+  ]);
+  readonly officeGenSelectOptions5 = computed<SelectOption[]>(() => [
+    { value: 'between', label: 'between' },
+    { value: 'notBetween', label: 'notBetween' },
+    { value: 'equal', label: 'equal' },
+    { value: 'notEqual', label: 'notEqual' },
+    { value: 'greaterThan', label: 'greaterThan' },
+    { value: 'lessThan', label: 'lessThan' },
+    { value: 'greaterThanOrEqual', label: 'greaterThanOrEqual' },
+    { value: 'lessThanOrEqual', label: 'lessThanOrEqual' }
+  ]);
+  readonly officeGenSelectOptions6 = computed<SelectOption[]>(() => [
+    { value: 'stop', label: this.i18n.t('office.dv.errorStyleStop') },
+    { value: 'warning', label: this.i18n.t('office.dv.errorStyleWarning') },
+    { value: 'information', label: this.i18n.t('office.dv.errorStyleInfo') }
+  ]);
+  readonly officeGenSelectOptions7 = computed<SelectOption[]>(() => [
+    { value: 'continuous', label: this.i18n.t('office.word.restart.continuous') },
+    { value: 'eachSect', label: this.i18n.t('office.word.restart.eachSect') },
+    { value: 'eachPage', label: this.i18n.t('office.word.restart.eachPage') }
+  ]);
+  readonly officeGenSelectOptions8 = computed<SelectOption[]>(() => [
+    { value: 'book', label: this.i18n.t('office.word.citation.book') },
+    { value: 'journalArticle', label: this.i18n.t('office.word.citation.journalArticle') },
+    { value: 'website', label: this.i18n.t('office.word.citation.website') },
+    { value: 'report', label: this.i18n.t('office.word.citation.report') }
+  ]);
+  readonly officeGenSelectOptions9 = computed<SelectOption[]>(() => [
+    { value: 'letters', label: this.i18n.t('office.mailMerge.letters') },
+    { value: 'envelopes', label: this.i18n.t('office.mailMerge.envelopes') },
+    { value: 'labels', label: this.i18n.t('office.mailMerge.labels') }
+  ]);
+  readonly officeGenSelectOptions10 = computed<SelectOption[]>(() => [
+    { value: 'next', label: this.i18n.t('office.mailMerge.ruleNext') },
+    { value: 'if', label: this.i18n.t('office.mailMerge.ruleIf') }
+  ]);
+  readonly officeGenSelectOptions11 = computed<SelectOption[]>(() => [
+    { value: '=', label: '=' },
+    { value: '<>', label: '&lt;&gt;' },
+    { value: '&gt;', label: '&gt;' },
+    { value: '&lt;', label: '&lt;' },
+    { value: '&gt;=', label: '&gt;=' },
+    { value: '&lt;=', label: '&lt;=' }
+  ]);
+  readonly officeGenSelectOptions12 = computed<SelectOption[]>(() => [
+    { value: 'fraction', label: this.i18n.t('office.word.equation.fraction') },
+    { value: 'sqrt', label: this.i18n.t('office.word.equation.sqrt') },
+    { value: 'superscript', label: this.i18n.t('office.word.equation.superscript') },
+    { value: 'subscript', label: this.i18n.t('office.word.equation.subscript') },
+    { value: 'sum', label: this.i18n.t('office.word.equation.sum') },
+    { value: 'integral', label: this.i18n.t('office.word.equation.integral') },
+    { value: 'matrix', label: this.i18n.t('office.word.equation.matrix') },
+    { value: 'linear', label: this.i18n.t('office.word.equation.linear') }
+  ]);
+  readonly officeGenSelectOptions13 = computed<SelectOption[]>(() => [
+    { value: 'solid', label: this.i18n.t('office.word.lineStyle.solid') },
+    { value: 'dashed', label: this.i18n.t('office.word.lineStyle.dashed') },
+    { value: 'dotted', label: this.i18n.t('office.word.lineStyle.dotted') }
+  ]);
+  readonly officeGenSelectOptions14 = computed<SelectOption[]>(() => [
+    { value: '16:9', label: '16:9' },
+    { value: '4:3', label: '4:3' }
+  ]);
+  readonly officeGenSelectOptions15 = computed<SelectOption[]>(() => [
+    { value: 'A4', label: this.i18n.t('office.word.pageSize.a4') },
+    { value: 'Letter', label: this.i18n.t('office.word.pageSize.letter') }
+  ]);
+  readonly officeGenSelectOptions16 = computed<SelectOption[]>(() => [
+    { value: 'portrait', label: this.i18n.t('office.word.portrait') },
+    { value: 'landscape', label: this.i18n.t('office.word.landscape') }
+  ]);
+  readonly officeGenSelectOptions17 = computed<SelectOption[]>(() => [
+    { value: 'normal', label: this.i18n.t('office.word.margin.normal') },
+    { value: 'narrow', label: this.i18n.t('office.word.margin.narrow') },
+    { value: 'wide', label: this.i18n.t('office.word.margin.wide') },
+    { value: 'custom', label: this.i18n.t('office.word.margin.custom') }
+  ]);
+  readonly officeGenSelectOptions18 = computed<SelectOption[]>(() => [
+    { value: 'none', label: this.i18n.t('office.word.hyphenation.none') },
+    { value: 'automatic', label: this.i18n.t('office.word.hyphenation.automatic') }
+  ]);
+  readonly officeGenSelectOptions19 = computed<SelectOption[]>(() => [
+    { value: 'bar', label: this.i18n.t('office.rb.chart.bar') },
+    { value: 'line', label: this.i18n.t('office.rb.chart.line') },
+    { value: 'pie', label: this.i18n.t('office.rb.chart.pie') }
+  ]);
+  readonly officeGenSelectOptions20 = computed<SelectOption[]>(() => [
+    { value: 'figure', label: this.i18n.t('office.rb.caption.figure') },
+    { value: 'table', label: this.i18n.t('office.rb.caption.table') }
+  ]);
+  readonly officeGenSelectOptions21 = computed<SelectOption[]>(() => [
+    { value: 'single', label: this.i18n.t('office.word.border.single') },
+    { value: 'double', label: this.i18n.t('office.word.border.double') },
+    { value: 'dashed', label: this.i18n.t('office.word.border.dashed') },
+    { value: 'none', label: this.i18n.t('office.word.border.none') }
+  ]);
+  readonly officeGenSelectOptions22 = computed<SelectOption[]>(() => [
+    { value: 'off', label: this.i18n.t('office.word.lineNumbers.off') },
+    { value: 'continuous', label: this.i18n.t('office.word.lineNumbers.continuous') },
+    { value: 'newPage', label: this.i18n.t('office.word.lineNumbers.newPage') },
+    { value: 'newSection', label: this.i18n.t('office.word.lineNumbers.newSection') }
+  ]);
+  readonly officeGenSelectOptions23 = computed<SelectOption[]>(() => [
+    { value: '1', label: '1.0' },
+    { value: '1.15', label: '1.15' },
+    { value: '1.5', label: '1.5' },
+    { value: '2', label: '2.0' }
+  ]);
   readonly fpMenuOpen = signal(false);
 
   openWordSettings(): void {

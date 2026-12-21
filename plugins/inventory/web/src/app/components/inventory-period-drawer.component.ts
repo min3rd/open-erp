@@ -11,6 +11,11 @@ import {
   SharpButtonComponent,
   SharpTextareaComponent,
   TranslatePipe,
+
+  FormActionsComponent,
+  FormGridComponent,
+  FormSectionComponent,
+  SharpInputComponent
 } from '@shared';
 import { InventoryApiService, PeriodDto } from '../core/inventory-api.service';
 import { InventoryListStateService } from '../core/inventory-list-state.service';
@@ -45,6 +50,11 @@ import { InventoryToastStackComponent } from './inventory-toast-stack.component'
     TranslatePipe,
     InventoryConfirmSummaryComponent,
     InventoryToastStackComponent,
+
+    FormActionsComponent,
+    FormGridComponent,
+    FormSectionComponent,
+    SharpInputComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './inventory-period-drawer.component.html',

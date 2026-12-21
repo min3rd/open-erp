@@ -1,0 +1,698 @@
+{
+ "at": "2026-12-21T12:34:20.426Z",
+ "note": "Header action buttons expected from inventory-screen-configs.ts / inventory-policy-screen / inventory-home-screen; probed on real served bundle; no writes",
+ "roles": {
+  "admin": {
+   "warehouses": {
+    "url": "/settings/apps/inventory/warehouses",
+    "headerFound": true,
+    "headerId": "",
+    "headerButtons": [
+     "inventory-warehouse-columns-btn",
+     "inventory-warehouse-btn-reset-columns",
+     "inventory-warehouse-btn-refresh"
+    ],
+    "idCount": 729,
+    "expected": [
+     {
+      "id": "inventory-warehouse-btn-create",
+      "present": false
+     }
+    ],
+    "missing": [
+     "inventory-warehouse-btn-create"
+    ]
+   },
+   "skus": {
+    "url": "/settings/apps/inventory/skus",
+    "headerFound": true,
+    "headerId": "",
+    "headerButtons": [
+     "inventory-sku-columns-btn",
+     "inventory-sku-btn-reset-columns",
+     "inventory-sku-btn-refresh"
+    ],
+    "idCount": 1524,
+    "expected": [
+     {
+      "id": "inventory-sku-btn-create",
+      "present": false
+     }
+    ],
+    "missing": [
+     "inventory-sku-btn-create"
+    ]
+   },
+   "stock": {
+    "url": "/settings/apps/inventory/stock",
+    "headerFound": true,
+    "headerId": "",
+    "headerButtons": [
+     "inventory-stock-columns-btn",
+     "inventory-stock-btn-reset-columns",
+     "inventory-stock-btn-refresh"
+    ],
+    "idCount": 954,
+    "expected": [],
+    "missing": []
+   },
+   "receipts": {
+    "url": "/settings/apps/inventory/receipts",
+    "headerFound": true,
+    "headerId": "",
+    "headerButtons": [
+     "inventory-receipt-columns-btn",
+     "inventory-receipt-btn-reset-columns",
+     "inventory-receipt-btn-refresh"
+    ],
+    "idCount": 1009,
+    "expected": [
+     {
+      "id": "inventory-receipt-btn-create",
+      "present": false
+     }
+    ],
+    "missing": [
+     "inventory-receipt-btn-create"
+    ]
+   },
+   "issues": {
+    "url": "/settings/apps/inventory/issues",
+    "headerFound": true,
+    "headerId": "",
+    "headerButtons": [
+     "inventory-issue-columns-btn",
+     "inventory-issue-btn-reset-columns",
+     "inventory-issue-btn-refresh"
+    ],
+    "idCount": 453,
+    "expected": [
+     {
+      "id": "inventory-issue-btn-create",
+      "present": false
+     }
+    ],
+    "missing": [
+     "inventory-issue-btn-create"
+    ]
+   },
+   "transfers": {
+    "url": "/settings/apps/inventory/transfers",
+    "headerFound": true,
+    "headerId": "",
+    "headerButtons": [
+     "inventory-transfer-columns-btn",
+     "inventory-transfer-btn-reset-columns",
+     "inventory-transfer-btn-refresh"
+    ],
+    "idCount": 324,
+    "expected": [
+     {
+      "id": "inventory-transfer-btn-create",
+      "present": false
+     }
+    ],
+    "missing": [
+     "inventory-transfer-btn-create"
+    ]
+   },
+   "stocktakes": {
+    "url": "/settings/apps/inventory/stocktakes",
+    "headerFound": true,
+    "headerId": "",
+    "headerButtons": [
+     "inventory-stocktake-columns-btn",
+     "inventory-stocktake-btn-reset-columns",
+     "inventory-stocktake-btn-refresh"
+    ],
+    "idCount": 424,
+    "expected": [
+     {
+      "id": "inventory-stocktake-btn-create",
+      "present": false
+     }
+    ],
+    "missing": [
+     "inventory-stocktake-btn-create"
+    ]
+   },
+   "reports": {
+    "url": "/settings/apps/inventory/reports?from=2026-12-01&to=2026-12-21",
+    "headerFound": true,
+    "headerId": "",
+    "headerButtons": [
+     "inventory-report-columns-btn",
+     "inventory-report-btn-reset-columns",
+     "inventory-report-btn-refresh"
+    ],
+    "idCount": 1085,
+    "expected": [
+     {
+      "id": "inventory-report-btn-export",
+      "present": false
+     }
+    ],
+    "missing": [
+     "inventory-report-btn-export"
+    ]
+   },
+   "period-locks": {
+    "url": "/settings/apps/inventory/period-locks",
+    "headerFound": true,
+    "headerId": "",
+    "headerButtons": [
+     "inventory-period-columns-btn",
+     "inventory-period-btn-reset-columns",
+     "inventory-period-btn-refresh"
+    ],
+    "idCount": 189,
+    "expected": [
+     {
+      "id": "inventory-period-btn-close",
+      "present": false
+     }
+    ],
+    "missing": [
+     "inventory-period-btn-close"
+    ]
+   },
+   "policy": {
+    "url": "/settings/apps/inventory/policy",
+    "headerFound": true,
+    "headerId": "",
+    "headerButtons": [
+     "inventory-policy-btn-audit"
+    ],
+    "idCount": 197,
+    "expected": [
+     {
+      "id": "inventory-policy-btn-audit",
+      "present": true
+     }
+    ],
+    "missing": []
+   },
+   "home": {
+    "url": "/settings/apps/inventory/home",
+    "headerFound": true,
+    "headerId": "",
+    "headerButtons": [
+     "inventory-home-btn-refresh",
+     "inventory-home-btn-help"
+    ],
+    "idCount": 209,
+    "expected": [
+     {
+      "id": "inventory-home-btn-refresh",
+      "present": true
+     },
+     {
+      "id": "inventory-home-btn-help",
+      "present": true
+     }
+    ],
+    "missing": []
+   },
+   "__console": {
+    "consoleErrors": [],
+    "pageErrors": []
+   }
+  },
+  "V2": {
+   "warehouses": {
+    "url": "/settings/apps/inventory/warehouses",
+    "headerFound": true,
+    "headerId": "",
+    "headerButtons": [
+     "inventory-warehouse-columns-btn",
+     "inventory-warehouse-btn-reset-columns",
+     "inventory-warehouse-btn-refresh"
+    ],
+    "idCount": 705,
+    "expected": [
+     {
+      "id": "inventory-warehouse-btn-create",
+      "present": false
+     }
+    ],
+    "missing": [
+     "inventory-warehouse-btn-create"
+    ]
+   },
+   "skus": {
+    "url": "/settings/apps/inventory/skus",
+    "headerFound": true,
+    "headerId": "",
+    "headerButtons": [
+     "inventory-sku-columns-btn",
+     "inventory-sku-btn-reset-columns",
+     "inventory-sku-btn-refresh"
+    ],
+    "idCount": 1500,
+    "expected": [
+     {
+      "id": "inventory-sku-btn-create",
+      "present": false
+     }
+    ],
+    "missing": [
+     "inventory-sku-btn-create"
+    ]
+   },
+   "stock": {
+    "url": "/settings/apps/inventory/stock",
+    "headerFound": true,
+    "headerId": "",
+    "headerButtons": [
+     "inventory-stock-columns-btn",
+     "inventory-stock-btn-reset-columns",
+     "inventory-stock-btn-refresh"
+    ],
+    "idCount": 826,
+    "expected": [],
+    "missing": []
+   },
+   "receipts": {
+    "url": "/settings/apps/inventory/receipts",
+    "headerFound": true,
+    "headerId": "",
+    "headerButtons": [
+     "inventory-receipt-columns-btn",
+     "inventory-receipt-btn-reset-columns",
+     "inventory-receipt-btn-refresh"
+    ],
+    "idCount": 984,
+    "expected": [
+     {
+      "id": "inventory-receipt-btn-create",
+      "present": false
+     }
+    ],
+    "missing": [
+     "inventory-receipt-btn-create"
+    ]
+   },
+   "issues": {
+    "url": "/settings/apps/inventory/issues",
+    "headerFound": true,
+    "headerId": "",
+    "headerButtons": [
+     "inventory-issue-columns-btn",
+     "inventory-issue-btn-reset-columns",
+     "inventory-issue-btn-refresh"
+    ],
+    "idCount": 427,
+    "expected": [
+     {
+      "id": "inventory-issue-btn-create",
+      "present": false
+     }
+    ],
+    "missing": [
+     "inventory-issue-btn-create"
+    ]
+   },
+   "transfers": {
+    "url": "/settings/apps/inventory/transfers",
+    "headerFound": true,
+    "headerId": "",
+    "headerButtons": [
+     "inventory-transfer-columns-btn",
+     "inventory-transfer-btn-reset-columns",
+     "inventory-transfer-btn-refresh"
+    ],
+    "idCount": 297,
+    "expected": [
+     {
+      "id": "inventory-transfer-btn-create",
+      "present": false
+     }
+    ],
+    "missing": [
+     "inventory-transfer-btn-create"
+    ]
+   },
+   "stocktakes": {
+    "url": "/settings/apps/inventory/stocktakes",
+    "headerFound": true,
+    "headerId": "",
+    "headerButtons": [
+     "inventory-stocktake-columns-btn",
+     "inventory-stocktake-btn-reset-columns",
+     "inventory-stocktake-btn-refresh"
+    ],
+    "idCount": 390,
+    "expected": [
+     {
+      "id": "inventory-stocktake-btn-create",
+      "present": false
+     }
+    ],
+    "missing": [
+     "inventory-stocktake-btn-create"
+    ]
+   },
+   "reports": {
+    "url": "/settings/apps/inventory/reports?from=2026-12-01&to=2026-12-21",
+    "headerFound": true,
+    "headerId": "",
+    "headerButtons": [
+     "inventory-report-columns-btn",
+     "inventory-report-btn-reset-columns",
+     "inventory-report-btn-refresh"
+    ],
+    "idCount": 1061,
+    "expected": [
+     {
+      "id": "inventory-report-btn-export",
+      "present": false
+     }
+    ],
+    "missing": [
+     "inventory-report-btn-export"
+    ]
+   },
+   "period-locks": {
+    "url": "/settings/apps/inventory/period-locks",
+    "headerFound": true,
+    "headerId": "",
+    "headerButtons": [
+     "inventory-period-columns-btn",
+     "inventory-period-btn-reset-columns",
+     "inventory-period-btn-refresh"
+    ],
+    "idCount": 165,
+    "expected": [
+     {
+      "id": "inventory-period-btn-close",
+      "present": false
+     }
+    ],
+    "missing": [
+     "inventory-period-btn-close"
+    ]
+   },
+   "policy": {
+    "url": "/settings/apps/inventory/policy",
+    "headerFound": true,
+    "headerId": "",
+    "headerButtons": [
+     "inventory-policy-btn-audit"
+    ],
+    "idCount": 173,
+    "expected": [
+     {
+      "id": "inventory-policy-btn-audit",
+      "present": true
+     }
+    ],
+    "missing": []
+   },
+   "home": {
+    "url": "/settings/apps/inventory/home",
+    "headerFound": true,
+    "headerId": "",
+    "headerButtons": [
+     "inventory-home-btn-refresh",
+     "inventory-home-btn-help"
+    ],
+    "idCount": 185,
+    "expected": [
+     {
+      "id": "inventory-home-btn-refresh",
+      "present": true
+     },
+     {
+      "id": "inventory-home-btn-help",
+      "present": true
+     }
+    ],
+    "missing": []
+   },
+   "__console": {
+    "consoleErrors": [],
+    "pageErrors": []
+   }
+  },
+  "V1": {
+   "warehouses": {
+    "url": "/settings/apps/inventory/warehouses",
+    "headerFound": true,
+    "headerId": "",
+    "headerButtons": [
+     "inventory-warehouse-columns-btn",
+     "inventory-warehouse-btn-reset-columns",
+     "inventory-warehouse-btn-refresh"
+    ],
+    "idCount": 710,
+    "expected": [
+     {
+      "id": "inventory-warehouse-btn-create",
+      "present": false
+     }
+    ],
+    "missing": [
+     "inventory-warehouse-btn-create"
+    ]
+   },
+   "skus": {
+    "url": "/settings/apps/inventory/skus",
+    "headerFound": true,
+    "headerId": "",
+    "headerButtons": [
+     "inventory-sku-columns-btn",
+     "inventory-sku-btn-reset-columns",
+     "inventory-sku-btn-refresh"
+    ],
+    "idCount": 1505,
+    "expected": [
+     {
+      "id": "inventory-sku-btn-create",
+      "present": false
+     }
+    ],
+    "missing": [
+     "inventory-sku-btn-create"
+    ]
+   },
+   "stock": {
+    "url": "/settings/apps/inventory/stock",
+    "headerFound": true,
+    "headerId": "",
+    "headerButtons": [
+     "inventory-stock-columns-btn",
+     "inventory-stock-btn-reset-columns",
+     "inventory-stock-btn-refresh"
+    ],
+    "idCount": 831,
+    "expected": [],
+    "missing": []
+   },
+   "receipts": {
+    "url": "/settings/apps/inventory/receipts",
+    "headerFound": true,
+    "headerId": "",
+    "headerButtons": [
+     "inventory-receipt-columns-btn",
+     "inventory-receipt-btn-reset-columns",
+     "inventory-receipt-btn-refresh"
+    ],
+    "idCount": 989,
+    "expected": [
+     {
+      "id": "inventory-receipt-btn-create",
+      "present": false
+     }
+    ],
+    "missing": [
+     "inventory-receipt-btn-create"
+    ]
+   },
+   "issues": {
+    "url": "/settings/apps/inventory/issues",
+    "headerFound": true,
+    "headerId": "",
+    "headerButtons": [
+     "inventory-issue-columns-btn",
+     "inventory-issue-btn-reset-columns",
+     "inventory-issue-btn-refresh"
+    ],
+    "idCount": 432,
+    "expected": [
+     {
+      "id": "inventory-issue-btn-create",
+      "present": false
+     }
+    ],
+    "missing": [
+     "inventory-issue-btn-create"
+    ]
+   },
+   "transfers": {
+    "url": "/settings/apps/inventory/transfers",
+    "headerFound": true,
+    "headerId": "",
+    "headerButtons": [
+     "inventory-transfer-columns-btn",
+     "inventory-transfer-btn-reset-columns",
+     "inventory-transfer-btn-refresh"
+    ],
+    "idCount": 302,
+    "expected": [
+     {
+      "id": "inventory-transfer-btn-create",
+      "present": false
+     }
+    ],
+    "missing": [
+     "inventory-transfer-btn-create"
+    ]
+   },
+   "stocktakes": {
+    "url": "/settings/apps/inventory/stocktakes",
+    "headerFound": true,
+    "headerId": "",
+    "headerButtons": [
+     "inventory-stocktake-columns-btn",
+     "inventory-stocktake-btn-reset-columns",
+     "inventory-stocktake-btn-refresh"
+    ],
+    "idCount": 390,
+    "expected": [
+     {
+      "id": "inventory-stocktake-btn-create",
+      "present": false
+     }
+    ],
+    "missing": [
+     "inventory-stocktake-btn-create"
+    ]
+   },
+   "reports": {
+    "url": "/settings/apps/inventory/reports?from=2026-12-01&to=2026-12-21",
+    "headerFound": true,
+    "headerId": "",
+    "headerButtons": [
+     "inventory-report-columns-btn",
+     "inventory-report-btn-reset-columns",
+     "inventory-report-btn-refresh"
+    ],
+    "idCount": 1066,
+    "expected": [
+     {
+      "id": "inventory-report-btn-export",
+      "present": false
+     }
+    ],
+    "missing": [
+     "inventory-report-btn-export"
+    ]
+   },
+   "period-locks": {
+    "url": "/settings/apps/inventory/period-locks",
+    "headerFound": true,
+    "headerId": "",
+    "headerButtons": [
+     "inventory-period-columns-btn",
+     "inventory-period-btn-reset-columns",
+     "inventory-period-btn-refresh"
+    ],
+    "idCount": 170,
+    "expected": [
+     {
+      "id": "inventory-period-btn-close",
+      "present": false
+     }
+    ],
+    "missing": [
+     "inventory-period-btn-close"
+    ]
+   },
+   "policy": {
+    "url": "/settings/apps/inventory/policy",
+    "headerFound": true,
+    "headerId": "",
+    "headerButtons": [
+     "inventory-policy-btn-audit"
+    ],
+    "idCount": 178,
+    "expected": [
+     {
+      "id": "inventory-policy-btn-audit",
+      "present": true
+     }
+    ],
+    "missing": []
+   },
+   "home": {
+    "url": "/settings/apps/inventory/home",
+    "headerFound": true,
+    "headerId": "",
+    "headerButtons": [
+     "inventory-home-btn-refresh",
+     "inventory-home-btn-help"
+    ],
+    "idCount": 209,
+    "expected": [
+     {
+      "id": "inventory-home-btn-refresh",
+      "present": true
+     },
+     {
+      "id": "inventory-home-btn-help",
+      "present": true
+     }
+    ],
+    "missing": []
+   },
+   "__console": {
+    "consoleErrors": [],
+    "pageErrors": []
+   }
+  }
+ },
+ "summary": {
+  "admin": {
+   "expectedTotal": 11,
+   "missingCount": 8,
+   "missing": [
+    "warehouses:inventory-warehouse-btn-create",
+    "skus:inventory-sku-btn-create",
+    "receipts:inventory-receipt-btn-create",
+    "issues:inventory-issue-btn-create",
+    "transfers:inventory-transfer-btn-create",
+    "stocktakes:inventory-stocktake-btn-create",
+    "reports:inventory-report-btn-export",
+    "period-locks:inventory-period-btn-close"
+   ]
+  },
+  "V2": {
+   "expectedTotal": 11,
+   "missingCount": 8,
+   "missing": [
+    "warehouses:inventory-warehouse-btn-create",
+    "skus:inventory-sku-btn-create",
+    "receipts:inventory-receipt-btn-create",
+    "issues:inventory-issue-btn-create",
+    "transfers:inventory-transfer-btn-create",
+    "stocktakes:inventory-stocktake-btn-create",
+    "reports:inventory-report-btn-export",
+    "period-locks:inventory-period-btn-close"
+   ]
+  },
+  "V1": {
+   "expectedTotal": 11,
+   "missingCount": 8,
+   "missing": [
+    "warehouses:inventory-warehouse-btn-create",
+    "skus:inventory-sku-btn-create",
+    "receipts:inventory-receipt-btn-create",
+    "issues:inventory-issue-btn-create",
+    "transfers:inventory-transfer-btn-create",
+    "stocktakes:inventory-stocktake-btn-create",
+    "reports:inventory-report-btn-export",
+    "period-locks:inventory-period-btn-close"
+   ]
+  }
+ }
+}

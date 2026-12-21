@@ -17,6 +17,9 @@ import {
   UserRoleItem,
   userStatusLabelKey,
   userStatusVariant
+,
+  FormActionsComponent,
+  FormFieldComponent
 } from '@shared';
 
 import { IamService } from '../../../core/services/iam.service';
@@ -33,6 +36,9 @@ import { IamService } from '../../../core/services/iam.service';
     SharpToggleComponent,
     SharpButtonComponent,
     TranslatePipe
+  ,
+    FormActionsComponent,
+    FormFieldComponent
   ],
   templateUrl: './assign-users-drawer.component.html'
 })

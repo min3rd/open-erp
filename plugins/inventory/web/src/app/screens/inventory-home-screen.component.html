@@ -1,39 +1,21 @@
 <section id="inventory-home-screen" class="flex min-h-0 flex-1 flex-col overflow-hidden bg-surface">
   <app-inventory-toast-stack />
 
-  <header id="inventory-home-toolbar" class="inventory-home-toolbar flex shrink-0 flex-wrap items-center gap-x-2 gap-y-1 border-b border-default px-2 py-1">
-    <div class="flex min-w-0 items-center gap-1">
-      <h1 id="inventory-home-title" class="text-sm font-semibold uppercase tracking-wide text-ink">{{ 'inventory.home.title' | translate }}</h1>
-      <span id="inventory-home-info" class="inline-flex items-center" [title]="'inventory.home.tooltip' | translate">
-        <app-icon name="info" [decorative]="true" />
-      </span>
-    </div>
-    <span id="inventory-home-breadcrumb" class="inline-flex min-w-0 items-center gap-1 text-[11px] text-muted">
-      <app-icon name="package" [decorative]="true" />
-      <span class="truncate">{{ 'PLUGIN_INVENTORY_TITLE' | translate }}</span>
-    </span>
-    @if (ov()?.generated_at) {
-      <span id="inventory-home-generated-at" class="text-[11px] text-muted">
-        {{ 'inventory.home.generated_at' | translate: { time: generatedAtText() } }}
-      </span>
-    }
-    <div class="ms-auto flex flex-wrap items-center gap-1">
-      <select
-        id="inventory-home-warehouse-picker"
-        class="h-8 max-w-48 border border-default bg-surface px-1.5 text-xs text-ink"
-        [attr.aria-label]="'inventory.filter.warehouse' | translate"
-        [title]="'inventory.tooltip.warehouse_context' | translate"
-        [value]="selectedWarehouseCode()"
-        (change)="onWarehouseChange($event)"
-      >
-        <option id="inventory-home-warehouse-picker-option-all" value="">{{ 'inventory.home.warehouse.all' | translate }}</option>
-        @for (warehouse of warehouses(); track warehouse.id) {
-          <option [id]="'inventory-home-warehouse-picker-option-' + warehouse.id" [value]="warehouse.code">
-            {{ warehouse.code }} - {{ warehouse.name }}
-          </option>
-        }
-      </select>
+  <div id="inventory-home-toolbar" class="block shrink-0">
+    <app-page-header
+      hostId="inventory-home-header"
+      titleId="inventory-home-title"
+      titleKey="inventory.home.title"
+      infoTooltipId="inventory-home-info"
+      infoTooltipKey="inventory.home.tooltip"
+    >
+      @if (ov()?.generated_at) {
+        <span page-header-actions id="inventory-home-generated-at" class="text-[11px] text-muted">
+          {{ 'inventory.home.generated_at' | translate: { time: generatedAtText() } }}
+        </span>
+      }
       <app-sharp-button
+        page-header-actions
         buttonId="inventory-home-btn-refresh"
         size="sm"
         shape="sharp"
@@ -47,6 +29,7 @@
         <app-icon name="refresh-cw" [decorative]="true" />
       </app-sharp-button>
       <app-sharp-button
+        page-header-actions
         buttonId="inventory-home-btn-help"
         size="sm"
         shape="sharp"
@@ -57,15 +40,60 @@
       >
         <app-icon name="help-circle" [decorative]="true" />
       </app-sharp-button>
-    </div>
+    </app-page-header>
     @if (helpOpen()) {
-      <p id="inventory-home-help" class="basis-full border border-default bg-surface-muted px-2 py-1 text-[11px] text-muted">
+      <p id="inventory-home-help" class="border-b border-default bg-surface-muted px-2 py-1 text-[11px] text-muted">
         {{ 'inventory.home.help_text' | translate }}
       </p>
     }
-  </header>
+  </div>
 
-  @if (canReadStock() && !isActionFirst()) {
+  <app-filter-toolbar hostId="inventory-home-filters" columns="4">
+    <app-filter-field
+      fieldId="inventory-home-filter-warehouse-field"
+      labelKey="inventory.filter.warehouse"
+      labelId="inventory-home-filter-warehouse-label"
+      forId="inventory-home-warehouse-picker"
+      infoTooltipKey="inventory.tooltip.warehouse_context"
+      infoTooltipId="inventory-home-warehouse-info"
+    >
+      <app-sharp-select
+        [inputId]="'inventory-home-warehouse-picker'"
+        [options]="warehouseOptions()"
+        [value]="selectedWarehouseCode()"
+        [ariaLabel]="'inventory.context.warehouse.label' | translate"
+        [reserveErrorSpace]="false"
+        (valueChange)="onWarehouseSelect($event)"
+      />
+    </app-filter-field>
+    <span
+      filter-actions
+      id="inventory-home-warehouse-context-label"
+      class="text-[11px] font-medium text-muted"
+      [title]="'inventory.tooltip.warehouse_context' | translate"
+    >{{ 'inventory.context.warehouse.label' | translate }}</span>
+    <span
+      filter-actions
+      id="inventory-home-warehouse-context-value"
+      class="min-w-0 max-w-full truncate text-[11px] text-muted"
+      [title]="contextValueText()"
+    >{{ contextValueText() }}</span>
+    <app-sharp-button
+      filter-actions
+      buttonId="inventory-home-btn-forget-warehouse"
+      size="sm"
+      shape="sharp"
+      variant="outline"
+      [disabled]="!showForgetWarehouse() || !ctx.canReadWarehouse()"
+      [title]="'inventory.context.btn.forget_warehouse_hint' | translate"
+      [ariaLabel]="'inventory.context.btn.forget_warehouse' | translate"
+      (clicked)="forgetWarehouse()"
+    >
+      {{ 'inventory.context.btn.forget_warehouse' | translate }}
+    </app-sharp-button>
+  </app-filter-toolbar>
+
+  @if (canReadStock() && !isActionFirst() && ctx.resolved()) {
     <section id="inventory-home-section-scan" class="shrink-0">
       <app-inventory-scan-box
         hostId="inventory-home"

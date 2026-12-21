@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import {
@@ -10,6 +10,11 @@ import {
   SharpToggleComponent,
   SkeletonComponent,
   TranslatePipe,
+
+  FormActionsComponent,
+  FormFieldComponent,
+  FormGridComponent,
+  PageHeaderComponent
 } from '@shared';
 import {
   ConfigDto,
@@ -18,6 +23,8 @@ import {
   WarehouseDto,
 } from '../core/inventory-api.service';
 import { InventoryListStateService } from '../core/inventory-list-state.service';
+import { InventoryWorkingContextService } from '../core/inventory-working-context.service';
+import { InventoryContextBarComponent } from '../components/inventory-context-bar.component';
 import { InventoryPermissionService } from '../core/inventory-permission.service';
 import { InventoryErrorMapper } from '../core/inventory-error.mapper';
 import { InventoryToastService } from '../core/inventory-toast.service';
@@ -51,6 +58,12 @@ interface ConfigChange {
     InventoryAuditDrawerComponent,
     InventoryConfirmSummaryComponent,
     InventoryToastStackComponent,
+    InventoryContextBarComponent,
+
+    FormActionsComponent,
+    FormFieldComponent,
+    FormGridComponent,
+    PageHeaderComponent
   ],
   providers: [InventoryListStateService],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -65,6 +78,7 @@ export class InventoryPolicyScreenComponent {
   private perms = inject(InventoryPermissionService);
   private destroyRef = inject(DestroyRef);
   readonly state = inject(InventoryListStateService);
+  readonly ctx = inject(InventoryWorkingContextService);
 
   readonly config = signal<ConfigDto | null>(null);
   readonly warehouses = signal<WarehouseDto[]>([]);
@@ -86,6 +100,15 @@ export class InventoryPolicyScreenComponent {
   );
   readonly canAudit = computed(() => this.perms.has('inventory:audit:read'));
   readonly canReadWarehouses = computed(() => this.perms.has('inventory:warehouse:read'));
+  readonly contextValueText = computed(() => {
+    const warehouse = this.ctx.effectiveWarehouse();
+    return warehouse
+      ? `${warehouse.code} - ${warehouse.name}`
+      : this.i18n.t('inventory.context.warehouse.all');
+  });
+  readonly showForgetWarehouse = computed(
+    () => this.ctx.hasStoredWarehouse() || Boolean(this.state.params()['warehouse']),
+  );
   readonly confirmParam = computed(() => this.state.get('confirm'));
   readonly drawerParam = computed(() => this.state.get('drawer'));
   readonly auditTab = computed(() => this.state.get('auditTab') || 'approval');
@@ -164,6 +187,20 @@ export class InventoryPolicyScreenComponent {
 
   constructor() {
     this.state.bind('inventory-policy');
+    this.ctx.ensureWarehouses();
+    effect(() => {
+      this.ctx.resolveScreen({
+        screenKey: 'policy',
+        urlCode: (this.state.params()['warehouse'] ?? '').trim(),
+        usesWarehouseFilter: false,
+        hydrateUrl: false,
+        onHydrate: () => undefined,
+      });
+      if (this.canReadWarehouses() && this.ctx.warehousesReady()) {
+        this.warehouses.set(this.ctx.warehouses());
+        this.warehousesLoading.set(false);
+      }
+    });
     bindConfirmEscape(
       () => this.confirmParam() === 'save',
       () => this.cancelConfirm(),
@@ -187,7 +224,12 @@ export class InventoryPolicyScreenComponent {
         const cfg = res.data ?? null;
         this.config.set(cfg);
         this.populate(cfg);
-        this.loadWarehouses();
+        if (this.canReadWarehouses() && this.ctx.warehousesReady()) {
+          this.warehouses.set(this.ctx.warehouses());
+          this.warehousesLoading.set(false);
+        } else {
+          this.warehousesLoading.set(true);
+        }
       },
       error: (err: ApiErrorResponse) => {
         this.loading.set(false);
@@ -198,34 +240,6 @@ export class InventoryPolicyScreenComponent {
         this.errorText.set(this.errors.text(err));
       },
     });
-  }
-
-  private loadWarehouses(): void {
-    if (!this.canReadWarehouses()) {
-      this.warehouses.set([]);
-      return;
-    }
-    this.warehousesLoading.set(true);
-    const collected: WarehouseDto[] = [];
-    const fetchPage = (page: number): void => {
-      this.api.listWarehouses({ page, size: 50 }).subscribe({
-        next: (res) => {
-          collected.push(...(res.data?.items ?? []));
-          const totalPages = res.data?.total_pages ?? 0;
-          if (page + 1 < totalPages && page < 50) {
-            fetchPage(page + 1);
-            return;
-          }
-          this.warehouses.set(collected);
-          this.warehousesLoading.set(false);
-        },
-        error: () => {
-          this.warehouses.set(collected);
-          this.warehousesLoading.set(false);
-        },
-      });
-    };
-    fetchPage(0);
   }
 
   private populate(cfg: ConfigDto | null): void {
@@ -397,6 +411,20 @@ export class InventoryPolicyScreenComponent {
     void this.router.navigate(['/warehouses'], {
       queryParams: { drawer: 'warehouse', id, tab: 'info' },
     });
+  }
+
+  onContextWarehouseChange(code: string): void {
+    if (code) {
+      this.ctx.selectWarehouse(code);
+    } else {
+      this.ctx.selectAll();
+    }
+    this.state.patch({ warehouse: code || null, warehouse_id: null });
+  }
+
+  onForgetWarehouse(): void {
+    this.ctx.forgetWarehouse();
+    this.state.patch({ warehouse: null, warehouse_id: null });
   }
 
   /* ------------------------------ display ------------------------------ */

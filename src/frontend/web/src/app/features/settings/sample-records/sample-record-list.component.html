@@ -1,28 +1,34 @@
 <div class="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden">
-  <div class="flex flex-wrap items-center justify-between gap-2">
-    <h1 class="text-sm font-bold uppercase tracking-wider">{{ 'SAMPLE_RECORDS_TITLE' | translate }}</h1>
-    <div class="flex items-center gap-1">
-      <button
-        type="button"
-        id="settings-sample-records-sample-record-list-btn-export"
-        class="px-2 py-1 text-[11px] rounded-control border border-default hover:bg-surface-muted disabled:opacity-40 disabled:cursor-not-allowed max-sm:min-h-10 max-sm:min-w-10 max-sm:inline-flex max-sm:items-center max-sm:justify-center"
-        [disabled]="exporting() || exportDenied() || !canExport()"
-        [title]="!canExport() ? ('IAM_PERMISSION_DENIED_EXPORT' | translate) : (exportDenied() ? (exportDeniedKey() | translate) : '')"
-        (click)="exportRecords()"
-      >
-        {{ 'SAMPLE_RECORD_EXPORT_BTN' | translate }}
-      </button>
-      <button
-        type="button"
-        id="settings-sample-records-sample-record-list-btn-create"
-        *appRequirePermission="'core:sample-record:create'"
-        class="px-2 py-1 text-[11px] bg-accent text-accent-contrast border border-transparent hover:bg-accent/90 max-sm:min-h-10 max-sm:min-w-10 max-sm:inline-flex max-sm:items-center max-sm:justify-center"
-        (click)="openCreate()"
+  <app-page-header
+    hostId="settings-sample-records-header"
+    titleId="settings-sample-records-title"
+    titleKey="SAMPLE_RECORDS_TITLE"
+  >
+    <app-sharp-button
+      page-header-actions
+      size="sm"
+      shape="sharp"
+      variant="outline"
+      [buttonId]="'settings-sample-records-sample-record-list-btn-export'"
+      [disabled]="exporting() || exportDenied() || !canExport()"
+      [title]="!canExport() ? ('IAM_PERMISSION_DENIED_EXPORT' | translate) : (exportDenied() ? (exportDeniedKey() | translate) : '')"
+      [ariaLabel]="'SAMPLE_RECORD_EXPORT_BTN' | translate"
+      (clicked)="exportRecords()"
+    >
+      {{ 'SAMPLE_RECORD_EXPORT_BTN' | translate }}
+    </app-sharp-button>
+    <ng-container *appRequirePermission="'core:sample-record:create'">
+      <app-sharp-button
+        page-header-actions
+        size="sm"
+        shape="sharp"
+        [buttonId]="'settings-sample-records-sample-record-list-btn-create'"
+        (clicked)="openCreate()"
       >
         + {{ 'SAMPLE_RECORD_ADD_BTN' | translate }}
-      </button>
-    </div>
-  </div>
+      </app-sharp-button>
+    </ng-container>
+  </app-page-header>
 
   @if (errorText()) {
     <div class="rounded-container border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/40 px-2 py-1.5 text-[11px] text-red-700 dark:text-red-300 flex justify-between items-center">
@@ -128,7 +134,9 @@
         [size]="size()"
         [totalItems]="totalItems()"
         [totalPages]="totalPages()"
+        [pageSizeOptions]="pageSizeOptions"
         (pageChange)="changePage($event)"
+        (pageSizeChange)="changePageSize($event)"
       />
   </div>
   </app-table>

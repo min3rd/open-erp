@@ -1,22 +1,41 @@
 <section id="inventory-policy-screen" class="flex min-h-0 flex-1 flex-col overflow-hidden bg-surface">
   <app-inventory-toast-stack />
 
-  <header id="inventory-policy-toolbar" class="flex shrink-0 flex-wrap items-center gap-x-2 gap-y-1 border-b border-default px-2 py-1">
-    <div class="flex min-w-0 items-center gap-1">
-      <h1 id="inventory-policy-title" class="text-sm font-semibold uppercase tracking-wide text-ink">{{ 'inventory.policy.title' | translate }}</h1>
-      <span id="inventory-policy-sticky-info" class="inline-flex items-center" [title]="'inventory.policy.tooltip' | translate">
-        <app-icon name="info" [decorative]="true" />
-      </span>
-    </div>
-    <div class="ms-auto flex flex-wrap items-center gap-1">
+  <div id="inventory-policy-toolbar" class="block shrink-0">
+    <app-page-header
+      hostId="inventory-policy-header"
+      titleId="inventory-policy-title"
+      titleKey="inventory.policy.title"
+      infoTooltipId="inventory-policy-info"
+      infoTooltipKey="inventory.policy.tooltip"
+    >
       @if (canAudit() && !forbidden()) {
-        <app-sharp-button buttonId="inventory-policy-btn-audit" size="sm" shape="sharp" variant="outline" (clicked)="openAudit()">
+        <app-sharp-button
+          page-header-actions
+          buttonId="inventory-policy-btn-audit"
+          size="sm"
+          shape="sharp"
+          variant="outline"
+          (clicked)="openAudit()"
+        >
           <app-icon name="shield" [decorative]="true" class="me-1" />
           <span>{{ 'inventory.action.audit' | translate }}</span>
         </app-sharp-button>
       }
-    </div>
-  </header>
+    </app-page-header>
+  </div>
+
+  <app-inventory-context-bar
+    hostId="inventory-policy"
+    [warehouses]="ctx.warehouses()"
+    [valueCode]="ctx.effectiveCode()"
+    [valueText]="contextValueText()"
+    [showPicker]="true"
+    [showForget]="showForgetWarehouse()"
+    [canReadWarehouse]="canReadWarehouses()"
+    (warehouseChange)="onContextWarehouseChange($event)"
+    (forget)="onForgetWarehouse()"
+  />
 
   @if (forbidden()) {
     <div id="inventory-policy-forbidden" role="alert" class="m-2 space-y-1.5 border border-danger/40 p-2 text-xs text-danger">
@@ -43,38 +62,40 @@
       }
 
       <form id="inventory-policy-form" class="space-y-1.5" (submit)="$event.preventDefault()">
-        <div class="grid grid-cols-1 gap-1.5 border border-default p-2 lg:grid-cols-2">
-          <div class="space-y-0.5">
-            <div class="flex flex-wrap items-center gap-1 text-xs">
+        <div class="space-y-1.5 border border-default p-2">
+          <app-form-grid gridId="inventory-policy-form-grid" columns="2">
+            <app-form-field
+              fieldId="inventory-policy-allow-negative-field"
+              labelKey="inventory.policy.field.allow_negative_default"
+              labelId="inventory-policy-allow-negative-label"
+              forId="inventory-policy-input-allow-negative"
+              hintKey="inventory.policy.field.allow_negative_default_hint"
+            >
               <app-sharp-toggle
                 buttonId="inventory-policy-input-allow-negative"
                 [checked]="allowNegative()"
                 [ariaLabel]="'inventory.policy.field.allow_negative_default' | translate"
-                [title]="'inventory.policy.field.allow_negative_default_hint' | translate"
                 size="touch"
                 (checkedChange)="allowNegative.set($event)"
               />
-              <span class="text-ink">{{ 'inventory.policy.field.allow_negative_default' | translate }}</span>
-            </div>
-            <p class="text-[11px] text-muted">{{ 'inventory.policy.field.allow_negative_default_hint' | translate }}</p>
-          </div>
+            </app-form-field>
 
-          <div class="space-y-0.5">
-            <div class="flex flex-wrap items-center gap-1 text-xs">
+            <app-form-field
+              fieldId="inventory-policy-require-qc-field"
+              labelKey="inventory.policy.field.require_qc_default"
+              labelId="inventory-policy-require-qc-label"
+              forId="inventory-policy-input-require-qc"
+              hintKey="inventory.policy.field.require_qc_default_hint"
+            >
               <app-sharp-toggle
                 buttonId="inventory-policy-input-require-qc"
                 [checked]="requireQc()"
                 [ariaLabel]="'inventory.policy.field.require_qc_default' | translate"
-                [title]="'inventory.policy.field.require_qc_default_hint' | translate"
                 size="touch"
                 (checkedChange)="requireQc.set($event)"
               />
-              <span class="text-ink">{{ 'inventory.policy.field.require_qc_default' | translate }}</span>
-            </div>
-            <p class="text-[11px] text-muted">{{ 'inventory.policy.field.require_qc_default_hint' | translate }}</p>
-          </div>
+            </app-form-field>
 
-          <div class="space-y-1">
             <app-sharp-input
               inputId="inventory-policy-input-near-expiry-days"
               type="number"
@@ -85,9 +106,7 @@
               errorId="inventory-policy-input-near-expiry-days-error"
               (valueChange)="setNearExpiry($event)"
             />
-          </div>
 
-          <div class="space-y-1">
             <app-sharp-input
               inputId="inventory-policy-input-stale-transit-days"
               type="number"
@@ -98,26 +117,35 @@
               errorId="inventory-policy-input-stale-transit-days-error"
               (valueChange)="setStaleTransit($event)"
             />
-          </div>
 
-          <div class="space-y-1 lg:col-span-2">
-            <app-sharp-input
-              inputId="inventory-policy-input-costing-method"
-              type="text"
-              [label]="'inventory.policy.field.costing_method' | translate"
-              [hint]="'inventory.policy.costing.readonly_hint' | translate"
-              [value]="costingLabel()"
-              [disabled]="true"
-            />
-            <p class="text-[11px] text-muted">{{ 'inventory.policy.costing.readonly_hint' | translate }}</p>
-          </div>
+            <div class="sm:col-span-2">
+              <app-sharp-input
+                inputId="inventory-policy-input-costing-method"
+                type="text"
+                [label]="'inventory.policy.field.costing_method' | translate"
+                [hint]="'inventory.policy.costing.readonly_hint' | translate"
+                [value]="costingLabel()"
+                [disabled]="true"
+              />
+            </div>
 
-          <p id="inventory-policy-storage-hint" class="border border-default bg-surface-muted px-2 py-1 text-[11px] text-muted lg:col-span-2">
-            {{ 'inventory.policy.storage_hint' | translate }}
-          </p>
+            <p id="inventory-policy-storage-hint" class="border border-default bg-surface-muted px-2 py-1 text-[11px] text-muted sm:col-span-2">
+              {{ 'inventory.policy.storage_hint' | translate }}
+            </p>
+          </app-form-grid>
         </div>
 
-        <div id="inventory-policy-actions" class="inventory-policy-actions flex flex-wrap items-center gap-1.5">
+        <app-form-actions actionsId="inventory-policy-actions">
+          <app-sharp-button
+            buttonId="inventory-policy-btn-reset"
+            size="sm"
+            shape="sharp"
+            variant="outline"
+            [disabled]="busy() || !dirty()"
+            (clicked)="resetForm()"
+          >
+            {{ 'COMMON_RESET' | translate }}
+          </app-sharp-button>
           <app-sharp-button
             buttonId="inventory-policy-btn-save"
             size="sm"
@@ -129,17 +157,7 @@
           >
             {{ 'COMMON_SAVE' | translate }}
           </app-sharp-button>
-          <app-sharp-button
-            buttonId="inventory-policy-btn-reset"
-            size="sm"
-            shape="sharp"
-            variant="outline"
-            [disabled]="busy() || !dirty()"
-            (clicked)="resetForm()"
-          >
-            {{ 'COMMON_RESET' | translate }}
-          </app-sharp-button>
-        </div>
+        </app-form-actions>
 
         @if (confirmParam() === 'save') {
           <app-inventory-confirm-summary

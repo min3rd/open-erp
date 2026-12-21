@@ -1,0 +1,10 @@
+{
+ "at": "2026-12-21T12:12:41.623Z",
+ "cases": {
+  "catalog-grants-drawer": {
+   "key": "catalog-grants-drawer",
+   "skipped": "not opened: system types have grants disabled; tenant QA type type-menu did not open in automated probe",
+   "shot": null
+  }
+ }
+}

@@ -3,8 +3,8 @@
     <h3 class="text-[11px] font-semibold uppercase tracking-wider text-muted">
       {{ 'inventory.warehouse.map.title' | translate }}
     </h3>
-    <span class="inline-flex items-center text-muted" [title]="'inventory.warehouse.map.hint' | translate">
-      <app-icon name="info" size="xs" [labelKey]="'inventory.warehouse.map.hint'" />
+    <span class="inline-flex items-center text-muted">
+      <app-info-tooltip infoId="inventory-warehouse-map-info" tooltipKey="inventory.warehouse.map.hint" />
     </span>
   </div>
 
@@ -72,8 +72,8 @@
 
       @if (cfg.geocoder_enabled) {
         <div class="space-y-1">
-          <div class="flex flex-wrap items-end gap-1">
-            <div class="min-w-[10rem] flex-1">
+          <app-input-group hostId="inventory-warehouse-map-search-group">
+            <div class="min-w-0 flex-1">
               <app-sharp-input
                 inputId="inventory-warehouse-map-input-search"
                 type="text"
@@ -86,6 +86,7 @@
               />
             </div>
             <app-sharp-button
+              input-group-action
               buttonId="inventory-warehouse-map-btn-search"
               size="sm"
               shape="sharp"
@@ -97,7 +98,7 @@
               <app-icon name="search" size="xs" [decorative]="true" class="me-1" />
               {{ 'inventory.warehouse.map.btn.search' | translate }}
             </app-sharp-button>
-          </div>
+          </app-input-group>
           <p id="inventory-warehouse-map-geocoder-status" role="status" aria-live="polite" class="min-h-[16px] text-[11px] text-muted">
             @switch (searchStatus()) {
               @case ('empty') { {{ 'inventory.warehouse.map.geocoder.empty' | translate }} }
@@ -163,7 +164,7 @@
     </div>
   }
 
-  <div class="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+  <app-form-grid gridId="inventory-warehouse-map-coordinate-grid" columns="2">
     <app-sharp-input
       inputId="inventory-warehouse-drawer-input-latitude"
       type="number"
@@ -203,5 +204,5 @@
         (valueChange)="onAddressChange($event)"
       />
     </div>
-  </div>
+  </app-form-grid>
 </div>

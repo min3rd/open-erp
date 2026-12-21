@@ -8,8 +8,12 @@ import {
   CatalogStatus,
   ColorVariant,
   DrawerComponent,
+  FormActionsComponent,
+  FormSectionComponent,
   I18nService,
+  IconComponent,
   PaginationComponent,
+  SharpButtonComponent,
   SkeletonComponent,
   TranslatePipe,
   formatDate,
@@ -37,7 +41,9 @@ const CHILDREN_PAGE_SIZE = 100;
   selector: 'app-catalog-item-detail-drawer',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, DrawerComponent, BadgeComponent, PaginationComponent, SkeletonComponent, TranslatePipe],
+  imports: [CommonModule, DrawerComponent, BadgeComponent, PaginationComponent, SkeletonComponent, TranslatePipe,
+    FormActionsComponent, FormSectionComponent, IconComponent, SharpButtonComponent
+  ],
   templateUrl: './catalog-item-detail-drawer.component.html'
 })
 export class CatalogItemDetailDrawerComponent {

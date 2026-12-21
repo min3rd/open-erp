@@ -11,9 +11,22 @@ import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom, forkJoin } from 'rxjs';
 import {
+  DateFieldComponent,
+  FilterFieldComponent,
+  FormActionsComponent,
+  FormFieldComponent,
+  FormGridComponent,
+  FormSectionComponent,
   I18nService,
   IconComponent,
+  InputGroupComponent,
+  PageHeaderComponent,
+  SelectOption,
   SharpButtonComponent,
+  SharpInputComponent,
+  SharpSelectComponent,
+  SharpTextareaComponent,
+  SharpToggleComponent,
   TranslatePipe,
 } from '@shared';
 import { FormDocument, FormItem, FormLayoutConfig, FormOption, FormStructureMode, GridColumnDef, GridColumnOption, RepeaterFieldDef } from './form.model';
@@ -42,7 +55,10 @@ interface UploadedFile {
 @Component({
   selector: 'app-form-fill',
   standalone: true,
-  imports: [FormsModule, TranslatePipe, IconComponent, SharpButtonComponent],
+  imports: [FormsModule, TranslatePipe, IconComponent, SharpButtonComponent,
+    PageHeaderComponent, FormGridComponent, FormActionsComponent, FormFieldComponent, FormSectionComponent,
+    InputGroupComponent, SharpInputComponent, SharpSelectComponent, SharpTextareaComponent, SharpToggleComponent,
+    DateFieldComponent],
   templateUrl: './form-fill.component.html',
 })
 export class FormFillComponent implements OnInit {
@@ -459,6 +475,55 @@ export class FormFillComponent implements OnInit {
 
   filteredOptions(item: FormItem): FormOption[] {
     return this.computeFilteredOptions(item, this.answers());
+  }
+
+  selectOptionsFor(item: FormItem): SelectOption[] {
+    const placeholderKey = item.depends_on && !this.answers()[item.depends_on]
+      ? 'PLUGIN_FORM_SELECT_PARENT_FIRST'
+      : 'PLUGIN_FORM_SELECT_PLACEHOLDER';
+    return [
+      { value: '', label: this.i18n.t(placeholderKey) },
+      ...this.filteredOptions(item).map((opt) => ({ value: opt.value, label: opt.label ?? opt.value }))
+    ];
+  }
+
+  gridCellText(value: unknown): string {
+    return value === null || value === undefined ? '' : String(value);
+  }
+
+  repeaterCellText(row: Record<string, unknown>, key: string): string {
+    const value = row?.[key];
+    return value === null || value === undefined ? '' : String(value);
+  }
+
+  gridCellSelectOptions(item: FormItem, row: Record<string, unknown>, col: GridColumnDef): SelectOption[] {
+    const locked = this.isGridColumnLocked(item, row, col);
+    const placeholderKey = locked ? 'PLUGIN_FORM_SELECT_PARENT_FIRST' : 'PLUGIN_FORM_SELECT_PLACEHOLDER';
+    return [
+      { value: '', label: this.i18n.t(placeholderKey) },
+      ...this.getGridColumnOptions(item, row, col).map((opt) => ({ value: opt.value, label: opt.label ?? opt.value }))
+    ];
+  }
+
+  provinceOptions(): SelectOption[] {
+    return [
+      { value: '', label: this.i18n.t('PLUGIN_FORM_ADDRESS_CHOOSE_PROVINCE') },
+      ...this.vnProvinces.map((province) => ({ value: province.code, label: province.name }))
+    ];
+  }
+
+  districtOptions(item: FormItem): SelectOption[] {
+    return [
+      { value: '', label: this.i18n.t('PLUGIN_FORM_ADDRESS_CHOOSE_DISTRICT') },
+      ...this.getDistrictsFor(item).map((district) => ({ value: district.code, label: district.name }))
+    ];
+  }
+
+  wardOptions(item: FormItem): SelectOption[] {
+    return [
+      { value: '', label: this.i18n.t('PLUGIN_FORM_ADDRESS_CHOOSE_WARD') },
+      ...this.getWardsFor(item).map((ward) => ({ value: ward.code, label: ward.name }))
+    ];
   }
 
   private computeFilteredOptions(item: FormItem, answers: Record<string, unknown>): FormOption[] {

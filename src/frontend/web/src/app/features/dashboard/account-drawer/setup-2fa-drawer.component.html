@@ -21,8 +21,8 @@
         <div class="flex justify-between items-center mb-1">
           <h4 class="text-xs font-bold uppercase text-ink" [appTranslate]="'ACCOUNT_NEW_BACKUP_CODES_TITLE'">
           </h4>
-          <button 
-            type="button" 
+          <button
+            type="button"
             (click)="copyBackupCodes()"
             class="text-[11px] text-ink hover:underline font-mono"
           >
@@ -74,18 +74,21 @@
 
         <p class="text-[11px] text-muted mt-3 mb-1" [appTranslate]="'ACCOUNT_2FA_STEP_2'">
         </p>
-        <div class="flex items-stretch gap-2">
-          <div class="flex-1 p-2 rounded-control bg-surface border border-default font-mono text-xs select-all text-center break-all">
+        <app-input-group hostId="dashboard-account-drawer-setup-2fa-drawer-secret-group" [labelRowOffset]="false">
+          <div class="flex h-10 min-w-0 flex-1 items-center justify-center rounded-control border border-default bg-surface p-2 text-center font-mono text-xs break-all select-all sm:h-8">
             {{ setupData()?.secret_key }}
           </div>
-          <button
-            type="button"
-            (click)="copySecret()"
-            class="rounded-control px-2.5 text-[11px] font-medium border border-default bg-surface hover:bg-surface-muted transition-colors"
+          <app-sharp-button
+            input-group-action
+            size="sm"
+            shape="sharp"
+            variant="outline"
+            [buttonId]="'dashboard-account-drawer-setup-2fa-drawer-btn-copy-secret'"
+            (clicked)="copySecret()"
           >
             {{ (copiedSecret() ? 'COMMON_COPIED' : 'COMMON_COPY') | translate }}
-          </button>
-        </div>
+          </app-sharp-button>
+        </app-input-group>
 
         <p class="text-[10px] text-muted mt-1 text-center font-mono break-all">
           {{ 'ACCOUNT_2FA_URI_LABEL' | translate:{ uri: setupData()?.qr_code_uri } }}
@@ -116,14 +119,16 @@
   }
 
   <div drawer-footer>
-    @if (stage() === 'CODES') {
-      <app-sharp-button [buttonId]="'dashboard-account-drawer-setup-2fa-drawer-btn-2'" (clicked)="finish()">
-        {{ 'ACCOUNT_2FA_BACKUP_CODES_SAVED' | translate }}
-      </app-sharp-button>
-    } @else {
-      <app-sharp-button [buttonId]="'dashboard-account-drawer-setup-2fa-drawer-btn-3'" [variant]="buttonVariantSecondary" (clicked)="onClose()">
-        {{ 'COMMON_CANCEL' | translate }}
-      </app-sharp-button>
-    }
+    <app-form-actions actionsId="dashboard-account-drawer-setup-2fa-drawer-actions">
+      @if (stage() === 'CODES') {
+        <app-sharp-button size="sm" shape="sharp" [buttonId]="'dashboard-account-drawer-setup-2fa-drawer-btn-2'" (clicked)="finish()">
+          {{ 'ACCOUNT_2FA_BACKUP_CODES_SAVED' | translate }}
+        </app-sharp-button>
+      } @else {
+        <app-sharp-button size="sm" shape="sharp" variant="outline" [buttonId]="'dashboard-account-drawer-setup-2fa-drawer-btn-3'" (clicked)="onClose()">
+          {{ 'COMMON_CANCEL' | translate }}
+        </app-sharp-button>
+      }
+    </app-form-actions>
   </div>
 </app-drawer>

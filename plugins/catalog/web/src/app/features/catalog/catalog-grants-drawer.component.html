@@ -67,12 +67,14 @@
     }
   </div>
 
-  <div drawer-footer class="flex items-center gap-2">
+  <div drawer-footer>
+    <app-form-actions actionsId="catalog-grants-drawer-actions">
     <app-sharp-button [buttonId]="'catalog-grants-drawer-btn-1'" variant="secondary" size="sm" (clicked)="close.emit()">
       {{ 'COMMON_CANCEL' | translate }}
     </app-sharp-button>
     <app-sharp-button [buttonId]="'catalog-grants-drawer-btn-2'" size="sm" [loading]="saving()" [disabled]="loading() || loadError()" (clicked)="save()">
       {{ 'COMMON_SAVE' | translate }}
     </app-sharp-button>
+      </app-form-actions>
   </div>
 </app-drawer>

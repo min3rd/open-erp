@@ -21,7 +21,7 @@
       </app-sharp-button>
     </div>
 
-    <div class="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+    <app-form-grid gridId="inventory-location-grid-wizard-form-grid" columns="2">
       <app-sharp-select
         inputId="inventory-location-grid-wizard-input-zone-mode"
         [label]="'inventory.location.grid.wizard.section.zone' | translate"
@@ -127,7 +127,7 @@
         errorId="inventory-location-grid-wizard-input-bin-start-error"
         (valueChange)="binStart.set($event)"
       />
-    </div>
+    </app-form-grid>
 
     <div class="flex flex-wrap items-center gap-1.5">
       <app-sharp-button
@@ -193,7 +193,18 @@
     </div>
   </div>
 
-  <div drawer-footer class="flex flex-wrap items-center gap-2">
+  <div drawer-footer>
+    <app-form-actions actionsId="inventory-location-grid-wizard-actions">
+    <app-sharp-button
+      buttonId="inventory-location-grid-wizard-btn-cancel"
+      size="sm"
+      shape="sharp"
+      variant="outline"
+      [disabled]="busy()"
+      (clicked)="close()"
+    >
+      {{ 'inventory.location.grid.wizard.btn.cancel' | translate }}
+    </app-sharp-button>
     <app-sharp-button
       buttonId="inventory-location-grid-wizard-btn-save"
       size="sm"
@@ -205,15 +216,6 @@
     >
       {{ 'inventory.location.grid.wizard.btn.save' | translate }}
     </app-sharp-button>
-    <app-sharp-button
-      buttonId="inventory-location-grid-wizard-btn-cancel"
-      size="sm"
-      shape="sharp"
-      variant="outline"
-      [disabled]="busy()"
-      (clicked)="close()"
-    >
-      {{ 'inventory.location.grid.wizard.btn.cancel' | translate }}
-    </app-sharp-button>
+    </app-form-actions>
   </div>
 </app-drawer>

@@ -1,0 +1,25 @@
+{
+ "at": "2026-12-21T16:00:05.492Z",
+ "probe": {
+  "tgl2": {
+   "y": 473,
+   "bottom": 505,
+   "h": 32
+  },
+  "tgl3": {
+   "y": 553,
+   "bottom": 585,
+   "h": 32
+  },
+  "sel10": {
+   "y": 473,
+   "bottom": 505,
+   "h": 32
+  },
+  "overflowPx": 0
+ },
+ "shot": "evidence/followup4e-2026-12-21/f01-form-builder/840x700/03-layout-toggles-visible.png",
+ "consoleErrors": [],
+ "pageErrors": [],
+ "badResponses": []
+}

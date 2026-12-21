@@ -6,7 +6,8 @@
  * static module bundles into the web dist under `/modules/<key>/`:
  *
  *   src/frontend/web/dist/web/browser/
- *     index.html, main-*.js, styles-*.css, i18n/{vi,en}.json
+ *     index.html (+ <meta name="openerp-build-token" content="...">),
+ *     main-*.js, styles-*.css, i18n/{vi,en}.json
  *     modules/<key>/main.js, styles.css, i18n/{vi,en}.json
  *
  * Module `outputPath` is configured in `src/frontend/web/angular.json` to
@@ -14,6 +15,7 @@
  * `plugins/<plugin>/src/main/resources/META-INF/resources` directories.
  */
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import {
   cpSync,
   existsSync,
@@ -35,6 +37,7 @@ const MODULE_OUT_ROOT = join(WEB_DIST, 'modules');
 const WEB_BROWSER_DIST = join(WEB_DIST, 'web', 'browser');
 const IS_WINDOWS = process.platform === 'win32';
 const MODULE_REQUIRED_I18N = ['vi.json', 'en.json'];
+const BUILD_TOKEN_META_NAME = 'openerp-build-token';
 
 /** Module key contract (matching the backend ModuleRegistry). */
 const MODULES = [
@@ -201,6 +204,48 @@ function validateOutput() {
   }
 }
 
+/**
+ * BUG-789: deterministic cache-bust token for un-hashed module assets such as
+ * `/modules/<key>/styles.css`. Hashing the built module stylesheets in module
+ * key order changes the token whenever any module stylesheet changes and keeps
+ * it stable across rebuilds of the same source.
+ */
+function computeModuleStylesToken() {
+  const hash = createHash('sha256');
+  for (const module of MODULES) {
+    const stylesPath = join(WEB_BROWSER_DIST, 'modules', module.key, 'styles.css');
+    assertFile(stylesPath, `modules/${module.key}/styles.css`);
+    hash.update(`${module.key}\n`);
+    hash.update(readFileSync(stylesPath));
+    hash.update('\n');
+  }
+  return hash.digest('hex').slice(0, 16);
+}
+
+/**
+ * Injects `<meta name="openerp-build-token" content="<token>">` into the built
+ * `index.html` so the host (`@shared/module-host` versionModuleAssetUrl) can
+ * version module stylesheet URLs. Fails the build if the tag cannot be verified.
+ */
+function injectBuildToken(token) {
+  const indexPath = join(WEB_BROWSER_DIST, 'index.html');
+  const html = readFileSync(indexPath, 'utf8');
+  if (!html.includes('</head>')) {
+    fail('web index.html is missing </head>; cannot inject build token');
+  }
+  const meta = `<meta name="${BUILD_TOKEN_META_NAME}" content="${token}">`;
+  const existing = new RegExp(`<meta\\s+name="${BUILD_TOKEN_META_NAME}"[^>]*>`, 'i');
+  const updated = existing.test(html)
+    ? html.replace(existing, meta)
+    : html.replace('</head>', `  ${meta}\n</head>`);
+  writeFileSync(indexPath, updated, 'utf8');
+  const verified = readFileSync(indexPath, 'utf8');
+  if (!verified.includes(meta)) {
+    fail(`failed to inject ${BUILD_TOKEN_META_NAME} meta tag into index.html`);
+  }
+  log(`injected ${BUILD_TOKEN_META_NAME}=${token} into index.html`);
+}
+
 function main() {
   const startedAt = Date.now();
   log('linking node_modules');
@@ -242,6 +287,10 @@ function main() {
 
   log('validating dist output');
   validateOutput();
+
+  log('injecting module styles build token');
+  const buildToken = computeModuleStylesToken();
+  injectBuildToken(buildToken);
 
   const lines = [];
   for (const module of MODULES) {

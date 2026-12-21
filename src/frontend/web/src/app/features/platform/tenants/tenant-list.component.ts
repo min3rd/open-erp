@@ -21,6 +21,10 @@ import {
   TenantStatus,
   TranslatePipe,
   formatDateTime
+,
+  FilterFieldComponent,
+  FilterToolbarComponent,
+  PageHeaderComponent
 } from '@shared';
 
 import { PlatformService } from '../../../core/services/platform.service';
@@ -45,6 +49,10 @@ import { ImpersonateConfirmDrawerComponent } from './impersonate-confirm-drawer.
     TranslatePipe,
     TenantQuotaDrawerComponent,
     ImpersonateConfirmDrawerComponent
+  ,
+    FilterFieldComponent,
+    FilterToolbarComponent,
+    PageHeaderComponent
   ],
   providers: [PathListStateService],
   templateUrl: './tenant-list.component.html'

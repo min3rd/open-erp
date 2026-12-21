@@ -1,0 +1,133 @@
+{
+ "at": "2026-12-21T12:49:33.427Z",
+ "newFiles": 313,
+ "newPng": 285,
+ "uniqueMd5": 250,
+ "internalDupPairs": 35,
+ "internalDup": [
+  [
+   "f01-matrix-ab\\1440x1000\\02-inventory-warehouses.png",
+   "f02-filters-c\\1440x1000\\002-inv-warehouses.png"
+  ],
+  [
+   "f01-matrix-ab\\1440x1000\\15-employee.png",
+   "f02-filters-c\\1440x1000\\015-employee.png"
+  ],
+  [
+   "f01-matrix-ab\\1440x1000\\16-workflow.png",
+   "f02-filters-c\\1440x1000\\016-workflow-inbox.png"
+  ],
+  [
+   "f01-matrix-ab\\1440x1000\\17-form.png",
+   "f02-filters-c\\1440x1000\\019-form-forms.png"
+  ],
+  [
+   "f01-matrix-ab\\1440x1000\\19-catalog.png",
+   "f02-filters-c\\1440x1000\\035-catalog.png"
+  ],
+  [
+   "f01-matrix-ab\\1440x1000\\20-document-template.png",
+   "f02-filters-c\\1440x1000\\036-doctpl-templates.png"
+  ],
+  [
+   "f01-matrix-ab\\1440x1000\\26-core-modules.png",
+   "f02-filters-c\\1440x1000\\048-core-modules.png"
+  ],
+  [
+   "f01-matrix-ab\\390x844\\02-inventory-warehouses.png",
+   "f02-filters-c\\390x844\\110-inv-warehouses.png"
+  ],
+  [
+   "f01-matrix-ab\\390x844\\15-employee.png",
+   "f02-filters-c\\390x844\\123-employee.png"
+  ],
+  [
+   "f01-matrix-ab\\390x844\\17-form.png",
+   "f02-filters-c\\390x844\\127-form-forms.png"
+  ]
+ ],
+ "oldFiles": 1788,
+ "oldPng": 1699,
+ "crossDirMd5Overlap": 0,
+ "overlapSamples": [],
+ "badPng": [],
+ "dims": {
+  "1440x1000": 130,
+  "390x844": 97,
+  "840x700": 54,
+  "840x560": 3,
+  "911x433": 1
+ },
+ "filesByDir": {
+  "data": 23,
+  "f01-matrix-ab/1440x1000": 33,
+  "f01-matrix-ab/390x844": 33,
+  "f01-matrix-ab/840x700": 33,
+  "f02-filters-c/1440x1000": 15,
+  "f02-filters-c/390x844": 7,
+  "f02-filters-c/840x700": 4,
+  "f02-filters-c/state": 1,
+  "f03-forms-d/1440x1000": 62,
+  "f03-forms-d/390x844": 55,
+  "f03-forms-d/840x700": 16,
+  "f03-forms-d/extra": 6,
+  "f04-copy-b/1440x1000": 8,
+  "f05-regression/1440x1000": 5,
+  "f05-regression/390x844": 2,
+  "f05-regression/840x560": 3,
+  "f05-regression/840x700": 1,
+  "f05-regression/911x433": 1,
+  "f09-cache": 3,
+  "regression-results.json": 1,
+  "resupp-scroll-results.json": 1
+ },
+ "pngByDir": {
+  "f01-matrix-ab/1440x1000": 33,
+  "f01-matrix-ab/390x844": 33,
+  "f01-matrix-ab/840x700": 33,
+  "f02-filters-c/1440x1000": 15,
+  "f02-filters-c/390x844": 7,
+  "f02-filters-c/840x700": 4,
+  "f02-filters-c/state": 1,
+  "f03-forms-d/1440x1000": 62,
+  "f03-forms-d/390x844": 55,
+  "f03-forms-d/840x700": 16,
+  "f03-forms-d/extra": 6,
+  "f04-copy-b/1440x1000": 8,
+  "f05-regression/1440x1000": 5,
+  "f05-regression/390x844": 2,
+  "f05-regression/840x560": 3,
+  "f05-regression/840x700": 1,
+  "f05-regression/911x433": 1
+ },
+ "nonPngNew": [
+  "data/api-defect-probes.json",
+  "data/check-docs.txt",
+  "data/copy-en-switch-verify.json",
+  "data/copy-en.json",
+  "data/copy-forms.json",
+  "data/d-catalog2.json",
+  "data/d-catalog3.json",
+  "data/d-extra.json",
+  "data/d-rerun.json",
+  "data/evidence-verify.json",
+  "data/filters-c.json",
+  "data/footer-lowviewport-probe.json",
+  "data/forms-d.json",
+  "data/i18n-check.txt",
+  "data/inventory-header-actions-control-probe.json",
+  "data/inventory-header-actions-probe.json",
+  "data/inventory-ng-probe.json",
+  "data/inventory-permission-probe.json",
+  "data/matrix-ab.json",
+  "data/mobile-height-probe.json",
+  "data/route-state-verify.json",
+  "data/route-state.json",
+  "data/static-b.json",
+  "f09-cache/headers-check.json",
+  "f09-cache/headers-check.txt",
+  "f09-cache/warm-cache-network.json",
+  "regression-results.json",
+  "resupp-scroll-results.json"
+ ]
+}

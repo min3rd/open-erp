@@ -1,0 +1,334 @@
+{
+ "at": "2026-12-21T18:18:29.674Z",
+ "newFileCount": 64,
+ "pngCount": 50,
+ "dataFileCount": 14,
+ "oldEvidenceIndexed": 2120,
+ "md5OverlapWithOldEvidence": [],
+ "md5OverlapCount": 0,
+ "pngs": [
+  {
+   "file": "f01-context-continuity/1440x1000/01-home-context-A-selected.png",
+   "bytes": 58646,
+   "md5": "2d85c4a95b86ab80e3cfa8b8690081c6"
+  },
+  {
+   "file": "f01-context-continuity/1440x1000/02-receipt-ready-to-receive-context-A.png",
+   "bytes": 153027,
+   "md5": "09dfd7e5edb0b6587bb33bae817f79db"
+  },
+  {
+   "file": "f01-context-continuity/1440x1000/03-stock-context-A-hydrated.png",
+   "bytes": 111350,
+   "md5": "b1a32f0e2600c78e52cff8094de59020"
+  },
+  {
+   "file": "f01-context-continuity/1440x1000/04-warehouses-chip-A-not-filtered.png",
+   "bytes": 128644,
+   "md5": "d47880934b5f5c4c4d8a2d5185c85929"
+  },
+  {
+   "file": "f01-context-continuity/1440x1000/05-reports-chip-A.png",
+   "bytes": 87293,
+   "md5": "0531888af4190ef79a86c848863d2c8f"
+  },
+  {
+   "file": "f01-context-continuity/1440x1000/05-v1-period-locks-context-A.png",
+   "bytes": 82722,
+   "md5": "4110112647117f22f1eb8236b1850edd"
+  },
+  {
+   "file": "f01-context-continuity/1440x1000/06-return-from-settings-home-A.png",
+   "bytes": 58675,
+   "md5": "ec668bbe7004a057975760fbdae38d73"
+  },
+  {
+   "file": "f01-context-continuity/1440x1000/06-v1-audit-context-A.png",
+   "bytes": 101699,
+   "md5": "8e09ab3feb8712c40fff53b4a561c8f2"
+  },
+  {
+   "file": "f01-context-continuity/1440x1000/07-reopened-browser-receipts-A.png",
+   "bytes": 130456,
+   "md5": "dcb9016cf9def9bec3d9cff3a29b2e5e"
+  },
+  {
+   "file": "f01-context-continuity/1440x1000/08-after-ui-relogin-receipts-A.png",
+   "bytes": 130720,
+   "md5": "31a7a8faab5c6b482e6fae97b916f2a2"
+  },
+  {
+   "file": "f01-context-continuity/1440x1000/09-stock-explicit-ALL.png",
+   "bytes": 121056,
+   "md5": "0b1ae3fa1c95d20c35e723c1bd3b5de5"
+  },
+  {
+   "file": "f01-context-continuity/1440x1000/10-stock-after-forget.png",
+   "bytes": 73635,
+   "md5": "ff2134aaaf0d4c31446e1244fb30d38c"
+  },
+  {
+   "file": "f02-url-first-history/1440x1000/01-deeplink-B-wins-over-memory-A.png",
+   "bytes": 136045,
+   "md5": "1cdaf0596a7ac26a600158e22cac7ad9"
+  },
+  {
+   "file": "f02-url-first-history/1440x1000/02-url-forbidden-banner-reset.png",
+   "bytes": 38843,
+   "md5": "8f88dfc70c29650b1b26831799884d17"
+  },
+  {
+   "file": "f02-url-first-history/1440x1000/03-legacy-bare-apps-inventory-arrived.png",
+   "bytes": 58677,
+   "md5": "40e1d004511f50b5cfa95f9e8d021c55"
+  },
+  {
+   "file": "f02-url-first-history/1440x1000/04-legacy-apps-inventory-home-control-after-back.png",
+   "bytes": 99029,
+   "md5": "dd7e24354b6112cdfbe4061841bec533"
+  },
+  {
+   "file": "f03-security-storage/1440x1000/01-cross-user-V1-no-admin-context.png",
+   "bytes": 124637,
+   "md5": "5f3bf99df6bd154d9ab891a5ba263be1"
+  },
+  {
+   "file": "f03-security-storage/1440x1000/02-branch-forbidden-memory-fallback-ALL.png",
+   "bytes": 58814,
+   "md5": "7e2f4d889d127485ff60e155f86fc219"
+  },
+  {
+   "file": "f03-security-storage/1440x1000/03-branch-forbidden-url-direct-error.png",
+   "bytes": 33031,
+   "md5": "ca750b74f5ce4c84614418b0e73da962"
+  },
+  {
+   "file": "f04-smart-defaults/1440x1000/01-create-receipt-prefill-A.png",
+   "bytes": 148095,
+   "md5": "17553c8fc8f3384622c9b4f146f7224f"
+  },
+  {
+   "file": "f04-smart-defaults/1440x1000/02-warehouse-create-prefilled-branch.png",
+   "bytes": 131110,
+   "md5": "2a7703ca1509ae82275140d7dedc266b"
+  },
+  {
+   "file": "f05-continue-quick/1440x1000/01-receipt-posted-create-next-visible.png",
+   "bytes": 152968,
+   "md5": "a0c42fa52920bef07b8cd32c622f8132"
+  },
+  {
+   "file": "f05-continue-quick/1440x1000/02-create-next-clean-prefill-A.png",
+   "bytes": 150462,
+   "md5": "5644a7bbee457bec8e62fcb4527dd814"
+  },
+  {
+   "file": "f05-continue-quick/1440x1000/03-create-next-preserves-list-state.png",
+   "bytes": 113752,
+   "md5": "065de4e6a261b6de6077319e9b8665af"
+  },
+  {
+   "file": "f05-continue-quick/1440x1000/04-quick-issue-from-warehouse-detail.png",
+   "bytes": 108680,
+   "md5": "8857922b3018bf3e6b98d523f846069d"
+  },
+  {
+   "file": "f05-continue-quick/1440x1000/04-quick-receipt-from-warehouse-detail.png",
+   "bytes": 148137,
+   "md5": "a9a6ddd9141a3ee87afb75fb731d5208"
+  },
+  {
+   "file": "f05-continue-quick/1440x1000/04-quick-stocktake-from-warehouse-detail.png",
+   "bytes": 69324,
+   "md5": "24bb918a6b4b8eeb88e7df102fb3559f"
+  },
+  {
+   "file": "f06-home-scan/1440x1000/01-scan-empty-context-hint-A.png",
+   "bytes": 61842,
+   "md5": "d34112bf5bf2301ddb02806459d633fd"
+  },
+  {
+   "file": "f06-home-scan/1440x1000/02-scan-search-all-warehouses-result.png",
+   "bytes": 60967,
+   "md5": "94efdfe5db185a45220639c1461faeb0"
+  },
+  {
+   "file": "f06-home-scan/1440x1000/03-scan-all-result-warehouse-context-B.png",
+   "bytes": 143002,
+   "md5": "0e718c0cb8c547d5e6dc95b5026a7545"
+  },
+  {
+   "file": "f06-home-scan/1440x1000/04-sku-row-context-menu-view-card.png",
+   "bytes": 123446,
+   "md5": "fd56908e2e42ce002936c2a2b8e571a0"
+  },
+  {
+   "file": "f06-home-scan/1440x1000/05-stock-row-context-menu-create-receipt.png",
+   "bytes": 107820,
+   "md5": "df6d0ad11a0e04124a390d103024f6cd"
+  },
+  {
+   "file": "f06-home-scan/1440x1000/06-stock-detail-drawer-create-receipt-issue.png",
+   "bytes": 154316,
+   "md5": "cfc6bc6bc598a6d9f8a9b631f05cb305"
+  },
+  {
+   "file": "f07-p1-quickwins/1440x1000/01-attendance-root-hydration-actual-self.png",
+   "bytes": 60690,
+   "md5": "0b585047d048926b2852b8f8e96ec199"
+  },
+  {
+   "file": "f07-p1-quickwins/1440x1000/02-attendance-admin-timesheets-ty-ts-hydrated.png",
+   "bytes": 50218,
+   "md5": "4650f2bf6f7733b69e2bf6006fa673ea"
+  },
+  {
+   "file": "f07-p1-quickwins/1440x1000/03-attendance-kiosk-no-memory.png",
+   "bytes": 34845,
+   "md5": "8e50dca972fae2d93fdd71340c7d735e"
+  },
+  {
+   "file": "f07-p1-quickwins/1440x1000/04-catalog-filters-tree-memory.png",
+   "bytes": 55387,
+   "md5": "5a9cee71ddfee2dd28a0f81750945be6"
+  },
+  {
+   "file": "f07-p1-quickwins/1440x1000/05-doctpl-templates-hydrated.png",
+   "bytes": 48338,
+   "md5": "9686da2bc3530a7acd859971f5656036"
+  },
+  {
+   "file": "f07-p1-quickwins/1440x1000/06-employee-list-filters-hydrated.png",
+   "bytes": 59383,
+   "md5": "a5566923d77a8848d8fd29d79828dfcf"
+  },
+  {
+   "file": "f07-p1-quickwins/1440x1000/07-module-admin-filters-columns-memory.png",
+   "bytes": 84408,
+   "md5": "fb647e0f9b62a97a3d65da1002b79e35"
+  },
+  {
+   "file": "f07-p1-quickwins/1440x1000/08-sample-records-pageSize-hydrated.png",
+   "bytes": 132562,
+   "md5": "480432239befdc8e349f3f840f13f011"
+  },
+  {
+   "file": "f07-p1-quickwins/1440x1000/09-inventory-xnt-period-hydrated.png",
+   "bytes": 87472,
+   "md5": "53c8b9d6f3fa65e804dd256b44c7d23e"
+  },
+  {
+   "file": "f08-mobile/390x844/01-mobile-nav-menu-offcanvas.png",
+   "bytes": 28174,
+   "md5": "f70545316f5deea1fcab0fa37771e525"
+  },
+  {
+   "file": "f08-mobile/390x844/02-mobile-home-context-A.png",
+   "bytes": 32913,
+   "md5": "440bdc49201885735c84bd55515f419f"
+  },
+  {
+   "file": "f08-mobile/390x844/03-mobile-receipts-context-A.png",
+   "bytes": 34662,
+   "md5": "f1a049dff0eb6470892fbf96c32171d0"
+  },
+  {
+   "file": "f08-mobile/390x844/04-mobile-create-receipt-prefill-A.png",
+   "bytes": 18278,
+   "md5": "ca9a2792f1cda3ec9a96e11b12ef5c4c"
+  },
+  {
+   "file": "f09-regression/1440x1000/04-warehouse-drawer-map-esri.png",
+   "bytes": 516245,
+   "md5": "7287e326c6bd31c88f874a5858f064e4"
+  },
+  {
+   "file": "f09-regression/840x700/02-inventory-home-rail-840x700.png",
+   "bytes": 42398,
+   "md5": "78f73efd2fe65fe1fa043b41f516c63c"
+  },
+  {
+   "file": "f09-regression/840x700/03-inventory-receipts-rail-840x700.png",
+   "bytes": 69611,
+   "md5": "c6c547f26b87ff0045fc441822d09253"
+  },
+  {
+   "file": "f09-regression/911x433/01-inventory-receipts-footer-911x433.png",
+   "bytes": 43166,
+   "md5": "396090263df9d9838b7c11fb71a04c64"
+  }
+ ],
+ "dataFiles": [
+  {
+   "file": "data/baseline.json",
+   "bytes": 10453,
+   "md5": "60f8bbe4442e887b4b4464066ee95ae3"
+  },
+  {
+   "file": "data/check-docs.txt",
+   "bytes": 119,
+   "md5": "c3b32b4c430b9e75e7c5cd32bef48a05"
+  },
+  {
+   "file": "data/entry-legacy-apps.json",
+   "bytes": 7388,
+   "md5": "7314eae1fc92cfadf964a62bbb75731d"
+  },
+  {
+   "file": "data/forbidden-branch.json",
+   "bytes": 8352,
+   "md5": "26b3cf0ff09771da9bc88ea56abeac55"
+  },
+  {
+   "file": "data/home-scan-row.json",
+   "bytes": 10585,
+   "md5": "871d30c7ac25d3c0bbc5b32a142671f2"
+  },
+  {
+   "file": "data/i18n-check.txt",
+   "bytes": 8274,
+   "md5": "12c5fc7c8973bc9529c40fc73bf5d803"
+  },
+  {
+   "file": "data/mobile-dyad.json",
+   "bytes": 7820,
+   "md5": "0753f1b2944073feb46b3251b9e0ecad"
+  },
+  {
+   "file": "data/p0-main.json",
+   "bytes": 18748,
+   "md5": "b057783c071e1867b8ddff69dcc76b4b"
+  },
+  {
+   "file": "data/p1-quickwins.json",
+   "bytes": 30742,
+   "md5": "20ce86142ebeac97d9ccbbe4d5a371da"
+  },
+  {
+   "file": "data/regression.json",
+   "bytes": 19957,
+   "md5": "619c11176779d734b92b1a28e326573b"
+  },
+  {
+   "file": "data/screens-v1.json",
+   "bytes": 3801,
+   "md5": "cd2ec451894e19b6e254184a5fc9d6df"
+  },
+  {
+   "file": "data/smart-defaults-continue.json",
+   "bytes": 8054,
+   "md5": "839783ea864b42815f218c64eb333955"
+  },
+  {
+   "file": "data/url-first-security.json",
+   "bytes": 6650,
+   "md5": "7a757321576f8f4ef79efa01f71426f2"
+  },
+  {
+   "file": "data/verify-evidence.json",
+   "bytes": 9427,
+   "md5": "755ae10273b52024d6bbe04a5ebcb790"
+  }
+ ],
+ "secretHits": []
+}

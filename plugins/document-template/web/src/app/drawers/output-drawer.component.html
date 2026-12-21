@@ -1,5 +1,5 @@
 <button id="doctpl-output-drawer-btn-open" type="button"
-        class="inline-flex min-h-10 items-center gap-1.5 border border-default bg-surface px-2 text-xs hover:bg-surface-muted"
+        class="inline-flex min-h-10 items-center gap-1.5 border border-default bg-surface px-2 text-xs hover:bg-surface-muted sm:min-h-0 sm:h-8"
         [title]="'doctpl.outputDrawer.trigger' | translate"
         (click)="openDrawer()">
   <app-icon [hostId]="'document-template-drawers-output-drawer-icon-1'" name="printer" size="xs"></app-icon>
@@ -10,17 +10,19 @@
             width="w-screen max-w-5xl" (close)="closeDrawer()">
   <div class="flex min-h-0 flex-1 overflow-hidden">
     <aside class="w-[280px] shrink-0 space-y-2 overflow-auto border-e border-default bg-surface p-2 sm:w-[320px]">
-      <app-sharp-select [inputId]="'doctpl-output-drawer-template'" [label]="'doctpl.field.template' | translate"
-                        [options]="templateOptions()" [value]="selectedTemplateId()"
-                        (valueChange)="onTemplateChange($event)"></app-sharp-select>
-      <div class="flex items-center gap-1">
-        <app-sharp-select class="flex-1" [inputId]="'doctpl-output-drawer-format'" [label]="'doctpl.table.format' | translate"
-                          [options]="formatOptions" [value]="selectedFormat()"
-                          (valueChange)="onFormatChange($any($event))"></app-sharp-select>
-        <app-badge [badgeId]="'document-template-drawers-output-drawer-badge-1'" [variant]="selectedTemplate()?.version_status === 'PUBLISHED' ? 'success' : 'warning'">
-          {{ selectedTemplate()?.version_status | doctplLabel:'status' }}
-        </app-badge>
-      </div>
+      <app-form-grid gridId="doctpl-output-drawer-form" columns="1">
+        <app-sharp-select [inputId]="'doctpl-output-drawer-template'" [label]="'doctpl.field.template' | translate"
+                          [options]="templateOptions()" [value]="selectedTemplateId()"
+                          (valueChange)="onTemplateChange($event)"></app-sharp-select>
+        <app-input-group hostId="doctpl-output-drawer-format-group">
+          <app-sharp-select class="min-w-0 flex-1" [inputId]="'doctpl-output-drawer-format'" [label]="'doctpl.table.format' | translate"
+                            [options]="formatOptions" [value]="selectedFormat()"
+                            (valueChange)="onFormatChange($any($event))"></app-sharp-select>
+          <app-badge [badgeId]="'document-template-drawers-output-drawer-badge-1'" [variant]="selectedTemplate()?.version_status === 'PUBLISHED' ? 'success' : 'warning'">
+            {{ selectedTemplate()?.version_status | doctplLabel:'status' }}
+          </app-badge>
+        </app-input-group>
+      </app-form-grid>
       <div class="border border-default bg-surface p-2 text-[11px]">
         <div class="flex items-center gap-1">
           <span class="text-muted">{{ 'doctpl.outputDrawer.entity' | translate }}</span>
@@ -30,44 +32,42 @@
           <span class="text-muted">{{ 'doctpl.outputDrawer.record' | translate }}</span>
           <span class="truncate font-mono" [title]="recordLabel()">{{ recordLabel() || ('doctpl.common.none' | translate) }}</span>
           @if (recordId) {
-            <button id="doctpl-output-drawer-copy-record" type="button"
-                    class="ms-auto inline-flex min-h-10 min-w-10 items-center justify-center border border-default px-1.5 sm:min-h-7 sm:min-w-0"
-                    [title]="'doctpl.action.copyId' | translate" [attr.aria-label]="'doctpl.action.copyId' | translate"
-                    (click)="ui.copy(recordId, 'doctpl.toast.copyTechnical')">
+            <app-sharp-button class="ms-auto" buttonId="doctpl-output-drawer-copy-record" size="sm" variant="outline" shape="sharp"
+                              [ariaLabel]="'doctpl.action.copyId' | translate" [title]="'doctpl.action.copyId' | translate"
+                              (clicked)="ui.copy(recordId, 'doctpl.toast.copyTechnical')">
               <app-icon [hostId]="'document-template-drawers-output-drawer-icon-2'" name="copy" size="xs"></app-icon>
-            </button>
+            </app-sharp-button>
           }
         </div>
       </div>
       <div class="flex items-center gap-1">
-        <button id="doctpl-output-drawer-step-preview" type="button" class="min-h-10 flex-1 border px-2 text-xs sm:min-h-9"
-                [class]="stepSignal() === 'preview' ? 'border-accent bg-accent text-accent-contrast' : 'border-default bg-surface text-ink'"
-                (click)="setStep('preview')">{{ 'doctpl.outputDrawer.previewStep' | translate }}</button>
-        <button id="doctpl-output-drawer-step-email" type="button" class="min-h-10 flex-1 border px-2 text-xs sm:min-h-9"
-                [class]="stepSignal() === 'email' ? 'border-accent bg-accent text-accent-contrast' : 'border-default bg-surface text-ink'"
-                (click)="setStep('email')">{{ 'doctpl.outputDrawer.emailStep' | translate }}</button>
+        <app-sharp-button class="flex-1" [fullWidth]="true" buttonId="doctpl-output-drawer-step-preview" size="sm" shape="sharp"
+                          [variant]="stepSignal() === 'preview' ? 'primary' : 'outline'"
+                          (clicked)="setStep('preview')">{{ 'doctpl.outputDrawer.previewStep' | translate }}</app-sharp-button>
+        <app-sharp-button class="flex-1" [fullWidth]="true" buttonId="doctpl-output-drawer-step-email" size="sm" shape="sharp"
+                          [variant]="stepSignal() === 'email' ? 'primary' : 'outline'"
+                          (clicked)="setStep('email')">{{ 'doctpl.outputDrawer.emailStep' | translate }}</app-sharp-button>
       </div>
       @if (stepSignal() === 'email') {
-        <label class="block text-xs">
-          <span class="mb-1 block text-muted">{{ 'doctpl.table.recipients' | translate }}</span>
-          <input id="doctpl-output-drawer-email-to" type="text" class="h-10 w-full border border-default bg-surface px-2 text-xs sm:h-8"
-                 [value]="emailTo()" (input)="emailTo.set($any($event.target).value)"
-                 [placeholder]="'doctpl.placeholder.recipients' | translate">
-        </label>
-        <label class="block text-xs">
-          <span class="mb-1 block text-muted">{{ 'doctpl.email.subject' | translate }}</span>
-          <input id="doctpl-output-drawer-email-subject" type="text" class="h-10 w-full border border-default bg-surface px-2 text-xs sm:h-8"
-                 [value]="emailSubject()" (input)="emailSubject.set($any($event.target).value)">
-        </label>
-        <label class="block text-xs">
-          <span class="mb-1 block text-muted">{{ 'doctpl.email.body' | translate }}</span>
-          <textarea id="doctpl-output-drawer-email-body" class="h-28 w-full border border-default bg-surface p-2 text-xs"
-                    [value]="emailBody()" (input)="emailBody.set($any($event.target).value)"></textarea>
-        </label>
-        <app-sharp-button variant="primary" [buttonId]="'doctpl-output-drawer-btn-send'" [loading]="sending()" (clicked)="sendEmail()">
-          <app-icon [hostId]="'document-template-drawers-output-drawer-icon-3'" name="send" size="xs"></app-icon>
-          {{ 'doctpl.action.sendEmail' | translate }}
-        </app-sharp-button>
+        <app-form-grid gridId="doctpl-output-drawer-email-form" columns="1">
+          <app-sharp-input inputId="doctpl-output-drawer-email-to" type="email"
+                           [label]="'doctpl.table.recipients' | translate"
+                           [placeholder]="'doctpl.placeholder.recipients' | translate"
+                           [value]="emailTo()" (valueChange)="emailTo.set($event)" />
+          <app-sharp-input inputId="doctpl-output-drawer-email-subject" type="text"
+                           [label]="'doctpl.email.subject' | translate"
+                           [value]="emailSubject()" (valueChange)="emailSubject.set($event)" />
+          <app-sharp-textarea inputId="doctpl-output-drawer-email-body"
+                              [label]="'doctpl.email.body' | translate"
+                              [rows]="5"
+                              [value]="emailBody()" (valueChange)="emailBody.set($event)" />
+        </app-form-grid>
+        <app-form-actions actionsId="doctpl-output-drawer-email-actions" align="start">
+          <app-sharp-button variant="primary" [buttonId]="'doctpl-output-drawer-btn-send'" [loading]="sending()" (clicked)="sendEmail()">
+            <app-icon [hostId]="'document-template-drawers-output-drawer-icon-3'" name="send" size="xs"></app-icon>
+            {{ 'doctpl.action.sendEmail' | translate }}
+          </app-sharp-button>
+        </app-form-actions>
       } @else {
         <div class="flex items-start gap-1 text-[10px] text-muted">
           <app-icon
@@ -90,19 +90,21 @@
       }
     </div>
   </div>
-  <div drawer-footer class="bg-transparent flex items-center gap-2">
-    <app-sharp-button variant="secondary" [buttonId]="'doctpl-output-drawer-btn-refresh'" [loading]="previewing()" (clicked)="preview()">
-      <app-icon [hostId]="'document-template-drawers-output-drawer-icon-5'" name="refresh-cw" size="xs"></app-icon>
-      {{ 'doctpl.action.refreshPreview' | translate }}
-    </app-sharp-button>
-    <app-sharp-button variant="primary" [buttonId]="'doctpl-output-drawer-btn-download'" (clicked)="download()">
-      <app-icon [hostId]="'document-template-drawers-output-drawer-icon-6'" name="download" size="xs"></app-icon>
-      {{ 'doctpl.action.download' | translate }}
-    </app-sharp-button>
-    <app-sharp-button variant="outline" [buttonId]="'doctpl-output-drawer-btn-email'" (clicked)="setStep('email')">
-      <app-icon [hostId]="'document-template-drawers-output-drawer-icon-7'" name="mail" size="xs"></app-icon>
-      {{ 'doctpl.action.sendEmail' | translate }}
-    </app-sharp-button>
-    <app-sharp-button variant="ghost" [buttonId]="'doctpl-output-drawer-btn-close'" (clicked)="closeDrawer()">{{ 'COMMON_CLOSE' | translate }}</app-sharp-button>
+  <div drawer-footer>
+    <app-form-actions actionsId="doctpl-output-drawer-actions">
+      <app-sharp-button variant="secondary" [buttonId]="'doctpl-output-drawer-btn-refresh'" [loading]="previewing()" (clicked)="preview()">
+        <app-icon [hostId]="'document-template-drawers-output-drawer-icon-5'" name="refresh-cw" size="xs"></app-icon>
+        {{ 'doctpl.action.refreshPreview' | translate }}
+      </app-sharp-button>
+      <app-sharp-button variant="outline" [buttonId]="'doctpl-output-drawer-btn-email'" (clicked)="setStep('email')">
+        <app-icon [hostId]="'document-template-drawers-output-drawer-icon-7'" name="mail" size="xs"></app-icon>
+        {{ 'doctpl.action.sendEmail' | translate }}
+      </app-sharp-button>
+      <app-sharp-button variant="outline" [buttonId]="'doctpl-output-drawer-btn-close'" (clicked)="closeDrawer()">{{ 'COMMON_CLOSE' | translate }}</app-sharp-button>
+      <app-sharp-button variant="primary" [buttonId]="'doctpl-output-drawer-btn-download'" (clicked)="download()">
+        <app-icon [hostId]="'document-template-drawers-output-drawer-icon-6'" name="download" size="xs"></app-icon>
+        {{ 'doctpl.action.download' | translate }}
+      </app-sharp-button>
+    </app-form-actions>
   </div>
 </app-drawer>

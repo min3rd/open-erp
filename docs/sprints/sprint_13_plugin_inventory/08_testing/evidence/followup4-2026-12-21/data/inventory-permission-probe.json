@@ -1,0 +1,51 @@
+{
+ "at": "2026-12-21T12:31:27.262Z",
+ "role": "V2",
+ "decode": {
+  "payloadLen": 836,
+  "mod4": 0,
+  "hasPermissionsKey": true,
+  "isArray": true,
+  "permCount": 10,
+  "includesWhManage": true,
+  "includesStockRead": true,
+  "invPerms": [
+   "inventory:stock:read",
+   "inventory:period:manage",
+   "inventory:config:manage",
+   "inventory:voucher:read",
+   "inventory:sku:read",
+   "inventory:stocktake:manage",
+   "inventory:sku:manage",
+   "inventory:warehouse:manage",
+   "inventory:warehouse:read",
+   "inventory:audit:read"
+  ]
+ },
+ "btns": [
+  {
+   "id": "inventory-warehouse-columns-btn",
+   "text": "Cột hiển thị",
+   "title": "Cột hiển thị",
+   "aria": "Cột hiển thị"
+  },
+  {
+   "id": "inventory-warehouse-btn-reset-columns",
+   "text": "Đặt lại",
+   "title": "Đặt lại",
+   "aria": "Đặt lại"
+  },
+  {
+   "id": "inventory-warehouse-btn-refresh",
+   "text": "Làm mới",
+   "title": "Làm mới",
+   "aria": "Làm mới"
+  }
+ ],
+ "headerHtml": 3934,
+ "hasDataView": true,
+ "cfgKeys": [
+  "__ngContext__"
+ ],
+ "componentInstanceKeys": null
+}

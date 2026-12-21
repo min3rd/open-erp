@@ -9,6 +9,25 @@ import java.util.Map;
  */
 public class S2IamTestProfile implements QuarkusTestProfile {
 
+    private static final String DEFAULT_REDIS_HOSTS =
+        "redis://:openerp_redis_password@localhost:6379/2";
+
+    /**
+     * Allows a local SME stack (random Redis password in .env) to run the real
+     * integration suites without changing the default CI/dev expectation.
+     */
+    static String redisHosts() {
+        String env = System.getenv("OPENERP_TEST_REDIS_HOSTS");
+        if (env != null && !env.isBlank()) {
+            return env;
+        }
+        String prop = System.getProperty("openerp.test.redis.hosts");
+        if (prop != null && !prop.isBlank()) {
+            return prop;
+        }
+        return DEFAULT_REDIS_HOSTS;
+    }
+
     @Override
     public Map<String, String> getConfigOverrides() {
         return Map.of(
@@ -17,7 +36,7 @@ public class S2IamTestProfile implements QuarkusTestProfile {
             "openerp.platform.audit.jobs-enabled", "false",
             "openerp.platform.lifecycle.jobs-enabled", "false",
             "quarkus.http.test-port", "8093",
-            "quarkus.redis.hosts", "redis://:openerp_redis_password@localhost:6379/2"
+            "quarkus.redis.hosts", redisHosts()
         );
     }
 }

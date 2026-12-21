@@ -1,0 +1,267 @@
+{
+ "startedAt": "2026-12-21T19:47:17.360Z",
+ "checks": {
+  "setup.memory_tab_requests_written": {
+   "ok": true,
+   "detail": {
+    "state": {
+     "tab": "requests"
+    },
+    "bytes": 47
+   }
+  },
+  "root_hydrates_requests_active_and_url": {
+   "ok": true,
+   "detail": {
+    "url": "/settings/apps/attendance/requests?tab=requests&page=0&size=100",
+    "active": "tab-requests"
+   }
+  },
+  "root_hydrates_requests_replace_no_push": {
+   "ok": true,
+   "detail": [
+    {
+     "kind": "replace",
+     "u": "/settings/apps/attendance"
+    },
+    {
+     "kind": "replace",
+     "u": "/settings/apps/attendance"
+    }
+   ]
+  },
+  "root_hydrates_requests_memory_not_overwritten": {
+   "ok": true,
+   "detail": {
+    "tab": "requests"
+   }
+  },
+  "F5_keeps_requests": {
+   "ok": true,
+   "detail": {
+    "url": "/settings/apps/attendance/requests?tab=requests&page=0&size=100",
+    "active": "tab-requests"
+   }
+  },
+  "root_hydrates_my_timesheet_replace_no_push": {
+   "ok": true,
+   "detail": {
+    "st": {
+     "url": "/settings/apps/attendance/my-timesheet?tab=my-timesheet",
+     "active": "tab-my-timesheet"
+    },
+    "hist": [
+     {
+      "kind": "replace",
+      "u": "/settings/apps/attendance"
+     },
+     {
+      "kind": "replace",
+      "u": "/settings/apps/attendance"
+     }
+    ]
+   }
+  },
+  "kiosk_no_memory_read_or_write": {
+   "ok": true,
+   "detail": {
+    "before": {
+     "tab": "my-timesheet"
+    },
+    "during": {
+     "tab": "my-timesheet"
+    },
+    "kioskUrl": "/settings/apps/attendance/kiosk"
+   }
+  },
+  "after_kiosk_root_applies_remembered_tab_replace": {
+   "ok": true,
+   "detail": {
+    "expectedTab": "my-timesheet",
+    "st": {
+     "url": "/settings/apps/attendance/my-timesheet?tab=my-timesheet",
+     "active": "tab-my-timesheet"
+    },
+    "hist": [
+     {
+      "kind": "replace",
+      "u": "/settings/apps/attendance"
+     },
+     {
+      "kind": "replace",
+      "u": "/settings/apps/attendance"
+     }
+    ]
+   }
+  },
+  "deeplink_approvals_wins_updates_memory": {
+   "ok": true,
+   "detail": {
+    "st": {
+     "url": "/settings/apps/attendance/approvals?tab=approvals",
+     "active": "tab-approvals"
+    },
+    "mem": {
+     "tab": "approvals"
+    }
+   }
+  },
+  "empty_storage_defaults_self": {
+   "ok": true,
+   "detail": {
+    "st": {
+     "url": "/settings/apps/attendance?tab=self&page=0&size=100",
+     "active": "tab-self"
+    },
+    "mem": null
+   }
+  },
+  "mobile_375x812_root_requests_overflow_0": {
+   "ok": true,
+   "detail": {
+    "url": "/settings/apps/attendance/requests?tab=requests&page=0&size=100&mtab=m-punch",
+    "ow": 375,
+    "iw": 375,
+    "bodyHasAttendance": true
+   }
+  },
+  "mobile_375x812_console_clean": {
+   "ok": true,
+   "detail": {
+    "consoleErrors": [],
+    "knownExpected": 0,
+    "pageErrors": [],
+    "badResponses": [],
+    "failedRequests": [
+     "GET /api/v1/account/ui-preferences net::ERR_ABORTED"
+    ]
+   }
+  },
+  "console_clean": {
+   "ok": true,
+   "detail": {
+    "consoleErrors": [],
+    "knownExpected": 0,
+    "pageErrors": [],
+    "badResponses": [],
+    "failedRequests": []
+   }
+  },
+  "memory_only_safe_state_keys_under_2048": {
+   "ok": true,
+   "detail": {
+    "keys": [
+     "tab"
+    ],
+    "bytes": 47,
+    "source": "setup"
+   }
+  }
+ },
+ "key": "openerp.ctx.v1.attendance.28482da4-16b0-4c2f-8f3f-f0f2cc9a8c78.46bc051d-e84f-48eb-892f-0db325f4de4c",
+ "cases": {
+  "root_requests": {
+   "st": {
+    "url": "/settings/apps/attendance/requests?tab=requests&page=0&size=100",
+    "active": "tab-requests"
+   },
+   "hist": [
+    {
+     "kind": "replace",
+     "u": "/settings/apps/attendance"
+    },
+    {
+     "kind": "replace",
+     "u": "/settings/apps/attendance"
+    }
+   ],
+   "mem": {
+    "tab": "requests"
+   }
+  },
+  "memory_my_timesheet": {
+   "tab": "my-timesheet"
+  },
+  "root_my_timesheet": {
+   "st": {
+    "url": "/settings/apps/attendance/my-timesheet?tab=my-timesheet",
+    "active": "tab-my-timesheet"
+   },
+   "hist": [
+    {
+     "kind": "replace",
+     "u": "/settings/apps/attendance"
+    },
+    {
+     "kind": "replace",
+     "u": "/settings/apps/attendance"
+    }
+   ]
+  },
+  "kiosk": {
+   "before": {
+    "tab": "my-timesheet"
+   },
+   "during": {
+    "tab": "my-timesheet"
+   },
+   "kioskUrl": "/settings/apps/attendance/kiosk"
+  },
+  "after_kiosk": {
+   "expectedTab": "my-timesheet",
+   "st": {
+    "url": "/settings/apps/attendance/my-timesheet?tab=my-timesheet",
+    "active": "tab-my-timesheet"
+   },
+   "hist": [
+    {
+     "kind": "replace",
+     "u": "/settings/apps/attendance"
+    },
+    {
+     "kind": "replace",
+     "u": "/settings/apps/attendance"
+    }
+   ]
+  },
+  "deeplink": {
+   "st": {
+    "url": "/settings/apps/attendance/approvals?tab=approvals",
+    "active": "tab-approvals"
+   },
+   "mem": {
+    "tab": "approvals"
+   }
+  },
+  "empty_storage": {
+   "st": {
+    "url": "/settings/apps/attendance?tab=self&page=0&size=100",
+    "active": "tab-self"
+   },
+   "mem": null
+  },
+  "mobile": {
+   "url": "/settings/apps/attendance/requests?tab=requests&page=0&size=100&mtab=m-punch",
+   "ow": 375,
+   "iw": 375,
+   "bodyHasAttendance": true
+  }
+ },
+ "shots": [
+  "evidence/followup5b-2026-12-21/f05-bug807-attendance-root/1366x768/01-attendance-root-hydrates-requests-tab-1366x768.png",
+  "evidence/followup5b-2026-12-21/f05-bug807-attendance-root/1440x1000/02-attendance-after-kiosk-remembered-tab.png",
+  "evidence/followup5b-2026-12-21/f05-bug807-attendance-root/375x812/03-mobile-attendance-root-requests-hydrated-375x812.png"
+ ],
+ "notes": [],
+ "console": {
+  "consoleErrors": [],
+  "knownExpected": 0,
+  "pageErrors": [],
+  "badResponses": [],
+  "failedRequests": []
+ },
+ "finishedAt": "2026-12-21T19:47:37.810Z",
+ "fail": [],
+ "passCount": 14,
+ "failCount": 0
+}

@@ -27,6 +27,13 @@ import {
   TableColumn,
   TableComponent,
   TranslatePipe,
+  PageHeaderComponent,
+  FilterFieldComponent,
+  FilterToolbarComponent,
+  FormActionsComponent,
+  FormGridComponent,
+  DateFieldComponent,
+  InputGroupComponent
 } from '@shared';
 import {
   EntityRegistryEntry,
@@ -257,6 +264,13 @@ const FALLBACK_ENTITIES: EntityRegistryEntry[] = [
     BadgeComponent,
     IconComponent,
     TableComponent,
+    PageHeaderComponent,
+    DateFieldComponent,
+    FilterFieldComponent,
+    FilterToolbarComponent,
+    FormActionsComponent,
+    FormGridComponent,
+    InputGroupComponent
   ],
   templateUrl: './form-screen.component.html',
 })

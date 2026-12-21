@@ -7,16 +7,25 @@ import {
   ContextMenuComponent,
   ContextMenuItem,
   DrawerComponent,
+  FilterFieldComponent,
+  FilterToolbarComponent,
+  FormActionsComponent,
+  FormGridComponent,
+  FormSectionComponent,
   I18nService,
   IconComponent,
+  PageHeaderComponent,
   PaginationComponent,
   SelectOption,
   SharpButtonComponent,
+  SharpInputComponent,
   SharpSelectComponent,
+  SharpTextareaComponent,
+  SharpToggleComponent,
   TableColumn,
   TableComponent,
   TableColumnsComponent,
-  TranslatePipe,
+  TranslatePipe
 } from '@shared';
 import {
   BrandAsset,
@@ -66,8 +75,11 @@ const PARAM_PREFS = 'openerp.doctpl.table.settings-params.prefs';
   standalone: true,
   imports: [
     CommonModule, FormsModule, TranslatePipe, DoctplLabelPipe,
-    BadgeComponent, DrawerComponent, IconComponent, SharpButtonComponent,
-    SharpSelectComponent, TableComponent, TableColumnsComponent, PaginationComponent,
+    BadgeComponent, DrawerComponent, FilterFieldComponent, FilterToolbarComponent,
+    FormActionsComponent, FormGridComponent, FormSectionComponent,
+    IconComponent, PageHeaderComponent, SharpButtonComponent, SharpInputComponent,
+    SharpSelectComponent, SharpTextareaComponent, SharpToggleComponent,
+    TableComponent, TableColumnsComponent, PaginationComponent,
     ContextMenuComponent,
   ],
   templateUrl: './settings.component.html',
@@ -79,6 +91,10 @@ export class SettingsComponent implements OnInit {
   readonly i18n = inject(I18nService);
 
   readonly tab = signal<SettingsTab>('mail');
+  readonly sodModeOptions: SelectOption[] = [
+    { value: 'ENFORCED', labelKey: 'enum.doctpl_sod_mode.ENFORCED' },
+    { value: 'RELAXED_SINGLE_APPROVER', labelKey: 'enum.doctpl_sod_mode.RELAXED_SINGLE_APPROVER' }
+  ];
   readonly channels = signal<MailChannel[]>([]);
   readonly brands = signal<BrandAsset[]>([]);
   readonly params = signal<RuntimeParamBinding[]>([]);

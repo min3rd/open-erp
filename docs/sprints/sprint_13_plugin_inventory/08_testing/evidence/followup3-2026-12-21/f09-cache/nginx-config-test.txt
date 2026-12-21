@@ -1,0 +1,13 @@
+QA follow-up 3 nginx config review + syntax test (2026-12-21, http://localhost:8080)
+
+Isolated syntax tests (nginx:1.27-alpine, read-only mounts, --add-host for upstream resolution):
+- deployments/docker/web/nginx.conf        -> nginx: configuration file /etc/nginx/nginx.conf test is successful
+- deployments/k8s/smoke/images/nginx.conf   -> nginx: configuration file /etc/nginx/nginx.conf test is successful
+- deployments/docker/web/nginx-tls.conf     -> nginx: configuration file /etc/nginx/nginx.conf test is successful (temp self-signed cert in .tmp only; not committed)
+- deployed container openerp-web (`nginx -t`) -> syntax is ok / test is successful
+
+Config review:
+- deployments/docker/web/nginx.conf: location = /index.html and location / add Cache-Control: no-cache; root hashed regex (main|styles|chunk|polyfills|runtime|vendor|scripts)-*.{js,mjs,css} add Cache-Control: public, max-age=31536000, immutable; ^~ /modules/, ^~ /i18n/, ^~ /i18n-inventory/, ^~ /word-calibration/, = /favicon.ico add no-cache; /modules/ keeps try_files $uri =404; access log uses $uri (path only); /healthz 200 unchanged.
+- deployments/docker/web/nginx-tls.conf: pure reverse proxy to http://web:8080; no add_header / proxy_hide_header / expires / Cache-Control override -> upstream headers preserved.
+- deployments/k8s/smoke/images/nginx.conf: cache policy location blocks identical to docker web nginx.conf (verified programmatically smokeCachePolicyMatchesWeb=true); pre-existing difference: smoke has no `location = /healthz` (outside cache policy; not part of BUG-789).
+- deployments/k8s/base/ingress.yaml: no cache-control / proxy-hide-header / configuration-snippet annotations -> no Cache-Control override (config review; no TLS cluster deployed).

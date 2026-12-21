@@ -5,24 +5,26 @@
   width="w-[440px] max-w-[100vw]"
   (close)="onClose()"
 >
-  <div class="space-y-3">
+  <app-form-grid gridId="platform-admins-grant-admin-drawer-form" columns="1">
     <app-sharp-input [inputId]="'platform-admins-grant-admin-drawer-inp-1'" [label]="'PLATFORM_ADMIN_EMAIL' | translate" type="email" [required]="true" [(value)]="email" />
     <app-sharp-input [inputId]="'platform-admins-grant-admin-drawer-inp-2'" [label]="'PLATFORM_ADMIN_FULL_NAME' | translate" [required]="true" [(value)]="fullName" />
     <app-sharp-select [inputId]="'platform-admins-grant-admin-drawer-sel-1'" [label]="'PLATFORM_ADMIN_ROLE' | translate" [options]="roleOptions()" [(value)]="role" />
+  </app-form-grid>
 
-    <div class="rounded-container border border-default bg-surface-muted px-2 py-1.5 text-[11px] text-muted">
-      {{ 'PLATFORM_ADMIN_INVITE_NOTE' | translate }}
-    </div>
-
-    @if (errorText()) {
-      <div class="rounded-container border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/40 px-2 py-1.5 text-[11px] text-red-700 dark:text-red-300">
-        {{ errorText() }}
-      </div>
-    }
+  <div class="rounded-container border border-default bg-surface-muted px-2 py-1.5 text-[11px] text-muted">
+    {{ 'PLATFORM_ADMIN_INVITE_NOTE' | translate }}
   </div>
 
+  @if (errorText()) {
+    <div class="rounded-container border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/40 px-2 py-1.5 text-[11px] text-red-700 dark:text-red-300">
+      {{ errorText() }}
+    </div>
+  }
+
   <div drawer-footer>
-    <app-sharp-button [buttonId]="'platform-admins-grant-admin-drawer-btn-1'" variant="secondary" (clicked)="onClose()">{{ 'COMMON_CANCEL' | translate }}</app-sharp-button>
-    <app-sharp-button [buttonId]="'platform-admins-grant-admin-drawer-btn-2'" [loading]="saving()" (clicked)="submit()">{{ 'COMMON_CONFIRM' | translate }}</app-sharp-button>
+    <app-form-actions actionsId="platform-admins-grant-admin-drawer-actions">
+      <app-sharp-button size="sm" shape="sharp" variant="outline" [buttonId]="'platform-admins-grant-admin-drawer-btn-1'" (clicked)="onClose()">{{ 'COMMON_CANCEL' | translate }}</app-sharp-button>
+      <app-sharp-button size="sm" shape="sharp" [buttonId]="'platform-admins-grant-admin-drawer-btn-2'" [loading]="saving()" (clicked)="submit()">{{ 'COMMON_CONFIRM' | translate }}</app-sharp-button>
+    </app-form-actions>
   </div>
 </app-drawer>

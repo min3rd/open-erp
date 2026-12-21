@@ -11,6 +11,9 @@ import {
   CatalogStatus,
   ColorVariant,
   ContextMenuItem,
+  DateFieldComponent,
+  FilterFieldComponent,
+  FilterToolbarComponent,
   I18nService,
   IconComponent,
   IconName,
@@ -25,6 +28,8 @@ import {
   TableComponent,
   TranslatePipe,
   formatDate
+,
+  PageHeaderComponent
 } from '@shared';
 import { ContextMenuService } from '@shared/components/context-menu/context-menu.service';
 import {
@@ -35,7 +40,15 @@ import {
   CatalogTypeDto,
   CatalogVersionDto
 } from '../../core/services/catalog-admin.service';
-import { ListState, PathListStateService } from '@shared';
+import {
+  ListState,
+  PathListStateService,
+  isIsoDateOnly,
+  isSafeWorkingToken,
+  isValidWorkingContextId,
+  readWorkingContextSection,
+  writeWorkingContextSection
+} from '@shared';
 import { CatalogRuntimeService } from '../../core/catalog-runtime.service';
 import { CatalogTypeDrawerComponent } from './catalog-type-drawer.component';
 import { CatalogItemDrawerComponent } from './catalog-item-drawer.component';
@@ -78,6 +91,15 @@ interface ParentGroup {
   items: CatalogItemDto[];
 }
 
+/** DES-UI-S13-005 §5.3 — catalog working-context memory (safe fields only). */
+interface CatalogMemoryState {
+  filter?: string;
+  status?: string;
+  asOf?: string;
+  relationType?: string;
+  view?: string;
+}
+
 /**
  * Catalogue admin screen (TASK-385 / TASK-392): two independent columns —
  * types and items — with stacked drawers for the item detail, type/item/edge/
@@ -97,6 +119,9 @@ interface ParentGroup {
     BadgeComponent,
     SharpInputComponent,
     SharpSelectComponent,
+    DateFieldComponent,
+    FilterToolbarComponent,
+    FilterFieldComponent,
     TranslatePipe,
     RequirePermissionDirective,
     IconComponent,
@@ -108,6 +133,8 @@ interface ParentGroup {
     CatalogSyncDrawerComponent,
     CatalogGrantsDrawerComponent,
     CatalogImportExportDrawerComponent
+  ,
+    PageHeaderComponent
   ],
   providers: [PathListStateService],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -262,6 +289,17 @@ export class CatalogAdminComponent implements OnInit {
 
   private loadedListKey = '';
   private pendingState: ListState | null = null;
+  private pendingKeyword = '';
+  private lastAppliedStateKey = '';
+  private lastState: ListState | null = null;
+  private lastKeyword = '';
+  /** BUG-808: blocks re-entrant hydration while a replace navigation is in flight. */
+  private hydrating = false;
+  /** BUG-808: memory hydration runs once per mount so later user edits never re-apply it. */
+  private memoryHydrationDone = false;
+  /** BUG-808: defers intermediate route emissions while a user-initiated navigation is in flight. */
+  private uiNavigationPending = false;
+  private uiNavigationToken = 0;
   /** After a version-creating save, re-select the new version by code. */
   private reselectCode: string | null = null;
   private searchTimer?: ReturnType<typeof setTimeout>;
@@ -275,22 +313,175 @@ export class CatalogAdminComponent implements OnInit {
         );
       }
     });
+    effect(() => {
+      if (!this.runtime.hostRouteReady()) {
+        return;
+      }
+      this.flushPendingState();
+    });
   }
 
   ngOnInit(): void {
     this.loadTypes();
     this.listState.bind(this.basePath, (state, keyword) => this.applyState(state, keyword));
-    // The host may set the initial route after the component is created, so
-    // re-read query state when the plugin router publishes it.
-    this.route.queryParamMap.subscribe(() => this.applyQueryParams());
+  }
+
+  // ---------------------------------------------------------------------
+  // Working-context memory (tenant / system scopes kept separate)
+  // ---------------------------------------------------------------------
+
+  private catalogIdentity(): { scope: 'catalog'; tenantId: string; userId: string } | null {
+    const tenantId = this.runtime.tenantId();
+    const userId = this.runtime.userId();
+    if (!isValidWorkingContextId(tenantId) || !isValidWorkingContextId(userId)) {
+      return null;
+    }
+    return { scope: 'catalog', tenantId, userId };
+  }
+
+  private catalogMemorySection(): string {
+    return this.scope() === CatalogScope.SYSTEM ? 'system' : 'tenant';
+  }
+
+  private sanitizeCatalogMemory(raw: unknown): CatalogMemoryState | null {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+      return null;
+    }
+    const record = raw as Record<string, unknown>;
+    const result: CatalogMemoryState = {};
+    const filter = record['filter'];
+    if (isSafeWorkingToken(filter) && filter !== 'all') {
+      result.filter = filter;
+    }
+    const status = record['status'];
+    if (status === CatalogStatus.ACTIVE || status === CatalogStatus.INACTIVE) {
+      result.status = status;
+    }
+    const asOf = record['asOf'];
+    if (isIsoDateOnly(asOf)) {
+      result.asOf = asOf;
+    }
+    const relationType = record['relationType'];
+    if (
+      relationType === CatalogRelationType.HIERARCHY
+      || relationType === CatalogRelationType.CLASSIFICATION
+      || relationType === CatalogRelationType.ALLOCATION
+      || relationType === CatalogRelationType.CUSTOM
+    ) {
+      result.relationType = relationType;
+    }
+    const view = record['view'];
+    if (view === CatalogViewMode.LIST || view === CatalogViewMode.TREE || view === CatalogViewMode.MULTI) {
+      result.view = view;
+    }
+    return result;
+  }
+
+  private readCatalogMemory(): CatalogMemoryState {
+    const identity = this.catalogIdentity();
+    if (!identity) {
+      return {};
+    }
+    return readWorkingContextSection(
+      identity,
+      this.catalogMemorySection(),
+      (raw) => this.sanitizeCatalogMemory(raw),
+    ) ?? {};
+  }
+
+  private updateCatalogMemory(mutator: (state: CatalogMemoryState) => CatalogMemoryState): void {
+    const identity = this.catalogIdentity();
+    if (!identity) {
+      return;
+    }
+    const current = this.readCatalogMemory();
+    const next = this.sanitizeCatalogMemory(mutator({ ...current })) ?? {};
+    writeWorkingContextSection(
+      identity,
+      this.catalogMemorySection(),
+      next,
+      (raw) => this.sanitizeCatalogMemory(raw),
+    );
+  }
+
+  private writeCatalogMemory(patch: Partial<CatalogMemoryState>): void {
+    this.updateCatalogMemory((state) => ({ ...state, ...patch }));
+  }
+
+  private clearCatalogMemory(field: keyof CatalogMemoryState): void {
+    this.updateCatalogMemory((state) => {
+      delete state[field];
+      return state;
+    });
+  }
+
+  private normalizeStatus(value: string | null | undefined): string | null {
+    return value === CatalogStatus.ACTIVE || value === CatalogStatus.INACTIVE ? value : null;
+  }
+
+  private normalizeAsOf(value: string | null | undefined): string | null {
+    return isIsoDateOnly(value) ? value : null;
+  }
+
+  private normalizeRelation(value: string | null | undefined): string | null {
+    if (
+      value === CatalogRelationType.HIERARCHY
+      || value === CatalogRelationType.CLASSIFICATION
+      || value === CatalogRelationType.ALLOCATION
+      || value === CatalogRelationType.CUSTOM
+    ) {
+      return value;
+    }
+    return null;
+  }
+
+  private normalizeView(value: string | null | undefined): CatalogViewMode | null {
+    if (value === CatalogViewMode.TREE || value === CatalogViewMode.MULTI || value === CatalogViewMode.LIST) {
+      return value as CatalogViewMode;
+    }
+    return null;
   }
 
   // ---------------------------------------------------------------------
   // Route state (filter = type code, id = item, mode = drawer)
   // ---------------------------------------------------------------------
 
-  private applyState(state: ListState, keyword: string): void {
-    this.pendingState = state;
+  private applyState(state: ListState, keyword: string): void {    this.pendingState = state;
+    this.pendingKeyword = keyword;
+    if (this.hydrating || this.uiNavigationPending || !this.runtime.hostRouteReady()) {
+      return;
+    }
+    this.flushPendingState();
+  }
+
+  private flushPendingState(): void {    if (this.hydrating || this.uiNavigationPending) {
+      return;
+    }
+    const state = this.pendingState;
+    if (!state) {
+      return;
+    }
+    const keyword = this.pendingKeyword;
+    const queryParams = this.route.snapshot.queryParamMap;
+    const queryKey = queryParams.keys.slice().sort()
+      .map((key) => `${key}=${queryParams.get(key) ?? ''}`)
+      .join('&');
+    const key = `${JSON.stringify(state)}|${keyword}|${this.types().length ? 't' : '0'}|${this.scope()}|${queryKey}`;
+    if (key === this.lastAppliedStateKey) {
+      return;
+    }
+    this.lastAppliedStateKey = key;
+    this.pendingState = null;
+    this.applyStateInternal(state, keyword);
+  }
+
+  private applyStateInternal(state: ListState, keyword: string): void {    if (this.hydrating) {
+      this.pendingState = state;
+      this.pendingKeyword = keyword;
+      return;
+    }
+    this.lastState = state;
+    this.lastKeyword = keyword;
     this.q.set(keyword);
     this.page.set(state.page - 1);
     this.size.set(state.pageSize);
@@ -298,19 +489,122 @@ export class CatalogAdminComponent implements OnInit {
     const [sortField, sortDirection] = sort.split('-');
     this.sortField.set(sortField ?? '');
     this.sortDirection.set(sortDirection === 'desc' ? 'desc' : 'asc');
-    this.applyQueryParams();
-    if (this.types().length) {
+
+    const query = this.route.snapshot.queryParamMap;
+    const memory = this.readCatalogMemory();
+    const typesLoaded = this.types().length > 0;
+    const allowMemoryHydration = !this.memoryHydrationDone && typesLoaded;
+
+    const urlStatus = query.has('status') ? this.normalizeStatus(query.get('status')) : null;
+    const urlAsOf = query.has('as_of') ? this.normalizeAsOf(query.get('as_of')) : null;
+    const urlRelation = query.has('relation_type') ? this.normalizeRelation(query.get('relation_type')) : null;
+    const runtimeViewRaw = this.runtime.viewMode();
+    const urlViewRaw = query.get('view') ?? runtimeViewRaw;
+    const hasView = query.has('view') || Boolean(runtimeViewRaw);
+    const urlView = this.normalizeView(runtimeViewRaw || urlViewRaw);
+
+    const memStatus = allowMemoryHydration ? this.normalizeStatus(memory.status) : null;
+    const memAsOf = allowMemoryHydration ? this.normalizeAsOf(memory.asOf) : null;
+    const memRelation = allowMemoryHydration ? this.normalizeRelation(memory.relationType) : null;
+    const memView = allowMemoryHydration ? this.normalizeView(memory.view) : null;
+
+    const status = query.has('status') ? (urlStatus ?? '') : (memStatus ?? '');
+    const asOf = query.has('as_of') ? (urlAsOf ?? '') : (memAsOf ?? '');
+    const relation = query.has('relation_type') ? (urlRelation ?? '') : (memRelation ?? '');
+    const view = hasView ? (urlView ?? CatalogViewMode.LIST) : (memView ?? CatalogViewMode.LIST);
+
+    this.statusFilter.set(status as CatalogStatus | '');
+    this.asOf.set(asOf);
+    this.relationFilter.set(relation as CatalogRelationType | '');
+    this.viewMode.set(view);
+
+    let filterHydrate: string | null = null;
+    if (state.filter && state.filter !== 'all') {
+      if (typesLoaded) {
+        if (this.types().some((type) => type.code === state.filter)) {
+          this.writeCatalogMemory({ filter: state.filter });
+        }
+      }
+    } else if (allowMemoryHydration && memory.filter) {
+      if (this.types().some((type) => type.code === memory.filter)) {
+        filterHydrate = memory.filter;
+      } else {
+        this.clearCatalogMemory('filter');
+      }
+    }
+
+    if (!typesLoaded && !this.typesError()) {
+      return;
+    }
+    if (typesLoaded) {
+      this.memoryHydrationDone = true;
+    }
+
+    const needQueryHydrate =
+      (!query.has('status') && Boolean(memStatus))
+      || (!query.has('as_of') && Boolean(memAsOf))
+      || (!query.has('relation_type') && Boolean(memRelation))
+      || (!hasView && Boolean(memView) && memView !== CatalogViewMode.LIST);    if (filterHydrate || needQueryHydrate) {
+      const extra = {
+        status: query.has('status') ? (urlStatus || null) : (status || null),
+        as_of: query.has('as_of') ? (urlAsOf || null) : (asOf || null),
+        relation_type: query.has('relation_type') ? (urlRelation || null) : (relation || null),
+        view,
+      };
+      const patch: Partial<ListState> = {};
+      if (filterHydrate) {
+        patch.filter = filterHydrate;
+      }
+      this.lastAppliedStateKey = '';
+      this.hydrating = true;
+      void this.listState
+        .set(patch, keyword, extra, { history: 'replace' })
+        .then((navigated) => {
+          this.hydrating = false;
+          this.pendingState = null;
+          if (navigated) {
+            const current = this.listState.current();
+            this.lastAppliedStateKey = '';
+            this.applyStateInternal(current, current.q);
+          } else {
+            this.flushPendingState();
+          }
+        });
+      return;
+    }
+
+    if (query.has('status')) {
+      if (urlStatus) {
+        this.writeCatalogMemory({ status: urlStatus });
+      } else {
+        this.clearCatalogMemory('status');
+      }
+    }
+    if (query.has('as_of')) {
+      if (urlAsOf) {
+        this.writeCatalogMemory({ asOf: urlAsOf });
+      } else {
+        this.clearCatalogMemory('asOf');
+      }
+    }
+    if (query.has('relation_type')) {
+      if (urlRelation) {
+        this.writeCatalogMemory({ relationType: urlRelation });
+      } else {
+        this.clearCatalogMemory('relationType');
+      }
+    }
+    if (hasView) {
+      if (urlView && urlView !== CatalogViewMode.LIST) {
+        this.writeCatalogMemory({ view: urlView });
+      } else {
+        this.clearCatalogMemory('view');
+      }
+    }
+
+    if (typesLoaded) {
       this.applySelection(state);
     }
-  }
-
-  private applyQueryParams(): void {
-    const query = this.route.snapshot.queryParamMap;
-    this.statusFilter.set((query.get('status') as CatalogStatus | null) ?? '');
-    this.asOf.set(query.get('as_of') ?? '');
-    this.relationFilter.set((query.get('relation_type') as CatalogRelationType | null) ?? '');
-    const view = this.runtime.viewMode() || query.get('view');
-    this.viewMode.set(view === CatalogViewMode.TREE || view === CatalogViewMode.MULTI ? view : CatalogViewMode.LIST);
   }
 
   private applySelection(state: ListState): void {
@@ -416,13 +710,29 @@ export class CatalogAdminComponent implements OnInit {
   }
 
   /** Replaces the query params with the full filter set (path-list-state contract). */
-  private syncState(patch: Partial<ListState>, keyword?: string): void {
-    this.listState.set(patch, keyword ?? this.q(), {
-      status: this.statusFilter() || null,
-      as_of: this.asOf() || null,
-      relation_type: this.relationFilter() || null,
-      view: this.viewMode()
-    });
+  private syncState(patch: Partial<ListState>, keyword?: string): void {    const token = ++this.uiNavigationToken;
+    this.uiNavigationPending = true;
+    void this.listState
+      .set(patch, keyword ?? this.q(), {
+        status: this.statusFilter() || null,
+        as_of: this.asOf() || null,
+        relation_type: this.relationFilter() || null,
+        view: this.viewMode()
+      })
+      .then(() => {
+        if (token !== this.uiNavigationToken) {
+          return;
+        }
+        this.uiNavigationPending = false;
+        this.flushPendingState();
+      })
+      .catch(() => {
+        if (token !== this.uiNavigationToken) {
+          return;
+        }
+        this.uiNavigationPending = false;
+        this.flushPendingState();
+      });
   }
 
   // ---------------------------------------------------------------------
@@ -436,8 +746,10 @@ export class CatalogAdminComponent implements OnInit {
       next: (res) => {
         this.types.set(res.data?.items ?? []);
         this.typesLoading.set(false);
-        if (this.pendingState) {
-          this.applySelection(this.pendingState);
+        const state = this.pendingState ?? this.lastState;
+        if (state) {
+          this.lastAppliedStateKey = '';
+          this.applyStateInternal(state, this.pendingKeyword || this.lastKeyword);
         }
       },
       error: (err) => {
@@ -478,6 +790,7 @@ export class CatalogAdminComponent implements OnInit {
 
   selectType(type: CatalogTypeDto): void {
     this.typeSearch.set('');
+    this.writeCatalogMemory({ filter: type.code });
     this.syncState({ filter: type.code, id: null, mode: CatalogDrawerMode.LIST, page: 1 });
   }
 
@@ -513,8 +826,7 @@ export class CatalogAdminComponent implements OnInit {
   // Column 2 — items
   // ---------------------------------------------------------------------
 
-  private loadItemsIfNeeded(): void {
-    const type = this.selectedType();
+  private loadItemsIfNeeded(): void {    const type = this.selectedType();
     if (!type) {
       return;
     }
@@ -606,22 +918,45 @@ export class CatalogAdminComponent implements OnInit {
   }
 
   onStatusChange(value: string): void {
-    this.statusFilter.set((value as CatalogStatus) || '');
+    const next = (value as CatalogStatus) || '';
+    this.statusFilter.set(next);
+    if (next) {
+      this.writeCatalogMemory({ status: next });
+    } else {
+      this.clearCatalogMemory('status');
+    }
     this.syncState({ page: 1 });
   }
 
   onAsOfChange(value: string): void {
-    this.asOf.set(value);
+    const next = value.trim();
+    this.asOf.set(next);
+    if (isIsoDateOnly(next)) {
+      this.writeCatalogMemory({ asOf: next });
+    } else {
+      this.clearCatalogMemory('asOf');
+    }
     this.syncState({ page: 1 });
   }
 
   onRelationChange(value: string): void {
-    this.relationFilter.set((value as CatalogRelationType) || '');
+    const next = (value as CatalogRelationType) || '';
+    this.relationFilter.set(next);
+    if (next) {
+      this.writeCatalogMemory({ relationType: next });
+    } else {
+      this.clearCatalogMemory('relationType');
+    }
     this.syncState({ page: 1 });
   }
 
   setViewMode(mode: CatalogViewMode): void {
     this.viewMode.set(mode);
+    if (mode === CatalogViewMode.LIST) {
+      this.clearCatalogMemory('view');
+    } else {
+      this.writeCatalogMemory({ view: mode });
+    }
     this.syncState({});
     this.loadTreeIfNeeded();
   }

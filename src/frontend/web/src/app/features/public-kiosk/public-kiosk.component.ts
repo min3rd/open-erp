@@ -11,7 +11,7 @@ import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { ActivatedRoute } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
-import { TranslatePipe } from '@shared';
+import { TranslatePipe, versionModuleAssetUrl } from '@shared';
 
 interface KioskSessionResponse {
   data?: { token?: string };
@@ -137,7 +137,7 @@ export class PublicKioskComponent implements OnInit, OnDestroy {
     if (!document.querySelector('link[data-op-public-kiosk-style]')) {
       const style = document.createElement('link');
       style.rel = 'stylesheet';
-      style.href = '/modules/attendance/styles.css';
+      style.href = versionModuleAssetUrl('/modules/attendance/styles.css');
       style.setAttribute('data-op-public-kiosk-style', '');
       document.head.appendChild(style);
     }

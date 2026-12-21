@@ -1,0 +1,4746 @@
+{
+ "at": "2026-12-21T15:59:50.335Z",
+ "reanalyzedAt": "2026-12-21T16:05:45.998Z",
+ "rules": {
+  "h1": "exactly 1 visible h1 with stable id",
+  "duplicates": "normalized text pairs among title/subtitle/active-tab/nav-active/header, ignoring same-element (same id) pairs",
+  "retired": "ids in Dev handoff retired list or *-breadcrumb/*-section-bar/*-sticky-info",
+  "subtitles": "<=1 subtitle, 1 line",
+  "headerInfo": "<=1 header info tooltip (app-info-tooltip host + inner span counted once)",
+  "overflow": "documentElement.scrollWidth <= innerWidth",
+  "errors": "0 app console.error/pageerror/bad response (employee /api/v1/employee/me 404 known pre-existing)"
+ },
+ "na": [
+  "390x844|form"
+ ],
+ "rows": {
+  "1440x1000|inventory-home": {
+   "vp": "1440x1000",
+   "key": "inventory-home",
+   "path": "/settings/apps/inventory/home",
+   "na": false,
+   "h1": [
+    {
+     "id": "inventory-home-title",
+     "text": "TỔNG QUAN KHO"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [
+    {
+     "id": "inventory-home-info",
+     "tag": "span",
+     "title": "Việc cần xử lý và số liệu tổng hợp theo quyền và phạm vi kho được phân quyền",
+     "aria": "Việc cần xử lý và số liệu tổng hợp theo quyền và phạm vi kho được phân quyền"
+    }
+   ],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [
+    {
+     "id": null,
+     "tag": "app-info-tooltip",
+     "title": null,
+     "aria": null
+    },
+    {
+     "id": "inventory-home-info",
+     "tag": "span",
+     "title": "Việc cần xử lý và số liệu tổng hợp theo quyền và phạm vi kho được phân quyền",
+     "aria": "Việc cần xử lý và số liệu tổng hợp theo quyền và phạm vi kho được phân quyền"
+    }
+   ],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "1440x1000|inventory-warehouses": {
+   "vp": "1440x1000",
+   "key": "inventory-warehouses",
+   "path": "/settings/apps/inventory/warehouses",
+   "na": false,
+   "h1": [
+    {
+     "id": "inventory-warehouse-title",
+     "text": "DANH MỤC KHO"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "1440x1000|inventory-skus": {
+   "vp": "1440x1000",
+   "key": "inventory-skus",
+   "path": "/settings/apps/inventory/skus",
+   "na": false,
+   "h1": [
+    {
+     "id": "inventory-sku-title",
+     "text": "HÀNG HÓA LƯU KHO"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "1440x1000|inventory-lots": {
+   "vp": "1440x1000",
+   "key": "inventory-lots",
+   "path": "/settings/apps/inventory/lots",
+   "na": false,
+   "h1": [
+    {
+     "id": "inventory-lot-title",
+     "text": "QUẢN LÝ LÔ & SERIAL"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [],
+   "activeTabs": [
+    {
+     "id": "inventory-lot-tabs-group-lots",
+     "role": "tab",
+     "text": "Lô & serial"
+    },
+    {
+     "id": "inventory-lot-tab-lots",
+     "role": "tab",
+     "text": "Lô"
+    }
+   ],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "1440x1000|inventory-stock": {
+   "vp": "1440x1000",
+   "key": "inventory-stock",
+   "path": "/settings/apps/inventory/stock",
+   "na": false,
+   "h1": [
+    {
+     "id": "inventory-stock-title",
+     "text": "TỒN KHO"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "1440x1000|inventory-receipts": {
+   "vp": "1440x1000",
+   "key": "inventory-receipts",
+   "path": "/settings/apps/inventory/receipts",
+   "na": false,
+   "h1": [
+    {
+     "id": "inventory-receipt-title",
+     "text": "PHIẾU NHẬP KHO"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "1440x1000|inventory-issues": {
+   "vp": "1440x1000",
+   "key": "inventory-issues",
+   "path": "/settings/apps/inventory/issues",
+   "na": false,
+   "h1": [
+    {
+     "id": "inventory-issue-title",
+     "text": "PHIẾU XUẤT KHO"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "1440x1000|inventory-transfers": {
+   "vp": "1440x1000",
+   "key": "inventory-transfers",
+   "path": "/settings/apps/inventory/transfers",
+   "na": false,
+   "h1": [
+    {
+     "id": "inventory-transfer-title",
+     "text": "CHUYỂN KHO"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "1440x1000|inventory-stocktakes": {
+   "vp": "1440x1000",
+   "key": "inventory-stocktakes",
+   "path": "/settings/apps/inventory/stocktakes",
+   "na": false,
+   "h1": [
+    {
+     "id": "inventory-stocktake-title",
+     "text": "KIỂM KÊ"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "1440x1000|inventory-reports": {
+   "vp": "1440x1000",
+   "key": "inventory-reports",
+   "path": "/settings/apps/inventory/reports?from=2026-12-01&to=2026-12-21",
+   "na": false,
+   "h1": [
+    {
+     "id": "inventory-report-title",
+     "text": "BÁO CÁO XUẤT NHẬP TỒN"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [],
+   "activeTabs": [
+    {
+     "id": "inventory-report-tabs-group-reports",
+     "role": "tab",
+     "text": "Báo cáo tồn"
+    },
+    {
+     "id": "inventory-report-tab-xnt",
+     "role": "tab",
+     "text": "Nhập - Xuất - Tồn"
+    }
+   ],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "1440x1000|inventory-stock-card": {
+   "vp": "1440x1000",
+   "key": "inventory-stock-card",
+   "path": "/settings/apps/inventory/stock-card",
+   "na": false,
+   "h1": [
+    {
+     "id": "inventory-stock-card-title",
+     "text": "XEM THẺ KHO"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "1440x1000|inventory-period-locks": {
+   "vp": "1440x1000",
+   "key": "inventory-period-locks",
+   "path": "/settings/apps/inventory/period-locks",
+   "na": false,
+   "h1": [
+    {
+     "id": "inventory-period-title",
+     "text": "KHÓA KỲ KHO"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "1440x1000|inventory-policy": {
+   "vp": "1440x1000",
+   "key": "inventory-policy",
+   "path": "/settings/apps/inventory/policy",
+   "na": false,
+   "h1": [
+    {
+     "id": "inventory-policy-title",
+     "text": "CHÍNH SÁCH KHO"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [
+    {
+     "id": "inventory-policy-info",
+     "tag": "span",
+     "title": "Chính sách mặc định của tenant; từng kho có thể ghi đè cho phép tồn âm, yêu cầu QC và chế độ ô kệ",
+     "aria": "Chính sách mặc định của tenant; từng kho có thể ghi đè cho phép tồn âm, yêu cầu QC và chế độ ô kệ"
+    }
+   ],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [
+    {
+     "id": null,
+     "tag": "app-info-tooltip",
+     "title": null,
+     "aria": null
+    },
+    {
+     "id": "inventory-policy-info",
+     "tag": "span",
+     "title": "Chính sách mặc định của tenant; từng kho có thể ghi đè cho phép tồn âm, yêu cầu QC và chế độ ô kệ",
+     "aria": "Chính sách mặc định của tenant; từng kho có thể ghi đè cho phép tồn âm, yêu cầu QC và chế độ ô kệ"
+    }
+   ],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "1440x1000|inventory-audit": {
+   "vp": "1440x1000",
+   "key": "inventory-audit",
+   "path": "/settings/apps/inventory/audit",
+   "na": false,
+   "h1": [
+    {
+     "id": "inventory-audit-title",
+     "text": "LỊCH SỬ DUYỆT & TRUY VẾT"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "1440x1000|employee": {
+   "vp": "1440x1000",
+   "key": "employee",
+   "path": "/settings/apps/employee",
+   "na": false,
+   "h1": [
+    {
+     "id": "employee-screen-title",
+     "text": "NHÂN SỰ"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [
+    {
+     "id": "employee-screen-info",
+     "tag": "span",
+     "title": "Danh sách nhân viên",
+     "aria": "Danh sách nhân viên"
+    }
+   ],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [
+    {
+     "id": null,
+     "tag": "app-info-tooltip",
+     "title": null,
+     "aria": null
+    },
+    {
+     "id": "employee-screen-info",
+     "tag": "span",
+     "title": "Danh sách nhân viên",
+     "aria": "Danh sách nhân viên"
+    }
+   ],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 1,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "1440x1000|workflow": {
+   "vp": "1440x1000",
+   "key": "workflow",
+   "path": "/settings/apps/workflow",
+   "na": false,
+   "h1": [
+    {
+     "id": "workflow-screen-title",
+     "text": "QUY TRÌNH PHÊ DUYỆT"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [
+    {
+     "id": "workflow-screen-info",
+     "tag": "span",
+     "title": "Hộp thư việc, thiết kế luồng và theo dõi lượt chạy.",
+     "aria": "Hộp thư việc, thiết kế luồng và theo dõi lượt chạy."
+    }
+   ],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [
+    {
+     "id": null,
+     "tag": "app-info-tooltip",
+     "title": null,
+     "aria": null
+    },
+    {
+     "id": "workflow-screen-info",
+     "tag": "span",
+     "title": "Hộp thư việc, thiết kế luồng và theo dõi lượt chạy.",
+     "aria": "Hộp thư việc, thiết kế luồng và theo dõi lượt chạy."
+    }
+   ],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "1440x1000|form": {
+   "vp": "1440x1000",
+   "key": "form",
+   "path": "/settings/apps/form",
+   "na": false,
+   "h1": [
+    {
+     "id": "form-screen-title",
+     "text": "BIỂU MẪU ĐỘNG"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [
+    {
+     "id": "form-screen-info",
+     "tag": "span",
+     "title": "Thiết kế và vận hành biểu mẫu thu thập dữ liệu.",
+     "aria": "Thiết kế và vận hành biểu mẫu thu thập dữ liệu."
+    }
+   ],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [
+    {
+     "id": null,
+     "tag": "app-info-tooltip",
+     "title": null,
+     "aria": null
+    },
+    {
+     "id": "form-screen-info",
+     "tag": "span",
+     "title": "Thiết kế và vận hành biểu mẫu thu thập dữ liệu.",
+     "aria": "Thiết kế và vận hành biểu mẫu thu thập dữ liệu."
+    }
+   ],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "1440x1000|attendance": {
+   "vp": "1440x1000",
+   "key": "attendance",
+   "path": "/settings/apps/attendance?tab=self&page=0&size=100",
+   "na": false,
+   "h1": [
+    {
+     "id": "attendance-screen-title",
+     "text": "CHẤM CÔNG & BẢNG CÔNG"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [
+    {
+     "id": "attendance-screen-info",
+     "tag": "span",
+     "title": "Chấm công đa nguồn, ca kíp, đơn từ, sổ cái phép và bảng công tính lương.",
+     "aria": "Chấm công đa nguồn, ca kíp, đơn từ, sổ cái phép và bảng công tính lương."
+    }
+   ],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [
+    {
+     "id": null,
+     "tag": "app-info-tooltip",
+     "title": null,
+     "aria": null
+    },
+    {
+     "id": "attendance-screen-info",
+     "tag": "span",
+     "title": "Chấm công đa nguồn, ca kíp, đơn từ, sổ cái phép và bảng công tính lương.",
+     "aria": "Chấm công đa nguồn, ca kíp, đơn từ, sổ cái phép và bảng công tính lương."
+    }
+   ],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "1440x1000|catalog": {
+   "vp": "1440x1000",
+   "key": "catalog",
+   "path": "/settings/apps/catalog/all/-/100/1/-/list",
+   "na": false,
+   "h1": [
+    {
+     "id": "catalog-admin-title",
+     "text": "DANH MỤC"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "1440x1000|document-template": {
+   "vp": "1440x1000",
+   "key": "document-template",
+   "path": "/settings/apps/document-template",
+   "na": false,
+   "h1": [
+    {
+     "id": "doctpl-templates-title",
+     "text": "QUẢN LÝ KHO MẪU"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [
+    {
+     "id": "doctpl-templates-info",
+     "tag": "span",
+     "title": "Mỗi dòng là một mẫu tài liệu; chuột phải để mở thao tác.",
+     "aria": "Mỗi dòng là một mẫu tài liệu; chuột phải để mở thao tác."
+    }
+   ],
+   "activeTabs": [
+    {
+     "id": "doctpl-app-tab-templates",
+     "role": "tab",
+     "text": "Kho mẫu"
+    },
+    {
+     "id": "doctpl-templates-filter-scope-item-all",
+     "role": "tab",
+     "text": "Tất cả"
+    }
+   ],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [
+    {
+     "id": null,
+     "tag": "app-info-tooltip",
+     "title": null,
+     "aria": null
+    },
+    {
+     "id": "doctpl-templates-info",
+     "tag": "span",
+     "title": "Mỗi dòng là một mẫu tài liệu; chuột phải để mở thao tác.",
+     "aria": "Mỗi dòng là một mẫu tài liệu; chuột phải để mở thao tác."
+    }
+   ],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "1440x1000|in-app-notification": {
+   "vp": "1440x1000",
+   "key": "in-app-notification",
+   "path": "/settings/apps/in-app-notification",
+   "na": false,
+   "h1": [
+    {
+     "id": "in-app-notification-screen-title",
+     "text": "THÔNG BÁO"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "1440x1000|org-structure": {
+   "vp": "1440x1000",
+   "key": "org-structure",
+   "path": "/settings/apps/org-structure",
+   "na": false,
+   "h1": [
+    {
+     "id": "organization-org-screen-title",
+     "text": "CƠ CẤU TỔ CHỨC"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [
+    {
+     "id": "organization-org-screen-info",
+     "tag": "span",
+     "title": "Sơ Đồ Cơ Cấu Tổ Chức",
+     "aria": "Sơ Đồ Cơ Cấu Tổ Chức"
+    }
+   ],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [
+    {
+     "id": null,
+     "tag": "app-info-tooltip",
+     "title": null,
+     "aria": null
+    },
+    {
+     "id": "organization-org-screen-info",
+     "tag": "span",
+     "title": "Sơ Đồ Cơ Cấu Tổ Chức",
+     "aria": "Sơ Đồ Cơ Cấu Tổ Chức"
+    }
+   ],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "1440x1000|office-webapp": {
+   "vp": "1440x1000",
+   "key": "office-webapp",
+   "path": "/settings/apps/office-webapp",
+   "na": false,
+   "h1": [
+    {
+     "id": "office-webapp-title",
+     "text": "Office WebApp"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "1440x1000|core-dashboard": {
+   "vp": "1440x1000",
+   "key": "core-dashboard",
+   "path": "/dashboard",
+   "na": false,
+   "h1": [
+    {
+     "id": "dashboard-title",
+     "text": "XIN CHÀO, QA ADMIN"
+    }
+   ],
+   "subtitles": [
+    {
+     "id": "dashboard-subtitle",
+     "text": "Không gian làm việc: QA S22 Demo (slug: qa-s22-demo)",
+     "oneLine": true
+    }
+   ],
+   "headerInfo": [],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "1440x1000|core-roles": {
+   "vp": "1440x1000",
+   "key": "core-roles",
+   "path": "/settings/roles/all/-/100/1/-/list",
+   "na": false,
+   "h1": [
+    {
+     "id": "settings-roles-title",
+     "text": "QUẢN LÝ VAI TRÒ & PHÂN QUYỀN"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "1440x1000|core-modules": {
+   "vp": "1440x1000",
+   "key": "core-modules",
+   "path": "/settings/modules",
+   "na": false,
+   "h1": [
+    {
+     "id": "module-admin-title",
+     "text": "QUẢN LÝ PHÂN HỆ"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [
+    {
+     "id": "module-admin-help-icon",
+     "tag": "span",
+     "title": "Bật hoặc tắt phân hệ cho doanh nghiệp. Tắt phân hệ sẽ ẩn menu nhưng giữ nguyên dữ liệu.",
+     "aria": "Bật hoặc tắt phân hệ cho doanh nghiệp. Tắt phân hệ sẽ ẩn menu nhưng giữ nguyên dữ liệu."
+    }
+   ],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [
+    {
+     "id": null,
+     "tag": "app-info-tooltip",
+     "title": null,
+     "aria": null
+    },
+    {
+     "id": "module-admin-help-icon",
+     "tag": "span",
+     "title": "Bật hoặc tắt phân hệ cho doanh nghiệp. Tắt phân hệ sẽ ẩn menu nhưng giữ nguyên dữ liệu.",
+     "aria": "Bật hoặc tắt phân hệ cho doanh nghiệp. Tắt phân hệ sẽ ẩn menu nhưng giữ nguyên dữ liệu."
+    }
+   ],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "1440x1000|core-system": {
+   "vp": "1440x1000",
+   "key": "core-system",
+   "path": "/settings/system",
+   "na": false,
+   "h1": [
+    {
+     "id": "settings-system-title",
+     "text": "CẤU HÌNH HỆ THỐNG"
+    }
+   ],
+   "subtitles": [
+    {
+     "id": "settings-system-subtitle",
+     "text": "Thông tin chung và các thiết lập hệ thống.",
+     "oneLine": true
+    }
+   ],
+   "headerInfo": [],
+   "activeTabs": [
+    {
+     "id": "settings-system-tab-general",
+     "role": "tab",
+     "text": "Chung"
+    }
+   ],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "1440x1000|core-sample-records": {
+   "vp": "1440x1000",
+   "key": "core-sample-records",
+   "path": "/settings/sample-records/all/-/100/1/-/list",
+   "na": false,
+   "h1": [
+    {
+     "id": "settings-sample-records-title",
+     "text": "BẢN GHI MẪU (DATA PERMISSION)"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "1440x1000|auth-login": {
+   "vp": "1440x1000",
+   "key": "auth-login",
+   "path": "/login",
+   "na": false,
+   "h1": [
+    {
+     "id": "auth-login-title",
+     "text": "ĐĂNG NHẬP HỆ THỐNG"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "1440x1000|auth-forgot-password": {
+   "vp": "1440x1000",
+   "key": "auth-forgot-password",
+   "path": "/forgot-password",
+   "na": false,
+   "h1": [
+    {
+     "id": "auth-forgot-password-title",
+     "text": "QUÊN MẬT KHẨU"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "1440x1000|auth-reset-password": {
+   "vp": "1440x1000",
+   "key": "auth-reset-password",
+   "path": "/reset-password",
+   "na": false,
+   "h1": [
+    {
+     "id": "auth-reset-password-title",
+     "text": "ĐẶT LẠI MẬT KHẨU MỚI"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "1440x1000|core-forbidden": {
+   "vp": "1440x1000",
+   "key": "core-forbidden",
+   "path": "/forbidden",
+   "na": false,
+   "h1": [
+    {
+     "id": "core-forbidden-title",
+     "text": "KHÔNG ĐỦ QUYỀN"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "1440x1000|public-form": {
+   "vp": "1440x1000",
+   "key": "public-form",
+   "path": "/public/forms/qa-s22-demo/qa-s22-form",
+   "na": false,
+   "h1": [
+    {
+     "id": "form-fill-title",
+     "text": "BIỂU MẪU QA S22"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "840x700|inventory-home": {
+   "vp": "840x700",
+   "key": "inventory-home",
+   "path": "/settings/apps/inventory/home",
+   "na": false,
+   "h1": [
+    {
+     "id": "inventory-home-title",
+     "text": "TỔNG QUAN KHO"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [
+    {
+     "id": "inventory-home-info",
+     "tag": "span",
+     "title": "Việc cần xử lý và số liệu tổng hợp theo quyền và phạm vi kho được phân quyền",
+     "aria": "Việc cần xử lý và số liệu tổng hợp theo quyền và phạm vi kho được phân quyền"
+    }
+   ],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [
+    {
+     "id": null,
+     "tag": "app-info-tooltip",
+     "title": null,
+     "aria": null
+    },
+    {
+     "id": "inventory-home-info",
+     "tag": "span",
+     "title": "Việc cần xử lý và số liệu tổng hợp theo quyền và phạm vi kho được phân quyền",
+     "aria": "Việc cần xử lý và số liệu tổng hợp theo quyền và phạm vi kho được phân quyền"
+    }
+   ],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "840x700|inventory-warehouses": {
+   "vp": "840x700",
+   "key": "inventory-warehouses",
+   "path": "/settings/apps/inventory/warehouses",
+   "na": false,
+   "h1": [
+    {
+     "id": "inventory-warehouse-title",
+     "text": "DANH MỤC KHO"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "840x700|inventory-skus": {
+   "vp": "840x700",
+   "key": "inventory-skus",
+   "path": "/settings/apps/inventory/skus",
+   "na": false,
+   "h1": [
+    {
+     "id": "inventory-sku-title",
+     "text": "HÀNG HÓA LƯU KHO"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "840x700|inventory-lots": {
+   "vp": "840x700",
+   "key": "inventory-lots",
+   "path": "/settings/apps/inventory/lots",
+   "na": false,
+   "h1": [
+    {
+     "id": "inventory-lot-title",
+     "text": "QUẢN LÝ LÔ & SERIAL"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [],
+   "activeTabs": [
+    {
+     "id": "inventory-lot-tabs-group-lots",
+     "role": "tab",
+     "text": "Lô & serial"
+    },
+    {
+     "id": "inventory-lot-tab-lots",
+     "role": "tab",
+     "text": "Lô"
+    }
+   ],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "840x700|inventory-stock": {
+   "vp": "840x700",
+   "key": "inventory-stock",
+   "path": "/settings/apps/inventory/stock",
+   "na": false,
+   "h1": [
+    {
+     "id": "inventory-stock-title",
+     "text": "TỒN KHO"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "840x700|inventory-receipts": {
+   "vp": "840x700",
+   "key": "inventory-receipts",
+   "path": "/settings/apps/inventory/receipts",
+   "na": false,
+   "h1": [
+    {
+     "id": "inventory-receipt-title",
+     "text": "PHIẾU NHẬP KHO"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "840x700|inventory-issues": {
+   "vp": "840x700",
+   "key": "inventory-issues",
+   "path": "/settings/apps/inventory/issues",
+   "na": false,
+   "h1": [
+    {
+     "id": "inventory-issue-title",
+     "text": "PHIẾU XUẤT KHO"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "840x700|inventory-transfers": {
+   "vp": "840x700",
+   "key": "inventory-transfers",
+   "path": "/settings/apps/inventory/transfers",
+   "na": false,
+   "h1": [
+    {
+     "id": "inventory-transfer-title",
+     "text": "CHUYỂN KHO"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "840x700|inventory-stocktakes": {
+   "vp": "840x700",
+   "key": "inventory-stocktakes",
+   "path": "/settings/apps/inventory/stocktakes",
+   "na": false,
+   "h1": [
+    {
+     "id": "inventory-stocktake-title",
+     "text": "KIỂM KÊ"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "840x700|inventory-reports": {
+   "vp": "840x700",
+   "key": "inventory-reports",
+   "path": "/settings/apps/inventory/reports?from=2026-12-01&to=2026-12-21",
+   "na": false,
+   "h1": [
+    {
+     "id": "inventory-report-title",
+     "text": "BÁO CÁO XUẤT NHẬP TỒN"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [],
+   "activeTabs": [
+    {
+     "id": "inventory-report-tabs-group-reports",
+     "role": "tab",
+     "text": "Báo cáo tồn"
+    },
+    {
+     "id": "inventory-report-tab-xnt",
+     "role": "tab",
+     "text": "Nhập - Xuất - Tồn"
+    }
+   ],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "840x700|inventory-stock-card": {
+   "vp": "840x700",
+   "key": "inventory-stock-card",
+   "path": "/settings/apps/inventory/stock-card",
+   "na": false,
+   "h1": [
+    {
+     "id": "inventory-stock-card-title",
+     "text": "XEM THẺ KHO"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "840x700|inventory-period-locks": {
+   "vp": "840x700",
+   "key": "inventory-period-locks",
+   "path": "/settings/apps/inventory/period-locks",
+   "na": false,
+   "h1": [
+    {
+     "id": "inventory-period-title",
+     "text": "KHÓA KỲ KHO"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "840x700|inventory-policy": {
+   "vp": "840x700",
+   "key": "inventory-policy",
+   "path": "/settings/apps/inventory/policy",
+   "na": false,
+   "h1": [
+    {
+     "id": "inventory-policy-title",
+     "text": "CHÍNH SÁCH KHO"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [
+    {
+     "id": "inventory-policy-info",
+     "tag": "span",
+     "title": "Chính sách mặc định của tenant; từng kho có thể ghi đè cho phép tồn âm, yêu cầu QC và chế độ ô kệ",
+     "aria": "Chính sách mặc định của tenant; từng kho có thể ghi đè cho phép tồn âm, yêu cầu QC và chế độ ô kệ"
+    }
+   ],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [
+    {
+     "id": null,
+     "tag": "app-info-tooltip",
+     "title": null,
+     "aria": null
+    },
+    {
+     "id": "inventory-policy-info",
+     "tag": "span",
+     "title": "Chính sách mặc định của tenant; từng kho có thể ghi đè cho phép tồn âm, yêu cầu QC và chế độ ô kệ",
+     "aria": "Chính sách mặc định của tenant; từng kho có thể ghi đè cho phép tồn âm, yêu cầu QC và chế độ ô kệ"
+    }
+   ],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "840x700|inventory-audit": {
+   "vp": "840x700",
+   "key": "inventory-audit",
+   "path": "/settings/apps/inventory/audit",
+   "na": false,
+   "h1": [
+    {
+     "id": "inventory-audit-title",
+     "text": "LỊCH SỬ DUYỆT & TRUY VẾT"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "840x700|employee": {
+   "vp": "840x700",
+   "key": "employee",
+   "path": "/settings/apps/employee",
+   "na": false,
+   "h1": [
+    {
+     "id": "employee-screen-title",
+     "text": "NHÂN SỰ"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [
+    {
+     "id": "employee-screen-info",
+     "tag": "span",
+     "title": "Danh sách nhân viên",
+     "aria": "Danh sách nhân viên"
+    }
+   ],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [
+    {
+     "id": null,
+     "tag": "app-info-tooltip",
+     "title": null,
+     "aria": null
+    },
+    {
+     "id": "employee-screen-info",
+     "tag": "span",
+     "title": "Danh sách nhân viên",
+     "aria": "Danh sách nhân viên"
+    }
+   ],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 1,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "840x700|workflow": {
+   "vp": "840x700",
+   "key": "workflow",
+   "path": "/settings/apps/workflow",
+   "na": false,
+   "h1": [
+    {
+     "id": "workflow-screen-title",
+     "text": "QUY TRÌNH PHÊ DUYỆT"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [
+    {
+     "id": "workflow-screen-info",
+     "tag": "span",
+     "title": "Hộp thư việc, thiết kế luồng và theo dõi lượt chạy.",
+     "aria": "Hộp thư việc, thiết kế luồng và theo dõi lượt chạy."
+    }
+   ],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [
+    {
+     "id": null,
+     "tag": "app-info-tooltip",
+     "title": null,
+     "aria": null
+    },
+    {
+     "id": "workflow-screen-info",
+     "tag": "span",
+     "title": "Hộp thư việc, thiết kế luồng và theo dõi lượt chạy.",
+     "aria": "Hộp thư việc, thiết kế luồng và theo dõi lượt chạy."
+    }
+   ],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "840x700|form": {
+   "vp": "840x700",
+   "key": "form",
+   "path": "/settings/apps/form",
+   "na": false,
+   "h1": [
+    {
+     "id": "form-screen-title",
+     "text": "BIỂU MẪU ĐỘNG"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [
+    {
+     "id": "form-screen-info",
+     "tag": "span",
+     "title": "Thiết kế và vận hành biểu mẫu thu thập dữ liệu.",
+     "aria": "Thiết kế và vận hành biểu mẫu thu thập dữ liệu."
+    }
+   ],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [
+    {
+     "id": null,
+     "tag": "app-info-tooltip",
+     "title": null,
+     "aria": null
+    },
+    {
+     "id": "form-screen-info",
+     "tag": "span",
+     "title": "Thiết kế và vận hành biểu mẫu thu thập dữ liệu.",
+     "aria": "Thiết kế và vận hành biểu mẫu thu thập dữ liệu."
+    }
+   ],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "840x700|attendance": {
+   "vp": "840x700",
+   "key": "attendance",
+   "path": "/settings/apps/attendance?tab=self&page=0&size=100",
+   "na": false,
+   "h1": [
+    {
+     "id": "attendance-screen-title",
+     "text": "CHẤM CÔNG & BẢNG CÔNG"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [
+    {
+     "id": "attendance-screen-info",
+     "tag": "span",
+     "title": "Chấm công đa nguồn, ca kíp, đơn từ, sổ cái phép và bảng công tính lương.",
+     "aria": "Chấm công đa nguồn, ca kíp, đơn từ, sổ cái phép và bảng công tính lương."
+    }
+   ],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [
+    {
+     "id": null,
+     "tag": "app-info-tooltip",
+     "title": null,
+     "aria": null
+    },
+    {
+     "id": "attendance-screen-info",
+     "tag": "span",
+     "title": "Chấm công đa nguồn, ca kíp, đơn từ, sổ cái phép và bảng công tính lương.",
+     "aria": "Chấm công đa nguồn, ca kíp, đơn từ, sổ cái phép và bảng công tính lương."
+    }
+   ],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "840x700|catalog": {
+   "vp": "840x700",
+   "key": "catalog",
+   "path": "/settings/apps/catalog/all/-/100/1/-/list",
+   "na": false,
+   "h1": [
+    {
+     "id": "catalog-admin-title",
+     "text": "DANH MỤC"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "840x700|document-template": {
+   "vp": "840x700",
+   "key": "document-template",
+   "path": "/settings/apps/document-template",
+   "na": false,
+   "h1": [
+    {
+     "id": "doctpl-templates-title",
+     "text": "QUẢN LÝ KHO MẪU"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [
+    {
+     "id": "doctpl-templates-info",
+     "tag": "span",
+     "title": "Mỗi dòng là một mẫu tài liệu; chuột phải để mở thao tác.",
+     "aria": "Mỗi dòng là một mẫu tài liệu; chuột phải để mở thao tác."
+    }
+   ],
+   "activeTabs": [
+    {
+     "id": "doctpl-app-tab-templates",
+     "role": "tab",
+     "text": "Kho mẫu"
+    },
+    {
+     "id": "doctpl-templates-filter-scope-item-all",
+     "role": "tab",
+     "text": "Tất cả"
+    }
+   ],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [
+    {
+     "id": null,
+     "tag": "app-info-tooltip",
+     "title": null,
+     "aria": null
+    },
+    {
+     "id": "doctpl-templates-info",
+     "tag": "span",
+     "title": "Mỗi dòng là một mẫu tài liệu; chuột phải để mở thao tác.",
+     "aria": "Mỗi dòng là một mẫu tài liệu; chuột phải để mở thao tác."
+    }
+   ],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "840x700|in-app-notification": {
+   "vp": "840x700",
+   "key": "in-app-notification",
+   "path": "/settings/apps/in-app-notification",
+   "na": false,
+   "h1": [
+    {
+     "id": "in-app-notification-screen-title",
+     "text": "THÔNG BÁO"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "840x700|org-structure": {
+   "vp": "840x700",
+   "key": "org-structure",
+   "path": "/settings/apps/org-structure",
+   "na": false,
+   "h1": [
+    {
+     "id": "organization-org-screen-title",
+     "text": "CƠ CẤU TỔ CHỨC"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [
+    {
+     "id": "organization-org-screen-info",
+     "tag": "span",
+     "title": "Sơ Đồ Cơ Cấu Tổ Chức",
+     "aria": "Sơ Đồ Cơ Cấu Tổ Chức"
+    }
+   ],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [
+    {
+     "id": null,
+     "tag": "app-info-tooltip",
+     "title": null,
+     "aria": null
+    },
+    {
+     "id": "organization-org-screen-info",
+     "tag": "span",
+     "title": "Sơ Đồ Cơ Cấu Tổ Chức",
+     "aria": "Sơ Đồ Cơ Cấu Tổ Chức"
+    }
+   ],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "840x700|office-webapp": {
+   "vp": "840x700",
+   "key": "office-webapp",
+   "path": "/settings/apps/office-webapp",
+   "na": false,
+   "h1": [
+    {
+     "id": "office-webapp-title",
+     "text": "Office WebApp"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "840x700|core-dashboard": {
+   "vp": "840x700",
+   "key": "core-dashboard",
+   "path": "/dashboard",
+   "na": false,
+   "h1": [
+    {
+     "id": "dashboard-title",
+     "text": "XIN CHÀO, QA ADMIN"
+    }
+   ],
+   "subtitles": [
+    {
+     "id": "dashboard-subtitle",
+     "text": "Không gian làm việc: QA S22 Demo (slug: qa-s22-demo)",
+     "oneLine": true
+    }
+   ],
+   "headerInfo": [],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "840x700|core-roles": {
+   "vp": "840x700",
+   "key": "core-roles",
+   "path": "/settings/roles/all/-/100/1/-/list",
+   "na": false,
+   "h1": [
+    {
+     "id": "settings-roles-title",
+     "text": "QUẢN LÝ VAI TRÒ & PHÂN QUYỀN"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "840x700|core-modules": {
+   "vp": "840x700",
+   "key": "core-modules",
+   "path": "/settings/modules",
+   "na": false,
+   "h1": [
+    {
+     "id": "module-admin-title",
+     "text": "QUẢN LÝ PHÂN HỆ"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [
+    {
+     "id": "module-admin-help-icon",
+     "tag": "span",
+     "title": "Bật hoặc tắt phân hệ cho doanh nghiệp. Tắt phân hệ sẽ ẩn menu nhưng giữ nguyên dữ liệu.",
+     "aria": "Bật hoặc tắt phân hệ cho doanh nghiệp. Tắt phân hệ sẽ ẩn menu nhưng giữ nguyên dữ liệu."
+    }
+   ],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [
+    {
+     "id": null,
+     "tag": "app-info-tooltip",
+     "title": null,
+     "aria": null
+    },
+    {
+     "id": "module-admin-help-icon",
+     "tag": "span",
+     "title": "Bật hoặc tắt phân hệ cho doanh nghiệp. Tắt phân hệ sẽ ẩn menu nhưng giữ nguyên dữ liệu.",
+     "aria": "Bật hoặc tắt phân hệ cho doanh nghiệp. Tắt phân hệ sẽ ẩn menu nhưng giữ nguyên dữ liệu."
+    }
+   ],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "840x700|core-system": {
+   "vp": "840x700",
+   "key": "core-system",
+   "path": "/settings/system",
+   "na": false,
+   "h1": [
+    {
+     "id": "settings-system-title",
+     "text": "CẤU HÌNH HỆ THỐNG"
+    }
+   ],
+   "subtitles": [
+    {
+     "id": "settings-system-subtitle",
+     "text": "Thông tin chung và các thiết lập hệ thống.",
+     "oneLine": true
+    }
+   ],
+   "headerInfo": [],
+   "activeTabs": [
+    {
+     "id": "settings-system-tab-general",
+     "role": "tab",
+     "text": "Chung"
+    }
+   ],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "840x700|core-sample-records": {
+   "vp": "840x700",
+   "key": "core-sample-records",
+   "path": "/settings/sample-records/all/-/100/1/-/list",
+   "na": false,
+   "h1": [
+    {
+     "id": "settings-sample-records-title",
+     "text": "BẢN GHI MẪU (DATA PERMISSION)"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "840x700|auth-login": {
+   "vp": "840x700",
+   "key": "auth-login",
+   "path": "/login",
+   "na": false,
+   "h1": [
+    {
+     "id": "auth-login-title",
+     "text": "ĐĂNG NHẬP HỆ THỐNG"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "840x700|auth-forgot-password": {
+   "vp": "840x700",
+   "key": "auth-forgot-password",
+   "path": "/forgot-password",
+   "na": false,
+   "h1": [
+    {
+     "id": "auth-forgot-password-title",
+     "text": "QUÊN MẬT KHẨU"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "840x700|auth-reset-password": {
+   "vp": "840x700",
+   "key": "auth-reset-password",
+   "path": "/reset-password",
+   "na": false,
+   "h1": [
+    {
+     "id": "auth-reset-password-title",
+     "text": "ĐẶT LẠI MẬT KHẨU MỚI"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "840x700|core-forbidden": {
+   "vp": "840x700",
+   "key": "core-forbidden",
+   "path": "/forbidden",
+   "na": false,
+   "h1": [
+    {
+     "id": "core-forbidden-title",
+     "text": "KHÔNG ĐỦ QUYỀN"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "840x700|public-form": {
+   "vp": "840x700",
+   "key": "public-form",
+   "path": "/public/forms/qa-s22-demo/qa-s22-form",
+   "na": false,
+   "h1": [
+    {
+     "id": "form-fill-title",
+     "text": "BIỂU MẪU QA S22"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "390x844|inventory-home": {
+   "vp": "390x844",
+   "key": "inventory-home",
+   "path": "/settings/apps/inventory/home",
+   "na": false,
+   "h1": [
+    {
+     "id": "inventory-home-title",
+     "text": "TỔNG QUAN KHO"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [
+    {
+     "id": "inventory-home-info",
+     "tag": "span",
+     "title": "Việc cần xử lý và số liệu tổng hợp theo quyền và phạm vi kho được phân quyền",
+     "aria": "Việc cần xử lý và số liệu tổng hợp theo quyền và phạm vi kho được phân quyền"
+    }
+   ],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [
+    {
+     "id": null,
+     "tag": "app-info-tooltip",
+     "title": null,
+     "aria": null
+    },
+    {
+     "id": "inventory-home-info",
+     "tag": "span",
+     "title": "Việc cần xử lý và số liệu tổng hợp theo quyền và phạm vi kho được phân quyền",
+     "aria": "Việc cần xử lý và số liệu tổng hợp theo quyền và phạm vi kho được phân quyền"
+    }
+   ],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "390x844|inventory-warehouses": {
+   "vp": "390x844",
+   "key": "inventory-warehouses",
+   "path": "/settings/apps/inventory/warehouses",
+   "na": false,
+   "h1": [
+    {
+     "id": "inventory-warehouse-title",
+     "text": "DANH MỤC KHO"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "390x844|inventory-skus": {
+   "vp": "390x844",
+   "key": "inventory-skus",
+   "path": "/settings/apps/inventory/skus",
+   "na": false,
+   "h1": [
+    {
+     "id": "inventory-sku-title",
+     "text": "HÀNG HÓA LƯU KHO"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "390x844|inventory-lots": {
+   "vp": "390x844",
+   "key": "inventory-lots",
+   "path": "/settings/apps/inventory/lots",
+   "na": false,
+   "h1": [
+    {
+     "id": "inventory-lot-title",
+     "text": "QUẢN LÝ LÔ & SERIAL"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [],
+   "activeTabs": [
+    {
+     "id": "inventory-lot-tabs-group-lots",
+     "role": "tab",
+     "text": "Lô & serial"
+    },
+    {
+     "id": "inventory-lot-tab-lots",
+     "role": "tab",
+     "text": "Lô"
+    }
+   ],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "390x844|inventory-stock": {
+   "vp": "390x844",
+   "key": "inventory-stock",
+   "path": "/settings/apps/inventory/stock",
+   "na": false,
+   "h1": [
+    {
+     "id": "inventory-stock-title",
+     "text": "TỒN KHO"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "390x844|inventory-receipts": {
+   "vp": "390x844",
+   "key": "inventory-receipts",
+   "path": "/settings/apps/inventory/receipts",
+   "na": false,
+   "h1": [
+    {
+     "id": "inventory-receipt-title",
+     "text": "PHIẾU NHẬP KHO"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "390x844|inventory-issues": {
+   "vp": "390x844",
+   "key": "inventory-issues",
+   "path": "/settings/apps/inventory/issues",
+   "na": false,
+   "h1": [
+    {
+     "id": "inventory-issue-title",
+     "text": "PHIẾU XUẤT KHO"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "390x844|inventory-transfers": {
+   "vp": "390x844",
+   "key": "inventory-transfers",
+   "path": "/settings/apps/inventory/transfers",
+   "na": false,
+   "h1": [
+    {
+     "id": "inventory-transfer-title",
+     "text": "CHUYỂN KHO"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "390x844|inventory-stocktakes": {
+   "vp": "390x844",
+   "key": "inventory-stocktakes",
+   "path": "/settings/apps/inventory/stocktakes",
+   "na": false,
+   "h1": [
+    {
+     "id": "inventory-stocktake-title",
+     "text": "KIỂM KÊ"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "390x844|inventory-reports": {
+   "vp": "390x844",
+   "key": "inventory-reports",
+   "path": "/settings/apps/inventory/reports?from=2026-12-01&to=2026-12-21",
+   "na": false,
+   "h1": [
+    {
+     "id": "inventory-report-title",
+     "text": "BÁO CÁO XUẤT NHẬP TỒN"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [],
+   "activeTabs": [
+    {
+     "id": "inventory-report-tabs-group-reports",
+     "role": "tab",
+     "text": "Báo cáo tồn"
+    },
+    {
+     "id": "inventory-report-tab-xnt",
+     "role": "tab",
+     "text": "Nhập - Xuất - Tồn"
+    }
+   ],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "390x844|inventory-stock-card": {
+   "vp": "390x844",
+   "key": "inventory-stock-card",
+   "path": "/settings/apps/inventory/stock-card",
+   "na": false,
+   "h1": [
+    {
+     "id": "inventory-stock-card-title",
+     "text": "XEM THẺ KHO"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "390x844|inventory-period-locks": {
+   "vp": "390x844",
+   "key": "inventory-period-locks",
+   "path": "/settings/apps/inventory/period-locks",
+   "na": false,
+   "h1": [
+    {
+     "id": "inventory-period-title",
+     "text": "KHÓA KỲ KHO"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "390x844|inventory-policy": {
+   "vp": "390x844",
+   "key": "inventory-policy",
+   "path": "/settings/apps/inventory/policy",
+   "na": false,
+   "h1": [
+    {
+     "id": "inventory-policy-title",
+     "text": "CHÍNH SÁCH KHO"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [
+    {
+     "id": "inventory-policy-info",
+     "tag": "span",
+     "title": "Chính sách mặc định của tenant; từng kho có thể ghi đè cho phép tồn âm, yêu cầu QC và chế độ ô kệ",
+     "aria": "Chính sách mặc định của tenant; từng kho có thể ghi đè cho phép tồn âm, yêu cầu QC và chế độ ô kệ"
+    }
+   ],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [
+    {
+     "id": null,
+     "tag": "app-info-tooltip",
+     "title": null,
+     "aria": null
+    },
+    {
+     "id": "inventory-policy-info",
+     "tag": "span",
+     "title": "Chính sách mặc định của tenant; từng kho có thể ghi đè cho phép tồn âm, yêu cầu QC và chế độ ô kệ",
+     "aria": "Chính sách mặc định của tenant; từng kho có thể ghi đè cho phép tồn âm, yêu cầu QC và chế độ ô kệ"
+    }
+   ],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "390x844|inventory-audit": {
+   "vp": "390x844",
+   "key": "inventory-audit",
+   "path": "/settings/apps/inventory/audit",
+   "na": false,
+   "h1": [
+    {
+     "id": "inventory-audit-title",
+     "text": "LỊCH SỬ DUYỆT & TRUY VẾT"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "390x844|employee": {
+   "vp": "390x844",
+   "key": "employee",
+   "path": "/settings/apps/employee",
+   "na": false,
+   "h1": [
+    {
+     "id": "employee-screen-title",
+     "text": "NHÂN SỰ"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [
+    {
+     "id": "employee-screen-info",
+     "tag": "span",
+     "title": "Danh sách nhân viên",
+     "aria": "Danh sách nhân viên"
+    }
+   ],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [
+    {
+     "id": null,
+     "tag": "app-info-tooltip",
+     "title": null,
+     "aria": null
+    },
+    {
+     "id": "employee-screen-info",
+     "tag": "span",
+     "title": "Danh sách nhân viên",
+     "aria": "Danh sách nhân viên"
+    }
+   ],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 1,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "390x844|workflow": {
+   "vp": "390x844",
+   "key": "workflow",
+   "path": "/settings/apps/workflow",
+   "na": false,
+   "h1": [
+    {
+     "id": "workflow-screen-title",
+     "text": "QUY TRÌNH PHÊ DUYỆT"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [
+    {
+     "id": "workflow-screen-info",
+     "tag": "span",
+     "title": "Hộp thư việc, thiết kế luồng và theo dõi lượt chạy.",
+     "aria": "Hộp thư việc, thiết kế luồng và theo dõi lượt chạy."
+    }
+   ],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [
+    {
+     "id": null,
+     "tag": "app-info-tooltip",
+     "title": null,
+     "aria": null
+    },
+    {
+     "id": "workflow-screen-info",
+     "tag": "span",
+     "title": "Hộp thư việc, thiết kế luồng và theo dõi lượt chạy.",
+     "aria": "Hộp thư việc, thiết kế luồng và theo dõi lượt chạy."
+    }
+   ],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "390x844|form": {
+   "vp": "390x844",
+   "key": "form",
+   "path": "/settings/apps/form",
+   "na": true,
+   "h1": [],
+   "subtitles": [],
+   "headerInfo": [],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": false,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": null,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "390x844|attendance": {
+   "vp": "390x844",
+   "key": "attendance",
+   "path": "/settings/apps/attendance?tab=self&page=0&size=100&mtab=m-punch",
+   "na": false,
+   "h1": [
+    {
+     "id": "attendance-screen-mobile-title",
+     "text": "Chấm công & Bảng công"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "390x844|catalog": {
+   "vp": "390x844",
+   "key": "catalog",
+   "path": "/settings/apps/catalog/all/-/100/1/-/list",
+   "na": false,
+   "h1": [
+    {
+     "id": "catalog-admin-title",
+     "text": "DANH MỤC"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "390x844|document-template": {
+   "vp": "390x844",
+   "key": "document-template",
+   "path": "/settings/apps/document-template",
+   "na": false,
+   "h1": [
+    {
+     "id": "doctpl-templates-title",
+     "text": "QUẢN LÝ KHO MẪU"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [
+    {
+     "id": "doctpl-templates-info",
+     "tag": "span",
+     "title": "Mỗi dòng là một mẫu tài liệu; chuột phải để mở thao tác.",
+     "aria": "Mỗi dòng là một mẫu tài liệu; chuột phải để mở thao tác."
+    }
+   ],
+   "activeTabs": [
+    {
+     "id": "doctpl-app-tab-templates",
+     "role": "tab",
+     "text": ""
+    },
+    {
+     "id": "doctpl-templates-filter-scope-item-all",
+     "role": "tab",
+     "text": "Tất cả"
+    }
+   ],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [
+    {
+     "id": null,
+     "tag": "app-info-tooltip",
+     "title": null,
+     "aria": null
+    },
+    {
+     "id": "doctpl-templates-info",
+     "tag": "span",
+     "title": "Mỗi dòng là một mẫu tài liệu; chuột phải để mở thao tác.",
+     "aria": "Mỗi dòng là một mẫu tài liệu; chuột phải để mở thao tác."
+    }
+   ],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "390x844|in-app-notification": {
+   "vp": "390x844",
+   "key": "in-app-notification",
+   "path": "/settings/apps/in-app-notification",
+   "na": false,
+   "h1": [
+    {
+     "id": "in-app-notification-screen-title",
+     "text": "THÔNG BÁO"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "390x844|org-structure": {
+   "vp": "390x844",
+   "key": "org-structure",
+   "path": "/settings/apps/org-structure",
+   "na": false,
+   "h1": [
+    {
+     "id": "organization-org-screen-title",
+     "text": "CƠ CẤU TỔ CHỨC"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [
+    {
+     "id": "organization-org-screen-info",
+     "tag": "span",
+     "title": "Sơ Đồ Cơ Cấu Tổ Chức",
+     "aria": "Sơ Đồ Cơ Cấu Tổ Chức"
+    }
+   ],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [
+    {
+     "id": null,
+     "tag": "app-info-tooltip",
+     "title": null,
+     "aria": null
+    },
+    {
+     "id": "organization-org-screen-info",
+     "tag": "span",
+     "title": "Sơ Đồ Cơ Cấu Tổ Chức",
+     "aria": "Sơ Đồ Cơ Cấu Tổ Chức"
+    }
+   ],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "390x844|office-webapp": {
+   "vp": "390x844",
+   "key": "office-webapp",
+   "path": "/settings/apps/office-webapp",
+   "na": false,
+   "h1": [
+    {
+     "id": "office-webapp-title",
+     "text": "Office WebApp"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "390x844|core-dashboard": {
+   "vp": "390x844",
+   "key": "core-dashboard",
+   "path": "/dashboard",
+   "na": false,
+   "h1": [
+    {
+     "id": "dashboard-title",
+     "text": "XIN CHÀO, QA ADMIN"
+    }
+   ],
+   "subtitles": [
+    {
+     "id": "dashboard-subtitle",
+     "text": "Không gian làm việc: QA S22 Demo (slug: qa-s22-demo)",
+     "oneLine": true
+    }
+   ],
+   "headerInfo": [],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "390x844|core-roles": {
+   "vp": "390x844",
+   "key": "core-roles",
+   "path": "/settings/roles/all/-/100/1/-/list",
+   "na": false,
+   "h1": [
+    {
+     "id": "settings-roles-title",
+     "text": "QUẢN LÝ VAI TRÒ & PHÂN QUYỀN"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "390x844|core-modules": {
+   "vp": "390x844",
+   "key": "core-modules",
+   "path": "/settings/modules",
+   "na": false,
+   "h1": [
+    {
+     "id": "module-admin-title",
+     "text": "QUẢN LÝ PHÂN HỆ"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [
+    {
+     "id": "module-admin-help-icon",
+     "tag": "span",
+     "title": "Bật hoặc tắt phân hệ cho doanh nghiệp. Tắt phân hệ sẽ ẩn menu nhưng giữ nguyên dữ liệu.",
+     "aria": "Bật hoặc tắt phân hệ cho doanh nghiệp. Tắt phân hệ sẽ ẩn menu nhưng giữ nguyên dữ liệu."
+    }
+   ],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [
+    {
+     "id": null,
+     "tag": "app-info-tooltip",
+     "title": null,
+     "aria": null
+    },
+    {
+     "id": "module-admin-help-icon",
+     "tag": "span",
+     "title": "Bật hoặc tắt phân hệ cho doanh nghiệp. Tắt phân hệ sẽ ẩn menu nhưng giữ nguyên dữ liệu.",
+     "aria": "Bật hoặc tắt phân hệ cho doanh nghiệp. Tắt phân hệ sẽ ẩn menu nhưng giữ nguyên dữ liệu."
+    }
+   ],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "390x844|core-system": {
+   "vp": "390x844",
+   "key": "core-system",
+   "path": "/settings/system",
+   "na": false,
+   "h1": [
+    {
+     "id": "settings-system-title",
+     "text": "CẤU HÌNH HỆ THỐNG"
+    }
+   ],
+   "subtitles": [
+    {
+     "id": "settings-system-subtitle",
+     "text": "Thông tin chung và các thiết lập hệ thống.",
+     "oneLine": true
+    }
+   ],
+   "headerInfo": [],
+   "activeTabs": [
+    {
+     "id": "settings-system-tab-general",
+     "role": "tab",
+     "text": "Chung"
+    }
+   ],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "390x844|core-sample-records": {
+   "vp": "390x844",
+   "key": "core-sample-records",
+   "path": "/settings/sample-records/all/-/100/1/-/list",
+   "na": false,
+   "h1": [
+    {
+     "id": "settings-sample-records-title",
+     "text": "BẢN GHI MẪU (DATA PERMISSION)"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "390x844|auth-login": {
+   "vp": "390x844",
+   "key": "auth-login",
+   "path": "/login",
+   "na": false,
+   "h1": [
+    {
+     "id": "auth-login-title",
+     "text": "ĐĂNG NHẬP HỆ THỐNG"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "390x844|auth-forgot-password": {
+   "vp": "390x844",
+   "key": "auth-forgot-password",
+   "path": "/forgot-password",
+   "na": false,
+   "h1": [
+    {
+     "id": "auth-forgot-password-title",
+     "text": "QUÊN MẬT KHẨU"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "390x844|auth-reset-password": {
+   "vp": "390x844",
+   "key": "auth-reset-password",
+   "path": "/reset-password",
+   "na": false,
+   "h1": [
+    {
+     "id": "auth-reset-password-title",
+     "text": "ĐẶT LẠI MẬT KHẨU MỚI"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "390x844|core-forbidden": {
+   "vp": "390x844",
+   "key": "core-forbidden",
+   "path": "/forbidden",
+   "na": false,
+   "h1": [
+    {
+     "id": "core-forbidden-title",
+     "text": "KHÔNG ĐỦ QUYỀN"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  },
+  "390x844|public-form": {
+   "vp": "390x844",
+   "key": "public-form",
+   "path": "/public/forms/qa-s22-demo/qa-s22-form",
+   "na": false,
+   "h1": [
+    {
+     "id": "form-fill-title",
+     "text": "BIỂU MẪU QA S22"
+    }
+   ],
+   "subtitles": [],
+   "headerInfo": [],
+   "activeTabs": [],
+   "dupGenuine": [],
+   "retiredGenuine": [],
+   "headerInfoRaw": [],
+   "stickyInfoCount": 0,
+   "textHits": [],
+   "attrHits": [],
+   "rawKeyHits": [],
+   "emojis": [],
+   "overflowPx": 0,
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "knownExpected": 0,
+   "checks": {
+    "h1Ok": true,
+    "dupOk": true,
+    "retiredOk": true,
+    "subOk": true,
+    "headerInfoOk": true,
+    "overflowOk": true,
+    "errOk": true
+   },
+   "aPass": true,
+   "bPass": true,
+   "bReasons": [],
+   "reasons": []
+  }
+ },
+ "summary": {
+  "totalRows": 99,
+  "tested": 98,
+  "na": [
+   "390x844|form"
+  ],
+  "aPass": 98,
+  "aFail": [],
+  "bPass": 99,
+  "bFail": [],
+  "checksA": {
+   "h1Pass": 98,
+   "dupPass": 98,
+   "retiredPass": 98,
+   "subPass": 98,
+   "headerInfoPass": 98,
+   "overflowPass": 98,
+   "errPass": 98
+  },
+  "duplicates": []
+ }
+}

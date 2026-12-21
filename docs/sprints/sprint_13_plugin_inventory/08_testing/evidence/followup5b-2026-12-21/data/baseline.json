@@ -1,0 +1,389 @@
+{
+ "at": "2026-12-21T19:35:14.609Z",
+ "git": {
+  "branch": "feat/sprint-13-rework4-inventory",
+  "head": "bbd537719d81b50a68de4eb83bb8dd563f85c012",
+  "statusCount": 504,
+  "status5bFiles": [
+   "M plugins/attendance/web/src/app/attendance-screen.component.html",
+   "M plugins/attendance/web/src/app/attendance-screen.component.ts",
+   "M plugins/catalog/pom.xml",
+   "M plugins/catalog/src/main/java/com/vn9melody/openerp/plugins/catalog/gateway/CatalogTypedQueries.java",
+   "M plugins/catalog/src/main/java/com/vn9melody/openerp/plugins/catalog/service/CatalogImportExportService.java",
+   "M plugins/catalog/src/main/java/com/vn9melody/openerp/plugins/catalog/service/CatalogItemService.java",
+   "M plugins/catalog/src/test/resources/application.properties",
+   "M plugins/catalog/web/src/app/catalog-plugin-shell.component.ts",
+   "M plugins/catalog/web/src/app/features/catalog/catalog-admin.component.html",
+   "M plugins/catalog/web/src/app/features/catalog/catalog-admin.component.ts",
+   "M plugins/inventory/web/src/app/components/inventory-scan-box.component.html",
+   "M plugins/inventory/web/src/app/components/inventory-scan-box.component.ts",
+   "M plugins/inventory/web/src/app/inventory-plugin-shell.component.ts",
+   "M src/frontend/web/src/app/core/guards/legacy-module-redirect.guard.ts",
+   "?? plugins/catalog/src/test/java/com/vn9melody/openerp/plugins/catalog/CatalogRelationFilterIntegrationTest.java",
+   "?? plugins/catalog/src/test/java/com/vn9melody/openerp/plugins/catalog/CatalogTestDb.java",
+   "?? plugins/catalog/src/test/java/com/vn9melody/openerp/plugins/catalog/CatalogTestEnv.java",
+   "?? plugins/catalog/src/test/java/com/vn9melody/openerp/plugins/catalog/CatalogTestTenantFilter.java",
+   "?? plugins/inventory/web/src/app/core/inventory-working-context.service.ts",
+   "?? plugins/inventory/web/src/app/core/inventory-working-context.ts",
+   "?? src/frontend/shared/utils/working-context.ts"
+  ]
+ },
+ "containers": "openerp-web|Up 12 minutes (healthy)\nopenerp-backend|Up 37 minutes (healthy)\nopenerp-postgres-primary|Up 6 hours (healthy)\nopenerp-redis|Up 6 hours (healthy)",
+ "health": {
+  "webHealthz": 200,
+  "backendReady": 200,
+  "backendHealth": 200
+ },
+ "dbCounts": {
+  "warehouses": "55",
+  "skus": "120",
+  "lots": "39",
+  "inventory_vouchers": "142",
+  "stocktake_sessions": "24",
+  "inventory_audit_logs": "718",
+  "core_user_scope": "0"
+ },
+ "served": {
+  "indexStatus": 200,
+  "indexMd5": "653fefec6870a22d12389fa82987ec85",
+  "indexBytes": 13497,
+  "localIndexMd5": "e84a9e553bcd49c8f45130aba89d7ab6",
+  "tokenMasked": "<build-token>",
+  "tokenMatchesPmBaseline": true,
+  "rootStyles": "styles-7HG2JV2N.css",
+  "rootJs": "main-KE42SJDM.js",
+  "cacheControlIndex": "no-cache"
+ },
+ "modules": {
+  "catalog": {
+   "status": 200,
+   "servedMd5": "a98c19ea3a5451b2a19b956fe0a2ff3c",
+   "localMd5": "a98c19ea3a5451b2a19b956fe0a2ff3c",
+   "equal": true,
+   "bytes": 484396,
+   "cacheControl": "no-cache"
+  },
+  "org-structure": {
+   "status": 200,
+   "servedMd5": "2e8f4cdace7575f6333df7fa12a09291",
+   "localMd5": "2e8f4cdace7575f6333df7fa12a09291",
+   "equal": true,
+   "bytes": 368607,
+   "cacheControl": "no-cache"
+  },
+  "employee": {
+   "status": 200,
+   "servedMd5": "502a09401a9d4cbe28a185f8a69c4178",
+   "localMd5": "502a09401a9d4cbe28a185f8a69c4178",
+   "equal": true,
+   "bytes": 416400,
+   "cacheControl": "no-cache"
+  },
+  "form": {
+   "status": 200,
+   "servedMd5": "855516d0e43666238a28d2278c158bb6",
+   "localMd5": "855516d0e43666238a28d2278c158bb6",
+   "equal": true,
+   "bytes": 556175,
+   "cacheControl": "no-cache"
+  },
+  "workflow": {
+   "status": 200,
+   "servedMd5": "3f084fe510add935bc119bddc07fdca9",
+   "localMd5": "3f084fe510add935bc119bddc07fdca9",
+   "equal": true,
+   "bytes": 385097,
+   "cacheControl": "no-cache"
+  },
+  "attendance": {
+   "status": 200,
+   "servedMd5": "5c4b015912e5ca21e1a233bc643b2792",
+   "localMd5": "5c4b015912e5ca21e1a233bc643b2792",
+   "equal": true,
+   "bytes": 668074,
+   "cacheControl": "no-cache"
+  },
+  "document-template": {
+   "status": 200,
+   "servedMd5": "b0177705d846f800b70c28b04f804c18",
+   "localMd5": "b0177705d846f800b70c28b04f804c18",
+   "equal": true,
+   "bytes": 696249,
+   "cacheControl": "no-cache"
+  },
+  "in-app-notification": {
+   "status": 200,
+   "servedMd5": "ed4da4bbfd2ac6aa8ceb4619869b8fb0",
+   "localMd5": "ed4da4bbfd2ac6aa8ceb4619869b8fb0",
+   "equal": true,
+   "bytes": 293081,
+   "cacheControl": "no-cache"
+  },
+  "office-webapp": {
+   "status": 200,
+   "servedMd5": "5058b87b29168e6256408a9c5faa5f50",
+   "localMd5": "5058b87b29168e6256408a9c5faa5f50",
+   "equal": true,
+   "bytes": 2912665,
+   "cacheControl": "no-cache"
+  },
+  "inventory": {
+   "status": 200,
+   "servedMd5": "a24c7320d87bd2f2389b4a4dc727f75f",
+   "localMd5": "a24c7320d87bd2f2389b4a4dc727f75f",
+   "equal": true,
+   "bytes": 1236090,
+   "cacheControl": "no-cache"
+  }
+ },
+ "headers": {
+  "/": {
+   "status": 200,
+   "cacheControl": "no-cache",
+   "cacheControlCount": 1,
+   "etag": true,
+   "lastModified": true,
+   "contentType": "text/html"
+  },
+  "/index.html": {
+   "status": 200,
+   "cacheControl": "no-cache",
+   "cacheControlCount": 1,
+   "etag": true,
+   "lastModified": true,
+   "contentType": "text/html"
+  },
+  "/settings/apps/inventory/home": {
+   "status": 200,
+   "cacheControl": "no-cache",
+   "cacheControlCount": 1,
+   "etag": true,
+   "lastModified": true,
+   "contentType": "text/html"
+  },
+  "/styles-7HG2JV2N.css": {
+   "status": 200,
+   "cacheControl": "public, max-age=31536000, immutable",
+   "cacheControlCount": 1,
+   "etag": true,
+   "lastModified": true,
+   "contentType": "text/css"
+  },
+  "/main-KE42SJDM.js": {
+   "status": 200,
+   "cacheControl": "public, max-age=31536000, immutable",
+   "cacheControlCount": 1,
+   "etag": true,
+   "lastModified": true,
+   "contentType": "application/javascript"
+  },
+  "/modules/inventory/main.js": {
+   "status": 200,
+   "cacheControl": "no-cache",
+   "cacheControlCount": 1,
+   "etag": true,
+   "lastModified": true,
+   "contentType": "application/javascript"
+  },
+  "/modules/inventory/styles.css": {
+   "status": 200,
+   "cacheControl": "no-cache",
+   "cacheControlCount": 1,
+   "etag": true,
+   "lastModified": true,
+   "contentType": "text/css"
+  },
+  "/modules/inventory/styles.css?v=<build-token>": {
+   "status": 200,
+   "cacheControl": "no-cache",
+   "cacheControlCount": 1,
+   "etag": true,
+   "lastModified": true,
+   "contentType": "text/css"
+  },
+  "/modules/inventory/i18n/vi.json": {
+   "status": 200,
+   "cacheControl": "no-cache",
+   "cacheControlCount": 1,
+   "etag": true,
+   "lastModified": true,
+   "contentType": "application/json"
+  },
+  "/modules/inventory/i18n/en.json": {
+   "status": 200,
+   "cacheControl": "no-cache",
+   "cacheControlCount": 1,
+   "etag": true,
+   "lastModified": true,
+   "contentType": "application/json"
+  },
+  "/i18n/vi.json": {
+   "status": 200,
+   "cacheControl": "no-cache",
+   "cacheControlCount": 1,
+   "etag": true,
+   "lastModified": true,
+   "contentType": "application/json"
+  },
+  "/i18n-inventory/vi.json": {
+   "status": 200,
+   "cacheControl": "no-cache",
+   "cacheControlCount": 1,
+   "etag": true,
+   "lastModified": true,
+   "contentType": "application/json"
+  },
+  "/favicon.ico": {
+   "status": 200,
+   "cacheControl": "no-cache",
+   "cacheControlCount": 1,
+   "etag": true,
+   "lastModified": true,
+   "contentType": "image/x-icon"
+  },
+  "/modules/nonexistent/main.js": {
+   "status": 404,
+   "cacheControl": "no-cache",
+   "cacheControlCount": 1,
+   "etag": false,
+   "lastModified": false,
+   "contentType": "text/html"
+  },
+  "/modules/nonexistent/styles.css": {
+   "status": 404,
+   "cacheControl": "no-cache",
+   "cacheControlCount": 1,
+   "etag": false,
+   "lastModified": false,
+   "contentType": "text/html"
+  },
+  "/settings/modules": {
+   "status": 200,
+   "cacheControl": "no-cache",
+   "cacheControlCount": 1,
+   "etag": true,
+   "lastModified": true,
+   "contentType": "text/html"
+  },
+  "/apps/inventory/receipts?warehouse=QA4-W1": {
+   "status": 200,
+   "cacheControl": "no-cache",
+   "cacheControlCount": 1,
+   "etag": true,
+   "lastModified": true,
+   "contentType": "text/html"
+  }
+ },
+ "logins": {
+  "admin": {
+   "status": 200,
+   "code": "AUTH_LOGIN_SUCCESS",
+   "userKeys": [
+    "user_id",
+    "email",
+    "full_name",
+    "tenant_id",
+    "tenant_name",
+    "tenant_slug",
+    "role",
+    "rbac_role"
+   ]
+  },
+  "V1": {
+   "status": 200,
+   "code": "AUTH_LOGIN_SUCCESS",
+   "userKeys": [
+    "user_id",
+    "email",
+    "full_name",
+    "tenant_id",
+    "tenant_name",
+    "tenant_slug",
+    "role",
+    "rbac_role"
+   ]
+  },
+  "V2": {
+   "status": 200,
+   "code": "AUTH_LOGIN_SUCCESS",
+   "userKeys": [
+    "user_id",
+    "email",
+    "full_name",
+    "tenant_id",
+    "tenant_name",
+    "tenant_slug",
+    "role",
+    "rbac_role"
+   ]
+  },
+  "V3": {
+   "status": 200,
+   "code": "AUTH_LOGIN_SUCCESS",
+   "userKeys": [
+    "user_id",
+    "email",
+    "full_name",
+    "tenant_id",
+    "tenant_name",
+    "tenant_slug",
+    "role",
+    "rbac_role"
+   ]
+  },
+  "V4": {
+   "status": 200,
+   "code": "AUTH_LOGIN_SUCCESS",
+   "userKeys": [
+    "user_id",
+    "email",
+    "full_name",
+    "tenant_id",
+    "tenant_name",
+    "tenant_slug",
+    "role",
+    "rbac_role"
+   ]
+  },
+  "NEG": {
+   "status": 200,
+   "code": "AUTH_LOGIN_SUCCESS",
+   "userKeys": [
+    "user_id",
+    "email",
+    "full_name",
+    "tenant_id",
+    "tenant_name",
+    "tenant_slug",
+    "role",
+    "rbac_role"
+   ]
+  }
+ },
+ "modulesManifest": {
+  "status": 200,
+  "code": "MODULE_UI_MANIFEST_SUCCESS",
+  "count": null,
+  "keys": []
+ },
+ "tenants": {
+  "status": 200,
+  "code": "AUTH_TENANT_LIST_SUCCESS",
+  "count": 1
+ },
+ "warehouses": {
+  "status": 200,
+  "code": "INV_WAREHOUSE_LIST_SUCCESS",
+  "total": 55,
+  "active": 55
+ },
+ "i18n": {
+  "exit": 0,
+  "tail": "gin.db.read.failure.route_failed, MODULE_HOST_UNAVAILABLE, MODULE_HOST_RENDER_ERROR, …\n  vi: 100.0% missing=0 extra=0 [OK]\n  zh-CN: 98.2% missing=69 extra=0 [INCOMPLETE]\n    missing: plugin.db.read.failure.replica_lag, plugin.db.read.failure.replica_unavailable, plugin.db.read.failure.replica_lag_unknown, plugin.db.read.decision.fallback_primary, plugin.db.read.decision.hard_error, plugin.db.read.failure.route_failed, MODULE_HOST_UNAVAILABLE, MODULE_HOST_RENDER_ERROR, …\n\ni18n parity check done.\n"
+ },
+ "oldEvidence": {
+  "filesIndexed": 2184,
+  "pngsIndexed": 2404
+ },
+ "newEvidenceFolderExistsCount": 1
+}

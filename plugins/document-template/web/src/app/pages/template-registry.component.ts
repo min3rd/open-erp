@@ -15,11 +15,22 @@ import {
   PaginationComponent,
   SelectOption,
   SharpButtonComponent,
-
   SharpSelectComponent,
   TableColumn,
   TableComponent,
   TranslatePipe,
+  FilterFieldComponent,
+  FilterToolbarComponent,
+  FormActionsComponent,
+  FormGridComponent,
+  FormSectionComponent,
+  PageHeaderComponent,
+  SharpInputComponent,
+  SharpToggleComponent,
+  isSafeWorkingToken,
+  isValidWorkingContextId,
+  readWorkingContextSection,
+  writeWorkingContextSection
 } from '@shared';
 import { DoctplErrorPipe, DoctplLabelPipe } from '../pipes/doctpl-label.pipe';
 import { isUuid, maskId } from '../services/doctpl-display.util';
@@ -61,6 +72,17 @@ interface CloneForm {
 
 const PREFS_KEY = 'openerp.doctpl.table.templates.prefs.v2';
 
+/** DES-UI-S13-005 §5.4 — document-template registry working-context memory. */
+interface DoctplTemplatesMemory {
+  status?: string;
+  scope?: string;
+  module?: string;
+}
+
+const DOCTPL_TEMPLATE_STATUSES: readonly string[] = ['ALL', 'ACTIVE', 'ARCHIVED'];
+const DOCTPL_TEMPLATE_SCOPES: readonly string[] = ['ALL', 'SYSTEM', 'TENANT', 'BRANCH'];
+const DOCTPL_MODULE_PATTERN = /^[a-z0-9_-]{1,64}$/;
+
 @Component({
   selector: 'app-doctpl-template-registry',
   standalone: true,
@@ -79,6 +101,15 @@ const PREFS_KEY = 'openerp.doctpl.table.templates.prefs.v2';
     SharpSelectComponent,
       TableComponent,
     ContextMenuComponent,
+
+    FilterFieldComponent,
+    FilterToolbarComponent,
+    PageHeaderComponent,
+    FormActionsComponent,
+    FormGridComponent,
+    FormSectionComponent,
+    SharpInputComponent,
+    SharpToggleComponent
   ],
   templateUrl: './template-registry.component.html',
 })
@@ -154,6 +185,7 @@ export class TemplateRegistryComponent implements OnInit {
   })));
 
   readonly pageSizeOptions = [20, 50, 100, 200];
+  readonly pageSizeSelectOptions: SelectOption[] = this.pageSizeOptions.map((option) => ({ value: String(option), label: String(option) }));
   readonly columnOptions = this.columns.map((column) => ({ key: column.key, labelKey: column.labelKey }));
   readonly orderedColumnOptions = computed(() => {
     const keys = this.order().length ? this.order() : this.columns.map((column) => column.key);
@@ -194,6 +226,7 @@ export class TemplateRegistryComponent implements OnInit {
 
   readonly permissionManage = signal(true);
   readonly permissionApprove = signal(true);
+  private lastLoadKey = '';
 
   constructor() {
     effect(() => {
@@ -201,7 +234,11 @@ export class TemplateRegistryComponent implements OnInit {
       if (this.nav.normalizedPath().includes('/studio/')) {
         return;
       }
-      this.readQuery(path);
+      this.applyRouteState(path);
+      const key = this.stateKey();
+      if (key !== this.lastLoadKey) {
+        this.load();
+      }
     });
 
     // Rehydrate drawers that are opened directly from a URL (F5/Back) once rows exist.
@@ -227,11 +264,87 @@ export class TemplateRegistryComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.readQuery(this.nav.path());
+    this.applyRouteState(this.nav.path());
     this.load();
   }
 
-  private readQuery(path: string): void {
+  private doctplIdentity(): { scope: 'doctpl'; tenantId: string; userId: string } | null {
+    const tenantId = this.nav.tenantId();
+    const userId = this.nav.userId();
+    if (!isValidWorkingContextId(tenantId) || !isValidWorkingContextId(userId)) {
+      return null;
+    }
+    return { scope: 'doctpl', tenantId, userId };
+  }
+
+  private sanitizeTemplatesMemory(raw: unknown): DoctplTemplatesMemory | null {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+      return null;
+    }
+    const record = raw as Record<string, unknown>;
+    const result: DoctplTemplatesMemory = {};
+    const status = record['status'];
+    if (typeof status === 'string' && DOCTPL_TEMPLATE_STATUSES.includes(status) && status !== 'ALL') {
+      result.status = status;
+    }
+    const scope = record['scope'];
+    if (typeof scope === 'string' && DOCTPL_TEMPLATE_SCOPES.includes(scope) && scope !== 'ALL') {
+      result.scope = scope;
+    }
+    const module = record['module'];
+    if (typeof module === 'string' && module !== 'ALL' && DOCTPL_MODULE_PATTERN.test(module)) {
+      result.module = module;
+    }
+    return result;
+  }
+
+  private readTemplatesMemory(): DoctplTemplatesMemory {
+    const identity = this.doctplIdentity();
+    if (!identity) {
+      return {};
+    }
+    return readWorkingContextSection(
+      identity,
+      'templates',
+      (raw) => this.sanitizeTemplatesMemory(raw),
+    ) ?? {};
+  }
+
+  private updateTemplatesMemory(mutator: (state: DoctplTemplatesMemory) => DoctplTemplatesMemory): void {
+    const identity = this.doctplIdentity();
+    if (!identity) {
+      return;
+    }
+    const current = this.readTemplatesMemory();
+    const next = this.sanitizeTemplatesMemory(mutator({ ...current })) ?? {};
+    writeWorkingContextSection(identity, 'templates', next, (raw) => this.sanitizeTemplatesMemory(raw));
+  }
+
+  private writeTemplatesMemory(patch: Partial<DoctplTemplatesMemory>): void {
+    this.updateTemplatesMemory((state) => ({ ...state, ...patch }));
+  }
+
+  private clearTemplatesMemory(field: keyof DoctplTemplatesMemory): void {
+    this.updateTemplatesMemory((state) => {
+      delete state[field];
+      return state;
+    });
+  }
+
+  private stateKey(): string {
+    return JSON.stringify({
+      q: this.search(),
+      status: this.statusFilter(),
+      scope: this.scopeFilter(),
+      module: this.moduleFilter(),
+      page: this.page(),
+      size: this.size(),
+      sort: this.sortField(),
+      dir: this.sortDirection(),
+    });
+  }
+
+  private applyRouteState(path: string): void {
     const query = new URLSearchParams(path.includes('?') ? path.slice(path.indexOf('?') + 1) : '');
     const auditTab = query.get('auditTab');
     if (auditTab && this.auditTab() !== auditTab) this.auditTab.set(auditTab);
@@ -248,12 +361,27 @@ export class TemplateRegistryComponent implements OnInit {
     }
     const search = query.get('q') ?? '';
     if (this.search() !== search) this.search.set(search);
-    const status = query.get('status') ?? 'ALL';
+    const hasStatus = query.has('status');
+    const hasScope = query.has('scope');
+    const hasModule = query.has('module');
+    const memory = this.readTemplatesMemory();
+
+    const urlStatusRaw = query.get('status') ?? '';
+    const urlStatus = DOCTPL_TEMPLATE_STATUSES.includes(urlStatusRaw) ? urlStatusRaw : 'ALL';
+    const urlScopeRaw = query.get('scope') ?? '';
+    const urlScope = DOCTPL_TEMPLATE_SCOPES.includes(urlScopeRaw) ? urlScopeRaw : 'ALL';
+    const urlModuleRaw = query.get('module') ?? '';
+    const urlModule = urlModuleRaw === 'ALL' || DOCTPL_MODULE_PATTERN.test(urlModuleRaw)
+      ? urlModuleRaw
+      : 'ALL';
+
+    const status = hasStatus ? urlStatus : (memory.status ?? 'ALL');
+    const scope = hasScope ? urlScope : (memory.scope ?? 'ALL');
+    const module = hasModule ? urlModule : (memory.module ?? 'ALL');
     if (this.statusFilter() !== status) this.statusFilter.set(status);
-    const scope = query.get('scope') ?? 'ALL';
     if (this.scopeFilter() !== scope) this.scopeFilter.set(scope);
-    const module = query.get('module') ?? 'ALL';
     if (this.moduleFilter() !== module) this.moduleFilter.set(module);
+
     const page = Number(query.get('page') ?? 0) || 0;
     if (this.page() !== page) this.page.set(page);
     const size = Number(query.get('size') ?? 100) || 100;
@@ -262,13 +390,39 @@ export class TemplateRegistryComponent implements OnInit {
     if (this.sortField() !== sortField) this.sortField.set(sortField);
     const sortDir = (query.get('dir') ?? query.get('sortDir') ?? 'desc') as 'asc' | 'desc';
     if (this.sortDirection() !== sortDir) this.sortDirection.set(sortDir);
+
+    const hydratePatch: Record<string, string> = {};
+    if (!hasStatus && status !== 'ALL') hydratePatch['status'] = status;
+    if (!hasScope && scope !== 'ALL') hydratePatch['scope'] = scope;
+    if (!hasModule && module !== 'ALL') hydratePatch['module'] = module;
+    if (Object.keys(hydratePatch).length) {
+      this.patchQuery(hydratePatch, { history: 'replace' });
+      return;
+    }
+
+    if (hasStatus) {
+      if (urlStatus !== 'ALL') this.writeTemplatesMemory({ status: urlStatus });
+      else this.clearTemplatesMemory('status');
+    }
+    if (hasScope) {
+      if (urlScope !== 'ALL') this.writeTemplatesMemory({ scope: urlScope });
+      else this.clearTemplatesMemory('scope');
+    }
+    if (hasModule) {
+      if (urlModule !== 'ALL' && DOCTPL_MODULE_PATTERN.test(urlModule)) this.writeTemplatesMemory({ module: urlModule });
+      else this.clearTemplatesMemory('module');
+    }
   }
 
-  patchQuery(patch: Record<string, string | number | null>): void {
-    this.nav.patchQuery(patch, '/templates');
+  patchQuery(
+    patch: Record<string, string | number | null>,
+    options?: { history?: 'push' | 'replace' },
+  ): void {
+    this.nav.patchQuery(patch, '/templates', options);
   }
 
   load(): void {
+    this.lastLoadKey = this.stateKey();
     this.loading.set(true);
     this.error.set('');
     this.api.listTemplates({
@@ -286,6 +440,15 @@ export class TemplateRegistryComponent implements OnInit {
         items = this.sortRows(items);
         this.rows.set(items);
         this.total.set(data?.total_items ?? items.length);
+        const activeModule = this.moduleFilter();
+        if (activeModule !== 'ALL' && items.length) {
+          const known = new Set(items.map((item) => item.module_code).filter(Boolean));
+          if (!known.has(activeModule)) {
+            this.moduleFilter.set('ALL');
+            this.clearTemplatesMemory('module');
+            this.patchQuery({ module: null, page: 0 }, { history: 'replace' });
+          }
+        }
       },
       error: (error) => {
         this.loading.set(false);
@@ -321,22 +484,38 @@ export class TemplateRegistryComponent implements OnInit {
   }
 
   onStatus(value: string): void {
+    if (!DOCTPL_TEMPLATE_STATUSES.includes(value)) {
+      value = 'ALL';
+    }
     this.statusFilter.set(value);
     this.page.set(0);
+    if (value === 'ALL') this.clearTemplatesMemory('status');
+    else this.writeTemplatesMemory({ status: value });
     this.patchQuery({ status: value === 'ALL' ? '' : value, page: 0 });
     this.load();
   }
 
   onScope(value: string): void {
+    if (!DOCTPL_TEMPLATE_SCOPES.includes(value)) {
+      value = 'ALL';
+    }
     this.scopeFilter.set(value);
     this.page.set(0);
+    if (value === 'ALL') this.clearTemplatesMemory('scope');
+    else this.writeTemplatesMemory({ scope: value });
     this.patchQuery({ scope: value === 'ALL' ? '' : value, page: 0 });
     this.load();
   }
 
   onModule(value: string): void {
+    const valid = value === 'ALL' || DOCTPL_MODULE_PATTERN.test(value);
+    if (!valid) {
+      value = 'ALL';
+    }
     this.moduleFilter.set(value);
     this.page.set(0);
+    if (value === 'ALL') this.clearTemplatesMemory('module');
+    else this.writeTemplatesMemory({ module: value });
     this.patchQuery({ module: value === 'ALL' ? '' : value, page: 0 });
     this.load();
   }

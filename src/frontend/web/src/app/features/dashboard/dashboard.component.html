@@ -24,23 +24,25 @@
     }
 
     <!-- Welcome Banner -->
-    <div class="rounded-container bg-surface border border-default p-3 sm:p-5">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div class="min-w-0">
-          <h1 class="text-sm font-bold uppercase tracking-wider text-ink">
-            {{ 'DASHBOARD_WELCOME' | translate:{ name: auth.user()?.full_name || auth.user()?.email } }}
-          </h1>
-          <p class="text-xs text-muted mt-1 break-words">
-            {{ 'DASHBOARD_ORGANIZATION_SLUG' | translate:{ name: auth.user()?.tenant_name, slug: auth.user()?.tenant_slug } }}
-          </p>
-        </div>
-        <div class="w-full sm:w-auto shrink-0">
-          <app-sharp-button [buttonId]="'dashboard-btn-1'" [fullWidth]="true" (clicked)="openAccount()">
-            {{ 'COMMON_ACCOUNT_SETTINGS' | translate }}
-          </app-sharp-button>
-        </div>
-      </div>
-    </div>
+    <app-page-header
+      hostId="dashboard-header"
+      titleId="dashboard-title"
+      titleKey="DASHBOARD_WELCOME"
+      [titleParams]="{ name: auth.user()?.full_name || auth.user()?.email || '' }"
+      subtitleId="dashboard-subtitle"
+      subtitleKey="DASHBOARD_ORGANIZATION_SLUG"
+      [subtitleParams]="{ name: auth.user()?.tenant_name || '', slug: auth.user()?.tenant_slug || '' }"
+    >
+      <app-sharp-button
+        page-header-actions
+        size="sm"
+        shape="sharp"
+        [buttonId]="'dashboard-btn-1'"
+        (clicked)="openAccount()"
+      >
+        {{ 'COMMON_ACCOUNT_SETTINGS' | translate }}
+      </app-sharp-button>
+    </app-page-header>
 
     <!-- Module-contributed dashboard widgets -->
     <app-module-slot

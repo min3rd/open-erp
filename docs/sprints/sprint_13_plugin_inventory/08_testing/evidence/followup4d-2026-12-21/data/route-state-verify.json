@@ -1,0 +1,88 @@
+{
+ "at": "2026-12-21T15:11:41.708Z",
+ "note": "Re-verified route state with Playwright locators (piercing shadow DOM) on 1440x1000, admin session",
+ "results": {
+  "employee_search": {
+   "selectorPresent": true,
+   "fill": {
+    "url": "/settings/apps/employee",
+    "value": "QA4"
+   },
+   "afterF5": {
+    "url": "/settings/apps/employee",
+    "value": ""
+   },
+   "urlDriven": false
+  },
+  "workflow_search": {
+   "selectorPresent": true,
+   "fill": {
+    "url": "/settings/apps/workflow",
+    "value": "QA"
+   },
+   "afterF5": {
+    "url": "/settings/apps/workflow",
+    "value": ""
+   },
+   "urlDriven": false
+  },
+  "form_search": {
+   "selectorPresent": true,
+   "fill": {
+    "url": "/settings/apps/form",
+    "value": "QA"
+   },
+   "afterF5": {
+    "url": "/settings/apps/form",
+    "value": ""
+   },
+   "urlDriven": false
+  },
+  "catalog_search": {
+   "selectorPresent": true,
+   "fill": {
+    "url": "/settings/apps/catalog/all/-/100/1/-/list?view=list&q=QA",
+    "value": "QA"
+   },
+   "afterF5": {
+    "url": "/settings/apps/catalog/all/-/100/1/-/list?view=list&q=QA",
+    "value": "QA"
+   },
+   "urlDriven": true
+  },
+  "workflow_tab_flows": {
+   "afterClick": {
+    "url": "/settings/apps/workflow",
+    "flowsToolbarVisible": false
+   },
+   "afterF5": {
+    "url": "/settings/apps/workflow",
+    "flowsToolbarVisible": true
+   },
+   "urlDriven": false
+  },
+  "org_tab_members": {
+   "afterClick": {
+    "url": "/settings/apps/org-structure",
+    "membersActive": true
+   },
+   "afterF5": {
+    "url": "/settings/apps/org-structure",
+    "membersActive": false
+   },
+   "urlDriven": false
+  },
+  "form_tab_builder": {
+   "note": "tab #form-screen-tab-builder disabled until a form is selected; opening a form switches to builder tab without URL change (forms-d form-builder row finalPath /settings/apps/form)",
+   "urlDriven": false
+  }
+ },
+ "passControls": {
+  "inventory_filters": true,
+  "inventory_drawer_f5": true,
+  "core_roles_filters": true,
+  "core_modules_filters": true,
+  "attendance_tabs": true,
+  "doctpl_tabs": true
+ }
+}

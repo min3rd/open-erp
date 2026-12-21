@@ -3,7 +3,7 @@
   [isOpen]="isOpen()"
   [title]="'CATALOG_API_TITLE' | translate"
   [subtitle]="code()"
-  [width]="'w-screen max-w-xl'"
+  [width]="'w-screen max-w-xl min-w-0'"
   [zIndex]="60"
   [shiftLeft]="true"
   (close)="close.emit()"
@@ -12,80 +12,91 @@
     <p class="text-[11px] text-muted">{{ 'CATALOG_API_INTRO' | translate:{ code: code() } }}</p>
 
     <!-- 1. Options -->
-    <section class="space-y-1 border border-default p-2">
-      <h3 class="text-[10px] font-semibold uppercase tracking-wider text-muted">{{ 'CATALOG_API_OPTIONS_TITLE' | translate }}</h3>
+    <app-form-section sectionId="catalog-api-drawer-options" titleKey="CATALOG_API_OPTIONS_TITLE" class="border border-default p-2">
       <p class="text-[11px] text-muted">{{ 'CATALOG_API_OPTIONS_DESC' | translate }}</p>
-      <div class="flex items-start gap-1">
+      <app-input-group hostId="catalog-api-drawer-options-group" [labelRowOffset]="false">
         <pre class="flex-1 min-w-0 overflow-x-auto bg-surface-muted border border-default p-1.5 text-[10px] font-mono">{{ optionsSnippet() }}</pre>
-        <button
-          type="button"
-          class="shrink-0 px-1.5 py-0.5 text-[10px] border border-default hover:bg-surface-muted"
-          (click)="copy('options', optionsSnippet())"
+        <app-sharp-button
+          input-group-action
+          buttonId="catalog-api-drawer-btn-copy-options"
+          size="sm"
+          variant="outline"
+          shape="sharp"
+          (clicked)="copy('options', optionsSnippet())"
         >
           {{ (isCopied('options') ? 'COMMON_COPIED' : 'COMMON_COPY') | translate }}
-        </button>
-      </div>
+        </app-sharp-button>
+      </app-input-group>
       <p class="text-[10px] font-semibold text-muted">{{ 'CATALOG_API_OPTIONS_SAMPLE' | translate }}</p>
-      <div class="flex items-start gap-1">
+      <app-input-group hostId="catalog-api-drawer-sample-group" [labelRowOffset]="false">
         <pre class="flex-1 min-w-0 overflow-x-auto bg-surface-muted border border-default p-1.5 text-[10px] font-mono">{{ optionsSample() }}</pre>
-        <button
-          type="button"
-          class="shrink-0 px-1.5 py-0.5 text-[10px] border border-default hover:bg-surface-muted"
-          (click)="copy('sample', optionsSample())"
+        <app-sharp-button
+          input-group-action
+          buttonId="catalog-api-drawer-btn-copy-sample"
+          size="sm"
+          variant="outline"
+          shape="sharp"
+          (clicked)="copy('sample', optionsSample())"
         >
           {{ (isCopied('sample') ? 'COMMON_COPIED' : 'COMMON_COPY') | translate }}
-        </button>
-      </div>
-    </section>
+        </app-sharp-button>
+      </app-input-group>
+    </app-form-section>
 
     <!-- 2. Inline create -->
-    <section class="space-y-1 border border-default p-2">
-      <h3 class="text-[10px] font-semibold uppercase tracking-wider text-muted">{{ 'CATALOG_API_INLINE_TITLE' | translate }}</h3>
+    <app-form-section sectionId="catalog-api-drawer-inline" titleKey="CATALOG_API_INLINE_TITLE" class="border border-default p-2">
       <p class="text-[11px] text-muted">{{ 'CATALOG_API_INLINE_DESC' | translate }}</p>
-      <div class="flex items-start gap-1">
+      <app-input-group hostId="catalog-api-drawer-inline-group" [labelRowOffset]="false">
         <pre class="flex-1 min-w-0 overflow-x-auto bg-surface-muted border border-default p-1.5 text-[10px] font-mono">{{ inlineSnippet() }}</pre>
-        <button
-          type="button"
-          class="shrink-0 px-1.5 py-0.5 text-[10px] border border-default hover:bg-surface-muted"
-          (click)="copy('inline', inlineSnippet())"
+        <app-sharp-button
+          input-group-action
+          buttonId="catalog-api-drawer-btn-copy-inline"
+          size="sm"
+          variant="outline"
+          shape="sharp"
+          (clicked)="copy('inline', inlineSnippet())"
         >
           {{ (isCopied('inline') ? 'COMMON_COPIED' : 'COMMON_COPY') | translate }}
-        </button>
-      </div>
+        </app-sharp-button>
+      </app-input-group>
       <p class="text-[10px] text-muted">{{ 'CATALOG_API_INLINE_PERMISSION' | translate }}</p>
-    </section>
+    </app-form-section>
 
     <!-- 3. Resolve -->
-    <section class="space-y-1 border border-default p-2">
-      <h3 class="text-[10px] font-semibold uppercase tracking-wider text-muted">{{ 'CATALOG_API_RESOLVE_TITLE' | translate }}</h3>
+    <app-form-section sectionId="catalog-api-drawer-resolve" titleKey="CATALOG_API_RESOLVE_TITLE" class="border border-default p-2">
       <p class="text-[11px] text-muted">{{ 'CATALOG_API_RESOLVE_DESC' | translate }}</p>
-      <div class="flex items-start gap-1">
+      <app-input-group hostId="catalog-api-drawer-resolve-group" [labelRowOffset]="false">
         <pre class="flex-1 min-w-0 overflow-x-auto bg-surface-muted border border-default p-1.5 text-[10px] font-mono">{{ resolveSnippet() }}</pre>
-        <button
-          type="button"
-          class="shrink-0 px-1.5 py-0.5 text-[10px] border border-default hover:bg-surface-muted"
-          (click)="copy('resolve', resolveSnippet())"
+        <app-sharp-button
+          input-group-action
+          buttonId="catalog-api-drawer-btn-copy-resolve"
+          size="sm"
+          variant="outline"
+          shape="sharp"
+          (clicked)="copy('resolve', resolveSnippet())"
         >
           {{ (isCopied('resolve') ? 'COMMON_COPIED' : 'COMMON_COPY') | translate }}
-        </button>
-      </div>
-    </section>
+        </app-sharp-button>
+      </app-input-group>
+    </app-form-section>
 
     <!-- 4. Path -->
-    <section class="space-y-1 border border-default p-2">
-      <h3 class="text-[10px] font-semibold uppercase tracking-wider text-muted">{{ 'CATALOG_API_PATH_TITLE' | translate }}</h3>
+    <app-form-section sectionId="catalog-api-drawer-path" titleKey="CATALOG_API_PATH_TITLE" class="border border-default p-2">
       <p class="text-[11px] text-muted">{{ 'CATALOG_API_PATH_DESC' | translate }}</p>
-      <div class="flex items-start gap-1">
+      <app-input-group hostId="catalog-api-drawer-path-group" [labelRowOffset]="false">
         <pre class="flex-1 min-w-0 overflow-x-auto bg-surface-muted border border-default p-1.5 text-[10px] font-mono">{{ pathSnippet() }}</pre>
-        <button
-          type="button"
-          class="shrink-0 px-1.5 py-0.5 text-[10px] border border-default hover:bg-surface-muted"
-          (click)="copy('path', pathSnippet())"
+        <app-sharp-button
+          input-group-action
+          buttonId="catalog-api-drawer-btn-copy-path"
+          size="sm"
+          variant="outline"
+          shape="sharp"
+          (clicked)="copy('path', pathSnippet())"
         >
           {{ (isCopied('path') ? 'COMMON_COPIED' : 'COMMON_COPY') | translate }}
-        </button>
-      </div>
-    </section>
+        </app-sharp-button>
+      </app-input-group>
+    </app-form-section>
 
     <!-- Type mode notes -->
     <section class="space-y-1 border border-default p-2">
@@ -96,19 +107,21 @@
     </section>
 
     <!-- Form value shape -->
-    <section class="space-y-1 border border-default p-2">
-      <h3 class="text-[10px] font-semibold uppercase tracking-wider text-muted">{{ 'CATALOG_API_VALUE_TITLE' | translate }}</h3>
+    <app-form-section sectionId="catalog-api-drawer-value" titleKey="CATALOG_API_VALUE_TITLE" class="border border-default p-2">
       <p class="text-[11px] text-muted">{{ 'CATALOG_API_VALUE_DESC' | translate }}</p>
-      <div class="flex items-start gap-1">
+      <app-input-group hostId="catalog-api-drawer-value-group" [labelRowOffset]="false">
         <pre class="flex-1 min-w-0 overflow-x-auto bg-surface-muted border border-default p-1.5 text-[10px] font-mono">{{ valueShape }}</pre>
-        <button
-          type="button"
-          class="shrink-0 px-1.5 py-0.5 text-[10px] border border-default hover:bg-surface-muted"
-          (click)="copy('value', valueShape)"
+        <app-sharp-button
+          input-group-action
+          buttonId="catalog-api-drawer-btn-copy-value"
+          size="sm"
+          variant="outline"
+          shape="sharp"
+          (clicked)="copy('value', valueShape)"
         >
           {{ (isCopied('value') ? 'COMMON_COPIED' : 'COMMON_COPY') | translate }}
-        </button>
-      </div>
-    </section>
+        </app-sharp-button>
+      </app-input-group>
+    </app-form-section>
   </div>
 </app-drawer>

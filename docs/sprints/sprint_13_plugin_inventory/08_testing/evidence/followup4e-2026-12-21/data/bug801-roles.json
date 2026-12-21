@@ -1,0 +1,31 @@
+{
+ "at": "2026-12-21T16:15:27.684Z",
+ "shots": [
+  null,
+  null,
+  null,
+  null
+ ],
+ "states": {
+  "V2|warehouses": {
+   "btn": "inventory-warehouse-btn-create",
+   "visible": true,
+   "countInDom": 1
+  },
+  "V2|receipts": {
+   "btn": "inventory-receipt-btn-create",
+   "visible": false,
+   "countInDom": 0
+  },
+  "V1|warehouses": {
+   "btn": "inventory-warehouse-btn-create",
+   "visible": false,
+   "countInDom": 0
+  },
+  "V1|reports": {
+   "btn": "inventory-report-btn-export",
+   "visible": true,
+   "countInDom": 1
+  }
+ }
+}

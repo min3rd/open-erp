@@ -1,46 +1,82 @@
-<div class="relative inline-flex w-full min-w-32 items-center">
-  <input
-    [attr.id]="inputId() || null"
-    type="text"
-    inputmode="numeric"
-    autocomplete="off"
-    [value]="display()"
-    [placeholder]="placeholder()"
-    [disabled]="disabled()"
-    [attr.aria-label]="ariaLabel() || null"
-    [attr.aria-invalid]="error() ? 'true' : null"
-    [attr.aria-describedby]="error() ? resolvedErrorId() : null"
-    [class.border-danger]="invalid()"
-    [class.text-danger]="invalid()"
-    (input)="onInput($event)"
-    (blur)="onBlur($event)"
-    (change)="onDisplayChange($event)"
-    class="w-full border border-default bg-surface px-1.5 py-1 pr-7 text-xs text-ink placeholder:text-muted focus:border-accent focus:outline-none"
-  />
-  <button
-    type="button"
-    [attr.id]="inputId() ? inputId() + '-picker' : null"
-    class="absolute right-0.5 inline-flex h-5 w-5 items-center justify-center text-muted hover:text-ink disabled:opacity-40"
-    [disabled]="disabled()"
-    [attr.aria-label]="ariaLabel() || null"
-    (click)="openPicker(picker)"
-  >
-    <app-icon name="calendar" size="xs" [decorative]="true" />
-  </button>
-  <input
-    #picker
-    [attr.id]="inputId() ? inputId() + '-native' : null"
-    type="date"
-    tabindex="-1"
-    aria-hidden="true"
-    class="pointer-events-none absolute bottom-0 left-0 h-0 w-0 opacity-0"
-    [value]="value()"
-    (change)="onNativeChange($event)"
-  />
+<div class="space-y-1">
+  @if (label() || hint() || infoTooltipKey()) {
+    <div class="flex h-4 min-w-0 items-center justify-between gap-1">
+      <div class="flex min-w-0 flex-1 items-center gap-1">
+        @if (label()) {
+          <label
+            [attr.for]="inputId() || null"
+            class="min-w-0 truncate text-[11px] font-medium leading-4 text-ink"
+            [attr.title]="label()"
+          >
+            {{ label() }}
+            @if (required()) {
+              <span class="text-danger" aria-hidden="true">*</span>
+            }
+          </label>
+        }
+        @if (infoTooltipKey()) {
+          <app-info-tooltip
+            [infoId]="infoTooltipId()"
+            [tooltipKey]="infoTooltipKey()"
+          />
+        }
+      </div>
+      @if (hint()) {
+        <span
+          class="max-w-[55%] shrink-0 truncate text-[10px] leading-4 text-muted"
+          [attr.title]="hint()"
+        >{{ hint() }}</span>
+      }
+    </div>
+  }
+  <div class="relative inline-flex w-full min-w-32 items-center">
+    <input
+      [attr.id]="inputId() || null"
+      [attr.data-testid]="dataTestId() || null"
+      type="text"
+      inputmode="numeric"
+      autocomplete="off"
+      [value]="display()"
+      [placeholder]="placeholder()"
+      [disabled]="disabled()"
+      [required]="required()"
+      [attr.aria-label]="ariaLabel() || null"
+      [attr.aria-invalid]="hasError() || invalid() ? 'true' : null"
+      [attr.aria-describedby]="describedBy()"
+      [class.border-danger]="invalid() || hasError()"
+      [class.text-danger]="invalid()"
+      (input)="onInput($event)"
+      (blur)="onBlur($event)"
+      (change)="onDisplayChange($event)"
+      class="h-10 sm:h-8 w-full min-w-0 border border-default bg-surface px-2 py-1 pe-9 text-xs text-ink placeholder:text-muted focus:border-accent focus:outline-none"
+    />
+    <button
+      type="button"
+      [attr.id]="inputId() ? inputId() + '-picker' : null"
+      class="absolute end-0 inline-flex h-10 w-10 items-center justify-center text-muted hover:text-ink disabled:opacity-40 sm:h-7 sm:w-7"
+      [disabled]="disabled()"
+      [attr.aria-label]="ariaLabel() || null"
+      (click)="openPicker(picker)"
+    >
+      <app-icon name="calendar" size="xs" [decorative]="true" />
+    </button>
+    <input
+      #picker
+      [attr.id]="inputId() ? inputId() + '-native' : null"
+      type="date"
+      tabindex="-1"
+      aria-hidden="true"
+      class="pointer-events-none absolute bottom-0 left-0 h-0 w-0 opacity-0"
+      [value]="value()"
+      (change)="onNativeChange($event)"
+    />
+  </div>
+  <p
+    [attr.id]="resolvedErrorId() || null"
+    [attr.title]="error() || null"
+    role="alert"
+    class="h-[18px] overflow-hidden truncate text-[11px] leading-[18px] text-danger"
+    [attr.aria-hidden]="hasError() ? null : 'true'"
+    [class.hidden]="!reserveErrorSpace() && !hasError()"
+  >{{ error() }}</p>
 </div>
-<p
-  [id]="resolvedErrorId() || null"
-  role="alert"
-  class="h-[18px] overflow-hidden truncate text-[11px] leading-[18px] text-danger"
-  [attr.aria-hidden]="error() ? null : 'true'"
->{{ error() }}</p>

@@ -1,0 +1,297 @@
+{
+ "startedAt": "2026-12-21T19:44:25.662Z",
+ "checks": {
+  "envelope_3076B_ignored_fallback_ALL_no_console": {
+   "ok": true,
+   "detail": {
+    "initial": {
+     "url": "/settings/apps/inventory/stock",
+     "picker": "",
+     "chip": "Tất cả kho",
+     "storedBytes": 3076
+    },
+    "clean": {
+     "consoleErrors": [],
+     "knownExpected": 0,
+     "pageErrors": [],
+     "badResponses": [],
+     "failedRequests": []
+    }
+   }
+  },
+  "oversized_rewrite_clean_overwrites_key": {
+   "ok": true,
+   "detail": {
+    "bytes": 57,
+    "sections": [
+     "context"
+    ],
+    "contextKeys": [
+     "warehouseCode"
+    ],
+    "stored": "{\"v\":1,\"sections\":{\"context\":{\"warehouseCode\":\"QA4-W2\"}}}"
+   }
+  },
+  "oversized_rewrite_url_picker_B": {
+   "ok": true,
+   "detail": {
+    "url": "/settings/apps/inventory/stock?warehouse=QA4-W2",
+    "picker": "QA4-W2"
+   }
+  },
+  "evil_envelope_applied_A_without_console": {
+   "ok": true,
+   "detail": {
+    "initial": {
+     "url": "/settings/apps/inventory/stock?warehouse=QA4-W1",
+     "picker": "QA4-W1",
+     "chip": "QA4-W1 - Kho QA4 W1 (NONE)"
+    },
+    "clean": {
+     "consoleErrors": [],
+     "knownExpected": 0,
+     "pageErrors": [],
+     "badResponses": [],
+     "failedRequests": []
+    }
+   }
+  },
+  "evil_rewrite_clean_drops_evil_and_unknown_fields": {
+   "ok": true,
+   "detail": {
+    "bytes": 57,
+    "sections": [
+     "context"
+    ],
+    "contextKeys": [
+     "warehouseCode"
+    ],
+    "stored": "{\"v\":1,\"sections\":{\"context\":{\"warehouseCode\":\"QA4-W2\"}}}"
+   }
+  },
+  "corrupt_json_fallback_ALL_console_clean": {
+   "ok": true,
+   "detail": {
+    "label": "corrupt",
+    "st": {
+     "url": "/settings/apps/inventory/stock",
+     "picker": "",
+     "chip": "Tất cả kho"
+    },
+    "after": null,
+    "clean": {
+     "consoleErrors": [],
+     "knownExpected": 0,
+     "pageErrors": [],
+     "badResponses": [],
+     "failedRequests": []
+    }
+   }
+  },
+  "wrong_version_v2_ignored_fallback_ALL_console_clean": {
+   "ok": true,
+   "detail": {
+    "label": "v2",
+    "st": {
+     "url": "/settings/apps/inventory/stock",
+     "picker": "",
+     "chip": "Tất cả kho"
+    },
+    "after": null,
+    "clean": {
+     "consoleErrors": [],
+     "knownExpected": 0,
+     "pageErrors": [],
+     "badResponses": [],
+     "failedRequests": []
+    }
+   }
+  },
+  "unsafe_warehouse_code_dropped_fallback_ALL_console_clean": {
+   "ok": true,
+   "detail": {
+    "label": "unsafe",
+    "st": {
+     "url": "/settings/apps/inventory/stock",
+     "picker": "",
+     "chip": "Tất cả kho"
+    },
+    "after": null,
+    "clean": {
+     "consoleErrors": [],
+     "knownExpected": 0,
+     "pageErrors": [],
+     "badResponses": [],
+     "failedRequests": []
+    }
+   }
+  },
+  "storage_blocked_ui_works_url_no_key_console_clean": {
+   "ok": true,
+   "detail": {
+    "after": {
+     "url": "/settings/apps/inventory/stock?warehouse=QA4-W1",
+     "picker": "QA4-W1",
+     "chip": "QA4-W1 - Kho QA4 W1 (NONE)",
+     "keys": 0
+    },
+    "clean": {
+     "consoleErrors": [],
+     "knownExpected": 0,
+     "pageErrors": [],
+     "badResponses": [],
+     "failedRequests": []
+    }
+   }
+  }
+ },
+ "cases": {
+  "oversized_input_bytes": 3076,
+  "oversized": {
+   "initial": {
+    "url": "/settings/apps/inventory/stock",
+    "picker": "",
+    "chip": "Tất cả kho",
+    "storedBytes": 3076
+   },
+   "after": {
+    "url": "/settings/apps/inventory/stock?warehouse=QA4-W2",
+    "picker": "QA4-W2",
+    "stored": "{\"v\":1,\"sections\":{\"context\":{\"warehouseCode\":\"QA4-W2\"}}}",
+    "bytes": 57,
+    "env": {
+     "v": 1,
+     "sections": {
+      "context": {
+       "warehouseCode": "QA4-W2"
+      }
+     }
+    },
+    "sections": [
+     "context"
+    ],
+    "contextKeys": [
+     "warehouseCode"
+    ]
+   },
+   "clean": {
+    "consoleErrors": [],
+    "knownExpected": 0,
+    "pageErrors": [],
+    "badResponses": [],
+    "failedRequests": []
+   }
+  },
+  "evil": {
+   "initial": {
+    "url": "/settings/apps/inventory/stock?warehouse=QA4-W1",
+    "picker": "QA4-W1",
+    "chip": "QA4-W1 - Kho QA4 W1 (NONE)"
+   },
+   "after": {
+    "stored": "{\"v\":1,\"sections\":{\"context\":{\"warehouseCode\":\"QA4-W2\"}}}",
+    "bytes": 57,
+    "env": {
+     "v": 1,
+     "sections": {
+      "context": {
+       "warehouseCode": "QA4-W2"
+      }
+     }
+    },
+    "sections": [
+     "context"
+    ],
+    "contextKeys": [
+     "warehouseCode"
+    ]
+   },
+   "clean": {
+    "consoleErrors": [],
+    "knownExpected": 0,
+    "pageErrors": [],
+    "badResponses": [],
+    "failedRequests": []
+   }
+  },
+  "corrupt": {
+   "label": "corrupt",
+   "st": {
+    "url": "/settings/apps/inventory/stock",
+    "picker": "",
+    "chip": "Tất cả kho"
+   },
+   "after": null,
+   "clean": {
+    "consoleErrors": [],
+    "knownExpected": 0,
+    "pageErrors": [],
+    "badResponses": [],
+    "failedRequests": []
+   }
+  },
+  "v2": {
+   "label": "v2",
+   "st": {
+    "url": "/settings/apps/inventory/stock",
+    "picker": "",
+    "chip": "Tất cả kho"
+   },
+   "after": null,
+   "clean": {
+    "consoleErrors": [],
+    "knownExpected": 0,
+    "pageErrors": [],
+    "badResponses": [],
+    "failedRequests": []
+   }
+  },
+  "unsafe": {
+   "label": "unsafe",
+   "st": {
+    "url": "/settings/apps/inventory/stock",
+    "picker": "",
+    "chip": "Tất cả kho"
+   },
+   "after": null,
+   "clean": {
+    "consoleErrors": [],
+    "knownExpected": 0,
+    "pageErrors": [],
+    "badResponses": [],
+    "failedRequests": []
+   }
+  },
+  "blocked": {
+   "label": "blocked",
+   "st": {
+    "url": "/settings/apps/inventory/stock?warehouse=QA4-W1",
+    "picker": "QA4-W1",
+    "chip": "QA4-W1 - Kho QA4 W1 (NONE)"
+   },
+   "after": {
+    "url": "/settings/apps/inventory/stock?warehouse=QA4-W1",
+    "picker": "QA4-W1",
+    "chip": "QA4-W1 - Kho QA4 W1 (NONE)",
+    "keys": 0
+   },
+   "clean": {
+    "consoleErrors": [],
+    "knownExpected": 0,
+    "pageErrors": [],
+    "badResponses": [],
+    "failedRequests": []
+   }
+  }
+ },
+ "shots": [
+  "evidence/followup5b-2026-12-21/f03-bug804-storage/1440x1000/01-oversized-envelope-ignored-fallback-all.png",
+  "evidence/followup5b-2026-12-21/f03-bug804-storage/1440x1000/02-evil-envelope-applied-A-before-rewrite.png"
+ ],
+ "notes": [],
+ "key": "openerp.ctx.v1.inventory.28482da4-16b0-4c2f-8f3f-f0f2cc9a8c78.46bc051d-e84f-48eb-892f-0db325f4de4c",
+ "finishedAt": "2026-12-21T19:44:42.408Z",
+ "fail": [],
+ "passCount": 9,
+ "failCount": 0
+}

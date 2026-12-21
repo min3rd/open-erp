@@ -1,0 +1,1086 @@
+{
+ "at": "2026-12-21T12:17:57.000Z",
+ "tokenLength": 16,
+ "tokenSha256_16": "781b9070f5a701d5",
+ "runs": {
+  "first": {
+   "profile": "fresh persistent profile",
+   "login": {
+    "ok": true,
+    "finalPath": "/dashboard",
+    "consoleErrors": [],
+    "badResponses": []
+   },
+   "routes": {
+    "warehouses": {
+     "path": "/settings/apps/inventory/warehouses",
+     "finalUrl": "/settings/apps/inventory/warehouses",
+     "mount": {
+      "present": true,
+      "children": 1,
+      "url": "/settings/apps/inventory/warehouses"
+     },
+     "links": {
+      "links": [
+       {
+        "href": "/modules/in-app-notification/styles.css?v=<build-token>",
+        "versioned": true
+       },
+       {
+        "href": "/modules/inventory/styles.css?v=<build-token>",
+        "versioned": true
+       }
+      ],
+      "count": 2,
+      "allVersioned": true,
+      "unversioned": []
+     },
+     "analysis": {
+      "totalResponses": 50,
+      "documents": [
+       {
+        "url": "/settings/apps/inventory/warehouses",
+        "status": 200,
+        "cc": "no-cache",
+        "fromDiskCache": false,
+        "fromMemoryCache": false
+       }
+      ],
+      "moduleStyleRequests": [
+       {
+        "url": "/modules/in-app-notification/styles.css?v=<build-token>",
+        "versioned": true,
+        "status": 304,
+        "cc": "no-cache",
+        "fromDiskCache": false,
+        "fromMemoryCache": false
+       },
+       {
+        "url": "/modules/inventory/styles.css?v=<build-token>",
+        "versioned": true,
+        "status": 200,
+        "cc": "no-cache",
+        "fromDiskCache": false,
+        "fromMemoryCache": false
+       }
+      ],
+      "moduleStyleRequestsCount": 2,
+      "moduleStyleUnversioned": [],
+      "moduleStyleVersionedAll": true,
+      "moduleStyleStatuses": {
+       "200": 1,
+       "304": 1
+      },
+      "moduleStyleCacheControl": [
+       "no-cache"
+      ],
+      "moduleAssetCount": 14,
+      "moduleAssetStatuses": {
+       "200": 7,
+       "304": 7
+      },
+      "moduleAssetBad": [],
+      "moduleAssetDiskCache": 0,
+      "moduleAssetMemoryCache": 0,
+      "moduleAssetNoCacheRevalidated304": 7,
+      "moduleBundleStatuses": {
+       "200": 6,
+       "304": 6
+      },
+      "rootHashed": {
+       "count": 15,
+       "statuses": {
+        "200": 15
+       },
+       "fromDiskCache": 0,
+       "fromMemoryCache": 0,
+       "cacheControls": [
+        "public, max-age=31536000, immutable"
+       ],
+       "sample": [
+        {
+         "url": "/chunk-DeJKb-hH.js",
+         "status": 200,
+         "disk": false,
+         "mem": false,
+         "cc": "public, max-age=31536000, immutable"
+        },
+        {
+         "url": "/chunk-DyzmrRRE.js",
+         "status": 200,
+         "disk": false,
+         "mem": false,
+         "cc": "public, max-age=31536000, immutable"
+        },
+        {
+         "url": "/chunk-D57wkbRu.js",
+         "status": 200,
+         "disk": false,
+         "mem": false,
+         "cc": "public, max-age=31536000, immutable"
+        },
+        {
+         "url": "/chunk-D-TU00uy.js",
+         "status": 200,
+         "disk": false,
+         "mem": false,
+         "cc": "public, max-age=31536000, immutable"
+        },
+        {
+         "url": "/chunk-Bm2uT-4m.js",
+         "status": 200,
+         "disk": false,
+         "mem": false,
+         "cc": "public, max-age=31536000, immutable"
+        }
+       ]
+      },
+      "pwDocumentResponses": [
+       {
+        "kind": "document",
+        "url": "/settings/apps/inventory/warehouses",
+        "status": 200,
+        "cacheControl": "no-cache",
+        "etag": "\"6b290b25-34b9\"",
+        "lastModified": "Mon, 21 Dec 2026 11:19:01 GMT"
+       }
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+     }
+    },
+    "workflow": {
+     "path": "/settings/apps/workflow",
+     "finalUrl": "/settings/apps/workflow",
+     "mount": {
+      "present": true,
+      "children": 1,
+      "url": "/settings/apps/workflow"
+     },
+     "links": {
+      "links": [
+       {
+        "href": "/modules/in-app-notification/styles.css?v=<build-token>",
+        "versioned": true
+       },
+       {
+        "href": "/modules/workflow/styles.css?v=<build-token>",
+        "versioned": true
+       }
+      ],
+      "count": 2,
+      "allVersioned": true,
+      "unversioned": []
+     },
+     "analysis": {
+      "totalResponses": 50,
+      "documents": [
+       {
+        "url": "/settings/apps/workflow",
+        "status": 200,
+        "cc": "no-cache",
+        "fromDiskCache": false,
+        "fromMemoryCache": false
+       }
+      ],
+      "moduleStyleRequests": [
+       {
+        "url": "/modules/in-app-notification/styles.css?v=<build-token>",
+        "versioned": true,
+        "status": 304,
+        "cc": "no-cache",
+        "fromDiskCache": false,
+        "fromMemoryCache": false
+       },
+       {
+        "url": "/modules/workflow/styles.css?v=<build-token>",
+        "versioned": true,
+        "status": 200,
+        "cc": "no-cache",
+        "fromDiskCache": false,
+        "fromMemoryCache": false
+       }
+      ],
+      "moduleStyleRequestsCount": 2,
+      "moduleStyleUnversioned": [],
+      "moduleStyleVersionedAll": true,
+      "moduleStyleStatuses": {
+       "200": 1,
+       "304": 1
+      },
+      "moduleStyleCacheControl": [
+       "no-cache"
+      ],
+      "moduleAssetCount": 14,
+      "moduleAssetStatuses": {
+       "200": 13,
+       "304": 1
+      },
+      "moduleAssetBad": [],
+      "moduleAssetDiskCache": 0,
+      "moduleAssetMemoryCache": 0,
+      "moduleAssetNoCacheRevalidated304": 1,
+      "moduleBundleStatuses": {
+       "200": 12
+      },
+      "rootHashed": {
+       "count": 15,
+       "statuses": {
+        "200": 15
+       },
+       "fromDiskCache": 0,
+       "fromMemoryCache": 0,
+       "cacheControls": [
+        "public, max-age=31536000, immutable"
+       ],
+       "sample": [
+        {
+         "url": "/chunk-DeJKb-hH.js",
+         "status": 200,
+         "disk": false,
+         "mem": false,
+         "cc": "public, max-age=31536000, immutable"
+        },
+        {
+         "url": "/chunk-DyzmrRRE.js",
+         "status": 200,
+         "disk": false,
+         "mem": false,
+         "cc": "public, max-age=31536000, immutable"
+        },
+        {
+         "url": "/chunk-D57wkbRu.js",
+         "status": 200,
+         "disk": false,
+         "mem": false,
+         "cc": "public, max-age=31536000, immutable"
+        },
+        {
+         "url": "/chunk-D-TU00uy.js",
+         "status": 200,
+         "disk": false,
+         "mem": false,
+         "cc": "public, max-age=31536000, immutable"
+        },
+        {
+         "url": "/chunk-Bm2uT-4m.js",
+         "status": 200,
+         "disk": false,
+         "mem": false,
+         "cc": "public, max-age=31536000, immutable"
+        }
+       ]
+      },
+      "pwDocumentResponses": [
+       {
+        "kind": "document",
+        "url": "/settings/apps/workflow",
+        "status": 200,
+        "cacheControl": "no-cache",
+        "etag": "\"6b290b25-34b9\"",
+        "lastModified": "Mon, 21 Dec 2026 11:19:01 GMT"
+       }
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+     }
+    },
+    "form": {
+     "path": "/settings/apps/form",
+     "finalUrl": "/settings/apps/form",
+     "mount": {
+      "present": true,
+      "children": 1,
+      "url": "/settings/apps/form"
+     },
+     "links": {
+      "links": [
+       {
+        "href": "/modules/in-app-notification/styles.css?v=<build-token>",
+        "versioned": true
+       },
+       {
+        "href": "/modules/form/styles.css?v=<build-token>",
+        "versioned": true
+       }
+      ],
+      "count": 2,
+      "allVersioned": true,
+      "unversioned": []
+     },
+     "analysis": {
+      "totalResponses": 46,
+      "documents": [
+       {
+        "url": "/settings/apps/form",
+        "status": 200,
+        "cc": "no-cache",
+        "fromDiskCache": false,
+        "fromMemoryCache": false
+       }
+      ],
+      "moduleStyleRequests": [
+       {
+        "url": "/modules/in-app-notification/styles.css?v=<build-token>",
+        "versioned": true,
+        "status": 304,
+        "cc": "no-cache",
+        "fromDiskCache": false,
+        "fromMemoryCache": false
+       },
+       {
+        "url": "/modules/form/styles.css?v=<build-token>",
+        "versioned": true,
+        "status": 200,
+        "cc": "no-cache",
+        "fromDiskCache": false,
+        "fromMemoryCache": false
+       }
+      ],
+      "moduleStyleRequestsCount": 2,
+      "moduleStyleUnversioned": [],
+      "moduleStyleVersionedAll": true,
+      "moduleStyleStatuses": {
+       "200": 1,
+       "304": 1
+      },
+      "moduleStyleCacheControl": [
+       "no-cache"
+      ],
+      "moduleAssetCount": 14,
+      "moduleAssetStatuses": {
+       "200": 7,
+       "304": 7
+      },
+      "moduleAssetBad": [],
+      "moduleAssetDiskCache": 0,
+      "moduleAssetMemoryCache": 0,
+      "moduleAssetNoCacheRevalidated304": 7,
+      "moduleBundleStatuses": {
+       "200": 6,
+       "304": 6
+      },
+      "rootHashed": {
+       "count": 15,
+       "statuses": {
+        "200": 15
+       },
+       "fromDiskCache": 0,
+       "fromMemoryCache": 0,
+       "cacheControls": [
+        "public, max-age=31536000, immutable"
+       ],
+       "sample": [
+        {
+         "url": "/chunk-DeJKb-hH.js",
+         "status": 200,
+         "disk": false,
+         "mem": false,
+         "cc": "public, max-age=31536000, immutable"
+        },
+        {
+         "url": "/chunk-DyzmrRRE.js",
+         "status": 200,
+         "disk": false,
+         "mem": false,
+         "cc": "public, max-age=31536000, immutable"
+        },
+        {
+         "url": "/chunk-D57wkbRu.js",
+         "status": 200,
+         "disk": false,
+         "mem": false,
+         "cc": "public, max-age=31536000, immutable"
+        },
+        {
+         "url": "/chunk-D-TU00uy.js",
+         "status": 200,
+         "disk": false,
+         "mem": false,
+         "cc": "public, max-age=31536000, immutable"
+        },
+        {
+         "url": "/chunk-Bm2uT-4m.js",
+         "status": 200,
+         "disk": false,
+         "mem": false,
+         "cc": "public, max-age=31536000, immutable"
+        }
+       ]
+      },
+      "pwDocumentResponses": [
+       {
+        "kind": "document",
+        "url": "/settings/apps/form",
+        "status": 200,
+        "cacheControl": "no-cache",
+        "etag": "\"6b290b25-34b9\"",
+        "lastModified": "Mon, 21 Dec 2026 11:19:01 GMT"
+       }
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+     }
+    },
+    "office-webapp": {
+     "path": "/settings/apps/office-webapp",
+     "finalUrl": "/settings/apps/office-webapp",
+     "mount": {
+      "present": true,
+      "children": 1,
+      "url": "/settings/apps/office-webapp"
+     },
+     "links": {
+      "links": [
+       {
+        "href": "/modules/in-app-notification/styles.css?v=<build-token>",
+        "versioned": true
+       },
+       {
+        "href": "/modules/office-webapp/styles.css?v=<build-token>",
+        "versioned": true
+       }
+      ],
+      "count": 2,
+      "allVersioned": true,
+      "unversioned": []
+     },
+     "analysis": {
+      "totalResponses": 44,
+      "documents": [
+       {
+        "url": "/settings/apps/office-webapp",
+        "status": 200,
+        "cc": "no-cache",
+        "fromDiskCache": false,
+        "fromMemoryCache": false
+       }
+      ],
+      "moduleStyleRequests": [
+       {
+        "url": "/modules/in-app-notification/styles.css?v=<build-token>",
+        "versioned": true,
+        "status": 304,
+        "cc": "no-cache",
+        "fromDiskCache": false,
+        "fromMemoryCache": false
+       },
+       {
+        "url": "/modules/office-webapp/styles.css?v=<build-token>",
+        "versioned": true,
+        "status": 200,
+        "cc": "no-cache",
+        "fromDiskCache": false,
+        "fromMemoryCache": false
+       }
+      ],
+      "moduleStyleRequestsCount": 2,
+      "moduleStyleUnversioned": [],
+      "moduleStyleVersionedAll": true,
+      "moduleStyleStatuses": {
+       "200": 1,
+       "304": 1
+      },
+      "moduleStyleCacheControl": [
+       "no-cache"
+      ],
+      "moduleAssetCount": 14,
+      "moduleAssetStatuses": {
+       "200": 13,
+       "304": 1
+      },
+      "moduleAssetBad": [],
+      "moduleAssetDiskCache": 0,
+      "moduleAssetMemoryCache": 0,
+      "moduleAssetNoCacheRevalidated304": 1,
+      "moduleBundleStatuses": {
+       "200": 12
+      },
+      "rootHashed": {
+       "count": 15,
+       "statuses": {
+        "200": 15
+       },
+       "fromDiskCache": 0,
+       "fromMemoryCache": 0,
+       "cacheControls": [
+        "public, max-age=31536000, immutable"
+       ],
+       "sample": [
+        {
+         "url": "/chunk-DeJKb-hH.js",
+         "status": 200,
+         "disk": false,
+         "mem": false,
+         "cc": "public, max-age=31536000, immutable"
+        },
+        {
+         "url": "/chunk-DyzmrRRE.js",
+         "status": 200,
+         "disk": false,
+         "mem": false,
+         "cc": "public, max-age=31536000, immutable"
+        },
+        {
+         "url": "/chunk-D57wkbRu.js",
+         "status": 200,
+         "disk": false,
+         "mem": false,
+         "cc": "public, max-age=31536000, immutable"
+        },
+        {
+         "url": "/chunk-D-TU00uy.js",
+         "status": 200,
+         "disk": false,
+         "mem": false,
+         "cc": "public, max-age=31536000, immutable"
+        },
+        {
+         "url": "/chunk-Bm2uT-4m.js",
+         "status": 200,
+         "disk": false,
+         "mem": false,
+         "cc": "public, max-age=31536000, immutable"
+        }
+       ]
+      },
+      "pwDocumentResponses": [
+       {
+        "kind": "document",
+        "url": "/settings/apps/office-webapp",
+        "status": 200,
+        "cacheControl": "no-cache",
+        "etag": "\"6b290b25-34b9\"",
+        "lastModified": "Mon, 21 Dec 2026 11:19:01 GMT"
+       }
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+     }
+    }
+   }
+  },
+  "warm": {
+   "profile": "same persistent profile after close/reopen",
+   "steps": {
+    "navigate_warehouses": {
+     "finalUrl": "/settings/apps/inventory/warehouses",
+     "metaTokenPresent": true,
+     "metaTokenMatches": true,
+     "links": {
+      "links": [
+       {
+        "href": "/modules/in-app-notification/styles.css?v=<build-token>",
+        "versioned": true
+       },
+       {
+        "href": "/modules/inventory/styles.css?v=<build-token>",
+        "versioned": true
+       }
+      ],
+      "count": 2,
+      "allVersioned": true,
+      "unversioned": []
+     },
+     "analysis": {
+      "totalResponses": 49,
+      "documents": [
+       {
+        "url": "/settings/apps/inventory/warehouses",
+        "status": 200,
+        "cc": "no-cache",
+        "fromDiskCache": false,
+        "fromMemoryCache": false
+       }
+      ],
+      "moduleStyleRequests": [
+       {
+        "url": "/modules/in-app-notification/styles.css?v=<build-token>",
+        "versioned": true,
+        "status": 200,
+        "cc": "no-cache",
+        "fromDiskCache": false,
+        "fromMemoryCache": false
+       },
+       {
+        "url": "/modules/inventory/styles.css?v=<build-token>",
+        "versioned": true,
+        "status": 200,
+        "cc": "no-cache",
+        "fromDiskCache": false,
+        "fromMemoryCache": false
+       }
+      ],
+      "moduleStyleRequestsCount": 2,
+      "moduleStyleUnversioned": [],
+      "moduleStyleVersionedAll": true,
+      "moduleStyleStatuses": {
+       "200": 2
+      },
+      "moduleStyleCacheControl": [
+       "no-cache"
+      ],
+      "moduleAssetCount": 14,
+      "moduleAssetStatuses": {
+       "200": 14
+      },
+      "moduleAssetBad": [],
+      "moduleAssetDiskCache": 0,
+      "moduleAssetMemoryCache": 0,
+      "moduleAssetNoCacheRevalidated304": 0,
+      "moduleBundleStatuses": {
+       "200": 12
+      },
+      "rootHashed": {
+       "count": 15,
+       "statuses": {
+        "200": 15
+       },
+       "fromDiskCache": 15,
+       "fromMemoryCache": 0,
+       "cacheControls": [
+        "public, max-age=31536000, immutable"
+       ],
+       "sample": [
+        {
+         "url": "/styles-4IQKZWCM.css",
+         "status": 200,
+         "disk": true,
+         "mem": false,
+         "cc": "public, max-age=31536000, immutable"
+        },
+        {
+         "url": "/chunk-DeJKb-hH.js",
+         "status": 200,
+         "disk": true,
+         "mem": false,
+         "cc": "public, max-age=31536000, immutable"
+        },
+        {
+         "url": "/chunk-D57wkbRu.js",
+         "status": 200,
+         "disk": true,
+         "mem": false,
+         "cc": "public, max-age=31536000, immutable"
+        },
+        {
+         "url": "/chunk-Bm2uT-4m.js",
+         "status": 200,
+         "disk": true,
+         "mem": false,
+         "cc": "public, max-age=31536000, immutable"
+        },
+        {
+         "url": "/chunk-CcAUzva0.js",
+         "status": 200,
+         "disk": true,
+         "mem": false,
+         "cc": "public, max-age=31536000, immutable"
+        }
+       ]
+      },
+      "pwDocumentResponses": [
+       {
+        "kind": "document",
+        "url": "/settings/apps/inventory/warehouses",
+        "status": 200,
+        "cacheControl": "no-cache",
+        "etag": "\"6b290b25-34b9\"",
+        "lastModified": "Mon, 21 Dec 2026 11:19:01 GMT"
+       }
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+     }
+    },
+    "reload_warehouses": {
+     "finalUrl": "/settings/apps/inventory/warehouses",
+     "metaTokenPresent": true,
+     "metaTokenMatches": true,
+     "links": {
+      "links": [
+       {
+        "href": "/modules/in-app-notification/styles.css?v=<build-token>",
+        "versioned": true
+       },
+       {
+        "href": "/modules/inventory/styles.css?v=<build-token>",
+        "versioned": true
+       }
+      ],
+      "count": 2,
+      "allVersioned": true,
+      "unversioned": []
+     },
+     "analysis": {
+      "totalResponses": 50,
+      "documents": [
+       {
+        "url": "/settings/apps/inventory/warehouses",
+        "status": 200,
+        "cc": "no-cache",
+        "fromDiskCache": false,
+        "fromMemoryCache": false
+       }
+      ],
+      "moduleStyleRequests": [
+       {
+        "url": "/modules/in-app-notification/styles.css?v=<build-token>",
+        "versioned": true,
+        "status": 304,
+        "cc": "no-cache",
+        "fromDiskCache": false,
+        "fromMemoryCache": false
+       },
+       {
+        "url": "/modules/inventory/styles.css?v=<build-token>",
+        "versioned": true,
+        "status": 304,
+        "cc": "no-cache",
+        "fromDiskCache": false,
+        "fromMemoryCache": false
+       }
+      ],
+      "moduleStyleRequestsCount": 2,
+      "moduleStyleUnversioned": [],
+      "moduleStyleVersionedAll": true,
+      "moduleStyleStatuses": {
+       "304": 2
+      },
+      "moduleStyleCacheControl": [
+       "no-cache"
+      ],
+      "moduleAssetCount": 14,
+      "moduleAssetStatuses": {
+       "304": 14
+      },
+      "moduleAssetBad": [],
+      "moduleAssetDiskCache": 0,
+      "moduleAssetMemoryCache": 0,
+      "moduleAssetNoCacheRevalidated304": 14,
+      "moduleBundleStatuses": {
+       "304": 12
+      },
+      "rootHashed": {
+       "count": 15,
+       "statuses": {
+        "200": 15
+       },
+       "fromDiskCache": 15,
+       "fromMemoryCache": 0,
+       "cacheControls": [
+        "public, max-age=31536000, immutable"
+       ],
+       "sample": [
+        {
+         "url": "/chunk-DeJKb-hH.js",
+         "status": 200,
+         "disk": true,
+         "mem": false,
+         "cc": "public, max-age=31536000, immutable"
+        },
+        {
+         "url": "/chunk-DyzmrRRE.js",
+         "status": 200,
+         "disk": true,
+         "mem": false,
+         "cc": "public, max-age=31536000, immutable"
+        },
+        {
+         "url": "/chunk-D57wkbRu.js",
+         "status": 200,
+         "disk": true,
+         "mem": false,
+         "cc": "public, max-age=31536000, immutable"
+        },
+        {
+         "url": "/chunk-D-TU00uy.js",
+         "status": 200,
+         "disk": true,
+         "mem": false,
+         "cc": "public, max-age=31536000, immutable"
+        },
+        {
+         "url": "/chunk-Bm2uT-4m.js",
+         "status": 200,
+         "disk": true,
+         "mem": false,
+         "cc": "public, max-age=31536000, immutable"
+        }
+       ]
+      },
+      "pwDocumentResponses": [
+       {
+        "kind": "document",
+        "url": "/settings/apps/inventory/warehouses",
+        "status": 200,
+        "cacheControl": "no-cache",
+        "etag": "\"6b290b25-34b9\"",
+        "lastModified": "Mon, 21 Dec 2026 11:19:01 GMT"
+       }
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+     }
+    },
+    "navigate_workflow": {
+     "finalUrl": "/settings/apps/workflow",
+     "metaTokenPresent": true,
+     "metaTokenMatches": true,
+     "links": {
+      "links": [
+       {
+        "href": "/modules/in-app-notification/styles.css?v=<build-token>",
+        "versioned": true
+       },
+       {
+        "href": "/modules/workflow/styles.css?v=<build-token>",
+        "versioned": true
+       }
+      ],
+      "count": 2,
+      "allVersioned": true,
+      "unversioned": []
+     },
+     "analysis": {
+      "totalResponses": 50,
+      "documents": [
+       {
+        "url": "/settings/apps/workflow",
+        "status": 200,
+        "cc": "no-cache",
+        "fromDiskCache": false,
+        "fromMemoryCache": false
+       }
+      ],
+      "moduleStyleRequests": [
+       {
+        "url": "/modules/in-app-notification/styles.css?v=<build-token>",
+        "versioned": true,
+        "status": 304,
+        "cc": "no-cache",
+        "fromDiskCache": false,
+        "fromMemoryCache": false
+       },
+       {
+        "url": "/modules/workflow/styles.css?v=<build-token>",
+        "versioned": true,
+        "status": 200,
+        "cc": "no-cache",
+        "fromDiskCache": false,
+        "fromMemoryCache": false
+       }
+      ],
+      "moduleStyleRequestsCount": 2,
+      "moduleStyleUnversioned": [],
+      "moduleStyleVersionedAll": true,
+      "moduleStyleStatuses": {
+       "200": 1,
+       "304": 1
+      },
+      "moduleStyleCacheControl": [
+       "no-cache"
+      ],
+      "moduleAssetCount": 14,
+      "moduleAssetStatuses": {
+       "200": 13,
+       "304": 1
+      },
+      "moduleAssetBad": [],
+      "moduleAssetDiskCache": 0,
+      "moduleAssetMemoryCache": 0,
+      "moduleAssetNoCacheRevalidated304": 1,
+      "moduleBundleStatuses": {
+       "200": 12
+      },
+      "rootHashed": {
+       "count": 15,
+       "statuses": {
+        "200": 15
+       },
+       "fromDiskCache": 15,
+       "fromMemoryCache": 0,
+       "cacheControls": [
+        "public, max-age=31536000, immutable"
+       ],
+       "sample": [
+        {
+         "url": "/chunk-DeJKb-hH.js",
+         "status": 200,
+         "disk": true,
+         "mem": false,
+         "cc": "public, max-age=31536000, immutable"
+        },
+        {
+         "url": "/chunk-DyzmrRRE.js",
+         "status": 200,
+         "disk": true,
+         "mem": false,
+         "cc": "public, max-age=31536000, immutable"
+        },
+        {
+         "url": "/chunk-D57wkbRu.js",
+         "status": 200,
+         "disk": true,
+         "mem": false,
+         "cc": "public, max-age=31536000, immutable"
+        },
+        {
+         "url": "/chunk-D-TU00uy.js",
+         "status": 200,
+         "disk": true,
+         "mem": false,
+         "cc": "public, max-age=31536000, immutable"
+        },
+        {
+         "url": "/chunk-Bm2uT-4m.js",
+         "status": 200,
+         "disk": true,
+         "mem": false,
+         "cc": "public, max-age=31536000, immutable"
+        }
+       ]
+      },
+      "pwDocumentResponses": [
+       {
+        "kind": "document",
+        "url": "/settings/apps/workflow",
+        "status": 200,
+        "cacheControl": "no-cache",
+        "etag": "\"6b290b25-34b9\"",
+        "lastModified": "Mon, 21 Dec 2026 11:19:01 GMT"
+       }
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+     }
+    },
+    "navigate_root": {
+     "finalUrl": "/login",
+     "metaTokenPresent": true,
+     "metaTokenMatches": true,
+     "links": {
+      "links": [],
+      "count": 0,
+      "allVersioned": false,
+      "unversioned": []
+     },
+     "analysis": {
+      "totalResponses": 21,
+      "documents": [
+       {
+        "url": "/",
+        "status": 200,
+        "cc": "no-cache",
+        "fromDiskCache": false,
+        "fromMemoryCache": false
+       }
+      ],
+      "moduleStyleRequests": [],
+      "moduleStyleRequestsCount": 0,
+      "moduleStyleUnversioned": [],
+      "moduleStyleVersionedAll": false,
+      "moduleStyleStatuses": {},
+      "moduleStyleCacheControl": [],
+      "moduleAssetCount": 0,
+      "moduleAssetStatuses": {},
+      "moduleAssetBad": [],
+      "moduleAssetDiskCache": 0,
+      "moduleAssetMemoryCache": 0,
+      "moduleAssetNoCacheRevalidated304": 0,
+      "moduleBundleStatuses": {},
+      "rootHashed": {
+       "count": 13,
+       "statuses": {
+        "200": 13
+       },
+       "fromDiskCache": 13,
+       "fromMemoryCache": 0,
+       "cacheControls": [
+        "public, max-age=31536000, immutable"
+       ],
+       "sample": [
+        {
+         "url": "/chunk-DeJKb-hH.js",
+         "status": 200,
+         "disk": true,
+         "mem": false,
+         "cc": "public, max-age=31536000, immutable"
+        },
+        {
+         "url": "/chunk-DyzmrRRE.js",
+         "status": 200,
+         "disk": true,
+         "mem": false,
+         "cc": "public, max-age=31536000, immutable"
+        },
+        {
+         "url": "/chunk-D57wkbRu.js",
+         "status": 200,
+         "disk": true,
+         "mem": false,
+         "cc": "public, max-age=31536000, immutable"
+        },
+        {
+         "url": "/chunk-D-TU00uy.js",
+         "status": 200,
+         "disk": true,
+         "mem": false,
+         "cc": "public, max-age=31536000, immutable"
+        },
+        {
+         "url": "/chunk-Bm2uT-4m.js",
+         "status": 200,
+         "disk": true,
+         "mem": false,
+         "cc": "public, max-age=31536000, immutable"
+        }
+       ]
+      },
+      "pwDocumentResponses": [
+       {
+        "kind": "document",
+        "url": "/",
+        "status": 200,
+        "cacheControl": "no-cache",
+        "etag": "\"6b290b25-34b9\"",
+        "lastModified": "Mon, 21 Dec 2026 11:19:01 GMT"
+       }
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+     }
+    }
+   },
+   "summary": {
+    "anyUnversionedStyleRequest": false,
+    "unversionedStyleRequests": [],
+    "moduleAssetBad": [],
+    "totalModuleStyleRequests": 6,
+    "allStyleRequestsVersioned": true,
+    "allLinksVersioned": true,
+    "consoleErrors": [],
+    "pageErrors": [],
+    "badResponses": [],
+    "failedRequests": []
+   }
+  }
+ },
+ "buildToken": "<build-token redacted in evidence; recorded in TR §25>"
+}

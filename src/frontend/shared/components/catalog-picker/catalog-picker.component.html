@@ -1,10 +1,41 @@
-<div [attr.id]="inputId() ? inputId() + '-host' : null" class="relative block">
+<div [attr.id]="inputId() ? inputId() + '-host' : null" class="relative block space-y-1">
+  @if (showLabelRow()) {
+    <div class="flex h-4 min-w-0 items-center justify-between gap-1">
+      <div class="flex min-w-0 flex-1 items-center gap-1">
+        @if (label()) {
+          <label
+            [attr.for]="inputId() || null"
+            class="min-w-0 truncate text-[11px] font-medium leading-4 text-ink"
+            [attr.title]="label()"
+          >
+            {{ label() }}
+            @if (required()) {
+              <span class="text-danger" aria-hidden="true">*</span>
+            }
+          </label>
+        }
+        @if (infoTooltipKey()) {
+          <app-info-tooltip
+            [infoId]="infoTooltipId()"
+            [tooltipKey]="infoTooltipKey()"
+          />
+        }
+      </div>
+      @if (hint()) {
+        <span
+          class="max-w-[55%] shrink-0 truncate text-[10px] leading-4 text-muted"
+          [attr.title]="hint()"
+        >{{ hint() }}</span>
+      }
+    </div>
+  }
   <!-- Field: chips + inline search input + clear/toggle (anti-modal: the option
        list is an inline dropdown anchored to this field). -->
   <div
-    class="flex flex-wrap items-center gap-1 border border-default bg-surface px-1 py-1 rounded-control transition-colors"
+    class="flex min-h-10 flex-wrap items-center gap-1 bg-surface px-1 py-0 rounded-control ring-1 ring-inset transition-colors sm:min-h-8"
     [class.opacity-60]="disabled()"
-    [class.border-danger]="!!optionsError()"
+    [class.ring-danger]="hasError() || !!optionsError()"
+    [class.ring-default]="!hasError() && !optionsError()"
     (click)="openDropdown()"
   >
     @for (ref of selected(); track ref.catalog_item_id || ref.text) {
@@ -42,6 +73,8 @@
       [attr.aria-expanded]="open() ? 'true' : 'false'"
       [attr.aria-controls]="listId()"
       [attr.aria-activedescendant]="activeIndex() >= 0 ? optionId(activeIndex()) : null"
+      [attr.aria-invalid]="hasError() ? 'true' : null"
+      [attr.aria-describedby]="hasError() && errorElementId() ? errorElementId() : null"
       [class]="inputClass()"
       (input)="onInput($event)"
       (focus)="openDropdown()"
@@ -206,4 +239,12 @@
       </div>
     </div>
   }
+  <p
+    [attr.id]="errorElementId()"
+    [attr.title]="errorText() || null"
+    [attr.aria-hidden]="hasError() ? null : 'true'"
+    [class.hidden]="!reserveErrorSpace() && !hasError()"
+    class="h-[18px] overflow-hidden truncate text-[11px] leading-[18px] text-danger"
+    role="alert"
+  >{{ errorText() }}</p>
 </div>

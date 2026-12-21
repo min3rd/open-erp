@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
-import { TranslatePipe } from '@shared';
+import { TranslatePipe, versionModuleAssetUrl } from '@shared';
 
 interface PublicSessionResponse {
   data?: { token?: string };
@@ -90,7 +90,7 @@ export class PublicFormPageComponent implements OnInit, OnDestroy {
     if (!document.querySelector('link[data-op-public-form-style]')) {
       const style = document.createElement('link');
       style.rel = 'stylesheet';
-      style.href = '/modules/form/styles.css';
+      style.href = versionModuleAssetUrl('/modules/form/styles.css');
       style.setAttribute('data-op-public-form-style', '');
       document.head.appendChild(style);
     }

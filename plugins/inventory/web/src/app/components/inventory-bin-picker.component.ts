@@ -20,6 +20,7 @@ export interface BinSelection {
   imports: [CommonModule, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './inventory-bin-picker.component.html',
+  host: { class: 'block min-w-0' },
 })
 export class InventoryBinPickerComponent {
   private api = inject(InventoryApiService);
@@ -32,6 +33,7 @@ export class InventoryBinPickerComponent {
   readonly disabled = input(false);
   readonly error = input('');
   readonly errorId = input('');
+  readonly reserveErrorSpace = input(true);
   readonly valueChange = output<BinSelection>();
 
   readonly bins = signal<BinDto[]>([]);

@@ -1,6 +1,8 @@
 import { Injectable, inject } from '@angular/core';
 import { ActivatedRoute, ParamMap, Params, Router } from '@angular/router';
 import { combineLatest } from 'rxjs';
+import { skip } from 'rxjs/operators';
+import { ModuleNavigationService } from './module-navigation.service';
 
 /**
  * Legacy six-segment list state (encoding `path`). Kept unchanged so the ten
@@ -331,6 +333,7 @@ export function buildListStateQuery(
 export class PathListStateService {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+  private navigation = inject(ModuleNavigationService);
   private basePath = '';
   private lastKeyword = '';
   private boundOptions: ListStateOptions = {};
@@ -342,7 +345,17 @@ export class PathListStateService {
   ): void {
     this.basePath = basePath;
     this.boundOptions = options;
-    combineLatest([this.route.params, this.route.queryParamMap]).subscribe(([params, query]) => {
+    // DES-UI-S13-005 §3.4 — seed the snapshot synchronously so the first
+    // resolve/effect never sees an empty query and mistakes the URL for
+    // "no warehouse" before the async subscription fires.
+    const snapshotState = parseListState(
+      this.route.snapshot.params,
+      this.route.snapshot.queryParamMap,
+      options,
+    );
+    this.lastKeyword = snapshotState.q;
+    apply(snapshotState, snapshotState.q);
+    combineLatest([this.route.params, this.route.queryParamMap]).pipe(skip(1)).subscribe(([params, query]) => {
       const state = parseListState(params, query, options);
       this.lastKeyword = state.q;
       apply(state, state.q);
@@ -377,9 +390,20 @@ export class PathListStateService {
     const query = this.buildQuery(next, keyword, extraQuery, mergedOptions);
     const history = options.history ?? this.inferHistory(patch);
     const commands = buildListStateCommands(this.basePath, next, mergedOptions);
+    if (history === 'replace') {
+      this.navigation.markNext('replace');
+    }
     return this.router.navigate(commands, {
       queryParams: query,
       replaceUrl: history === 'replace',
+    }).then((navigated) => {
+      if (!navigated) {
+        this.navigation.clear();
+      }
+      return navigated;
+    }).catch(() => {
+      this.navigation.clear();
+      return false;
     });
   }
 

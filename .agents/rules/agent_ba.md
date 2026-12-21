@@ -27,3 +27,11 @@ BA Agent chịu trách nhiệm dẫn dắt Giai đoạn 1 (Chặng Nghiệp Vụ
 ## 3. Bàn giao và thay đổi scope
 
 Lưu người/ngày/nguồn/nội dung và version scope được duyệt; không ký thay khách hàng. Theo [agent_collaboration.md](agent_collaboration.md), bàn giao input/output và quyền ghi rõ. Đổi scope/AC sau gate chỉ xác nhận phần thay đổi, thông báo Architect/QA. Routine fix dùng gate hiện có; review docs theo yêu cầu không tạo approval sản phẩm.
+
+## 4. Information Copy Rule (bổ sung 2026-12-21, BUG-791)
+
+- **Copy người dùng cuối là nghiệp vụ:** mọi copy UI trong CONF/AC/ANL (label, tooltip, info, hint, placeholder, subtitle, thông báo lỗi/thành công/empty/confirm) phải ngắn gọn, đúng ngôn ngữ nghiệp vụ người dùng; phản ánh ý nghĩa trường/màn, điều kiện nghiệp vụ, hệ quả thao tác — không mô tả cách hệ thống, code hay giao diện hoạt động.
+- **Cấm thuật ngữ kỹ thuật trong copy UI:** route (`/settings/...`), permission key (`inventory:*`), UUID/mã kỹ thuật, Redis/PostgreSQL/backup/snapshot/migration, JSON/XML/OOXML, endpoint/REST/API, Core Proxy, plugin/plugin key, entity/named query, "header/footer cố định", "component/state/scroll", "kiểm thử/E2E/test"... Danh sách đầy đủ và cách xử lý tại [ui_ux_standards.md](ui_ux_standards.md) Mục 10.
+- **Phân tầng tài liệu:** ghi chú kỹ thuật/kiến trúc/backlog đặt trong mục riêng "Ghi chú kỹ thuật (không hiển thị UI)" của tài liệu BA hoặc chuyển Architect/Dev đưa vào developer guide/deployment guide/platform admin; không đưa vào copy hiển thị.
+- **Yêu cầu trong AC:** với tính năng có tooltip/hint/placeholder/subtitle, AC ghi rõ tiêu chí "copy nghiệp vụ, 0 thuật ngữ kỹ thuật, parity vi/en + các locale đang phát hành"; BA rà cặp `vi`/`en` trước khi bàn giao Architect/Dev.
+- **Xóa thay vì diễn giải lại:** tooltip/info chỉ mô tả quy tắc giao diện hoặc không còn nội dung nghiệp vụ thì đề xuất xóa icon + key (kể cả bản dịch/dictionary build), không thay bằng tooltip vô nghĩa.

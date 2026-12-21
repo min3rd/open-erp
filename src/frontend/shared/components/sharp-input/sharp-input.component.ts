@@ -1,11 +1,12 @@
-import { Component, computed, input, model } from '@angular/core';
+import { Component, computed, input, model, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { InfoTooltipComponent } from '../info-tooltip/info-tooltip.component';
 
 @Component({
   selector: 'app-sharp-input',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, InfoTooltipComponent],
   templateUrl: './sharp-input.component.html',
   host: { class: 'block' }
 })
@@ -18,8 +19,19 @@ export class SharpInputComponent {
   type = input<string>('text');
   placeholder = input<string>('');
   hint = input<string>('');
+  /** Optional native tooltip forwarded to the single native `<input>`. */
+  title = input<string>('');
+  /** Optional accessible name for label-less inputs (compact/filter/table contexts). */
+  ariaLabel = input<string>('');
+  /** Optional stable QA hook forwarded to the single native `<input>`. */
+  dataTestId = input<string>('');
+  infoTooltipKey = input<string>('');
+  infoTooltipId = input<string>('');
   list = input<string>('');
+  maxlength = input<number | null>(null);
   step = input<string>('');
+  min = input<string | number | null>(null);
+  max = input<string | number | null>(null);
   inputmode = input<string>('');
   error = input<string | null>(null);
   /** Stable id for the single error slot; defaults to `<inputId>-error`. */
@@ -30,6 +42,8 @@ export class SharpInputComponent {
   required = input<boolean>(false);
 
   value = model<string>('');
+  keydownEnter = output<void>();
+  blurred = output<void>();
 
   readonly controlId = computed(() => this.inputId() || this.id() || null);
   readonly errorElementId = computed(() => {

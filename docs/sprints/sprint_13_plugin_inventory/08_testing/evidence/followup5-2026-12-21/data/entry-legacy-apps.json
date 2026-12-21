@@ -1,0 +1,285 @@
+{
+  "startedAt": "2026-12-21T17:39:07.329Z",
+  "checks": {
+    "bare.arrived_context_A_applied": {
+      "ok": true,
+      "detail": {
+        "url": "/settings/apps/inventory/home",
+        "hlen": 6,
+        "chip": "QA4-W1 - Kho QA4 W1 (NONE)",
+        "picker": "QA4-W1"
+      }
+    },
+    "bare.url_reflects_warehouse_A": {
+      "ok": false,
+      "detail": {
+        "url": "/settings/apps/inventory/home"
+      }
+    },
+    "bare.hydrate_replace_no_push": {
+      "ok": false,
+      "detail": {
+        "hist": [
+          {
+            "kind": "replace",
+            "u": "/apps/inventory",
+            "at": 1797874750486
+          },
+          {
+            "kind": "push",
+            "u": "/settings/apps/inventory",
+            "at": 1797874750622
+          }
+        ]
+      }
+    },
+    "bare.single_scoped_overview_request": {
+      "ok": false,
+      "detail": {
+        "overview": [
+          "/api/v1/inventory/workspace/overview?warehouse_id=5adefac1-616e-446a-a1c1-b241165a9f0a",
+          "/api/v1/inventory/workspace/overview?warehouse_id=5adefac1-616e-446a-a1c1-b241165a9f0a"
+        ]
+      }
+    },
+    "bare.back_returns_to_settings_account_no_loop": {
+      "ok": false,
+      "detail": {
+        "backs": [
+          {
+            "url": "/settings/apps/inventory/home",
+            "hlen": 6,
+            "inInventory": true,
+            "hasPicker": true
+          },
+          {
+            "url": "/settings/apps/inventory/home",
+            "hlen": 6,
+            "inInventory": true,
+            "hasPicker": true
+          }
+        ]
+      }
+    },
+    "bare.history_len_delta_plus1": {
+      "ok": false,
+      "detail": {
+        "before": 4,
+        "after": 6
+      }
+    },
+    "slash.url_reflects_warehouse_A": {
+      "ok": false,
+      "detail": {
+        "url": "/settings/apps/inventory/home"
+      }
+    },
+    "slash.hydrate_replace_no_push": {
+      "ok": false,
+      "detail": {
+        "hist": [
+          {
+            "kind": "replace",
+            "u": "/apps/inventory/",
+            "at": 1797874758775
+          },
+          {
+            "kind": "push",
+            "u": "/settings/apps/inventory",
+            "at": 1797874758909
+          }
+        ]
+      }
+    },
+    "slash.single_scoped_overview_request": {
+      "ok": false,
+      "detail": {
+        "overviewCount": 2
+      }
+    },
+    "control_apps_inventory_home.url_reflects_warehouse_A": {
+      "ok": true,
+      "detail": {
+        "url": "/settings/apps/inventory/home?warehouse=QA4-W1"
+      }
+    },
+    "control_apps_inventory_home.hydrate_replace_no_push": {
+      "ok": true,
+      "detail": {
+        "hist": [
+          {
+            "kind": "replace",
+            "u": "/apps/inventory/home",
+            "at": 1797874765026
+          },
+          {
+            "kind": "replace",
+            "u": "/settings/apps/inventory/home",
+            "at": 1797874765196
+          }
+        ]
+      }
+    },
+    "control_apps_inventory_home.single_scoped_overview_request": {
+      "ok": true,
+      "detail": {
+        "overviewCount": 1
+      }
+    },
+    "control_apps_inventory_home.back_returns_to_account": {
+      "ok": true,
+      "detail": {
+        "back": {
+          "url": "/account/detail",
+          "hlen": 5,
+          "inInventory": false,
+          "hasPicker": false
+        }
+      }
+    }
+  },
+  "cases": {
+    "bare": {
+      "target": "/apps/inventory",
+      "leave": {
+        "url": "/account/detail",
+        "hlen": 4
+      },
+      "arrived": {
+        "url": "/settings/apps/inventory/home",
+        "hlen": 6,
+        "chip": "QA4-W1 - Kho QA4 W1 (NONE)",
+        "picker": "QA4-W1"
+      },
+      "hist": [
+        {
+          "kind": "replace",
+          "u": "/apps/inventory",
+          "at": 1797874750486
+        },
+        {
+          "kind": "push",
+          "u": "/settings/apps/inventory",
+          "at": 1797874750622
+        }
+      ],
+      "reqs": [
+        "/api/v1/inventory/warehouses?page=0&size=200",
+        "/api/v1/inventory/workspace/overview?warehouse_id=5adefac1-616e-446a-a1c1-b241165a9f0a",
+        "/api/v1/inventory/workspace/overview?warehouse_id=5adefac1-616e-446a-a1c1-b241165a9f0a"
+      ],
+      "overviewCount": 2,
+      "backs": [
+        {
+          "url": "/settings/apps/inventory/home",
+          "hlen": 6,
+          "inInventory": true,
+          "hasPicker": true
+        },
+        {
+          "url": "/settings/apps/inventory/home",
+          "hlen": 6,
+          "inInventory": true,
+          "hasPicker": true
+        }
+      ]
+    },
+    "slash": {
+      "target": "/apps/inventory/",
+      "leave": {
+        "url": "/account/detail",
+        "hlen": 4
+      },
+      "arrived": {
+        "url": "/settings/apps/inventory/home",
+        "hlen": 6,
+        "chip": "QA4-W1 - Kho QA4 W1 (NONE)",
+        "picker": "QA4-W1"
+      },
+      "hist": [
+        {
+          "kind": "replace",
+          "u": "/apps/inventory/",
+          "at": 1797874758775
+        },
+        {
+          "kind": "push",
+          "u": "/settings/apps/inventory",
+          "at": 1797874758909
+        }
+      ],
+      "reqs": [
+        "/api/v1/inventory/warehouses?page=0&size=200",
+        "/api/v1/inventory/workspace/overview?warehouse_id=5adefac1-616e-446a-a1c1-b241165a9f0a",
+        "/api/v1/inventory/workspace/overview?warehouse_id=5adefac1-616e-446a-a1c1-b241165a9f0a"
+      ],
+      "overviewCount": 2,
+      "backs": [
+        {
+          "url": "/settings/apps/inventory/home",
+          "hlen": 6,
+          "inInventory": true,
+          "hasPicker": true
+        }
+      ]
+    },
+    "home": {
+      "target": "/apps/inventory/home",
+      "leave": {
+        "url": "/account/detail",
+        "hlen": 4
+      },
+      "arrived": {
+        "url": "/settings/apps/inventory/home?warehouse=QA4-W1",
+        "hlen": 5,
+        "chip": "QA4-W1 - Kho QA4 W1 (NONE)",
+        "picker": "QA4-W1"
+      },
+      "hist": [
+        {
+          "kind": "replace",
+          "u": "/apps/inventory/home",
+          "at": 1797874765026
+        },
+        {
+          "kind": "replace",
+          "u": "/settings/apps/inventory/home",
+          "at": 1797874765196
+        }
+      ],
+      "reqs": [
+        "/api/v1/inventory/warehouses?page=0&size=200",
+        "/api/v1/inventory/workspace/overview?warehouse_id=5adefac1-616e-446a-a1c1-b241165a9f0a"
+      ],
+      "overviewCount": 1,
+      "backs": [
+        {
+          "url": "/account/detail",
+          "hlen": 5,
+          "inInventory": false,
+          "hasPicker": false
+        }
+      ]
+    }
+  },
+  "shots": [
+    "evidence/followup5-2026-12-21/f02-url-first-history/1440x1000/03-legacy-bare-apps-inventory-arrived.png",
+    "evidence/followup5-2026-12-21/f02-url-first-history/1440x1000/04-legacy-apps-inventory-home-control-after-back.png"
+  ],
+  "notes": [
+    "Legacy bare `/apps/inventory` and `/apps/inventory/` fail URL hydration/replace/Back; canonical `/apps/inventory/<screen>` passes (control)."
+  ],
+  "finishedAt": "2026-12-21T17:39:28.839Z",
+  "fail": [
+    "bare.url_reflects_warehouse_A",
+    "bare.hydrate_replace_no_push",
+    "bare.single_scoped_overview_request",
+    "bare.back_returns_to_settings_account_no_loop",
+    "bare.history_len_delta_plus1",
+    "slash.url_reflects_warehouse_A",
+    "slash.hydrate_replace_no_push",
+    "slash.single_scoped_overview_request"
+  ],
+  "passCount": 5,
+  "failCount": 8
+}

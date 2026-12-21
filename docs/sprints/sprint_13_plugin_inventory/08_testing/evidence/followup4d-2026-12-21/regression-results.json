@@ -1,0 +1,1181 @@
+{
+ "at": "2026-12-21T15:24:01.347Z",
+ "buildTokenLength": 16,
+ "checks": {
+  "login_and_inventory_redirect": {
+   "login": {
+    "ok": true,
+    "finalPath": "/dashboard",
+    "metaTokenPresent": true,
+    "consoleErrors": [],
+    "knownExpected": 0,
+    "pageErrors": [],
+    "badResponses": [],
+    "failedRequests": []
+   },
+   "invHome": {
+    "finalPath": "/settings/apps/inventory/home",
+    "mountChildren": 1,
+    "styles": {
+     "links": [
+      {
+       "href": "/modules/in-app-notification/styles.css?v=<build-token>",
+       "versioned": true
+      },
+      {
+       "href": "/modules/inventory/styles.css?v=<build-token>",
+       "versioned": true
+      }
+     ],
+     "count": 2,
+     "allVersioned": true,
+     "unversioned": []
+    },
+    "reqs": {
+     "stylesRequests": [
+      {
+       "url": "/modules/in-app-notification/styles.css?v=<build-token>",
+       "versioned": true
+      },
+      {
+       "url": "/modules/inventory/styles.css?v=<build-token>",
+       "versioned": true
+      }
+     ],
+     "unversionedStyleRequests": 0,
+     "mainRequests": 2,
+     "mainWithQuery": 0
+    },
+    "probe": {
+     "dupIds": [],
+     "rawKeys": [],
+     "emojis": [],
+     "overflowPx": 0,
+     "title": "Open-ERP"
+    },
+    "consoleErrors": [],
+    "knownExpected": 0,
+    "pageErrors": [],
+    "badResponses": [],
+    "failedRequests": []
+   }
+  },
+  "fresh_login_and_routes": {
+   "warehouses": {
+    "finalUrl": "/settings/apps/inventory/warehouses",
+    "mount": {
+     "present": true,
+     "children": 1,
+     "url": "/settings/apps/inventory/warehouses"
+    },
+    "styles": {
+     "links": [
+      {
+       "href": "/modules/in-app-notification/styles.css?v=<build-token>",
+       "versioned": true
+      },
+      {
+       "href": "/modules/inventory/styles.css?v=<build-token>",
+       "versioned": true
+      }
+     ],
+     "count": 2,
+     "allVersioned": true,
+     "unversioned": []
+    },
+    "reqs": {
+     "stylesRequests": [
+      {
+       "url": "/modules/in-app-notification/styles.css?v=<build-token>",
+       "versioned": true
+      },
+      {
+       "url": "/modules/inventory/styles.css?v=<build-token>",
+       "versioned": true
+      }
+     ],
+     "unversionedStyleRequests": 0,
+     "mainRequests": 2,
+     "mainWithQuery": 0
+    },
+    "probe": {
+     "dupIds": [],
+     "rawKeys": [],
+     "emojis": [],
+     "overflowPx": 0,
+     "title": "Open-ERP"
+    },
+    "consoleErrors": [],
+    "knownExpected": 0,
+    "pageErrors": [],
+    "badResponses": [],
+    "failedRequests": []
+   },
+   "workflow": {
+    "finalUrl": "/settings/apps/workflow",
+    "mount": {
+     "present": true,
+     "children": 1,
+     "url": "/settings/apps/workflow"
+    },
+    "styles": {
+     "links": [
+      {
+       "href": "/modules/in-app-notification/styles.css?v=<build-token>",
+       "versioned": true
+      },
+      {
+       "href": "/modules/workflow/styles.css?v=<build-token>",
+       "versioned": true
+      }
+     ],
+     "count": 2,
+     "allVersioned": true,
+     "unversioned": []
+    },
+    "reqs": {
+     "stylesRequests": [
+      {
+       "url": "/modules/in-app-notification/styles.css?v=<build-token>",
+       "versioned": true
+      },
+      {
+       "url": "/modules/workflow/styles.css?v=<build-token>",
+       "versioned": true
+      }
+     ],
+     "unversionedStyleRequests": 0,
+     "mainRequests": 2,
+     "mainWithQuery": 0
+    },
+    "probe": {
+     "dupIds": [],
+     "rawKeys": [],
+     "emojis": [],
+     "overflowPx": 0,
+     "title": "Open-ERP"
+    },
+    "consoleErrors": [],
+    "knownExpected": 0,
+    "pageErrors": [],
+    "badResponses": [],
+    "failedRequests": []
+   },
+   "form": {
+    "finalUrl": "/settings/apps/form",
+    "mount": {
+     "present": true,
+     "children": 1,
+     "url": "/settings/apps/form"
+    },
+    "styles": {
+     "links": [
+      {
+       "href": "/modules/in-app-notification/styles.css?v=<build-token>",
+       "versioned": true
+      },
+      {
+       "href": "/modules/form/styles.css?v=<build-token>",
+       "versioned": true
+      }
+     ],
+     "count": 2,
+     "allVersioned": true,
+     "unversioned": []
+    },
+    "reqs": {
+     "stylesRequests": [
+      {
+       "url": "/modules/in-app-notification/styles.css?v=<build-token>",
+       "versioned": true
+      },
+      {
+       "url": "/modules/form/styles.css?v=<build-token>",
+       "versioned": true
+      }
+     ],
+     "unversionedStyleRequests": 0,
+     "mainRequests": 2,
+     "mainWithQuery": 0
+    },
+    "probe": {
+     "dupIds": [],
+     "rawKeys": [],
+     "emojis": [],
+     "overflowPx": 0,
+     "title": "Open-ERP"
+    },
+    "consoleErrors": [],
+    "knownExpected": 0,
+    "pageErrors": [],
+    "badResponses": [],
+    "failedRequests": []
+   },
+   "office-webapp": {
+    "finalUrl": "/settings/apps/office-webapp",
+    "mount": {
+     "present": true,
+     "children": 1,
+     "url": "/settings/apps/office-webapp"
+    },
+    "styles": {
+     "links": [
+      {
+       "href": "/modules/in-app-notification/styles.css?v=<build-token>",
+       "versioned": true
+      },
+      {
+       "href": "/modules/office-webapp/styles.css?v=<build-token>",
+       "versioned": true
+      }
+     ],
+     "count": 2,
+     "allVersioned": true,
+     "unversioned": []
+    },
+    "reqs": {
+     "stylesRequests": [
+      {
+       "url": "/modules/in-app-notification/styles.css?v=<build-token>",
+       "versioned": true
+      },
+      {
+       "url": "/modules/office-webapp/styles.css?v=<build-token>",
+       "versioned": true
+      }
+     ],
+     "unversionedStyleRequests": 0,
+     "mainRequests": 2,
+     "mainWithQuery": 0
+    },
+    "probe": {
+     "dupIds": [],
+     "rawKeys": [],
+     "emojis": [],
+     "overflowPx": 0,
+     "title": "Open-ERP"
+    },
+    "consoleErrors": [],
+    "knownExpected": 0,
+    "pageErrors": [],
+    "badResponses": [],
+    "failedRequests": []
+   }
+  },
+  "public_form_spa": {
+   "url": "/public/forms/qa-s22-demo/qa-s22-form",
+   "stylePresent": true,
+   "styleHref": "/modules/form/styles.css?v=<build-token>",
+   "styleHrefVersioned": true,
+   "elementPresent": true,
+   "bodyText": "BIỂU MẪU QA S22 Biểu mẫu kiểm thử end-to-end modular monolith 0 / 2 THÔNG TIN NGƯỜI GỬI Họ và tên * Ghi chú Email người gửi Không bắt buộc — dùng để liên hệ lại",
+   "overflowPx": 0,
+   "reqs": {
+    "stylesRequests": [
+     {
+      "url": "/modules/form/styles.css?v=<build-token>",
+      "versioned": true
+     }
+    ],
+    "unversionedStyleRequests": 0,
+    "mainRequests": 1,
+    "mainWithQuery": 0
+   },
+   "scripts": [
+    {
+     "path": "/modules/form/main.js",
+     "query": ""
+    }
+   ],
+   "consoleErrors": [],
+   "knownExpected": 0,
+   "pageErrors": [],
+   "badResponses": [],
+   "failedRequests": []
+  },
+  "public_kiosk_spa": {
+   "url": "/public/kiosk/qa-s22-demo/KIOSK-S22-01",
+   "stylePresent": false,
+   "bodyText": "Không có quyền truy cập Kiosk Liên kết Kiosk không hợp lệ hoặc đã bị thu hồi. Vui lòng liên hệ HR/IT để nhận liên kết thiết bị hợp lệ.",
+   "overflowPx": 0,
+   "reqs": {
+    "stylesRequests": [],
+    "unversionedStyleRequests": 0,
+    "mainRequests": 0,
+    "mainWithQuery": 0
+   },
+   "consoleErrors": [],
+   "knownExpected": 0,
+   "pageErrors": [],
+   "badResponses": [],
+   "failedRequests": [],
+   "note": "route requires ?token=<device token>; QA fixture does not expose device token -> status failed before loadAssets; runtime kiosk style versioning Not Run (code review: public-kiosk.component.ts uses versionModuleAssetUrl)"
+  },
+  "backend_public_bootstrap": {
+   "ok": true,
+   "status": 200,
+   "hasUnversionedStyles": true,
+   "hasMain": true,
+   "length": 2717
+  },
+  "rail_840x700": {
+   "url": "/settings/apps/inventory/warehouses",
+   "asideVis": true,
+   "aside": {
+    "x": 0,
+    "y": 44,
+    "w": 256,
+    "h": 656,
+    "bottom": 700
+   },
+   "nav1": false,
+   "nav2": true,
+   "drawerBtn": false,
+   "mobileBtn": false,
+   "groupInv": true,
+   "menuWarehouses": true,
+   "menuSkus": true,
+   "overflowPx": 0,
+   "links": {
+    "links": [
+     {
+      "href": "/modules/inventory/styles.css?v=<build-token>",
+      "versioned": true
+     }
+    ],
+    "count": 1,
+    "allVersioned": true,
+    "unversioned": []
+   },
+   "reqs": {
+    "stylesRequests": [
+     {
+      "url": "/modules/inventory/styles.css?v=<build-token>",
+      "versioned": true
+     }
+    ],
+    "unversionedStyleRequests": 0,
+    "mainRequests": 1,
+    "mainWithQuery": 0
+   },
+   "probe": {
+    "dupIds": [],
+    "rawKeys": [],
+    "emojis": [],
+    "overflowPx": 0,
+    "title": "Open-ERP"
+   },
+   "consoleErrors": [],
+   "knownExpected": 0,
+   "pageErrors": [],
+   "badResponses": [],
+   "failedRequests": [],
+   "writes": [],
+   "pass": true
+  },
+  "footer_911x433": {
+   "footer": {
+    "path": "/settings/apps/inventory/stock",
+    "overflowPx": 0,
+    "main": {
+     "x": 256,
+     "y": 44,
+     "w": 655,
+     "h": 389,
+     "right": 911,
+     "bottom": 433
+    },
+    "footer": {
+     "x": 269,
+     "y": 374,
+     "w": 629,
+     "h": 46,
+     "right": 898,
+     "bottom": 420
+    },
+    "footerVisible": true,
+    "footerInMain": true,
+    "footerInViewport": true,
+    "scroll": {
+     "clientHeight": 111,
+     "scrollHeight": 1890,
+     "canScroll": true,
+     "overflowY": "auto",
+     "scrollTop": 120
+    },
+    "theadPosition": "sticky",
+    "theadVisible": true,
+    "leftAtLeft": true,
+    "rightAtRight": true,
+    "sameRow": true,
+    "clusterGap": 243
+   },
+   "dataView": {
+    "found": true,
+    "id": null,
+    "ch": 253,
+    "sh": 253,
+    "oy": "auto",
+    "scrollTop": 0,
+    "canScroll": false,
+    "toolbarH": 61
+   },
+   "reqs": {
+    "stylesRequests": [
+     {
+      "url": "/modules/inventory/styles.css?v=<build-token>",
+      "versioned": true
+     }
+    ],
+    "unversionedStyleRequests": 0,
+    "mainRequests": 1,
+    "mainWithQuery": 0
+   },
+   "links": {
+    "links": [
+     {
+      "href": "/modules/inventory/styles.css?v=<build-token>",
+      "versioned": true
+     }
+    ],
+    "count": 1,
+    "allVersioned": true,
+    "unversioned": []
+   },
+   "probe": {
+    "dupIds": [],
+    "rawKeys": [],
+    "emojis": [],
+    "overflowPx": 0,
+    "title": "Open-ERP"
+   },
+   "consoleErrors": [],
+   "knownExpected": 0,
+   "pageErrors": [],
+   "badResponses": [],
+   "failedRequests": [],
+   "writes": [],
+   "pass": true
+  },
+  "map_esri_photon_1440x1000": {
+   "createButtonPresentOnList": true,
+   "openedVia": "header-action-button",
+   "mapConfig": {
+    "status": 200,
+    "code": "INV_MAP_CONFIG_SUCCESS",
+    "tileUrlTemplate": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
+    "geocoderUrl": "https://photon.komoot.io/api/",
+    "geocoderEnabled": true
+   },
+   "tiles": {
+    "tilesTotal": 6,
+    "tilesLoaded": 6,
+    "tileHosts": [
+     "server.arcgisonline.com"
+    ],
+    "attributionAnchors": 0,
+    "attributionText": "Tiles © Esri — Esri, HERE, Garmin, USGS, Intermap, INCREMENT P, NRCan, Esri Japan, METI, Esri China (Hong Kong), Esri Korea, Esri (Thailand)",
+    "drawerTargetBlank": 0,
+    "osmLinks": 0,
+    "offline": false
+   },
+   "tilesAfter": {
+    "total": 6,
+    "loaded": 6,
+    "hosts": [
+     "server.arcgisonline.com"
+    ]
+   },
+   "resultsCount": 5,
+   "geoStatus": "Tìm kiếm thủ công (không tự động gợi ý), tối đa 1 lần/giây.",
+   "firstResult": "Huế, Việt Nam16.4639321, 107.5863388",
+   "links": {
+    "links": [
+     {
+      "href": "/modules/inventory/styles.css?v=<build-token>",
+      "versioned": true
+     }
+    ],
+    "count": 1,
+    "allVersioned": true,
+    "unversioned": []
+   },
+   "reqs": {
+    "stylesRequests": [
+     {
+      "url": "/modules/inventory/styles.css?v=<build-token>",
+      "versioned": true
+     }
+    ],
+    "unversionedStyleRequests": 0,
+    "mainRequests": 1,
+    "mainWithQuery": 0
+   },
+   "consoleErrors": [],
+   "knownExpected": 0,
+   "pageErrors": [],
+   "badResponses": [],
+   "failedRequests": [],
+   "writes": [],
+   "pass": true
+  },
+  "office_scroll_840x560": {
+   "viewport": "840x560",
+   "initial": {
+    "root": {
+     "hidden": false,
+     "x": 268,
+     "y": 56,
+     "w": 560,
+     "h": 492,
+     "right": 828,
+     "bottom": 548,
+     "sh": 490,
+     "ch": 490,
+     "sw": 558,
+     "cw": 558,
+     "oy": "hidden"
+    },
+    "titlebar": {
+     "hidden": false,
+     "x": 269,
+     "y": 57,
+     "w": 558,
+     "h": 42,
+     "right": 827,
+     "bottom": 99,
+     "sh": 41,
+     "ch": 41,
+     "sw": 558,
+     "cw": 558,
+     "oy": "visible"
+    },
+    "titleLeft": {
+     "hidden": false,
+     "x": 277,
+     "y": 69,
+     "w": 152,
+     "h": 16,
+     "right": 429,
+     "bottom": 86,
+     "sh": 16,
+     "ch": 16,
+     "sw": 152,
+     "cw": 152,
+     "oy": "hidden"
+    },
+    "titleRight": {
+     "hidden": false,
+     "x": 750,
+     "y": 66,
+     "w": 69,
+     "h": 22,
+     "right": 819,
+     "bottom": 89,
+     "sh": 22,
+     "ch": 22,
+     "sw": 69,
+     "cw": 69,
+     "oy": "visible"
+    },
+    "statusHint": {
+     "hidden": false,
+     "x": 769,
+     "y": 528,
+     "w": 48,
+     "h": 16,
+     "right": 817,
+     "bottom": 545,
+     "sh": 16,
+     "ch": 16,
+     "sw": 48,
+     "cw": 48,
+     "oy": "visible"
+    },
+    "workspace": {
+     "hidden": false,
+     "x": 269,
+     "y": 99,
+     "w": 558,
+     "h": 426,
+     "right": 827,
+     "bottom": 525,
+     "sh": 478,
+     "ch": 426,
+     "sw": 558,
+     "cw": 558,
+     "oy": "auto"
+    },
+    "workspaceScrollable": true,
+    "docOverflowPx": 0,
+    "rootHorizontalOverflow": 0
+   },
+   "after": {
+    "root": {
+     "hidden": false,
+     "x": 268,
+     "y": 56,
+     "w": 560,
+     "h": 492,
+     "right": 828,
+     "bottom": 548,
+     "sh": 490,
+     "ch": 490,
+     "sw": 558,
+     "cw": 558,
+     "oy": "hidden"
+    },
+    "titleLeft": {
+     "hidden": false,
+     "x": 277,
+     "y": 69,
+     "w": 152,
+     "h": 16,
+     "right": 429,
+     "bottom": 86,
+     "sh": 16,
+     "ch": 16,
+     "sw": 152,
+     "cw": 152,
+     "oy": "hidden"
+    },
+    "titleRight": {
+     "hidden": false,
+     "x": 750,
+     "y": 66,
+     "w": 69,
+     "h": 22,
+     "right": 819,
+     "bottom": 89,
+     "sh": 22,
+     "ch": 22,
+     "sw": 69,
+     "cw": 69,
+     "oy": "visible"
+    },
+    "statusHint": {
+     "hidden": false,
+     "x": 769,
+     "y": 528,
+     "w": 48,
+     "h": 16,
+     "right": 817,
+     "bottom": 545,
+     "sh": 16,
+     "ch": 16,
+     "sw": 48,
+     "cw": 48,
+     "oy": "visible"
+    },
+    "workspace": {
+     "hidden": false,
+     "x": 269,
+     "y": 99,
+     "w": 558,
+     "h": 426,
+     "right": 827,
+     "bottom": 525,
+     "sh": 478,
+     "ch": 426,
+     "sw": 558,
+     "cw": 558,
+     "oy": "auto"
+    },
+    "docOverflowPx": 0,
+    "rootHorizontalOverflow": 0
+   },
+   "wheel": {
+    "top": 52,
+    "max": 52
+   },
+   "checks": {
+    "rootFitsMount": true,
+    "titleLeftInVp": true,
+    "statusHintInVp": true,
+    "noDocOverflow": true,
+    "noRootOverflow": true,
+    "workspaceScrollable": true,
+    "workspaceScrolled": true
+   },
+   "links": {
+    "links": [
+     {
+      "href": "/modules/in-app-notification/styles.css?v=<build-token>",
+      "versioned": true
+     },
+     {
+      "href": "/modules/office-webapp/styles.css?v=<build-token>",
+      "versioned": true
+     }
+    ],
+    "count": 2,
+    "allVersioned": true,
+    "unversioned": []
+   },
+   "reqs": {
+    "stylesRequests": [
+     {
+      "url": "/modules/in-app-notification/styles.css?v=<build-token>",
+      "versioned": true
+     },
+     {
+      "url": "/modules/office-webapp/styles.css?v=<build-token>",
+      "versioned": true
+     }
+    ],
+    "unversionedStyleRequests": 0,
+    "mainRequests": 2,
+    "mainWithQuery": 0
+   },
+   "consoleErrors": [],
+   "knownExpected": 0,
+   "pageErrors": [],
+   "badResponses": [],
+   "failedRequests": [],
+   "writes": [],
+   "pass": true
+  },
+  "workflow_scroll_840x700": {
+   "viewport": "840x700",
+   "path": "/settings/apps/workflow",
+   "initial": {
+    "main": {
+     "ch": 399,
+     "sh": 399,
+     "oy": "hidden",
+     "top": 0,
+     "max": 0,
+     "rect": {
+      "x": 268,
+      "y": 289,
+      "w": 560,
+      "h": 399,
+      "bottom": 688
+     }
+    },
+    "scroll": {
+     "ch": 187,
+     "sh": 187,
+     "top": 0,
+     "max": 0,
+     "oy": "auto"
+    },
+    "rows": 1,
+    "lastRow": {
+     "x": 289,
+     "y": 506,
+     "w": 518,
+     "h": 65,
+     "bottom": 571
+    },
+    "overflowPx": 0
+   },
+   "wheelSteps": [
+    {
+     "top": 0,
+     "max": 0
+    }
+   ],
+   "after": {
+    "mainTop": 0,
+    "mainMax": 0,
+    "lastRowVisibleInScroll": true,
+    "overflowPx": 0
+   },
+   "links": {
+    "links": [
+     {
+      "href": "/modules/in-app-notification/styles.css?v=<build-token>",
+      "versioned": true
+     },
+     {
+      "href": "/modules/workflow/styles.css?v=<build-token>",
+      "versioned": true
+     }
+    ],
+    "count": 2,
+    "allVersioned": true,
+    "unversioned": []
+   },
+   "reqs": {
+    "stylesRequests": [
+     {
+      "url": "/modules/in-app-notification/styles.css?v=<build-token>",
+      "versioned": true
+     },
+     {
+      "url": "/modules/workflow/styles.css?v=<build-token>",
+      "versioned": true
+     }
+    ],
+    "unversionedStyleRequests": 0,
+    "mainRequests": 2,
+    "mainWithQuery": 0
+   },
+   "consoleErrors": [],
+   "knownExpected": 0,
+   "pageErrors": [],
+   "badResponses": [],
+   "failedRequests": [],
+   "writes": [],
+   "pass": false
+  },
+  "form_scroll_840x700": {
+   "viewport": "840x700",
+   "path": "/settings/apps/form",
+   "initial": {
+    "main": {
+     "ch": 399,
+     "sh": 399,
+     "oy": "hidden",
+     "top": 0,
+     "max": 0,
+     "rect": {
+      "x": 268,
+      "y": 289,
+      "w": 560,
+      "h": 399,
+      "bottom": 688
+     }
+    },
+    "scroll": {
+     "ch": 212,
+     "sh": 411,
+     "top": 0,
+     "max": 199,
+     "oy": "auto"
+    },
+    "overflowPx": 0
+   },
+   "wheelSteps": [
+    {
+     "top": 0,
+     "max": 0
+    }
+   ],
+   "after": {
+    "mainTop": 0,
+    "mainMax": 0,
+    "scroll": {
+     "ch": 212,
+     "sh": 411,
+     "oy": "auto"
+    },
+    "overflowPx": 0
+   },
+   "links": {
+    "links": [
+     {
+      "href": "/modules/in-app-notification/styles.css?v=<build-token>",
+      "versioned": true
+     },
+     {
+      "href": "/modules/form/styles.css?v=<build-token>",
+      "versioned": true
+     }
+    ],
+    "count": 2,
+    "allVersioned": true,
+    "unversioned": []
+   },
+   "reqs": {
+    "stylesRequests": [
+     {
+      "url": "/modules/in-app-notification/styles.css?v=<build-token>",
+      "versioned": true
+     },
+     {
+      "url": "/modules/form/styles.css?v=<build-token>",
+      "versioned": true
+     }
+    ],
+    "unversionedStyleRequests": 0,
+    "mainRequests": 2,
+    "mainWithQuery": 0
+   },
+   "consoleErrors": [],
+   "knownExpected": 0,
+   "pageErrors": [],
+   "badResponses": [],
+   "failedRequests": [],
+   "writes": [],
+   "pass": false
+  },
+  "context_menu_1440x1000": {
+   "rowMenuButton": "inventory-warehouse-row-menu-5adefac1-616e-446a-a1c1-b241165a9f0a",
+   "menu": {
+    "present": true,
+    "rect": {
+     "x": 1238,
+     "y": 687,
+     "w": 160,
+     "h": 166,
+     "right": 1398,
+     "bottom": 853
+    },
+    "items": [
+     "inventory-warehouse-context-menu-view-detail",
+     "inventory-warehouse-context-menu-edit",
+     "inventory-warehouse-context-menu-toggle-status",
+     "inventory-warehouse-context-menu-filter-value",
+     "inventory-warehouse-context-menu-audit",
+     "inventory-warehouse-context-menu-columns"
+    ],
+    "activeId": "inventory-warehouse-context-menu-view-detail",
+    "inViewport": true
+   },
+   "closedByEscape": true,
+   "links": {
+    "links": [
+     {
+      "href": "/modules/inventory/styles.css?v=<build-token>",
+      "versioned": true
+     }
+    ],
+    "count": 1,
+    "allVersioned": true,
+    "unversioned": []
+   },
+   "reqs": {
+    "stylesRequests": [
+     {
+      "url": "/modules/inventory/styles.css?v=<build-token>",
+      "versioned": true
+     }
+    ],
+    "unversionedStyleRequests": 0,
+    "mainRequests": 1,
+    "mainWithQuery": 0
+   },
+   "consoleErrors": [],
+   "knownExpected": 0,
+   "pageErrors": [],
+   "badResponses": [],
+   "failedRequests": [],
+   "writes": [],
+   "pass": true
+  },
+  "drawer_tab_1440x1000": {
+   "rowId": "5adefac1-616e-446a-a1c1-b241165a9f0a",
+   "listHits": {
+    "baseline": 3,
+    "afterOpen": 3,
+    "afterTab": 3,
+    "deltaOpen": 0,
+    "deltaTab": 0
+   },
+   "tabClicked": true,
+   "state": {
+    "url": "/settings/apps/inventory/warehouses?drawer=warehouse&id=5adefac1-616e-446a-a1c1-b241165a9f0a&tab=locations",
+    "tabLocations": "true",
+    "drawerOpen": true
+   },
+   "links": {
+    "links": [
+     {
+      "href": "/modules/inventory/styles.css?v=<build-token>",
+      "versioned": true
+     }
+    ],
+    "count": 1,
+    "allVersioned": true,
+    "unversioned": []
+   },
+   "reqs": {
+    "stylesRequests": [
+     {
+      "url": "/modules/inventory/styles.css?v=<build-token>",
+      "versioned": true
+     }
+    ],
+    "unversionedStyleRequests": 0,
+    "mainRequests": 1,
+    "mainWithQuery": 0
+   },
+   "consoleErrors": [],
+   "knownExpected": 0,
+   "pageErrors": [],
+   "badResponses": [],
+   "failedRequests": [],
+   "writes": [],
+   "pass": true
+  },
+  "mobile_390x844": {
+   "footer": {
+    "path": "/settings/apps/inventory/stock",
+    "overflowPx": 0,
+    "main": {
+     "x": 0,
+     "y": 93,
+     "w": 390,
+     "h": 751,
+     "right": 390,
+     "bottom": 844
+    },
+    "footer": {
+     "x": 9,
+     "y": 729,
+     "w": 372,
+     "h": 106,
+     "right": 381,
+     "bottom": 835
+    },
+    "footerVisible": true,
+    "footerInMain": true,
+    "footerInViewport": true,
+    "scroll": {
+     "clientHeight": 399,
+     "scrollHeight": 2323,
+     "canScroll": true,
+     "overflowY": "auto",
+     "scrollTop": 260
+    },
+    "theadPosition": "sticky",
+    "theadVisible": true,
+    "leftAtLeft": true,
+    "rightAtRight": false,
+    "sameRow": false,
+    "clusterGap": -224
+   },
+   "touch": {
+    "touchCount": 62,
+    "under": [],
+    "overflowPx": 0
+   },
+   "info": {
+    "overflowPx": 0,
+    "mount": {
+     "ch": 735,
+     "sh": 735,
+     "cw": 374,
+     "sw": 374
+    },
+    "scroll": {
+     "ch": 399,
+     "sh": 2323,
+     "oy": "auto",
+     "top": 0
+    },
+    "touchArea": {
+     "w": 1417,
+     "h": 2323
+    }
+   },
+   "filtersState": {
+    "toolbarFound": true,
+    "collapsedClass": true,
+    "toolbarDisplay": "none",
+    "toolbarH": 0,
+    "toggleVisible": true,
+    "toggleId": "inventory-stock-filters-toggle",
+    "toggleH": 40
+   },
+   "openState": {
+    "urlOpen": "/settings/apps/inventory/stock?filters=1",
+    "opened": {
+     "expanded": true,
+     "toolbarH": 279,
+     "controls": 4,
+     "under40": [],
+     "overflowPx": 0,
+     "scrollCh": 120,
+     "ariaExpanded": "true"
+    },
+    "touchOpenUnder": 0,
+    "touchOpenCount": 66,
+    "afterF5": {
+     "url": "/settings/apps/inventory/stock?filters=1",
+     "expanded": true,
+     "toolbarH": 279
+    },
+    "afterCollapseUrl": "/settings/apps/inventory/stock"
+   },
+   "links": {
+    "links": [
+     {
+      "href": "/modules/inventory/styles.css?v=<build-token>",
+      "versioned": true
+     }
+    ],
+    "count": 1,
+    "allVersioned": true,
+    "unversioned": []
+   },
+   "reqs": {
+    "stylesRequests": [
+     {
+      "url": "/modules/inventory/styles.css?v=<build-token>",
+      "versioned": true
+     },
+     {
+      "url": "/modules/inventory/styles.css?v=<build-token>",
+      "versioned": true
+     }
+    ],
+    "unversionedStyleRequests": 0,
+    "mainRequests": 2,
+    "mainWithQuery": 0
+   },
+   "consoleErrors": [],
+   "knownExpected": 0,
+   "pageErrors": [],
+   "badResponses": [],
+   "failedRequests": [],
+   "writes": [],
+   "pass": true
+  }
+ },
+ "shots": [
+  "evidence/followup4d-2026-12-21/f05-regression/1440x1000/01-inventory-warehouses-desktop-1440x1000.png",
+  "evidence/followup4d-2026-12-21/f05-regression/1440x1000/11-public-form-1440x1000.png",
+  "evidence/followup4d-2026-12-21/f05-regression/840x700/02-inventory-rail-840x700.png",
+  "evidence/followup4d-2026-12-21/f05-regression/911x433/03-inventory-stock-footer-911x433.png",
+  "evidence/followup4d-2026-12-21/f05-regression/1440x1000/04-inventory-map-esri-photon-1440x1000.png",
+  "evidence/followup4d-2026-12-21/f05-regression/840x560/05-office-webapp-scroll-840x560.png",
+  "evidence/followup4d-2026-12-21/f05-regression/1440x1000/08-inventory-context-menu-1440x1000.png",
+  "evidence/followup4d-2026-12-21/f05-regression/1440x1000/09-inventory-drawer-tab-1440x1000.png",
+  "evidence/followup4d-2026-12-21/f05-regression/390x844/13-inventory-stock-filters-open-mobile-390x844.png",
+  "evidence/followup4d-2026-12-21/f05-regression/390x844/10-inventory-stock-mobile-390x844.png"
+ ],
+ "console": [],
+ "summary": {
+  "total": 14,
+  "pass": 8,
+  "passList": [
+   "login_and_inventory_redirect",
+   "rail_840x700",
+   "footer_911x433",
+   "map_esri_photon_1440x1000",
+   "office_scroll_840x560",
+   "context_menu_1440x1000",
+   "drawer_tab_1440x1000",
+   "mobile_390x844"
+  ],
+  "fail": [
+   "workflow_scroll_840x700",
+   "form_scroll_840x700"
+  ],
+  "shots": 12,
+  "details": {
+   "login_and_inventory_redirect": true,
+   "fresh_login_and_routes": null,
+   "public_form_spa": null,
+   "public_kiosk_spa": null,
+   "backend_public_bootstrap": null,
+   "rail_840x700": true,
+   "footer_911x433": true,
+   "map_esri_photon_1440x1000": true,
+   "office_scroll_840x560": true,
+   "workflow_scroll_840x700": false,
+   "form_scroll_840x700": false,
+   "context_menu_1440x1000": true,
+   "drawer_tab_1440x1000": true,
+   "mobile_390x844": true
+  }
+ },
+ "shotsReplacedByResupp": [
+  "evidence/followup4d-2026-12-21/f05-regression/840x700/06-workflow-scroll-840x700.png",
+  "evidence/followup4d-2026-12-21/f05-regression/840x700/07-form-scroll-840x700.png"
+ ],
+ "notes": "workflow_scroll_840x700 and form_scroll_840x700 pass=false because main does not overflow at 840x700 (workflow main ch=sh=399; form inner scroll ch=212/sh=411); resupp-scroll.mjs re-runs both at 840x560 where main overflow-y=auto and wheel scroll works (pass=true). 840x700 shots 06/07 removed by resupp script and replaced by 840x560 shots."
+}

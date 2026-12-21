@@ -346,6 +346,9 @@ public class CatalogImportExportService {
                           String parentIdText, String relationType) {
         Instant asOf = CatalogSupport.parseInstant(asOfText, "as_of", Instant.now());
         UUID parentId = CatalogSupport.parseUuid(parentIdText, "parent_id");
+        CatalogRelationType relation = CatalogSupport.parseEnum(
+            CatalogRelationType.class, relationType, "relation_type", null);
+        String normalizedRelation = relation == null ? null : relation.name();
         List<CatalogType> types = new ArrayList<>();
         if (all) {
             for (CatalogType type : gateway.visibleTypes(tenantId)) {
@@ -363,7 +366,8 @@ public class CatalogImportExportService {
 
         StringBuilder csv = new StringBuilder(EXPORT_HEADER);
         for (CatalogType type : types) {
-            List<CatalogItem> items = gateway.exportItems(tenantId, type.id, asOf, q, status, parentId, relationType);
+            List<CatalogItem> items = gateway.exportItems(tenantId, type.id, asOf, q, status, parentId,
+                normalizedRelation);
             Map<UUID, String> parentCodes = parentCodesByChild(tenantId, items, asOf);
             for (CatalogItem item : items) {
                 appendExportRow(csv, type.code, item, parentCodes.get(item.id));

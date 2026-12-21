@@ -14,7 +14,7 @@
       </div>
     }
 
-    <div class="grid grid-cols-2 gap-2">
+    <app-form-grid gridId="catalog-type-drawer-grid-1" columns="2">
       <app-sharp-input
         [inputId]="'catalog-type-drawer-inp-1'"
         [label]="'CATALOG_TYPE_FIELD_CODE' | translate"
@@ -58,24 +58,21 @@
         [value]="minParents()"
         (valueChange)="minParents.set($event)"
       />
-    </div>
+    </app-form-grid>
 
-    <div class="space-y-1">
-      <p class="text-[11px] font-medium">{{ 'CATALOG_TYPE_FIELD_ALLOWED_RELATIONS' | translate }}</p>
-      <div class="grid grid-cols-2 gap-1">
+    <app-form-section sectionId="catalog-type-drawer-relations-section" titleKey="CATALOG_TYPE_FIELD_ALLOWED_RELATIONS">
+      <app-form-grid gridId="catalog-type-drawer-relations-grid" columns="2">
         @for (relation of relationTypes; track relation) {
-          <label class="flex items-center gap-1.5 px-1.5 py-1 border border-default text-[11px] cursor-pointer hover:bg-surface-muted">
-            <app-sharp-toggle
-              [buttonId]="'catalog-type-drawer-tgl-' + $index + '-1'"
-              [checked]="hasRelation(relation)"
-              [ariaLabel]="('CATALOG_RELATION_' + relation) | translate"
-              (checkedChange)="toggleRelation(relation, $event)"
-            />
-            {{ ('CATALOG_RELATION_' + relation) | translate }}
-          </label>
+          <app-sharp-toggle
+            [buttonId]="'catalog-type-drawer-tgl-' + $index + '-1'"
+            [label]="('CATALOG_RELATION_' + relation) | translate"
+            [checked]="hasRelation(relation)"
+            size="touch"
+            (checkedChange)="toggleRelation(relation, $event)"
+          />
         }
-      </div>
-    </div>
+      </app-form-grid>
+    </app-form-section>
 
     <div class="space-y-2">
       <p class="text-[11px] font-medium">{{ 'CATALOG_TYPE_RELATION_HINT' | translate }}</p>
@@ -132,22 +129,31 @@
       }
     </div>
 
-    <div class="grid grid-cols-3 gap-2">
-      <label class="flex items-center gap-1.5 text-[11px]">
-        <app-sharp-toggle [buttonId]="'catalog-type-drawer-tgl-2'" [checked]="allowFreeText()" (checkedChange)="allowFreeText.set($event)" />
-        {{ 'CATALOG_TYPE_FIELD_ALLOW_FREE_TEXT' | translate }}
-      </label>
-      <label class="flex items-center gap-1.5 text-[11px]">
-        <app-sharp-toggle [buttonId]="'catalog-type-drawer-tgl-3'" [checked]="versioned()" (checkedChange)="versioned.set($event)" />
-        {{ 'CATALOG_TYPE_FIELD_VERSIONED' | translate }}
-      </label>
-      <label class="flex items-center gap-1.5 text-[11px]">
-        <app-sharp-toggle [buttonId]="'catalog-type-drawer-tgl-4'" [checked]="effectiveDated()" (checkedChange)="effectiveDated.set($event)" />
-        {{ 'CATALOG_TYPE_FIELD_EFFECTIVE_DATED' | translate }}
-      </label>
-    </div>
+    <app-form-grid gridId="catalog-type-drawer-grid-2" columns="3">
+      <app-sharp-toggle
+        buttonId="catalog-type-drawer-tgl-2"
+        [label]="'CATALOG_TYPE_FIELD_ALLOW_FREE_TEXT' | translate"
+        [checked]="allowFreeText()"
+        size="touch"
+        (checkedChange)="allowFreeText.set($event)"
+      />
+      <app-sharp-toggle
+        buttonId="catalog-type-drawer-tgl-3"
+        [label]="'CATALOG_TYPE_FIELD_VERSIONED' | translate"
+        [checked]="versioned()"
+        size="touch"
+        (checkedChange)="versioned.set($event)"
+      />
+      <app-sharp-toggle
+        buttonId="catalog-type-drawer-tgl-4"
+        [label]="'CATALOG_TYPE_FIELD_EFFECTIVE_DATED' | translate"
+        [checked]="effectiveDated()"
+        size="touch"
+        (checkedChange)="effectiveDated.set($event)"
+      />
+    </app-form-grid>
 
-    <div class="grid grid-cols-2 gap-2">
+    <app-form-grid gridId="catalog-type-drawer-grid-3" columns="2">
       <app-sharp-select
         [inputId]="'catalog-type-drawer-sel-2'"
         [label]="'CATALOG_TYPE_FIELD_STATUS' | translate"
@@ -155,7 +161,7 @@
         [value]="status()"
         (valueChange)="status.set($any($event))"
       />
-    </div>
+    </app-form-grid>
 
     <app-sharp-textarea
       [inputId]="'catalog-type-drawer-txt-1'"
@@ -167,12 +173,14 @@
     <p class="text-[10px] text-muted font-mono break-all">{{ 'CATALOG_TYPE_FIELD_ATTRIBUTES_SCHEMA_HINT' | translate }}</p>
   </div>
 
-  <div drawer-footer class="flex items-center gap-2">
+  <div drawer-footer>
+    <app-form-actions actionsId="catalog-type-drawer-actions">
     <app-sharp-button [buttonId]="'catalog-type-drawer-btn-1'" variant="secondary" size="sm" (clicked)="close.emit()">
       {{ 'COMMON_CANCEL' | translate }}
     </app-sharp-button>
     <app-sharp-button [buttonId]="'catalog-type-drawer-btn-2'" size="sm" [loading]="saving()" (clicked)="save()">
       {{ 'COMMON_SAVE' | translate }}
     </app-sharp-button>
+      </app-form-actions>
   </div>
 </app-drawer>

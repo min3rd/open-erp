@@ -12,6 +12,11 @@ import {
   SharpSelectComponent,
   SharpToggleComponent,
   TranslatePipe,
+  FilterFieldComponent,
+  FilterToolbarComponent,
+  SharpInputComponent,
+  FormActionsComponent,
+  FormGridComponent
 } from '@shared';
 import { OrgService, OrgUser } from './org.service';
 
@@ -28,6 +33,12 @@ import { OrgService, OrgUser } from './org.service';
     SharpSelectComponent,
     SharpToggleComponent,
     RequirePermissionDirective,
+
+    FilterFieldComponent,
+    FilterToolbarComponent,
+    SharpInputComponent,
+    FormActionsComponent,
+    FormGridComponent
   ],
   templateUrl: './org-branch-access.component.html',
 })
@@ -42,8 +53,18 @@ export class OrgBranchAccessComponent implements OnInit {
   readonly drawerOpen = signal(false);
   readonly editingId = signal<string | null>(null);
   readonly saving = signal(false);
+  readonly search = signal('');
 
   form = { userId: '', branchId: '', isPrimary: false, canManage: true };
+
+  readonly filteredItems = computed(() => {
+    const q = this.search().trim().toLowerCase();
+    if (!q) return this.items();
+    return this.items().filter((item) =>
+      [this.userName(item), item.user_id, item.branch_code ?? '', item.branch_id ?? '']
+        .some((value) => value.toLowerCase().includes(q))
+    );
+  });
 
   readonly userOptions = computed<SelectOption[]>(() => this.users().map((item) => ({
     value: item.user_id,

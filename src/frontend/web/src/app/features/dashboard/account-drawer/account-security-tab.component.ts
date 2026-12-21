@@ -17,6 +17,10 @@ import {
   ButtonType,
   TwoFactorStatus,
   apiMessage,
+
+  FormActionsComponent,
+  FormGridComponent,
+  SharpToggleComponent
 } from '@shared';
 
 @Component({
@@ -31,6 +35,10 @@ import {
     SharpButtonComponent,
     SharpInputComponent,
     BadgeComponent
+  ,
+    FormActionsComponent,
+    FormGridComponent,
+    SharpToggleComponent
   ],
   templateUrl: './account-security-tab.component.html'
 })

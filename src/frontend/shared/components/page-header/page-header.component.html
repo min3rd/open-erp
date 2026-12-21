@@ -1,0 +1,35 @@
+<header
+  [attr.id]="hostId() || null"
+  class="flex min-w-0 shrink-0 flex-wrap items-start justify-between gap-2 border-b border-default bg-surface px-2 py-1.5 sm:px-3"
+>
+  <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+    <div class="flex min-w-0 items-center gap-1">
+      <h1
+        [attr.id]="titleId()"
+        [attr.aria-describedby]="titleDescribedBy()"
+        class="min-w-0 truncate text-sm font-semibold uppercase tracking-wider leading-5 text-ink"
+      >
+        {{ resolvedTitle() }}
+      </h1>
+      @if (showInfo()) {
+        <app-info-tooltip
+          [infoId]="infoTooltipId()"
+          [tooltipKey]="infoTooltipKey()"
+          [tooltipParams]="infoTooltipParams()"
+        />
+      }
+    </div>
+    @if (showSubtitle()) {
+      <p
+        [attr.id]="subtitleId() || null"
+        class="truncate text-[11px] leading-4 text-muted"
+        [attr.title]="resolvedSubtitle()"
+      >
+        {{ resolvedSubtitle() }}
+      </p>
+    }
+  </div>
+  <div class="flex shrink-0 flex-wrap items-center gap-1 [&_button]:min-h-10 sm:[&_button]:min-h-0 sm:[&_button]:h-8">
+    <ng-content select="[page-header-actions]"></ng-content>
+  </div>
+</header>

@@ -1,0 +1,143 @@
+{
+ "at": "2026-12-21T11:29:28.131Z",
+ "regexSource": "/(redis|postgres(ql)?|\\bdb\\b|database|cơ sở dữ liệu|\\bsql\\b|backup|bản sao lưu|snapshot|restore|khôi phục|migration|migrat|\\bp[0-3]\\b|backlog|cache|\\bqueue\\b|outbox|grpc|kafka|minio|vault|clamav|\\bregistry\\b|\\brls\\b|tenant_id|endpoint|\\brest\\b|\\bapi\\b|\\/api\\/|\\/settings\\/|\\burl\\b|\\bhttp\\b|status code|\\bjson\\b|\\bxml\\b|ooxml|\\bvml\\b|styles\\.xml|document\\.xml|notesslide|customxml|webvideopr|wpg:wgp|wps:wsp|\\bentity\\b|named query|schema|\\bhash\\b|sha-?256|immutable|uuid|guid|permission key|plugin|core proxy|webhook|\\btoken\\b|\\bcomponent\\b|\\bstate\\b|\\bscroll\\b|\\bdom\\b|\\bcss\\b|tailwind|viewport|header[^.]{0,24}footer cố định|định danh kỹ thuật|kiểm thử|\\be2e\\b|\\btest\\b|\\bqa\\b|\\bseed\\b|mã kỹ thuật)/iu",
+ "files": 166,
+ "keys": 625722,
+ "hits": [],
+ "hitKeys": 0,
+ "removedKeyResidual": [
+  {
+   "file": "src/frontend/web/public/i18n-inventory/en.json",
+   "key": "inventory.field.invalid_uuid",
+   "value": "Invalid checker."
+  },
+  {
+   "file": "src/frontend/web/public/i18n-inventory/en.json",
+   "key": "inventory.policy.storage_hint",
+   "value": "Policy applies to all warehouse operations of the company."
+  },
+  {
+   "file": "src/frontend/web/public/i18n-inventory/en.json",
+   "key": "inventory.warehouse.field.immutable_hint",
+   "value": "Warehouse type and location mode cannot be changed after creation."
+  },
+  {
+   "file": "src/frontend/web/public/i18n-inventory/vi.json",
+   "key": "inventory.field.invalid_uuid",
+   "value": "Người kiểm tra không hợp lệ."
+  },
+  {
+   "file": "src/frontend/web/public/i18n-inventory/vi.json",
+   "key": "inventory.policy.storage_hint",
+   "value": "Chính sách áp dụng cho toàn bộ hoạt động kho của doanh nghiệp."
+  },
+  {
+   "file": "src/frontend/web/public/i18n-inventory/vi.json",
+   "key": "inventory.warehouse.field.immutable_hint",
+   "value": "Loại kho và cách quản lý vị trí không thể thay đổi sau khi tạo."
+  },
+  {
+   "file": "plugins/inventory/web/src/i18n/en.json",
+   "key": "inventory.field.invalid_uuid",
+   "value": "Invalid checker."
+  },
+  {
+   "file": "plugins/inventory/web/src/i18n/en.json",
+   "key": "inventory.policy.storage_hint",
+   "value": "Policy applies to all warehouse operations of the company."
+  },
+  {
+   "file": "plugins/inventory/web/src/i18n/en.json",
+   "key": "inventory.warehouse.field.immutable_hint",
+   "value": "Warehouse type and location mode cannot be changed after creation."
+  },
+  {
+   "file": "plugins/inventory/web/src/i18n/vi.json",
+   "key": "inventory.field.invalid_uuid",
+   "value": "Người kiểm tra không hợp lệ."
+  },
+  {
+   "file": "plugins/inventory/web/src/i18n/vi.json",
+   "key": "inventory.policy.storage_hint",
+   "value": "Chính sách áp dụng cho toàn bộ hoạt động kho của doanh nghiệp."
+  },
+  {
+   "file": "plugins/inventory/web/src/i18n/vi.json",
+   "key": "inventory.warehouse.field.immutable_hint",
+   "value": "Loại kho và cách quản lý vị trí không thể thay đổi sau khi tạo."
+  },
+  {
+   "file": "plugins/inventory/src/main/resources/META-INF/resources/i18n/en.json",
+   "key": "inventory.field.invalid_uuid",
+   "value": "Invalid checker."
+  },
+  {
+   "file": "plugins/inventory/src/main/resources/META-INF/resources/i18n/en.json",
+   "key": "inventory.policy.storage_hint",
+   "value": "Policy applies to all warehouse operations of the company."
+  },
+  {
+   "file": "plugins/inventory/src/main/resources/META-INF/resources/i18n/en.json",
+   "key": "inventory.warehouse.field.immutable_hint",
+   "value": "Warehouse type and location mode cannot be changed after creation."
+  },
+  {
+   "file": "plugins/inventory/src/main/resources/META-INF/resources/i18n/vi.json",
+   "key": "inventory.field.invalid_uuid",
+   "value": "Người kiểm tra không hợp lệ."
+  },
+  {
+   "file": "plugins/inventory/src/main/resources/META-INF/resources/i18n/vi.json",
+   "key": "inventory.policy.storage_hint",
+   "value": "Chính sách áp dụng cho toàn bộ hoạt động kho của doanh nghiệp."
+  },
+  {
+   "file": "plugins/inventory/src/main/resources/META-INF/resources/i18n/vi.json",
+   "key": "inventory.warehouse.field.immutable_hint",
+   "value": "Loại kho và cách quản lý vị trí không thể thay đổi sau khi tạo."
+  }
+ ],
+ "groups": {
+  "src/frontend/web": 15,
+  "src/frontend/mobile": 13,
+  "plugins/attendance/src": 13,
+  "plugins/catalog/src": 13,
+  "plugins/document-template/web": 2,
+  "plugins/employee/src": 13,
+  "plugins/form/web": 13,
+  "plugins/form/src": 13,
+  "plugins/in-app-notification/src": 13,
+  "plugins/inventory/web": 2,
+  "plugins/inventory/src": 2,
+  "plugins/office-webapp/web": 2,
+  "plugins/office-webapp/src": 13,
+  "plugins/organization/src": 13,
+  "plugins/workflow/web": 13,
+  "plugins/workflow/src": 13
+ },
+ "served": {
+  "targets": 35,
+  "ok": 35,
+  "keys": 158306,
+  "hits": []
+ },
+ "dirs": [
+  "src/frontend/web/public/i18n",
+  "src/frontend/web/public/i18n-inventory",
+  "src/frontend/mobile/public/i18n",
+  "plugins/attendance/src/main/resources/META-INF/resources/i18n",
+  "plugins/catalog/src/main/resources/META-INF/resources/i18n",
+  "plugins/document-template/web/src/i18n",
+  "plugins/employee/src/main/resources/META-INF/resources/i18n",
+  "plugins/form/web/src/i18n",
+  "plugins/form/src/main/resources/META-INF/resources/i18n",
+  "plugins/in-app-notification/src/main/resources/META-INF/resources/i18n",
+  "plugins/inventory/web/src/i18n",
+  "plugins/inventory/src/main/resources/META-INF/resources/i18n",
+  "plugins/office-webapp/web/src/i18n",
+  "plugins/office-webapp/src/main/resources/META-INF/resources/i18n",
+  "plugins/organization/src/main/resources/META-INF/resources/i18n",
+  "plugins/workflow/web/src/i18n",
+  "plugins/workflow/src/main/resources/META-INF/resources/i18n"
+ ]
+}

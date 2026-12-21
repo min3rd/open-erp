@@ -12,12 +12,16 @@ import {
   I18nService,
   SharpButtonComponent,
   TranslatePipe,
+
+  FormActionsComponent
 } from '@shared';
 import {
   AuditEventDto,
   InventoryApiService,
 } from '../core/inventory-api.service';
 import { InventoryListStateService } from '../core/inventory-list-state.service';
+import { InventoryWorkingContextService } from '../core/inventory-working-context.service';
+import { InventoryContextBarComponent } from '../components/inventory-context-bar.component';
 import { InventoryPermissionService } from '../core/inventory-permission.service';
 import { InventoryErrorMapper } from '../core/inventory-error.mapper';
 import { InventoryToastService } from '../core/inventory-toast.service';
@@ -69,6 +73,9 @@ function safeDate(value: string | undefined): string {
     InventoryDataViewComponent,
     InventoryAuditJsonComponent,
     InventoryToastStackComponent,
+    InventoryContextBarComponent,
+
+    FormActionsComponent
   ],
   providers: [InventoryListStateService],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -82,6 +89,7 @@ export class InventoryAuditScreenComponent {
   private toast = inject(InventoryToastService);
   private perms = inject(InventoryPermissionService);
   readonly state = inject(InventoryListStateService);
+  readonly ctx = inject(InventoryWorkingContextService);
 
   readonly config: InventoryScreenConfig = INVENTORY_SCREEN_CONFIGS['audit'];
 
@@ -95,6 +103,16 @@ export class InventoryAuditScreenComponent {
   private lastKey = '';
 
   readonly forbidden = computed(() => !this.perms.has('inventory:audit:read'));
+  readonly canReadWarehouse = computed(() => this.perms.has('inventory:warehouse:read'));
+  readonly contextValueText = computed(() => {
+    const warehouse = this.ctx.effectiveWarehouse();
+    return warehouse
+      ? `${warehouse.code} - ${warehouse.name}`
+      : this.i18n.t('inventory.context.warehouse.all');
+  });
+  readonly showForgetWarehouse = computed(
+    () => this.ctx.hasStoredWarehouse() || Boolean(this.state.params()['warehouse']),
+  );
 
   readonly entityType = computed(() => {
     const raw = this.state.params()['entity_type'] ?? '';
@@ -152,6 +170,8 @@ export class InventoryAuditScreenComponent {
   );
 
   readonly detailOpen = computed(() => this.state.get('drawer') === 'detail');
+  /** Mobile filter disclosure is route-backed (`?filters=1`) so F5/Back keep the panel open. */
+  readonly filtersOpen = computed(() => this.state.get('filters') === '1');
   readonly detailId = computed(() => (this.detailOpen() ? this.state.get('id') : ''));
   readonly detailEvent = computed<AuditEventDto | null>(() => {
     const id = this.detailId();
@@ -198,6 +218,16 @@ export class InventoryAuditScreenComponent {
 
   constructor() {
     this.state.bind('inventory-audit');
+    this.ctx.ensureWarehouses();
+    effect(() => {
+      this.ctx.resolveScreen({
+        screenKey: 'audit',
+        urlCode: (this.state.params()['warehouse'] ?? '').trim(),
+        usesWarehouseFilter: false,
+        hydrateUrl: false,
+        onHydrate: () => undefined,
+      });
+    });
     effect(() => {
       const key = this.queryKey();
       if (this.forbidden()) {
@@ -307,6 +337,20 @@ export class InventoryAuditScreenComponent {
     );
   }
 
+  onContextWarehouseChange(code: string): void {
+    if (code) {
+      this.ctx.selectWarehouse(code);
+    } else {
+      this.ctx.selectAll();
+    }
+    this.state.patch({ warehouse: code || null, warehouse_id: null });
+  }
+
+  onForgetWarehouse(): void {
+    this.ctx.forgetWarehouse();
+    this.state.patch({ warehouse: null, warehouse_id: null });
+  }
+
   /* ------------------------------ filters/table ------------------------------ */
 
   onFilterChange(change: InventoryFilterChange): void {
@@ -318,6 +362,10 @@ export class InventoryAuditScreenComponent {
       value = safeDate(value);
     }
     this.state.patch({ [change.key]: value || null, page: null });
+  }
+
+  toggleFilters(): void {
+    this.state.patch({ filters: this.filtersOpen() ? null : '1' });
   }
 
   onSortChange(event: { field: string; direction: 'asc' | 'desc' }): void {

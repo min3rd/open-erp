@@ -1,0 +1,186 @@
+{
+ "at": "2026-12-21T15:55:21.602Z",
+ "git": {
+  "branch": "feat/sprint-13-rework4-inventory",
+  "head": "bbd537719d81b50a68de4eb83bb8dd563f85c012",
+  "statusLines": 464
+ },
+ "containers": [
+  "openerp-web|Up 5 minutes (healthy)",
+  "openerp-backend|Up About an hour (healthy)",
+  "openerp-postgres-primary|Up 2 hours (healthy)",
+  "openerp-redis|Up 2 hours (healthy)"
+ ],
+ "health": {
+  "healthz": {
+   "status": 200,
+   "bodyHead": "ok\n"
+  },
+  "ready": {
+   "status": 200,
+   "bodyHead": "{\n    \"status\": \"UP\",\n    \"checks\": [\n        {\n            \"name\": \"Database co"
+  }
+ },
+ "served": {
+  "indexMd5": "d901572470c90ed68f10cf0c4e6d9f5e",
+  "indexBytes": 13497,
+  "tokenMetaPresent": true,
+  "tokenLength": 16,
+  "indexCacheControl": "no-cache"
+ },
+ "modules": {
+  "attendance": {
+   "mainServedMd5": "7c6f7616495e92cd0b8a42f02cd1e498",
+   "mainLocalMd5": "7c6f7616495e92cd0b8a42f02cd1e498",
+   "mainMatch": true,
+   "bytes": 659648
+  },
+  "catalog": {
+   "mainServedMd5": "18ba4f183066461cadcba9fc38ee656b",
+   "mainLocalMd5": "18ba4f183066461cadcba9fc38ee656b",
+   "mainMatch": true,
+   "bytes": 475115
+  },
+  "document-template": {
+   "mainServedMd5": "b8dd105db3d1051e12cd28ae523440ab",
+   "mainLocalMd5": "b8dd105db3d1051e12cd28ae523440ab",
+   "mainMatch": true,
+   "bytes": 689968
+  },
+  "employee": {
+   "mainServedMd5": "e08e3128a973ddf4377b1f68c286b075",
+   "mainLocalMd5": "e08e3128a973ddf4377b1f68c286b075",
+   "mainMatch": true,
+   "bytes": 409118
+  },
+  "form": {
+   "mainServedMd5": "c298523c5394aded2594461ae96c7013",
+   "mainLocalMd5": "c298523c5394aded2594461ae96c7013",
+   "mainMatch": true,
+   "bytes": 555635
+  },
+  "in-app-notification": {
+   "mainServedMd5": "fbbd3bf126a2e820f580f9ae3071ddf5",
+   "mainLocalMd5": "fbbd3bf126a2e820f580f9ae3071ddf5",
+   "mainMatch": true,
+   "bytes": 292537
+  },
+  "inventory": {
+   "mainServedMd5": "33a98c5ea85500bf3395d68a4f76dfd6",
+   "mainLocalMd5": "33a98c5ea85500bf3395d68a4f76dfd6",
+   "mainMatch": true,
+   "bytes": 1192765
+  },
+  "office-webapp": {
+   "mainServedMd5": "08af4a1ece159934dd21004f6e73bf6f",
+   "mainLocalMd5": "08af4a1ece159934dd21004f6e73bf6f",
+   "mainMatch": true,
+   "bytes": 2912125
+  },
+  "org-structure": {
+   "mainServedMd5": "d31bc4b9a68464acb1b95e8865b13f1d",
+   "mainLocalMd5": "d31bc4b9a68464acb1b95e8865b13f1d",
+   "mainMatch": true,
+   "bytes": 368103
+  },
+  "workflow": {
+   "mainServedMd5": "5c1fdda5da97f8625fe97942a434df03",
+   "mainLocalMd5": "5c1fdda5da97f8625fe97942a434df03",
+   "mainMatch": true,
+   "bytes": 384596
+  }
+ },
+ "token": {
+  "metaMatchesRecompute": true,
+  "recomputedMasked": "<recomputed>",
+  "tokenMasked": "<build-token>"
+ },
+ "cacheHeaders": {
+  "index": {
+   "url": "/index.html",
+   "status": 200,
+   "cacheControl": "no-cache",
+   "ccCount": 1,
+   "etag": true,
+   "lastModified": true,
+   "bodyMd5": "d901572470c90ed68f10cf0c4e6d9f5e"
+  },
+  "spaDeepLink": {
+   "url": "/settings/apps/form",
+   "status": 200,
+   "cacheControl": "no-cache",
+   "ccCount": 1,
+   "etag": true,
+   "lastModified": true,
+   "bodyMd5": "d901572470c90ed68f10cf0c4e6d9f5e"
+  },
+  "moduleMainForm": {
+   "url": "/modules/form/main.js",
+   "status": 200,
+   "cacheControl": "no-cache",
+   "ccCount": 1,
+   "etag": true,
+   "lastModified": true,
+   "bodyMd5": "c298523c5394aded2594461ae96c7013"
+  },
+  "moduleStylesForm": {
+   "url": "/modules/form/styles.css",
+   "status": 200,
+   "cacheControl": "no-cache",
+   "ccCount": 1,
+   "etag": true,
+   "lastModified": true,
+   "bodyMd5": "86f9e67bffe7747f34348a3d6d07f3ad"
+  },
+  "moduleStylesFormVersioned": {
+   "url": "/modules/form/styles.css?v=<build-token>",
+   "status": 200,
+   "cacheControl": "no-cache",
+   "ccCount": 1,
+   "etag": true,
+   "lastModified": true,
+   "bodyMd5": "86f9e67bffe7747f34348a3d6d07f3ad"
+  },
+  "moduleI18n": {
+   "url": "/modules/form/i18n/vi.json",
+   "status": 200,
+   "cacheControl": "no-cache",
+   "ccCount": 1,
+   "etag": true,
+   "lastModified": true,
+   "bodyMd5": "0032c63ff3d17639f61fddbe0ac6a1dd"
+  },
+  "nonexistentModule": {
+   "url": "/modules/nonexistent/styles.css",
+   "status": 404,
+   "cacheControl": "no-cache",
+   "ccCount": 1,
+   "etag": false,
+   "lastModified": false,
+   "bodyMd5": "f88c0a335d0b341a3e1bc8164169f934"
+  }
+ },
+ "logins": {
+  "admin": {
+   "status": 200,
+   "code": "AUTH_LOGIN_SUCCESS"
+  },
+  "V1": {
+   "status": 200,
+   "code": "AUTH_LOGIN_SUCCESS"
+  },
+  "V2": {
+   "status": 200,
+   "code": "AUTH_LOGIN_SUCCESS"
+  }
+ },
+ "summary": {
+  "allContainersHealthy": true,
+  "healthOk": true,
+  "indexMd5": "d901572470c90ed68f10cf0c4e6d9f5e",
+  "formMainMd5": "c298523c5394aded2594461ae96c7013",
+  "moduleMainMatch": 10,
+  "tokenMatches": true,
+  "loginsOk": true
+ }
+}

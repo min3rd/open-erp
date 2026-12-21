@@ -87,6 +87,9 @@ public class EmployeeDocumentEntity {
     @Column(name = "updated_at", nullable = true)
     public Instant updatedAt;
 
+    @Column(name = "created_at", nullable = true)
+    public Instant createdAt;
+
     public EmployeeDocumentEntity() {
     }
 
@@ -108,6 +111,11 @@ public class EmployeeDocumentEntity {
                 entity.fields.put(field, row.get(field));
             }
         }
+        Object rawCreated = row.get("created_at");
+        if (rawCreated != null) {
+            entity.createdAt = rawCreated instanceof Instant instant ? instant
+                    : Instant.parse(String.valueOf(rawCreated));
+        }
         return entity;
     }
 
@@ -121,11 +129,12 @@ public class EmployeeDocumentEntity {
                 row.put(field, fields.get(field));
             }
         }
+        row.put("created_at", createdAt);
         return row;
     }
 
     @Transient
     public final Map<String, Object> fields = new LinkedHashMap<>();
 
-    public static final List<String> ALLOWED_FIELDS = List.of("tenant_id", "employee_id", "document_type", "version", "storage_key", "file_name", "mime_type", "size_bytes", "checksum", "scan_status", "uploaded_by", "upload_source", "retention_until", "status", "updated_at");
+    public static final List<String> ALLOWED_FIELDS = List.of("tenant_id", "employee_id", "document_type", "version", "storage_key", "file_name", "mime_type", "size_bytes", "checksum", "scan_status", "uploaded_by", "upload_source", "retention_until", "status", "updated_at", "created_at");
 }

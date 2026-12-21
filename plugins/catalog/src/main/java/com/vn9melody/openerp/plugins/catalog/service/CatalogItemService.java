@@ -7,6 +7,7 @@ import com.vn9melody.openerp.plugins.catalog.api.CatalogStatus;
 import com.vn9melody.openerp.plugins.catalog.api.PlatformAction;
 import com.vn9melody.openerp.plugin.sdk.api.ResponseKey;
 import com.vn9melody.openerp.plugins.catalog.api.CatalogErrorCode;
+import com.vn9melody.openerp.plugins.catalog.api.CatalogRelationType;
 import com.vn9melody.openerp.plugins.catalog.api.CatalogSupport;
 import com.vn9melody.openerp.plugins.catalog.dto.CatalogItemDtos.ItemCreateRequest;
 import com.vn9melody.openerp.plugins.catalog.dto.CatalogItemDtos.ItemParentResponse;
@@ -67,10 +68,12 @@ public class CatalogItemService {
         CatalogType type = guard.requireTypeAccess(tenantId, typeCode, CatalogPermissionGuard.Access.READ);
         Instant asOf = CatalogSupport.parseInstant(asOfText, "as_of", Instant.now());
         UUID parentId = CatalogSupport.parseUuid(parentIdText, "parent_id");
+        CatalogRelationType relation = CatalogSupport.parseEnum(
+            CatalogRelationType.class, relationType, "relation_type", null);
         int resolvedPage = CatalogSupport.page(page);
         int resolvedSize = CatalogSupport.size(size);
         CatalogGateway.Page<CatalogItem> result = gateway.adminPage(tenantId, type.id, asOf, q, status,
-                parentId, relationType, resolvedPage, resolvedSize, sort, direction);
+                parentId, relation == null ? null : relation.name(), resolvedPage, resolvedSize, sort, direction);
 
         Set<String> codes = new LinkedHashSet<>();
         for (CatalogItem item : result.items()) {

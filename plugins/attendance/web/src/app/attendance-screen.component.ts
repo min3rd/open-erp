@@ -37,6 +37,22 @@ import {
   TranslatePipe,
   formatDate,
   formatDateTime,
+  TableComponent,
+  PageHeaderComponent,
+  SelectOption,
+  FilterFieldComponent,
+  FilterToolbarComponent,
+  FormActionsComponent,
+  FormGridComponent,
+  SharpInputComponent,
+  SharpSelectComponent,
+  SharpTextareaComponent,
+  SharpToggleComponent,
+  emitModuleRouteChange,
+  isSafeWorkingToken,
+  isValidWorkingContextId,
+  readWorkingContextSection,
+  writeWorkingContextSection
 } from '@shared';
 import {
   AttendanceLog,
@@ -80,11 +96,27 @@ interface PluginContext {
   language?: string;
   permissions?: string[];
   platform?: string;
+  tenant?: { id?: string; name?: string } | null;
   user?: { id: string; name: string; email: string } | null;
   userId?: string;
   notify?: (message: string) => void;
   navigate?: (path: string) => void;
 }
+
+/** DES-UI-S13-005 §5.2 — attendance working-context memory (safe fields only). */
+interface AttendanceMemoryState {
+  tab?: string;
+  myPeriodYear?: number;
+  myPeriodMonth?: number;
+  adminTimesheetYear?: string;
+  adminTimesheetStatus?: string;
+}
+
+const ATTENDANCE_MEMORY_TABS: readonly string[] = [
+  'self', 'requests', 'my-timesheet', 'team', 'approvals',
+  'admin-timesheets', 'admin-shifts', 'admin-records', 'admin-logs',
+  'admin-leave', 'admin-reports', 'admin-workflows', 'admin-kiosk', 'admin-activity',
+];
 
 export type AttendanceTab =
   | 'self'
@@ -126,6 +158,18 @@ type MobileTab = 'm-punch' | 'm-schedule' | 'm-requests' | 'm-approvals' | 'm-co
     MonthFieldComponent,
     TableColumnsComponent,
     TableSortHeaderDirective,
+
+    TableComponent
+  ,
+    PageHeaderComponent,
+    FilterFieldComponent,
+    FilterToolbarComponent,
+    FormActionsComponent,
+    FormGridComponent,
+    SharpInputComponent,
+    SharpSelectComponent,
+    SharpTextareaComponent,
+    SharpToggleComponent
   ],
   templateUrl: './attendance-screen.component.html',
 })
@@ -140,9 +184,142 @@ export class AttendanceScreenComponent implements OnInit {
   private lastEmittedRoute = '';
   private hostRoute = '';
   private readonly routeReady = signal<boolean>(false);
+  private pendingHistory: 'push' | 'replace' = 'push';
+  private readonly routeMyPeriodYear = signal<number | null>(null);
+  private readonly routeMyPeriodMonth = signal<number | null>(null);
+  private readonly routeMyPeriodPresent = signal<boolean>(false);
+  private readonly myPeriodUrlActive = signal<boolean>(false);
   readonly Math = Math;
 
-  @Input() context: PluginContext | null = null;
+  // Shared select options for filter toolbars and forms (DES-UI-S13-004)
+  readonly myPeriodSelectOptions = computed<SelectOption[]>(() =>
+    this.myTimesheetPeriods().map((period) => ({
+      value: period.id,
+      label: `${period.period_month}/${period.period_year}`,
+    })),
+  );
+  readonly requestTypeFilterOptions = computed<SelectOption[]>(() => [
+    { value: 'ALL', label: this.i18n.t('attendance.approvals.filter_type_all') },
+    ...this.requestTypesList().map((type) => ({ value: type.code, label: `${type.name} (${type.code})` })),
+  ]);
+  readonly requestStatusFilterOptions = computed<SelectOption[]>(() => [
+    { value: 'ALL', label: this.i18n.t('attendance.approvals.filter_type_all') },
+    { value: 'PENDING', label: this.i18n.t('attendance.request.status.pending') },
+    { value: 'APPROVED', label: this.i18n.t('attendance.request.status.approved') },
+    { value: 'REJECTED', label: this.i18n.t('attendance.request.status.rejected') },
+    { value: 'CANCELLED', label: this.i18n.t('attendance.request.status.cancelled') },
+  ]);
+  readonly timesheetDepartmentFilterOptions = computed<SelectOption[]>(() => [
+    { value: 'ALL', label: this.i18n.t('attendance.report.all_departments') },
+    ...this.timesheetDepartmentOptions().map((department) => ({ value: department, label: department })),
+  ]);
+  readonly timesheetYearFilterOptions = computed<SelectOption[]>(() => [
+    { value: 'ALL', label: this.i18n.t('attendance.report.all_years') },
+    ...this.timesheetYearOptions().map((year) => ({ value: year, label: year })),
+  ]);
+  readonly timesheetStatusFilterOptions = computed<SelectOption[]>(() => [
+    { value: 'ALL', label: this.i18n.t('attendance.approvals.filter_type_all') },
+    { value: 'OPEN', label: this.i18n.t('attendance.timesheet.status_open') },
+    { value: 'LOCKED', label: this.i18n.t('attendance.timesheet.status_locked') },
+  ]);
+  readonly kioskAdminStatusFilterOptions = computed<SelectOption[]>(() => [
+    { value: 'ALL', label: this.i18n.t('attendance.approvals.filter_type_all') },
+    { value: 'ONLINE', label: this.i18n.t('attendance.kiosk.device_online') },
+    { value: 'OFFLINE', label: this.i18n.t('attendance.kiosk.device_offline') },
+  ]);
+  readonly teamDepartmentFilterOptions = computed<SelectOption[]>(() => [
+    { value: 'ALL', label: this.i18n.t('attendance.report.all_departments') },
+    ...this.teamDepartments().map((department) => ({ value: department, label: department })),
+  ]);
+  readonly logSourceFilterOptions = computed<SelectOption[]>(() => [
+    { value: 'ALL', label: this.i18n.t('attendance.approvals.filter_type_all') },
+    { value: 'WEB', label: 'WEB' },
+    { value: 'MOBILE', label: 'MOBILE' },
+    { value: 'KIOSK', label: 'KIOSK' },
+    { value: 'BIOMETRIC', label: 'BIOMETRIC' },
+    { value: 'IMPORT', label: 'IMPORT' },
+  ]);
+  readonly workflowStatusFilterOptions = computed<SelectOption[]>(() => [
+    { value: 'ALL', label: this.i18n.t('attendance.approvals.filter_type_all') },
+    { value: 'ACTIVE', label: this.i18n.t('PLUGIN_STATUS_ACTIVE') },
+    { value: 'INACTIVE', label: this.i18n.t('PLUGIN_STATUS_INACTIVE') },
+  ]);
+  readonly shiftStatusFilterOptions = computed<SelectOption[]>(() => [
+    { value: 'ALL', label: this.i18n.t('attendance.approvals.filter_type_all') },
+    { value: 'ACTIVE', label: this.i18n.t('PLUGIN_STATUS_ACTIVE') },
+    { value: 'INACTIVE', label: this.i18n.t('PLUGIN_STATUS_INACTIVE') },
+  ]);
+  readonly auditActionFilterOptions = computed<SelectOption[]>(() => [
+    { value: 'ALL', label: this.i18n.t('attendance.approvals.filter_type_all') },
+    ...this.auditActionOptions().map((action) => ({ value: action, label: action })),
+  ]);
+  readonly auditEntityFilterOptions = computed<SelectOption[]>(() => [
+    { value: 'ALL', label: this.i18n.t('attendance.approvals.filter_type_all') },
+    ...this.auditEntityOptions().map((entity) => ({ value: entity, label: entity })),
+  ]);
+  readonly leaveTypeFilterOptions = computed<SelectOption[]>(() => [
+    { value: 'ALL', label: this.i18n.t('attendance.approvals.filter_type_all') },
+    ...this.leaveTypesList().map((type) => ({ value: type.id, label: type.name })),
+  ]);
+  readonly leaveTypeStatusFilterOptions = computed<SelectOption[]>(() => [
+    { value: 'ALL', label: this.i18n.t('attendance.approvals.filter_type_all') },
+    { value: 'ACTIVE', label: this.i18n.t('PLUGIN_STATUS_ACTIVE') },
+    { value: 'INACTIVE', label: this.i18n.t('PLUGIN_STATUS_INACTIVE') },
+  ]);
+  readonly leaveEntryFilterOptions = computed<SelectOption[]>(() => [
+    { value: 'ALL', label: this.i18n.t('attendance.approvals.filter_type_all') },
+    { value: 'GRANT', label: this.i18n.t('attendance.leave.entry.GRANT') },
+    { value: 'USAGE', label: this.i18n.t('attendance.leave.entry.USAGE') },
+    { value: 'USAGE_REVERSAL', label: this.i18n.t('attendance.leave.entry.USAGE_REVERSAL') },
+    { value: 'ADJUSTMENT', label: this.i18n.t('attendance.leave.entry.ADJUSTMENT') },
+    { value: 'EXPIRY', label: this.i18n.t('attendance.leave.entry.EXPIRY') },
+  ]);
+  readonly reportDepartmentFilterOptions = computed<SelectOption[]>(() => [
+    { value: 'ALL', label: this.i18n.t('attendance.report.all_departments') },
+    ...this.reportDepartments().map((department) => ({ value: department, label: department })),
+  ]);
+  readonly drawerRequestTypeOptions = computed<SelectOption[]>(() =>
+    this.requestTypesList().map((type) => ({ value: type.code, label: `${type.name} (${type.code})` })),
+  );
+  readonly drawerGrantEmployeeOptions = computed<SelectOption[]>(() =>
+    this.employeesList().map((emp) => ({ value: emp.employee_id, label: `${emp.employee_code} - ${emp.full_name}` })),
+  );
+  readonly drawerGrantLeaveTypeOptions = computed<SelectOption[]>(() =>
+    this.leaveTypesList().map((type) => ({ value: type.id, label: `${type.code} - ${type.name}` })),
+  );
+  readonly drawerBulkShiftOptions = computed<SelectOption[]>(() =>
+    this.shiftsList().map((shift) => ({ value: shift.id, label: `${shift.code} - ${shift.name}` })),
+  );
+  readonly drawerBulkBranchOptions = computed<SelectOption[]>(() => [
+    { value: 'ALL', label: this.i18n.t('attendance.report.all_branches') },
+    ...this.bulkBranches().map((branch) => ({ value: branch, label: branch })),
+  ]);
+  readonly drawerBulkDepartmentOptions = computed<SelectOption[]>(() => [
+    { value: 'ALL', label: this.i18n.t('attendance.report.all_departments') },
+    ...this.bulkDepartments().map((department) => ({ value: department, label: department })),
+  ]);
+  readonly drawerTimesheetMonthOptions = computed<SelectOption[]>(() =>
+    this.monthOptions.map((month) => ({ value: String(month), label: String(month) })),
+  );
+  readonly drawerKioskBranchOptions = computed<SelectOption[]>(() =>
+    this.kioskBranchOptions().map((branch) => ({ value: branch.id, label: branch.name })),
+  );
+
+  private contextValue: PluginContext | null = null;
+  /** Host context; re-hydrates the root tab once session identity is available. */
+  @Input()
+  set context(value: PluginContext | null) {
+    this.contextValue = value ?? null;
+    if (this.rootMemoryPending && !this.userSelectedTab && this.attendanceIdentity()) {
+      this.rootMemoryPending = false;
+      this.handleRoute(this.hostRoute || '');
+    }
+  }
+  get context(): PluginContext | null {
+    return this.contextValue;
+  }
+  private userSelectedTab = false;
+  private rootMemoryPending = false;
   @Input() isStandaloneKiosk: boolean = false;
   @Input() set publicToken(value: string | undefined) {
     const token = (value ?? '').trim();
@@ -167,17 +344,17 @@ export class AttendanceScreenComponent implements OnInit {
     }
   }
   @Input() set initialRoute(value: string) {
-    if (value) {
+    if (value !== undefined && value !== null) {
       this.handleRoute(value);
     }
   }
 
   /** Host contract: module web components receive their sub-route via the `route` property. */
   @Input() set route(value: string) {
-    if (value) {
-      this.hostRoute = value;
-      this.handleRoute(value);
-    }
+    const next = value ?? '';
+    this.hostRoute = next;
+    this.userSelectedTab = false;
+    this.handleRoute(next);
   }
 
   readonly toastMessage = signal<string | null>(null);
@@ -408,22 +585,34 @@ export class AttendanceScreenComponent implements OnInit {
     });
 
     effect(() => {
-      if (!this.routeReady() || this.isStandaloneKioskMode()) {
+      if (!this.routeReady() || this.isStandaloneKioskMode() || this.activeTab() === 'kiosk') {
         return;
       }
       const route = this.buildRoute();
-      if (route === this.lastEmittedRoute || typeof CustomEvent === 'undefined') {
+      if (route === this.lastEmittedRoute) {
+        this.pendingHistory = 'push';
         return;
       }
       this.lastEmittedRoute = route;
-      this.hostElement.nativeElement.dispatchEvent(
-        new CustomEvent('op:route-change', { detail: { path: route }, bubbles: true })
-      );
+      const history = this.pendingHistory;
+      this.pendingHistory = 'push';
+      emitModuleRouteChange(this.hostElement.nativeElement, {
+        moduleKey: 'attendance',
+        path: route,
+        source: 'web-component',
+        history,
+      });
     });
   }
 
   selectTab(tab: AttendanceTab): void {
+    this.userSelectedTab = true;
+    this.rootMemoryPending = false;
     this.activeTab.set(tab);
+    this.pendingHistory = 'push';
+    if (tab !== 'kiosk' && !this.isStandaloneKioskMode() && ATTENDANCE_MEMORY_TABS.includes(tab)) {
+      this.writeAttendanceMemory({ tab });
+    }
     this.applyDrawer(null);
     if (tab === 'requests') {
       this.loadMyRequests();
@@ -1868,8 +2057,88 @@ export class AttendanceScreenComponent implements OnInit {
     }
   }
 
+  // ------------------------- working-context memory -------------------------
+
+  private attendanceIdentity(): { scope: 'attendance'; tenantId: string; userId: string } | null {
+    const tenantId = this.context?.tenant?.id;
+    const userId = this.context?.user?.id ?? this.context?.userId;
+    if (!isValidWorkingContextId(tenantId) || !isValidWorkingContextId(userId)) {
+      return null;
+    }
+    return { scope: 'attendance', tenantId, userId };
+  }
+
+  private sanitizeAttendanceMemory(raw: unknown): AttendanceMemoryState | null {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+      return null;
+    }
+    const record = raw as Record<string, unknown>;
+    const result: AttendanceMemoryState = {};
+    const tab = record['tab'];
+    if (typeof tab === 'string' && tab !== 'kiosk' && ATTENDANCE_MEMORY_TABS.includes(tab)) {
+      result.tab = tab;
+    }
+    const year = record['myPeriodYear'];
+    const month = record['myPeriodMonth'];
+    if (typeof year === 'number' && Number.isInteger(year) && year >= 2000 && year <= 2100) {
+      result.myPeriodYear = year;
+    }
+    if (typeof month === 'number' && Number.isInteger(month) && month >= 1 && month <= 12) {
+      result.myPeriodMonth = month;
+    }
+    const adminYear = record['adminTimesheetYear'];
+    if (typeof adminYear === 'string') {
+      const validYear = adminYear === 'ALL'
+        || (/^[0-9]{4}$/.test(adminYear) && Number(adminYear) >= 2000 && Number(adminYear) <= 2100);
+      if (validYear) {
+        result.adminTimesheetYear = adminYear;
+      }
+    }
+    const adminStatus = record['adminTimesheetStatus'];
+    if (typeof adminStatus === 'string' && (adminStatus === 'ALL' || /^[A-Z0-9_]{1,32}$/.test(adminStatus))) {
+      result.adminTimesheetStatus = adminStatus;
+    }
+    return result;
+  }
+
+  private readAttendanceMemory(): AttendanceMemoryState {
+    if (this.isStandaloneKioskMode()) {
+      return {};
+    }
+    const identity = this.attendanceIdentity();
+    if (!identity) {
+      return {};
+    }
+    return readWorkingContextSection(identity, 'state', (raw) => this.sanitizeAttendanceMemory(raw)) ?? {};
+  }
+
+  private updateAttendanceMemory(mutator: (state: AttendanceMemoryState) => AttendanceMemoryState): void {
+    if (this.isStandaloneKioskMode() || this.activeTab() === 'kiosk') {
+      return;
+    }
+    const identity = this.attendanceIdentity();
+    if (!identity) {
+      return;
+    }
+    const current = this.readAttendanceMemory();
+    const next = this.sanitizeAttendanceMemory(mutator({ ...current })) ?? {};
+    writeWorkingContextSection(identity, 'state', next, (raw) => this.sanitizeAttendanceMemory(raw));
+  }
+
+  private writeAttendanceMemory(patch: Partial<AttendanceMemoryState>): void {
+    this.updateAttendanceMemory((state) => ({ ...state, ...patch }));
+  }
+
+  private clearAttendanceMemoryField(field: keyof AttendanceMemoryState): void {
+    this.updateAttendanceMemory((state) => {
+      delete state[field];
+      return state;
+    });
+  }
+
   private handleRoute(route: string): void {
     const [path, query] = route.split('?');
+    const pathValue = path || '';
     const params = new URLSearchParams(query || '');
     const branch = params.get('branch');
     if (branch) {
@@ -1877,60 +2146,91 @@ export class AttendanceScreenComponent implements OnInit {
     }
 
     const tabParam = params.get('tab') as AttendanceTab | null;
-    if (tabParam && this.allScreenTabs.some((item) => item.key === tabParam)) {
-      this.activeTab.set(tabParam);
-      if (tabParam === 'kiosk') {
-        this.isStandaloneKioskMode.set(true);
-      }
-    } else if (path.includes('kiosk')) {
-      this.isStandaloneKioskMode.set(true);
-      this.activeTab.set('kiosk');
-    } else if (path.includes('/admin/timesheets')) {
-      this.activeTab.set('admin-timesheets');
-    } else if (path.includes('/admin/shifts')) {
-      this.activeTab.set('admin-shifts');
-    } else if (path.includes('/admin/records')) {
-      this.activeTab.set('admin-records');
-    } else if (path.includes('/admin/leave')) {
-      this.activeTab.set('admin-leave');
-    } else if (path.includes('/admin/reports')) {
-      this.activeTab.set('admin-reports');
-    } else if (path.includes('/admin/workflows')) {
-      this.activeTab.set('admin-workflows');
-    } else if (path.includes('/admin/kiosk')) {
-      this.activeTab.set('admin-kiosk');
-    } else if (path.includes('/admin/activity')) {
-      this.activeTab.set('admin-activity');
-    } else if (path.includes('/admin/logs')) {
-      this.activeTab.set('admin-logs');
-    } else if (path.includes('/requests')) {
-      this.activeTab.set('requests');
+    const validTabParam = tabParam && this.allScreenTabs.some((item) => item.key === tabParam)
+      ? tabParam
+      : null;
+    const pathIsKiosk = pathValue.endsWith('/kiosk') && !pathValue.endsWith('/admin/kiosk');
+    let declaredTab: AttendanceTab | null = null;
+    if (validTabParam) {
+      declaredTab = validTabParam;
+    } else if (pathIsKiosk) {
+      declaredTab = 'kiosk';
+    } else if (pathValue.includes('/admin/timesheets')) {
+      declaredTab = 'admin-timesheets';
+    } else if (pathValue.includes('/admin/shifts')) {
+      declaredTab = 'admin-shifts';
+    } else if (pathValue.includes('/admin/records')) {
+      declaredTab = 'admin-records';
+    } else if (pathValue.includes('/admin/leave')) {
+      declaredTab = 'admin-leave';
+    } else if (pathValue.includes('/admin/reports')) {
+      declaredTab = 'admin-reports';
+    } else if (pathValue.includes('/admin/workflows')) {
+      declaredTab = 'admin-workflows';
+    } else if (pathValue.includes('/admin/kiosk')) {
+      declaredTab = 'admin-kiosk';
+    } else if (pathValue.includes('/admin/activity')) {
+      declaredTab = 'admin-activity';
+    } else if (pathValue.includes('/admin/logs')) {
+      declaredTab = 'admin-logs';
+    } else if (pathValue.includes('/requests')) {
+      declaredTab = 'requests';
       this.activeMobileTab.set('m-requests');
-    } else if (path.includes('/my-timesheet')) {
-      this.activeTab.set('my-timesheet');
-    } else if (path.includes('/approvals')) {
-      this.activeTab.set('approvals');
+    } else if (pathValue.includes('/my-timesheet')) {
+      declaredTab = 'my-timesheet';
+    } else if (pathValue.includes('/approvals')) {
+      declaredTab = 'approvals';
       this.activeMobileTab.set('m-approvals');
-    } else if (path.includes('/team')) {
-      this.activeTab.set('team');
-    } else if (path !== '' && path !== '/') {
-      this.activeTab.set('self');
+    } else if (pathValue.includes('/team')) {
+      declaredTab = 'team';
+    } else if (pathValue !== '' && pathValue !== '/') {
+      declaredTab = 'self';
       this.activeMobileTab.set('m-punch');
+    }
+
+    const kioskRoute = declaredTab === 'kiosk' || pathIsKiosk;
+    this.rootMemoryPending = !kioskRoute && declaredTab === null && !this.attendanceIdentity();
+    if (kioskRoute) {
+      // R-F87-14: kiosk surfaces never read/write/apply the working context.
+      this.activeTab.set('kiosk');
+      this.isStandaloneKioskMode.set(true);
+      this.pendingHistory = 'push';
+    } else {
+      // Reset the kiosk flag before reading/writing the working context so a
+      // navigation from kiosk back to a normal tab re-enables memory cleanly.
+      this.isStandaloneKioskMode.set(false);
+      if (declaredTab) {
+        this.activeTab.set(declaredTab);
+        this.pendingHistory = this.routeReady() ? 'push' : 'replace';
+      } else {
+        const memory = this.readAttendanceMemory();
+        const visible = new Set(this.screenTabs().map((item) => item.key));
+        const remembered = memory.tab as AttendanceTab | undefined;
+        if (remembered && remembered !== 'kiosk' && visible.has(remembered)) {
+          this.activeTab.set(remembered);
+          this.pendingHistory = 'replace';
+        }
+      }
+      if (!pathValue.endsWith('/admin/kiosk')) {
+        this.isStandaloneKioskMode.set(false);
+      }
+      if (this.activeTab() !== 'kiosk' && !pathIsKiosk) {
+        this.isStandaloneKioskMode.set(false);
+      }
+      if (pathValue.endsWith('/admin/kiosk')) {
+        this.isStandaloneKioskMode.set(false);
+      }
+      if (declaredTab && declaredTab !== 'kiosk') {
+        const validForRole = this.screenTabs().some((item) => item.key === declaredTab);
+        if (validForRole) {
+          this.writeAttendanceMemory({ tab: declaredTab });
+        }
+      }
     }
 
     const mtab = params.get('mtab') as MobileTab | null;
     if (mtab) {
       this.activeMobileTab.set(mtab);
-    }
-
-    if (path.endsWith('/kiosk') && !path.endsWith('/admin/kiosk')) {
-      this.isStandaloneKioskMode.set(true);
-    }
-    if (this.activeTab() !== 'kiosk' && !path.endsWith('/kiosk')) {
-      this.isStandaloneKioskMode.set(false);
-    }
-    if (path.endsWith('/admin/kiosk')) {
-      this.isStandaloneKioskMode.set(false);
     }
 
     this.applyDrawer(params.get('drawer'));
@@ -1947,9 +2247,82 @@ export class AttendanceScreenComponent implements OnInit {
     if (params.get('le')) this.leaveEntryFilter.set(params.get('le') as string);
     if (params.get('lq') !== null) this.leaveSearch.set(params.get('lq') as string);
 
+    // My timesheet period (`mpy`/`mpm`): URL-first, memory fallback on load.
+    const mpyRaw = params.get('mpy');
+    const mpmRaw = params.get('mpm');
+    const mpy = Number(mpyRaw);
+    const mpm = Number(mpmRaw);
+    if (
+      mpyRaw !== null && mpmRaw !== null
+      && Number.isInteger(mpy) && mpy >= 2000 && mpy <= 2100
+      && Number.isInteger(mpm) && mpm >= 1 && mpm <= 12
+    ) {
+      this.routeMyPeriodYear.set(mpy);
+      this.routeMyPeriodMonth.set(mpm);
+      this.routeMyPeriodPresent.set(true);
+      if (this.activeTab() === 'my-timesheet' && !kioskRoute) {
+        this.myPeriodUrlActive.set(true);
+      }
+    } else {
+      this.routeMyPeriodYear.set(null);
+      this.routeMyPeriodMonth.set(null);
+      this.routeMyPeriodPresent.set(false);
+      if (this.activeTab() === 'my-timesheet') {
+        this.myPeriodUrlActive.set(false);
+      }
+    }
+
     if (this.activeTab() === 'admin-timesheets') {
-      if (params.get('ty')) this.timesheetYearFilter.set(params.get('ty') as string);
-      if (params.get('ts')) this.timesheetStatusFilter.set(params.get('ts') as string);
+      const tyRaw = params.has('ty') ? params.get('ty') : null;
+      const tsRaw = params.has('ts') ? params.get('ts') : null;
+      const memory = this.readAttendanceMemory();
+      let hydrateAdmin = false;
+      if (tyRaw !== null) {
+        const validYear = tyRaw === 'ALL'
+          || (/^[0-9]{4}$/.test(tyRaw) && Number(tyRaw) >= 2000 && Number(tyRaw) <= 2100);
+        if (validYear) {
+          this.timesheetYearFilter.set(tyRaw);
+          this.writeAttendanceMemory({ adminTimesheetYear: tyRaw });
+        } else {
+          this.timesheetYearFilter.set('ALL');
+          this.clearAttendanceMemoryField('adminTimesheetYear');
+        }
+      } else {
+        const memYear = memory.adminTimesheetYear;
+        if (memYear && (memYear === 'ALL' || /^[0-9]{4}$/.test(memYear))) {
+          this.timesheetYearFilter.set(memYear);
+          if (memYear !== 'ALL') {
+            hydrateAdmin = true;
+          }
+        } else {
+          this.timesheetYearFilter.set('ALL');
+        }
+      }
+      if (tsRaw !== null) {
+        const validStatus = tsRaw === 'ALL'
+          || (isSafeWorkingToken(tsRaw, 32) && /^[A-Z0-9_]+$/.test(tsRaw));
+        if (validStatus) {
+          this.timesheetStatusFilter.set(tsRaw);
+          this.writeAttendanceMemory({ adminTimesheetStatus: tsRaw });
+        } else {
+          this.timesheetStatusFilter.set('ALL');
+          this.clearAttendanceMemoryField('adminTimesheetStatus');
+        }
+      } else {
+        const memStatus = memory.adminTimesheetStatus;
+        if (memStatus && (memStatus === 'ALL'
+          || (isSafeWorkingToken(memStatus, 32) && /^[A-Z0-9_]+$/.test(memStatus)))) {
+          this.timesheetStatusFilter.set(memStatus);
+          if (memStatus !== 'ALL') {
+            hydrateAdmin = true;
+          }
+        } else {
+          this.timesheetStatusFilter.set('ALL');
+        }
+      }
+      if (hydrateAdmin) {
+        this.pendingHistory = 'replace';
+      }
       if (params.get('tq') !== null) this.timesheetSearch.set(params.get('tq') as string);
     }
     if (this.activeTab() === 'requests') {
@@ -2050,6 +2423,13 @@ export class AttendanceScreenComponent implements OnInit {
       params.set('id', id);
     }
 
+    if (tab === 'my-timesheet') {
+      const period = this.selectedMyPeriod();
+      if (period && this.myPeriodUrlActive()) {
+        params.set('mpy', String(period.period_year));
+        params.set('mpm', String(period.period_month));
+      }
+    }
     if (tab === 'admin-timesheets') {
       params.set('sub', this.timesheetView());
       if (this.timesheetYearFilter() !== 'ALL') params.set('ty', this.timesheetYearFilter());
@@ -2425,8 +2805,40 @@ export class AttendanceScreenComponent implements OnInit {
           return;
         }
         const current = this.selectedMyPeriod();
-        const match = current ? periods.find((item) => item.id === current.id) : null;
-        this.selectMyPeriod(match || periods[0]);
+        let chosen: MyTimesheet | undefined;
+        let memoryApplied = false;
+        const urlYear = this.routeMyPeriodYear();
+        const urlMonth = this.routeMyPeriodMonth();
+        if (this.routeMyPeriodPresent() && urlYear !== null && urlMonth !== null) {
+          chosen = periods.find(
+            (item) => Number(item.period_year) === urlYear && Number(item.period_month) === urlMonth,
+          );
+        }
+        if (!chosen && !this.routeMyPeriodPresent()) {
+          const memory = this.readAttendanceMemory();
+          if (
+            typeof memory.myPeriodYear === 'number'
+            && typeof memory.myPeriodMonth === 'number'
+          ) {
+            chosen = periods.find(
+              (item) => Number(item.period_year) === memory.myPeriodYear
+                && Number(item.period_month) === memory.myPeriodMonth,
+            );
+            if (chosen) {
+              memoryApplied = true;
+            }
+          }
+        }
+        if (!chosen) {
+          chosen = (current ? periods.find((item) => item.id === current.id) : undefined) ?? periods[0];
+        }
+        if (memoryApplied) {
+          this.myPeriodUrlActive.set(true);
+          this.pendingHistory = 'replace';
+        } else if (!this.isStandaloneKioskMode()) {
+          this.myPeriodUrlActive.set(this.routeMyPeriodPresent());
+        }
+        this.selectMyPeriod(chosen);
         this.applyPendingSelection();
       },
       error: () => {
@@ -2439,6 +2851,12 @@ export class AttendanceScreenComponent implements OnInit {
 
   selectMyPeriod(period: MyTimesheet): void {
     this.selectedMyPeriod.set(period);
+    if (!this.isStandaloneKioskMode()) {
+      this.writeAttendanceMemory({
+        myPeriodYear: Number(period.period_year),
+        myPeriodMonth: Number(period.period_month),
+      });
+    }
     const from = this.periodBoundary(period, false);
     const to = this.periodBoundary(period, true);
     this.busy.set(true);
@@ -2452,8 +2870,24 @@ export class AttendanceScreenComponent implements OnInit {
   onMyPeriodChange(id: string): void {
     const period = this.myTimesheetPeriods().find((item) => item.id === id);
     if (period) {
+      this.myPeriodUrlActive.set(true);
+      this.pendingHistory = 'push';
       this.selectMyPeriod(period);
     }
+  }
+
+  onTimesheetYearFilterChange(value: string): void {
+    this.timesheetYearFilter.set(value);
+    this.timesheetsPage.set(0);
+    this.pendingHistory = 'push';
+    this.writeAttendanceMemory({ adminTimesheetYear: value });
+  }
+
+  onTimesheetStatusFilterChange(value: string): void {
+    this.timesheetStatusFilter.set(value);
+    this.timesheetsPage.set(0);
+    this.pendingHistory = 'push';
+    this.writeAttendanceMemory({ adminTimesheetStatus: value });
   }
 
   private periodBoundary(period: MyTimesheet, end: boolean): string {

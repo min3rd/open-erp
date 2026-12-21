@@ -14,30 +14,27 @@
         <p id="inventory-period-close-consequence" class="text-[11px] text-muted">
           {{ 'inventory.period.close.consequence' | translate }}
         </p>
-        <div class="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-          <div>
-            <app-month-field
-              inputId="inventory-period-input-month"
-              [value]="month()"
-              [placeholder]="'mm/yyyy'"
-              [ariaLabel]="'inventory.period.field.period_month' | translate"
-              [error]="fieldError('period_month')"
-              errorId="inventory-period-input-month-error"
-              (valueChange)="month.set($event)"
-            />
-          </div>
-          <div>
-            <app-date-field
-              inputId="inventory-period-input-closed-until"
-              [value]="closedUntil()"
-              [ariaLabel]="'inventory.period.field.closed_until' | translate"
-              [error]="fieldError('closed_until')"
-              errorId="inventory-period-input-closed-until-error"
-              (valueChange)="closedUntil.set($event)"
-            />
-            <p class="text-[11px] text-muted">{{ 'inventory.period.field.closed_until_hint' | translate }}</p>
-          </div>
-        </div>
+        <app-form-grid gridId="inventory-period-create-grid" columns="2">
+          <app-month-field
+            inputId="inventory-period-input-month"
+            [label]="'inventory.period.field.period_month' | translate"
+            [value]="month()"
+            [placeholder]="'mm/yyyy'"
+            [required]="true"
+            [error]="fieldError('period_month')"
+            errorId="inventory-period-input-month-error"
+            (valueChange)="month.set($event)"
+          />
+          <app-date-field
+            inputId="inventory-period-input-closed-until"
+            [label]="'inventory.period.field.closed_until' | translate"
+            [value]="closedUntil()"
+            [hint]="'inventory.period.field.closed_until_hint' | translate"
+            [error]="fieldError('closed_until')"
+            errorId="inventory-period-input-closed-until-error"
+            (valueChange)="closedUntil.set($event)"
+          />
+        </app-form-grid>
       </div>
 
       @if (confirmMode() === 'close') {
@@ -78,42 +75,33 @@
       </div>
 
       @if (unlockFormOpen() && !isUnlocked()) {
-        <div id="inventory-period-unlock-form" class="space-y-1.5 border border-default p-1.5">
-          <div class="text-[11px] font-semibold uppercase tracking-wider text-muted">
-            {{ 'inventory.period.unlock.title' | translate }}
-          </div>
-          <app-sharp-textarea
-            inputId="inventory-period-input-unlock-reason"
-            [placeholder]="'inventory.period.field.unlock_reason_placeholder' | translate"
-            [value]="unlockReason()"
-            [required]="true"
-            [error]="fieldError('reason')"
-            errorId="inventory-period-input-unlock-reason-error"
-            (valueChange)="unlockReason.set($event)"
-          />
-          <div>
-            <input
-              id="inventory-period-input-checker-user-id"
-              type="text"
-              autocomplete="off"
-              autocapitalize="off"
-              spellcheck="false"
-              [value]="checkerUserId()"
-              [attr.placeholder]="'inventory.period.field.checker_user_id' | translate"
-              [attr.aria-label]="'inventory.period.field.checker_user_id' | translate"
-              [attr.aria-invalid]="fieldError('checker_user_id') ? 'true' : null"
-              [attr.aria-describedby]="fieldError('checker_user_id') ? 'inventory-period-input-checker-user-id-error' : null"
-              (input)="checkerUserId.set($any($event.target).value)"
-              class="h-8 w-full rounded-none border border-default bg-surface px-1.5 py-1 font-mono text-xs text-ink"
+        <app-form-section sectionId="inventory-period-unlock-form" titleKey="inventory.period.unlock.title" class="border border-default p-1.5">
+          <app-form-grid gridId="inventory-period-unlock-grid" columns="1">
+            <app-sharp-textarea
+              inputId="inventory-period-input-unlock-reason"
+              [label]="'inventory.period.unlock.reason' | translate"
+              [placeholder]="'inventory.period.field.unlock_reason_placeholder' | translate"
+              [value]="unlockReason()"
+              [required]="true"
+              [error]="fieldError('reason')"
+              errorId="inventory-period-input-unlock-reason-error"
+              (valueChange)="unlockReason.set($event)"
             />
-            <label for="inventory-period-input-checker-user-id" class="block text-[11px] font-medium text-muted">
-              {{ 'inventory.period.field.checker_user_id' | translate }}
-            </label>
-            <p id="inventory-period-input-checker-user-id-error" role="alert" class="h-[18px] overflow-hidden truncate text-[11px] leading-[18px] text-danger">{{ fieldError('checker_user_id') }}</p>
-            <p class="text-[11px] text-muted">{{ 'inventory.period.unlock.checker_fallback_hint' | translate }}</p>
-            <p class="text-[11px] text-muted">{{ 'inventory.period.unlock.checker_sod_note' | translate }}</p>
-          </div>
-        </div>
+            <app-sharp-input
+              inputId="inventory-period-input-checker-user-id"
+              type="text"
+              [label]="'inventory.period.field.checker_user_id' | translate"
+              [hint]="'inventory.period.unlock.checker_fallback_hint' | translate"
+              [value]="checkerUserId()"
+              [required]="true"
+              [error]="fieldError('checker_user_id')"
+              errorId="inventory-period-input-checker-user-id-error"
+              infoTooltipKey="inventory.period.unlock.sod_hint"
+              infoTooltipId="inventory-period-checker-sod-info"
+              (valueChange)="checkerUserId.set($event)"
+            />
+          </app-form-grid>
+        </app-form-section>
       }
 
       @if (confirmMode() === 'unlock') {
@@ -140,67 +128,69 @@
     }
   </div>
 
-  <div drawer-footer class="flex items-center gap-2">
-    @if (mode() === 'create') {
-      @if (confirmMode() !== 'close') {
-        <app-sharp-button
-          buttonId="inventory-period-btn-close"
-          size="sm"
-          shape="sharp"
-          variant="primary"
-          [disabled]="!canManage() || busy()"
-          [title]="!canManage() ? ('COMMON_PERMISSION_REQUIRED' | translate) : ''"
-          (clicked)="openCloseConfirm()"
-        >
-          {{ 'inventory.action.close' | translate }}
-        </app-sharp-button>
-      }
-    } @else {
-      @if (!isUnlocked()) {
-        <app-sharp-button
-          buttonId="inventory-period-btn-unlock"
-          size="sm"
-          shape="sharp"
-          variant="outline"
-          [disabled]="!canManage() || busy()"
-          [title]="!canManage() ? ('COMMON_PERMISSION_REQUIRED' | translate) : ''"
-          (clicked)="toggleUnlockForm()"
-        >
-          {{ 'inventory.action.unlock' | translate }}
-        </app-sharp-button>
-        @if (unlockFormOpen() && confirmMode() !== 'unlock') {
+  <div drawer-footer>
+    <app-form-actions actionsId="inventory-period-drawer-actions">
+      <app-sharp-button
+        buttonId="inventory-period-drawer-close"
+        size="sm"
+        shape="sharp"
+        variant="outline"
+        (clicked)="requestClose()"
+      >
+        {{ 'COMMON_CLOSE' | translate }}
+      </app-sharp-button>
+      @if (mode() === 'create') {
+        @if (confirmMode() !== 'close') {
           <app-sharp-button
-            buttonId="inventory-period-btn-submit-unlock"
+            buttonId="inventory-period-btn-close"
             size="sm"
             shape="sharp"
             variant="primary"
             [disabled]="!canManage() || busy()"
-            (clicked)="openUnlockConfirm()"
+            [title]="!canManage() ? ('COMMON_PERMISSION_REQUIRED' | translate) : ''"
+            (clicked)="openCloseConfirm()"
           >
-            {{ 'COMMON_CONFIRM' | translate }}
+            {{ 'inventory.action.close' | translate }}
           </app-sharp-button>
         }
       } @else {
-        <app-sharp-button
-          buttonId="inventory-period-btn-unlock"
-          size="sm"
-          shape="sharp"
-          variant="outline"
-          [disabled]="true"
-          [title]="'inventory.period.unlock.disabled_unlocked' | translate"
-        >
-          {{ 'inventory.action.unlock' | translate }}
-        </app-sharp-button>
+        @if (!isUnlocked()) {
+          <app-sharp-button
+            buttonId="inventory-period-btn-unlock"
+            size="sm"
+            shape="sharp"
+            variant="outline"
+            [disabled]="!canManage() || busy()"
+            [title]="!canManage() ? ('COMMON_PERMISSION_REQUIRED' | translate) : ''"
+            (clicked)="toggleUnlockForm()"
+          >
+            {{ 'inventory.action.unlock' | translate }}
+          </app-sharp-button>
+          @if (unlockFormOpen() && confirmMode() !== 'unlock') {
+            <app-sharp-button
+              buttonId="inventory-period-btn-submit-unlock"
+              size="sm"
+              shape="sharp"
+              variant="primary"
+              [disabled]="!canManage() || busy()"
+              (clicked)="openUnlockConfirm()"
+            >
+              {{ 'COMMON_CONFIRM' | translate }}
+            </app-sharp-button>
+          }
+        } @else {
+          <app-sharp-button
+            buttonId="inventory-period-btn-unlock"
+            size="sm"
+            shape="sharp"
+            variant="outline"
+            [disabled]="true"
+            [title]="'inventory.period.unlock.disabled_unlocked' | translate"
+          >
+            {{ 'inventory.action.unlock' | translate }}
+          </app-sharp-button>
+        }
       }
-    }
-    <app-sharp-button
-      buttonId="inventory-period-drawer-close"
-      size="sm"
-      shape="sharp"
-      variant="outline"
-      (clicked)="requestClose()"
-    >
-      {{ 'COMMON_CLOSE' | translate }}
-    </app-sharp-button>
+    </app-form-actions>
   </div>
 </app-drawer>

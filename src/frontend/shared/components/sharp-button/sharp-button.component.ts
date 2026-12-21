@@ -14,6 +14,8 @@ export class SharpButtonComponent {
   buttonId = input<string>('');
   /** TASK-684: translated accessible name for icon-only buttons; empty by default. */
   ariaLabel = input<string>('');
+  /** Optional stable QA hook forwarded to the single native `<button>`. */
+  dataTestId = input<string>('');
   /** Optional translated tooltip forwarded to the native button (e.g. disabled reason). */
   title = input<string>('');
   /** ARIA disclosure state forwarded to the native `<button>`. */

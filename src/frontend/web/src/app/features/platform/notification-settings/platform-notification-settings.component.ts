@@ -9,6 +9,10 @@ import {
   SharpSelectComponent,
   SharpToggleComponent,
   TranslatePipe,
+
+  FormActionsComponent,
+  FormGridComponent,
+  PageHeaderComponent
 } from '@shared';
 
 interface NotificationSettings {
@@ -30,6 +34,10 @@ interface NotificationSettings {
     SharpToggleComponent,
     SharpSelectComponent,
     SharpButtonComponent,
+
+    FormActionsComponent,
+    FormGridComponent,
+    PageHeaderComponent
   ],
   templateUrl: './platform-notification-settings.component.html',
 })

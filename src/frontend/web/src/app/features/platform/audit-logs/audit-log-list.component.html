@@ -1,55 +1,95 @@
 <div class="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden">
-  <div class="flex flex-wrap items-center justify-between gap-2">
-    <h1 class="text-sm font-bold uppercase tracking-wider">{{ 'PLATFORM_AUDIT_TRAIL' | translate }}</h1>
-  </div>
+  <app-page-header
+    hostId="platform-audit-log-list-header"
+    titleId="platform-audit-log-list-title"
+    titleKey="PLATFORM_AUDIT_TRAIL"
+  />
 
-  <div class="rounded-container border border-default bg-surface p-2 grid grid-cols-2 md:grid-cols-4 xl:grid-cols-7 gap-2 items-end">
-    <app-sharp-select
-      [inputId]="'platform-audit-logs-audit-log-list-sel-1'"
-      [label]="'PLATFORM_AUDIT_SCOPE' | translate"
-      [options]="scopeOptions"
-      [value]="scopeFilter()"
-      (valueChange)="onScopeChange($event)"
-    />
-    <app-sharp-select
-      [inputId]="'platform-audit-logs-audit-log-list-sel-2'"
-      [label]="'PLATFORM_AUDIT_RESULT' | translate"
-      [options]="resultOptions"
-      [value]="resultFilter()"
-      (valueChange)="onResultChange($event)"
-    />
-    <app-sharp-input
-      [inputId]="'platform-audit-logs-audit-log-list-inp-1'"
-      [label]="'PLATFORM_AUDIT_COL_ACTION' | translate"
-      [value]="actionFilter()"
-      (valueChange)="actionFilter.set($event)"
-    />
-    <app-sharp-input
-      [inputId]="'platform-audit-logs-audit-log-list-inp-2'"
-      type="date"
-      [label]="'PLATFORM_AUDIT_FILTER_FROM' | translate"
-      [value]="fromDate()"
-      (valueChange)="fromDate.set($event)"
-    />
-    <app-sharp-input
-      [inputId]="'platform-audit-logs-audit-log-list-inp-3'"
-      type="date"
-      [label]="'PLATFORM_AUDIT_FILTER_TO' | translate"
-      [value]="toDate()"
-      (valueChange)="toDate.set($event)"
-    />
-    <app-sharp-input
-      [inputId]="'platform-audit-logs-audit-log-list-inp-4'"
-      [label]="'COMMON_SEARCH' | translate"
-      [value]="keyword()"
-      (valueChange)="keyword.set($event)"
-      (keyup.enter)="applyFilters()"
-    />
-    <div class="flex gap-1">
-      <app-sharp-button [buttonId]="'platform-audit-logs-audit-log-list-btn-1'" (clicked)="applyFilters()">{{ 'COMMON_APPLY' | translate }}</app-sharp-button>
-      <app-sharp-button [buttonId]="'platform-audit-logs-audit-log-list-btn-2'" variant="secondary" (clicked)="resetFilters()">{{ 'COMMON_RESET' | translate }}</app-sharp-button>
-    </div>
-  </div>
+  <app-filter-toolbar hostId="platform-audit-log-list-filters">
+    <app-filter-field
+      fieldId="platform-audit-log-list-filter-scope-field"
+      labelKey="PLATFORM_AUDIT_SCOPE"
+      labelId="platform-audit-log-list-filter-scope-label"
+      forId="platform-audit-logs-audit-log-list-sel-1"
+    >
+      <app-sharp-select
+        [inputId]="'platform-audit-logs-audit-log-list-sel-1'"
+        [options]="scopeOptions"
+        [value]="scopeFilter()"
+        [reserveErrorSpace]="false"
+        (valueChange)="onScopeChange($event)"
+      />
+    </app-filter-field>
+    <app-filter-field
+      fieldId="platform-audit-log-list-filter-result-field"
+      labelKey="PLATFORM_AUDIT_RESULT"
+      labelId="platform-audit-log-list-filter-result-label"
+      forId="platform-audit-logs-audit-log-list-sel-2"
+    >
+      <app-sharp-select
+        [inputId]="'platform-audit-logs-audit-log-list-sel-2'"
+        [options]="resultOptions"
+        [value]="resultFilter()"
+        [reserveErrorSpace]="false"
+        (valueChange)="onResultChange($event)"
+      />
+    </app-filter-field>
+    <app-filter-field
+      fieldId="platform-audit-log-list-filter-action-field"
+      labelKey="PLATFORM_AUDIT_COL_ACTION"
+      labelId="platform-audit-log-list-filter-action-label"
+      forId="platform-audit-logs-audit-log-list-inp-1"
+    >
+      <app-sharp-input
+        [inputId]="'platform-audit-logs-audit-log-list-inp-1'"
+        [value]="actionFilter()"
+        [reserveErrorSpace]="false"
+        (valueChange)="actionFilter.set($event)"
+      />
+    </app-filter-field>
+    <app-filter-field
+      fieldId="platform-audit-log-list-filter-from-field"
+      labelKey="PLATFORM_AUDIT_FILTER_FROM"
+      labelId="platform-audit-log-list-filter-from-label"
+      forId="platform-audit-logs-audit-log-list-inp-2"
+    >
+      <app-date-field
+        [inputId]="'platform-audit-logs-audit-log-list-inp-2'"
+        [value]="fromDate()"
+        [reserveErrorSpace]="false"
+        (valueChange)="fromDate.set($event)"
+      />
+    </app-filter-field>
+    <app-filter-field
+      fieldId="platform-audit-log-list-filter-to-field"
+      labelKey="PLATFORM_AUDIT_FILTER_TO"
+      labelId="platform-audit-log-list-filter-to-label"
+      forId="platform-audit-logs-audit-log-list-inp-3"
+    >
+      <app-date-field
+        [inputId]="'platform-audit-logs-audit-log-list-inp-3'"
+        [value]="toDate()"
+        [reserveErrorSpace]="false"
+        (valueChange)="toDate.set($event)"
+      />
+    </app-filter-field>
+    <app-filter-field
+      fieldId="platform-audit-log-list-filter-search-field"
+      labelKey="COMMON_SEARCH"
+      labelId="platform-audit-log-list-filter-search-label"
+      forId="platform-audit-logs-audit-log-list-inp-4"
+    >
+      <app-sharp-input
+        [inputId]="'platform-audit-logs-audit-log-list-inp-4'"
+        [value]="keyword()"
+        [reserveErrorSpace]="false"
+        (valueChange)="keyword.set($event)"
+        (keyup.enter)="applyFilters()"
+      />
+    </app-filter-field>
+    <app-sharp-button filter-actions size="sm" shape="sharp" [buttonId]="'platform-audit-logs-audit-log-list-btn-1'" (clicked)="applyFilters()">{{ 'COMMON_APPLY' | translate }}</app-sharp-button>
+    <app-sharp-button filter-actions size="sm" shape="sharp" [buttonId]="'platform-audit-logs-audit-log-list-btn-2'" variant="outline" (clicked)="resetFilters()">{{ 'COMMON_RESET' | translate }}</app-sharp-button>
+  </app-filter-toolbar>
 
   @if (errorText()) {
     <div class="rounded-container border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/40 px-2 py-1.5 text-[11px] text-red-700 dark:text-red-300">

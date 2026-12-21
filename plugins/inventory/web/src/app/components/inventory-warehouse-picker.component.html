@@ -1,6 +1,6 @@
-<div class="inventory-picker flex min-w-0 flex-col gap-0.5">
+<div class="inventory-picker flex min-w-0 flex-col gap-1">
   @if (labelKey()) {
-    <label [for]="inputId()" class="text-[11px] font-medium text-muted">{{ labelKey() | translate }}</label>
+    <label [for]="inputId()" class="flex h-4 min-w-0 items-center truncate text-[11px] font-medium leading-4 text-ink">{{ labelKey() | translate }}</label>
   }
   <select
     [id]="inputId()"
@@ -9,7 +9,7 @@
     [attr.aria-describedby]="error() ? resolvedErrorId() : null"
     [disabled]="disabled() || loading()"
     (change)="onChange($event)"
-    class="h-8 w-full min-w-0 rounded-none border border-default bg-surface px-1.5 py-1 text-xs text-ink"
+    class="h-10 sm:h-8 w-full min-w-0 rounded-control border border-default bg-surface px-2 py-1 text-xs text-ink focus:outline-none focus:ring-1 focus:ring-accent"
   >
     <option value="">{{ placeholderKey() | translate }}</option>
     @for (warehouse of warehouses(); track warehouse.id) {
@@ -33,5 +33,6 @@
     role="alert"
     class="h-[18px] overflow-hidden truncate text-[11px] leading-[18px] text-danger"
     [attr.aria-hidden]="error() ? null : 'true'"
+    [class.hidden]="!reserveErrorSpace() && !error()"
   >{{ error() }}</p>
 </div>

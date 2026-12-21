@@ -1,0 +1,546 @@
+{
+ "startedAt": "2026-12-21T19:43:32.503Z",
+ "checks": {
+  "api.relation.HIERARCHY.200_paginated_envelope": {
+   "ok": true,
+   "detail": {
+    "status": 200,
+    "code": "CATALOG_ITEM_FETCH_SUCCESS",
+    "data": {
+     "page": 0,
+     "size": 10,
+     "total_items": 0,
+     "total_pages": 0,
+     "itemsLen": 0
+    }
+   }
+  },
+  "api.relation.CLASSIFICATION.200_paginated_envelope": {
+   "ok": true,
+   "detail": {
+    "status": 200,
+    "code": "CATALOG_ITEM_FETCH_SUCCESS",
+    "data": {
+     "page": 0,
+     "size": 10,
+     "total_items": 0,
+     "total_pages": 0,
+     "itemsLen": 0
+    }
+   }
+  },
+  "api.relation.ALLOCATION.200_paginated_envelope": {
+   "ok": true,
+   "detail": {
+    "status": 200,
+    "code": "CATALOG_ITEM_FETCH_SUCCESS",
+    "data": {
+     "page": 0,
+     "size": 10,
+     "total_items": 0,
+     "total_pages": 0,
+     "itemsLen": 0
+    }
+   }
+  },
+  "api.relation.CUSTOM.200_paginated_envelope": {
+   "ok": true,
+   "detail": {
+    "status": 200,
+    "code": "CATALOG_ITEM_FETCH_SUCCESS",
+    "data": {
+     "page": 0,
+     "size": 10,
+     "total_items": 0,
+     "total_pages": 0,
+     "itemsLen": 0
+    }
+   }
+  },
+  "api.status.ACTIVE.relation_HIERARCHY.200": {
+   "ok": true,
+   "detail": {
+    "status": 200,
+    "code": "CATALOG_ITEM_FETCH_SUCCESS",
+    "data": {
+     "page": 0,
+     "size": 5,
+     "total_items": 0,
+     "total_pages": 0,
+     "itemsLen": 0
+    }
+   }
+  },
+  "api.status.INACTIVE.relation_HIERARCHY.200": {
+   "ok": true,
+   "detail": {
+    "status": 200,
+    "code": "CATALOG_ITEM_FETCH_SUCCESS",
+    "data": {
+     "page": 0,
+     "size": 5,
+     "total_items": 0,
+     "total_pages": 0,
+     "itemsLen": 0
+    }
+   }
+  },
+  "api.paging.page_size_honored": {
+   "ok": true,
+   "detail": {
+    "p0": 200,
+    "p1": 200
+   }
+  },
+  "api.no_relation_control.200": {
+   "ok": true,
+   "detail": {
+    "status": 200,
+    "code": "CATALOG_ITEM_FETCH_SUCCESS"
+   }
+  },
+  "api.data_path.unfiltered_QA_S22_TYPE_has_items": {
+   "ok": true,
+   "detail": {
+    "status": 200,
+    "total": 1,
+    "codes": [
+     "QA-S22-ITEM-01"
+    ]
+   }
+  },
+  "api.invalid_relation.400_standard_envelope_no_localized_text": {
+   "ok": true,
+   "detail": {
+    "status": 400,
+    "body": {
+     "success": false,
+     "code": "VALIDATION_FAILED",
+     "message": "Catalog request validation failed",
+     "params": {
+      "field": "relation_type"
+     },
+     "errors": [
+      {
+       "field": "relation_type",
+       "code": "VALIDATION_INVALID",
+       "params": {
+        "field": "relation_type"
+       }
+      }
+     ],
+     "timestamp": "2026-12-21T19:43:32.788198236Z"
+    }
+   }
+  },
+  "api.invalid_with_status.400_standard_envelope_no_localized_text": {
+   "ok": true,
+   "detail": {
+    "status": 400,
+    "body": {
+     "success": false,
+     "code": "VALIDATION_FAILED",
+     "message": "Catalog request validation failed",
+     "params": {
+      "field": "relation_type"
+     },
+     "errors": [
+      {
+       "field": "relation_type",
+       "code": "VALIDATION_INVALID",
+       "params": {
+        "field": "relation_type"
+       }
+      }
+     ],
+     "timestamp": "2026-12-21T19:43:32.795311494Z"
+    }
+   }
+  },
+  "api.lowercase_normalized_200_no_500": {
+   "ok": true,
+   "detail": {
+    "status": 200,
+    "code": "CATALOG_ITEM_FETCH_SUCCESS"
+   }
+  },
+  "ui.relation_options_commune_match_allowed_relations": {
+   "ok": true,
+   "detail": {
+    "options": [
+     "HIERARCHY"
+    ],
+    "allowedCommune": [
+     "HIERARCHY"
+    ]
+   }
+  },
+  "ui.relation_filter_request_200_no_500": {
+   "ok": true,
+   "detail": {
+    "reqs": [
+     "/api/v1/catalog/types/COMMUNE/items?page=0&size=100",
+     "/api/v1/catalog/types/COMMUNE/items?status=INACTIVE&page=0&size=100",
+     "/api/v1/catalog/types/COMMUNE/items?relation_type=HIERARCHY&status=INACTIVE&page=0&size=100"
+    ],
+    "resps": [
+     {
+      "s": 200,
+      "path": "/api/v1/catalog/types/COMMUNE/items",
+      "code": "CATALOG_ITEM_FETCH_SUCCESS"
+     },
+     {
+      "s": 200,
+      "path": "/api/v1/catalog/types/COMMUNE/items",
+      "code": "CATALOG_ITEM_FETCH_SUCCESS"
+     },
+     {
+      "s": 200,
+      "path": "/api/v1/catalog/types/COMMUNE/items",
+      "code": "CATALOG_ITEM_FETCH_SUCCESS"
+     }
+    ],
+    "net500": []
+   }
+  },
+  "ui.url_memory_keep_relation_type_status_view": {
+   "ok": true,
+   "detail": {
+    "url": "/settings/apps/catalog/COMMUNE/-/100/1/-/list?status=INACTIVE&relation_type=HIERARCHY&view=tree",
+    "mem": {
+     "filter": "COMMUNE",
+     "status": "INACTIVE",
+     "relationType": "HIERARCHY",
+     "view": "tree"
+    }
+   }
+  },
+  "ui.console_clean_no_error": {
+   "ok": true,
+   "detail": {
+    "consoleErrors": [],
+    "knownExpected": 0,
+    "pageErrors": [],
+    "badResponses": [],
+    "failedRequests": []
+   }
+  },
+  "ui.F5_keeps_relation_status": {
+   "ok": true,
+   "detail": {
+    "url": "/settings/apps/catalog/COMMUNE/-/100/1/-/list?status=INACTIVE&relation_type=HIERARCHY&view=tree",
+    "relation": "HIERARCHY",
+    "status": "INACTIVE"
+   }
+  },
+  "ui.console_clean_after_F5": {
+   "ok": true,
+   "detail": {
+    "consoleErrors": [],
+    "knownExpected": 0,
+    "pageErrors": [],
+    "badResponses": [],
+    "failedRequests": []
+   }
+  },
+  "ui.job_relation_options_include_classification_allocation": {
+   "ok": true,
+   "detail": {
+    "allowedJob": [
+     "CLASSIFICATION",
+     "ALLOCATION"
+    ],
+    "relationOpts": [
+     "CLASSIFICATION",
+     "ALLOCATION"
+    ]
+   }
+  },
+  "ui.deeplink_job_relation_ALLOCATION_applied_and_200": {
+   "ok": true,
+   "detail": {
+    "dl": {
+     "url": "/settings/apps/catalog/JOB/-/100/1/-/list?status=ACTIVE&relation_type=ALLOCATION&view=list",
+     "relation": "ALLOCATION",
+     "relationOpts": [
+      "CLASSIFICATION",
+      "ALLOCATION"
+     ],
+     "status": "ACTIVE"
+    },
+    "relReq2": [
+     {
+      "m": "GET",
+      "path": "/api/v1/catalog/types/JOB/items",
+      "search": "?relation_type=ALLOCATION&status=ACTIVE&page=0&size=100"
+     }
+    ],
+    "jobResps": [
+     {
+      "s": 200,
+      "path": "/api/v1/catalog/types/JOB/items",
+      "code": "CATALOG_ITEM_FETCH_SUCCESS"
+     }
+    ]
+   }
+  },
+  "ui.deeplink_console_clean": {
+   "ok": true,
+   "detail": {
+    "consoleErrors": [],
+    "knownExpected": 0,
+    "pageErrors": [],
+    "badResponses": [],
+    "failedRequests": []
+   }
+  }
+ },
+ "api": {
+  "relation_HIERARCHY": {
+   "status": 200,
+   "code": "CATALOG_ITEM_FETCH_SUCCESS",
+   "data": {
+    "page": 0,
+    "size": 10,
+    "total_items": 0,
+    "total_pages": 0,
+    "itemsLen": 0
+   }
+  },
+  "relation_CLASSIFICATION": {
+   "status": 200,
+   "code": "CATALOG_ITEM_FETCH_SUCCESS",
+   "data": {
+    "page": 0,
+    "size": 10,
+    "total_items": 0,
+    "total_pages": 0,
+    "itemsLen": 0
+   }
+  },
+  "relation_ALLOCATION": {
+   "status": 200,
+   "code": "CATALOG_ITEM_FETCH_SUCCESS",
+   "data": {
+    "page": 0,
+    "size": 10,
+    "total_items": 0,
+    "total_pages": 0,
+    "itemsLen": 0
+   }
+  },
+  "relation_CUSTOM": {
+   "status": 200,
+   "code": "CATALOG_ITEM_FETCH_SUCCESS",
+   "data": {
+    "page": 0,
+    "size": 10,
+    "total_items": 0,
+    "total_pages": 0,
+    "itemsLen": 0
+   }
+  },
+  "status_ACTIVE_HIERARCHY": {
+   "status": 200,
+   "code": "CATALOG_ITEM_FETCH_SUCCESS",
+   "data": {
+    "page": 0,
+    "size": 5,
+    "total_items": 0,
+    "total_pages": 0,
+    "itemsLen": 0
+   }
+  },
+  "status_INACTIVE_HIERARCHY": {
+   "status": 200,
+   "code": "CATALOG_ITEM_FETCH_SUCCESS",
+   "data": {
+    "page": 0,
+    "size": 5,
+    "total_items": 0,
+    "total_pages": 0,
+    "itemsLen": 0
+   }
+  },
+  "paging": {
+   "p0": {
+    "status": 200,
+    "data": {
+     "items": [],
+     "page": 0,
+     "size": 3,
+     "total_items": 0,
+     "total_pages": 0
+    }
+   },
+   "p1": {
+    "status": 200,
+    "data": {
+     "items": [],
+     "page": 1,
+     "size": 3,
+     "total_items": 0,
+     "total_pages": 0
+    }
+   }
+  },
+  "qa_s22_unfiltered": {
+   "status": 200,
+   "total": 1,
+   "codes": [
+    "QA-S22-ITEM-01"
+   ]
+  },
+  "invalid_relation": {
+   "status": 400,
+   "body": {
+    "success": false,
+    "code": "VALIDATION_FAILED",
+    "message": "Catalog request validation failed",
+    "params": {
+     "field": "relation_type"
+    },
+    "errors": [
+     {
+      "field": "relation_type",
+      "code": "VALIDATION_INVALID",
+      "params": {
+       "field": "relation_type"
+      }
+     }
+    ],
+    "timestamp": "2026-12-21T19:43:32.788198236Z"
+   }
+  },
+  "invalid_with_status": {
+   "status": 400,
+   "body": {
+    "success": false,
+    "code": "VALIDATION_FAILED",
+    "message": "Catalog request validation failed",
+    "params": {
+     "field": "relation_type"
+    },
+    "errors": [
+     {
+      "field": "relation_type",
+      "code": "VALIDATION_INVALID",
+      "params": {
+       "field": "relation_type"
+      }
+     }
+    ],
+    "timestamp": "2026-12-21T19:43:32.795311494Z"
+   }
+  },
+  "lowercase_observation": {
+   "status": 200,
+   "code": "CATALOG_ITEM_FETCH_SUCCESS"
+  }
+ },
+ "ui": {
+  "state": {
+   "url": "/settings/apps/catalog/COMMUNE/-/100/1/-/list?status=INACTIVE&relation_type=HIERARCHY&view=tree",
+   "status": "INACTIVE",
+   "relation": "HIERARCHY",
+   "relationOpts": [
+    "HIERARCHY"
+   ],
+   "viewTree": "true",
+   "screenErr": false,
+   "itemsPanel": false
+  },
+  "relOpts": [
+   "HIERARCHY"
+  ],
+  "reqs": [
+   "/api/v1/catalog/types/COMMUNE/items?page=0&size=100",
+   "/api/v1/catalog/types/COMMUNE/items?status=INACTIVE&page=0&size=100",
+   "/api/v1/catalog/types/COMMUNE/items?relation_type=HIERARCHY&status=INACTIVE&page=0&size=100"
+  ],
+  "resps": [
+   {
+    "s": 200,
+    "path": "/api/v1/catalog/types/COMMUNE/items",
+    "code": "CATALOG_ITEM_FETCH_SUCCESS"
+   },
+   {
+    "s": 200,
+    "path": "/api/v1/catalog/types/COMMUNE/items",
+    "code": "CATALOG_ITEM_FETCH_SUCCESS"
+   },
+   {
+    "s": 200,
+    "path": "/api/v1/catalog/types/COMMUNE/items",
+    "code": "CATALOG_ITEM_FETCH_SUCCESS"
+   }
+  ],
+  "net500": [],
+  "mem": {
+   "tenant": {
+    "filter": "COMMUNE",
+    "status": "INACTIVE",
+    "relationType": "HIERARCHY",
+    "view": "tree"
+   }
+  },
+  "clean": {
+   "consoleErrors": [],
+   "knownExpected": 0,
+   "pageErrors": [],
+   "badResponses": [],
+   "failedRequests": []
+  },
+  "job": {
+   "dl": {
+    "url": "/settings/apps/catalog/JOB/-/100/1/-/list?status=ACTIVE&relation_type=ALLOCATION&view=list",
+    "relation": "ALLOCATION",
+    "relationOpts": [
+     "CLASSIFICATION",
+     "ALLOCATION"
+    ],
+    "status": "ACTIVE"
+   },
+   "allowedJob": [
+    "CLASSIFICATION",
+    "ALLOCATION"
+   ],
+   "relReq2": [
+    {
+     "m": "GET",
+     "path": "/api/v1/catalog/types/JOB/items",
+     "search": "?relation_type=ALLOCATION&status=ACTIVE&page=0&size=100"
+    }
+   ],
+   "jobResps": [
+    {
+     "s": 200,
+     "path": "/api/v1/catalog/types/JOB/items",
+     "code": "CATALOG_ITEM_FETCH_SUCCESS"
+    }
+   ]
+  }
+ },
+ "shots": [
+  "evidence/followup5b-2026-12-21/f02-bug806-catalog-relation/1440x1000/01-catalog-job-relation-allocation-deeplink.png",
+  "evidence/followup5b-2026-12-21/f02-bug806-catalog-relation/1366x768/02-catalog-commune-relation-hierarchy-tree-1366x768.png"
+ ],
+ "notes": [
+  "relation_type=hierarchy (lower-case) is normalized by CatalogSupport.parseEnum (trim + toUpperCase) -> 200; only values outside the 4 enum members return 400 VALIDATION_FAILED.",
+  "Real tenant (qa-s22-demo) has no catalog_item_edges for COMMUNE (fixture): relation-filtered result sets are legitimately empty with 200 standard envelope; data-filtering correctness (HIERARCHY=2, status ACTIVE/INACTIVE=1, paging size=1) is proven by the QA re-run of CatalogRelationFilterIntegrationTest on dedicated PostgreSQL/Redis (see backend-test-catalog.json / backend-test-catalog.txt)."
+ ],
+ "fixtures": {
+  "typesStatus": 200,
+  "allowedCommune": [
+   "HIERARCHY"
+  ],
+  "allowedJob": [
+   "CLASSIFICATION",
+   "ALLOCATION"
+  ]
+ },
+ "finishedAt": "2026-12-21T19:43:44.778Z",
+ "fail": [],
+ "passCount": 21,
+ "failCount": 0
+}

@@ -42,28 +42,18 @@
           }
         </div>
         @if (canMutate()) {
-          <div class="flex flex-wrap gap-1 mt-1.5">
-            <button
-              type="button"
-              class="px-1.5 py-0.5 text-[10px] border border-default hover:bg-surface-muted"
-              (click)="edit.emit(item()!)"
-            >
-              {{ 'COMMON_EDIT' | translate }}
-            </button>
-            <button
-              type="button"
-              class="px-1.5 py-0.5 text-[10px] border border-default hover:bg-surface-muted"
-              (click)="addParent.emit(item()!)"
-            >
-              {{ 'CATALOG_DETAIL_ADD_PARENT' | translate }}
-            </button>
-            <button
-              type="button"
-              class="px-1.5 py-0.5 text-[10px] border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/40"
-              (click)="closeValidity.emit(item()!)"
-            >
-              {{ 'CATALOG_ITEM_CLOSE_ACTION' | translate }}
-            </button>
+          <div class="mt-1.5">
+            <app-form-actions actionsId="catalog-item-detail-drawer-actions" align="start">
+              <app-sharp-button buttonId="catalog-item-detail-drawer-btn-edit" size="sm" variant="outline" shape="sharp" (clicked)="edit.emit(item()!)">
+                {{ 'COMMON_EDIT' | translate }}
+              </app-sharp-button>
+              <app-sharp-button buttonId="catalog-item-detail-drawer-btn-add-parent" size="sm" variant="outline" shape="sharp" (clicked)="addParent.emit(item()!)">
+                {{ 'CATALOG_DETAIL_ADD_PARENT' | translate }}
+              </app-sharp-button>
+              <app-sharp-button buttonId="catalog-item-detail-drawer-btn-close-validity" size="sm" variant="danger" shape="sharp" (clicked)="closeValidity.emit(item()!)">
+                {{ 'CATALOG_ITEM_CLOSE_ACTION' | translate }}
+              </app-sharp-button>
+            </app-form-actions>
           </div>
         } @else if (isSystemItem()) {
           <p class="mt-1.5 text-[10px] text-muted">{{ 'CATALOG_SYSTEM_READONLY' | translate }}</p>
@@ -79,12 +69,13 @@
       } @else if (error()) {
         <div class="py-2 text-[11px] text-muted" role="status">
           <span>{{ 'COMMON_LOAD_ERROR' | translate }}</span>
-          <button type="button" class="ms-2 underline" (click)="retry.emit()">{{ 'COMMON_RETRY' | translate }}</button>
+          <app-sharp-button class="ms-2" buttonId="catalog-item-detail-drawer-btn-retry" size="sm" variant="outline" shape="sharp" (clicked)="retry.emit()">
+            {{ 'COMMON_RETRY' | translate }}
+          </app-sharp-button>
         </div>
       } @else {
         <!-- Information -->
-        <section class="space-y-1">
-          <h3 class="text-[10px] font-semibold uppercase tracking-wider text-muted">{{ 'CATALOG_DETAIL_INFO' | translate }}</h3>
+        <app-form-section sectionId="catalog-item-detail-drawer-info" titleKey="CATALOG_DETAIL_INFO">
           <dl class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-2 gap-y-0.5 text-[11px]">
             <dt class="text-muted">{{ 'CATALOG_DETAIL_FIELD_NAME_EN' | translate }}</dt>
             <dd>{{ item()!.name_en || '—' }}</dd>
@@ -97,11 +88,10 @@
             <dt class="text-muted">{{ 'CATALOG_DETAIL_UPDATED_AT' | translate }}</dt>
             <dd class="font-mono text-[10px]">{{ formatDateTime(item()!.updated_at) }}</dd>
           </dl>
-        </section>
+        </app-form-section>
 
         <!-- Dynamic attributes -->
-        <section class="space-y-1">
-          <h3 class="text-[10px] font-semibold uppercase tracking-wider text-muted">{{ 'CATALOG_DETAIL_ATTRIBUTES' | translate }}</h3>
+        <app-form-section sectionId="catalog-item-detail-drawer-attributes" titleKey="CATALOG_DETAIL_ATTRIBUTES">
           @if (fields().length) {
             <dl class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-2 gap-y-0.5 text-[11px]">
               @for (field of fields(); track field.key) {
@@ -119,11 +109,10 @@
           } @else {
             <p class="text-[11px] text-muted">{{ 'CATALOG_DETAIL_NO_ATTRIBUTES' | translate }}</p>
           }
-        </section>
+        </app-form-section>
 
         <!-- Relations -->
-        <section class="space-y-1">
-          <h3 class="text-[10px] font-semibold uppercase tracking-wider text-muted">{{ 'CATALOG_DETAIL_RELATIONS' | translate }}</h3>
+        <app-form-section sectionId="catalog-item-detail-drawer-relations" titleKey="CATALOG_DETAIL_RELATIONS">
           <p class="text-[10px] font-semibold text-muted">{{ 'CATALOG_DETAIL_PARENTS' | translate }}</p>
           @if (item()!.parents?.length) {
             <ul class="divide-y divide-default border border-default">
@@ -135,22 +124,37 @@
                     <app-badge [badgeId]="'catalog-item-detail-drawer-badge-' + parent.edge_id + '-4'" variant="neutral">{{ relationLabelKey(parent.relation_type) | translate }}</app-badge>
                     @if (confirmEdgeId() === parent.edge_id) {
                       <span class="ms-auto flex items-center gap-1">
-                        <button type="button" class="px-1 py-0.5 text-[10px] bg-red-600 text-white" (click)="confirmRemoveEdge(parent)">
+                        <app-sharp-button
+                          [buttonId]="'catalog-item-detail-drawer-btn-confirm-remove-' + parent.edge_id"
+                          size="sm"
+                          variant="danger"
+                          shape="sharp"
+                          (clicked)="confirmRemoveEdge(parent)"
+                        >
                           {{ 'COMMON_DELETE' | translate }}
-                        </button>
-                        <button type="button" class="px-1 py-0.5 text-[10px] border border-default" (click)="cancelRemoveEdge()">
+                        </app-sharp-button>
+                        <app-sharp-button
+                          [buttonId]="'catalog-item-detail-drawer-btn-cancel-remove-' + parent.edge_id"
+                          size="sm"
+                          variant="outline"
+                          shape="sharp"
+                          (clicked)="cancelRemoveEdge()"
+                        >
                           {{ 'COMMON_CANCEL' | translate }}
-                        </button>
+                        </app-sharp-button>
                       </span>
                     } @else if (canMutate()) {
-                      <button
-                        type="button"
-                        class="ms-auto px-1 py-0.5 text-[10px] text-rose-700 dark:text-rose-300 hover:underline"
+                      <app-sharp-button
+                        class="ms-auto"
+                        [buttonId]="'catalog-item-detail-drawer-btn-remove-' + parent.edge_id"
+                        size="sm"
+                        variant="ghost"
+                        shape="sharp"
                         [title]="'CATALOG_DETAIL_REMOVE_RELATION' | translate"
-                        (click)="askRemoveEdge(parent.edge_id)"
+                        (clicked)="askRemoveEdge(parent.edge_id)"
                       >
-                        ×
-                      </button>
+                        <app-icon [hostId]="'catalog-item-detail-drawer-icon-remove-' + parent.edge_id" name="x" size="xs" [decorative]="true" />
+                      </app-sharp-button>
                     }
                   </span>
                 </li>
@@ -186,11 +190,10 @@
           } @else {
             <p class="text-[11px] text-muted">{{ 'CATALOG_DETAIL_NO_CHILDREN' | translate }}</p>
           }
-        </section>
+        </app-form-section>
 
         <!-- Version history (read-only) -->
-        <section class="space-y-1">
-          <h3 class="text-[10px] font-semibold uppercase tracking-wider text-muted">{{ 'CATALOG_DETAIL_HISTORY' | translate }}</h3>
+        <app-form-section sectionId="catalog-item-detail-drawer-history" titleKey="CATALOG_DETAIL_HISTORY">
           @if (!versions().length) {
             <p class="text-[11px] text-muted">{{ 'CATALOG_HISTORY_EMPTY' | translate }}</p>
           } @else {
@@ -217,7 +220,7 @@
               </tbody>
             </table>
           }
-        </section>
+        </app-form-section>
       }
     }
   </div>

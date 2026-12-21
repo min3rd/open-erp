@@ -6,13 +6,17 @@ import {
   BadgeComponent,
   ColorVariant,
   DrawerComponent,
+  FormActionsComponent,
+  FormGridComponent,
   I18nService,
   IconComponent,
+  InputGroupComponent,
   SelectOption,
   SharpButtonComponent,
-
+  SharpInputComponent,
   SharpSelectComponent,
-  TranslatePipe,
+  SharpToggleComponent,
+  TranslatePipe
 } from '@shared';
 import {
   DataSourceCatalogItem,
@@ -62,6 +66,11 @@ interface SourceForm {
     IconComponent,
     SharpButtonComponent,
     SharpSelectComponent,
+    SharpInputComponent,
+    SharpToggleComponent,
+    FormActionsComponent,
+    FormGridComponent,
+    InputGroupComponent,
   ],
   templateUrl: './source-editor.component.html',
 })

@@ -1,0 +1,8 @@
+<div [attr.id]="hostId() || null" class="flex min-w-0 flex-col gap-1.5 sm:flex-row sm:items-start">
+  <div class="flex min-w-0 flex-1 flex-col items-stretch gap-1.5 sm:flex-row sm:items-start">
+    <ng-content></ng-content>
+  </div>
+  <div [class]="actionsClasses()">
+    <ng-content select="[input-group-action]"></ng-content>
+  </div>
+</div>

@@ -1,0 +1,103 @@
+{
+ "at": "2026-12-21T12:13:24.482Z",
+ "cases": {
+  "catalog-item-detail-drawer": {
+   "key": "catalog-item-detail-drawer",
+   "panelFound": true,
+   "fieldCount": 0,
+   "groups": 0,
+   "footer": null,
+   "scroll": {
+    "scrollMaxed": true,
+    "body": {
+     "scrollTop": 0,
+     "scrollHeight": 870,
+     "clientHeight": 870,
+     "rect": {
+      "x": 757,
+      "y": 118,
+      "w": 671,
+      "h": 870,
+      "right": 1428,
+      "bottom": 988
+     }
+    },
+    "footer": null,
+    "last": {
+     "tag": "button",
+     "id": "catalog-item-detail-drawer-btn-close-validity",
+     "rect": {
+      "x": 888,
+      "y": 193,
+      "w": 88,
+      "h": 40,
+      "right": 976,
+      "bottom": 233
+     }
+    },
+    "clearance": null
+   },
+   "ce": [],
+   "bad": [],
+   "shot": "evidence/followup4-2026-12-21/f03-forms-d/extra/1440x1000/catalog-item-detail-drawer.png"
+  },
+  "catalog-edge-drawer": {
+   "key": "catalog-edge-drawer",
+   "panelFound": true,
+   "fieldCount": 3,
+   "groups": 0,
+   "footer": [
+    {
+     "id": "catalog-edge-drawer-btn-1",
+     "h": 40,
+     "primary": false
+    },
+    {
+     "id": "catalog-edge-drawer-btn-2",
+     "h": 40,
+     "primary": true
+    }
+   ],
+   "scroll": {
+    "scrollMaxed": true,
+    "body": {
+     "scrollTop": 0,
+     "scrollHeight": 809,
+     "clientHeight": 809,
+     "rect": {
+      "x": 981,
+      "y": 118,
+      "w": 447,
+      "h": 809,
+      "right": 1428,
+      "bottom": 927
+     }
+    },
+    "footer": {
+     "x": 981,
+     "y": 927,
+     "w": 447,
+     "h": 61,
+     "right": 1428,
+     "bottom": 988
+    },
+    "last": {
+     "tag": "app-sharp-input",
+     "id": null,
+     "rect": {
+      "x": 1208,
+      "y": 218,
+      "w": 205,
+      "h": 74,
+      "right": 1412,
+      "bottom": 292
+     }
+    },
+    "clearance": 635
+   },
+   "ce": [],
+   "bad": [],
+   "shot": "evidence/followup4-2026-12-21/f03-forms-d/extra/1440x1000/catalog-edge-drawer.png"
+  }
+ }
+}

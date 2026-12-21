@@ -6,6 +6,7 @@ import {
   DrawerComponent,
   SharpButtonComponent,
   TranslatePipe,
+  PageHeaderComponent
 } from '@shared';
 import { NotificationDto } from './notification.model';
 import { NotificationService } from './notification.service';
@@ -13,7 +14,9 @@ import { NotificationService } from './notification.service';
 @Component({
   selector: 'app-notification-screen',
   standalone: true,
-  imports: [CommonModule, TranslatePipe, BadgeComponent, SharpButtonComponent, DrawerComponent],
+  imports: [CommonModule, TranslatePipe, BadgeComponent, SharpButtonComponent, DrawerComponent,
+    PageHeaderComponent
+  ],
   templateUrl: './notification-screen.component.html',
 })
 export class NotificationScreenComponent implements OnInit {

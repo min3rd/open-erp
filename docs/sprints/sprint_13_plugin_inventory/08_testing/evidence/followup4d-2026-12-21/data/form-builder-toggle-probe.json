@@ -1,0 +1,139 @@
+{
+ "at": "2026-12-21T15:31:51.314Z",
+ "cases": {
+  "1440x1000": {
+   "form-screen-tgl-1": {
+    "y": 697.7,
+    "h": 32,
+    "x": 1235,
+    "tag": "button",
+    "cls": "op-press relative inline-flex h-10 w-10 shrink-0 items-center justify-center transition-colors disabled:opacity-40 disab",
+    "parentTag": "div",
+    "parentCls": "",
+    "par2Cls": "",
+    "par2Text": "",
+    "wrapCls": "flex items-end pb-1.5",
+    "wrapTag": "div"
+   },
+   "form-screen-tgl-2": {
+    "y": 997,
+    "h": 32,
+    "x": 1235,
+    "tag": "button",
+    "cls": "op-press relative inline-flex h-10 w-10 shrink-0 items-center justify-center transition-colors disabled:opacity-40 disab",
+    "parentTag": "div",
+    "parentCls": "",
+    "par2Cls": "",
+    "par2Text": "",
+    "wrapCls": "flex items-center",
+    "wrapTag": "div"
+   },
+   "form-screen-tgl-3": {
+    "y": 1035,
+    "h": 32,
+    "x": 1235,
+    "tag": "button",
+    "cls": "op-press relative inline-flex h-10 w-10 shrink-0 items-center justify-center transition-colors disabled:opacity-40 disab",
+    "parentTag": "div",
+    "parentCls": "",
+    "par2Cls": "",
+    "par2Text": "",
+    "wrapCls": "flex items-center",
+    "wrapTag": "div"
+   },
+   "form-screen-inp-7": {
+    "y": 717.7,
+    "h": 32,
+    "x": 1067,
+    "tag": "input",
+    "cls": "h-10 sm:h-8 w-full px-2.5 py-1 text-xs bg-surface border rounded-control text-ink placeholder:text-muted focus:outline-n",
+    "parentTag": "div",
+    "parentCls": "space-y-1",
+    "par2Cls": "block",
+    "par2Text": "Gợi ý nhập",
+    "wrapCls": "gap-1.5 grid grid-cols-1 items-start min-w-0 sm:grid-cols-2",
+    "wrapTag": "div"
+   },
+   "form-screen-sel-10": {
+    "y": 1017,
+    "h": 32,
+    "x": 1067,
+    "tag": "select",
+    "cls": "h-10 sm:h-8 w-full px-2 py-1 text-xs bg-surface border rounded-control text-ink focus:outline-none focus:ring-1 focus:ri",
+    "parentTag": "div",
+    "parentCls": "space-y-1",
+    "par2Cls": "block",
+    "par2Text": "Hiển thị trên Mobile Mobile: 1 cột Mobile: Toàn dòng (2 cột)",
+    "wrapCls": "gap-1.5 grid grid-cols-1 items-start min-w-0 sm:grid-cols-2",
+    "wrapTag": "div"
+   }
+  },
+  "840x700": {
+   "form-screen-tgl-1": {
+    "y": 2189.5,
+    "h": 32,
+    "x": 551,
+    "tag": "button",
+    "cls": "op-press relative inline-flex h-10 w-10 shrink-0 items-center justify-center transition-colors disabled:opacity-40 disab",
+    "parentTag": "div",
+    "parentCls": "",
+    "par2Cls": "",
+    "par2Text": "",
+    "wrapCls": "flex items-end pb-1.5",
+    "wrapTag": "div"
+   },
+   "form-screen-tgl-2": {
+    "y": 2488.8,
+    "h": 32,
+    "x": 551,
+    "tag": "button",
+    "cls": "op-press relative inline-flex h-10 w-10 shrink-0 items-center justify-center transition-colors disabled:opacity-40 disab",
+    "parentTag": "div",
+    "parentCls": "",
+    "par2Cls": "",
+    "par2Text": "",
+    "wrapCls": "flex items-center",
+    "wrapTag": "div"
+   },
+   "form-screen-tgl-3": {
+    "y": 2526.8,
+    "h": 32,
+    "x": 551,
+    "tag": "button",
+    "cls": "op-press relative inline-flex h-10 w-10 shrink-0 items-center justify-center transition-colors disabled:opacity-40 disab",
+    "parentTag": "div",
+    "parentCls": "",
+    "par2Cls": "",
+    "par2Text": "",
+    "wrapCls": "flex items-center",
+    "wrapTag": "div"
+   },
+   "form-screen-inp-7": {
+    "y": 2209.5,
+    "h": 32,
+    "x": 299,
+    "tag": "input",
+    "cls": "h-10 sm:h-8 w-full px-2.5 py-1 text-xs bg-surface border rounded-control text-ink placeholder:text-muted focus:outline-n",
+    "parentTag": "div",
+    "parentCls": "space-y-1",
+    "par2Cls": "block",
+    "par2Text": "Gợi ý nhập",
+    "wrapCls": "gap-1.5 grid grid-cols-1 items-start min-w-0 sm:grid-cols-2",
+    "wrapTag": "div"
+   },
+   "form-screen-sel-10": {
+    "y": 2508.8,
+    "h": 32,
+    "x": 299,
+    "tag": "select",
+    "cls": "h-10 sm:h-8 w-full px-2 py-1 text-xs bg-surface border rounded-control text-ink focus:outline-none focus:ring-1 focus:ri",
+    "parentTag": "div",
+    "parentCls": "space-y-1",
+    "par2Cls": "block",
+    "par2Text": "Hiển thị trên Mobile Mobile: 1 cột Mobile: Toàn dòng (2 cột)",
+    "wrapCls": "gap-1.5 grid grid-cols-1 items-start min-w-0 sm:grid-cols-2",
+    "wrapTag": "div"
+   }
+  }
+ }
+}

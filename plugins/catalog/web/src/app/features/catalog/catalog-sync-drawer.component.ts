@@ -8,6 +8,8 @@ import {
   SharpButtonComponent,
   SharpSelectComponent,
   TranslatePipe
+,
+  FormActionsComponent
 } from '@shared';
 import {
   CatalogAdminService,
@@ -26,7 +28,9 @@ const ACTIONS = ['SKIP', 'OVERRIDE', 'MERGE'] as const;
   selector: 'app-catalog-sync-drawer',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, FormsModule, DrawerComponent, SharpButtonComponent, SharpSelectComponent, TranslatePipe],
+  imports: [CommonModule, FormsModule, DrawerComponent, SharpButtonComponent, SharpSelectComponent, TranslatePipe,
+    FormActionsComponent
+  ],
   templateUrl: './catalog-sync-drawer.component.html'
 })
 export class CatalogSyncDrawerComponent {

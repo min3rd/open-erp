@@ -31,9 +31,10 @@
         {{ 'inventory.reverse.sod_hint' | translate }}
       </p>
 
-      <div class="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+      <app-form-grid gridId="inventory-reverse-form-grid" columns="2">
         <app-sharp-textarea
           inputId="inventory-reverse-input-reason"
+          [label]="'inventory.reverse.field.reason' | translate"
           [placeholder]="'inventory.reverse.field.reason_placeholder' | translate"
           [value]="reason()"
           [required]="true"
@@ -43,13 +44,13 @@
         />
         <app-date-field
           inputId="inventory-reverse-input-posting-at"
+          [label]="'inventory.reverse.field.posting_at' | translate"
           [value]="postingAt()"
-          [ariaLabel]="'inventory.reverse.field.posting_at' | translate"
           [error]="fieldError('posting_at')"
           errorId="inventory-reverse-input-posting-at-error"
           (valueChange)="postingAt.set($event)"
         />
-      </div>
+      </app-form-grid>
 
       @if (!confirmOpen()) {
         <div id="inventory-reverse-error" role="alert" class="inventory-form-error-slot min-h-9 text-xs text-danger">
@@ -78,27 +79,29 @@
     }
   </div>
 
-  <div drawer-footer class="flex items-center gap-2">
-    @if (!confirmOpen()) {
+  <div drawer-footer>
+    <app-form-actions actionsId="inventory-reverse-drawer-actions">
       <app-sharp-button
-        buttonId="inventory-reverse-btn-confirm"
+        buttonId="inventory-reverse-btn-cancel"
         size="sm"
         shape="sharp"
-        variant="primary"
-        [disabled]="busy() || loading()"
-        (clicked)="openConfirm()"
+        variant="outline"
+        (clicked)="close()"
       >
-        {{ 'inventory.reverse.btn.confirm' | translate }}
+        {{ 'COMMON_CANCEL' | translate }}
       </app-sharp-button>
-    }
-    <app-sharp-button
-      buttonId="inventory-reverse-btn-cancel"
-      size="sm"
-      shape="sharp"
-      variant="outline"
-      (clicked)="close()"
-    >
-      {{ 'COMMON_CANCEL' | translate }}
-    </app-sharp-button>
+      @if (!confirmOpen()) {
+        <app-sharp-button
+          buttonId="inventory-reverse-btn-confirm"
+          size="sm"
+          shape="sharp"
+          variant="primary"
+          [disabled]="busy() || loading()"
+          (clicked)="openConfirm()"
+        >
+          {{ 'inventory.reverse.btn.confirm' | translate }}
+        </app-sharp-button>
+      }
+    </app-form-actions>
   </div>
 </app-drawer>
