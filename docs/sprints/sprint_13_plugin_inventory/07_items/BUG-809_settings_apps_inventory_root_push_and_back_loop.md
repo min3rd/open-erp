@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | BUG-809 / Bug URL-first & history (hồi quy còn sót sau fix `BUG-803`) / Sprint 13 — follow-up 5B (2026-12-22) |
-| Severity / trạng thái | **Medium** / **Open** (owner `sdlc-developer`; QA phát hiện TR 8.11 §30 khi retest `BUG-803`; chưa sửa/retest) |
+| Severity / trạng thái | **Medium** / **Open — PM triage: backlog Medium** (owner `sdlc-developer`, đích **follow-up 6/backlog**; QA phát hiện TR 8.11 §30 khi retest `BUG-803`; workaround `/apps/inventory` hoặc `/settings/apps/inventory/home`; không phải route menu; không chặn DoD vì Medium; ghi rõ REV-S13-011/TR 8.11/guide 3.5 §3D) |
 | Reporter / owner-agent | `sdlc-qa` (`HANDOFF-S13-FOLLOWUP5B-QA` 0.1, retest `BUG-803` mở rộng `/settings/apps/inventory`); đề nghị `sdlc-developer` sửa `plugins/inventory/web/src/app/inventory-plugin-shell.component.ts` (default route replace + hydration) / Core route |
 | AC / flow / mức | Liên quan `AC-S13-006-01`(b), `AC-S13-006-03`(b), `S-F87-02` (URL-first/hydrate replace, Back không kẹt); **Medium** — route không nằm trong menu (menu trỏ `/settings/apps/inventory/home`), workaround `/apps/inventory` hoặc `/settings/apps/inventory/home`; final URL có A đúng; tác động: history +2 (push), tải overview 2 lần, Back kẹt tại home khi truy cập trực tiếp settings-root |
 | Cập nhật / input version | 2026-12-22 / [TR-S13-001 8.11 §30](../08_testing/01_TR-S13-001_inventory_acceptance.md) (`data/bug-809.json`) · DES-UI-S13-005 0.1 · CONF-S13-006 0.1 |
