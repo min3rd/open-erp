@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / phạm vi | `TASK-802` / Task quy trình Sprint 14 (rework phân tích + design draft) / `docs/sprints/sprint_14_plugin_crm/**`, `docs/project_management/**` |
-| Severity / trạng thái | **High** (blocker Design Ready của Sprint 14) / **In Review** — PR docs-only chờ review/merge; PM/Architect Self-reviewed; Owner confirmation delta AC/NFR **Pending**; Gate DES **Pending** |
+| Severity / trạng thái | **High** (blocker Design Ready của Sprint 14) / **In Review** — PR #178 docs-only chờ review/merge; PM/Architect Self-reviewed; Owner confirmation delta AC/NFR **Pending**; Gate DES **Pending** |
 | Owner/agent / reviewer | `sdlc-pm` điều phối; `sdlc-ba` viết lại 00–04; `sdlc-architect` tạo 05–06 / Owner xác nhận delta AC/NFR + reviewer độc lập Pending |
 | Ngày / input version | 2026-12-22 / Owner decision A 2026-12-22; `READ-S14-001` 2.0; `CONF-S14-001` 2.0; baseline cũ `1.0`/2026-11-15 (lịch sử) |
 | depends_on / blocks | depends: Owner decision A 2026-12-22 + review `REV-S14-001` 1.0 / blocks: Gate DES, `07_items` triển khai, `08_testing` thực thi của Sprint 14 |
@@ -54,4 +54,4 @@
 
 | Phiên bản | Ngày | Owner | Nội dung | Trạng thái |
 | :--- | :--- | :--- | :--- | :--- |
-| 1.0 | 2026-12-22 | `sdlc-pm` / `sdlc-ba` / `sdlc-architect` | Rework 00–04 + tạo 05–06 + `REV-S14-001`; Owner decision A 2026-12-22; docs-only trên nhánh `docs/sprint-14-crm-monolith-rework` | **In Review** — PR chờ review/merge; delta AC/NFR Pending; Gate DES Pending |
+| 1.0 | 2026-12-22 | `sdlc-pm` / `sdlc-ba` / `sdlc-architect` | Rework 00–04 + tạo 05–06 + `REV-S14-001`; Owner decision A 2026-12-22; docs-only trên nhánh `docs/sprint-14-crm-monolith-rework`, PR #178 | **In Review** — PR #178 chờ review/merge; delta AC/NFR Pending; Gate DES Pending |
