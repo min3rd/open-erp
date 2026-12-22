@@ -6,7 +6,7 @@
 - **Người Phụ Trách (Assignee)**: sdlc-developer
 - **Reviewer**: PM (Self-reviewed) · QA kiểm chứng sau bàn giao
 - **Thuộc Sprint**: Sprint 13 — Plugin Inventory (backend)
-- **Trạng Thái**: [ ] To Do / [ ] In Progress / [x] In Review / [ ] Testing / [ ] Done
+- **Trạng Thái**: [ ] To Do / [ ] In Progress / [ ] In Review / [ ] Testing / [x] **Done — Verified** — PM reconciliation 2026-12-22 (xem ghi chú cuối file)
 - **AC phủ**: AC-01..AC-15, AC-17(API), AC-20(backend), AC-21(chặn SoD + 4 bảng audit)
 - **Baseline**: branch `feat/sprint-13-plugin-inventory` @ `770641682f81822c5be150496b80cb8ee7dc7d93` (`origin/develop`)
 - **Input**: CONF-S13-001 v1.0 · SOL-S13-001 0.1 §6 · TRACE-S13-001 §2 · DES-DB/API/ARCH/UI 0.1
@@ -49,3 +49,7 @@ Triển khai backend plugin `inventory` độc lập (direct DB, `pu-inventory`)
 | Phiên bản | Ngày | Thay đổi | Nguồn |
 | :--- | :--- | :--- | :--- |
 | 0.1 | 2026-12-15 | Developer tạo/thực hiện P0, bàn giao In Review | Gói D-13-DEV-BE |
+
+## PM reconciliation 2026-12-22 — Sprint 13 closure readiness
+
+- **Trạng thái hiện hành:** Done — Verified. Historical reconciliation 2026-12-22: feature tổng v1.0 hoàn tất phạm vi P0 — `TR-S13-001` 2.1/3.1 Pass, `REV-S13-001` 1.0 CLOSED 2026-12-15 (Owner-directed); P1/P2 carry-over ghi tại `09_review/sprint_review.md`; phạm vi UI/AC sau đó được tái chuẩn hóa bởi Rework 4/5 (`FEAT-85`, `FEAT-86`, `FEAT-87`).

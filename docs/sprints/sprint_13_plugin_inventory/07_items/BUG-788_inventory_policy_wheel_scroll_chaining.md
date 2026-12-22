@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | BUG-788 / Bug UX scroll chaining — màn `inventory-policy` / Sprint 13 — follow-up 2 (2026-12-21) |
-| Severity / trạng thái | **Medium** / **To Do — backlog sau follow-up 2** (không chặn verdict 8.5; QA ghi OBS-8) |
+| Severity / trạng thái | **Medium** / **To Do — backlog Medium** (owner `sdlc-developer`, đích **follow-up 6/backlog**; không chặn verdict 8.5; QA ghi OBS-8; rollover tại `09_review/sprint_review.md`) |
 | Reporter / owner-agent | QA retest `BUG-787` (`TR-S13-001` 8.5 §24.8, OBS-8) / `sdlc-developer` (đích backlog); PM theo dõi |
 | AC / flow / mức | Bất biến Scroll Reachability (`ui_ux_standards.md` §7.3) · **Medium** (vùng cuộn Policy vẫn tới cuối bằng scrollbar/gutter 8px/keyboard `End`; nội dung không bị cắt; nhưng wheel/touch đặt trên bảng kho không cuộn tiếp trang) |
 | Cập nhật / input version | 2026-12-21 / [TR-S13-001 **8.5**](../08_testing/01_TR-S13-001_inventory_acceptance.md) §24.8 · [BUG-787](./BUG-787_module_screens_content_clipped_without_scroll.md) 0.3 |

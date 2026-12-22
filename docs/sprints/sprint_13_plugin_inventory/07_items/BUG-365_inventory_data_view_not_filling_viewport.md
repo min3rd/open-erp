@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / sprint | BUG-365 / Sprint 13 — rework 2 (2026-12-16) |
-| Severity / trạng thái | **High** / **In Review** (đã triển khai rework 2; chờ QA) |
+| Severity / trạng thái | **High** / **Verified — Done (historical)** — PM reconciliation 2026-12-22 (xem ghi chú cuối file) |
 | Reporter / owner-agent | `sdlc-pm` (chẩn đoán browser thật) / `sdlc-developer` |
 | AC / dependency | AC-18, AC-20 / `DES-UI-S13-001` bản mới (viết trước code) · `REFACTOR-13` |
 | Input / baseline | Chẩn đoán browser thật HEAD `f5bbe582`, web `:4200`, backend `:8088`, PG `openerp_qa_s13`; `.tmp/s13-ui-diagnosis-metrics.json`; ảnh `08_testing/evidence/diagnosis-2026-12-16/inventory-stock-desktop.png`; `compare-current-warehouse-desktop.png` |
@@ -34,3 +34,7 @@
 - Kiểm chứng đã chạy: `npm run inventory:ui:build` EXIT 0 (log `.tmp/s13-rework2-build.log`); static self-check 0 native control / 0 inline template / 0 `fetch(` / 0 emoji / 0 `unknown-` / 0 raw FEFO-FIFO label (log `.tmp/s13-rework2-static-check.log`).
 - Chưa chạy: QA Dual-Mode browser, sticky đo thật, ảnh nghiệm thu — thuộc `TASK-665` / `sdlc-qa`.
 - Ghi chú: Không đụng Core `MAIN`; resize/sticky đo thật và ảnh đối chứng chờ QA (TASK-665).
+
+## PM reconciliation 2026-12-22 — Sprint 13 closure readiness
+
+- **Trạng thái hiện hành:** Verified — Done (historical). `REV-S13-004` 1.0 PASS phạm vi P0 ghi `BUG-365..376`/`REFACTOR-13` Verified/Done; `TR-S13-001` 4.4 Pass 198/198; UI sau đó được tái chuẩn hóa bởi Rework 4/5 (TR 7.0/8.9/8.11).

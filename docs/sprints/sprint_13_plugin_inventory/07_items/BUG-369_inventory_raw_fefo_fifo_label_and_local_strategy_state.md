@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / sprint | BUG-369 / Sprint 13 — rework 2 (2026-12-16) |
-| Severity / trạng thái | **Medium** / **In Review** (đã triển khai rework 2; chờ QA) |
+| Severity / trạng thái | **Medium** / **Verified — Done (historical)** — PM reconciliation 2026-12-22 (xem ghi chú cuối file) |
 | Reporter / owner-agent | `sdlc-pm` / `sdlc-developer` |
 | AC / dependency | AC-17, AC-19 / `DES-UI-S13-001` bản mới · `DES-API` không đổi |
 | Input | `plugins/inventory/web/src/app/screens/inventory-list-screen.component.ts:195-199` (`label: 'FEFO'/'FIFO'`), `:589-595` (`changeStrategy` chỉ `signal.set()`); `src/frontend/shared/components/sharp-select/sharp-select.component.html:29` ưu tiên `label` khi thiếu `labelKey`; `:168` fallback ID `unknown-<index>`; chuẩn `.agents/rules/ui_ux_standards.md:28-38,54-59,112-128` |
@@ -26,3 +26,7 @@
 - Kiểm chứng đã chạy: `npm run inventory:ui:build` EXIT 0 (log `.tmp/s13-rework2-build.log`); static self-check 0 native control / 0 inline template / 0 `fetch(` / 0 emoji / 0 `unknown-` / 0 raw FEFO-FIFO label (log `.tmp/s13-rework2-static-check.log`).
 - Chưa chạy: QA Dual-Mode browser, sticky đo thật, ảnh nghiệm thu — thuộc `TASK-665` / `sdlc-qa`.
 - Ghi chú: DES-API giữ 0.4; `pickingSuggestions(id, strategy)` đã nhận strategy qua query param hiện hữu. AC-17 workflow callback vẫn backlog.
+
+## PM reconciliation 2026-12-22 — Sprint 13 closure readiness
+
+- **Trạng thái hiện hành:** Verified — Done (historical). `REV-S13-004` 1.0 PASS phạm vi P0 ghi `BUG-365..376`/`REFACTOR-13` Verified/Done; `TR-S13-001` 4.4 Pass 198/198; UI sau đó được tái chuẩn hóa bởi Rework 4/5.

@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / sprint | BUG-377 / Sprint 13 — rework 2 QA (2026-12-16) |
-| Severity / trạng thái | **Medium** / **Deferred** — QA retest TR 4.3: phần plugin-owned đạt (`under40Count=0`, `untaggedCount=0`, label có `#id`); chỉ còn `fonts.button=16px` tại nút Core "Thu gọn menu" (C1, ngoài write scope plugin). Lý do: thuộc Core/shared owner. Đích: backlog Core/shared UI C1. Owner: Core/shared UI owner. Không chặn DoD P0 (Medium, có owner/đích) |
+| Severity / trạng thái | **Medium** / **Deferred (Medium) — rollover backlog** — PM reconciliation 2026-12-22 (xem ghi chú cuối file) |
 | Reporter / owner-agent | `sdlc-qa` / `sdlc-developer` |
 | AC / dependency | AC-18, AC-19 (Stable Element ID Invariant, i18n); `DES-UI-S13-001` 0.5 §11.4, §12.2 #4/#7 · liên quan BUG-371 (chưa đóng hết) |
 | Input / baseline | HEAD `f5bbe582` + working tree rework 2; `.tmp/s13-rework2-visual-metrics.json` (FL-13), `.tmp/s13-rework2-browser-results.json` FL-13/mobile/04 |
@@ -67,3 +67,7 @@ FL-13 **desktop** bước 04 cũng Fail với `touchUnder40=51`. Đây là **l�
 - `fonts.button.fontSize` vẫn **16px/24px** trên mobile và **12px/16px** trên desktop tại `firstVisible('button')` toàn document — nút Core "Thu gọn menu" (C1, ngoài write scope plugin). Plugin-owned button 12px ở cả 2 mode theo static check Dev; metric script lấy first-visible toàn document, QA **không đổi script metric** ngoài write scope này.
 - Ảnh nhúng TR 4.3: `FL-13-step-04-visual-tabstrip-safearea-{desktop,mobile}.png`; truy vết §2.1 AC-19 (Partial) và §5.2.
 - **Kết luận:** giữ **In Review / Partial** đúng yêu cầu — ID/hitbox Pass, phần font chỉ còn nút Core C1. Severity **Medium**; không tự Done, không ký thay PM. Đề xuất PM giao Core/shared owner định danh/đo riêng `#inventory-root button` nếu muốn đóng hoàn toàn.
+
+## PM reconciliation 2026-12-22 — Sprint 13 closure readiness
+
+- **Trạng thái hiện hành:** Deferred (Medium) — rollover backlog. Rollover Sprint 13 review: phần plugin-owned đạt (`under40Count=0`, `untaggedCount=0`, label có `#id`); còn font nút Core "Thu gọn menu" 16px (C1) — owner Core/shared UI; đích backlog follow-up 6/backlog; không chặn DoD.

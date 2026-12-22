@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | BUG-799 / Bug UI/UX route-driven state (module screens) / Sprint 13 — follow-up 4 (2026-12-21) |
-| Severity / trạng thái | **Medium** / **Open — backlog Medium** (owner `sdlc-developer`, đích follow-up 5/xử lý sau; pre-existing baseline; 4C không mở scope — xem §4) |
+| Severity / trạng thái | **Medium** / **Open — backlog Medium** (owner `sdlc-developer`, đích **follow-up 6/backlog**; pre-existing baseline; không thuộc scope follow-up 4/5 — xem §4; rollover tại `09_review/sprint_review.md`) |
 | Reporter / owner-agent | `sdlc-qa` (đo C "URL-driven F5/Back/Forward", HANDOFF-S13-FOLLOWUP4-QA 0.1); đề nghị `sdlc-developer` đồng bộ query param |
 | AC / flow / mức | AGENTS.md điều 31 + DES-UI-S13-004 §5.3 (C): filter/search/tab phải đồng bộ 2 chiều lên URL, F5/Back/Forward khôi phục trạng thái · **Medium** (mất bộ lọc/tab khi F5 hoặc Back/Forward; baseline pre-existing, không chặn luồng chính) |
 | Cập nhật / input version | 2026-12-21 / [TR-S13-001 8.7 §26](../08_testing/01_TR-S13-001_inventory_acceptance.md) · baseline `bbd53771` + working tree follow-up 4 |

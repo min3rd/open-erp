@@ -6,7 +6,7 @@
 - **Người Phụ Trách (Assignee)**: sdlc-developer (thực thi) · QA review sau bàn giao
 - **Reviewer**: PM (chưa review)
 - **Thuộc Sprint**: Sprint 13 — Plugin Inventory (backend test)
-- **Trạng Thái**: [ ] To Do / [ ] In Progress / [ ] In Review / [x] Testing / [ ] Done
+- **Trạng Thái**: [ ] To Do / [ ] In Progress / [ ] In Review / [ ] Testing / [x] **Done — Verified (historical)** — PM reconciliation 2026-12-22 (xem ghi chú cuối file)
 - **Gói việc**: D-13-DEV-G2G8 (PM giao)
 - **AC phủ**: AC-01(partial), AC-03, AC-04(ledger), AC-05, AC-07, AC-08(FIFO), AC-09, AC-12(reversal), AC-14(AVCO), AC-15
 - **Baseline**: branch `feat/sprint-13-plugin-inventory` @ `e1b887498e372fc06bfbd6026ad957b9c73a04f3`; branch sạch trước khi làm, chỉ thêm 1 file test + 2 item (file PM `docker-compose.s13-qa.override.yml` KHÔNG đụng)
@@ -81,3 +81,7 @@
 | Phiên bản | Ngày | Thay đổi | Nguồn |
 | :--- | :--- | :--- | :--- |
 | 0.1 | 2026-12-15 | Developer chạy 5 lần (baseline → fix compile → fix fixture → isolate bug → full suite); ghi kết quả thật 21 tests / 1 failure, bàn giao Testing | Gói D-13-DEV-G2G8 |
+
+## PM reconciliation 2026-12-22 — Sprint 13 closure readiness
+
+- **Trạng thái hiện hành:** Done — Verified (historical). Lịch sử v1.0: `TR-S13-001` 2.1/3.1 + `REV-S13-001` 1.0 CLOSED 2026-12-15 (Owner-directed; P0 31 Pass/0 Fail, backend 21 test PG/Redis thật); AC/UI sau đó được tái chuẩn hóa bởi Rework 4/5 (`FEAT-85/86/87`, TR 7.0/8.9/8.11). File từng ghi In Review/Testing — đã đối soát theo nguồn TR/REV.

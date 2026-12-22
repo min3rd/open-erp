@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / sprint | TASK-668 / Sprint 13 — scope delta 2026-12-16 |
-| Severity / trạng thái | **Medium** / **Blocked** — AC-25 Blocked: tenant QA chỉ có `TENANT_ADMIN`, Staff fixture JWT 0 permission; owner Core/IAM qua PM. Guide ghi ma trận vai nhưng ảnh chưa có vai thật (TR 4.5 §10.4) |
+| Severity / trạng thái | **Medium** / **Done — Verified (historical)** — PM reconciliation 2026-12-22 (xem ghi chú cuối file) |
 | Reporter / owner-agent | Yêu cầu trực tiếp người dùng 2026-12-16 / `sdlc-qa` + `sdlc-pm` |
 | AC / dependency | `CONF-S13-002` **AC-25** · `DES-UI-S13-001` 0.6 ma trận vai · block TASK-670 |
 | Input / baseline | Core IAM/RBAC permissions trong source; user fixture trong `openerp_qa_s13`; TR-S13-001 4.4 (mọi ảnh dùng một user `qa-s13-inventory@example.com`) |
@@ -61,3 +61,7 @@ Lý do: AC-24 cần catalog kho để render `code - name`; trước đó `INV_C
 | `INV_ACCOUNTANT` (`5a9c11a0-8eb5-4e30-9e6d-d3f03e496120`) | 5 | 6 | `+inventory:warehouse:read` | 6, `extra=none`, `missing=none`, 0 `core:*` |
 
 `role` claim vẫn `MEMBER`, topbar hiện đúng `INV_*`. SoD sau grant: Checker `POST /receipts` **403**, Thủ kho `POST approve`/`GET period-locks` **403**, Checker approve stocktake 200, Checker unlock kỳ 200; re-run full flow FL-06 (Checker) + FL-03 (Thủ kho) 6/6 + 6/6 Pass, `chromeHttpLogs=0` (hết 403). Trạng thái item giữ **Done**; bản 4.7 chỉ bổ sung evidence, không mở lại scope.
+
+## PM reconciliation 2026-12-22 — Sprint 13 closure readiness
+
+- **Trạng thái hiện hành:** Done — Verified (historical). QA `TR-S13-001` 4.6/§11 + 5.x ghi `TASK-668` Done có evidence (4 vai thật); sau đó Rework 4 xác nhận lại 4 vai V1–V4 thật tại `TR-S13-001` 7.0 và follow-up 5 tại 8.11. File từng ghi Blocked — đã đối soát theo nguồn TR.
