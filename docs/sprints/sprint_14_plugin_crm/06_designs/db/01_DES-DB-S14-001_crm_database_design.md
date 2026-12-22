@@ -3,9 +3,9 @@
 | Thuộc tính | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | DES-DB-S14-001 / Thiết kế CSDL & Migration / Sprint 14 (`sprint_14_plugin_crm`) |
-| Trạng thái / phiên bản / ngày | Design Draft — Pending Gate DES / `1.0` / `2026-12-22` |
-| Owner / reviewer | `sdlc-architect` / PM hoặc reviewer độc lập — **Pending** (chưa review độc lập) |
-| Đầu vào | [SOL-S14-001](../../05_solutions/01_SOL-S14-001_crm_module_solution.md) 1.0; [ADR-S14-001](../../05_solutions/02_ADR-S14-001_crm_module_11_modular_monolith.md) 1.0; [ADR-S14-002](../../05_solutions/03_ADR-S14-002_crm_inprocess_integration_contracts.md) 1.0; [ANL-S14-001](../../02_analysis/01_ANL-S14-001_crm_customer_workflows.md) 1.0; [CONF-S14-001](../../04_confirmation/01_CONF-S14-001_sprint_14_scope_and_ac.md) 2.0; source `V12.0.0__unified_schema_foundation.sql`, `V12.10.0__inventory_module_schema.sql`, `V12.11.0__module_rls_and_grants.sql`, `V12.12.0__tenant_modules_backfill.sql`, `V12.13.0__inventory_feedback_columns.sql`, `DES-DB-S22-001` |
+| Trạng thái / phiên bản / ngày | Design Ready — PM Gate DES PASS có điều kiện (REV-S14-002, 2026-12-22) / `1.1` / `2026-12-22` |
+| Owner / reviewer | `sdlc-architect` / PM Gate DES — **PASS có điều kiện** (`REV-S14-002`, 2026-12-22); independent design reviewer **Pending** (chưa review độc lập) |
+| Đầu vào | [SOL-S14-001](../../05_solutions/01_SOL-S14-001_crm_module_solution.md) 1.1; [ADR-S14-001](../../05_solutions/02_ADR-S14-001_crm_module_11_modular_monolith.md) 1.1; [ADR-S14-002](../../05_solutions/03_ADR-S14-002_crm_inprocess_integration_contracts.md) 1.1; [ANL-S14-001](../../02_analysis/01_ANL-S14-001_crm_customer_workflows.md) 1.1; [CONF-S14-001](../../04_confirmation/01_CONF-S14-001_sprint_14_scope_and_ac.md) 3.0; source `V12.0.0__unified_schema_foundation.sql`, `V12.10.0__inventory_module_schema.sql`, `V12.11.0__module_rls_and_grants.sql`, `V12.12.0__tenant_modules_backfill.sql`, `V12.13.0__inventory_feedback_columns.sql`, `DES-DB-S22-001` |
 | Đọc trước / đọc tiếp | Đọc trước: [ADR-S14-002](../../05_solutions/03_ADR-S14-002_crm_inprocess_integration_contracts.md). Đọc tiếp: [DES-API-S14-001](../api/01_DES-API-S14-001_crm_api_design.md) → [DES-UI-S14-001](../ui/01_DES-UI-S14-001_crm_ui_design.md) → [TRACE-S14-001](../01_TRACE-S14-001_crm_traceability.md) |
 
 **Lịch sử phiên bản**
@@ -13,6 +13,7 @@
 | Phiên bản | Ngày | Người thực hiện | Nội dung |
 | :--- | :--- | :--- | :--- |
 | 1.0 | 2026-12-22 | `sdlc-architect` | Thiết kế 41 bảng `crm_*` trong schema `public`, migration additive `V12.14.0`/`V12.15.0`, RLS/grant, append-only, index/constraint, backfill, retention/PII |
+| 1.1 | 2026-12-22 | `sdlc-architect` / PM Gate DES | Bổ sung cột/constraint/index Referral (`referrer_*`) trên `crm_leads` và `crm_accounts` theo `AC-34`/`BR-C24`; giữ 41 bảng (không bảng hoa hồng); cập nhật role seed, PII, test; PM Gate DES PASS có điều kiện (`REV-S14-002`), independent reviewer Pending |
 
 > Tài liệu là **thiết kế**; chưa tạo migration thực tế. Mọi DDL dưới đây là **đặc tả để Developer viết migration** sau Gate DES. Không sửa `V12.0.0`…`V12.13.0`; không DDL runtime; không dùng H2/in-memory cho test.
 
@@ -26,6 +27,7 @@
 - **Audit columns**: bảng nghiệp vụ chuẩn dùng `created_by UUID`, `created_at TIMESTAMPTZ NOT NULL DEFAULT now()`, `updated_by UUID`, `updated_at TIMESTAMPTZ NOT NULL DEFAULT now()`; bảng append-only chỉ `created_by`/`created_at` (hoặc `changed_at`/`decided_at`/`occurred_at` tùy loại).
 - **Soft delete/archival**: `archived_at TIMESTAMPTZ` cho Lead/Account/Contact/Opportunity/Quotation/Sales Order/Contract/Ticket (bản ghi bị lưu trữ vẫn đọc theo quyền, ẩn mặc định khỏi danh sách; không xóa cứng dữ liệu tài chính/audit).
 - **Entity Registry**: mọi entity CRM đăng ký `@RegisterEntity(moduleKey="crm", table="crm_*", schema="public", fields=[...])`; tổng module entity 108 + 41 = **149**; tổng bảng RLS 149 + `tenant_modules` + `module_outbox_events` = **151**.
+- **Referral (Owner-confirmed 2026-12-22):** `crm_leads` và `crm_accounts` lưu `referrer_type`/`referrer_employee_id`/`referrer_account_id`/`referrer_name`/`referrer_phone`/`referrer_note`; **không** tạo bảng công thức/phiếu/ledger hoa hồng (tính hoa hồng out-of-scope) — tổng bảng giữ **41**.
 - **Flyway only**: migration tại `src/backend/src/main/resources/db/migration`, chạy qua Flyway `migrate-at-start=true`; không DDL runtime/`CREATE TABLE` trong code.
 
 ---
@@ -60,6 +62,12 @@ CREATE TABLE IF NOT EXISTS public.crm_leads (
     email_normalized      VARCHAR(255),
     source_code           VARCHAR(64),
     industry_code         VARCHAR(64),
+    referrer_type         VARCHAR(16) NOT NULL DEFAULT 'NONE',
+    referrer_employee_id  UUID,
+    referrer_account_id   UUID,
+    referrer_name         VARCHAR(255),
+    referrer_phone        VARCHAR(32),
+    referrer_note         VARCHAR(500),
     owner_employee_id     UUID,
     branch_id             UUID,
     team_id               UUID,
@@ -81,11 +89,23 @@ CREATE TABLE IF NOT EXISTS public.crm_leads (
     updated_at            TIMESTAMPTZ NOT NULL DEFAULT now(),
     CONSTRAINT uq_crm_lead_code UNIQUE (tenant_id, lead_code),
     CONSTRAINT chk_crm_lead_status CHECK (status IN
-        ('NEW','CONTACTED','QUALIFIED','UNQUALIFIED','CONVERTED','RECLAIMED'))
+        ('NEW','CONTACTED','QUALIFIED','UNQUALIFIED','CONVERTED','RECLAIMED')),
+    CONSTRAINT chk_crm_lead_referrer_type CHECK (referrer_type IN ('NONE','EMPLOYEE','CUSTOMER','OTHER')),
+    CONSTRAINT chk_crm_lead_referrer_shape CHECK (
+        (referrer_type = 'NONE' AND referrer_employee_id IS NULL AND referrer_account_id IS NULL
+         AND referrer_name IS NULL AND referrer_phone IS NULL AND referrer_note IS NULL)
+        OR (referrer_type = 'EMPLOYEE' AND referrer_employee_id IS NOT NULL AND referrer_account_id IS NULL)
+        OR (referrer_type = 'CUSTOMER' AND referrer_account_id IS NOT NULL AND referrer_employee_id IS NULL)
+        OR (referrer_type = 'OTHER' AND referrer_name IS NOT NULL
+            AND referrer_employee_id IS NULL AND referrer_account_id IS NULL)
+    ),
+    CONSTRAINT fk_crm_lead_referrer_account FOREIGN KEY (referrer_account_id)
+        REFERENCES public.crm_accounts(id) ON DELETE RESTRICT
 );
 ```
 
 - FK trong cùng schema: `REFERENCES public.crm_<table>(id) ON DELETE RESTRICT` (trừ quan hệ cấu hình phụ dùng `ON DELETE CASCADE` khi bảng con không còn giá trị lịch sử; bảng tài chính/audit dùng `RESTRICT`). Dịch vụ bắt buộc xác thực bản ghi tham chiếu thuộc cùng tenant (query dưới RLS trả 0 → 404).
+- **Thứ tự tạo bảng do FK Referral:** tạo nhóm cấu hình (`crm_price_lists`...) → `crm_accounts` (self-FK `parent_account_id`/`merged_into_account_id`/`referrer_account_id`) → `crm_leads` (FK `referrer_account_id` → `crm_accounts`) → các bảng còn lại; nếu migration giữ thứ tự khác thì thêm FK `fk_crm_lead_referrer_account` bằng `ALTER TABLE ... ADD CONSTRAINT` sau khi tạo đủ hai bảng. `crm_accounts.referrer_account_id` là FK self `REFERENCES public.crm_accounts(id) ON DELETE RESTRICT` kèm check `referrer_account_id <> id` khi `referrer_type='CUSTOMER'`.
 - Khi cập nhật bản ghi: service set `updated_by`/`updated_at`; không dùng trigger chung để tránh ẩn hành vi; riêng append-only dùng trigger chặn cập nhật/xóa.
 - Không dùng `ON DELETE CASCADE` từ `crm_accounts` sang bảng chứng từ/công nợ/audit; xóa mềm/archival.
 
@@ -110,8 +130,8 @@ CREATE TABLE IF NOT EXISTS public.crm_leads (
 
 | # | Bảng | Cột chính (ngoài `id`, `tenant_id`, audit chuẩn) | PK / FK / Unique / Check | Index chính |
 | :---: | :--- | :--- | :--- | :--- |
-| 9 | `crm_leads` | Xem mẫu §2.2 đầy đủ (mã, tên, MST, SĐT/Email chuẩn hóa, nguồn, owner/branch/team, trạng thái, SLA, convert refs, custom fields, form_version, archived_at) | `UNIQUE(tenant_id, lead_code)`; check status; `archived_at` nullable | `(tenant_id, status, owner_employee_id)`, `(tenant_id, phone_normalized)`, `(tenant_id, email_normalized)`, `(tenant_id, tax_code)`, `(tenant_id, sla_deadline_at)`, `(tenant_id, branch_id, created_at DESC)` |
-| 10 | `crm_accounts` | `account_code VARCHAR(40)`, `name VARCHAR(255)`, `customer_type VARCHAR(8)`, `parent_account_id UUID FK crm_accounts`, `tax_code`, `phone`, `email`, `tier VARCHAR(32)`, `payment_term_code VARCHAR(64)`, `credit_limit NUMERIC(19,2) DEFAULT 0`, `credit_limit_unlimited BOOLEAN DEFAULT false`, `credit_limit_pending NUMERIC(19,2)`, `owner_employee_id`, `branch_id`, `team_id`, `price_list_id UUID FK crm_price_lists`, `currency_code`, `status VARCHAR(16)`, `blacklist_reason VARCHAR(500)`, `merged_into_account_id UUID FK crm_accounts`, `custom_fields_data JSONB`, `form_version`, `archived_at` | `UNIQUE(tenant_id, account_code)`; check `customer_type IN ('B2B','B2C')`, `status IN ('ACTIVE','INACTIVE','BLACKLISTED')`, `credit_limit >= 0`, `parent_account_id <> id` | `(tenant_id, tax_code)`, `(tenant_id, phone)`, `(tenant_id, email)`, `(tenant_id, owner_employee_id, status)`, `(tenant_id, branch_id, status)`, `(tenant_id, parent_account_id)` |
+| 9 | `crm_leads` | Xem mẫu §2.2 đầy đủ (mã, tên, MST, SĐT/Email chuẩn hóa, nguồn, **`referrer_type`, `referrer_employee_id`, `referrer_account_id`, `referrer_name`, `referrer_phone`, `referrer_note`**, owner/branch/team, trạng thái, SLA, convert refs, custom fields, form_version, archived_at) | `UNIQUE(tenant_id, lead_code)`; check status; check `referrer_type`/shape; FK `referrer_account_id` → `crm_accounts`; `archived_at` nullable | `(tenant_id, status, owner_employee_id)`, `(tenant_id, phone_normalized)`, `(tenant_id, email_normalized)`, `(tenant_id, tax_code)`, `(tenant_id, sla_deadline_at)`, `(tenant_id, branch_id, created_at DESC)`, `(tenant_id, referrer_type)`, `(tenant_id, referrer_employee_id)`, `(tenant_id, referrer_account_id)` |
+| 10 | `crm_accounts` | `account_code VARCHAR(40)`, `name VARCHAR(255)`, `customer_type VARCHAR(8)`, `parent_account_id UUID FK crm_accounts`, `tax_code`, `phone`, `email`, `tier VARCHAR(32)`, `payment_term_code VARCHAR(64)`, `credit_limit NUMERIC(19,2) DEFAULT 0`, `credit_limit_unlimited BOOLEAN DEFAULT false`, `credit_limit_pending NUMERIC(19,2)`, **`referrer_type VARCHAR(16) NOT NULL DEFAULT 'NONE'`, `referrer_employee_id UUID`, `referrer_account_id UUID FK crm_accounts`, `referrer_name VARCHAR(255)`, `referrer_phone VARCHAR(32)`, `referrer_note VARCHAR(500)`**, `owner_employee_id`, `branch_id`, `team_id`, `price_list_id UUID FK crm_price_lists`, `currency_code`, `status VARCHAR(16)`, `blacklist_reason VARCHAR(500)`, `merged_into_account_id UUID FK crm_accounts`, `custom_fields_data JSONB`, `form_version`, `archived_at` | `UNIQUE(tenant_id, account_code)`; check `customer_type IN ('B2B','B2C')`, `status IN ('ACTIVE','INACTIVE','BLACKLISTED')`, `credit_limit >= 0`, `parent_account_id <> id`, check `referrer_type`/shape (như `crm_leads`), check `referrer_type <> 'CUSTOMER' OR referrer_account_id <> id` | `(tenant_id, tax_code)`, `(tenant_id, phone)`, `(tenant_id, email)`, `(tenant_id, owner_employee_id, status)`, `(tenant_id, branch_id, status)`, `(tenant_id, parent_account_id)`, `(tenant_id, referrer_type)`, `(tenant_id, referrer_employee_id)`, `(tenant_id, referrer_account_id)` |
 | 11 | `crm_contacts` | `account_id UUID NOT NULL FK crm_accounts`, `full_name VARCHAR(255)`, `title VARCHAR(128)`, `email VARCHAR(255)`, `phone VARCHAR(32)`, `role VARCHAR(32)`, `is_primary BOOLEAN DEFAULT false`, `is_active BOOLEAN DEFAULT true`, `custom_fields_data JSONB`, `form_version` | FK account; check `role IN ('DECISION_MAKER','ACCOUNTING','RECEIVER','OTHER')` | `(tenant_id, account_id)`, `(tenant_id, email)`; unique partial `(tenant_id, account_id) WHERE is_primary` |
 | 12 | `crm_account_addresses` | `account_id UUID NOT NULL FK crm_accounts`, `address_type VARCHAR(16)`, `label VARCHAR(64)`, `recipient_name VARCHAR(255)`, `phone VARCHAR(32)`, `address_line1 VARCHAR(255)`, `address_line2 VARCHAR(255)`, `ward VARCHAR(128)`, `district VARCHAR(128)`, `province VARCHAR(128)`, `country VARCHAR(64) DEFAULT 'VN'`, `is_default BOOLEAN DEFAULT false` | FK account; check `address_type IN ('BILLING','SHIPPING','OTHER')` | `(tenant_id, account_id, address_type)`; unique partial `(tenant_id, account_id, address_type) WHERE is_default` |
 | 13 | `crm_opportunities` | `opportunity_code VARCHAR(40)`, `account_id UUID NOT NULL FK crm_accounts`, `contact_id UUID FK crm_contacts`, `pipeline_id UUID NOT NULL FK crm_pipelines`, `stage_id UUID NOT NULL FK crm_pipeline_stages`, `name VARCHAR(255)`, `expected_amount NUMERIC(19,2) DEFAULT 0`, `currency_code`, `probability NUMERIC(5,2)`, `weighted_amount NUMERIC(19,2)`, `expected_close_date DATE`, `status VARCHAR(16)`, `lost_reason_code VARCHAR(64)`, `owner_employee_id`, `branch_id`, `team_id`, `source_lead_id UUID`, `stage_entered_at TIMESTAMPTZ`, `custom_fields_data JSONB`, `form_version`, `archived_at` | `UNIQUE(tenant_id, opportunity_code)`; check `status IN ('OPEN','WON','LOST')`, `probability BETWEEN 0 AND 100`, `expected_amount >= 0` | `(tenant_id, pipeline_id, stage_id, status)`, `(tenant_id, account_id)`, `(tenant_id, owner_employee_id, status)`, `(tenant_id, expected_close_date)`, `(tenant_id, branch_id, status)` |
@@ -148,6 +168,14 @@ CREATE TABLE IF NOT EXISTS public.crm_leads (
 | 39 | `crm_document_links` | `entity_type VARCHAR(24)`, `entity_id UUID`, `document_type VARCHAR(32)`, `template_code VARCHAR(80)`, `doctpl_snapshot_id UUID`, `document_code VARCHAR(80)`, `format VARCHAR(8)`, `watermark_mode VARCHAR(24)`, `status VARCHAR(24)`, `issued_at TIMESTAMPTZ`, `created_by`, `created_at` | Check `document_type IN ('QUOTATION','SALES_ORDER','CONTRACT','AR_STATEMENT','RMA','OTHER')`, `format IN ('PDF','DOCX','XLSX','HTML')`, `watermark_mode IN ('NONE','DRAFT_PENDING_APPROVAL')`; unique partial `(tenant_id, doctpl_snapshot_id) WHERE doctpl_snapshot_id IS NOT NULL` | `(tenant_id, entity_type, entity_id)`, `(tenant_id, document_type)` |
 | 40 | `crm_email_logs` | `entity_type VARCHAR(24)`, `entity_id UUID`, `doctpl_email_log_id UUID`, `doctpl_snapshot_id UUID`, `subject VARCHAR(500)`, `status VARCHAR(24)`, `recipient_count INT`, `sent_at TIMESTAMPTZ`, `source_event_id UUID`, `created_at TIMESTAMPTZ DEFAULT now()` | `UNIQUE(tenant_id, doctpl_email_log_id)`; unique partial `(tenant_id, source_event_id) WHERE source_event_id IS NOT NULL`; check status (`QUEUED`,`SENT`,`FAILED`,`BOUNCED`) | `(tenant_id, entity_type, entity_id, created_at DESC)` |
 | 41 | `crm_processed_events` | `event_id UUID NOT NULL`, `event_type VARCHAR(150)`, `source_module VARCHAR(100)`, `aggregate_id VARCHAR(200)`, `processed_at TIMESTAMPTZ DEFAULT now()`, `result_code VARCHAR(100)` | `UNIQUE(tenant_id, event_id)`; **insert-only** | `(tenant_id, event_type, processed_at)` |
+
+### 3.4. Lưu Người Giới Thiệu — Referral (Owner-confirmed 2026-12-22)
+
+- **Áp dụng cho:** `crm_leads` và `crm_accounts` (cùng bộ 6 cột, không bảng riêng, không bảng hoa hồng — tổng bảng giữ **41**).
+- **Quy tắc DB shape:** `referrer_type` ∈ `NONE|EMPLOYEE|CUSTOMER|OTHER` (mặc định `NONE`); `NONE` mọi trường referrer khác NULL; `EMPLOYEE` bắt buộc `referrer_employee_id`, `referrer_account_id` NULL; `CUSTOMER` bắt buộc `referrer_account_id`, `referrer_employee_id` NULL, với `crm_accounts` thêm `referrer_account_id <> id`; `OTHER` bắt buộc `referrer_name`, hai ID NULL. `referrer_name` có thể lưu snapshot hiển thị cho `EMPLOYEE`/`CUSTOMER`; `referrer_phone`/`referrer_note` tuỳ chọn.
+- **Validate ứng dụng (bắt buộc):** `EMPLOYEE` qua `EmployeeDirectoryPort` (active + trong phạm vi caller); `CUSTOMER` qua repository CRM (cùng tenant/RLS + data scope, không tự giới thiệu); mọi thay đổi referrer ghi `crm_field_diffs` Before/After; lỗi field → 400 `CRM_REFERRER_INVALID`, ngoài scope → 403 `CRM_DATA_SCOPE_DENIED`, tự giới thiệu → 422 `CRM_REFERRER_SELF_REFERENCE`; không ghi một phần.
+- **Không có:** cột/bảng/trigger/công thức/phiếu/ledger hoa hồng; không lưu PII referrer vào payload outbox; khi nhân viên/khách giới thiệu ngừng hoạt động, giữ ID + snapshot lịch sử, UI hiển thị nhãn i18n "Không còn hiệu lực".
+- **Index:** `(tenant_id, referrer_type)`, `(tenant_id, referrer_employee_id)`, `(tenant_id, referrer_account_id)` trên cả hai bảng (phục vụ filter theo referrer nếu bật; không bắt buộc sort).
 
 ---
 
@@ -320,7 +348,7 @@ CREATE TRIGGER trg_crm_receivable_ledger_append_only
 
 - Mỗi tenant (trừ system tenant) nhận thêm row `module_key='crm'`: `status='ACTIVE'`, `source='DEFAULT'`, `enabled_at=now()`; `ON CONFLICT (tenant_id, module_key) DO NOTHING` (không ghi đè trạng thái nếu đã có do platform/tenant tắt).
 - Tenant mới: `TenantOnboardingService`/`enableDefaults` gọi `TenantModuleService.enableDefaults` với 11 module (sau khi implementation cập nhật registry); nếu onboarding chưa đổi kịp, row thiếu → `ModuleAccessFilter` fail-closed 403 và `GET /api/v1/modules` trả `INACTIVE` (log warn), không tự chèn trong GET.
-- Permission: `ModulePermissionSeeder` startup upsert 63 `crm:*` + gán `TENANT_OWNER`/`TENANT_ADMIN`; role nghiệp vụ khác theo quyết định/seed ở implementation (`PENDING Gate DES`).
+- Permission & role: `ModulePermissionSeeder` startup upsert 63 `crm:*` + gán `TENANT_OWNER`/`TENANT_ADMIN`; seed idempotent 3 vai trò hệ thống mới `CFO` (CFO/Kế toán trưởng), `BRANCH_MANAGER` (Quản lý Chi nhánh), `AUDITOR` (Kiểm toán) và mapping quyền mặc định 9 vai trò theo [DES-API-S14-001](../api/01_DES-API-S14-001_crm_api_design.md) §1.5; không nới quyền hệ thống role khác ngoài mapping đã duyệt (Owner-confirmed 2026-12-22).
 - Migration seed không xóa/ghi đè `tenant_modules` 10 module hiện hữu.
 
 ### 8.2. Rollback
@@ -332,7 +360,7 @@ CREATE TRIGGER trg_crm_receivable_ledger_append_only
 
 ### 8.3. Data retention & PII
 
-- Trường PII/nhạy cảm: `crm_leads.phone/email/tax_code`, `crm_accounts.phone/email/tax_code`, `crm_contacts.full_name/email/phone`, địa chỉ, `crm_support_tickets.description`, `crm_activities.content/location`, `crm_csat_responses.comment`, `crm_email_logs.subject`.
+- Trường PII/nhạy cảm: `crm_leads.phone/email/tax_code`, `crm_accounts.phone/email/tax_code`, `crm_contacts.full_name/email/phone`, địa chỉ, **`crm_leads`/`crm_accounts.referrer_name/referrer_phone/referrer_note`**, `crm_support_tickets.description`, `crm_activities.content/location`, `crm_csat_responses.comment`, `crm_email_logs.subject`.
 - Không đưa các trường này vào payload outbox (chỉ ID/mã/trạng thái/severity/recipient ids) hoặc log; không log token.
 - Retention: cấu hình theo tenant/registry; archival (`archived_at`) thay vì xóa cứng; dữ liệu tài chính/audit (ledger, approval, diff, lineage) giữ theo chính sách kế toán/kiểm toán; không xóa ngoài quy trình có audit/backup.
 - Export/report tôn trọng Data Scope + RLS; không xuất dữ liệu ngoài tenant.
@@ -348,6 +376,7 @@ CREATE TRIGGER trg_crm_receivable_ledger_append_only
 | Concurrency | 5 request confirm SO đồng thời cùng account khi còn 1 slot credit → đúng 1 thành công (hoặc credit override), 0 vượt trần | `CrmCreditConcurrencyIntegrationTest` |
 | Idempotency | Outbox event trùng `event_id`; reserve/release trùng `idempotencyKey`; ledger không cộng trùng | `CrmIdempotencyIntegrationTest` |
 | Migration | V12.14/V12.15 chạy trên DB migrated; backfill 11 module/tenant; idempotent chạy lại (Flyway) | `UnifiedSchemaRlsTest` + `CrmMigrationBackfillIntegrationTest` |
+| Referral DB shape | `crm_leads`/`crm_accounts` lưu đủ 6 cột referrer; check constraint từ chối shape sai; `referrer_account_id` FK cùng tenant/RLS; không có bảng hoa hồng (tổng 41 bảng); cross-tenant referrer không đọc được | `CrmLeadApiIntegrationTest`, `CrmAccountApiIntegrationTest`, `CrmRlsIntegrationTest` (PostgreSQL thật) |
 
 - Tất cả test chạy trên **PostgreSQL & Redis thật** với dữ liệu seeded/migrated; **không** H2/in-memory mock DB; **chưa chạy** ở đợt docs-only này.
 

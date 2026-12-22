@@ -3,9 +3,9 @@
 | Thuộc tính | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | ADR-S14-002 / Architecture Decision Record / Sprint 14 (`sprint_14_plugin_crm`) |
-| Trạng thái / phiên bản / ngày | Design Draft — Pending Gate DES / `1.0` / `2026-12-22` |
-| Owner / reviewer | `sdlc-architect` / PM hoặc reviewer độc lập — **Pending** (chưa review độc lập) |
-| Đầu vào | Owner decision A 2026-12-22; [CONF-S14-001](../04_confirmation/01_CONF-S14-001_sprint_14_scope_and_ac.md) 2.0; [ANL-S14-001](../02_analysis/01_ANL-S14-001_crm_customer_workflows.md) 1.0 §1.3–§1.4; [SOL-S14-001](./01_SOL-S14-001_crm_module_solution.md) 1.0; [ADR-S22-002](../../sprint_22_modular_monolith/05_solutions/03_ADR-S22-002_module_structure_and_inprocess_boundaries.md) 1.0; source `plugins/sdk/.../port/*`, `plugins/inventory/.../api/*`, `plugins/inventory/.../service/{ReservationService,InventoryOutboxPublisher,InventoryPostingService}.java`, `plugins/document-template/.../{api,resource,service}/*`, `plugins/workflow/.../service/WorkflowEngineService.java`, `plugins/form/.../api/*`, `plugins/in-app-notification/.../service/*` |
+| Trạng thái / phiên bản / ngày | Design Ready — PM Gate DES PASS có điều kiện (REV-S14-002, 2026-12-22) / `1.1` / `2026-12-22` |
+| Owner / reviewer | `sdlc-architect` / PM Gate DES — **PASS có điều kiện** (`REV-S14-002`, 2026-12-22); independent design reviewer **Pending** (chưa review độc lập) |
+| Đầu vào | Owner decision A 2026-12-22; [CONF-S14-001](../04_confirmation/01_CONF-S14-001_sprint_14_scope_and_ac.md) 3.0; [ANL-S14-001](../02_analysis/01_ANL-S14-001_crm_customer_workflows.md) 1.1 §1.3–§1.4; [SOL-S14-001](./01_SOL-S14-001_crm_module_solution.md) 1.0; [ADR-S22-002](../../sprint_22_modular_monolith/05_solutions/03_ADR-S22-002_module_structure_and_inprocess_boundaries.md) 1.0; source `plugins/sdk/.../port/*`, `plugins/inventory/.../api/*`, `plugins/inventory/.../service/{ReservationService,InventoryOutboxPublisher,InventoryPostingService}.java`, `plugins/document-template/.../{api,resource,service}/*`, `plugins/workflow/.../service/WorkflowEngineService.java`, `plugins/form/.../api/*`, `plugins/in-app-notification/.../service/*` |
 | Đọc trước / đọc tiếp | Đọc trước: [ADR-S14-001](./02_ADR-S14-001_crm_module_11_modular_monolith.md). Đọc tiếp: [DES-ARCH-S14-001](../06_designs/architecture/01_DES-ARCH-S14-001_crm_module_architecture.md) → [DES-API-S14-001](../06_designs/api/01_DES-API-S14-001_crm_api_design.md) → [DES-DB-S14-001](../06_designs/db/01_DES-DB-S14-001_crm_database_design.md) |
 
 **Lịch sử phiên bản**
@@ -13,6 +13,7 @@
 | Phiên bản | Ngày | Người thực hiện | Nội dung |
 | :--- | :--- | :--- | :--- |
 | 1.0 | 2026-12-22 | `sdlc-architect` | Chốt nguyên tắc in-process, contract `PROPOSED` cho `inventory`/`document-template`/`form`/`in-app-notification`, event catalog, ma trận transaction và idempotency |
+| 1.1 | 2026-12-22 | `sdlc-architect` / PM Gate DES | Bổ sung Referral validate qua `EmployeeDirectoryPort`/CRM data scope, snapshot tên, cấm PII trong outbox và không công thức/ledger hoa hồng; PM Gate DES PASS có điều kiện (`REV-S14-002`), independent reviewer Pending; giữ 1.0 lịch sử. |
 
 ---
 
@@ -231,7 +232,7 @@ public interface DocumentEmailApi {
 | Chuyển quyền sở hữu hàng loạt | `crm.owner_reassign` | `crm_leads`, `crm_accounts`, `crm_opportunities` | Reassign |
 
 - Nếu definition chưa tồn tại: `WorkflowCommandPort.openInstance` ném lỗi → CRM map thành `409 CRM_WORKFLOW_DEFINITION_MISSING` (params `definition_key`, `trigger_code`), không tạo trạng thái nửa vời (rollback).
-- **SoD phía CRM:** trước khi mở/duyệt, `CrmSodGuard` kiểm `actorId` ≠ `owner_employee_id`/maker; Maker-Checker cho Credit Limit/Payment Term/Blacklist/Reversal; `RMA` người tạo/người hưởng hoa hồng không tự duyệt; Quản lý Chi nhánh chỉ duyệt trong phạm vi chi nhánh; Kiểm toán chỉ đọc. Vi phạm → `403 SOD_VIOLATION` (`params`: `action`, `actor_role`).
+- **SoD phía CRM:** trước khi mở/duyệt, `CrmSodGuard` kiểm `actorId` ≠ `owner_employee_id`/maker; Maker-Checker cho Credit Limit/Payment Term/Blacklist/Reversal; `RMA` người tạo/người đề xuất không tự duyệt; Quản lý Chi nhánh chỉ duyệt trong phạm vi chi nhánh; Kiểm toán chỉ đọc. Vi phạm → `403 SOD_VIOLATION` (`params`: `action`, `actor_role`).
 - **Callback:** CRM đăng ký `ModuleEventHandler` cho event `workflow.instance.completed` (thật, `Đã tồn tại trong code`): payload hiện có `instance_id`, `outcome`, `source_ref`, `context`, `business_key`, `variables`, `comment`. CRM tìm `crm_workflow_links` theo `instance_id`/`business_key`, cập nhật trạng thái đích idempotent theo `event_id` (`crm_processed_events`), ghi `crm_approval_history`.
 - **Trạng thái ánh xạ:** `outcome` của workflow (`APPROVED`/`REJECTED`/...) → trạng thái CRM:
 
@@ -282,7 +283,7 @@ public interface DocumentEmailApi {
 
 | Module | Port hiện hữu (`Đã tồn tại trong code`) | Cách CRM dùng | Lưu ý |
 | :--- | :--- | :--- | :--- |
-| `employee` | `EmployeeDirectoryPort`: `findIdentity`, `listIdentities(status,page,size)`, `findIdentityByUserId`, `findIdentityByCode`, `listAssignments`, `findProfile`, `listProfiles` | Map `owner_employee_id`, `approver_employee_id`, nhân viên báo cáo; join tên/mã khi hiển thị; lưu ID tham chiếu, không lưu bản sao làm nguồn sự thật | `pageThrough` khi liệt kê; `profile` có PII — chỉ lấy trường cần, không ghi payload/event |
+| `employee` | `EmployeeDirectoryPort`: `findIdentity`, `listIdentities(status,page,size)`, `findIdentityByUserId`, `findIdentityByCode`, `listAssignments`, `findProfile`, `listProfiles` | Map `owner_employee_id`, `approver_employee_id`, nhân viên báo cáo; join tên/mã khi hiển thị; **validate `referrer_employee_id` active/trong phạm vi** và lấy snapshot tên/mã khi lưu Referral; lưu ID tham chiếu, không lưu bản sao làm nguồn sự thật | `pageThrough` khi liệt kê; `profile` có PII — chỉ lấy trường cần, không ghi payload/event/log |
 | `org-structure` | `OrganizationDirectoryPort`: `listBranches(status,page,size)`, `listDepartments(status,page,size)` | `branch_id`, `department_id`/`team_id`; phạm vi dữ liệu `Branch/Team`; báo cáo theo chi nhánh | Legacy package `plugins/organization`; `pageThrough` |
 | `catalog` | `CatalogQueryPort`: `listVisibleTypes`, `findVisibleTypeByCode`, `listItemsByType(typeId,status,asOf,q,page,size)` | Nguồn khách, ngành nghề, nhóm khách, điều khoản thanh toán, lý do thắng/thua/trả hàng, loại Ticket; dropdown UI | Không fix `size=100`; dùng `PageResult.hasNext()`; tenant row thắng system row |
 | Core IAM | `IamDirectoryPort`, `SecurityContextService`, `TenantContext`, `ModuleStatusPort`, `AuditRecorder` | Tenant context, RBAC, data scope, kiểm module đích active, audit Core | Không nhận `tenant_id` từ client |
@@ -378,6 +379,7 @@ public interface DocumentEmailApi {
 - Mọi interface `api/`/port dùng DTO `record` định kiểu; không trả `@Entity`; không trả `Map<String, Object>` cho response nghiệp vụ; map JSON tường minh khi đi qua REST CRM.
 - Mọi contract dùng tenant từ `TenantContext`/`TenantRequestContext`; không tham số `tenantId` từ client; platform admin không dùng để gọi dữ liệu tenant CRM ngoài cơ chế hiện hữu.
 - `mergeData`/payload không chứa token/session/PII không cần thiết; `crm_email_logs`/activity Email lưu `subject` nghiệp vụ do người dùng/doctpl trả, không lưu token.
+- **Referral (Owner-confirmed 2026-12-22):** validate `referrer_employee_id` qua `EmployeeDirectoryPort` (active + trong phạm vi), `referrer_account_id` qua repository CRM dưới RLS + data scope và không tự giới thiệu chính mình; lưu snapshot `referrer_name`; **không** đưa PII người giới thiệu vào payload outbox/log; **không** có event/ledger/công thức hoa hồng tham chiếu trong Sprint 14.
 - Regression bắt buộc khi triển khai: test 10 module hiện hữu + test contract mới (xem `TRACE-S14-001` §Test plan).
 
 ---

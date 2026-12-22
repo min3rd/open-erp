@@ -3,9 +3,9 @@
 | Thuộc tính | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | SOL-S14-001 / Solution / Sprint 14 (`sprint_14_plugin_crm`) |
-| Trạng thái / phiên bản / ngày | Design Draft — Pending Gate DES / `1.0` / `2026-12-22` |
-| Owner / reviewer | `sdlc-architect` / PM hoặc reviewer độc lập — **Pending** (chưa review độc lập) |
-| Đầu vào | Owner decision A 2026-12-22; [CONF-S14-001](../04_confirmation/01_CONF-S14-001_sprint_14_scope_and_ac.md) 2.0; [ANL-S14-001](../02_analysis/01_ANL-S14-001_crm_customer_workflows.md) 1.0; [RAW-S14-001](../01_raw_notes/01_RAW-S14-001_crm_customer_requirements.md) 1.0; [BENCH-S14-001](../03_benchmarks/01_BENCH-S14-001_crm_customer_benchmarks.md) 1.0; [ADR-S22-001](../../sprint_22_modular_monolith/05_solutions/02_ADR-S22-001_supersede_plugin_microservice_to_modular_monolith.md) 1.0; [AGENTS.md](../../../../AGENTS.md) |
+| Trạng thái / phiên bản / ngày | Design Ready — PM Gate DES PASS có điều kiện (REV-S14-002, 2026-12-22) / `1.1` / `2026-12-22` |
+| Owner / reviewer | `sdlc-architect` / PM Gate DES — **PASS có điều kiện** (`REV-S14-002`, 2026-12-22); independent design reviewer **Pending** (chưa review độc lập) |
+| Đầu vào | Owner decision A 2026-12-22; [CONF-S14-001](../04_confirmation/01_CONF-S14-001_sprint_14_scope_and_ac.md) 3.0; [ANL-S14-001](../02_analysis/01_ANL-S14-001_crm_customer_workflows.md) 1.1; [RAW-S14-001](../01_raw_notes/01_RAW-S14-001_crm_customer_requirements.md) 1.1; [BENCH-S14-001](../03_benchmarks/01_BENCH-S14-001_crm_customer_benchmarks.md) 1.1; [ADR-S22-001](../../sprint_22_modular_monolith/05_solutions/02_ADR-S22-001_supersede_plugin_microservice_to_modular_monolith.md) 1.0; [AGENTS.md](../../../../AGENTS.md) |
 | Đọc trước / đọc tiếp | Đọc trước: [00_READING_GUIDE.md](../00_READING_GUIDE.md) → 01 → 02 → 03 → [CONF-S14-001](../04_confirmation/01_CONF-S14-001_sprint_14_scope_and_ac.md). Đọc tiếp: [ADR-S14-001](./02_ADR-S14-001_crm_module_11_modular_monolith.md) → [ADR-S14-002](./03_ADR-S14-002_crm_inprocess_integration_contracts.md) → [TRACE-S14-001](../06_designs/01_TRACE-S14-001_crm_traceability.md) → `06_designs/` (ARCH/DB/API/UI) |
 
 **Lịch sử phiên bản**
@@ -13,8 +13,9 @@
 | Phiên bản | Ngày | Người thực hiện | Nội dung |
 | :--- | :--- | :--- | :--- |
 | 1.0 | 2026-12-22 | `sdlc-architect` | Soạn giải pháp tổng thể module `crm` thứ 11 in-process theo Owner decision A 2026-12-22; đối chiếu code baseline `ModuleKey`/`ModuleRegistry`/`plugins/pom.xml`/`build-web-sme.mjs`/`V12.x`; ghi rõ phần Đã tồn tại trong code / Đề xuất / Chưa triển khai / Pending Gate DES |
+| 1.1 | 2026-12-22 | `sdlc-architect` / PM Gate DES | Cập nhật theo `CONF-S14-001` 3.0 (Owner confirmation 2026-12-22): bổ sung Referral chỉ lưu người giới thiệu (§5.6, `AC-34`), cập nhật phạm vi 34 AC/32 US/24 BR/13 EC, rủi ro `R-10`/`R-11`, giai đoạn G0; PM Gate DES PASS có điều kiện (`REV-S14-002`), independent reviewer Pending; giữ 1.0 lịch sử. |
 
-> **Quy ước trạng thái trong tài liệu:** **Đã tồn tại trong code** = đã kiểm chứng tại baseline nhánh `docs/sprint-14-crm-monolith-rework`; **Đề xuất** = thiết kế cần triển khai ở bước implementation sau Gate DES; **Chưa triển khai** = chưa có code/tài liệu thực thi; **Pending Gate DES** = chờ Owner chốt delta AC/NFR và PM/reviewer kiểm gate. Tài liệu này **không** tuyên bố `Approved`/`DES Approved`; đợt 2026-12-22 là **docs-only**, không sửa `src/`, `plugins/`, `ModuleKey`, `ModuleRegistry`, tests, migration hay rules.
+> **Quy ước trạng thái trong tài liệu:** **Đã tồn tại trong code** = đã kiểm chứng tại baseline nhánh `docs/sprint-14-crm-monolith-rework`; **Đề xuất** = thiết kế cần triển khai ở bước implementation; **Chưa triển khai** = chưa có code/tài liệu thực thi. **PM Gate DES đã PASS có điều kiện (`REV-S14-002`, 2026-12-22)** trên cơ sở `CONF-S14-001` 3.0 được Owner xác nhận; **independent design reviewer vẫn Pending**; tài liệu không tuyên bố `Approved` của reviewer độc lập. Đợt 2026-12-22 là **docs-only**, không sửa `src/`, `plugins/`, `ModuleKey`, `ModuleRegistry`, tests, migration hay rules.
 
 ---
 
@@ -24,7 +25,7 @@ Sprint 14 xây dựng **module Quản Lý Khách Hàng & Nghiệp Vụ Với Kh�
 
 - **Vị trí:** đăng ký `ModuleKey.CRM`, `ModuleRegistry` (11 module), `@RegisterEntity(moduleKey="crm")`, persistence unit `pu-crm`, schema `public` + `tenant_id` + RLS fail-closed dưới role `openerp_app`; UI tĩnh `/modules/crm/main.js`, route `/apps/crm`; manifest tĩnh `GET /api/v1/modules/ui-manifest` lọc module `ACTIVE` + permission.
 - **Tích hợp:** chỉ in-process — interface CDI `api/` (DTO record, cùng transaction JTA) hoặc outbox `ModuleEventPublisher` → `module_outbox_events` (idempotent `event_id`) → `ModuleEventHandler`. Không REST nội bộ, không RPC/broker nội bộ, không `/api/v1/internal/*`, không import `entity`/`repository`/`service`/`resource` nội bộ module khác.
-- **Phạm vi nghiệp vụ:** 10 luồng của `ANL-S14-001` (Lead/Duplicate/Routing/Convert, Multi-Pipeline & Forecast, Price List/Quotation versioning, Sales Order/Credit Limit/Inventory reservation/Pre-order, Contract & AR Ledger/Aging, RMA khép kín, Ticket SLA/CSAT & Activities, DOA/SoD & 4-layer audit, Dynamic Form Builder qua module `form`, Document output/email qua module `document-template`), phủ `AC-01`–`AC-33`, `US-S14-01`–`US-S14-31`, `BR-C01`–`BR-C23`, `EC-01`–`EC-12`.
+- **Phạm vi nghiệp vụ:** 10 luồng của `ANL-S14-001` (Lead/Duplicate/Routing/Convert, Multi-Pipeline & Forecast, Price List/Quotation versioning, Sales Order/Credit Limit/Inventory reservation/Pre-order, Contract & AR Ledger/Aging, RMA khép kín, Ticket SLA/CSAT & Activities, DOA/SoD & 4-layer audit, Dynamic Form Builder qua module `form`, Document output/email qua module `document-template`), phủ `AC-01`–`AC-34`, `US-S14-01`–`US-S14-32`, `BR-C01`–`BR-C24`, `EC-01`–`EC-13`.
 - **Đợt 2026-12-22:** chỉ tạo tài liệu 05–06. Không viết code `plugins/crm`, không sửa `ModuleKey`/`ModuleRegistry`/`plugins/pom.xml`/`angular.json`/`build-web-sme.mjs`/tests/migration/AGENTS/rules. Toàn bộ thay đổi implementation nằm trong `ADR-S14-001` và các task implementation sau Gate DES.
 
 ---
@@ -48,11 +49,11 @@ Sprint 14 xây dựng **module Quản Lý Khách Hàng & Nghiệp Vụ Với Kh�
 2. Toàn bộ 10 luồng nghiệp vụ `ANL-S14-001` §2 và 41 bảng `crm_*` tại `DES-DB-S14-001`.
 3. Tích hợp in-process: 3 contract đề xuất cho `inventory` (`InventoryAvailabilityApi`, `InventoryReservationApi`, `InventoryVoucherApi` — `PROPOSED`), các contract hiện hữu của `workflow`/`form`/`employee`/`org-structure`/`catalog`, bổ sung contract `document-template` (`PROPOSED`) và consumer event `in-app-notification` (`PROPOSED`).
 4. Bộ API `/api/v1/crm/**` theo `DES-API-S14-001`; UI Web + Mobile theo `DES-UI-S14-001`.
-5. Delta đang chờ Owner: direct sales path (Q1), Pre-order/Backorder (Q5), RMA variants (`CREDIT_NOTE`/`REFUND`/`EXCHANGE`, `restocking_fee`), CSAT khi đóng Ticket, Tenant config (US-24), Customer 360 nested route / UI rules mới (`AC-25`–`AC-33`).
+5. Delta đã được Owner xác nhận 2026-12-22: direct sales path (Q1), Pre-order/Backorder (Q5 A+B), RMA variants (`CREDIT_NOTE`/`REFUND`/`EXCHANGE`, `restocking_fee`), CSAT khi đóng Ticket, Tenant config (US-24) + 3 vai trò CFO/Kế toán trưởng/Quản lý Chi nhánh/Kiểm toán, Referral chỉ lưu người giới thiệu (`AC-34`), Customer 360 nested route / UI rules mới (`AC-25`–`AC-33`).
 
 ### 2.3. Ngoài phạm vi (Out-of-Scope)
 
-- Kho hàng vật lý, giá vốn, sổ kho (thuộc `inventory`); kế toán GL/hóa đơn điện tử; Marketing Automation/Call Center VoIP; Referral Commission (đề xuất dời phase sau, **Pending Owner confirmation**).
+- Kho hàng vật lý, giá vốn, sổ kho (thuộc `inventory`); kế toán GL/hóa đơn điện tử; Marketing Automation/Call Center VoIP; **tính/thu chi Referral Commission (công thức/phiếu/ledger hoa hồng)** — Out-of-Scope phase sau; Sprint 14 chỉ lưu thông tin người giới thiệu (`AC-34`).
 - Viết code/migration/build/test thực tế trong đợt 2026-12-22; tạo `07_items/` hoặc `08_testing/`.
 - Sửa contract dùng chung của 10 module hiện hữu ngoài phần bổ sung đã ghi rõ trong `ADR-S14-002` (các bổ sung đó phải qua implementation task và kiểm regression).
 
@@ -60,8 +61,8 @@ Sprint 14 xây dựng **module Quản Lý Khách Hàng & Nghiệp Vụ Với Kh�
 
 | Mã | Điều kiện | Trạng thái | Ảnh hưởng nếu chưa có |
 | :--- | :--- | :--- | :--- |
-| `P-01` | Owner xác nhận delta AC/NFR tại `CONF-S14-001` 2.0 §5 (`AC-24`–`AC-33`, sửa `AC-01..23`, Q1/Q5/RMA/CSAT/US-24, Referral Commission) | **Pending Owner confirmation** | Không mở `07_items`/Dev cho phần delta |
-| `P-02` | PM/reviewer kiểm Gate DES cho bộ 05–06 | **Pending Gate DES** | Không code |
+| `P-01` | Owner xác nhận delta AC/NFR tại `CONF-S14-001` 3.0 §5 (`AC-24`–`AC-34`, sửa `AC-01..23`, Q1/Q5/RMA/CSAT/US-24/vai trò, Referral partial scope) | **Đã đạt — Owner interactive 2026-12-22** (`CONF-S14-001` 3.0 APPROVED delta) | Không còn blocker delta; `07_items` đã mở sau Gate DES |
+| `P-02` | PM/reviewer kiểm Gate DES cho bộ 05–06 | **PM Gate DES PASS có điều kiện — `REV-S14-002` (2026-12-22)**; independent reviewer **Pending** | Đủ điều kiện mở `07_items`/`08_testing`; code tiếp tục chờ điều kiện task/contract |
 | `P-03` | `inventory` bổ sung 3 API in-process `PROPOSED` và mở rộng payload event `inventory.voucher.posted` (hiện chỉ có `tenant_id`/`warehouse_id`/`sku_id`) | **Chưa triển khai** | Không thể giữ hàng đồng bộ, không phân biệt `DELIVERY_OUT`/`RETURN_IN` |
 | `P-04` | `document-template` bổ sung API CDI render/email `PROPOSED` và phát event `doctpl.email.sent` qua outbox (hiện event mới chỉ khai báo trong manifest, chưa thấy `ModuleEventPublisher.publish`) | **Chưa triển khai** | Không tự ghi Email vào Customer 360 Timeline |
 | `P-05` | `workflow` có sẵn definition key cho CRM (chiết khấu, credit override, RMA, hợp đồng, đảo phiếu thu, merge, credit limit) | **Chưa triển khai** (cần seed/cấu hình) | Không mở được luồng duyệt, phải báo lỗi cấu hình rõ |
@@ -195,17 +196,23 @@ Chi tiết method/DTO/transaction/idempotency/error của toàn bộ contract n�
 - **Tồn kho khả dụng trên báo giá:** luôn gọi `InventoryAvailabilityApi` realtime (không lưu cache làm nguồn sự thật theo BR-C05); chỉ cache UI ngắn hạn trong bộ nhớ phiên, không lưu DB.
 - **Lý do:** báo cáo không phụ thuộc uptime module khác; tránh N+1; vẫn tôn trọng RLS/Data Scope.
 
-### 5.4. Pre-order / Backorder (Q5 — Pending Owner confirmation)
+### 5.4. Pre-order / Backorder (Q5 — Owner-confirmed 2026-12-22: A mặc định + B tùy chọn tenant)
 
 - **Mặc định A:** xác nhận SO gọi `InventoryReservationApi.reserve`; thiếu hàng trả `ERR_INSUFFICIENT_AVAILABLE_STOCK` (kèm tồn kho khác), transaction rollback, SO không chuyển `CONFIRMED`.
 - **Tùy chọn B (tenant bật):** nếu thiếu hàng, SO chuyển `CONFIRMED_BACKORDER`; **không** gọi reserve, **không** cộng `Pending Exposure` cho phần chưa giữ, **không** tạo cam kết tồn kho ảo; khi hàng về phải gọi reserve thực tế rồi mới giao.
 - **Trade-off:** B linh hoạt bán trước nhưng phải kiểm soát rủi ro; chọn cấu hình theo tenant, mặc định tắt B.
 
-### 5.5. RMA settlement (Pending Owner confirmation phần RMA variants)
+### 5.5. RMA settlement (Owner-confirmed 2026-12-22 — RMA variants)
 
 - **Chọn:** RMA duyệt xong gửi `InventoryVoucherApi.createReturnIn` (tạo phiếu `RETURN_IN`); chỉ ghi `RETURN_CREDIT`/ hoàn tiền/đổi hàng sau event `inventory.voucher.posted` với `voucher_type = RETURN_IN`.
 - **Lý do:** tránh giảm nợ trước khi thu hồi hàng (BR-C11, BR-C22); hỗ trợ `restocking_fee`/`accepted_return_amount`; `EXCHANGE` sinh SO giao bù liên kết.
 - **Trade-off:** có độ trễ giữa duyệt RMA và giảm nợ; UI hiển thị trạng thái `APPROVED_WAIT_INVENTORY` rõ ràng.
+
+### 5.6. Lưu Người Giới Thiệu — Referral (Owner-confirmed 2026-12-22: chỉ lưu thông tin)
+
+- **Chọn:** Lead/Customer Account lưu `referrer_type` (`NONE`/`EMPLOYEE`/`CUSTOMER`/`OTHER`, mặc định `NONE`) và các trường `referrer_employee_id`, `referrer_account_id`, `referrer_name`, `referrer_phone`, `referrer_note`; validate theo loại (employee active/visible; customer cùng tenant/trong data scope, không tự giới thiệu; other bắt buộc tên), ghi Before/After Diff audit; hiển thị tên + mã trên UI.
+- **Lý do:** đáp ứng nhu cầu theo dõi nguồn giới thiệu mà không mở rộng bài toán tài chính/hoa hồng; tách rõ khỏi phạm vi tính hoa hồng phase sau.
+- **Không làm:** không bảng/endpoint/công thức/phiếu/ledger hoa hồng; không gửi PII người giới thiệu trong payload outbox; không tự động cập nhật lịch sử khi nhân viên/khách giới thiệu ngừng hoạt động (giữ snapshot + nhãn i18n "Không còn hiệu lực").
 
 ---
 
@@ -222,7 +229,8 @@ Chi tiết method/DTO/transaction/idempotency/error của toàn bộ contract n�
 | `R-07` | Module `inventory`/`workflow`/`document-template` tắt | Medium | Fail-closed `403 MODULE_DISABLED_FOR_TENANT` qua `ModuleStatusPort`; thông báo cấu hình rõ | Dev |
 | `R-08` | Outbox event lỗi/retry nhiều lần, payload chứa PII bị log | Medium | Không log payload; idempotency `event_id`/`idempotencyKey`; max attempts/backoff Core sẵn có; DLQ trạng thái `FAILED` + `last_error_code` | Dev |
 | `R-09` | UI sinh mới vi phạm shared/stable ID/URL state/table | Medium | Tuân thủ `DES-UI-S14-001`; QA đo bounding box, ID, viewport matrix; regression shared | UI Dev + QA |
-| `R-10` | Delta AC/NFR chưa được Owner xác nhận | Medium | Tách phần delta trong TRACE (`Pending Owner confirmation`); không mở Dev cho delta khi chưa chốt | PM |
+| `R-10` | Reviewer độc lập chưa review thiết kế; delta đã được Owner xác nhận nhưng còn điều kiện Gate (contracts `PROPOSED`, test/QA Not Run) | Medium | Ghi rõ PM Gate DES PASS có điều kiện tại `REV-S14-002`; independent reviewer Pending; theo dõi điều kiện trong item/QA/closure, không ghi đã review độc lập | PM |
+| `R-11` | Referral lưu sai/ngoài data scope hoặc rò rỉ PII người giới thiệu qua outbox/log | Medium | Validate loại + quyền/data scope ở service, DB shape check, audit Before/After; snapshot tên; không đưa PII vào payload outbox; test PostgreSQL/Redis thật (`AC-34`) | Dev + QA |
 
 ---
 
@@ -230,7 +238,7 @@ Chi tiết method/DTO/transaction/idempotency/error của toàn bộ contract n�
 
 | Giai đoạn | Nội dung | Đầu ra | Phụ thuộc |
 | :--- | :--- | :--- | :--- |
-| `G0` — Gate | Owner chốt delta AC/NFR; PM/reviewer kiểm Gate DES; tạo `FEAT-88`, `TASK-804..813` | Gate DES đạt; item hóa | `P-01`, `P-02` |
+| `G0` — Gate | Owner xác nhận delta AC/NFR 2026-12-22; PM kiểm Gate DES (`REV-S14-002` PASS có điều kiện); tạo `FEAT-88`, `TASK-804..813` + `TP-S14-001` | `CONF` 3.0; Gate DES PASS có điều kiện; item/TP đã mở | `P-01`, `P-02` |
 | `G1` — DB & migration | `V12.14.0__crm_module_schema.sql` (41 bảng, RLS, grant, index, constraint), `V12.15.0__crm_module_seed.sql` (backfill `tenant_modules`), test RLS/schema | Migration + test DB | `G0` |
 | `G2` — Module registry & build | `ModuleKey.CRM`, `ModuleRegistry` 11 module, `plugins/crm` artifact `lib`, `pu-crm`, tests 10→11, `module-key.ts`, `build-web-sme.mjs`, `angular.json` | Backend boot 11 module; test registry/boundary pass | `G1` |
 | `G3` — Backend domain & API | Entity/Repository/Service/Resource `/api/v1/crm/**`; Customer 360, Lead, Pipeline, Price/Quotation, SO/Credit, Contract/AR, RMA, Ticket/SLA/CSAT, Reports, Settings, Audit | API 4 khuôn mẫu + test PostgreSQL/Redis thật | `G2` |
@@ -242,7 +250,7 @@ Chi tiết method/DTO/transaction/idempotency/error của toàn bộ contract n�
 
 ## 8. Liên Kết AC/US/BR & Tài Liệu Liên Quan
 
-- Truy vết đầy đủ 33 AC ↔ 31 US ↔ 23 BR ↔ 10 luồng ↔ 12 EC ↔ DES ↔ test dự kiến: [TRACE-S14-001](../06_designs/01_TRACE-S14-001_crm_traceability.md).
+- Truy vết đầy đủ 34 AC ↔ 32 US ↔ 24 BR ↔ 10 luồng ↔ 13 EC ↔ DES ↔ test dự kiến: [TRACE-S14-001](../06_designs/01_TRACE-S14-001_crm_traceability.md).
 - Quyết định mở rộng 10 → 11 module và danh sách file implementation: [ADR-S14-001](./02_ADR-S14-001_crm_module_11_modular_monolith.md).
 - Contract in-process chi tiết: [ADR-S14-002](./03_ADR-S14-002_crm_inprocess_integration_contracts.md).
 - Thiết kế: [DES-ARCH-S14-001](../06_designs/architecture/01_DES-ARCH-S14-001_crm_module_architecture.md) · [DES-DB-S14-001](../06_designs/db/01_DES-DB-S14-001_crm_database_design.md) · [DES-API-S14-001](../06_designs/api/01_DES-API-S14-001_crm_api_design.md) · [DES-UI-S14-001](../06_designs/ui/01_DES-UI-S14-001_crm_ui_design.md).

@@ -3,9 +3,9 @@
 | Thuộc tính | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | DES-API-S14-001 / Thiết kế API Contract / Sprint 14 (`sprint_14_plugin_crm`) |
-| Trạng thái / phiên bản / ngày | Design Draft — Pending Gate DES / `1.0` / `2026-12-22` |
-| Owner / reviewer | `sdlc-architect` / PM hoặc reviewer độc lập — **Pending** (chưa review độc lập) |
-| Đầu vào | [CONF-S14-001](../../04_confirmation/01_CONF-S14-001_sprint_14_scope_and_ac.md) 2.0; [ANL-S14-001](../../02_analysis/01_ANL-S14-001_crm_customer_workflows.md) 1.0; [SOL-S14-001](../../05_solutions/01_SOL-S14-001_crm_module_solution.md) 1.0; [ADR-S14-001](../../05_solutions/02_ADR-S14-001_crm_module_11_modular_monolith.md) 1.0; [ADR-S14-002](../../05_solutions/03_ADR-S14-002_crm_inprocess_integration_contracts.md) 1.0; `.agents/rules/api_standards.md`; source `plugins/sdk/.../api/*`, `plugins/inventory/.../resource/*`, `core/api/ErrorCode.java`, `core/enums/ResponseKey.java`, `core/module/ModuleAccessFilter.java` |
+| Trạng thái / phiên bản / ngày | Design Ready — PM Gate DES PASS có điều kiện (REV-S14-002, 2026-12-22) / `1.1` / `2026-12-22` |
+| Owner / reviewer | `sdlc-architect` / PM Gate DES — **PASS có điều kiện** (`REV-S14-002`, 2026-12-22); independent design reviewer **Pending** (chưa review độc lập) |
+| Đầu vào | [CONF-S14-001](../../04_confirmation/01_CONF-S14-001_sprint_14_scope_and_ac.md) 3.0; [ANL-S14-001](../../02_analysis/01_ANL-S14-001_crm_customer_workflows.md) 1.1; [SOL-S14-001](../../05_solutions/01_SOL-S14-001_crm_module_solution.md) 1.1; [ADR-S14-001](../../05_solutions/02_ADR-S14-001_crm_module_11_modular_monolith.md) 1.1; [ADR-S14-002](../../05_solutions/03_ADR-S14-002_crm_inprocess_integration_contracts.md) 1.1; `.agents/rules/api_standards.md`; source `plugins/sdk/.../api/*`, `plugins/inventory/.../resource/*`, `core/api/ErrorCode.java`, `core/enums/ResponseKey.java`, `core/module/ModuleAccessFilter.java` |
 | Đọc trước / đọc tiếp | Đọc trước: [ADR-S14-002](../../05_solutions/03_ADR-S14-002_crm_inprocess_integration_contracts.md) → [DES-ARCH-S14-001](../architecture/01_DES-ARCH-S14-001_crm_module_architecture.md) → [DES-DB-S14-001](../db/01_DES-DB-S14-001_crm_database_design.md). Đọc tiếp: [DES-UI-S14-001](../ui/01_DES-UI-S14-001_crm_ui_design.md) → [TRACE-S14-001](../01_TRACE-S14-001_crm_traceability.md) |
 
 **Lịch sử phiên bản**
@@ -13,6 +13,7 @@
 | Phiên bản | Ngày | Người thực hiện | Nội dung |
 | :--- | :--- | :--- | :--- |
 | 1.0 | 2026-12-22 | `sdlc-architect` | Thiết kế chuẩn response/DTO/enum/error, list query contract, endpoint inventory nhóm A–P, contract in-process, test matrix PostgreSQL/Redis thật |
+| 1.1 | 2026-12-22 | `sdlc-architect` / PM Gate DES | Bổ sung `ReferrerType`, DTO/field Referral cho Lead/Account, mã lỗi Referral, filter/validate/audit, quy tắc convert Lead; thêm §1.5 ma trận 9 vai trò × permission × data scope (3 vai trò mới CFO/Kế toán trưởng, Quản lý Chi nhánh, Kiểm toán); bỏ nhãn Pending; PM Gate DES PASS có điều kiện, independent reviewer Pending |
 
 > Tài liệu là **thiết kế**; chưa viết code/tests. Mọi endpoint/`code`/DTO dưới đây là **đề xuất** cho implementation sau Gate DES. **Chưa chạy** test ở đợt 2026-12-22.
 
@@ -28,7 +29,7 @@
 | Auth | Tenant Bearer token (JWT) qua `TenantGucFilter` (`Đã tồn tại trong code`); session/tenant lấy từ token đã xác thực — **không** nhận `tenant_id` từ body/query/header |
 | Module gate | `ModuleAccessFilter` map package `com.vn9melody.openerp.plugins.crm.resource` → `ModuleKey.CRM`; module `INACTIVE`/thiếu row → HTTP 403 `MODULE_DISABLED_FOR_TENANT` (`params: {module: "crm"}`), không chạy service, không lộ dữ liệu |
 | Permission | Mọi endpoint có `@RequirePermission("crm:...")` (63 mã tại `ADR-S14-001` §4); product permission trong `ModuleRegistry`; thiếu quyền → 403 `IAM_PERMISSION_DENIED_FUNCTIONAL` (`params.permission`) theo filter hiện hữu |
-| Data Scope | `Own / Team / Branch / All` áp ở service/repository sau auth; permission chỉ kiểm chức năng. Scope không lấy từ query; hệ thống tự xác định từ `SecurityContextService` + `org-structure` + `owner_employee_id`/`branch_id`/`team_id`; Kiểm toán chỉ đọc |
+| Data Scope | `OWN / TEAM / BRANCH / ALL` áp ở service/repository sau auth theo ma trận 9 vai trò tại §1.5; permission chỉ kiểm chức năng. Scope không lấy từ query; hệ thống tự xác định từ `SecurityContextService` + `org-structure` + `owner_employee_id`/`branch_id`/`team_id`; Kiểm toán chỉ đọc; Quản lý Chi nhánh chỉ trong `BRANCH`; referrer employee/account cũng phải nằm trong phạm vi caller (xem §1.5/§3) |
 | Idempotency | Endpoint tạo/xác nhận nhạy cảm nhận `idempotency_key` (body) hoặc `Idempotency-Key` header; trùng key cùng payload → trả kết quả cũ; khác payload → 409 |
 | Response HTTP | Thành công 200/201 (theo endpoint, vẫn dùng 4 khuôn mẫu); lỗi 400/401/403/404/409/422/503; **không** 500 cho dữ liệu/filter/enum sai |
 | Cache | API dữ liệu CRM `Cache-Control: no-store` (hoặc no-store cho dữ liệu tài chính); không cache response người dùng trong shared proxy |
@@ -55,6 +56,13 @@
 | `ownerEmployeeId` | `owner_employee_id` | `owner_employee_id` | string (UUID) |
 | `status` | `status` | `status` | enum string |
 | `slaDeadlineAt` | `sla_deadline_at` | `sla_deadline_at` | ISO-8601 |
+| `referrerType` | `referrer_type` | `referrer_type` | enum string (`NONE`/`EMPLOYEE`/`CUSTOMER`/`OTHER`) |
+| `referrerEmployeeId` | `referrer_employee_id` | `referrer_employee_id` | UUID string (nullable) |
+| `referrerAccountId` | `referrer_account_id` | `referrer_account_id` | UUID string (nullable) |
+| `referrerName` | `referrer_name` | `referrer_name` | string (nullable; bắt buộc khi `OTHER`) |
+| `referrerPhone` | `referrer_phone` | `referrer_phone` | string (nullable) |
+| `referrerNote` | `referrer_note` | `referrer_note` | string (nullable) |
+| `referrerDisplay` | `referrer_display` | `referrer_display` | string read-only (tên + mã; fallback snapshot) |
 | `creditLimit` / `remainingCredit` | `credit_limit` / `remaining_credit` | `credit_limit` / `remaining_credit` | string decimal (BigDecimal serialize) |
 | `grandTotal` | `grand_total` | `grand_total` | string decimal |
 | `deliveredQty` | `delivered_qty` | `delivered_qty` | string decimal |
@@ -73,6 +81,7 @@
 | Enum Java / TS | Giá trị | Nguồn |
 | :--- | :--- | :--- |
 | `LeadStatus` | `NEW`, `CONTACTED`, `QUALIFIED`, `UNQUALIFIED`, `CONVERTED`, `RECLAIMED` | `crm_leads.status` |
+| `ReferrerType` | `NONE`, `EMPLOYEE`, `CUSTOMER`, `OTHER` | `crm_leads.referrer_type`, `crm_accounts.referrer_type` |
 | `OpportunityStatus` | `OPEN`, `WON`, `LOST` | `crm_opportunities.status` |
 | `PipelineStageType` | `OPEN`, `WON`, `LOST` | `crm_pipeline_stages.stage_type` |
 | `QuotationStatus` | `DRAFT`, `PENDING_APPROVAL`, `APPROVED`, `SENT`, `ACCEPTED`, `REJECTED`, `EXPIRED`, `SUPERSEDED`, `CANCELLED`, `CONVERTED` | `crm_quotations.status` |
@@ -105,6 +114,25 @@
 | `LineageRelation` | `CONVERTED_TO`, `REVISED_FROM`, `QUOTED_TO`, `ORDERED_FROM`, `RESERVED_BY`, `DELIVERED_BY`, `INVOICED_BY`, `PAID_BY`, `RETURNED_BY`, `SETTLED_BY`, `DOCUMENTED_BY`, `TICKET_FOR`, `CSAT_FOR` | `crm_lineage_edges.relation` |
 | `DataScope` | `OWN`, `TEAM`, `BRANCH`, `ALL` | Phân quyền dữ liệu (không nhận từ client) |
 
+### 1.5. Ma Trận Vai Trò — Quyền Chức Năng & Data Scope (Owner-confirmed 2026-12-22)
+
+> Danh sách permission đầy đủ 63 mã tại `ADR-S14-001` §4. Mọi vai trò đều có `crm:workspace:read` để vào workspace. `TENANT_OWNER`/`TENANT_ADMIN` nhận toàn bộ 63 mã qua `ModulePermissionSeeder` như 10 module hiện hữu. Ba vai trò hệ thống mới **`CFO`**, **`BRANCH_MANAGER`**, **`AUDITOR`** được seed idempotent; các role code nghiệp vụ còn lại (`TELESALES`, `SALES_REP`, `SALES_MANAGER`, `AR_ACCOUNTANT`, `CS_STAFF`, `CRM_ADMIN`) được ensure/seed với mapping mặc định dưới đây (không nới quyền hệ thống role khác ngoài mapping đã duyệt). Data Scope áp ở `CrmDataScopeService` sau auth; workflow/DOA vẫn chặn theo ngưỡng & SoD bất kể permission.
+
+| Vai trò (role code) | Quyền chính (ngoài `crm:workspace:read`) | Data Scope mặc định | Giới hạn / SoD |
+| :--- | :--- | :--- | :--- |
+| Telesales / Marketing (`TELESALES`) | `lead:read`, `lead:manage`, `lead:import`, `account:read`, `contact:read`, `activity:read`, `activity:manage`, `task:read`, `task:manage` | `OWN` (Lead được giao/chiến dịch; Account read-only nếu được chia sẻ) | Không convert/assign/duyệt; không sửa Account/tài chính/settings; không xem audit toàn tenant |
+| Nhân viên Kinh doanh (`SALES_REP`) | `lead:read/manage/convert`, `account:read/manage`, `contact:read/manage`, `opportunity:read/manage/stage-move`, `pipeline:read`, `price-list:read`, `quotation:read/manage/revise`, `sales-order:read/manage/confirm/cancel`, `contract:read`, `payment:read`, `receivable:read`, `credit-limit:read`, `rma:read/manage`, `ticket:read/manage`, `activity:read/manage`, `task:read/manage`, `report:read`, `document:read`, `document:output` | `OWN` (Own/Shared; không xuyên Team/Branch) | Không có `quotation:approve`, `credit-override:approve`, `rma:approve`, `contract:approve`, `payment:reverse`, `credit-limit:manage`, `settings:manage`, `audit:read`; không tự duyệt chứng từ mình tạo/là owner (SoD); không tính hoa hồng |
+| Trưởng nhóm / Quản lý Kinh doanh (`SALES_MANAGER`) | Quyền Sales Rep + `lead:assign`, `account:reassign`, `quotation:approve`, `credit-override:approve`, `sales-order:close-remaining`, `report:export`, `audit:read` | `TEAM` (nhân sự/nhóm do `org-structure`; không xuyên chi nhánh) | Chỉ duyệt trong ngưỡng DOA & Team; không duyệt ngoài scope, không sửa AR/payment/settings; actor ≠ owner/maker |
+| Quản lý Chi nhánh (`BRANCH_MANAGER`) — **mới** | Quyền Sales Manager + `contract:approve`, `rma:approve`, `ticket:assign`, `ticket:close`, `receivable:read`, `settings:read`, `sla:read` | `BRANCH` (`branch_id` thuộc chi nhánh; không xuyên chi nhánh) | Chỉ duyệt trong phạm vi chi nhánh + ngưỡng DOA; **không** `credit-limit:manage`, `payment:record`, `payment:reverse`, `settings:manage` (tenant config chỉ khi Tenant admin ủy quyền riêng); actor ≠ owner/maker |
+| Kế toán Công nợ (`AR_ACCOUNTANT`) | `account:read`, `contact:read`, `opportunity:read`, `quotation:read`, `sales-order:read`, `contract:read`, `payment:read/record/allocate`, `receivable:read/export`, `credit-limit:read/manage`, `credit-override:approve`, `rma:read/settle`, `ticket:read`, `csat:read`, `activity:read`, `task:read`, `report:read/export`, `audit:read`, `document:read`, `settings:read` | `BRANCH` mặc định; `ALL` khi được cấp quyền tenant-level rõ ràng | Maker-Checker: `credit-limit:manage` là maker, checker phải khác actor; không có `payment:reverse` (CFO), không tạo/sửa Lead/Quotation/SO, không settings manage |
+| CFO / Kế toán trưởng (`CFO`) — **mới** | `workspace:read` + `lead:read`, `account:read`, `contact:read`, `opportunity:read`, `pipeline:read`, `price-list:read`, `quotation:read`, `sales-order:read`, `contract:read`, `payment:read`, `receivable:read/export`, `credit-limit:read/manage`, `rma:read`, `ticket:read`, `sla:read`, `csat:read`, `activity:read`, `task:read`, `report:read/export`, `settings:read`, `audit:read`, `document:read/output`; duyệt: `quotation:approve`, `contract:approve`, `credit-override:approve`, `rma:approve`, `rma:settle`, `payment:reverse` | `ALL` (toàn tenant theo permission) | Không tạo/sửa giao dịch trực tiếp (không manage/confirm/record); duyệt cuối theo DOA; actor ≠ maker/owner; không tick duyệt thay người khác; không `settings:manage` mặc định |
+| Nhân viên CSKH / Bảo hành (`CS_STAFF`) | `account:read`, `contact:read`, `sales-order:read`, `contract:read`, `rma:read/manage`, `ticket:read/manage/close`, `csat:read/manage`, `sla:read`, `activity:read/manage`, `task:read/manage`, `report:read`, `document:read` | `OWN` (Ticket/Khách hàng được phân công) | Không `rma:approve/settle`, không duyệt/credit/payment/settings; không sửa Account tài chính |
+| Kiểm toán (`AUDITOR`) — **mới** | Chỉ đọc/export: toàn bộ `:read` CRM (`workspace:read`, `lead:read`, `account:read`, `contact:read`, `opportunity:read`, `pipeline:read`, `price-list:read`, `quotation:read`, `sales-order:read`, `contract:read`, `payment:read`, `receivable:read`, `credit-limit:read`, `rma:read`, `ticket:read`, `sla:read`, `csat:read`, `activity:read`, `task:read`, `report:read`, `settings:read`, `audit:read`, `document:read`) + `receivable:export`, `report:export` | `ALL` read-only | Không có bất kỳ permission ghi/duyệt/manage/confirm/settle/record/reverse/import/convert/output nào; mọi truy cập audit ghi Core audit log nếu có; export chỉ bằng chứng kiểm toán, không sửa dữ liệu |
+| Quản trị Hệ thống CRM (`CRM_ADMIN`) | Toàn bộ 63 mã `crm:*` (cấu hình Pipeline, Guardrails, Duplicate, Lead routing, SLA, Bảng giá, workflow definitions, Pre-order/Backorder, CSAT, Tenant config) | `ALL` (toàn tenant) | Là role nghiệp vụ quản trị module; **không** thay IAM/platform admin; vẫn bị DOA/SoD chặn tự duyệt; không có quyền module ngoài CRM nếu không được cấp |
+
+- **Quy tắc Referral theo vai trò:** người tạo/sửa Lead/Account cần `lead:manage`/`account:manage`; khi chọn người giới thiệu `EMPLOYEE`, nhân viên phải active và thuộc phạm vi tổ chức của caller (`OWN/TEAM`: cùng team hoặc chính mình; `BRANCH`: cùng branch; `ALL`: toàn tenant); khi chọn `CUSTOMER`, Account phải cùng tenant, thuộc data scope của caller và không phải chính Account đó; đọc `referrer_*` cần quyền read tương ứng của Lead/Account. Không có permission/endpoint/bảng hoa hồng.
+- **Ghi chú seed/test:** `ModulePermissionSeeder` (hoặc seeder CRM gọi sau khi seed permission) upsert role hệ thống mới `CFO`, `BRANCH_MANAGER`, `AUDITOR` và mapping role mặc định theo bảng trên; `TENANT_OWNER`/`TENANT_ADMIN` giữ all 63; test role/permission/data scope trên PostgreSQL & Redis thật (không mock DB) và không làm đổi quyền 10 module cũ.
+
 ---
 
 ## 2. `CrmResponseKey` & Bảng Field Backend ↔ UI (Trọng Tâm)
@@ -114,8 +142,8 @@
 
 | DTO tiêu biểu | Trường chính (JSON snake_case) | Ghi chú hiển thị UI |
 | :--- | :--- | :--- |
-| `LeadListItemDto` / `LeadDetailDto` | `id`, `lead_code`, `name`, `company_name`, `phone`, `email`, `tax_code`, `source_code`, `owner_employee_id`, `owner_display` (tên + mã), `branch_id`, `branch_display`, `status`, `sla_deadline_at`, `created_at`, `updated_at`, `custom_fields_data`, `form_version` | `owner_display`/`branch_display` lấy từ port (`employee`/`org-structure`) hoặc lookup; UI hiển thị tên + mã, không UUID thô |
-| `AccountDetailDto` | `id`, `account_code`, `name`, `customer_type`, `parent_account_id`, `parent_display`, `tax_code`, `phone`, `email`, `tier`, `payment_term_code`, `credit_limit`, `credit_limit_unlimited`, `currency_code`, `owner_employee_id`, `branch_id`, `team_id`, `status`, `custom_fields_data`, `form_version`, `created_at`, `updated_at` | Tiền dạng string decimal; `credit_limit_unlimited` hiển thị nhãn riêng |
+| `LeadListItemDto` / `LeadDetailDto` | `id`, `lead_code`, `name`, `company_name`, `phone`, `email`, `tax_code`, `source_code`, `owner_employee_id`, `owner_display` (tên + mã), `branch_id`, `branch_display`, `status`, `sla_deadline_at`, `referrer_type`, `referrer_employee_id`, `referrer_account_id`, `referrer_name`, `referrer_phone`, `referrer_note`, `referrer_display`, `created_at`, `updated_at`, `custom_fields_data`, `form_version` | `referrer_display` = tên + mã (nhân viên/khách) hoặc `referrer_name`; fallback snapshot + nhãn i18n khi referrer ngừng hoạt động; UI không hiển thị UUID thô, không có khu vực hoa hồng |
+| `AccountDetailDto` / `AccountListItemDto` | `id`, `account_code`, `name`, `customer_type`, `parent_account_id`, `parent_display`, `tax_code`, `phone`, `email`, `tier`, `payment_term_code`, `credit_limit`, `credit_limit_unlimited`, `currency_code`, `owner_employee_id`, `branch_id`, `team_id`, `status`, `referrer_type`, `referrer_employee_id`, `referrer_account_id`, `referrer_name`, `referrer_phone`, `referrer_note`, `referrer_display`, `custom_fields_data`, `form_version`, `created_at`, `updated_at` | Tiền dạng string decimal; `credit_limit_unlimited` hiển thị nhãn riêng; `AccountListItemDto` mang `referrer_type`/`referrer_display` cho cột bảng; `referrer_display` fallback snapshot |
 | `OpportunityListItemDto` | `id`, `opportunity_code`, `name`, `account_id`, `account_display`, `pipeline_id`, `stage_id`, `stage_name`, `expected_amount`, `currency_code`, `probability`, `weighted_amount`, `expected_close_date`, `status`, `lost_reason_code`, `owner_employee_id`, `branch_id` | `weighted_amount` tính server; Kanban nhóm theo stage |
 | `QuotationDetailDto` | `id`, `quotation_no`, `account_id`, `opportunity_id`, `status`, `current_version_id`, `currency_code`, `grand_total`, `valid_until`, `owner_employee_id`, `source_type`, `source_ref_id`, `versions` (summary), `lines` (version hiện tại) | Version `v1` chỉ đọc khi `SUPERSEDED`; `grand_total` server |
 | `SalesOrderDetailDto` | `id`, `order_no`, `account_id`, `quotation_id`, `contract_id`, `status`, `confirmation_mode`, `currency_code`, `subtotal`, `discount_total`, `tax_total`, `grand_total`, `delivered_amount`, `lines` (line summary gồm `delivered_qty`, `qty`), `confirmed_at`, `cancelled_at`, `expected_delivery_date`, `custom_fields_data`, `form_version` | Không lộ reservation ID kỹ thuật ra copy; hiển thị trạng thái giao hàng theo dòng |
@@ -144,11 +172,12 @@
 | 400 | `CRM_INVALID_PAGE_SIZE` | `size` ngoài `20/50/100/200` | `params.allowed=[20,50,100,200]` | `crm.error.invalid_page_size` |
 | 400 | `CRM_UNSUPPORTED_SORT` | sort ngoài allowlist | `params.field` | `crm.error.unsupported_sort` |
 | 400 | `CRM_INVALID_ENUM` | filter enum/path enum sai | `errors[{field, code: VALIDATION_INVALID_ENUM, params:{allowed:[...]}}]` | `crm.error.invalid_enum` |
+| 400 | `CRM_REFERRER_INVALID` | Referrer sai kiểu/shape (`NONE` còn field, `OTHER` thiếu tên, `EMPLOYEE`/`CUSTOMER` thiếu/không tồn tại/ngừng hoạt động) | `errors[{field, code: VALIDATION_..., params:{reason: NOT_FOUND/INACTIVE/INVALID_SHAPE}}]` (không chuỗi bản địa) | `crm.error.referrer_invalid` |
 | 401 | `UNAUTHORIZED` / `TENANT_CONTEXT_REQUIRED` | Thiếu token/tenant context | `{}` | Core i18n |
 | 403 | `MODULE_DISABLED_FOR_TENANT` | Module `crm` hoặc module đích tắt | `module` | Core i18n |
 | 403 | `IAM_PERMISSION_DENIED_FUNCTIONAL` | Thiếu permission `crm:*` | `permission` | Core i18n |
 | 403 | `SOD_VIOLATION` | Vi phạm SoD (tự duyệt/tự chuyển quyền/self-approve) | `action`, `actor_role` | `crm.error.sod_violation` |
-| 403 | `CRM_DATA_SCOPE_DENIED` | Ngoài phạm vi `Own/Team/Branch/All` | `scope` | `crm.error.data_scope_denied` |
+| 403 | `CRM_DATA_SCOPE_DENIED` | Ngoài phạm vi `OWN/TEAM/BRANCH/ALL` (gồm referrer employee/account ngoài phạm vi) | `scope` | `crm.error.data_scope_denied` |
 | 404 | `CRM_LEAD_NOT_FOUND` | Lead không tồn tại/không thuộc tenant/scope | `lead_id` (không hiển thị thô UI) | `crm.error.lead_not_found` |
 | 404 | `CRM_ACCOUNT_NOT_FOUND` | Account không tồn tại/scope | `account_id` | `crm.error.account_not_found` |
 | 404 | `CRM_CONTACT_NOT_FOUND` | Contact không tồn tại | `contact_id` | `crm.error.contact_not_found` |
@@ -184,6 +213,7 @@
 | 422 | `CRM_RMA_CAP_EXCEEDED` | Tổng SL trả > `delivered_qty - RMA trước` | `line_id`, `max_returnable`, `requested` | `crm.error.rma_cap_exceeded` |
 | 422 | `CRM_SETTINGS_INVALID` | Cấu hình tenant không hợp lệ | `errors[{field, code: VALIDATION_...}]` | `crm.error.settings_invalid` |
 | 422 | `CRM_IMPORT_ROW_INVALID` | Dòng import lỗi | `errors[{field, code, params:{row}}]` | `crm.error.import_row_invalid` |
+| 422 | `CRM_REFERRER_SELF_REFERENCE` | `referrer_type=CUSTOMER` nhưng chọn chính Account hiện tại | `errors[{field:"referrer_account_id", code:"CRM_REFERRER_SELF_REFERENCE"}]` | `crm.error.referrer_self_reference` |
 | 422 | `CRM_EXPORT_TOO_LARGE` | Export vượt giới hạn (không cắt im lặng) | `max_rows`, `requested_rows` hoặc `filters` | `crm.error.export_too_large` |
 | 422 | `CRM_DOCUMENT_RENDER_FAILED` | Doctpl render/email lỗi nghiệp vụ | `document_type` | `crm.error.document_render_failed` |
 | 503 | `CRM_DOCUMENT_TEMPLATE_UNAVAILABLE` / `CRM_INVENTORY_UNAVAILABLE` | Module đích tắt/không khả dụng (fallback khi không map được 403) | `module` | `crm.error.dependency_unavailable` |
@@ -225,33 +255,33 @@
 
 ### 5.2. Nhóm B — Leads
 
-Filter list: `status`, `owner_employee_id`, `branch_id`, `source_code`, `sla_state` (`ON_TRACK/WARNING/BREACHED/RECLAIMED`), `created_at` range, `q`; sort: `created_at`, `updated_at`, `lead_code`, `status`, `sla_deadline_at`.
+Filter list: `status`, `owner_employee_id`, `branch_id`, `source_code`, `sla_state` (`ON_TRACK/WARNING/BREACHED/RECLAIMED`), `referrer_type`, `referrer_employee_id`, `referrer_account_id`, `created_at` range, `q`; sort: `created_at`, `updated_at`, `lead_code`, `status`, `sla_deadline_at`.
 
 | Method | Path | Permission | Request → Response | Kiểu | Side effects / Idempotency |
 | :--- | :--- | :--- | :--- | :---: | :--- |
 | GET | `/leads` | `crm:lead:read` | filter/sort → `LeadListItemDto` | P | Read-only |
-| POST | `/leads` | `crm:lead:manage` | `CreateLeadRequest` → `LeadDetailDto` | S | Chuẩn hóa SĐT/Email/MST, duplicate check theo rule, assign Round-Robin nếu trống owner, event `crm.lead.created`/`lead.assigned`; `idempotency_key` tùy chọn |
+| POST | `/leads` | `crm:lead:manage` | `CreateLeadRequest` → `LeadDetailDto` | S | Chuẩn hóa SĐT/Email/MST, duplicate check theo rule, validate Referral (loại/data scope) + audit Before/After nếu có, assign Round-Robin nếu trống owner, event `crm.lead.created`/`lead.assigned`; `idempotency_key` tùy chọn |
 | GET | `/leads/{id}` | `crm:lead:read` | — → `LeadDetailDto` | S | Read-only, scope |
-| PUT | `/leads/{id}` | `crm:lead:manage` | `UpdateLeadRequest` → `LeadDetailDto` | S | Không sửa Lead `CONVERTED` (409); ghi `crm_field_diffs` cho trường nhạy cảm |
+| PUT | `/leads/{id}` | `crm:lead:manage` | `UpdateLeadRequest` (gồm đủ trường `referrer_*`, `referrer_type=NONE` để xóa tham chiếu) → `LeadDetailDto` | S | Không sửa Lead `CONVERTED` (409); validate Referral theo loại/data scope, lỗi 400/403/422 không ghi một phần; ghi `crm_field_diffs` cho trường nhạy cảm (gồm `referrer_*`) |
 | DELETE | `/leads/{id}` | `crm:lead:manage` | — → `DeletedDto` | S | Archive mềm (`archived_at`), idempotent nếu đã archive; không xóa lịch sử |
 | POST | `/leads/duplicate-check` | `crm:lead:read` | `DuplicateCheckRequest` (phone, email, tax_code, scope) → `DuplicateCheckResultDto` (matches, mode `WARN/BLOCK`) | S | Read-only; kiểm cả Lead mở và Account/Contact |
 | POST | `/leads/import` | `crm:lead:import` | `ImportLeadsRequest` (rows, duplicate_mode override?) → `LeadImportResultDto` (created, skipped, errors) | S | Tạo hàng loạt có kiểm trùng; `idempotency_key` bắt buộc; rollback từng dòng lỗi chính tả? **Chốt:** toàn bộ batch 1 transaction, có lỗi → 422 `CRM_IMPORT_ROW_INVALID` kèm `errors[].params.row` (không tạo một phần) |
 | POST | `/leads/{id}/assign` | `crm:lead:assign` | `AssignLeadRequest` (owner_employee_id, branch_id?, reason?) → `LeadDetailDto` | S | Kiểm phạm vi; audit/diff owner; event `crm.lead.assigned`; không cho Sales Rep tự nhận khách người khác nếu thiếu quyền/SoD |
-| POST | `/leads/{id}/convert` | `crm:lead:convert` | `ConvertLeadRequest` (mode `CREATE_ACCOUNT/MERGE_ACCOUNT`, account_id?, create_opportunity, contact, opportunity fields) → `LeadConversionResultDto` (account_id, contact_id, opportunity_id) | S | **1 transaction JTA**: tạo/gộp Account + Contact + Opportunity, chuyển activity, Lead `CONVERTED` chỉ đọc, lineage, event `crm.lead.converted`; `idempotency_key` |
+| POST | `/leads/{id}/convert` | `crm:lead:convert` | `ConvertLeadRequest` (mode `CREATE_ACCOUNT/MERGE_ACCOUNT`, account_id?, create_opportunity, contact, opportunity fields) → `LeadConversionResultDto` (account_id, contact_id, opportunity_id) | S | **1 transaction JTA**: tạo/gộp Account + Contact + Opportunity, chuyển activity, Lead `CONVERTED` chỉ đọc, lineage, event `crm.lead.converted`; `CREATE_ACCOUNT` sao chép `referrer_*` từ Lead sang Account; `MERGE_ACCOUNT` giữ referrer hiện hữu của Account, chỉ điền khi Account chưa có referrer và ghi diff/audit; `idempotency_key` |
 | POST | `/leads/{id}/disqualify` | `crm:lead:manage` | `DisqualifyLeadRequest` (lost_reason_code, note?) → `LeadDetailDto` | S | `UNQUALIFIED`; audit diff; bắt buộc lý do theo rule |
 | GET | `/leads/{id}/activities` | `crm:activity:read` | filter/sort → `ActivityDto` | P | Subresource timeline; read-only |
 | POST | `/leads/{id}/activities` | `crm:activity:manage` | `CreateActivityRequest` (activity_type, subject, content, happened_at, location?) → `ActivityDto` | S | Ghi `crm_activities`; cập nhật `first_contact_at`/SLA nếu lần chạm đầu; audit |
 
 ### 5.3. Nhóm C — Accounts, Contacts & Customer 360
 
-Filter accounts: `customer_type`, `status`, `owner_employee_id`, `branch_id`, `tier`, `created_at` range, `q`; sort: `created_at`, `account_code`, `name`, `status`, `tier`.
+Filter accounts: `customer_type`, `status`, `owner_employee_id`, `branch_id`, `tier`, `referrer_type`, `referrer_employee_id`, `referrer_account_id`, `created_at` range, `q`; sort: `created_at`, `account_code`, `name`, `status`, `tier`.
 
 | Method | Path | Permission | Request → Response | Kiểu | Side effects / Idempotency |
 | :--- | :--- | :--- | :--- | :---: | :--- |
 | GET | `/accounts` | `crm:account:read` | filter/sort → `AccountListItemDto` | P | Read-only, scope |
-| POST | `/accounts` | `crm:account:manage` | `CreateAccountRequest` → `AccountDetailDto` | S | Duplicate check; tạo credit snapshot mặc định; audit; event? (không bắt buộc) |
+| POST | `/accounts` | `crm:account:manage` | `CreateAccountRequest` → `AccountDetailDto` | S | Duplicate check; validate Referral (loại/data scope/không tự giới thiệu) + audit; tạo credit snapshot mặc định; audit; event? (không bắt buộc) |
 | GET | `/accounts/{id}` | `crm:account:read` | — → `AccountDetailDto` | S | Read-only |
-| PUT | `/accounts/{id}` | `crm:account:manage` | `UpdateAccountRequest` → `AccountDetailDto` | S | Trường nhạy cảm (`credit_limit`, `payment_term_code`, `tax_code`, tier) cần quyền/workflow; ghi `crm_field_diffs`; không cho sửa trực tiếp `credit_limit` qua đây nếu cần Maker-Checker (dùng endpoint credit-limit-requests) |
+| PUT | `/accounts/{id}` | `crm:account:manage` | `UpdateAccountRequest` (gồm đủ trường `referrer_*`, `referrer_type=NONE` để xóa tham chiếu) → `AccountDetailDto` | S | Trường nhạy cảm (`credit_limit`, `payment_term_code`, `tax_code`, tier) cần quyền/workflow; validate Referral theo loại/data scope/không tự giới thiệu (400/403/422, không ghi một phần); ghi `crm_field_diffs` (gồm `referrer_*`); không cho sửa trực tiếp `credit_limit` qua đây nếu cần Maker-Checker (dùng endpoint credit-limit-requests) |
 | DELETE | `/accounts/{id}` | `crm:account:manage` | — → `DeletedDto` | S | Archive mềm; chặn nếu còn chứng từ mở? cho phép archive + ẩn; idempotent |
 | GET | `/accounts/{id}/overview` | `crm:account:read` | — → `Customer360OverviewDto` (profile, contacts, open opps, orders summary, AR summary, tickets summary, recent activities) | S | Read-only; dùng 1 request cho Customer 360 overview |
 | POST | `/accounts/{id}/merge` | `crm:account:merge` | `MergeAccountRequest` (source_account_id, field selection) → `AccountMergeResultDto` | S | Yêu cầu quyền + workflow `crm.customer_merge`/SoD; không tự gộp nếu có công nợ mở khi chưa duyệt; ghi diff/lineage/audit; `idempotency_key` |
@@ -406,7 +436,7 @@ Filter milestones/aging separate.
 | GET | `/sales-returns/{id}` | `crm:rma:read` | — → `SalesReturnDetailDto` | S | Read-only |
 | PUT | `/sales-returns/{id}` | `crm:rma:manage` | `UpdateSalesReturnRequest` → `SalesReturnDetailDto` | S | Chỉ `DRAFT`; re-validate cap; diff audit |
 | POST | `/sales-returns/{id}/submit` | `crm:rma:manage` | `SubmitSalesReturnRequest` → `SalesReturnDetailDto` | S | Mở workflow `crm.rma_approval`, status `PENDING_APPROVAL`, ghi workflow link; idempotent |
-| POST | `/sales-returns/{id}/approval-action` | `crm:rma:approve` | `ApprovalActionRequest` → `SalesReturnDetailDto` | S | Workflow act + SoD (người tạo/người hưởng hoa hồng không tự duyệt); callback `APPROVED` → gọi `InventoryVoucherApi.createReturnIn` cùng transaction, status `APPROVED_WAIT_INVENTORY`; lỗi inventory rollback |
+| POST | `/sales-returns/{id}/approval-action` | `crm:rma:approve` | `ApprovalActionRequest` → `SalesReturnDetailDto` | S | Workflow act + SoD (người tạo/người đề xuất không tự duyệt); callback `APPROVED` → gọi `InventoryVoucherApi.createReturnIn` cùng transaction, status `APPROVED_WAIT_INVENTORY`; lỗi inventory rollback |
 | POST | `/sales-returns/{id}/cancel` | `crm:rma:manage` | `CancelSalesReturnRequest` (reason) → `SalesReturnDetailDto` | S | Chỉ `DRAFT`/`PENDING_APPROVAL` (nếu đã tạo phiếu kho/đã nhận hàng → 409 `CRM_RMA_INVALID_STATE`) |
 | GET | `/sales-returns/{id}/lines` | `crm:rma:read` | — → `SalesReturnLineDto` | P | Subresource |
 | GET | `/sales-returns/{id}/settlements` | `crm:rma:read` | — → `ReturnSettlementDto` | L | Subresource (tối đa 1 settlement/RMA) |
@@ -471,7 +501,7 @@ Filter cấu hình nhỏ dùng List; ghi cấu hình cần permission `crm:setti
 | Method | Path | Permission | Request → Response | Kiểu | Side effects / Idempotency |
 | :--- | :--- | :--- | :--- | :---: | :--- |
 | GET | `/settings` | `crm:settings:read` | — → `CrmTenantSettingsDto` | S | Read-only |
-| PUT | `/settings` | `crm:settings:manage` | `UpdateSettingsRequest` (lead_layer_enabled, discount thresholds, preorder_backorder_enabled, csat_enabled, lead_sla_hours, sla_work_hours, workflow_definition_map, currency_code, timezone) → `CrmTenantSettingsDto` | S | Validate; audit Core/diff; không làm sai dữ liệu đã ghi; `settings_version++`; idempotent theo payload/version? |
+| PUT | `/settings` | `crm:settings:manage` | `UpdateSettingsRequest` (lead_layer_enabled, discount thresholds, preorder_backorder_enabled, csat_enabled, credit_override_enabled, lead_sla_hours, sla_work_hours, workflow_definition_map, currency_code, timezone) → `CrmTenantSettingsDto` | S | Validate; audit Core/diff; không làm sai dữ liệu đã ghi; `settings_version++`; idempotent theo payload/version? |
 | GET | `/settings/lead-assignment-rules` | `crm:settings:read` | — → `LeadAssignmentRuleDto` | L | Read-only |
 | POST | `/settings/lead-assignment-rules` | `crm:settings:manage` | `CreateAssignmentRuleRequest` → `LeadAssignmentRuleDto` | S | Validate danh sách nhân viên qua `EmployeeDirectoryPort`; audit |
 | PUT | `/settings/lead-assignment-rules/{id}` | `crm:settings:manage` | `UpdateAssignmentRuleRequest` → `LeadAssignmentRuleDto` | S | Audit/diff |
@@ -542,9 +572,10 @@ Tích hợp `DocumentOutputApi`/`DocumentEmailApi` (`PROPOSED`, xem `ADR-S14-002
 
 | Nhóm | Test class dự kiến | Phạm vi chính |
 | :--- | :--- | :--- |
-| Module lifecycle | `CrmModuleLifecycleIntegrationTest` | ModuleRegistry 11, permission 159, manifest `/apps/crm`, toggle off/on, data retention |
+| Module lifecycle | `CrmModuleLifecycleIntegrationTest` | ModuleRegistry 11, permission 159, seed 3 vai trò mới + mapping quyền, manifest `/apps/crm`, toggle off/on, data retention |
 | RLS/Tenant | `CrmRlsIntegrationTest` | 41 bảng RLS ENABLE/FORCE; GUC thiếu fail-closed; 0 dòng chéo tenant `openerp_app`; append-only trigger/grant |
-| Lead/Account | `CrmLeadApiIntegrationTest`, `CrmAccountApiIntegrationTest` | CRUD + persistence, duplicate WARN/BLOCK, routing, convert 3-trong-1 transaction, direct path Q1, Customer 360 overview/subresources |
+| Lead/Account | `CrmLeadApiIntegrationTest`, `CrmAccountApiIntegrationTest` | CRUD + persistence, duplicate WARN/BLOCK, routing, convert 3-trong-1 transaction + copy/keep referrer, direct path Q1, Customer 360 overview/subresources, Referral 4 loại validate/data scope/audit/fallback + không có bảng/endpoint hoa hồng |
+| Roles/Permissions | `CrmModuleLifecycleIntegrationTest`, `CrmRolePermissionIntegrationTest` | Seed 3 vai trò mới `CFO`/`BRANCH_MANAGER`/`AUDITOR` + mapping 9 vai trò; đăng nhập role thật kiểm permission/data scope; Auditor chỉ đọc/export; SoD self-approval chặn; 159 permission tổng |
 | Opportunity/Pipeline | `CrmOpportunityApiIntegrationTest` | Kanban board, stage guardrails (lost reason), weighted forecast, URL filter parity |
 | Price/Quotation | `CrmQuotationApiIntegrationTest` | Price list priority, availability (inventory API stub? **không mock DB**; dùng inventory thật hoặc seed `stock_balances`), versioning immutable, discount workflow, convert SO 1 lần |
 | Sales Order/Credit | `CrmSalesOrderApiIntegrationTest`, `CrmCreditConcurrencyIntegrationTest` | Confirm sync reserve, insufficient stock rollback, cancel release, close remaining, pre-order no fake reservation; **5 request đồng thời** chỉ 1 vượt trần |
@@ -576,7 +607,7 @@ Tích hợp `DocumentOutputApi`/`DocumentEmailApi` (`PROPOSED`, xem `ADR-S14-002
 
 ### 7.3. Trạng thái
 
-- **Chưa chạy** bất kỳ test nào (docs-only); số test/class dự kiến sẽ chốt khi tạo `07_items`/`08_testing` sau Gate DES.
+- **Chưa chạy** bất kỳ test nào (docs-only); số test/class dự kiến chốt tại `07_items`/`08_testing` (PM Gate DES PASS có điều kiện `REV-S14-002`; test/QA thực thi sau khi Dev bàn giao).
 - QA Dual-Mode browser trên bảng viewport `1440×1000`, `1366×768`, `840×700`, `911×433`, `390×844` thuộc `DES-UI-S14-001` §8 / `TRACE-S14-001`.
 
 ---
