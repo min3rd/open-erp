@@ -4,13 +4,13 @@
 | :--- | :--- |
 | ID | RAW-S14-001 |
 | Loại / Sprint | RAW — Sprint 14 (`sprint_14_plugin_crm`) |
-| Trạng thái / Phiên bản / Cập nhật | Rewritten — Pending Owner review / 1.0 / 2026-12-22 |
+| Trạng thái / Phiên bản / Cập nhật | Owner-confirmed 1.1 — Owner confirmation delta 2026-12-22 / 1.1 / 2026-12-22 |
 | Tác giả | AI Business Analyst (BA) |
-| Owner / reviewer | BA Agent (self-reviewed nội dung rewrite) / Chủ dự án — Pending Owner review |
-| Đầu vào | [Owner decision A 2026-12-22](#owner-decision); RAW-S14-001 v0.4 (2026-11-15); [AGENTS.md](../../../../AGENTS.md); [core_sdlc.md](../../../../.agents/rules/core_sdlc.md); [agent_ba.md](../../../../.agents/rules/agent_ba.md); [documentation_standards.md](../../../../.agents/rules/documentation_standards.md); [ui_ux_standards.md](../../../../.agents/rules/ui_ux_standards.md); [api_standards.md](../../../../.agents/rules/api_standards.md) |
+| Owner / reviewer | BA Agent (self-reviewed nội dung rewrite) / Chủ dự án — Owner confirmation interactive 2026-12-22; bản 1.0 Pending review đã được thay thế |
+| Đầu vào | [Owner decision A 2026-12-22](#owner-decision); Owner interactive confirmation 2026-12-22 (4 lựa chọn, xem [CONF-S14-001 3.0](../04_confirmation/01_CONF-S14-001_sprint_14_scope_and_ac.md)); RAW-S14-001 v0.4 (2026-11-15); [AGENTS.md](../../../../AGENTS.md); [core_sdlc.md](../../../../.agents/rules/core_sdlc.md); [agent_ba.md](../../../../.agents/rules/agent_ba.md); [documentation_standards.md](../../../../.agents/rules/documentation_standards.md); [ui_ux_standards.md](../../../../.agents/rules/ui_ux_standards.md); [api_standards.md](../../../../.agents/rules/api_standards.md) |
 | Đọc trước / đọc tiếp | Đọc trước: [00_READING_GUIDE.md](../00_READING_GUIDE.md). Đọc tiếp: [ANL-S14-001](../02_analysis/01_ANL-S14-001_crm_customer_workflows.md) → [BENCH-S14-001](../03_benchmarks/01_BENCH-S14-001_crm_customer_benchmarks.md) → [CONF-S14-001](../04_confirmation/01_CONF-S14-001_sprint_14_scope_and_ac.md) |
 
-> **Bối cảnh quyết định (Owner decision A, 2026-12-22) <a id="owner-decision"></a>:** Ngày 2026-12-22, sau review Sprint 14 (5 file 00–04 lỗi thời, chưa có 05–06, CRM chưa phải module), Chủ dự án chọn **phương án A**: **CRM trở thành module thứ 11 in-process trong Modular Monolith**, tiếp tục Sprint 14. Đợt này **docs-only**: không sửa `ModuleKey`, `ModuleRegistry`, `plugins/pom.xml`, tests, AGENTS/rules, code; các thay đổi đó chỉ nằm trong thiết kế/ADR và implementation bước sau. Các phần scope/AC bổ sung của đợt rewrite này được ghi rõ **Pending Owner confirmation** tại `CONF-S14-001`; bản `APPROVED 1.0` ngày 2026-11-15 được giữ nguyên trong lịch sử, không tự ký thay cho phần delta.
+> **Bối cảnh quyết định (Owner decision A, 2026-12-22) <a id="owner-decision"></a>:** Ngày 2026-12-22, sau review Sprint 14 (5 file 00–04 lỗi thời, chưa có 05–06, CRM chưa phải module), Chủ dự án chọn **phương án A**: **CRM trở thành module thứ 11 in-process trong Modular Monolith**, tiếp tục Sprint 14. Sau đó cùng ngày, Chủ dự án trả lời interactive xác nhận **toàn bộ delta** tại `CONF-S14-001` 3.0: chọn TẤT CẢ gap Q1/Q5/RMA/CSAT, Referral Commission chỉ lưu người giới thiệu (không công thức/phiếu/ledger hoa hồng), thêm 3 vai trò CFO/Kế toán trưởng, Quản lý Chi nhánh, Kiểm toán + Tenant config US-24. Đợt này **docs-only**: không sửa `ModuleKey`, `ModuleRegistry`, `plugins/pom.xml`, tests, AGENTS/rules, code; các thay đổi đó chỉ nằm trong thiết kế/ADR và implementation bước sau. Bản `APPROVED 1.0` ngày 2026-11-15 được giữ nguyên trong lịch sử; independent reviewer vẫn Pending, PM không tự ký thay reviewer/khách hàng.
 
 > **Quy ước thuật ngữ:** Từ đây, "module `crm`" là tên nghiệp vụ hiện hành; đường dẫn `plugins/crm` và package `com.vn9melody.openerp.plugins.crm.*` là **legacy path/package** được giữ theo quy ước Sprint 22. Các module hiện hữu khác gọi tên hiện hành (`inventory`, `org-structure`, `catalog`, `employee`, `form`, `workflow`, `document-template`, `in-app-notification`, `attendance`, `office-webapp`); legacy path `plugins/<key>` và package `plugins.*` tương ứng không làm thay đổi ranh giới module.
 
@@ -81,7 +81,7 @@ Khởi tạo **Module Quản Lý Khách Hàng & Các Nghiệp Vụ Với Khách 
 ### 2.8. Nhật Ký Tương Tác (`Activities`), Hoa Hồng Tham Chiếu & Báo Cáo Kinh Doanh
 - Ghi nhận lịch sử Cuộc gọi, Lịch hẹn, Email, Ghi chú, Nhiệm vụ nhắc việc (`Follow-up Tasks`) liên kết với Lịch làm việc.
 - **Báo cáo & Phân tích**: Phễu chuyển đổi (`Lead -> Opp -> Won`), Tỷ lệ thắng/thua theo lý do, Doanh số theo Nhân viên/Nhóm/Chi nhánh (lấy cơ cấu từ `org-structure` và nhân sự từ `employee`), Công nợ phải thu theo tuổi nợ, Thời gian xử lý Ticket trung bình và **điểm CSAT**.
-- **Hoa hồng tham chiếu (Referral Commission)**: **đề xuất Out-of-Scope Sprint 14** (chuyển phase sau, chờ Owner xác nhận trong `CONF-S14-001` delta). Sprint 14 chỉ lưu dữ liệu nguồn/người giới thiệu ở mức ghi chú nếu cần, không tính/thu chi hoa hồng.
+- **Người giới thiệu (Referral — chỉ lưu thông tin, Owner-confirmed 2026-12-22)**: Lead/Customer Account lưu trường người giới thiệu (`referrer_type` `NONE`/`EMPLOYEE`/`CUSTOMER`/`OTHER` cùng tham chiếu/tên/SĐT/ghi chú tuỳ loại), validate quyền/data scope và ghi audit Before/After; **không** có công thức/công cụ tính hoa hồng, phiếu hoa hồng hay ledger hoa hồng trong Sprint 14 — phần tính/thu chi hoa hồng vẫn **Out-of-Scope** (phase sau).
 
 ### 2.9. Phê Duyệt Đa Cấp (`DOA / SoD`), Lưu Vết 4 Tầng & Tùy Biến Biểu Mẫu CRM Qua Module `form` Hiện Hữu Theo Tenant / Chi Nhánh
 - Áp dụng **Ma trận Phê duyệt (module `workflow`)** + **Bất kiêm nhiệm (`SoD`)** cho `Customer Merge`, `Reassign`, thay đổi `Credit Limit` / `Payment Term` (`Maker-Checker`), `Discount Override`, `Credit Override`, duyệt `Contract`, `RMA`/Hoàn tiền và Đảo Phiếu Thu.
@@ -95,16 +95,16 @@ Khởi tạo **Module Quản Lý Khách Hàng & Các Nghiệp Vụ Với Khách 
   - **Thông báo Đề nghị Thanh toán & Biên bản Đối chiếu Công nợ (`AR Aging`)**: Tự động nhúng mã **`VietQR` động** đúng số tiền còn nợ / đợt `Milestone` và nội dung chuyển khoản định danh.
   - **Biên bản Đổi / Trả hàng (`RMA`) & Gửi Email Trực tiếp (`Mail-Merge`)**: Cho phép gửi Email đính kèm PDF/DOCX trực tiếp từ Drawer `?drawer=doc-output`, hỗ trợ `Batch Print` và ghi nhận tự động vào **`Customer 360 Activity Timeline`** khi nhận event outbox `doctpl.email.sent` từ module `document-template` (contract outbox cần xác nhận với module khi triển khai) kèm mã băm `SHA-256` kiểm toán.
 
-### Ghi Chú Bổ Sung (Ngoài 8 Trụ Cột & 2 Nhóm Nền Tảng): Quyết Định Gap (Đề Xuất BA — Pending Owner Confirmation Trong `CONF-S14-001` Delta)
+### Ghi Chú Bổ Sung (Ngoài 8 Trụ Cột & 2 Nhóm Nền Tảng): Quyết Định Gap (Owner-confirmed 2026-12-22 tại `CONF-S14-001` 3.0)
 
-| Mã gap | Quyết định đề xuất | Trạng thái xác nhận |
+| Mã gap | Quyết định chốt | Nguồn xác nhận |
 | :--- | :--- | :--- |
-| `Q1` | Khách hàng hiện hữu tạo thẳng `Opportunity` / `Quotation` / `Sales Order` không qua `Lead`; nhánh `Lead` vẫn tùy chọn theo tenant. | Pending Owner confirmation trong `CONF-S14-001` v2.0 delta |
-| `Q5` | Mặc định chặn xác nhận khi thiếu khả dụng; tenant có thể bật cấu hình Pre-order/Backorder: xác nhận không giữ hàng ngay, lưu trạng thái chờ hàng, cảnh báo rủi ro, không tạo cam kết tồn kho ảo. | Pending Owner confirmation trong `CONF-S14-001` v2.0 delta (kết hợp A mặc định + B tùy chọn) |
-| `CSAT` | Gửi khảo sát sau khi đóng Ticket, lưu điểm/nhận xét, báo cáo CSAT; không bắt buộc nếu tenant tắt. | Pending Owner confirmation trong `CONF-S14-001` v2.0 delta |
-| `RMA settlement` | Ba hình thức `CREDIT_NOTE`, `REFUND`, `EXCHANGE`; hỗ trợ `restocking_fee` / `accepted_return_amount`; chỉ ghi giảm nợ/hoàn tiền sau khi kho xác nhận nhận hàng. | Pending Owner confirmation trong `CONF-S14-001` v2.0 delta |
-| `Referral Commission` | Đề xuất **Out-of-Scope Sprint 14** (chuyển phase sau). | Pending Owner confirmation trong `CONF-S14-001` v2.0 delta |
-| `US-24 Tenant config` | Cấu hình tenant linh hoạt: bật/tắt tầng Lead, chính sách trùng lặp, ngưỡng chiết khấu, chính sách vượt hạn mức, SLA Ticket, ma trận DOA/SoD, bật/tắt Pre-order/Backorder và CSAT; kiểm quyền + audit. | Pending Owner confirmation phần mở rộng trong `CONF-S14-001` v2.0 delta |
+| `Q1` | Khách hàng hiện hữu tạo thẳng `Opportunity` / `Quotation` / `Sales Order` không qua `Lead`; nhánh `Lead` vẫn tùy chọn theo tenant. | Owner interactive 2026-12-22 — chọn TẤT CẢ gap |
+| `Q5` | Mặc định chặn xác nhận khi thiếu khả dụng; tenant có thể bật cấu hình Pre-order/Backorder: xác nhận không giữ hàng ngay, lưu trạng thái chờ hàng, cảnh báo rủi ro, không tạo cam kết tồn kho ảo. | Owner interactive 2026-12-22 — chọn TẤT CẢ gap (A mặc định + B tùy chọn tenant) |
+| `CSAT` | Gửi khảo sát sau khi đóng Ticket, lưu điểm/nhận xét, báo cáo CSAT; không bắt buộc nếu tenant tắt. | Owner interactive 2026-12-22 — chọn TẤT CẢ gap |
+| `RMA settlement` | Ba hình thức `CREDIT_NOTE`, `REFUND`, `EXCHANGE`; hỗ trợ `restocking_fee` / `accepted_return_amount`; chỉ ghi giảm nợ/hoàn tiền sau khi kho xác nhận nhận hàng. | Owner interactive 2026-12-22 — chọn TẤT CẢ gap |
+| `Referral` | **Chỉ lưu người giới thiệu** trên Lead/Customer (`AC-34`, `BR-C24`, `US-S14-32`, `EC-13`) kèm validate/data scope/audit; **không** công thức/phiếu/ledger hoa hồng — tính/thu chi hoa hồng Out-of-Scope phase sau. | Owner interactive 2026-12-22 — lựa chọn "Chỉ lưu người giới thiệu" |
+| `US-24 Tenant config` + vai trò | Cấu hình tenant linh hoạt: bật/tắt tầng Lead, chính sách trùng lặp, ngưỡng chiết khấu, chính sách vượt hạn mức, SLA Ticket, ma trận DOA/SoD, bật/tắt Pre-order/Backorder và CSAT; kiểm quyền + audit. Thêm 3 vai trò `CFO/Kế toán trưởng`, `Quản lý Chi nhánh`, `Kiểm toán` vào ma trận vai trò/quyền/data scope. | Owner interactive 2026-12-22 — chọn CẢ HAI (vai trò + Tenant config) |
 
 ---
 
@@ -166,3 +166,4 @@ Khởi tạo **Module Quản Lý Khách Hàng & Các Nghiệp Vụ Với Khách 
 | :--- | :--- | :--- | :--- | :--- |
 | 0.4 | 2026-11-15 | Approved (Baseline) | Ghi chú yêu cầu gốc 8 trụ cột nghiệp vụ CRM theo kiến trúc plugin thời điểm trước Modular Monolith; được Chủ dự án chấp thuận làm baseline cùng `CONF-S14-001` 1.0. | Lịch sử Sprint 14 (2026-11-15) |
 | 1.0 | 2026-12-22 | Rewritten — Pending Owner review | Rewrite theo Modular Monolith SME: CRM là module thứ 11 in-process (legacy path `plugins/crm`, package `com.vn9melody.openerp.plugins.crm.*`); đổi tiêu đề thành "8 Trụ Cột Nghiệp Vụ & 2 Nhóm Nền Tảng"; bỏ ngôn ngữ kiến trúc cũ/giao thức mạng nội bộ, dùng interface CDI `api/` + outbox `module_outbox_events`; cập nhật tham chiếu 10 module hiện hữu (`document-template` là module hiện hữu); bổ sung vai trò CFO/Kế toán trưởng, Quản lý Chi nhánh, Kiểm toán; bổ sung quyết định gap Q1/Q5/CSAT/RMA/Referral Commission/US-24; cập nhật ràng buộc kỹ thuật/UI theo rule hiện hành. | Owner decision A 2026-12-22; review Sprint 14 |
+| 1.1 | 2026-12-22 | Owner-confirmed 1.1 — Owner confirmation delta 2026-12-22 | Ghi nhận Owner interactive confirmation 2026-12-22 cho toàn bộ delta: Q1/Q5/RMA/CSAT/US-24 + 3 vai trò + Tenant config; Referral chỉ lưu người giới thiệu (validate/data scope/audit, không công thức/phiếu/ledger hoa hồng); bỏ nhãn Pending Owner confirmation cho các phần đã chốt; giữ lịch sử 0.4/1.0. | Chủ dự án interactive 2026-12-22; CONF-S14-001 3.0 |

@@ -3,9 +3,9 @@
 | Thuộc tính | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | TRACE-S14-001 / Traceability Matrix / Sprint 14 (`sprint_14_plugin_crm`) |
-| Trạng thái / phiên bản / ngày | Draft — Pending Gate DES / `1.0` / `2026-12-22` |
-| Owner / reviewer | `sdlc-architect` / PM hoặc reviewer độc lập — **Pending** (chưa review độc lập) |
-| Đầu vào | [CONF-S14-001](../04_confirmation/01_CONF-S14-001_sprint_14_scope_and_ac.md) 2.0; [ANL-S14-001](../02_analysis/01_ANL-S14-001_crm_customer_workflows.md) 1.0; [SOL-S14-001](../05_solutions/01_SOL-S14-001_crm_module_solution.md) 1.0; [ADR-S14-001](../05_solutions/02_ADR-S14-001_crm_module_11_modular_monolith.md) 1.0; [ADR-S14-002](../05_solutions/03_ADR-S14-002_crm_inprocess_integration_contracts.md) 1.0; [DES-ARCH-S14-001](./architecture/01_DES-ARCH-S14-001_crm_module_architecture.md) 1.0; [DES-DB-S14-001](./db/01_DES-DB-S14-001_crm_database_design.md) 1.0; [DES-API-S14-001](./api/01_DES-API-S14-001_crm_api_design.md) 1.0; [DES-UI-S14-001](./ui/01_DES-UI-S14-001_crm_ui_design.md) 1.0; [REV-S14-001](../09_review/01_REV-S14-001_sprint_14_analysis_design_review.md) 1.0 |
+| Trạng thái / phiên bản / ngày | Design Ready — PM Gate DES PASS có điều kiện (REV-S14-002, 2026-12-22); Owner-confirmed 2026-12-22 / `1.1` / `2026-12-22` |
+| Owner / reviewer | `sdlc-architect` / PM Gate DES — **PASS có điều kiện** (`REV-S14-002`, 2026-12-22); independent design reviewer **Pending** (chưa review độc lập) |
+| Đầu vào | [CONF-S14-001](../04_confirmation/01_CONF-S14-001_sprint_14_scope_and_ac.md) 3.0; [ANL-S14-001](../02_analysis/01_ANL-S14-001_crm_customer_workflows.md) 1.1; [SOL-S14-001](../05_solutions/01_SOL-S14-001_crm_module_solution.md) 1.1; [ADR-S14-001](../05_solutions/02_ADR-S14-001_crm_module_11_modular_monolith.md) 1.1; [ADR-S14-002](../05_solutions/03_ADR-S14-002_crm_inprocess_integration_contracts.md) 1.1; [DES-ARCH-S14-001](./architecture/01_DES-ARCH-S14-001_crm_module_architecture.md) 1.1; [DES-DB-S14-001](./db/01_DES-DB-S14-001_crm_database_design.md) 1.1; [DES-API-S14-001](./api/01_DES-API-S14-001_crm_api_design.md) 1.1; [DES-UI-S14-001](./ui/01_DES-UI-S14-001_crm_ui_design.md) 1.1; [REV-S14-001](../09_review/01_REV-S14-001_sprint_14_analysis_design_review.md) 1.0; [REV-S14-002](../09_review/02_REV-S14-002_design_gate.md) 1.0 |
 | Đọc trước / đọc tiếp | Đọc trước: 05 (`SOL`, `ADR-S14-001`, `ADR-S14-002`) → 06 (`DES-ARCH`, `DES-DB`, `DES-API`, `DES-UI`). Đọc tiếp: PM kiểm Gate DES; sau đó mở `07_items/` và `08_testing/` (chưa tạo) |
 
 **Lịch sử phiên bản**
@@ -13,56 +13,58 @@
 | Phiên bản | Ngày | Người thực hiện | Nội dung |
 | :--- | :--- | :--- | :--- |
 | 1.0 | 2026-12-22 | `sdlc-architect` | Lập ma trận 33 AC ↔ 31 US ↔ 23 BR ↔ 10 luồng ↔ 12 EC ↔ DES ↔ test dự kiến; đánh dấu AC Pending Owner confirmation; test plan/Not Run |
+| 1.1 | 2026-12-22 | `sdlc-architect` / PM Gate DES | Cập nhật Owner confirmation 2026-12-22: 34 AC ↔ 32 US ↔ 24 BR ↔ 10 luồng ↔ 13 EC; thêm `AC-34`/`US-S14-32`/`BR-C24`/`EC-13` (Referral chỉ lưu người giới thiệu), role matrix/test, bỏ nhãn Pending; PM Gate DES PASS có điều kiện (`REV-S14-002`), independent reviewer Pending; giữ 1.0 lịch sử |
 
-> **Lưu ý phạm vi:** Đợt 2026-12-22 là **docs-only**; **chưa tạo `07_items/` và `08_testing/`**. Tài liệu này hỗ trợ Gate DES và item hóa sau Gate DES; **chưa chạy** bất kỳ test/QA nào. Các test dự kiến là mã tham chiếu (`TC-S14-001`…`TC-S14-033`) + tên class dự kiến, chưa phải test đã tồn tại.
+> **Lưu ý phạm vi:** Đợt 2026-12-22 là **docs-only**; PM đã mở `07_items/` (`FEAT-88`, `TASK-804..813`) và `08_testing/01_TP-S14-001_crm_module_test_plan.md` sau Gate DES; **chưa chạy** bất kỳ test/QA nào. Các test dự kiến là mã tham chiếu (`TC-S14-001`…`TC-S14-034`) + tên class dự kiến, chưa phải test đã tồn tại. Independent design reviewer **Pending**.
 
 ---
 
-## 1. Ma Trận Truy Vết Theo AC (AC-01 – AC-33)
+## 1. Ma Trận Truy Vết Theo AC (AC-01 – AC-34)
 
-> Cột **Trạng thái**: `Kế thừa APPROVED 1.0 (2026-11-15)` = phần nghiệp vụ cốt lõi kế thừa bản 1.0; `Pending Owner confirmation (phần sửa)` = AC sửa do kiến trúc module #11/rule hiện hành (theo `CONF-S14-001` 2.0 §5); `Pending Owner confirmation` = delta gap `AC-24`–`AC-28`; `Pending Owner confirmation — NFR Theo rule hiện hành` = delta NFR `AC-29`–`AC-33`. Không có AC nào được coi là đã được Owner phê duyệt cho phần delta.
+> Cột **Trạng thái**: `Kế thừa APPROVED 1.0 (2026-11-15)` = phần nghiệp vụ cốt lõi kế thừa bản 1.0; `APPROVED delta — Owner-confirmed 2026-12-22` = AC sửa/bổ sung đã được Chủ dự án xác nhận interactive 2026-12-22 theo `CONF-S14-001` 3.0 (`AC-01/02/07/09/11/14/17/18/19/20/21/22/23`, `AC-24..AC-34`); các NFR ghi thêm `Theo rule hiện hành`. **Independent reviewer Pending** (không thay thế xác nhận độc lập).
 
 | AC | US | BR | Luồng | EC | DES / ADR tham chiếu | Test dự kiến (chưa chạy) | Trạng thái |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `AC-01` | `US-S14-01`, `US-S14-04`, `US-S14-21`, `US-S14-24`, `US-S14-25` | `BR-C01`, `BR-C14`, `BR-C16` | 1, 4, 8 | `EC-09` | `DES-ARCH` §3, §5.1; `DES-DB` §1, §5; `DES-API` §1.1, §4; `DES-UI` §2.3 | `TC-S14-001` — `CrmRlsIntegrationTest`, `CrmApiContractIntegrationTest` | Pending Owner confirmation (phần sửa) |
-| `AC-02` | `US-S14-09`, `US-S14-11`, `US-S14-17`, `US-S14-26`, `US-S14-27` | `BR-C14`, `BR-C17` | 3, 4, 9, 10 | `EC-03` | `ADR-S14-001` §2–§3; `ADR-S14-002` §1–§3, §8–§12; `DES-ARCH` §1–§3; `DES-DB` §1, §6 | `TC-S14-002` — `CrmApiContractIntegrationTest`, `CrmModuleLifecycleIntegrationTest` | Pending Owner confirmation (phần sửa) |
+| `AC-01` | `US-S14-01`, `US-S14-04`, `US-S14-21`, `US-S14-24`, `US-S14-25`, `US-S14-32` | `BR-C01`, `BR-C14`, `BR-C16`, `BR-C24` | 1, 4, 8 | `EC-09`, `EC-13` | `DES-ARCH` §3, §5.1; `DES-DB` §1, §5; `DES-API` §1.1, §4; `DES-UI` §2.3 | `TC-S14-001` — `CrmRlsIntegrationTest`, `CrmApiContractIntegrationTest` | APPROVED delta — Owner-confirmed 2026-12-22 (phần sửa) |
+| `AC-02` | `US-S14-09`, `US-S14-11`, `US-S14-17`, `US-S14-26`, `US-S14-27` | `BR-C14`, `BR-C17` | 3, 4, 9, 10 | `EC-03` | `ADR-S14-001` §2–§3; `ADR-S14-002` §1–§3, §8–§12; `DES-ARCH` §1–§3; `DES-DB` §1, §6 | `TC-S14-002` — `CrmApiContractIntegrationTest`, `CrmModuleLifecycleIntegrationTest` | APPROVED delta — Owner-confirmed 2026-12-22 (phần sửa) |
 | `AC-03` | `US-S14-01`, `US-S14-02` | `BR-C02` | 1 | `EC-04` | `DES-DB` §3.2; `DES-API` §5.2; `DES-UI` §3, §8 | `TC-S14-003` — `CrmLeadApiIntegrationTest` | Kế thừa APPROVED 1.0 (2026-11-15) |
 | `AC-04` | `US-S14-03` | `BR-C02`, `BR-C03` | 1 | `EC-04` | `DES-ARCH` §2.3; `DES-DB` §3.2; `DES-API` §5.2; `DES-UI` §2.2 | `TC-S14-004` — `CrmLeadApiIntegrationTest` | Kế thừa APPROVED 1.0 (2026-11-15) |
 | `AC-05` | `US-S14-04`, `US-S14-05`, `US-S14-23` | `BR-C01`, `BR-C02` | 1, 7 | `EC-04` | `DES-DB` §3.2; `DES-API` §5.3; `DES-UI` §2.1, §3, §6 | `TC-S14-005` — `CrmAccountApiIntegrationTest` | Kế thừa APPROVED 1.0 (2026-11-15) |
 | `AC-06` | `US-S14-06`, `US-S14-07` | `BR-C04` | 2 | `EC-08` | `DES-DB` §3.2; `DES-API` §5.4; `DES-UI` §2.3, §3 | `TC-S14-006` — `CrmOpportunityApiIntegrationTest` | Kế thừa APPROVED 1.0 (2026-11-15) |
-| `AC-07` | `US-S14-08`, `US-S14-09` | `BR-C05`, `BR-C06` | 3 | `EC-08` | `ADR-S14-002` §2.1; `DES-DB` §3.2; `DES-API` §5.5–§5.6; `DES-UI` §3 | `TC-S14-007` — `CrmQuotationApiIntegrationTest` | Pending Owner confirmation (phần sửa) |
+| `AC-07` | `US-S14-08`, `US-S14-09` | `BR-C05`, `BR-C06` | 3 | `EC-08` | `ADR-S14-002` §2.1; `DES-DB` §3.2; `DES-API` §5.5–§5.6; `DES-UI` §3 | `TC-S14-007` — `CrmQuotationApiIntegrationTest` | APPROVED delta — Owner-confirmed 2026-12-22 (phần sửa) |
 | `AC-08` | `US-S14-10` | `BR-C13`, `BR-C15` | 3, 8 | `EC-08` | `ADR-S14-002` §4; `DES-API` §5.6; `DES-DB` §3.3; `DES-UI` §3 | `TC-S14-008` — `CrmQuotationApiIntegrationTest` | Kế thừa APPROVED 1.0 (2026-11-15) |
-| `AC-09` | `US-S14-11`, `US-S14-13` | `BR-C05`, `BR-C08`, `BR-C14` | 4 | `EC-02`, `EC-03` | `ADR-S14-002` §2.2, §8–§10; `DES-ARCH` §2.1, §3; `DES-API` §5.7 | `TC-S14-009` — `CrmSalesOrderApiIntegrationTest` | Pending Owner confirmation (phần sửa) |
+| `AC-09` | `US-S14-11`, `US-S14-13` | `BR-C05`, `BR-C08`, `BR-C14` | 4 | `EC-02`, `EC-03` | `ADR-S14-002` §2.2, §8–§10; `DES-ARCH` §2.1, §3; `DES-API` §5.7 | `TC-S14-009` — `CrmSalesOrderApiIntegrationTest` | APPROVED delta — Owner-confirmed 2026-12-22 (phần sửa) |
 | `AC-10` | `US-S14-12`, `US-S14-13` | `BR-C07` | 4 | `EC-01` | `DES-ARCH` §3, §5.1; `DES-DB` §3.2, §5.4; `DES-API` §5.7 | `TC-S14-010` — `CrmCreditConcurrencyIntegrationTest` | Kế thừa APPROVED 1.0 (2026-11-15) |
-| `AC-11` | `US-S14-13` | `BR-C08` | 4 | `EC-02` | `ADR-S14-002` §2.2; `DES-API` §5.7; `DES-DB` §5.4 | `TC-S14-011` — `CrmSalesOrderApiIntegrationTest` | Pending Owner confirmation (phần sửa) |
+| `AC-11` | `US-S14-13` | `BR-C08` | 4 | `EC-02` | `ADR-S14-002` §2.2; `DES-API` §5.7; `DES-DB` §5.4 | `TC-S14-011` — `CrmSalesOrderApiIntegrationTest` | APPROVED delta — Owner-confirmed 2026-12-22 (phần sửa) |
 | `AC-12` | `US-S14-14` | `BR-C13`, `BR-C16` | 5 | `EC-05` | `DES-DB` §3.2, §3.3; `DES-API` §5.8; `ADR-S14-002` §8 | `TC-S14-012` — `CrmContractArApiIntegrationTest` | Kế thừa APPROVED 1.0 (2026-11-15) |
 | `AC-13` | `US-S14-15`, `US-S14-16` | `BR-C09`, `BR-C16` | 5 | `EC-05` | `DES-DB` §3.2, §5.3; `DES-API` §5.9; `DES-UI` §3 | `TC-S14-013` — `CrmContractArApiIntegrationTest` | Kế thừa APPROVED 1.0 (2026-11-15) |
-| `AC-14` | `US-S14-17` | `BR-C10`, `BR-C11`, `BR-C13` | 6 | `EC-06`, `EC-07` | `ADR-S14-002` §2.3, §9–§10; `DES-DB` §3.2; `DES-API` §5.10; `DES-UI` §3 | `TC-S14-014` — `CrmRmaApiIntegrationTest` | Pending Owner confirmation (phần sửa) |
+| `AC-14` | `US-S14-17` | `BR-C10`, `BR-C11`, `BR-C13` | 6 | `EC-06`, `EC-07` | `ADR-S14-002` §2.3, §9–§10; `DES-DB` §3.2; `DES-API` §5.10; `DES-UI` §3 | `TC-S14-014` — `CrmRmaApiIntegrationTest` | APPROVED delta — Owner-confirmed 2026-12-22 (phần sửa) |
 | `AC-15` | `US-S14-18`, `US-S14-19` | `BR-C12` | 7 | `EC-10` | `DES-DB` §3.2; `DES-API` §5.11; `ADR-S14-002` §6, §8 | `TC-S14-015` — `CrmTicketApiIntegrationTest` | Kế thừa APPROVED 1.0 (2026-11-15) |
 | `AC-16` | `US-S14-20` | `BR-C01`, `BR-C16` | 2, 4, 5, 7 | `EC-05` | `DES-API` §5.13; `DES-ARCH` §6; `DES-DB` §3.2; `DES-UI` §3 | `TC-S14-016` — `CrmReportApiIntegrationTest` | Kế thừa APPROVED 1.0 (2026-11-15) |
-| `AC-17` | `US-S14-01`, `US-S14-09`, `US-S14-11`, `US-S14-17`, `US-S14-21`, `US-S14-25` | `BR-C14`, `BR-C16` | 4, 10 | `EC-03` | `DES-API` §1–§4, §7; `DES-DB` §6 | `TC-S14-017` — `CrmApiContractIntegrationTest` | Pending Owner confirmation (phần sửa) |
-| `AC-18` | `US-S14-21`, `US-S14-22` | `BR-C01`, `BR-C14` | 1, 2, 3, 4, 5, 6, 7, 10 | `EC-09` | `DES-UI` §3, §4.5, §8; `DES-API` §4, §5 | `TC-S14-018` — QA Dual-Mode + `CrmApiContractIntegrationTest` | Pending Owner confirmation (phần sửa) |
-| `AC-19` | `US-S14-04`, `US-S14-05`, `US-S14-21`, `US-S14-22`, `US-S14-23`, `US-S14-25`, `US-S14-26`, `US-S14-27` | `BR-C14`, `BR-C16` | 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 | `EC-09` | `DES-UI` §1, §2, §4.6, §6, §8 | `TC-S14-019` — QA Dual-Mode (URL/i18n/Zero-Emoji) | Pending Owner confirmation (phần sửa) — NFR Theo rule hiện hành |
-| `AC-20` | `US-S14-01`–`US-S14-31` | `BR-C14`, `BR-C16` | 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 | `EC-01`, `EC-03`, `EC-06`, `EC-07`, `EC-09`, `EC-11`, `EC-12` | `DES-API` §7; `DES-UI` §8; `TRACE-S14-001` §4 | `TC-S14-020` — toàn bộ test backend PostgreSQL/Redis + QA Dual-Mode + 1 `TR-S14-001` | Pending Owner confirmation (phần sửa) — NFR Theo rule hiện hành |
-| `AC-21` | `US-S14-10`, `US-S14-12`, `US-S14-17`, `US-S14-25` | `BR-C13`, `BR-C15`, `BR-C16` | 8 | `EC-09` | `DES-ARCH` §5.1; `DES-DB` §3.3, §5.3; `DES-API` §5.6, §5.7, §5.10, §5.15; `ADR-S14-002` §4 | `TC-S14-021` — `CrmAuditApiIntegrationTest`, `CrmApiContractIntegrationTest` | Pending Owner confirmation (phần sửa) |
-| `AC-22` | `US-S14-26` | `BR-C17`, `BR-C18` | 9 | — | `ADR-S14-002` §5; `DES-DB` §3.2, §3.3; `DES-API` §5.14; `DES-UI` §3 | `TC-S14-022` — `CrmFormIntegrationTest` | Pending Owner confirmation (phần sửa) |
-| `AC-23` | `US-S14-27` | `BR-C19` | 10 | — | `ADR-S14-002` §3; `DES-DB` §3.3; `DES-API` §5.16; `DES-UI` §3 | `TC-S14-023` — `CrmDocumentApiIntegrationTest` | Pending Owner confirmation (phần sửa) |
-| `AC-24` | `US-S14-24` | `BR-C14` | 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 | `EC-03` | `ADR-S14-001` §2–§6; `ADR-S14-002` §1; `DES-ARCH` §1, §4; `DES-DB` §2; `DES-API` §1.1 | `TC-S14-024` — `CrmModuleLifecycleIntegrationTest` | Pending Owner confirmation |
-| `AC-25` | `US-S14-28`, `US-S14-29` | `BR-C20`, `BR-C21` | 1, 3, 4 | `EC-04`, `EC-11` | `SOL` §5.4; `ADR-S14-002` §2.1, §2.2; `DES-DB` §3.2; `DES-API` §5.2, §5.7; `DES-UI` §3 | `TC-S14-025` — `CrmSalesOrderApiIntegrationTest`, `CrmLeadApiIntegrationTest` | Pending Owner confirmation |
-| `AC-26` | `US-S14-17`, `US-S14-30` | `BR-C11`, `BR-C22` | 6 | `EC-06`, `EC-07`, `EC-12` | `SOL` §5.5; `ADR-S14-002` §2.3, §9; `DES-DB` §3.2; `DES-API` §5.10; `DES-UI` §3 | `TC-S14-026` — `CrmRmaApiIntegrationTest` | Pending Owner confirmation |
-| `AC-27` | `US-S14-19`, `US-S14-31` | `BR-C23` | 7 | `EC-12` | `ADR-S14-002` §5, §6; `DES-DB` §3.2; `DES-API` §5.11; `DES-UI` §3 | `TC-S14-027` — `CrmTicketApiIntegrationTest` | Pending Owner confirmation |
-| `AC-28` | `US-S14-24` | `BR-C01`, `BR-C13`, `BR-C20`, `BR-C21`, `BR-C23` | 1, 4, 7, 8 | `EC-11` | `SOL` §5.4; `DES-DB` §3.1; `DES-API` §5.14; `DES-UI` §3, §5 | `TC-S14-028` — `CrmSettingsApiIntegrationTest` | Pending Owner confirmation |
-| `AC-29` | `US-S14-04`, `US-S14-05`, `US-S14-21`, `US-S14-22`, `US-S14-23`, `US-S14-29` | `BR-C01`, `BR-C14` | 1, 2, 3, 4, 5, 6, 7, 9, 10 | `EC-11` | `DES-UI` §5, §2.3; `DES-API` §1.1; `DES-ARCH` §1 | `TC-S14-029` — QA Dual-Mode (Context Continuity) | Pending Owner confirmation — NFR Theo rule hiện hành |
-| `AC-30` | `US-S14-21`, `US-S14-22`, `US-S14-23`, `US-S14-24`, `US-S14-26` | `BR-C14`, `BR-C17` | 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 | `EC-06`, `EC-07` | `DES-UI` §4.1–§4.4, §3.1; `DES-API` §2 | `TC-S14-030` — QA Dual-Mode (header/filter/form bounding box) | Pending Owner confirmation — NFR Theo rule hiện hành |
-| `AC-31` | `US-S14-04`, `US-S14-07`, `US-S14-21`, `US-S14-22`, `US-S14-23`, `US-S14-25` | `BR-C14` | 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 | `EC-08`, `EC-09` | `DES-UI` §2.1–§2.3; `DES-ARCH` §4; `DES-API` §5.1 | `TC-S14-031` — QA Dual-Mode (route alias/URL state) | Pending Owner confirmation — NFR Theo rule hiện hành |
-| `AC-32` | `US-S14-21`, `US-S14-22`, `US-S14-23`, `US-S14-25`, `US-S14-26` | `BR-C16` | 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 | `EC-09` | `DES-UI` §6; `ui_ux_standards` §8 | `TC-S14-032` — QA Dual-Mode (stable ID audit bằng `#id`) | Pending Owner confirmation — NFR Theo rule hiện hành |
-| `AC-33` | `US-S14-23`, `US-S14-27` | `BR-C14` | 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 | — | `DES-UI` §7, §8; `DES-ARCH` §4.2; `ADR-S14-001` §5.1 | `TC-S14-033` — QA/curl md5/header + `build-web-sme` (11/11 module) | Pending Owner confirmation — NFR Theo rule hiện hành |
+| `AC-17` | `US-S14-01`, `US-S14-09`, `US-S14-11`, `US-S14-17`, `US-S14-21`, `US-S14-25`, `US-S14-32` | `BR-C14`, `BR-C16`, `BR-C24` | 4, 10 | `EC-03`, `EC-13` | `DES-API` §1–§4, §7; `DES-DB` §6 | `TC-S14-017` — `CrmApiContractIntegrationTest` | APPROVED delta — Owner-confirmed 2026-12-22 (phần sửa) |
+| `AC-18` | `US-S14-21`, `US-S14-22` | `BR-C01`, `BR-C14` | 1, 2, 3, 4, 5, 6, 7, 10 | `EC-09` | `DES-UI` §3, §4.5, §8; `DES-API` §4, §5 | `TC-S14-018` — QA Dual-Mode + `CrmApiContractIntegrationTest` | APPROVED delta — Owner-confirmed 2026-12-22 (phần sửa) |
+| `AC-19` | `US-S14-04`, `US-S14-05`, `US-S14-21`, `US-S14-22`, `US-S14-23`, `US-S14-25`, `US-S14-26`, `US-S14-27`, `US-S14-32` | `BR-C14`, `BR-C16` | 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 | `EC-09`, `EC-13` | `DES-UI` §1, §2, §4.6, §6, §8 | `TC-S14-019` — QA Dual-Mode (URL/i18n/Zero-Emoji) | APPROVED delta — Owner-confirmed 2026-12-22 (phần sửa); NFR Theo rule hiện hành |
+| `AC-20` | `US-S14-01`–`US-S14-32` | `BR-C14`, `BR-C16`, `BR-C24` | 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 | `EC-01`, `EC-03`, `EC-06`, `EC-07`, `EC-09`, `EC-11`, `EC-12`, `EC-13` | `DES-API` §7; `DES-UI` §8; `TRACE-S14-001` §4 | `TC-S14-020` — toàn bộ test backend PostgreSQL/Redis + QA Dual-Mode + 1 `TR-S14-001` | APPROVED delta — Owner-confirmed 2026-12-22 (phần sửa); NFR Theo rule hiện hành |
+| `AC-21` | `US-S14-10`, `US-S14-12`, `US-S14-17`, `US-S14-25` | `BR-C13`, `BR-C15`, `BR-C16` | 8 | `EC-09` | `DES-ARCH` §5.1; `DES-DB` §3.3, §5.3; `DES-API` §5.6, §5.7, §5.10, §5.15; `ADR-S14-002` §4 | `TC-S14-021` — `CrmAuditApiIntegrationTest`, `CrmApiContractIntegrationTest` | APPROVED delta — Owner-confirmed 2026-12-22 (phần sửa) |
+| `AC-22` | `US-S14-26` | `BR-C17`, `BR-C18` | 9 | — | `ADR-S14-002` §5; `DES-DB` §3.2, §3.3; `DES-API` §5.14; `DES-UI` §3 | `TC-S14-022` — `CrmFormIntegrationTest` | APPROVED delta — Owner-confirmed 2026-12-22 (phần sửa) |
+| `AC-23` | `US-S14-27` | `BR-C19` | 10 | — | `ADR-S14-002` §3; `DES-DB` §3.3; `DES-API` §5.16; `DES-UI` §3 | `TC-S14-023` — `CrmDocumentApiIntegrationTest` | APPROVED delta — Owner-confirmed 2026-12-22 (phần sửa) |
+| `AC-24` | `US-S14-24` | `BR-C14` | 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 | `EC-03` | `ADR-S14-001` §2–§6; `ADR-S14-002` §1; `DES-ARCH` §1, §4; `DES-DB` §2; `DES-API` §1.1 | `TC-S14-024` — `CrmModuleLifecycleIntegrationTest` | APPROVED delta — Owner-confirmed 2026-12-22 |
+| `AC-25` | `US-S14-28`, `US-S14-29` | `BR-C20`, `BR-C21` | 1, 3, 4 | `EC-04`, `EC-11` | `SOL` §5.4; `ADR-S14-002` §2.1, §2.2; `DES-DB` §3.2; `DES-API` §5.2, §5.7; `DES-UI` §3 | `TC-S14-025` — `CrmSalesOrderApiIntegrationTest`, `CrmLeadApiIntegrationTest` | APPROVED delta — Owner-confirmed 2026-12-22 |
+| `AC-26` | `US-S14-17`, `US-S14-30` | `BR-C11`, `BR-C22` | 6 | `EC-06`, `EC-07`, `EC-12` | `SOL` §5.5; `ADR-S14-002` §2.3, §9; `DES-DB` §3.2; `DES-API` §5.10; `DES-UI` §3 | `TC-S14-026` — `CrmRmaApiIntegrationTest` | APPROVED delta — Owner-confirmed 2026-12-22 |
+| `AC-27` | `US-S14-19`, `US-S14-31` | `BR-C23` | 7 | `EC-12` | `ADR-S14-002` §5, §6; `DES-DB` §3.2; `DES-API` §5.11; `DES-UI` §3 | `TC-S14-027` — `CrmTicketApiIntegrationTest` | APPROVED delta — Owner-confirmed 2026-12-22 |
+| `AC-28` | `US-S14-24` | `BR-C01`, `BR-C13`, `BR-C20`, `BR-C21`, `BR-C23` | 1, 4, 7, 8 | `EC-11` | `SOL` §5.4; `DES-DB` §3.1; `DES-API` §5.14; `DES-UI` §3, §5 | `TC-S14-028` — `CrmSettingsApiIntegrationTest` | APPROVED delta — Owner-confirmed 2026-12-22 |
+| `AC-29` | `US-S14-04`, `US-S14-05`, `US-S14-21`, `US-S14-22`, `US-S14-23`, `US-S14-29` | `BR-C01`, `BR-C14` | 1, 2, 3, 4, 5, 6, 7, 9, 10 | `EC-11` | `DES-UI` §5, §2.3; `DES-API` §1.1; `DES-ARCH` §1 | `TC-S14-029` — QA Dual-Mode (Context Continuity) | APPROVED delta — Owner-confirmed 2026-12-22; NFR Theo rule hiện hành |
+| `AC-30` | `US-S14-21`, `US-S14-22`, `US-S14-23`, `US-S14-24`, `US-S14-26`, `US-S14-32` | `BR-C14`, `BR-C17`, `BR-C24` | 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 | `EC-06`, `EC-07` | `DES-UI` §4.1–§4.4, §3.1; `DES-API` §2 | `TC-S14-030` — QA Dual-Mode (header/filter/form bounding box) | APPROVED delta — Owner-confirmed 2026-12-22; NFR Theo rule hiện hành |
+| `AC-31` | `US-S14-04`, `US-S14-07`, `US-S14-21`, `US-S14-22`, `US-S14-23`, `US-S14-25` | `BR-C14` | 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 | `EC-08`, `EC-09` | `DES-UI` §2.1–§2.3; `DES-ARCH` §4; `DES-API` §5.1 | `TC-S14-031` — QA Dual-Mode (route alias/URL state) | APPROVED delta — Owner-confirmed 2026-12-22; NFR Theo rule hiện hành |
+| `AC-32` | `US-S14-21`, `US-S14-22`, `US-S14-23`, `US-S14-25`, `US-S14-26`, `US-S14-32` | `BR-C16`, `BR-C24` | 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 | `EC-09` | `DES-UI` §6; `ui_ux_standards` §8 | `TC-S14-032` — QA Dual-Mode (stable ID audit bằng `#id`) | APPROVED delta — Owner-confirmed 2026-12-22; NFR Theo rule hiện hành |
+| `AC-33` | `US-S14-23`, `US-S14-27` | `BR-C14` | 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 | — | `DES-UI` §7, §8; `DES-ARCH` §4.2; `ADR-S14-001` §5.1 | `TC-S14-033` — QA/curl md5/header + `build-web-sme` (11/11 module) | APPROVED delta — Owner-confirmed 2026-12-22; NFR Theo rule hiện hành |
+| `AC-34` | `US-S14-32` | `BR-C24` | 1, 7 | `EC-13` | `DES-DB` §2.2, §3.2, §3.4; `DES-API` §1.4–§1.5, §2, §3, §5.2–§5.3; `DES-UI` §4.4, §4.5, §6.2, §9; `DES-ARCH` §5.1 | `TC-S14-034` — `CrmLeadApiIntegrationTest`, `CrmAccountApiIntegrationTest`, QA Dual-Mode Referral | APPROVED delta — Owner-confirmed 2026-12-22; NFR Theo rule hiện hành |
 
 ---
 
 ## 2. Đối Soát Phủ (Reverse Coverage)
 
-### 2.1. User Stories (`US-S14-01` – `US-S14-31`)
+### 2.1. User Stories (`US-S14-01` – `US-S14-32`)
 
 | US | AC tham chiếu | US | AC tham chiếu |
 | :--- | :--- | :--- | :--- |
@@ -81,11 +83,11 @@
 | `US-S14-13` | `AC-09`, `AC-10`, `AC-11` | `US-S14-29` | `AC-25`, `AC-29` |
 | `US-S14-14` | `AC-12` | `US-S14-30` | `AC-26` |
 | `US-S14-15` | `AC-13` | `US-S14-31` | `AC-27` |
-| `US-S14-16` | `AC-13` | — | — |
+| `US-S14-16` | `AC-13` | `US-S14-32` | `AC-01`, `AC-17`, `AC-19`, `AC-20`, `AC-30`, `AC-32`, `AC-34` |
 
-- **Phủ:** 31/31 US có ít nhất 1 AC tham chiếu; 0 US mồ côi. Referral Commission là Out-of-Scope (không có US/BR triển khai trong Sprint 14; xem §5).
+- **Phủ:** 32/32 US có ít nhất 1 AC tham chiếu; 0 US mồ côi. Referral chỉ lưu người giới thiệu là trong phạm vi (`US-S14-32`, `BR-C24`, `AC-34`); **tính/thu chi hoa hồng (công thức/phiếu/ledger)** là Out-of-Scope phase sau (xem §5).
 
-### 2.2. Business Rules (`BR-C01` – `BR-C23`)
+### 2.2. Business Rules (`BR-C01` – `BR-C24`)
 
 | BR | AC tham chiếu | BR | AC tham chiếu |
 | :--- | :--- | :--- | :--- |
@@ -100,29 +102,30 @@
 | `BR-C09` | `AC-13` | `BR-C21` | `AC-25`, `AC-28` |
 | `BR-C10` | `AC-14` | `BR-C22` | `AC-26` |
 | `BR-C11` | `AC-14`, `AC-26` | `BR-C23` | `AC-27`, `AC-28` |
-| `BR-C12` | `AC-15` | — | — |
+| `BR-C12` | `AC-15` | `BR-C24` | `AC-01`, `AC-17`, `AC-20`, `AC-30`, `AC-32`, `AC-34` |
 
-- **Phủ:** 23/23 BR có ít nhất 1 AC tham chiếu; 0 BR mồ côi.
+- **Phủ:** 24/24 BR có ít nhất 1 AC tham chiếu; 0 BR mồ côi.
 
-### 2.3. Edge Cases (`EC-01` – `EC-12`) & Luồng (`1` – `10`)
+### 2.3. Edge Cases (`EC-01` – `EC-13`) & Luồng (`1` – `10`)
 
 | EC | AC tham chiếu | Luồng | AC tham chiếu |
 | :--- | :--- | :--- | :--- |
-| `EC-01` | `AC-10`, `AC-20` | Luồng 1 — Lead/Duplicate/Routing/Convert/Direct path | `AC-01`, `AC-03`, `AC-04`, `AC-05`, `AC-18`, `AC-19`, `AC-20`, `AC-24`, `AC-25`, `AC-28`, `AC-29`, `AC-30`, `AC-31`, `AC-32`, `AC-33` |
+| `EC-01` | `AC-10`, `AC-20` | Luồng 1 — Lead/Duplicate/Routing/Convert/Direct path | `AC-01`, `AC-03`, `AC-04`, `AC-05`, `AC-18`, `AC-19`, `AC-20`, `AC-24`, `AC-25`, `AC-28`, `AC-29`, `AC-30`, `AC-31`, `AC-32`, `AC-33`, `AC-34` |
 | `EC-02` | `AC-09`, `AC-11` | Luồng 2 — Opportunity Pipeline & Forecast | `AC-06`, `AC-16`, `AC-18`, `AC-19`, `AC-20`, `AC-24`, `AC-29`, `AC-30`, `AC-31`, `AC-32`, `AC-33` |
 | `EC-03` | `AC-02`, `AC-09`, `AC-17`, `AC-20`, `AC-24` | Luồng 3 — Price List/Quotation/Versioning | `AC-02`, `AC-07`, `AC-08`, `AC-18`, `AC-19`, `AC-20`, `AC-24`, `AC-25`, `AC-29`, `AC-30`, `AC-31`, `AC-32`, `AC-33` |
 | `EC-04` | `AC-03`, `AC-04`, `AC-05`, `AC-25` | Luồng 4 — Sales Order/Credit/Inventory/Pre-order | `AC-01`, `AC-02`, `AC-09`, `AC-10`, `AC-11`, `AC-16`, `AC-17`, `AC-18`, `AC-19`, `AC-20`, `AC-24`, `AC-25`, `AC-28`, `AC-29`, `AC-30`, `AC-31`, `AC-32`, `AC-33` |
 | `EC-05` | `AC-12`, `AC-13`, `AC-16` | Luồng 5 — Contract & AR | `AC-12`, `AC-13`, `AC-16`, `AC-18`, `AC-19`, `AC-20`, `AC-24`, `AC-29`, `AC-30`, `AC-31`, `AC-32`, `AC-33` |
 | `EC-06` | `AC-14`, `AC-20`, `AC-26`, `AC-30` | Luồng 6 — RMA khép kín | `AC-14`, `AC-18`, `AC-19`, `AC-20`, `AC-24`, `AC-26`, `AC-29`, `AC-30`, `AC-31`, `AC-32`, `AC-33` |
-| `EC-07` | `AC-14`, `AC-20`, `AC-26`, `AC-30` | Luồng 7 — Activities, Ticket SLA & CSAT | `AC-05`, `AC-15`, `AC-16`, `AC-18`, `AC-19`, `AC-20`, `AC-24`, `AC-27`, `AC-28`, `AC-29`, `AC-30`, `AC-31`, `AC-32`, `AC-33` |
+| `EC-07` | `AC-14`, `AC-20`, `AC-26`, `AC-30` | Luồng 7 — Activities, Ticket SLA & CSAT | `AC-05`, `AC-15`, `AC-16`, `AC-18`, `AC-19`, `AC-20`, `AC-24`, `AC-27`, `AC-28`, `AC-29`, `AC-30`, `AC-31`, `AC-32`, `AC-33`, `AC-34` |
 | `EC-08` | `AC-06`, `AC-07`, `AC-08`, `AC-31` | Luồng 8 — DOA/SoD & 4-layer audit | `AC-01`, `AC-08`, `AC-18`, `AC-19`, `AC-20`, `AC-21`, `AC-24`, `AC-28`, `AC-29`, `AC-30`, `AC-31`, `AC-32`, `AC-33` |
 | `EC-09` | `AC-01`, `AC-18`, `AC-19`, `AC-20`, `AC-21`, `AC-31`, `AC-32` | Luồng 9 — Dynamic Form Builder | `AC-02`, `AC-18`, `AC-19`, `AC-20`, `AC-22`, `AC-24`, `AC-29`, `AC-30`, `AC-31`, `AC-32`, `AC-33` |
 | `EC-10` | `AC-15` | Luồng 10 — Document output/email | `AC-02`, `AC-18`, `AC-19`, `AC-20`, `AC-23`, `AC-24`, `AC-29`, `AC-30`, `AC-31`, `AC-32`, `AC-33` |
 | `EC-11` | `AC-20`, `AC-25`, `AC-28`, `AC-29` | — | — |
 | `EC-12` | `AC-20`, `AC-26`, `AC-27` | — | — |
+| `EC-13` | `AC-20`, `AC-34` | — | — |
 
-- **Phủ:** 12/12 EC và 10/10 luồng có ít nhất 1 AC tham chiếu; 0 mồ côi.
-- **Out-of-Scope:** Referral Commission (hoa hồng tham chiếu) — đề xuất dời phase sau, **Pending Owner confirmation** trong `CONF-S14-001` 2.0 §5; không có AC/US/BR triển khai trong Sprint 14; ghi chú nguồn/người giới thiệu (nếu có) chỉ ở mức ghi chú dữ liệu, không tính/thu chi hoa hồng.
+- **Phủ:** 13/13 EC và 10/10 luồng có ít nhất 1 AC tham chiếu; 0 mồ côi.
+- **Out-of-Scope:** **tính/thu chi hoa hồng tham chiếu (công thức/phiếu/ledger)** — Owner-confirmed 2026-12-22 chỉ lưu người giới thiệu (`AC-34`), phần tính/thu chi hoa hồng dời phase sau; không có AC/US/BR triển khai hoa hồng trong Sprint 14.
 
 ---
 
@@ -130,14 +133,15 @@
 
 | Nhóm | Tổng | Được AC tham chiếu | Mồ côi | Ghi chú |
 | :--- | :---: | :---: | :---: | :--- |
-| AC | 33 | 33 (100%) | 0 | Mỗi AC có US, BR, Luồng, DES, test dự kiến; EC có thể `—` khi không phù hợp (`AC-22`, `AC-23`, `AC-33`) |
-| US (`US-S14-01`–`US-S14-31`) | 31 | 31 (100%) | 0 | 0 out-of-scope trong 31 US |
-| BR (`BR-C01`–`BR-C23`) | 23 | 23 (100%) | 0 | 0 out-of-scope trong 23 BR |
-| EC (`EC-01`–`EC-12`) | 12 | 12 (100%) | 0 | Tất cả có ít nhất 1 AC |
+| AC | 34 | 34 (100%) | 0 | Mỗi AC có US, BR, Luồng, DES, test dự kiến; EC có thể `—` khi không phù hợp (`AC-22`, `AC-23`, `AC-33`) |
+| US (`US-S14-01`–`US-S14-32`) | 32 | 32 (100%) | 0 | 0 out-of-scope trong 32 US (Referral partial scope là in-scope) |
+| BR (`BR-C01`–`BR-C24`) | 24 | 24 (100%) | 0 | 0 out-of-scope trong 24 BR |
+| EC (`EC-01`–`EC-13`) | 13 | 13 (100%) | 0 | Tất cả có ít nhất 1 AC |
 | Luồng (`1`–`10`) | 10 | 10 (100%) | 0 | Theo `ANL-S14-001` §2 |
-| AC Pending Owner confirmation | — | — | — | `AC-24`–`AC-33` + phần sửa của `AC-01`, `AC-02`, `AC-07`, `AC-09`, `AC-11`, `AC-14`, `AC-17`, `AC-18`, `AC-19`, `AC-20`, `AC-21`, `AC-22`, `AC-23` |
+| AC Owner-confirmed delta 2026-12-22 | — | — | — | `AC-24`–`AC-34` + phần sửa của `AC-01`, `AC-02`, `AC-07`, `AC-09`, `AC-11`, `AC-14`, `AC-17`, `AC-18`, `AC-19`, `AC-20`, `AC-21`, `AC-22`, `AC-23` (theo `CONF-S14-001` 3.0) |
 | AC kế thừa APPROVED 1.0 | — | — | — | `AC-03`, `AC-04`, `AC-05`, `AC-06`, `AC-08`, `AC-10`, `AC-12`, `AC-13`, `AC-15`, `AC-16` (phần nghiệp vụ cốt lõi) |
 | NFR rule hiện hành | — | — | — | Các tiêu chí UI/API/test/evidence theo rule hiện hành ghi "Theo rule hiện hành" (`AC-17`, `AC-19`, `AC-20`, `AC-29`–`AC-33`) |
+| Independent reviewer | — | — | — | **Pending** — PM Gate DES PASS có điều kiện không thay thế review độc lập |
 
 ---
 
@@ -149,6 +153,7 @@
 - **Module lifecycle/registry:** `CrmModuleLifecycleIntegrationTest` — boot 11 PU; `ModuleRegistry` 11 module, 157 module permission/159 tổng; `tenant_modules` 11 row; manifest `/apps/crm`; toggle off → API 403 `MODULE_DISABLED_FOR_TENANT`, data giữ; bật lại phục hồi; dependency conflict.
 - **RLS/cross-tenant:** `CrmRlsIntegrationTest` — 41 bảng `crm_*` ENABLE/FORCE RLS; GUC thiếu fail-closed; tenant A không đọc/ghi tenant B dưới `openerp_app`; append-only trigger/grant; 0 dòng khi thiếu context.
 - **Domain/API:** các class tại `DES-API-S14-001` §7.1 (`CrmLeadApiIntegrationTest`, `CrmAccountApiIntegrationTest`, `CrmOpportunityApiIntegrationTest`, `CrmQuotationApiIntegrationTest`, `CrmSalesOrderApiIntegrationTest`, `CrmContractArApiIntegrationTest`, `CrmRmaApiIntegrationTest`, `CrmTicketApiIntegrationTest`, `CrmSettingsApiIntegrationTest`, `CrmFormIntegrationTest`, `CrmAuditApiIntegrationTest`, `CrmDocumentApiIntegrationTest`, `CrmReportApiIntegrationTest`, `CrmApiContractIntegrationTest`).
+- **Roles/Permissions & Referral:** `CrmRolePermissionIntegrationTest` (seed 3 vai trò mới `CFO`/`BRANCH_MANAGER`/`AUDITOR` + mapping 9 vai trò; Auditor chỉ đọc/export; SoD self-approval chặn), `CrmLeadApiIntegrationTest`/`CrmAccountApiIntegrationTest` (4 loại `referrer_type`, validate/data scope/self-ref/audit, snapshot fallback, không bảng/endpoint hoa hồng, không PII trong outbox).
 - **Concurrency credit:** `CrmCreditConcurrencyIntegrationTest` — 5 request xác nhận SO đồng thời cùng account còn đủ 1 slot; đúng 1 thành công (hoặc chuyển credit override), 0 vượt hạn mức; kiểm `crm_credit_snapshots` lock/kết quả.
 - **Outbox/idempotency:** `CrmOutboxIdempotencyIntegrationTest` — publish trong transaction, rollback không để event; handler idempotent `event_id`; reserve/release/receipt/RMA/email trùng `idempotencyKey`; không double ledger; retry/backoff; payload không log.
 - **In-process contracts:** inventory reserve rollback khi thiếu hàng; cancel release; RMA `RETURN_IN` event → STOCK_RECEIVED → settle; workflow callback + SoD; doctpl email event → timeline; module đích tắt fail-closed.
@@ -171,10 +176,10 @@
 
 | Hạng mục | Trạng thái | Ghi chú / xử lý |
 | :--- | :---: | :--- |
-| Owner xác nhận delta AC/NFR (`CONF-S14-001` 2.0 §5) | **Pending Owner confirmation** | Gồm `AC-24`–`AC-33`, phần sửa `AC-01`–`AC-23`, Q1/Q5/RMA/CSAT/US-24, Referral Commission Out-of-Scope; PM không tự ký |
-| Gate DES | **Pending Gate DES** | PM/reviewer kiểm bộ 05–06; chưa Approved |
-| `07_items/` | **Chưa tạo** | Chỉ mở sau Gate DES; `FEAT-88`, `TASK-804..813` đang reserved |
-| `08_testing/` | **Chưa tạo** | Chỉ mở sau Gate DES/implementation; 1 `TR-S14-001` canonical |
+| Owner xác nhận delta AC/NFR (`CONF-S14-001` 3.0 §5) | **Đã đạt — Owner confirmation 2026-12-22** | Toàn bộ delta `AC-24`–`AC-34`, phần sửa `AC-01`–`AC-23`, Q1/Q5 (A+B)/RMA/CSAT/US-24 + 3 vai trò; Referral chỉ lưu người giới thiệu; independent reviewer vẫn Pending |
+| Gate DES | **PASS có điều kiện — PM Gate DES (`REV-S14-002`, 2026-12-22)** | Đủ điều kiện mở `07_items`/`08_testing`; independent design reviewer Pending; điều kiện implementation/QA ghi tại `REV-S14-002` |
+| `07_items/` | **Đã mở sau Gate DES** | `FEAT-88` + `TASK-804..813` (10 task); trạng thái `To Do` — chưa dispatch Dev |
+| `08_testing/` | **Đã tạo test plan — chưa có TR** | `TP-S14-001` đã tạo; **chưa có** `TR-S14-001`; QA chỉ chạy sau Dev handoff và giữ 1 TR canonical duy nhất |
 | Code/migration/UI CRM | **Chưa triển khai** | Đợt 2026-12-22 docs-only |
 | Test backend/QA browser | **Not Run** | Chưa có build/DB/UI; mọi `TC-S14-*` là dự kiến |
 | `inventory` contract `PROPOSED` + payload event extension | **Chưa triển khai** | Cần task riêng ở `inventory`; ảnh hưởng `AC-07`, `AC-09`, `AC-10`, `AC-11`, `AC-14`, `AC-25`, `AC-26` |
@@ -182,15 +187,16 @@
 | `in-app-notification` consumer event CRM | **Chưa triển khai** | Cần task riêng; ảnh hưởng cảnh báo SLA/công nợ/hợp đồng |
 | `workflow` definition key CRM | **Chưa triển khai** | Cần seed/cấu hình theo tenant; thiếu → 409 `CRM_WORKFLOW_DEFINITION_MISSING` |
 | `form` definition API `PROPOSED` | **Chưa triển khai** | Cần bổ sung `FormDefinitionQueryApi` hoặc contract tương đương; ảnh hưởng `AC-22` |
-| Referral Commission | **Out-of-Scope** | Đề xuất dời phase sau — Pending Owner confirmation; không tính/thu chi hoa hồng Sprint 14 |
+| Referral Commission payout | **Out-of-Scope (Owner-confirmed 2026-12-22)** | Chỉ lưu người giới thiệu (`AC-34`); **không** công thức/phiếu/ledger/tính thu chi hoa hồng trong Sprint 14; dời phase sau |
+| Independent reviewer | **Pending** | Chưa có reviewer độc lập review bộ 05–06; PM Gate DES không thay thế |
 | Baseline hiệu năng trang CRM | **Chưa có** | Ghi vào TR khi có build; không đặt ngưỡng blocking nếu Owner chưa chốt trong delta |
 
 ---
 
 ## 6. Ghi Chú Bàn Giao
 
-- `TRACE-S14-001` hỗ trợ PM kiểm Gate DES và tách item (`FEAT-88`, `TASK-804..813`) sau khi Owner xác nhận delta AC/NFR. **Không** phải test report/QA Done; `TR-S14-001` sẽ do QA tạo trong `08_testing/` sau khi có implementation.
-- Không sửa `07_items/`, `08_testing/`, `09_review/`, hay file code ngoài write scope trong đợt này.
+- `TRACE-S14-001` 1.1 phản ánh `CONF-S14-001` 3.0 (Owner-confirmed 2026-12-22), PM Gate DES PASS có điều kiện (`REV-S14-002`) và item `FEAT-88`/`TASK-804..813` + `TP-S14-001`. **Không** phải test report/QA Done; `TR-S14-001` sẽ do QA tạo/cập nhật trong `08_testing/` sau khi có implementation và Dev handoff.
+- **Không** sửa code/DB/ModuleKey/ModuleRegistry/tests/AGENTS/rules trong đợt docs-only này; independent reviewer **Pending**.
 
 ---
 
@@ -199,4 +205,4 @@
 - [CONF-S14-001](../04_confirmation/01_CONF-S14-001_sprint_14_scope_and_ac.md) · [ANL-S14-001](../02_analysis/01_ANL-S14-001_crm_customer_workflows.md) · [RAW-S14-001](../01_raw_notes/01_RAW-S14-001_crm_customer_requirements.md) · [BENCH-S14-001](../03_benchmarks/01_BENCH-S14-001_crm_customer_benchmarks.md)
 - [SOL-S14-001](../05_solutions/01_SOL-S14-001_crm_module_solution.md) · [ADR-S14-001](../05_solutions/02_ADR-S14-001_crm_module_11_modular_monolith.md) · [ADR-S14-002](../05_solutions/03_ADR-S14-002_crm_inprocess_integration_contracts.md)
 - [DES-ARCH-S14-001](./architecture/01_DES-ARCH-S14-001_crm_module_architecture.md) · [DES-DB-S14-001](./db/01_DES-DB-S14-001_crm_database_design.md) · [DES-API-S14-001](./api/01_DES-API-S14-001_crm_api_design.md) · [DES-UI-S14-001](./ui/01_DES-UI-S14-001_crm_ui_design.md)
-- [READ-S14-001](../00_READING_GUIDE.md) · [REV-S14-001](../09_review/01_REV-S14-001_sprint_14_analysis_design_review.md)
+- [READ-S14-001](../00_READING_GUIDE.md) · [REV-S14-001](../09_review/01_REV-S14-001_sprint_14_analysis_design_review.md) · [REV-S14-002](../09_review/02_REV-S14-002_design_gate.md) · [TP-S14-001](../08_testing/01_TP-S14-001_crm_module_test_plan.md) · [FEAT-88](../07_items/FEAT-88_crm_module_11_inprocess.md)

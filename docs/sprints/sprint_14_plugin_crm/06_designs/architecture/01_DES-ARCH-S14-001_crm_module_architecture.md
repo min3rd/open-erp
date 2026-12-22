@@ -3,9 +3,9 @@
 | Thuộc tính | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | DES-ARCH-S14-001 / Thiết kế kiến trúc / Sprint 14 (`sprint_14_plugin_crm`) |
-| Trạng thái / phiên bản / ngày | Design Draft — Pending Gate DES / `1.0` / `2026-12-22` |
-| Owner / reviewer | `sdlc-architect` / PM hoặc reviewer độc lập — **Pending** (chưa review độc lập) |
-| Đầu vào | [SOL-S14-001](../../05_solutions/01_SOL-S14-001_crm_module_solution.md) 1.0; [ADR-S14-001](../../05_solutions/02_ADR-S14-001_crm_module_11_modular_monolith.md) 1.0; [ADR-S14-002](../../05_solutions/03_ADR-S14-002_crm_inprocess_integration_contracts.md) 1.0; [CONF-S14-001](../../04_confirmation/01_CONF-S14-001_sprint_14_scope_and_ac.md) 2.0; [ANL-S14-001](../../02_analysis/01_ANL-S14-001_crm_customer_workflows.md) 1.0; source `core/module/*`, `core/event/*`, `core/tenancy/*`, `plugins/sdk/.../port/*`, `plugins/inventory/...`, `V12.0.0`, `V12.11.0` |
+| Trạng thái / phiên bản / ngày | Design Ready — PM Gate DES PASS có điều kiện (REV-S14-002, 2026-12-22) / `1.1` / `2026-12-22` |
+| Owner / reviewer | `sdlc-architect` / PM Gate DES — **PASS có điều kiện** (`REV-S14-002`, 2026-12-22); independent design reviewer **Pending** (chưa review độc lập) |
+| Đầu vào | [SOL-S14-001](../../05_solutions/01_SOL-S14-001_crm_module_solution.md) 1.0; [ADR-S14-001](../../05_solutions/02_ADR-S14-001_crm_module_11_modular_monolith.md) 1.0; [ADR-S14-002](../../05_solutions/03_ADR-S14-002_crm_inprocess_integration_contracts.md) 1.0; [CONF-S14-001](../../04_confirmation/01_CONF-S14-001_sprint_14_scope_and_ac.md) 3.0; [ANL-S14-001](../../02_analysis/01_ANL-S14-001_crm_customer_workflows.md) 1.1; source `core/module/*`, `core/event/*`, `core/tenancy/*`, `plugins/sdk/.../port/*`, `plugins/inventory/...`, `V12.0.0`, `V12.11.0` |
 | Đọc trước / đọc tiếp | Đọc trước: [SOL-S14-001](../../05_solutions/01_SOL-S14-001_crm_module_solution.md) → [ADR-S14-001](../../05_solutions/02_ADR-S14-001_crm_module_11_modular_monolith.md) → [ADR-S14-002](../../05_solutions/03_ADR-S14-002_crm_inprocess_integration_contracts.md). Đọc tiếp: [DES-DB-S14-001](../db/01_DES-DB-S14-001_crm_database_design.md) → [DES-API-S14-001](../api/01_DES-API-S14-001_crm_api_design.md) → [DES-UI-S14-001](../ui/01_DES-UI-S14-001_crm_ui_design.md) → [TRACE-S14-001](../01_TRACE-S14-001_crm_traceability.md) |
 
 **Lịch sử phiên bản**
@@ -13,8 +13,9 @@
 | Phiên bản | Ngày | Người thực hiện | Nội dung |
 | :--- | :--- | :--- | :--- |
 | 1.0 | 2026-12-22 | `sdlc-architect` | Thiết kế kiến trúc module #11 in-process: thành phần, ranh giới, luồng, PU/RLS/outbox, toggle, bảo mật, hiệu năng, lỗi, UI bundle |
+| 1.1 | 2026-12-22 | `sdlc-architect` / PM Gate DES | Bổ sung `CrmReferrerService` + Referral vào field/data scope/AC mapping; cập nhật role seeder và ma trận data scope 9 vai trò; PM Gate DES PASS có điều kiện (`REV-S14-002`), independent reviewer Pending; giữ 1.0 lịch sử. |
 
-> Tài liệu là **thiết kế**; đợt 2026-12-22 là docs-only. Đối với mỗi mục, tài liệu phân biệt **Đã tồn tại trong code** / **Đề xuất** / **Chưa triển khai** / **Pending Gate DES**. Không khẳng định bất kỳ thành phần nào đã được triển khai.
+> Tài liệu là **thiết kế**; đợt 2026-12-22 là docs-only. Đối với mỗi mục, tài liệu phân biệt **Đã tồn tại trong code** / **Đề xuất** / **Chưa triển khai**. PM Gate DES **PASS có điều kiện** (`REV-S14-002`, 2026-12-22); independent reviewer **Pending**. Không khẳng định bất kỳ thành phần nào đã được triển khai.
 
 ---
 
@@ -26,9 +27,9 @@
 | :--- | :--- | :--- |
 | `ModuleKey.CRM` + `ModuleRegistry` | Key `"crm"`, descriptor version `1.0.0`, 63 permission, 8 dependency, order 165, screen `/apps/crm`, contribution `crm-my-tasks-item`, event subscriptions | Đề xuất (chưa có trong code) |
 | `ModuleAccessFilter` + `TenantModuleService` | Chặn API CRM khi module tắt (`403 MODULE_DISABLED_FOR_TENANT`); populate `TenantContext` cho SDK permission filter | Đã tồn tại trong code (dùng lại; cần map package CRM) |
-| `ModulePermissionSeeder` | Upsert 63 permission CRM + role defaults `TENANT_OWNER`/`TENANT_ADMIN` | Đã tồn tại trong code (tự nhận permission mới từ registry) |
+| `ModulePermissionSeeder` | Upsert 63 permission CRM + role defaults `TENANT_OWNER`/`TENANT_ADMIN`; seed idempotent 3 vai trò hệ thống mới `CFO`/`BRANCH_MANAGER`/`AUDITOR` + mapping quyền mặc định 9 vai trò theo `DES-API` §1.5 | Đã tồn tại trong code (cần bổ sung role mapping khi triển khai) |
 | CRM REST resources | `/api/v1/crm/**`, 4 khuôn mẫu response, `@RequirePermission("crm:*")` | Chưa triển khai |
-| CRM service layer | Nghiệp vụ 10 luồng, credit lock, SLA, SoD, state machine, audit | Chưa triển khai |
+| CRM service layer | Nghiệp vụ 10 luồng, credit lock, SLA, SoD, state machine, audit, `CrmReferrerService` (validate loại/data scope/audit Referral) | Chưa triển khai |
 | CRM entities/repositories | 41 entity `crm_*` trên `pu-crm`, `@RegisterEntity(moduleKey="crm")` | Chưa triển khai |
 | CRM in-process API (`api/`) | DTO record nếu module khác cần đọc (ví dụ `CrmCustomerRefApi` cho báo cáo nếu cần) | Chưa triển khai; phạm vi tối thiểu |
 | Outbox publisher/handlers | `CrmEventPublisher` (dùng `ModuleEventPublisher`); `CrmInventoryEventHandler`, `CrmWorkflowEventHandler`, `CrmDoctplEmailEventHandler`, `CrmDoctplOutputEventHandler` | Chưa triển khai |
@@ -83,7 +84,7 @@ com.vn9melody.openerp.plugins.crm
 ├── dto/          # Request/Response DTO record cho REST (/api/v1/crm)
 ├── entity/       # 41 @Entity + @RegisterEntity(moduleKey="crm")
 ├── repository/   # PanacheRepositoryBase, @PersistenceUnit("pu-crm")
-├── service/      # Domain service, state machine, CrmDataScopeService, CrmSodGuard, CrmEventPublisher
+├── service/      # Domain service, state machine, CrmDataScopeService, CrmSodGuard, CrmReferrerService, CrmEventPublisher
 │   └── event/    # ModuleEventHandler implement (inventory/workflow/doctpl)
 ├── resource/     # JAX-RS @Path("/api/v1/crm/..."), @RequirePermission
 ├── tenancy/      # CrmPuSchemaTenantResolver, CrmPuSchemaConnectionResolver
@@ -236,8 +237,8 @@ sequenceDiagram
 | Authentication | Bearer token qua `TenantGucFilter` (`Đã tồn tại trong code`) | Tenant từ token; không tin client |
 | Module gate | `ModuleAccessFilter` → `tenant_modules` ACTIVE | CRM tắt → 403 `MODULE_DISABLED_FOR_TENANT` |
 | Functional RBAC | `@RequirePermission("crm:*")` + `PermissionEnforcementFilter` (SDK) | 63 permission CRM; module khác giữ permission riêng |
-| Data Scope | `CrmDataScopeService` áp `Own / Team / Branch / All` lên query/mutation/report | Nguồn: `SecurityContextService` (role, branchIds), `org-structure` (branch/department/team), `owner_employee_id`/`team_id` trên bản ghi; `All` cho Kế toán/CFO/Kiểm toán theo permission; Kiểm toán chỉ đọc |
-| Field-level | `credit_limit`, `payment_term`, `discount_pct`, `tax_code`, giá đặc biệt: sửa phải qua quyền + workflow/Maker-Checker | Diff ghi `crm_field_diffs` |
+| Data Scope | `CrmDataScopeService` áp `OWN / TEAM / BRANCH / ALL` lên query/mutation/report theo ma trận 9 vai trò tại `DES-API` §1.5 | Nguồn: `SecurityContextService` (role, branchIds), `org-structure` (branch/department/team), `owner_employee_id`/`team_id` trên bản ghi; `ALL` cho Kế toán/CFO/Kiểm toán theo permission; Kiểm toán chỉ đọc; Quản lý Chi nhánh chỉ trong `BRANCH`; Sales/CSKH `OWN`/`TEAM`; referrer employee/account phải nằm trong phạm vi caller |
+| Field-level | `credit_limit`, `payment_term`, `discount_pct`, `tax_code`, giá đặc biệt: sửa phải qua quyền + workflow/Maker-Checker; `referrer_*` validate loại/data scope, không tự giới thiệu, ghi diff | Diff ghi `crm_field_diffs`; Referral không có công thức/phiếu/ledger hoa hồng |
 | Tenant isolation | GUC transaction-local + RLS fail-closed dưới `openerp_app` | Test cross-tenant 0 dòng; thiếu GUC fail-closed |
 | SoD | `CrmSodGuard`: actor ≠ maker/owner; Maker-Checker cho Credit Limit/Payment Term/Blacklist/Reversal; RMA self-approval chặn; Branch Manager trong phạm vi branch; Auditor read-only | Vi phạm → 403 `SOD_VIOLATION`; ghi audit |
 | Audit 4 tầng | (1) `crm_approval_history`, (2) `crm_field_diffs`, (3) `crm_lineage_edges`, (4) `crm_receivable_ledger` append-only | Drawer `?drawer=audit`; Kiểm toán/CFO đọc theo quyền `crm:audit:read` |
@@ -330,6 +331,7 @@ sequenceDiagram
 | `AC-24` | `ADR-S14-001` toàn bộ; §4 module toggle/registry |
 | `AC-25`–`AC-28` | `SOL` §5.4–§5.5, `DES-API` direct path/pre-order/RMA variants/CSAT/settings, `DES-DB` tương ứng |
 | `AC-29`–`AC-33` | `DES-UI` §3–§9 (URL state, context, stable ID, static cache) |
+| `AC-34` | §1.1 `CrmReferrerService`, §5.1 (field-level/data scope/audit); `DES-DB` §2.2/§3.2; `DES-API` §1.4/§1.5/§2/§3/§5.2–§5.3; `DES-UI` §4.4/§6 |
 
 ---
 

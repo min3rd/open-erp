@@ -4,15 +4,17 @@
 | :--- | :--- |
 | ID | BENCH-S14-001 |
 | Loại / Sprint | BENCH — Sprint 14 (`sprint_14_plugin_crm`) |
-| Trạng thái / Phiên bản / Cập nhật | Updated — Pending review / 1.0 / 2026-12-22 |
+| Trạng thái / Phiên bản / Cập nhật | Owner-confirmed 1.1 — Updated; Owner confirmation delta 2026-12-22 / 1.1 / 2026-12-22 |
 | Tác giả | AI Business Analyst (BA) |
-| Owner / reviewer | BA Agent (self-reviewed nội dung cập nhật) / Chủ dự án — Pending review |
-| Đầu vào | Owner decision A 2026-12-22; BENCH-S14-001 0.1 (2026-11-15); [RAW-S14-001](../01_raw_notes/01_RAW-S14-001_crm_customer_requirements.md) 1.0; [ANL-S14-001](../02_analysis/01_ANL-S14-001_crm_customer_workflows.md) 1.0 |
+| Owner / reviewer | BA Agent (self-reviewed nội dung cập nhật) / Chủ dự án — Owner confirmation interactive 2026-12-22; bản 1.0 Pending review đã được thay thế |
+| Đầu vào | Owner decision A 2026-12-22; Owner interactive confirmation 2026-12-22; BENCH-S14-001 0.1 (2026-11-15); [RAW-S14-001](../01_raw_notes/01_RAW-S14-001_crm_customer_requirements.md) 1.1; [ANL-S14-001](../02_analysis/01_ANL-S14-001_crm_customer_workflows.md) 1.1; [CONF-S14-001](../04_confirmation/01_CONF-S14-001_sprint_14_scope_and_ac.md) 3.0 |
 | Đọc trước / đọc tiếp | Đọc trước: [RAW-S14-001](../01_raw_notes/01_RAW-S14-001_crm_customer_requirements.md) → [ANL-S14-001](../02_analysis/01_ANL-S14-001_crm_customer_workflows.md). Đọc tiếp: [CONF-S14-001](../04_confirmation/01_CONF-S14-001_sprint_14_scope_and_ac.md) |
 
 > **Ghi chú nguồn:** Mỗi đối thủ dưới đây có nguồn trang sản phẩm/tài liệu công khai của nhà cung cấp; **ngày truy cập: 2026-12-22**. Nội dung chỉ là tóm tắt/đối chiếu của BA, **không trích dẫn nội dung bản quyền dài**; tên sản phẩm/thương hiệu thuộc chủ sở hữu tương ứng.
 >
 > **Cập nhật kiến trúc 2026-12-22 (Owner decision A):** CRM là **module thứ 11 in-process** trong Modular Monolith (legacy path `plugins/crm`, package `com.vn9melody.openerp.plugins.crm.*`); tích hợp liên module qua interface CDI `api/` hoặc outbox `module_outbox_events`, không REST/RPC/broker nội bộ. Các bài học `L07`/`L10` được diễn giải lại theo in-process.
+>
+> **Xác nhận Owner 2026-12-22 (interactive):** toàn bộ delta `CONF-S14-001` 2.0 đã được chốt; Referral Commission chỉ lưu người giới thiệu (validate/data scope/audit), không công thức/phiếu/ledger hoa hồng; giữ 3 vai trò CFO/Kế toán trưởng, Quản lý Chi nhánh, Kiểm toán + Tenant config US-24.
 
 ---
 
@@ -128,6 +130,7 @@ Bối cảnh áp dụng: **module thứ 11 in-process** trong Modular Monolith (
 | `L10` | **Quy trình Đổi/Trả hàng (`Sales Return RMA`) khép kín với Kho & Công nợ (KiotViet / ERPNext)** | Cho phép tạo Phiếu yêu cầu Trả hàng gắn với Đơn hàng đã giao -> sau khi duyệt, gửi yêu cầu in-process tạo phiếu nhập trả `RETURN_IN` sang module `inventory` (module #11 in-process) -> khi nhận event outbox `inventory.voucher.posted` với `inventory.voucher_type = RETURN_IN` xác nhận Kho đã nhận lại hàng, tự động phát sinh bút toán **Giảm trừ Công nợ / Đề nghị hoàn tiền** (hỗ trợ `CREDIT_NOTE`/`REFUND`/`EXCHANGE` và `restocking_fee`). |
 | `L11` | **Customer 360 & Ticket Hậu mãi kèm `SLA` / CSAT (HubSpot / Zoho / Service Cloud)** | Hợp nhất toàn bộ Lịch sử tương tác (`Activity Timeline`), Đơn hàng, Công nợ và Ticket Khiếu nại/Bảo hành vào giao diện **Nested Route Customer 360** (`/apps/crm/customers/:id/overview`), đo thời gian phản hồi & xử lý Ticket theo `SLA Policy` cảnh báo qua `in-app-notification`, ghi nhận CSAT sau khi đóng Ticket. |
 | `L12` | **Data View Mật độ cao, Context Menu & Mobile Check-in Sales (`ui_ux_standards.md` Mục 7)** | Trên Web Desktop, chuyển đổi mượt giữa **Kanban Pipeline** và **Data View Sticky Table** (mặc định `100` bản ghi/trang, lựa chọn `20/50/100/200`, gửi `size` tường minh; cố định Header/Footer, chỉ cuộn Content; ẩn/hiện & đổi thứ tự cột; lọc/sắp xếp đồng bộ URL Query Params; **Context Menu chuột phải**: Gọi/Ghi chú, Tạo Báo giá, Chuyển giai đoạn, Chốt đơn, Mở Customer 360). Trên Mobile Ionic tối ưu tra cứu nhanh & Check-in gặp khách (`>= 40px`, `overflow = 0`). |
+| `L13` | **Người giới thiệu gọn trên Lead/Customer — chỉ lưu thông tin (Thực hành CRM phổ biến, Owner-confirmed 2026-12-22)** | Lưu nguồn người giới thiệu (nhân viên/khách hàng/khác) trên hồ sơ để tham khảo và chăm sóc; kiểm soát quyền/data scope, audit thay đổi; **không** dựng công thức/phiếu/ledger hoa hồng khi chưa cần — tách phase sau nếu phát sinh nghiệp vụ tính hoa hồng. |
 
 ---
 
@@ -137,3 +140,4 @@ Bối cảnh áp dụng: **module thứ 11 in-process** trong Modular Monolith (
 | :--- | :--- | :--- | :--- | :--- |
 | 0.1 | 2026-11-15 | Approved (Baseline) | Đối sánh 10 đối thủ + 12 bài học kiến trúc theo kiến trúc plugin thời điểm trước Modular Monolith; được chấp thuận làm baseline cùng `CONF-S14-001` 1.0. | Lịch sử Sprint 14 (2026-11-15) |
 | 1.0 | 2026-12-22 | Updated — Pending review | Bổ sung nguồn/URL/ngày truy cập 2026-12-22 cho từng đối thủ (không trích nội dung bản quyền dài); đổi tiêu đề sang module CRM (legacy path `plugins/crm`); cập nhật `L07`/`L10` theo in-process (interface CDI `api/` đề xuất + outbox; event `inventory.voucher.posted`/voucher type `RETURN_IN`; module #11 in-process); cập nhật `L06`/`L11`/`L12` theo module `workflow`/nested route/data view mới; bỏ thuật ngữ kiến trúc cũ. | Owner decision A 2026-12-22; review Sprint 14 |
+| 1.1 | 2026-12-22 | Owner-confirmed 1.1 — Owner confirmation delta 2026-12-22 | Ghi nhận Owner interactive confirmation 2026-12-22 chốt toàn bộ delta và Referral chỉ lưu người giới thiệu; bổ sung bài học `L13`; cập nhật nguồn RAW/ANL 1.1 + CONF 3.0; giữ lịch sử 0.1/1.0. | Chủ dự án interactive 2026-12-22; CONF-S14-001 3.0 |

@@ -3,10 +3,10 @@
 | Thuộc tính | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | `REV-S14-001` / Review phân tích & thiết kế (không phải Gate DES/DoD closure) / Sprint 14 — `sprint_14_plugin_crm` |
-| Trạng thái / phiên bản / ngày | **Completed — review record 1.0** / `1.0` / `2026-12-22` |
-| Owner / reviewer | `sdlc-pm` (thực hiện review read-only) / Owner decision A ghi nhận 2026-12-22; reviewer độc lập **Pending** |
+| Trạng thái / phiên bản / ngày | **Completed — review record 1.1 (addendum Owner confirmation + Gate DES)** / `1.1` / `2026-12-22` |
+| Owner / reviewer | `sdlc-pm` (thực hiện review read-only) / Owner decision A + Owner confirmation delta 2026-12-22; PM Gate DES `REV-S14-002`; reviewer độc lập **Pending** |
 | Đầu vào | Bộ 00–04 baseline `2026-11-15` (5 file, 805 dòng) · `AGENTS.md` & rules hiện hành trên `origin/develop` `2df114d8` · ADR-S22-001 · `ModuleKey`/`ModuleRegistry`/tests hiện hành |
-| Đầu ra / liên kết | [READ-S14-001](../00_READING_GUIDE.md) 2.0 · [CONF-S14-001](../04_confirmation/01_CONF-S14-001_sprint_14_scope_and_ac.md) 2.0 · [SOL-S14-001](../05_solutions/01_SOL-S14-001_crm_module_solution.md) 1.0 · [DES-ARCH-S14-001](../06_designs/architecture/01_DES-ARCH-S14-001_crm_module_architecture.md) 1.0 · [TRACE-S14-001](../06_designs/01_TRACE-S14-001_crm_traceability.md) 1.0 |
+| Đầu ra / liên kết | [READ-S14-001](../00_READING_GUIDE.md) 2.1 · [CONF-S14-001](../04_confirmation/01_CONF-S14-001_sprint_14_scope_and_ac.md) 3.0 · [SOL-S14-001](../05_solutions/01_SOL-S14-001_crm_module_solution.md) 1.1 · [DES-ARCH-S14-001](../06_designs/architecture/01_DES-ARCH-S14-001_crm_module_architecture.md) 1.1 · [TRACE-S14-001](../06_designs/01_TRACE-S14-001_crm_traceability.md) 1.1 · [REV-S14-002](./02_REV-S14-002_design_gate.md) 1.0 |
 
 ---
 
@@ -75,3 +75,15 @@ Hướng thực hiện đã ghi nhận trong đợt docs-only:
 | Phiên bản | Ngày | Owner | Nội dung | Trạng thái |
 | :--- | :--- | :--- | :--- | :--- |
 | `1.0` | `2026-12-22` | `sdlc-pm` (read-only review; Self-reviewed) | Review 5 file 00–04 baseline 2026-11-15, phát hiện F-01..F-15; ghi nhận Owner decision A 2026-12-22; liên kết remediation 00–06 | Completed — review record (Gate DES/DoD vẫn Pending) |
+| `1.1` | `2026-12-22` | `sdlc-pm` | Phụ lục 1.1: ghi nhận Owner confirmation delta 2026-12-22 (`CONF` 3.0: Referral chỉ lưu người giới thiệu, 3 vai trò + US-24), PM Gate DES `REV-S14-002` PASS có điều kiện, mở `FEAT-88`/`TASK-804..813` + `TP-S14-001`; giữ nguyên nội dung review 1.0 làm lịch sử; independent reviewer Pending | Completed — review record 1.1 (addendum; không phải Gate DoD/closure) |
+
+---
+
+## 6. Phụ Lục 1.1 — Cập Nhật Sau Owner Confirmation & PM Gate DES (2026-12-22)
+
+> Phụ lục này bổ sung cho biên bản review 1.0 ở trên; **không** viết lại lịch sử 1.0. Trạng thái/ngày trong các mục 1–5 phản ánh thời điểm review ban đầu; trạng thái hiện hành theo phụ lục này.
+
+- **Owner confirmation 2026-12-22:** Chủ dự án trả lời interactive (AskUserQuestion phiên chính) xác nhận toàn bộ delta `CONF-S14-001` 3.0: (1) chọn TẤT CẢ gap Q1/Q5 (A+B)/RMA/CSAT; (2) Referral **"Chỉ lưu người giới thiệu"** (không công thức/phiếu/ledger hoa hồng — tính hoa hồng vẫn Out-of-Scope); (3) chọn CẢ HAI 3 vai trò `CFO/Kế toán trưởng`, `Quản lý Chi nhánh`, `Kiểm toán` + Tenant config US-24; (4) xác nhận toàn bộ delta AC/NFR (`AC-24..AC-33`, AC sửa, bổ sung `AC-34`). Nguồn ghi tại `CONF-S14-001` 3.0 §6; **không** phải chữ ký reviewer độc lập/khách hàng.
+- **Trạng thái finding F-01..F-15:** các remediation tài liệu đã hoàn tất cho F-01..F-14 (F-15 `.claude/agents` xử lý riêng ở nhánh/PR #179, không trộn nhánh này). Recheck thiết kế bổ sung các gap G-01..G-09 và sửa G-01..G-08 tại [REV-S14-002](./02_REV-S14-002_design_gate.md) §3.
+- **PM Gate DES `REV-S14-002` 1.0:** **PASS CÓ ĐIỀU KIỆN (2026-12-22)**; đủ điều kiện mở `07_items/` (`FEAT-88`, `TASK-804..813`) và `08_testing/01_TP-S14-001_crm_module_test_plan.md`; **independent design reviewer và QA vẫn Pending**; code/DB/UI chưa triển khai; test/QA Not Run.
+- **Kết luận hiện hành:** Sprint 14 đã có phân tích + thiết kế 1.1 được Owner xác nhận delta và PM Gate DES PASS có điều kiện; **chưa** phải sản phẩm Done/QA Pass/Closed; không dispatch Dev/QA trong đợt docs-only này.

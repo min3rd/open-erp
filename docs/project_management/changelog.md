@@ -6,6 +6,17 @@ Tất cả các thay đổi quan trọng trong dự án sẽ được ghi nhận
 
 ## [Unreleased]
 
+### Sprint 14 — Owner confirmation delta + PM Gate DES PASS có điều kiện + mở 07_items/TP (2026-12-22; TASK-802; docs-only)
+
+- **Nguồn:** Chủ dự án trả lời interactive (AskUserQuestion phiên chính 2026-12-22) xác nhận toàn bộ delta `CONF-S14-001`: chọn TẤT CẢ gap Q1/Q5 (A+B)/RMA/CSAT; Referral **"Chỉ lưu người giới thiệu"** (không công thức/phiếu/ledger hoa hồng — payout vẫn out-of-scope); chọn CẢ HAI 3 vai trò `CFO/Kế toán trưởng`, `Quản lý Chi nhánh`, `Kiểm toán` + Tenant config US-24; "Xác nhận toàn bộ delta" AC/NFR.
+- **BA 00–04 (Owner-confirmed, giữ lịch sử):** `RAW-S14-001` 1.1; `ANL-S14-001` 1.1 (10 luồng, `BR-C01..C24`, `EC-01..EC-13`, `US-S14-01..32`, Referral UI §6.4, SoD làm rõ); `BENCH-S14-001` 1.1 (bổ sung L13 Referral); `CONF-S14-001` **3.0 APPROVED delta — Owner confirmation 2026-12-22** (Q1–Q14, 34 AC gồm `AC-34`, scope in/out, trace 34/32/24/13; giữ 1.0/2.0).
+- **Architect 05–06 (nâng 1.1, Design Ready):** `SOL/ADR-S14-001/ADR-S14-002/DES-ARCH/DB/API/UI/TRACE` 1.1 — bổ sung Referral partial scope (DB 6 cột/constraint/FK/index; API `ReferrerType`/DTO/error/filter/convert; UI form/IDs/i18n/fallback; service/validate/data scope/audit; AC-34/BR-C24/US-32/EC-13), ma trận 9 vai trò × permission × data scope tại `DES-API` §1.5 + `D-140-15` role seed `CFO`/`BRANCH_MANAGER`/`AUDITOR`, Tenant config `credit_override_enabled`, không bảng/công thức/ledger hoa hồng (giữ 41 bảng); bỏ nhãn Pending; giữ lịch sử 1.0.
+- **PM Gate DES `REV-S14-002` 1.0:** **PASS CÓ ĐIỀU KIỆN (PM, 2026-12-22)** — checklist 12 mục; phát hiện G-01..G-09, sửa G-01..G-08 trước PASS (G-09 independent reviewer là Pending, không che); điều kiện C-01..C-06; **independent design reviewer Pending**.
+- **Mở `07_items/` + `08_testing/`:** `FEAT-88` **Open — To Do** + `TASK-804..813` 10 task file riêng (platform/roles, DB migrations, inventory APIs/event, doctpl/notification/workflow/form, backend foundation, backend commercial/AR/RMA/Ticket, UI core, UI remaining/mobile, build/docs/handoff, QA) trạng thái **To Do/Blocked — chưa dispatch Dev/QA**; `TP-S14-001` 1.0 Ready for execution after Dev handoff — **chưa chạy**; `TR-S14-001` reserved **chưa tạo**; `BUG-810..820` reserved.
+- **Review/Index:** `READ-S14-001` 2.1; `REV-S14-001` 1.1 (Phụ lục 1.1, giữ nội dung 1.0); `TASK-802` 1.1 In Review — PR #178 docs-only (base `develop`; chưa merge; independent reviewer Pending); không đụng PR #179 (`TASK-803` nhánh riêng).
+- **Kiểm chứng:** 0 dòng bảng lệch cột (escaping-aware); ID contiguous/unique (`AC 34`, `US 32`, `BR 24`, `EC 13`, `Q 14`); 0 từ khóa kiến trúc cũ; `check-docs` `docs/sprints/sprint_14_plugin_crm` + `docs/project_management` EXIT 0; `git diff --check` sạch; secret scan 0; docs-only — không code/DB/UI/rebuild/QA.
+- **Chưa làm/Pending:** code/DB/UI/test CRM; QA/TR/evidence; independent reviewer; Owner acceptance sản phẩm; merge PR #178/#179. Việc tiếp theo: quyết merge + dispatch Dev `TASK-804..813` → QA `TASK-813` → Gate DoD/closure riêng.
+
 ### Sprint 14 — Rework phân tích 00–04 + thiết kế 05–06 theo Owner decision A (2026-12-22; TASK-802; docs-only)
 
 - **Nguồn:** Chủ dự án phiên chính 2026-12-22 chọn **"A"** sau báo cáo review Sprint 14 (5 file 00–04 lỗi thời, chưa có 05–06, CRM chưa phải module): **CRM trở thành module thứ 11 in-process trong Modular Monolith**, tiếp tục Sprint 14; ghi nhận trong `REV-S14-001` 1.0, `CONF-S14-001` 2.0 và `ADR-S14-001` 1.0.

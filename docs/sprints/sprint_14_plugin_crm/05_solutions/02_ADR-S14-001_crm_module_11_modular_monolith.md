@@ -3,9 +3,9 @@
 | Thuộc tính | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | ADR-S14-001 / Architecture Decision Record / Sprint 14 (`sprint_14_plugin_crm`) |
-| Trạng thái / phiên bản / ngày | Design Draft — Pending Gate DES / `1.0` / `2026-12-22` |
-| Owner / reviewer | `sdlc-architect` / PM hoặc reviewer độc lập — **Pending** (chưa review độc lập) |
-| Đầu vào | Owner decision A 2026-12-22; [CONF-S14-001](../04_confirmation/01_CONF-S14-001_sprint_14_scope_and_ac.md) 2.0; [ANL-S14-001](../02_analysis/01_ANL-S14-001_crm_customer_workflows.md) 1.0; [ADR-S22-001](../../sprint_22_modular_monolith/05_solutions/02_ADR-S22-001_supersede_plugin_microservice_to_modular_monolith.md) 1.0; [ADR-S22-005](../../sprint_22_modular_monolith/05_solutions/06_ADR-S22-005_module_registry_toggle_and_permissions.md) 1.0; source `ModuleKey.java`, `ModuleRegistry.java`, `plugins/pom.xml`, `src/backend/pom.xml`, `src/backend/src/main/resources/application.properties`, `src/frontend/shared/module-host/module-key.ts`, `scripts/build-web-sme.mjs`, `src/frontend/web/angular.json`, tests `ModuleRegistryTest`, `ModuleBoundaryArchitectureTest`, `ModuleFoundationIntegrationTest`, `UnifiedSchemaRlsTest`, `PlatformTenantModuleApiTest` |
+| Trạng thái / phiên bản / ngày | Design Ready — PM Gate DES PASS có điều kiện (REV-S14-002, 2026-12-22) / `1.1` / `2026-12-22` |
+| Owner / reviewer | `sdlc-architect` / PM Gate DES — **PASS có điều kiện** (`REV-S14-002`, 2026-12-22); independent design reviewer **Pending** (chưa review độc lập) |
+| Đầu vào | Owner decision A 2026-12-22; [CONF-S14-001](../04_confirmation/01_CONF-S14-001_sprint_14_scope_and_ac.md) 3.0; [ANL-S14-001](../02_analysis/01_ANL-S14-001_crm_customer_workflows.md) 1.1; [ADR-S22-001](../../sprint_22_modular_monolith/05_solutions/02_ADR-S22-001_supersede_plugin_microservice_to_modular_monolith.md) 1.0; [ADR-S22-005](../../sprint_22_modular_monolith/05_solutions/06_ADR-S22-005_module_registry_toggle_and_permissions.md) 1.0; source `ModuleKey.java`, `ModuleRegistry.java`, `plugins/pom.xml`, `src/backend/pom.xml`, `src/backend/src/main/resources/application.properties`, `src/frontend/shared/module-host/module-key.ts`, `scripts/build-web-sme.mjs`, `src/frontend/web/angular.json`, tests `ModuleRegistryTest`, `ModuleBoundaryArchitectureTest`, `ModuleFoundationIntegrationTest`, `UnifiedSchemaRlsTest`, `PlatformTenantModuleApiTest` |
 | Đọc trước / đọc tiếp | Đọc trước: [SOL-S14-001](./01_SOL-S14-001_crm_module_solution.md). Đọc tiếp: [ADR-S14-002](./03_ADR-S14-002_crm_inprocess_integration_contracts.md) → [DES-ARCH-S14-001](../06_designs/architecture/01_DES-ARCH-S14-001_crm_module_architecture.md) → [DES-DB-S14-001](../06_designs/db/01_DES-DB-S14-001_crm_database_design.md) → [DES-API-S14-001](../06_designs/api/01_DES-API-S14-001_crm_api_design.md) |
 
 **Lịch sử phiên bản**
@@ -13,6 +13,7 @@
 | Phiên bản | Ngày | Người thực hiện | Nội dung |
 | :--- | :--- | :--- | :--- |
 | 1.0 | 2026-12-22 | `sdlc-architect` | Ghi nhận Owner decision A; đặc tả `ModuleKey.CRM`/`ModuleRegistry`/permission/descriptor/artifact/UI/migration/tests; đợt này docs-only, chưa sửa code |
+| 1.1 | 2026-12-22 | `sdlc-architect` / PM Gate DES | Bổ sung `D-140-15` + ma trận vai trò/quyền/data scope 9 vai trò (3 vai trò mới CFO/Kế toán trưởng, Quản lý Chi nhánh, Kiểm toán); cập nhật seed role trong implementation; PM Gate DES PASS có điều kiện (`REV-S14-002`), independent reviewer Pending; giữ 1.0 lịch sử. |
 
 ---
 
@@ -20,7 +21,7 @@
 
 ### 1.1. Quyết định nguồn
 
-Ngày **2026-12-22**, Chủ dự án chọn **phương án A — CRM trở thành module thứ 11 in-process trong Modular Monolith**, tiếp tục Sprint 14 (nguồn: `OWNER-S14-A` trong [READ-S14-001](../00_READING_GUIDE.md) và [REV-S14-001](../09_review/01_REV-S14-001_sprint_14_analysis_design_review.md)). Quyết định này là nguồn kiến trúc cho bộ 00–06; **không** đồng nghĩa phê duyệt delta AC/NFR hoặc Gate DES.
+Ngày **2026-12-22**, Chủ dự án chọn **phương án A — CRM trở thành module thứ 11 in-process trong Modular Monolith**, tiếp tục Sprint 14 (nguồn: `OWNER-S14-A` trong [READ-S14-001](../00_READING_GUIDE.md) và [REV-S14-001](../09_review/01_REV-S14-001_sprint_14_analysis_design_review.md)). Cùng ngày, Chủ dự án xác nhận interactive toàn bộ delta AC/NFR (`CONF-S14-001` 3.0), gồm 3 vai trò CFO/Kế toán trưởng, Quản lý Chi nhánh, Kiểm toán + Tenant config US-24; quyết định A là nguồn kiến trúc, còn delta được chốt bởi `CONF` 3.0. **PM Gate DES PASS có điều kiện (`REV-S14-002`)**; independent reviewer **Pending**.
 
 ### 1.2. Hiện trạng baseline đã kiểm chứng trong code
 
@@ -63,6 +64,7 @@ Ngày **2026-12-22**, Chủ dự án chọn **phương án A — CRM trở thàn
 | `D-140-12` | Backend không cung cấp static asset module; web container serve `/modules/crm/**`; `ModuleRegistry` vẫn là nguồn manifest tĩnh duy nhất (`entry: "/modules/crm/main.js"`). |
 | `D-140-13` | Sửa đồng bộ test/khai báo đếm 10 → 11 ở G2 (`ADR-S14-001` §5); không sửa code/tests trong đợt docs-only này. |
 | `D-140-14` | Không thay đổi contract/permission/route của 10 module hiện hữu; phần bổ sung contract cho `inventory`/`document-template`/`in-app-notification` thuộc `ADR-S14-002` và là additive. |
+| `D-140-15` | Seed vai trò nghiệp vụ CRM (idempotent): bắt buộc thêm 3 vai trò hệ thống `CFO` (CFO/Kế toán trưởng), `BRANCH_MANAGER` (Quản lý Chi nhánh), `AUDITOR` (Kiểm toán) vào `roles` toàn cục (`tenant_id IS NULL`, `is_system=true`) và gán permission mặc định theo ma trận `DES-API` §1.5; các role code nghiệp vụ khác trong ma trận (`TELESALES`, `SALES_REP`, `SALES_MANAGER`, `AR_ACCOUNTANT`, `CS_STAFF`, `CRM_ADMIN`) được ensure/seed idempotent cùng bảng quyền mặc định; `TENANT_OWNER`/`TENANT_ADMIN` tiếp tục nhận toàn bộ 63 permission CRM; không nới quyền hệ thống role khác ngoài các mapping được nêu. Seed qua `ModulePermissionSeeder` (hoặc seeder CRM gọi sau permission seed) trong implementation. |
 
 ---
 
@@ -153,8 +155,8 @@ Ngày **2026-12-22**, Chủ dự án chọn **phương án A — CRM trở thàn
 | Document | `document` | `crm:document:read`, `crm:document:output` | 2 |
 | **Tổng** | — | — | **63** |
 
-- **Quyền mặc định:** `TENANT_OWNER`, `TENANT_ADMIN` nhận toàn bộ 63 mã qua `ModulePermissionSeeder` (giống 10 module hiện hữu). Mapping role nghiệp vụ (Trưởng nhóm, Quản lý Chi nhánh, Kế toán Công nợ, CFO/Kế toán trưởng, CSKH, Kiểm toán) đề xuất bổ sung vào role defaults trong implementation; **không** tự nới quyền cho role khác nếu chưa có quyết định/seed rõ.
-- **Ma trận Data Scope:** permission chỉ kiểm chức năng; phạm vi dữ liệu (`Own/Team/Branch/All`) kiểm bởi `CrmDataScopeService` dựa trên `SecurityContextService` + `branch_id`/`org-structure` + `owner_employee_id`/`team_id`. Chi tiết tại `DES-ARCH-S14-001` §6.
+- **Quyền mặc định:** `TENANT_OWNER`, `TENANT_ADMIN` nhận toàn bộ 63 mã qua `ModulePermissionSeeder` (giống 10 module hiện hữu). **Owner-confirmed 2026-12-22:** bổ sung 3 vai trò hệ thống `CFO` (CFO/Kế toán trưởng), `BRANCH_MANAGER` (Quản lý Chi nhánh), `AUDITOR` (Kiểm toán) và seed/default mapping cho các vai trò nghiệp vụ theo ma trận đầy đủ tại [DES-API-S14-001](../06_designs/api/01_DES-API-S14-001_crm_api_design.md) §1.5; seed idempotent, không nới quyền hệ thống role khác ngoài mapping đã duyệt. `CRM_ADMIN`/`TENANT_ADMIN` cấu hình tenant; mọi role nghiệp vụ vẫn bị `CrmSodGuard` chặn tự duyệt.
+- **Ma trận Data Scope:** permission chỉ kiểm chức năng; phạm vi dữ liệu (`OWN/TEAM/BRANCH/ALL`) kiểm bởi `CrmDataScopeService` dựa trên `SecurityContextService` + `branch_id`/`org-structure` + `owner_employee_id`/`team_id`. Ma trận 9 vai trò × permission × data scope mặc định tại [DES-API-S14-001](../06_designs/api/01_DES-API-S14-001_crm_api_design.md) §1.5; chi tiết cơ chế tại `DES-ARCH-S14-001` §5.1.
 
 ---
 
@@ -186,6 +188,7 @@ Ngày **2026-12-22**, Chủ dự án chọn **phương án A — CRM trở thàn
 | 18 | `src/frontend/web/public/i18n/{vi,en}.json`, `src/frontend/mobile/public/i18n/{vi,en}.json`, `plugins/crm/web/src/i18n/{vi,en}.json` | Thêm key `MODULE_CRM_NAME/DESCRIPTION`, `CRM_*` đầy đủ, parity `vi`/`en` | 100% i18n, Zero-Emoji |
 | 19 | `AGENTS.md` + docs kiến trúc/blueprint/module count (`docs/README.md`, `docs/08_developer_guides/*`, tài liệu liệt kê 10 module) | Cập nhật 10 → 11 module sau khi implementation hoàn tất + kiểm chứng | Không sửa trong đợt docs-only này |
 | 20 | Màn quản trị module (`/settings/modules`, `/platform/modules`) | Không cần code riêng (dựng từ registry); xác nhận hiển thị 11 module, toggle CRM kiểm dependency/permission/audit | Regression matrix module admin |
+| 21 | `src/backend/src/main/java/com/vn9melody/openerp/core/module/ModulePermissionSeeder.java` (hoặc seeder CRM được gọi sau) | Seed idempotent 3 vai trò hệ thống mới `CFO`, `BRANCH_MANAGER`, `AUDITOR` + role defaults 9 vai trò theo ma trận `DES-API` §1.5; gán `crm:*` theo ma trận; test role/permission/data scope (không nới quyền ngoài mapping) | Owner-confirmed 2026-12-22 — vai trò & Tenant config |
 
 ### 5.2. Test cần cập nhật (khi implementation)
 
