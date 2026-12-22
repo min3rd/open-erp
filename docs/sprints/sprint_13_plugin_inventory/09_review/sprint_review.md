@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | Mã tài liệu / tên Sprint | REV-13 / Sprint 13 — Plugin Quản Lý Kho, Xuất/Nhập Kho & Tồn Kho (`sprint_13_plugin_inventory`) |
-| Phụ trách / ngày lập | `sdlc-pm` (PM Agent) / 2026-12-22 |
+| Phụ trách / ngày lập | `sdlc-pm` (PM Agent) / 2026-12-22 — **0.2 (2026-12-22):** đính chính sau rà soát coordinator — khôi phục severity **High** cho `BUG-341` và `TASK-792` (2 dòng từng thành `****` do regex reconciliation); quét lại toàn bộ 189 item (175 dòng `Severity / trạng thái` + 13 file checklist + `FEAT-85` format bảng riêng) — **0 dòng mất severity**; xem §3.1/§10 |
 | Trạng thái Sprint Review | **Ready for Closure — PM DoD Gate ĐẠT; CHƯA `Closed`** — chờ **xác nhận nghiệm thu của Chủ dự án/khách hàng** và **merge PR #176** (khách hàng/reviewer độc lập **Pending**; PM không tự ký thay) |
 | Baseline đánh giá | Nhánh `feat/sprint-13-rework4-inventory`, HEAD `7c126c06008d8ed7e870efcc0c8b07bb302d002b` (working tree sạch tại thời điểm đánh giá; đợt đối soát item/docs 2026-12-22 là docs-only, chưa commit khi lập biên bản); PR #176 `open`, base `develop`, head `7c126c06`, mergeable clean; 4 container local healthy (`openerp-web`, `openerp-backend`, `openerp-postgres-primary`, `openerp-redis`), `/healthz` 200; served `/index.html` md5 `653fefec6870a22d12389fa82987ec85`, token `eb0ffb0ef2dfea89`, 10/10 module `main.js` served==local |
 | Nguồn QA canonical | [TR-S13-001](../08_testing/01_TR-S13-001_inventory_acceptance.md) **bản 8.11 §30** (giữ lịch sử 1.0–8.10/§1–§29) · [TP-S13-001](../08_testing/01_TP-S13-001_inventory_test_plan.md) **5.10 §24** — một TR canonical duy nhất trong `08_testing/` (file còn lại là TP) |
@@ -55,6 +55,7 @@
 | **Tổng** | **189** | **177** | **8** | **4** |
 
 - **0 item Critical, 0 item High còn mở** (kể cả Blocked/Deferred). Tất cả 12 item chưa Done đều **Medium/Low** và thuộc nhóm backlog/rollover hoặc chưa được phê duyệt, không phải AC cam kết của phạm vi hiện hành.
+- **Đính chính severity (0.2):** sau rà soát của coordinator, 2 dòng từng bị mất severity trong đợt reconciliation được khôi phục: `BUG-341` → `**High** (build-blocker lịch sử) / **Verified — Done (historical)**`; `TASK-792` → `**High** (theo BUG-790..793) / **Done — Verified**`. Quét lại toàn bộ 189 item file: 175 file dùng dòng `Severity / trạng thái` (không còn `****`/rỗng), 13 file format checklist có `Mức Độ Ưu Tiên` + `Trạng Thái` đầy đủ, `FEAT-85` dùng bảng riêng có `**High**`; **0 dòng mất severity/trạng thái**.
 - Cách đếm: đếm **file item thật** trong `07_items/` (không đếm 50 file handoff/`00_HANDOFF-*`); trạng thái lấy từ dòng trạng thái đầu file sau đối soát.
 
 ### 3.2. Đối soát trạng thái item lịch sử (49 file cập nhật ngày 2026-12-22, có nguồn — không bịa)
@@ -215,3 +216,5 @@ Trước đối soát, một số file lịch sử còn ghi trạng thái cũ (`
 | Phiên bản | Ngày | Owner | Nội dung | Trạng thái |
 | :--- | :--- | :--- | :--- | :--- |
 | 0.1 | 2026-12-22 | `sdlc-pm` | Lập biên bản tổng kết nghiệm thu Sprint 13 theo `core_sdlc.md` §4: đối soát 189 item (177 Done/Verified; 12 Medium/Low backlog/blocked; 0 Critical/High mở), 49 file lịch sử reconciled có nguồn; QA canonical 8.11 §30; gates REV-S13-001..011; bảng rollover; quyết định **Ready for Closure — chưa Closed**; khách hàng/reviewer **Pending**; điều kiện còn lại: xác nhận khách hàng + merge PR #176 (+ production nếu yêu cầu) | **Ready for Closure — PM DoD đạt; khách hàng Pending; chưa Closed** |
+
+| 0.2 | 2026-12-22 | `sdlc-pm` | Đính chính sau rà soát coordinator: khôi phục severity **High** cho 2 file bị `****` khi reconciliation (`BUG-341` — build-blocker lịch sử; `TASK-792` — theo BUG-790..793); quét lại 189 item file không còn dòng mất severity (175 dòng Severity + 13 checklist + `FEAT-85` bảng riêng); `check-docs` EXIT 0; commit docs-only correction sau `fff462f3`; không đổi code/QA | **Ready for Closure — PM DoD đạt; khách hàng Pending; chưa Closed** |
