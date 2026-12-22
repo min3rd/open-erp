@@ -6,6 +6,14 @@ Tất cả các thay đổi quan trọng trong dự án sẽ được ghi nhận
 
 ## [Unreleased]
 
+### Sprint 13 — CLOSED (2026-12-22): **Sprint 13 `Closed` — Owner acceptance Accepted 2026-12-22** (nguyên văn "đóng và tạp pr đi")
+
+- **Nguồn xác nhận:** Chủ dự án/khách hàng (phiên chính, 2026-12-22; điều phối viên chuyển tiếp) — nguyên văn *"đóng và tạp pr đi"*; diễn giải: đồng ý nghiệm thu và đóng Sprint 13; "tạp pr" hiểu là hoàn tất/chuẩn bị PR bàn giao (dùng PR #176 đã có, không tạo PR trùng; **không tự merge**).
+- **Biên bản:** `docs/sprints/sprint_13_plugin_inventory/09_review/sprint_review.md` **0.3** (REV-13) — **Sprint Review = `Closed` (2026-12-22 — Owner acceptance; 0 Critical/High mở; backlog rollover giữ nguyên)**; tách rõ PM DoD Gate **ĐẠT** / Owner acceptance **Accepted 2026-12-22** (§8.1) / independent reviewer **Pending** (không thay thế xác nhận khách hàng); bảng rollover §6 giữ nguyên.
+- **Phạm vi nghiệm thu:** Sprint 13 theo biên bản 0.2/`TR-S13-001` 8.11 §30 — Rework 4 P0 20/20 Pass, Rework 5 12/12 Pass, `FEAT-87` 8/8 Pass; **0 Critical/High mở**; 189 item (177 Done/Verified; 12 Medium/Low backlog/blocked); QA canonical 8.11 §30, `TP-S13-001` 5.10; backend PostgreSQL/Redis thật; Desktop + Mobile Ionic emulation `390×844`.
+- **Sau đóng:** PR #176 (`min3rd/open-erp#176`) open/mergeable clean, base `develop`, head `ff1718a7` trước commit closure docs-only — **chưa merge** (chờ chỉ thị merge riêng; PM không tự merge/force-push); independent reviewer Pending; triển khai production nếu yêu cầu theo deployment guide 0.9; backlog rollover (`BUG-377/788/799/809`, `TASK-680..682/685`, `FEAT-76`+`TASK-676..678`, OBS-9, P1/P2) giữ owner/đích `follow-up 6/backlog`.
+- **Docs:** `sprint_review.md` 0.3; reading guide **4.4** §17.2; work log/task board/changelog; docs README; `check-docs` EXIT 0; không đổi code/DB/nginx; không chạy lại QA; commit docs-only closure + push + cập nhật PR #176 (không merge).
+
 ### Sprint 13 — Closure readiness assessment (2026-12-22): `Ready for Closure` — PM DoD đạt, **CHƯA Closed** (chờ xác nhận Chủ dự án/khách hàng + merge PR #176)
 
 - **Nguồn:** câu hỏi trực tiếp Chủ dự án 2026-12-22 *"sprint 13 sẵn sàng đóng chưa"* (đánh giá trạng thái — không tự ghi `Closed`).
