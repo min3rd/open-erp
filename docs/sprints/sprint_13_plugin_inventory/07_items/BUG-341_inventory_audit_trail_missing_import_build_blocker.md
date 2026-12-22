@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / sprint theo dõi / sprint nguồn | BUG-341 / Sprint 13 / Sprint 13 (working tree `feat/sprint-13-plugin-inventory`) |
-| Severity / trạng thái | **** / **Verified — Done** — PM reconciliation 2026-12-22 (xem ghi chú cuối file) |
+| Severity / trạng thái | **High** (build-blocker lịch sử) / **Verified — Done (historical)** — PM reconciliation 2026-12-22 (xem ghi chú cuối file) |
 | Reporter / owner-agent / reviewer | `sdlc-qa` / `sdlc-developer` (edit đồng thời, KHÔNG qua handoff) / PM |
 | Cập nhật / baseline / môi trường | 2026-12-15 / HEAD `77064168…`, working tree bẩn; JDK 21.0.12.1, Maven 3.9.12, Windows 10 |
 | Input / dependency / write scope | FEAT-75, TASK-658, AC-21 / `InventoryAuditTrail.java` / QA chỉ đọc, không sửa code |

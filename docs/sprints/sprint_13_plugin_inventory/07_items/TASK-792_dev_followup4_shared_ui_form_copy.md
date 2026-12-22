@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | TASK-792 / Task Dev (Bước 07, follow-up 4) / Sprint 13 — 2026-12-21 |
-| Severity / trạng thái | **** / **Done — Verified** — PM reconciliation 2026-12-22 (xem ghi chú cuối file) |
+| Severity / trạng thái | **High** (theo `BUG-790..793`) / **Done — Verified** — PM reconciliation 2026-12-22 (xem ghi chú cuối file) |
 | Owner/agent / reviewer | `sdlc-developer` / `sdlc-qa` (`TASK-793`) / PM gate `REV-S13-010` |
 | Cập nhật / input version | 2026-12-21 / [HANDOFF-S13-FOLLOWUP4-DEV](./00_HANDOFF-S13-FOLLOWUP4-DEV.md) 0.2 · [HANDOFF-S13-FOLLOWUP4C-DEV](./00_HANDOFF-S13-FOLLOWUP4C-DEV.md) 0.2 · [DES-UI-S13-004](../06_designs/ui/04_DES-UI-S13-004_shared_screen_header_filter_toolbar_form_layout.md) 0.1 · BUG-783/790/792/793/794..802 |
 | depends_on / blocks | depends: `TASK-791`; blocks: `TASK-793` QA matrix/TR 8.7 |
