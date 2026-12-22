@@ -28,6 +28,7 @@ NN được cấp trong thư mục chứa file (ví dụ API và DB mỗi thư m
 Giữ mã toàn dự án `FEAT-<n>`, `TASK-<n>`, `BUG-<n>`, `REFACTOR-<n>`; tên `<ID>_<slug>.md`. Item đọc theo dependency/priority, không thêm NN. Số tăng theo TYPE toàn repo, không reset sprint, không cấp theo dải ngầm 1xx/2xx/3xx.
 
 Điều phối kiểm tra cả ID file và task inline lịch sử, ghi reservation trong “Danh mục ID” của reading guide trước phân công. Agent nhận ID cụ thể/dải không trùng. ID bỏ dùng ghi Cancelled trong danh mục, không tái dùng; đây là reservation, không phải trạng thái item hoặc cách đóng High bug. FEAT chỉ link task con, mỗi task quản lý có file riêng.
+- **Task quy trình sau đóng Sprint:** không mở lại Sprint/PR đã đóng/merge; tạo TASK ID kế tiếp toàn cục, file riêng ngoài pack đã đóng (ghi rõ phạm vi global trong metadata), cập nhật work log/changelog/task board; thay đổi rule/docs-only dùng nhánh mới từ `origin/develop` + PR mới.
 
 ## 3. Tương thích lịch sử
 
@@ -87,3 +88,7 @@ Kiểm tra tự động: `node .agents/skills/sdlc-workflow/scripts/check-docs.m
 - **Copy UI là contract:** tooltip/info/hint/placeholder/subtitle/aria-label/title trong tài liệu thiết kế phải là nội dung nghiệp vụ (một câu ngắn, ý nghĩa trường/điều kiện/hệ quả); không đưa rule lập trình/kiến trúc/ghi chú backlog vào copy hiển thị. Quy chuẩn đầy đủ + danh sách từ cấm: [ui_ux_standards.md](ui_ux_standards.md) Mục 10.
 - **Đồng bộ đa ngôn ngữ:** key thêm/sửa/xóa đồng bộ `vi`/`en` (và các locale đang phát hành của core web/mobile); key thuộc module phải cập nhật cả source i18n, host dictionary `public/i18n*` (nếu key nằm trong host) và resource i18n liên quan; chạy `npm run i18n:check` (và `--strict` khi release). Không để locale cũ còn chuỗi kỹ thuật.
 - **Kiểm trước bàn giao:** tài liệu/design ghi rõ danh sách key sửa/xóa/viết lại + bản dịch vi/en; Dev/QA quét visible text + `title`/`aria-label`/`placeholder` toàn màn theo từ cấm; 0 kết quả là điều kiện nghiệm thu copy.
+
+## 8. Đối soát item và trạng thái khi review/closure (bổ sung 2026-12-22 — Sprint 13 lessons)
+
+- Trước review/closure, quét toàn bộ item file trong phạm vi: mỗi file phải có severity + trạng thái hiện hành, không rỗng/`****`/mất giá trị; đối soát trạng thái cũ (`In Review`, `Testing`, `To Do`, `Blocked`) theo nguồn TR/REV/code và ghi chú reconciliation có nguồn, giữ lịch sử; không tự đổi trạng thái hoặc ký thay QA/khách hàng. Review/closure ghi số item thực tế và nguồn đối soát.
