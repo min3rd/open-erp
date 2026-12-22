@@ -71,3 +71,5 @@ Mỗi Sprint được đóng gói trọn gói trong `docs/sprints/sprint_XX_<tê
 21. Viết service backend trả về Map<String, Object> tự do cho dữ liệu nghiệp vụ thay vì định nghĩa class DTO cố định.
 22. Tạo nhiều test report trong một sprint, tách ảnh nghiệm thu ra ngoài TR, hoặc kiểm thử/chụp ảnh từng chức năng rời rạc thay vì luồng sử dụng end-to-end.
 23. Thiếu `id` ổn định trên thành phần giao diện/phần tử thuộc luồng nghiệp vụ, dùng ID ngẫu nhiên/trùng/text hiển thị làm selector khiến script QA không định vị được.
+
+> **Bổ sung 2026-12-22 (Sprint 13 lessons):** các điều cấm vận hành lặp lại tại [AGENTS.md](../../AGENTS.md) điều 36–44 và checklist [core_sdlc.md](core_sdlc.md) §5 có hiệu lực toàn repo; chi tiết theo vai tại `agent_developer/agent_qa/agent_pm/agent_ba/agent_architect`, [ui_ux_standards.md](ui_ux_standards.md) §9–§13, [api_standards.md](api_standards.md) §6.

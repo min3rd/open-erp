@@ -6,6 +6,14 @@ Tất cả các thay đổi quan trọng trong dự án sẽ được ghi nhận
 
 ## [Unreleased]
 
+### Quy trình — Cập nhật rule agents phòng ngừa lỗi Sprint 13 (Owner-directed 2026-12-22; TASK-801; docs/rules-only)
+
+- **Nguồn:** chỉ thị trực tiếp Chủ dự án 2026-12-22 *"để tránh các lỗi đã gặp ở sprint 13 thì thêm vào rule cho các agent tránh và tạo PR đi nhé"*; cập nhật quy trình sau đóng Sprint 13 — không mở lại Sprint 13/PR #176 đã merge.
+- **Phạm vi:** rà soát rule hiện có (đã có §9–§13 `ui_ux_standards`, checklist follow-up 4/5 trong `agent_qa`, static cache `agent_developer`) và bổ sung phần còn thiếu/chưa hệ thống, tham chiếu chéo tránh lặp nội dung.
+- **Rule/AGENTS đã cập nhật:** `AGENTS.md` (bài học Sprint 13 + điều cấm 36–44); `.agents/rules/core_sdlc.md` (§5 Sprint 13 Lessons Learned + NFR Definition of Ready + đối soát item/severity + closure/PR); `agent_developer.md` (route alias/history, shared UI/layout, context store, rebuild/verify served==local, DTO JSON contract, đủ integration test PostgreSQL/Redis thật, enum filter 200/400); `agent_qa.md` (API contract thực, evidence mới 100%/cross-dir md5 0, fresh+warm+old-cache, pre-flight served==local, route/alias, regression vùng chạm, không Pass Not Run/Blocked); `agent_pm.md` (đối soát item/stale/severity, rollover, Ready for Closure ≠ Closed, Owner acceptance + PR merge/trạng thái, delivery verify, bàn giao khi ngắt); `agent_ba.md` §5 và `agent_architect.md` §2.9 (NFR/checkpoint ngay từ AC/DES); `api_standards.md` §6 (API↔UI contract & backend robustness); `ui_ux_standards.md` (phạm vi URL-driven toàn hệ thống, route alias, footer trọn trái–phải, ID refactor/drawer, header actions, mobile filter/drawer, key context `openerp.ctx.v1.<module>.<tenantId>.<userId>`); `documentation_standards.md` §8 + task quy trình sau đóng Sprint; `agent_collaboration.md` (bàn giao khi bị ngắt, rule update nhánh mới/PR mới); `sdlc_process.md` (dẫn chiếu điều 36–44).
+- **Item:** `docs/project_management/07_items/TASK-801_agent_rules_sprint13_lessons.md` (global process task, ID kế tiếp; không mở lại Sprint 13) — **In Review** (PR docs-only chờ review/merge; PM Self-reviewed).
+- **Kiểm chứng:** `check-docs.mjs` EXIT 0 cho Sprint 13 + user guide + `.agents/rules` + `docs/project_management`; `git diff --check` sạch; secret scan 0 secret mới; docs/rules-only — không đổi code/DB/TR/evidence Sprint 13, không chạy lại QA/rebuild. Nhánh mới từ `origin/develop`; commit docs-only; push không force; PR mới base `develop` (không sửa PR #176).
+
 ### Sprint 13 — CLOSED (2026-12-22): **Sprint 13 `Closed` — Owner acceptance Accepted 2026-12-22** (nguyên văn "đóng và tạp pr đi")
 
 - **Nguồn xác nhận:** Chủ dự án/khách hàng (phiên chính, 2026-12-22; điều phối viên chuyển tiếp) — nguyên văn *"đóng và tạp pr đi"*; diễn giải: đồng ý nghiệm thu và đóng Sprint 13; "tạp pr" hiểu là hoàn tất/chuẩn bị PR bàn giao (dùng PR #176 đã có, không tạo PR trùng; **không tự merge**).

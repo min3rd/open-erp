@@ -60,5 +60,7 @@ Không gọi self-review là review độc lập. Nếu thiếu reviewer riêng,
 Chuỗi `RAW → ANL/BR/US → CONF/AC → SOL/DES → FEAT/TASK/BUG → TC → TR canonical/ảnh nhúng/log → REV`. Mỗi AC có thiết kế/item/test hoặc lý do chưa triển khai. [TRACEABILITY_TEMPLATE](../../docs/system/templates/TRACEABILITY_TEMPLATE.md) giúp lập matrix, không thêm bước SDLC.
 
 Khi dừng/đổi agent ghi trạng thái, baseline, file đổi, lệnh/kết quả, blocker, việc tiếp. Đọc item/source hiện tại khi tiếp tục, không làm lại việc xong vì thiếu chat.
+- **Bàn giao khi bị ngắt:** ghi branch/HEAD/PR, working tree sạch hay danh sách file sửa/untracked, lệnh đã/chưa chạy và kết quả, blocker, việc tiếp; không để working tree dở dang không ghi nhận. Trước khi bàn giao delivery verify remote==local, PR head/state khớp, working tree sạch.
+- **Cập nhật quy trình sau đóng Sprint:** không mở lại Sprint/PR đã đóng/merge, không sửa lịch sử; tạo nhánh mới từ `origin/develop`, commit docs-only, PR mới base `develop`; không force-push/tự merge khi chưa có chỉ thị.
 
 Đọc tài liệu không cần bật infra. QA chỉ bật profile cần dùng, lưu baseline/môi trường, tách dữ liệu test và không đưa bí mật vào docs/ảnh.

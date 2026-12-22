@@ -43,6 +43,12 @@ Solution Architect chịu trách nhiệm dẫn dắt Giai đoạn 2 (Chặng K�
 8. **Quy Chuẩn Nạp Dữ Liệu Trọn Vẹn (Anti-Data Truncation & PageThrough Invariant)**:
    - Khi thiết kế tích hợp dữ liệu dùng chung (danh mục, option nguồn, dữ liệu tham chiếu đa thực thể), Solution Architect **nghiêm cấm cấu hình hoặc chấp nhận giới hạn cứng** (như `size = 100` tĩnh hoặc chỉ nạp 1 trang).
    - Thiết kế tích hợp bắt buộc phải có cơ chế duyệt tuần tự `pageThrough` cho đến khi thu thập đủ 100% bản ghi hoặc bắt buộc hợp đồng API phân trang động minh bạch; giới hạn export phải trả lỗi rõ nếu vượt, không cắt im lặng.
+9. **Non-functional design checkpoints (Sprint 13 lessons — bổ sung 2026-12-22):** với thay đổi web/UI/module host/shared/API, DES phải đặc tả tiêu chí đo được để Dev/QA không phát hiện muộn:
+   - **Static serving/cache:** bảng policy cho `/index.html` + SPA fallback/deep link `no-cache`, root hash `immutable`, `/modules/**` + asset không hash `no-cache`, cơ chế build-token/`?v=` và cách verify served==local; nếu không áp dụng ghi N/A có lý do.
+   - **UI:** 1 `<h1>`/màn, copy nghiệp vụ theo Mục 10, component shared + contract (`hostId`/`titleId`/`inputId`/`buttonId`/`panelId`), metric alignment filter/form (desktop 32±1px, mobile ≥40px), footer/scroll reachability, mobile filter gọn, drawer mobile, header action preservation, stable ID inventory (kể cả tab/field drawer).
+   - **Context/route:** key scope `tenant+user`, whitelist/≤2048 byte, URL-first replace, entry alias matrix (`/apps/<key>`, `/apps/<key>/`, `/apps/<key>/home`, `/settings/apps/<key>`, trailing slash), 1 request, Back đúng, route state cho mọi tab/filter/search/pagination/drawer/stepper.
+   - **API contract:** JSON naming `@JsonProperty` snake_case + field mapping UI; danh sách endpoint list/detail kể cả subresource (`documents`) và test PostgreSQL/Redis thật 200/4xx; enum filter valid 200/invalid 400; trace AC→NFR→test.
+   - **Viewport/test matrix:** Desktop `1440×1000`/`1366×768`, rail `840×700`, Mobile `390×844`, low viewport `911×433`; 10 module + core settings khi chạm shared; ghi rõ Not Run/limitation có lý do.
 
 ## 3. Contract baseline và bàn giao
 

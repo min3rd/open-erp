@@ -26,6 +26,8 @@ Mỗi sprint tại `docs/sprints/sprint_XX_<slug>/`. Tài liệu sprint nằm tr
 | 08 | 08_testing/ | QA | Baseline, môi trường/dữ liệu/cách tái hiện; một TR canonical cập nhật version, test theo luồng, ảnh nhúng đủ; có dev handoff |
 | 09 | 09_review/ | PM | QA có bằng chứng, guides liên quan đủ, DoD đối soát |
 
+- Với thay đổi UI/web hoặc tích hợp API, AC/DES phải nêu tiêu chí phi chức năng đo được ngay từ đầu (không để QA phát hiện muộn): chính sách static cache/cache-bust và cách verify served==local; 1 `<h1>`/màn, copy nghiệp vụ, component shared; metric căn chỉnh filter/form (32±1px desktop, ≥40px mobile), footer/scroll reachability; context continuity (tenant+user, URL-first, alias route); URL state + stable ID; JSON naming API↔UI; enum filter 200/400; viewport mobile 390×844/rail 840px/low; ma trận 10 module + core settings khi chạm shared. Chi tiết: [ui_ux_standards.md](ui_ux_standards.md) §7.3/§9–§13, [api_standards.md](api_standards.md) §6, [agent_ba.md](agent_ba.md) §5, [agent_architect.md](agent_architect.md) §2.9.
+
 Thay đổi chỉ có tài liệu kiểm tra phần liên quan; ghi N/A có lý do cho phần không áp dụng. Không tạo ERD/API hoặc browser result giả cho thay đổi chính sách.
 
 ## 3. Item và trạng thái
@@ -43,6 +45,8 @@ Mọi task/bug/feature/refactor quản lý độc lập có file trong `07_items
 
 Resolved/Fixed/In Review/Testing trong tài liệu cũ không tự quy đổi thành Done; đối chiếu QA từng item. Mỗi item một severity hiện hành; tách phần scope khác mức độ, lưu lịch sử khi đổi severity. Critical: tê liệt/mất dữ liệu/rò rỉ nghiêm trọng. High: chức năng quan trọng sai/bị chặn không workaround. Medium: ảnh hưởng một phần có workaround hoặc cải tiến. Low: lỗi nhỏ. Thứ tự ưu tiên thực hiện ghi riêng nếu cần.
 
+Trước review/closure phải quét toàn bộ item file: mỗi file có severity và trạng thái hiện hành, không có giá trị rỗng/`****`/mất severity; trạng thái cũ (`In Review`, `Testing`, `To Do`, `Blocked`) phải đối soát theo nguồn TR/REV/code và ghi chú reconciliation có nguồn, giữ lịch sử (không xoá/viết lại). Item lịch sử đã có kết luận không được để mất severity khi chuẩn hóa.
+
 ## 4. DoD và closure
 
 PM chỉ ghi Closed sau khi có bằng chứng cho mọi điều kiện:
@@ -54,5 +58,21 @@ PM chỉ ghi Closed sau khi có bằng chứng cho mọi điều kiện:
 - Medium/Low còn lại có lý do, owner, đích cụ thể. Chưa có sprint tiếp: bảng backlog tại review sprint nguồn; không chỉ ghi “để sprint sau”.
 - User guide có ảnh, deployment/developer guides liên quan đồng bộ; link/truy vết đủ.
 - Review ghi số item thực tế, QA nguồn, quyết định PM và xác nhận khách hàng riêng biệt.
+- Đối soát toàn bộ item (kể cả lịch sử) trước khi ghi review/closure: đủ severity + trạng thái hiện hành, không còn trạng thái cũ trái nguồn, không `****`/rỗng; reconciliation dẫn nguồn TR/REV/code và giữ lịch sử. Review phải ghi số item thực tế.
+- Bằng chứng QA mới cho từng build/lượt: không tái sử dụng ảnh/file cũ, cross-dir md5 overlap 0 (trừ deviation được ghi rõ), nhúng đủ ảnh vào TR canonical; trước browser QA đối chiếu bundle served == local dist (md5/token/10 module `main.js`) và kiểm cả fresh + warm/persistent + old-cache; Not Run/Blocked không Pass.
+- `Ready for Closure` ≠ `Closed`: chỉ ghi `Closed` sau Owner/customer acceptance (ghi nguồn/ngày/nguyên văn, tách PM DoD/Owner/reviewer độc lập); PR phải được merge/verify vào đích hoặc ghi rõ trạng thái pending — PM không tự merge/force-push nếu chưa có chỉ thị; verify remote==local, working tree sạch.
 
-PM đủ DoD dùng Ready for Closure; Closed sau xác nhận nghiệm thu khách hàng theo checklist sprint. Lịch sử ghi đóng nhưng thiếu xác nhận phải nêu khác biệt, không hồi tố chữ ký/tự mở hoặc đóng lại. Bug mới từ sprint đã đóng theo dõi trong sprint hiện hành, dẫn sprint nguồn.
+PM đủ DoD dùng Ready for Closure; Closed sau xác nhận nghiệm thu khách hàng theo checklist sprint và xác nhận PR merge/trạng thái merge. Lịch sử ghi đóng nhưng thiếu xác nhận phải nêu khác biệt, không hồi tố chữ ký/tự mở hoặc đóng lại. Bug mới từ sprint đã đóng theo dõi trong sprint hiện hành, dẫn sprint nguồn.
+
+## 5. Sprint 13 Lessons Learned — Recurring Defect Prevention (2026-12-22)
+
+> Nguồn: Owner-directed 2026-12-22 — *"để tránh các lỗi đã gặp ở sprint 13 thì thêm vào rule cho các agent tránh và tạo PR đi nhé"*. Áp dụng từ 2026-12-22 cho mọi sprint/agent; đây là cập nhật quy trình sau đóng Sprint 13 (không mở lại Sprint 13). Chi tiết đo được tại [ui_ux_standards.md](ui_ux_standards.md) §7.2–§13, [api_standards.md](api_standards.md) §6, [agent_developer.md](agent_developer.md), [agent_qa.md](agent_qa.md) §2.5–§2.6, [agent_pm.md](agent_pm.md) §2–§3.
+
+1. **Static cache & deploy (BUG-789):** `index.html` + SPA fallback/deep link `no-cache`; root hash `immutable`; `/modules/**` + asset không hash `no-cache`; `styles.css?v=<build-token>`; rebuild/redeploy đúng container; verify served `index.html`/token/module md5 == local + header thật; QA test fresh + warm/persistent + old-cache.
+2. **Screen header & copy (BUG-790/791):** 1 `<h1>`/màn; không lặp title/subtitle/section-bar/breadcrumb/workspace-label; info/tooltip chỉ nghiệp vụ, cấm lộ kiến trúc/rule lập trình/route/permission key/UUID/XML; copy vi/en parity.
+3. **Filter/form/table/scroll (BUG-781/783/792..802):** dùng `@shared` (`page-header`, `filter-toolbar`, `form-*`, `input-group`, `info-tooltip`); desktop 32±1px, mobile ≥40px; input-group cùng hàng; footer phụ→chính không che field cuối; mobile filter gọn (`?filters=1`, bảng ≥200px); drawer mobile trọn viewport; footer bảng trọn trái–phải; header actions không mất khi refactor; Scroll Reachability (không `overflow-hidden` cắt nội dung).
+4. **Context Continuity & Minimal Actions (FEAT-87, BUG-803..809):** key `openerp.ctx.v1.<module>.<tenantId>.<userId>`, envelope rõ, whitelist, ≤2048 byte, không dữ liệu nhạy cảm; URL-first replace; validate quyền/tồn tại, fallback retry 1 lần, chip + clear, prefill form, continue-create/quick actions, giữ filter/sort/page; entry alias (`/apps/<key>`, `/apps/<key>/`, `/apps/<key>/home`, `/settings/apps/<key>`, trailing slash) hydrate replace, 1 request, Back đúng.
+5. **Route-driven state & Stable ID (BUG-799/800):** tab/filter/search/pagination/drawer/stepper/master-detail đồng bộ URL trên 10 module + core settings (kể cả Employee/Workflow/Form/Organization); mọi phần tử tương tác có ID ổn định ASCII kebab duy nhất, kể cả tab/field trong drawer; không phá ID khi refactor.
+6. **API↔UI contract & backend robustness (BUG-795/797/806):** DTO JSON `@JsonProperty` snake_case khớp model UI; mọi list/detail endpoint kể cả subresource (`documents`) có integration test PostgreSQL/Redis thật dữ liệu seeded, 200/4xx đúng khuôn mẫu không 500; enum/filter two-way valid 200/invalid 400; UI contract với dữ liệu thật.
+7. **QA/evidence/regression:** trước test đối chiếu bundle served == local; evidence mới 100% mỗi build, cross-dir md5 overlap 0, nhúng đủ TR canonical; không Pass Not Run/Blocked; đo bounding box/DOM/network thật; regression bug đã Verified khi chạm shared/Router/context/module host/API/CSS/i18n; matrix 10 module + core settings khi chạm shared.
+8. **Closure/PM/delivery:** Ready for Closure ≠ Closed; chỉ Closed sau Owner/customer acceptance + xác nhận PR merge/trạng thái merge; đối soát item lịch sử (không stale status/mất severity); rollover chỉ Medium/Low có owner/đích; cập nhật PR title/body, verify remote==local/working tree sạch, không tự merge/force-push; phiên bị ngắt phải ghi trạng thái/file/lệnh/việc tiếp.

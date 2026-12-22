@@ -35,3 +35,15 @@ Lưu người/ngày/nguồn/nội dung và version scope được duyệt; khôn
 - **Phân tầng tài liệu:** ghi chú kỹ thuật/kiến trúc/backlog đặt trong mục riêng "Ghi chú kỹ thuật (không hiển thị UI)" của tài liệu BA hoặc chuyển Architect/Dev đưa vào developer guide/deployment guide/platform admin; không đưa vào copy hiển thị.
 - **Yêu cầu trong AC:** với tính năng có tooltip/hint/placeholder/subtitle, AC ghi rõ tiêu chí "copy nghiệp vụ, 0 thuật ngữ kỹ thuật, parity vi/en + các locale đang phát hành"; BA rà cặp `vi`/`en` trước khi bàn giao Architect/Dev.
 - **Xóa thay vì diễn giải lại:** tooltip/info chỉ mô tả quy tắc giao diện hoặc không còn nội dung nghiệp vụ thì đề xuất xóa icon + key (kể cả bản dịch/dictionary build), không thay bằng tooltip vô nghĩa.
+
+## 5. Non-functional AC upfront (bổ sung 2026-12-22 — Sprint 13 lessons)
+
+Với yêu cầu UI/web, module host/shared hoặc tích hợp API, BA phải đưa tiêu chí phi chức năng đo được vào AC/ANL ngay từ bước 02–04 (không để Dev/QA tự phát hiện muộn):
+- **Static cache/cache-bust & deploy:** nêu yêu cầu `index.html`/SPA fallback `no-cache`, asset root có hash `immutable`, `/modules/**` + asset không hash `no-cache`, `styles.css?v=<build-token>`, và bằng chứng served==local khi có thay đổi web/static.
+- **Header & copy:** mỗi màn 1 `<h1>`; không lặp title/subtitle/section-bar/breadcrumb/workspace-label; info/tooltip chỉ nghiệp vụ, 0 thuật ngữ kỹ thuật/kiến trúc/route/permission key/UUID/XML; parity vi/en.
+- **Alignment & mobile:** filter/form desktop 32±1px, mobile ≥40px; input-group cùng hàng; footer phụ→chính không che field cuối; mobile filter gọn không ép bảng; drawer mobile trọn viewport; footer bảng trọn trái–phải; Scroll Reachability (không cắt nội dung).
+- **Context continuity & route alias:** nhớ ngữ cảnh theo tenant+user, URL-first, validate quyền/tồn tại, chip + clear, prefill/continue-create/quick action, giữ filter/sort/page; alias `/apps/<key>`, `/apps/<key>/`, `/apps/<key>/home`, `/settings/apps/<key>`, trailing slash hydrate replace, 1 request, Back đúng.
+- **URL state & stable ID:** tab/filter/search/pagination/drawer/stepper/master-detail đồng bộ URL trên 10 module + core settings (kể cả Employee/Workflow/Form/Organization); mọi phần tử tương tác có ID ổn định duy nhất.
+- **API contract:** JSON key backend↔UI thống nhất; mọi list/detail endpoint kể cả subresource (`documents`) có test PostgreSQL/Redis thật dữ liệu seeded, 200/4xx không 500; enum/filter valid 200, invalid 400.
+- **Viewport/test matrix:** Desktop `1440×1000`/`1366×768`, rail `840×700`, Mobile `390×844`, low viewport `911×433`; 10 module + core settings khi chạm shared; ghi rõ Not Run/limitation nếu có.
+Tham chiếu chi tiết: [ui_ux_standards.md](ui_ux_standards.md) §9–§13, [api_standards.md](api_standards.md) §6, [core_sdlc.md](core_sdlc.md) §5.
