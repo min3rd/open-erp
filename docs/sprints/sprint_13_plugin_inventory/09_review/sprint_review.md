@@ -3,22 +3,22 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | Mã tài liệu / tên Sprint | REV-13 / Sprint 13 — Plugin Quản Lý Kho, Xuất/Nhập Kho & Tồn Kho (`sprint_13_plugin_inventory`) |
-| Phụ trách / ngày lập | `sdlc-pm` (PM Agent) / 2026-12-22 — **0.2 (2026-12-22):** đính chính sau rà soát coordinator — khôi phục severity **High** cho `BUG-341` và `TASK-792` (2 dòng từng thành `****` do regex reconciliation); quét lại toàn bộ 189 item (175 dòng `Severity / trạng thái` + 13 file checklist + `FEAT-85` format bảng riêng) — **0 dòng mất severity**; xem §3.1/§10 |
-| Trạng thái Sprint Review | **Ready for Closure — PM DoD Gate ĐẠT; CHƯA `Closed`** — chờ **xác nhận nghiệm thu của Chủ dự án/khách hàng** và **merge PR #176** (khách hàng/reviewer độc lập **Pending**; PM không tự ký thay) |
-| Baseline đánh giá | Nhánh `feat/sprint-13-rework4-inventory`, HEAD `7c126c06008d8ed7e870efcc0c8b07bb302d002b` (working tree sạch tại thời điểm đánh giá; đợt đối soát item/docs 2026-12-22 là docs-only, chưa commit khi lập biên bản); PR #176 `open`, base `develop`, head `7c126c06`, mergeable clean; 4 container local healthy (`openerp-web`, `openerp-backend`, `openerp-postgres-primary`, `openerp-redis`), `/healthz` 200; served `/index.html` md5 `653fefec6870a22d12389fa82987ec85`, token `eb0ffb0ef2dfea89`, 10/10 module `main.js` served==local |
+| Phụ trách / ngày lập | `sdlc-pm` (PM Agent) / 2026-12-22 — **0.3 (2026-12-22):** ghi nhận **xác nhận nghiệm thu Chủ dự án/khách hàng (Accepted 2026-12-22 — nguyên văn "đóng và tạp pr đi")** và **đóng Sprint 13 (`Closed`)**; giữ lịch sử 0.1/0.2. **0.2 (2026-12-22):** đính chính sau rà soát coordinator — khôi phục severity **High** cho `BUG-341` và `TASK-792` (2 dòng từng thành `****` do regex reconciliation); quét lại toàn bộ 189 item (175 dòng `Severity / trạng thái` + 13 file checklist + `FEAT-85` format bảng riêng) — **0 dòng mất severity**; xem §3.1/§10 |
+| Trạng thái Sprint Review | **`Closed` (2026-12-22 — Owner acceptance; 0 Critical/High mở; backlog rollover giữ nguyên)** — PM DoD Gate **ĐẠT**; **Owner acceptance: Accepted 2026-12-22** (§8.1 — nguyên văn "đóng và tạp pr đi"); **independent reviewer: Pending** (không thay thế xác nhận khách hàng); PR #176 open/mergeable clean — **chưa merge** (chờ chỉ thị merge riêng) |
+| Baseline đánh giá | Nhánh `feat/sprint-13-rework4-inventory`, baseline kỹ thuật HEAD `7c126c06008d8ed7e870efcc0c8b07bb302d002b` tại thời điểm đánh giá 0.1; các đợt docs-only 2026-12-22 sau đó (`fff462f3` reconciliation, `ff1718a7` đính chính severity, commit closure docs-only này) không đổi code; PR #176 `open`, base `develop`, head `ff1718a7` trước commit closure docs-only, mergeable clean; 4 container local healthy (`openerp-web`, `openerp-backend`, `openerp-postgres-primary`, `openerp-redis`), `/healthz` 200; served `/index.html` md5 `653fefec6870a22d12389fa82987ec85`, token `eb0ffb0ef2dfea89`, 10/10 module `main.js` served==local |
 | Nguồn QA canonical | [TR-S13-001](../08_testing/01_TR-S13-001_inventory_acceptance.md) **bản 8.11 §30** (giữ lịch sử 1.0–8.10/§1–§29) · [TP-S13-001](../08_testing/01_TP-S13-001_inventory_test_plan.md) **5.10 §24** — một TR canonical duy nhất trong `08_testing/` (file còn lại là TP) |
 | Gates liên quan | `REV-S13-001` 1.0 CLOSED lịch sử (2026-12-15) · `REV-S13-002` 1.0 PASS lịch sử · `REV-S13-003` 0.1 NOT PASS lịch sử · `REV-S13-004` 1.0 PASS P0 lịch sử · [REV-S13-005](./05_REV-S13-005_inventory_rework4_gate.md) 1.0 PASS P0 Rework 4 · [REV-S13-006](./06_REV-S13-006_inventory_rework5_gate.md) 1.0 PASS Rework 5 · [REV-S13-007](./07_REV-S13-007_inventory_followup_gate.md) 1.1 PASS follow-up 1 · [REV-S13-008](./08_REV-S13-008_inventory_layout_footer_gate.md) 1.1 PASS follow-up 2 · [REV-S13-009](./09_REV-S13-009_static_cache_gate.md) 1.1 PASS follow-up 3 · [REV-S13-010](./10_REV-S13-010_followup4_ui_standardization_gate.md) 1.1 PASS follow-up 4 · [REV-S13-011](./11_REV-S13-011_followup5_context_continuity_gate.md) 1.1 PASS follow-up 5 |
 | Đọc trước / đọc tiếp | [00_READING_GUIDE](../00_READING_GUIDE.md) 4.1 · [CONF-S13-001](../04_confirmation/01_CONF-S13-001_sprint_13_scope_and_ac.md) 1.0 (lịch sử) · [CONF-S13-004](../04_confirmation/04_CONF-S13-004_inventory_rework4_scope_and_ac.md) 0.1 · [CONF-S13-005](../04_confirmation/05_CONF-S13-005_inventory_feedback_scope_and_ac.md) 0.1 · [CONF-S13-006](../04_confirmation/06_CONF-S13-006_context_continuity_minimal_actions_scope_and_ac.md) 0.1 · [User guide](../../../06_user_guides/sprint_13_inventory_user_guide.md) 3.5 · [Deployment guide](../../../07_deployment_guides/inventory_deployment_guide.md) 0.9 · [Developer guide](../../../08_developer_guides/inventory_developer_guide.md) 0.9 |
 
-> **Ghi chú trung thực:** Biên bản này là **đánh giá của PM** theo `.agents/rules/core_sdlc.md` §4 và `.agents/rules/agent_pm.md` §1.3/§2/§3. Các gate từ 2026-12-16 trở đi đều là **Owner-directed** (dựa trên phản hồi trực tiếp của Chủ dự án trong phiên chính, được điều phối viên chuyển tiếp); **nghiệm thu khách hàng/reviewer độc lập vẫn Pending**. PM **không tự ghi `Closed`**, không suy chữ ký khách hàng từ việc đã hoàn tất kỹ thuật hay từ biên bản này.
+> **Ghi chú trung thực:** Biên bản này là **đánh giá của PM** theo `.agents/rules/core_sdlc.md` §4 và `.agents/rules/agent_pm.md` §1.3/§2/§3. Các gate từ 2026-12-16 trở đi là **Owner-directed** (phản hồi trực tiếp của Chủ dự án trong phiên chính, điều phối viên chuyển tiếp). **Xác nhận nghiệm thu Chủ dự án/khách hàng được ghi nhận ngày 2026-12-22 tại §8.1** (nguyên văn *"đóng và tạp pr đi"*, do điều phối viên chuyển tiếp chỉ thị Chủ dự án trong phiên chính); **independent reviewer vẫn Pending** và không thay thế xác nhận khách hàng. PM chỉ ghi `Closed` sau khi có xác nhận này; không tự ký thay khách hàng và không suy chữ ký từ việc hoàn tất kỹ thuật.
 
 ---
 
 ## 1. Kết luận nhanh
 
-- **Sprint 13 đã đạt DoD kỹ thuật để `Ready for Closure`** (0 Critical/High mở; một TR canonical 8.11; AC cam kết P0/feature đã QA Pass; Medium/Low còn lại có owner/đích và bảng rollover; guides/ảnh/check-docs đạt; review ghi số item thực tế + nguồn QA + quyết định PM + xác nhận khách hàng riêng).
-- **CHƯA `Closed`** vì còn 2 điều kiện bên ngoài thẩm quyền kỹ thuật của PM: (1) **Chủ dự án/khách hàng xác nhận nghiệm thu** (hiện Pending); (2) **merge PR #176 vào `develop`** (PR đang open/mergeable clean, chưa merge). Nếu cần bàn giao production, thêm điều kiện triển khai production theo deployment guide (mục 8.3).
-- Không còn blocker kỹ thuật hay item High/Critical nào cần sửa để đóng Sprint; 12 item còn lại đều **Medium/Low** (4 bug backlog/deferred, 3 task Low backlog Core/shared, 1 task Medium blocked Core/IAM, 4 item kho lạnh chưa được phê duyệt — không thuộc phạm vi cam kết).
+- **Sprint 13 `Closed` ngày 2026-12-22** — Chủ dự án xác nhận nghiệm thu (**Owner acceptance: Accepted 2026-12-22**, nguyên văn *"đóng và tạp pr đi"* tại §8.1; phạm vi nghiệm thu = Sprint 13 theo biên bản 0.2/`TR-S13-001` 8.11 §30) và PM DoD Gate **ĐẠT** (0 Critical/High mở; một TR canonical 8.11; AC cam kết P0/feature QA Pass; Medium/Low có owner/đích + rollover; guides/ảnh/check-docs đạt).
+- **Điều kiện sau đóng (không chặn `Closed`):** (1) **merge PR #176 vào `develop`** — PR đang open/mergeable clean (head `ff1718a7` trước commit closure docs-only), **chưa merge** vì Chủ dự án chưa có chỉ thị merge riêng; PM không tự merge/force-push. (2) Triển khai production nếu yêu cầu — theo deployment guide (mục 8.3). (3) Tiếp nhận backlog rollover (mục 6) khi có sprint/follow-up kế tiếp (chưa có Sprint 23).
+- Không còn blocker kỹ thuật hay item High/Critical nào; 12 item còn lại đều **Medium/Low** (4 bug backlog/deferred `BUG-377/788/799/809`, 3 task Low backlog Core/shared `TASK-680..682`, 1 task Medium blocked Core/IAM `TASK-685`, 4 item kho lạnh `FEAT-76`/`TASK-676..678` chưa được phê duyệt — không thuộc phạm vi cam kết).
 
 ---
 
@@ -136,11 +136,11 @@ Trước đối soát, một số file lịch sử còn ghi trạng thái cũ (`
 | 3. AC cam kết đã QA Pass: backend tests/suite PostgreSQL/Redis thật; Desktop + Ionic emulation cho UI; build/static không thay browser QA | Rework 4 P0 20/20 Pass (TR 7.0); Rework 5 12/12 Pass (TR 8.1); FEAT-87 8/8 Pass (TR 8.11); backend PG/Redis thật (21/25 → 39 → 93 test; catalog 4/4 đợt 8.11); Desktop + Mobile Ionic emulation `390×844` thật; build/static + browser QA tách riêng | **Đạt** (P1 4 Not Run khung ghi rõ) |
 | 4. Not Run/Blocked/thiếu ảnh-log/baseline chưa rõ không đánh Pass; N/A có lý do/reviewer, không bỏ kiểm tra bắt buộc | Not Run/Blocked được liệt kê mục 4.4 kèm lý do; cấp AC không có Not Run (Rework 4 P1 4 Not Run khung ngoài P0 gate; FEAT-87 8/8 Pass, tiểu mục ghi rõ); baseline/commands/evidence đầy đủ mỗi đợt | **Đạt** |
 | 5. Medium/Low còn lại có lý do, owner, đích cụ thể; chưa có sprint tiếp thì bảng backlog tại review sprint nguồn | 12 item Medium/Low + OBS/P2 liệt kê **bảng rollover mục 6** (owner + đích `follow-up 6/backlog`; `docs/sprints/` hiện chỉ có đến Sprint 22, **chưa có Sprint 23/kế tiếp**) | **Đạt** (bảng rollover tại biên bản này) |
-| 6. User guide có ảnh, deployment/developer guides liên quan đồng bộ; link/truy vết đủ | User guide **3.5** (ảnh §3C/§3D mới + ảnh lịch sử), deployment **0.9** (§11), developer **0.9** (§8.9), reading guide **4.1**; `check-docs.mjs` 0 lỗi (số liệu cuối sau cập nhật biên bản ghi ở mục 10/lần commit) | **Đạt** |
-| 7. Review ghi số item thực tế, QA nguồn, quyết định PM và xác nhận khách hàng riêng biệt | Biên bản này: mục 3 (số item), mục 4 (QA nguồn), mục 8/9 (quyết định PM `Ready for Closure`; xác nhận khách hàng **Pending** riêng) | **Đạt** |
-| 8. Chỉ ghi `Closed` sau xác nhận nghiệm thu khách hàng; PM đủ DoD dùng `Ready for Closure` | PM ghi **Ready for Closure**, **không** ghi Closed; các gate hiện là Owner-directed; xác nhận khách hàng/reviewer độc lập Pending | **Đạt mức Ready for Closure; Closed: Pending** |
+| 6. User guide có ảnh, deployment/developer guides liên quan đồng bộ; link/truy vết đủ | User guide **3.5** (ảnh §3C/§3D mới + ảnh lịch sử), deployment **0.9** (§11), developer **0.9** (§8.9), reading guide **4.4**; `check-docs.mjs` 0 lỗi (số liệu ghi ở mục 10) | **Đạt** |
+| 7. Review ghi số item thực tế, QA nguồn, quyết định PM và xác nhận khách hàng riêng biệt | Biên bản này: mục 3 (số item), mục 4 (QA nguồn), mục 8.1 (Owner acceptance **Accepted 2026-12-22**, nguyên văn "đóng và tạp pr đi"), mục 9 (PM DoD Đạt / Owner Accepted / independent reviewer Pending tách riêng) | **Đạt** |
+| 8. Chỉ ghi `Closed` sau xác nhận nghiệm thu khách hàng; PM đủ DoD dùng `Ready for Closure` | PM DoD Đạt (0.1/0.2) → Chủ dự án/khách hàng xác nhận nghiệm thu **Accepted 2026-12-22** (§8.1) → PM ghi **`Closed` 2026-12-22**; independent reviewer **Pending** ghi chú riêng | **Đạt — `Closed` (Owner acceptance 2026-12-22)** |
 
-**Kết luận DoD:** **ĐẠT cho mức `Ready for Closure`** (Owner-directed; khách hàng/reviewer độc lập Pending). **Chưa `Closed`.**
+**Kết luận DoD:** **ĐẠT — Sprint 13 `Closed` ngày 2026-12-22** (Owner acceptance Accepted 2026-12-22 tại §8.1; independent reviewer Pending ghi chú riêng; backlog rollover giữ nguyên mục 6).
 
 ---
 
@@ -173,19 +173,23 @@ Trước đối soát, một số file lịch sử còn ghi trạng thái cũ (`
 - **Real cross-tenant T2:** chỉ có 1 tenant thật trong môi trường; đã kiểm cross-user thật + key tenant khác giả lập + backend RLS tests; real T2 ghi Not Run.
 - **Backend suite:** đợt 8.11 chỉ chạy lại catalog 4/4 PG/Redis thật (5B chỉ sửa catalog backend + frontend store/route); các suite khác không re-run — dựa vào kết quả Rework 4/5 (39/93 test) và Rework 4C (21/21 combined).
 - **Local web `dist` khác bundle served** về CSS/token do Tailwind scan `.tmp`/docs; artifact QA là bundle served (10/10 module `main.js` served==local; CSS served chứa đủ utility mới); token local khác served — đã ghi rõ trong handoff/REV.
-- **Hình thức `Closed`:** các gate từ 2026-12-16 là Owner-directed; chưa có reviewer độc lập/khách hàng ký; nếu cần nghiệm thu độc lập phải chạy lại checklist/review riêng, không suy từ biên bản này.
+- **Hình thức `Closed`:** các gate từ 2026-12-16 là Owner-directed; **xác nhận nghiệm thu Chủ dự án/khách hàng ghi ngày 2026-12-22 tại §8.1** (nguyên văn tương tác trong phiên chính, điều phối viên chuyển tiếp); **chưa có chữ ký của reviewer độc lập** — nếu cần nghiệm thu độc lập phải chạy lại checklist/review riêng, không suy từ biên bản này.
 - **Production:** workspace chỉ triển khai local/SME; chưa deploy production thật.
 
 ---
 
-## 8. Điều kiện còn lại để chính thức `Closed` (và bàn giao)
+## 8. Xác nhận nghiệm thu, điều kiện sau đóng & bàn giao
 
-### 8.1. Xác nhận nghiệm thu của Chủ dự án/khách hàng (bắt buộc để `Closed`)
-- Cần **xác nhận rõ ràng của Chủ dự án/khách hàng** rằng chấp nhận nghiệm thu Sprint 13 (ví dụ tin nhắn/chỉ thị trong phiên chính: *"đồng ý nghiệm thu/đóng Sprint 13"*, hoặc biên bản ký nếu có).
-- PM sẽ ghi nguyên văn nguồn/ngày vào biên bản này và reading guide; **không tự suy chữ ký** từ việc đã hoàn tất kỹ thuật hay từ câu hỏi "sprint 13 sẵn sàng đóng chưa".
+### 8.1. Xác nhận nghiệm thu của Chủ dự án/khách hàng — **ACCEPTED 2026-12-22**
+- **Ngày xác nhận:** 2026-12-22 (phiên chính). **Người xác nhận:** Chủ dự án/khách hàng (nguồn: chỉ thị trực tiếp trong phiên chính, điều phối viên chuyển tiếp cho PM).
+- **Nguyên văn:** > *"đóng và tạp pr đi"*
+- **Diễn giải:** đồng ý nghiệm thu và đóng Sprint 13; "tạp pr" hiểu là hoàn tất/chuẩn bị PR bàn giao — PR #176 đã tồn tại cho nhánh `feat/sprint-13-rework4-inventory` → `develop` nên dùng chính PR #176 (không tạo PR trùng); **PM không tự merge** vì chưa có chỉ thị merge riêng.
+- **Phạm vi nghiệm thu:** Sprint 13 theo biên bản này bản 0.2 và `TR-S13-001` **8.11 §30** (Rework 4 P0 20/20 Pass; Rework 5 12/12 Pass; `FEAT-87` 8/8 Pass; 0 Critical/High mở; backlog rollover mục 6 giữ nguyên).
+- **Tách biệt vai:** PM DoD Gate: **ĐẠT** (mục 5) · Owner acceptance: **Accepted 2026-12-22** (mục này) · independent reviewer: **Pending** — không thay thế xác nhận khách hàng.
+- **Ghi nhận của PM:** nguyên văn/ngày do điều phối viên chuyển tiếp từ phiên chính; PM không tự tạo chữ ký hay suy diễn thêm ngoài nội dung trên.
 
-### 8.2. Merge PR #176 vào `develop` (bắt buộc trước khi đóng Sprint)
-- PR #176 (`min3rd/open-erp#176`) đang **open, mergeable clean**, base `develop`, head `7c126c06` (nhánh `feat/sprint-13-rework4-inventory`: **7 commit**, **3007 file changed**, +306278/−36330 so với `develop`); chưa merge.
+### 8.2. Merge PR #176 vào `develop` (điều kiện sau đóng — chưa merge)
+- PR #176 (`min3rd/open-erp#176`) đang **open, mergeable clean**, base `develop`, head `ff1718a7` trước commit closure docs-only (nhánh `feat/sprint-13-rework4-inventory`: **9 commit** trước commit closure docs-only; sau commit closure docs-only là 10 commit); **chưa merge**.
 - Cần **Chủ dự án quyết định/chỉ thị merge** (hoặc tự merge trên GitHub); PM không tự merge/force-push/rewrite lịch sử. Sau merge, xác nhận `develop` chứa commit head và CI/build theo quy trình repo.
 - Lưu ý phạm vi PR lớn (gộp Rework 4/5 + follow-ups) — nếu Owner muốn tách PR/review độc lập, cần quyết trước khi merge; mặc định hiện tại là merge nguyên nhánh theo chỉ thị coordinator.
 
@@ -199,22 +203,22 @@ Trước đối soát, một số file lịch sử còn ghi trạng thái cũ (`
 | Vai trò / quyết định | Kết quả | Người / ngày / nguồn |
 | :--- | :--- | :--- |
 | QA sign-off (kết quả kiểm thử) | **Pass phạm vi follow-up 5B** — `TR-S13-001` 8.11 §30; QA **không** tự ký thay PM/khách hàng | `sdlc-qa` / 2026-12-22 / TR 8.11 |
-| PM DoD Gate (Sprint 13 hiện hành) | **PASS kỹ thuật — `Ready for Closure`** (các gate `REV-S13-005..011` Owner-directed; 0 Critical/High mở; bảng rollover mục 6) | `sdlc-pm` / 2026-12-22 / biên bản này |
-| Xác nhận khách hàng/Chủ dự án (nghiệm thu Sprint 13) | **PENDING** — chưa có văn bản/tin nhắn xác nhận nghiệm thu; câu hỏi "sẵn sàng đóng chưa" không phải xác nhận nghiệm thu | Chủ dự án/khách hàng / — |
-| Reviewer độc lập | **PENDING** (các gate kỹ thuật là Owner-directed + Self-reviewed/QA agent; không có chữ ký người thứ ba) | — |
-| Merge PR #176 vào `develop` | **PENDING** — PR open, mergeable clean, head `7c126c06` | Chủ dự án/PM theo chỉ thị |
-| Sprint closure (`Closed`) | **CHƯA** — chỉ ghi `Closed` sau mục 8.1 + 8.2 | `sdlc-pm` sau xác nhận |
+| PM DoD Gate (Sprint 13 hiện hành) | **PASS kỹ thuật — `Ready for Closure`** (các gate `REV-S13-005..011` Owner-directed; 0 Critical/High mở; bảng rollover mục 6) | `sdlc-pm` / 2026-12-22 / biên bản này (0.1/0.2) |
+| Xác nhận khách hàng/Chủ dự án (nghiệm thu Sprint 13) | **ACCEPTED 2026-12-22** — nguyên văn *"đóng và tạp pr đi"* (phiên chính, điều phối viên chuyển tiếp); phạm vi Sprint 13 theo biên bản 0.2/`TR-S13-001` 8.11 §30 | Chủ dự án (phiên chính) / 2026-12-22 / §8.1 |
+| Reviewer độc lập | **PENDING** (các gate kỹ thuật là Owner-directed + Self-reviewed/QA agent; không có chữ ký người thứ ba) — không thay thế xác nhận khách hàng | — |
+| Merge PR #176 vào `develop` | **PENDING** — PR open, mergeable clean, head `ff1718a7` trước commit closure docs-only; chưa merge, chờ chỉ thị merge riêng | Chủ dự án/PM theo chỉ thị |
+| Sprint closure (`Closed`) | **CLOSED 2026-12-22** — Owner acceptance Accepted 2026-12-22 (§8.1) + PM DoD Đạt | `sdlc-pm` / 2026-12-22 / biên bản này 0.3 |
 | Triển khai production | **Chưa thực hiện** (workspace local/SME) | Theo mục 8.3 nếu Owner yêu cầu |
 
 ---
 
 ## 10. Kiểm chứng tài liệu & lịch sử phiên bản
 
-- **Check-docs:** chạy lại sau cập nhật biên bản + 49 item reconciliation + reading guide/logs: `node .agents/skills/sdlc-workflow/scripts/check-docs.mjs docs/sprints/sprint_13_plugin_inventory docs/06_user_guides/sprint_13_inventory_user_guide.md` → **EXIT 0**, `markdownFiles=307`, `checkedLinks=6454`, `checkedItems=922`, `checkedDocumentIds=243`, `errors=[]`.
-- **Không thay đổi code/DB/nginx** trong đợt đánh giá này; chỉ docs → item reconciliation (49 file), tạo `sprint_review.md`, cập nhật reading guide/work log/changelog/task board.
+- **Check-docs:** chạy lại sau cập nhật biên bản + 49 item reconciliation + reading guide/logs: `node .agents/skills/sdlc-workflow/scripts/check-docs.mjs docs/sprints/sprint_13_plugin_inventory docs/06_user_guides/sprint_13_inventory_user_guide.md` → **EXIT 0**, `markdownFiles=307`, `checkedLinks=6455`, `checkedItems=922`, `checkedDocumentIds=243`, `errors=[]`.
+- **Không thay đổi code/DB/nginx** trong đợt đánh giá/đóng Sprint này; chỉ docs → item reconciliation (49 file), tạo `sprint_review.md` (0.1 → 0.3), cập nhật reading guide 4.4/work log/changelog/task board; không chạy lại QA/code.
 
 | Phiên bản | Ngày | Owner | Nội dung | Trạng thái |
 | :--- | :--- | :--- | :--- | :--- |
 | 0.1 | 2026-12-22 | `sdlc-pm` | Lập biên bản tổng kết nghiệm thu Sprint 13 theo `core_sdlc.md` §4: đối soát 189 item (177 Done/Verified; 12 Medium/Low backlog/blocked; 0 Critical/High mở), 49 file lịch sử reconciled có nguồn; QA canonical 8.11 §30; gates REV-S13-001..011; bảng rollover; quyết định **Ready for Closure — chưa Closed**; khách hàng/reviewer **Pending**; điều kiện còn lại: xác nhận khách hàng + merge PR #176 (+ production nếu yêu cầu) | **Ready for Closure — PM DoD đạt; khách hàng Pending; chưa Closed** |
-
-| 0.2 | 2026-12-22 | `sdlc-pm` | Đính chính sau rà soát coordinator: khôi phục severity **High** cho 2 file bị `****` khi reconciliation (`BUG-341` — build-blocker lịch sử; `TASK-792` — theo BUG-790..793); quét lại 189 item file không còn dòng mất severity (175 dòng Severity + 13 checklist + `FEAT-85` bảng riêng); `check-docs` EXIT 0; commit docs-only correction sau `fff462f3`; không đổi code/QA | **Ready for Closure — PM DoD đạt; khách hàng Pending; chưa Closed** |
+| 0.2 | 2026-12-22 | `sdlc-pm` | Đính chính sau rà soát coordinator: khôi phục severity **High** cho 2 file bị `****` khi reconciliation (`BUG-341` — build-blocker lịch sử; `TASK-792` — theo BUG-790..793); quét lại 189 item file không còn dòng mất severity (175 dòng Severity + 13 checklist + `FEAT-85` bảng riêng); `check-docs` EXIT 0; commit docs-only correction `ff1718a7` sau `fff462f3`; không đổi code/QA | **Ready for Closure — PM DoD đạt; khách hàng Pending; chưa Closed** |
+| 0.3 | 2026-12-22 | `sdlc-pm` | Ghi nhận **xác nhận nghiệm thu Chủ dự án/khách hàng ngày 2026-12-22** (phiên chính, điều phối viên chuyển tiếp; nguyên văn *"đóng và tạp pr đi"*; phạm vi Sprint 13 theo biên bản 0.2/`TR-S13-001` 8.11 §30); tách rõ PM DoD Gate ĐẠT / Owner acceptance Accepted 2026-12-22 / independent reviewer Pending; cập nhật trạng thái Sprint Review **`Closed` (2026-12-22 — Owner acceptance; 0 Critical/High mở; backlog rollover giữ nguyên)**; checklist DoD 1–8 đủ bằng chứng; PR #176 open/mergeable clean head `ff1718a7` trước commit closure docs-only — **không tự merge**, chờ chỉ thị merge riêng; cập nhật reading guide 4.4/work log/changelog/task board; `check-docs` EXIT 0 | **Closed (2026-12-22 — Owner acceptance; independent reviewer Pending)** |
