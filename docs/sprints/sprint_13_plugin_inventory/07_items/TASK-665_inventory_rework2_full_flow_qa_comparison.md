@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / sprint | TASK-665 / Sprint 13 — rework 2 (2026-12-16) |
-| Severity / trạng thái | **High** / **To Do** |
+| Severity / trạng thái | **High** / **Done — Verified (historical)** — PM reconciliation 2026-12-22 (xem ghi chú cuối file) |
 | Owner / reviewer | `sdlc-qa` / PM (`REV-S13-003`) |
 | AC / dependency | AC-01..AC-23 (P0 theo phạm vi đã duyệt), nhất là AC-18/19/20 / `BUG-365..369`, `REFACTOR-13`, DES-UI bản mới, dev handoff |
 | Input | `CONF-S13-001` 1.0 (không đổi), `DES-UI-S13-001` bản mới, `TP-S13-001`, `TR-S13-001` 3.1 (chỉ để đối chiếu lịch sử) |
@@ -25,3 +25,7 @@ Chạy lại **toàn bộ** luồng end-to-end trên dữ liệu thật sau khi 
 
 - Cập nhật `TP-S13-001` version mới; cập nhật `TR-S13-001` tại chỗ, giữ lịch sử; evidence index khớp file thật; chạy `check-docs.mjs` phạm vi `08_testing`.
 - Trả PM: baseline (HEAD + working tree + file đổi), lệnh đã/chưa chạy, số luồng/số bước/số ảnh, bug mới nếu có, giới hạn môi trường; **không** ký thay PM/khách hàng, không commit/push.
+
+## PM reconciliation 2026-12-22 — Sprint 13 closure readiness
+
+- **Trạng thái hiện hành:** Done — Verified (historical). `REV-S13-004` 1.0 PASS phạm vi P0 ghi `TASK-665` Done; QA `TR-S13-001` 4.4 Pass 198/198 (file từng ghi To Do — đã đối soát theo nguồn TR/REV).

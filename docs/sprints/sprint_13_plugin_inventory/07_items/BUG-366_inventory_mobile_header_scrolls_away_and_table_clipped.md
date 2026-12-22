@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / sprint | BUG-366 / Sprint 13 — rework 2 (2026-12-16) |
-| Severity / trạng thái | **High** / **In Review** (đã triển khai rework 2; chờ QA) |
+| Severity / trạng thái | **High** / **Verified — Done (historical)** — PM reconciliation 2026-12-22 (xem ghi chú cuối file) |
 | Reporter / owner-agent | `sdlc-pm` (chẩn đoán browser thật) / `sdlc-developer` |
 | AC / dependency | AC-18, AC-20 / `DES-UI-S13-001` bản mới · `REFACTOR-13` |
 | Input / baseline | `.tmp/s13-ui-diagnosis-metrics.json` (capture 2026-12-16T03:00Z, HEAD `f5bbe582`); ảnh `08_testing/evidence/diagnosis-2026-12-16/inventory-stock-mobile.png`, `inventory-warehouse-mobile.png` |
@@ -37,3 +37,7 @@
 - Kiểm chứng đã chạy: `npm run inventory:ui:build` EXIT 0 (log `.tmp/s13-rework2-build.log`); static self-check 0 native control / 0 inline template / 0 `fetch(` / 0 emoji / 0 `unknown-` / 0 raw FEFO-FIFO label (log `.tmp/s13-rework2-static-check.log`).
 - Chưa chạy: QA Dual-Mode browser, sticky đo thật, ảnh nghiệm thu — thuộc `TASK-665` / `sdlc-qa`.
 - Ghi chú: Sidebar Core full-width 218px và nút thu gọn 28×28 là C1 ngoài scope; plugin bảo đảm nội dung nằm trong vùng scroll riêng.
+
+## PM reconciliation 2026-12-22 — Sprint 13 closure readiness
+
+- **Trạng thái hiện hành:** Verified — Done (historical). `REV-S13-004` 1.0 PASS phạm vi P0 ghi `BUG-365..376`/`REFACTOR-13` Verified/Done; `TR-S13-001` 4.4 Pass 198/198; UI sau đó được tái chuẩn hóa bởi Rework 4/5.

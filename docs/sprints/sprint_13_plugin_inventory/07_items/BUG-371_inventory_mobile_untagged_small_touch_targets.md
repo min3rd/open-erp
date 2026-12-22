@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / sprint | BUG-371 / Sprint 13 — rework 2 (2026-12-16) |
-| Severity / trạng thái | **Medium** / **In Review** (đã triển khai rework 2; chờ QA) |
+| Severity / trạng thái | **Medium** / **Verified — Done (historical)** — PM reconciliation 2026-12-22 (xem ghi chú cuối file) |
 | Reporter / owner-agent | `sdlc-qa` (chẩn đoán browser) / `sdlc-developer` (phần plugin) + Core/shared owner (phần host, carry-over C1) |
 | AC / dependency | AC-18, AC-19 / `DES-UI-S13-001` bản mới |
 | Input | `D:/Projects/open-erp/.tmp/s13-ui-diagnosis-metrics.json`: mobile `under40Count=3` trên màn `/warehouses` — nút "Thu gọn menu" `28×28` không id, 2 nhãn "Tìm kiếm"/"Trạng thái" cao `15px` không id; carry-over C1 trong reading guide §6 |
@@ -25,3 +25,7 @@
 - Kiểm chứng đã chạy: `npm run inventory:ui:build` EXIT 0 (log `.tmp/s13-rework2-build.log`); static self-check 0 native control / 0 inline template / 0 `fetch(` / 0 emoji / 0 `unknown-` / 0 raw FEFO-FIFO label (log `.tmp/s13-rework2-static-check.log`).
 - Chưa chạy: QA Dual-Mode browser, sticky đo thật, ảnh nghiệm thu — thuộc `TASK-665` / `sdlc-qa`.
 - Ghi chú: Nút "Thu gọn menu" 28×28 và 2 `<label>` nội bộ của shared control là C1/Core-owned, không tự sửa; PM giữ owner/đích backlog.
+
+## PM reconciliation 2026-12-22 — Sprint 13 closure readiness
+
+- **Trạng thái hiện hành:** Verified — Done (historical). `REV-S13-004` 1.0 PASS phạm vi P0 ghi `BUG-365..376`/`REFACTOR-13` Verified/Done; `TR-S13-001` 4.4 Pass 198/198; UI sau đó được tái chuẩn hóa bởi Rework 4/5.

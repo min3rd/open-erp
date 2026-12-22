@@ -6,6 +6,15 @@ Tất cả các thay đổi quan trọng trong dự án sẽ được ghi nhận
 
 ## [Unreleased]
 
+### Sprint 13 — Closure readiness assessment (2026-12-22): `Ready for Closure` — PM DoD đạt, **CHƯA Closed** (chờ xác nhận Chủ dự án/khách hàng + merge PR #176)
+
+- **Nguồn:** câu hỏi trực tiếp Chủ dự án 2026-12-22 *"sprint 13 sẵn sàng đóng chưa"* (đánh giá trạng thái — không tự ghi `Closed`).
+- **Biên bản:** `docs/sprints/sprint_13_plugin_inventory/09_review/sprint_review.md` 0.1 (REV-13) — đối soát DoD `core_sdlc.md` §4 + `agent_pm.md` §1.3/§2/§3.
+- **Số liệu item thực tế:** 189 file item (108 BUG, 73 TASK, 5 FEAT, 3 REFACTOR): **177 Done/Verified**; **12 chưa Done đều Medium/Low** (4 bug backlog/deferred `BUG-377/788/799/809`, 3 task Low backlog Core/shared `TASK-680..682`, 1 task Medium blocked Core/IAM `TASK-685`, `FEAT-76` + `TASK-676..678` chờ phê duyệt `CONF-S13-003` — chưa cam kết); **0 Critical/High mở**. Đã đối soát 49 file lịch sử (trạng thái cũ In Review/Testing/To Do/Blocked) theo nguồn TR/REV/code, giữ lịch sử + ghi chú reconciliation; `TASK-792` Done — Verified (TR 8.9).
+- **Nguồn QA/gate:** một `TR-S13-001` canonical **8.11 §30**, `TP-S13-001` **5.10**; Rework 4 P0 20/20 Pass (P1 4 Not Run khung), Rework 5 12/12 Pass, `FEAT-87` 8/8 Pass; backend PG/Redis thật; Desktop + Mobile Ionic emulation `390×844`; các gate `REV-S13-005..011` PASS (Owner-directed), `REV-S13-001..004` lịch sử; khách hàng/reviewer độc lập **Pending**.
+- **Kết luận:** **Ready for Closure** (PM DoD đạt) — **chưa ghi `Closed`**; điều kiện còn lại: (a) Chủ dự án/khách hàng xác nhận nghiệm thu (Pending, ghi nguồn/ngày vào biên bản); (b) merge PR #176 vào `develop` (open, mergeable clean, head `7c126c06`, 7 commit, 3007 file so với `develop`); (c) triển khai production nếu yêu cầu (workspace chỉ local/SME 4 container); (d) tiếp nhận backlog rollover tại biên bản §6 (chưa có Sprint 23).
+- **Docs:** thêm `sprint_review.md`; reading guide **4.2** §17 + bảng ID; work log/task board/changelog; `check-docs` 0 lỗi; commit docs-only + push + cập nhật PR #176 (head mới sau commit, body bổ sung closure readiness).
+
 ### Sprint 13 — follow-up 5 (2026-12-21/22, Owner-directed): `FEAT-87` Context Continuity & Minimal Actions Done — Verified (TR 8.10 Fail → fix 5B → 8.11 Pass; `REV-S13-011`), `BUG-803..808` Verified — Done, `BUG-809` Medium backlog
 
 - **Nguồn:** phản hồi trực tiếp Chủ dự án 2026-12-21 *"tối ưu và các thao tác người dùng vận hành để không bị thao tác lặp lại nhiều, ví dụ đang làm cho kho A, nhập kho, xong quay lại lại phải chọn lại kho A à? tương tự thì xử lý hết các thao tác để giúp người dùng tối giản thao tác nhất có thể"* (Owner-directed; BA `ANL-S13-010`/`CONF-S13-006`, Architect `DES-UI-S13-005`; `TASK-795..798`; `FEAT-87`).

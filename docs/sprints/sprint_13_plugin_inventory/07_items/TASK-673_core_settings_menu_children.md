@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / sprint | TASK-673 / Sprint 13 — hạ tầng Core (ý 3) |
-| Severity / trạng thái | **Medium** / **Open** — PM quyết định đây là thay đổi Core/shared bắt buộc (quyết định 3 của người dùng 2026-12-16); giao `sdlc-developer` với write scope Core menu, một writer/file |
+| Severity / trạng thái | **Medium** / **Done — Verified (historical)** — PM reconciliation 2026-12-22 (xem ghi chú cuối file) |
 | Reporter / owner-agent | PM / Core owner (không tự sửa code Core trong gói plugin) |
 | AC / dependency | `CONF-S13-002` 2.0 **AC-31** · `DES-UI-S13-001` 0.7 · block TASK-672 |
 | Input / baseline | `src/frontend/web/src/app/layout/settings-layout.component.ts:120-139` (dedupe theo plugin_key); `section-nav.component.ts:9-17` (`children {path,labelKey,icon,permission}`); `app.routes.ts:249-259` (wildcard đã nhận `/settings/apps/:pluginKey/**`) |
@@ -23,3 +23,7 @@ Core owner xác nhận thay đổi, build web PASS, inventory submenu (TASK-672)
 - **Blocker 1:** backend ui-manifest không forward `children`/`icon` → `screens()` không có children nên nhóm inventory vẫn là link đơn; self-check `0/10` menu ID.
 - **Blocker 2:** `src/frontend/shared/components/section-nav/section-nav.component.{ts,html}` (ngoài write scope) chưa có field `itemId`/`permission` trên `SectionNavItem` và chưa bind `[attr.id]` trên `<a>` ở 3 nhánh; dù có children thì `#inventory-menu-<screenKey>` vẫn không render. Cần PM giao Core/shared owner (một writer) bổ sung additive.
 - Trạng thái: **In Review / Blocked**, không tự đánh Done/Pass; QA chưa thể assert AC-31 cho tới khi cả 2 blocker được giải quyết.
+
+## PM reconciliation 2026-12-22 — Sprint 13 closure readiness
+
+- **Trạng thái hiện hành:** Done — Verified (historical). Phạm vi thay thế bởi Module Registry `/api/v1/modules/ui-manifest` + route `/apps/:moduleKey` (`ADR-S22-001` 1.0; endpoint `/api/v1/plugins/ui-manifest` đã bỏ); QA follow-up 4/5 module admin/nav/sidebar Pass (TR 8.9/8.11).

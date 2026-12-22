@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / sprint | BUG-370 / Sprint 13 — rework 2 (2026-12-16) |
-| Severity / trạng thái | **Medium** / **In Review** (đã triển khai rework 2; chờ QA) |
+| Severity / trạng thái | **Medium** / **Verified — Done (historical)** — PM reconciliation 2026-12-22 (xem ghi chú cuối file) |
 | Reporter / owner-agent | `sdlc-qa` (browser thật) + `sdlc-pm` / `sdlc-developer` + `sdlc-qa` |
 | AC / dependency | AC-19 / `DES-UI-S13-001` bản mới · `TASK-665` |
 | Input | `plugins/inventory/web/src/app/inventory-plugin-shell.component.ts`: `SCREEN_KEYS` gồm `warehouses`/`skus`/..., `DEFAULT_ROUTE='/stock'`, `screenFromUrl()` trả `stock` chosegment lạ; `scripts/qa/inventory-rework-browser.mjs` `hostUrl('warehouse')` + `waitUrl(u => u.includes('/apps/inventory/warehouse'))`; ảnh `evidence/diagnosis-2026-12-16/route-warehouse-direct-load-desktop.png`, `route-warehouse-after-tab-click-desktop.png`, `route-warehouse-after-f5-desktop.png` |
@@ -30,3 +30,7 @@
 - Kiểm chứng đã chạy: `npm run inventory:ui:build` EXIT 0 (log `.tmp/s13-rework2-build.log`); static self-check 0 native control / 0 inline template / 0 `fetch(` / 0 emoji / 0 `unknown-` / 0 raw FEFO-FIFO label (log `.tmp/s13-rework2-static-check.log`).
 - Chưa chạy: QA Dual-Mode browser, sticky đo thật, ảnh nghiệm thu — thuộc `TASK-665` / `sdlc-qa`.
 - Ghi chú: Không đổi route config (`plugin-main.ts`), KHÔNG đụng `scripts/qa/**` (diagnosis script giữ ảnh baseline sai route có chủ đích); QA script mới phải so sánh đúng segment.
+
+## PM reconciliation 2026-12-22 — Sprint 13 closure readiness
+
+- **Trạng thái hiện hành:** Verified — Done (historical). `REV-S13-004` 1.0 PASS phạm vi P0 ghi `BUG-365..376`/`REFACTOR-13` Verified/Done; `TR-S13-001` 4.4 Pass 198/198; route số nhiều giữ nguyên qua Rework 4/5.

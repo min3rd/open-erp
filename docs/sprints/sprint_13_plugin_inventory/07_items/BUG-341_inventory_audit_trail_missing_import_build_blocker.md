@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / sprint theo dõi / sprint nguồn | BUG-341 / Sprint 13 / Sprint 13 (working tree `feat/sprint-13-plugin-inventory`) |
-| Severity / trạng thái | **High** (build-blocker: chặn 100% backend test & mọi AC P0) / **Resolved — QA retest Pass** |
+| Severity / trạng thái | **** / **Verified — Done** — PM reconciliation 2026-12-22 (xem ghi chú cuối file) |
 | Reporter / owner-agent / reviewer | `sdlc-qa` / `sdlc-developer` (edit đồng thời, KHÔNG qua handoff) / PM |
 | Cập nhật / baseline / môi trường | 2026-12-15 / HEAD `77064168…`, working tree bẩn; JDK 21.0.12.1, Maven 3.9.12, Windows 10 |
 | Input / dependency / write scope | FEAT-75, TASK-658, AC-21 / `InventoryAuditTrail.java` / QA chỉ đọc, không sửa code |
@@ -49,3 +49,7 @@ Developer chưa gửi handoff sửa lỗi riêng; QA tự retest trên working t
 - Người nhận: PM → Developer xác nhận nguồn edit & đưa vào item FEAT-75/TASK-658 lịch sử; giữ baseline ổn định cho các lần QA sau.
 - Blocker liên quan (không phải bug sản phẩm, ghi trong TR §8): dev stack `openerp-backend-dev` exit do Flyway checksum mismatch trên DB `openerp_dev` dùng chung — chặn Dual-Mode browser; PM quyết reset DB hoặc repair.
 - Không Deferred (đã Resolved + retest Pass).
+
+## PM reconciliation 2026-12-22 — Sprint 13 closure readiness
+
+- **Trạng thái hiện hành:** Verified — Done. Historical reconciliation 2026-12-22: QA retest Pass tại `TR-S13-001` 2.1 (21 test PG/Redis thật); `REV-S13-001` 1.0 ghi nhận `BUG-341..343` Done khi đóng Sprint 13 ngày 2026-12-15. Không hồi tố; phạm vi sau đó được tái chuẩn hóa bởi Rework 4/5.

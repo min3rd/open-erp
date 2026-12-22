@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / sprint | BUG-372 / Sprint 13 — rework 2 (2026-12-16) |
-| Severity / trạng thái | **High** / **In Review** (đã triển khai §11.9; chờ QA) |
+| Severity / trạng thái | **High** / **Verified — Done (historical)** — PM reconciliation 2026-12-22 (xem ghi chú cuối file) |
 | Reporter / nguồn | `sdlc-pm` — tổng hợp từ workflow kiểm chứng độc lập (result `wf_c205d2f7-330`) + QA chẩn đoán browser thật |
 | Owner | `sdlc-developer` (code) / `sdlc-architect` (DES-UI bổ sung) / `sdlc-qa` (ảnh đối chứng trong TR) |
 | AC / dependency | AC-18, AC-19, AC-20 / DES-UI 0.5 (bổ sung mục visual-language) · `REFACTOR-13` |
@@ -38,3 +38,7 @@
 - Kiểm chứng đã chạy: `npm run inventory:ui:build` EXIT 0 (log `.tmp/s13-rework2-build.log`); static self-check 0 native control / 0 inline template / 0 `fetch(` / 0 emoji / 0 `unknown-` / 0 raw FEFO-FIFO label (log `.tmp/s13-rework2-static-check.log`).
 - Chưa chạy: QA Dual-Mode browser, sticky đo thật, ảnh nghiệm thu — thuộc `TASK-665` / `sdlc-qa`.
 - Ghi chú: C1/dependency: icon/count của `app-tab-strip`, component `stat-card` shared (dùng div plugin-owned, không lib/native control), hook padding/section của `app-drawer`; ảnh đối chứng S05/S07 là ảnh lịch sử. Không tự đánh PASS.
+
+## PM reconciliation 2026-12-22 — Sprint 13 closure readiness
+
+- **Trạng thái hiện hành:** Verified — Done (historical). `REV-S13-004` 1.0 PASS phạm vi P0 ghi `BUG-365..376`/`REFACTOR-13` Verified/Done; `TR-S13-001` 4.4 Pass 198/198; ngôn ngữ thị giác sau đó tiếp tục chuẩn hóa bởi Rework 4/5 + follow-up 4 (TR 8.9).

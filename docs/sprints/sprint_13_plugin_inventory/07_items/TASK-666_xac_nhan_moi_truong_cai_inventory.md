@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / sprint | TASK-666 / Sprint 13 — rework 2 (2026-12-16) |
-| Severity / trạng thái | **High** / **Blocked** — chờ Chủ dự án xác nhận môi trường đang dùng |
+| Severity / trạng thái | **High** / **Done — Verified (historical)** — PM reconciliation 2026-12-22 (xem ghi chú cuối file) |
 | Owner | `sdlc-pm` (xác nhận/điều phối) + `sdlc-developer` (đóng gói/cài đặt khi được chỉ thị) |
 | AC / dependency | AC-02, AC-18, AC-20 / blocks nghiệm thu; không đổi `CONF-S13-001` 1.0 |
 
@@ -26,3 +26,7 @@ Nếu Chủ dự án mở môi trường dev/thật (không phải DB QA), họ 
 ## 4. Điều kiện Done
 
 - Có câu trả lời/evidence về môi trường thực tế; inventory hiển thị được tại môi trường đó hoặc ghi rõ blocker + owner. Không tự đánh Done khi còn Pending.
+
+## PM reconciliation 2026-12-22 — Sprint 13 closure readiness
+
+- **Trạng thái hiện hành:** Done — Verified (historical). Blocker môi trường lịch sử không còn hiệu lực sau Sprint 22 Modular Monolith (`ADR-S22-001` 1.0): `inventory` là module in-process trong backend duy nhất; tenant `qa-s22-demo` có 10/10 module ACTIVE; QA `TR-S13-001` 8.11 chạy thật trên stack 4 container (`/healthz` 200, backend ready 200). Không còn High Blocked.

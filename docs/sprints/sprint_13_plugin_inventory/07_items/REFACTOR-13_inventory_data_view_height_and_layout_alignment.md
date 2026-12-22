@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / sprint | REFACTOR-13 / Sprint 13 — rework 2 (2026-12-16) |
-| Severity / trạng thái | **High** / **In Review** (đã triển khai; chờ QA) |
+| Severity / trạng thái | **High** / **Verified — Done (historical)** — PM reconciliation 2026-12-22 (xem ghi chú cuối file) |
 | Owner / reviewer | `sdlc-developer` / `sdlc-architect` (DES-UI bản mới) + QA |
 | AC / dependency | AC-18, AC-19, AC-20 / blocks `BUG-365`, `BUG-366`, `BUG-367` |
 | Input | Khảo sát code `plugins/inventory/web/src/app/screens/inventory-list-screen.component.html:5-35` (host `app-inventory-data-view` thiếu `flex min-h-0 flex-1 flex-col`), `.../components/inventory-data-view.component.html:1` (`h-full`), `...component.ts:47-66` (không có host style); đối chứng `plugins/catalog/web/src/app/features/catalog/catalog-admin.component.html:1,82`; chẩn đoán browser `.tmp/s13-ui-diagnosis-metrics.json` |
@@ -32,3 +32,7 @@ Sửa dây chuyền chiều cao `host → shell → router outlet → screen hos
 - Kiểm chứng đã chạy: `npm run inventory:ui:build` EXIT 0 (log `.tmp/s13-rework2-build.log`); static self-check 0 native control / 0 inline template / 0 `fetch(` / 0 emoji / 0 `unknown-` / 0 raw FEFO-FIFO label (log `.tmp/s13-rework2-static-check.log`).
 - Chưa chạy: QA Dual-Mode browser, sticky đo thật, ảnh nghiệm thu — thuộc `TASK-665` / `sdlc-qa`.
 - Ghi chú: Build `npm run inventory:ui:build` EXIT 0; resize/sticky đo bằng cuộn thật chờ QA (TASK-665). Không đụng shared, không `.spec.ts`.
+
+## PM reconciliation 2026-12-22 — Sprint 13 closure readiness
+
+- **Trạng thái hiện hành:** Verified — Done (historical). `REV-S13-004` 1.0 PASS phạm vi P0 ghi `BUG-365..376`/`REFACTOR-13` Verified/Done; `TR-S13-001` 4.4 Pass 198/198; shared layout sau đó tiếp tục chuẩn hóa bởi follow-up 4 (TR 8.9).

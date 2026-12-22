@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / sprint | TASK-671 / Sprint 13 — hạ tầng dùng chung (ý 1) |
-| Severity / trạng thái | **Medium** / Open — PM phê duyệt thay đổi tối thiểu, owner Core/shared |
+| Severity / trạng thái | **Medium** / **Done — Verified (historical)** — PM reconciliation 2026-12-22 (xem ghi chú cuối file) |
 | Reporter / owner-agent | PM / `sdlc-developer` (write scope chỉ component shared) |
 | AC / dependency | `CONF-S13-002` 2.0 **AC-29** · `DES-UI-S13-001` 0.7 · block BUG-384 · một writer/file |
 | Input / baseline | `src/frontend/shared/components/pagination/pagination.component.{ts,html}`; canonical class ở `pagination.component.html:1-4` |
@@ -23,3 +23,7 @@ Build web EXIT 0; inventory dùng input mới (BUG-384) và QA xác nhận 1 t�
 - Kiểm chứng: `npm run inventory:ui:build` EXIT 0 (cảnh báo budget 911.79 kB > 900 kB); `npm run web:build` EXIT 0; Playwright self-check trên 10 màn: đúng 1 `#inventory-<prefix>-total`/màn, text `Tổng: N bản ghi`, root pagination giữ `border-t-0 bg-surface-muted`, 0 console.error.
 - Baseline: working tree trước sửa (HEAD `453e9017` + các thay đổi có sẵn); chỉ 2 file shared thuộc write scope.
 - Trạng thái: **In Review**, chờ QA TR 4.8; không tự đánh Done/Pass.
+
+## PM reconciliation 2026-12-22 — Sprint 13 closure readiness
+
+- **Trạng thái hiện hành:** Done — Verified (historical). Đã đối soát 2026-12-22: `src/frontend/shared/components/pagination` có input `showTotal`/`totalId` và forward ra span `totalId`; inventory dùng `[totalId]`/`[showTotal]`; QA follow-up 4/5 footer/shared regression Pass (TR 8.9/8.11).

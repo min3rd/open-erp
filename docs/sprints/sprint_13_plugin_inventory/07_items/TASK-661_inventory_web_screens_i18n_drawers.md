@@ -6,7 +6,7 @@
 - **Người Phụ Trách (Assignee)**: sdlc-developer
 - **Reviewer**: PM (Self-reviewed) · QA kiểm chứng Dual-Mode sau bàn giao
 - **Thuộc Sprint**: Sprint 13 — Plugin Inventory
-- **Trạng Thái**: [ ] To Do / [ ] In Progress / [ ] In Review / [ ] Done
+- **Trạng Thái**: [ ] To Do / [ ] In Progress / [ ] In Review / [ ] Testing / [x] **Done — Verified (historical)** — PM reconciliation 2026-12-22 (xem ghi chú cuối file)
 - **AC phủ**: AC-03, AC-04, AC-05, AC-08, AC-10, AC-11, AC-14 (một phần), AC-15 (một phần), AC-19, AC-21 (Drawer UI)
 - **Baseline**: branch `feat/sprint-13-plugin-inventory` @ `770641682f81822c5be150496b80cb8ee7dc7d93`
 - **Input**: DES-UI-S13-001 0.1 §2/§3/§4.2/§4.3/§6/§7 · DES-API-S13-001 0.1 §2/§3/§5/§6 · TRACE-S13-001 §2
@@ -83,3 +83,7 @@
 3. Audit Drawer: mở `?drawer=audit&auditTab=diff`, assert timeline IDs `inventory-audit-timeline-<eventId>`.
 4. Dual-Mode theo CONF §4; ảnh nhúng **TR-S13-001** (một file canonical).
 5. Không tự đánh Done/Pass; giữ `In Review` tới gate QA/PM.
+
+## PM reconciliation 2026-12-22 — Sprint 13 closure readiness
+
+- **Trạng thái hiện hành:** Done — Verified (historical). Lịch sử v1.0: `TR-S13-001` 2.1/3.1 + `REV-S13-001` 1.0 CLOSED 2026-12-15 (Owner-directed; P0 31 Pass/0 Fail, backend 21 test PG/Redis thật); AC/UI sau đó được tái chuẩn hóa bởi Rework 4/5 (`FEAT-85/86/87`, TR 7.0/8.9/8.11). File từng ghi In Review/Testing — đã đối soát theo nguồn TR/REV.

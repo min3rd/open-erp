@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / sprint | TASK-687 / Sprint 13 — Core/shared (ý 3) |
-| Severity / trạng thái | **High** / Open — block AC-31 selector QA |
+| Severity / trạng thái | **High** / **Done — Verified (historical)** — PM reconciliation 2026-12-22 (xem ghi chú cuối file) |
 | Reporter / owner-agent | `sdlc-developer` (dev work order 1) / `sdlc-developer` (write scope shared) |
 | AC / dependency | `CONF-S13-002` 2.0 **AC-31** · `DES-UI-S13-001` 0.7 §15.3 · `TASK-686` |
 | Input / baseline | `src/frontend/shared/components/section-nav/section-nav.component.{ts,html}` — `SectionNavItem` chưa có `itemId`/`permission`; 3 nhánh template chưa bind `[attr.id]` |
@@ -16,3 +16,7 @@ Chỉ sửa 2 file component shared; build web/mobile PASS; i18n không đổi; 
 
 ## 3. Điều kiện Done
 QA DOM assert 10 id duy nhất, 0 ID trùng, F5/Back/Forward khớp tab strip; TR 4.8.
+
+## PM reconciliation 2026-12-22 — Sprint 13 closure readiness
+
+- **Trạng thái hiện hành:** Done — Verified (historical). Đã đối soát 2026-12-22: `SectionNavItem.itemId` + `itemDomId()` bind `[attr.id]` cả 3 nhánh template (`section-nav.component.html`); QA follow-up 4/5 sidebar/nav IDs Pass (TR 8.9/8.11).

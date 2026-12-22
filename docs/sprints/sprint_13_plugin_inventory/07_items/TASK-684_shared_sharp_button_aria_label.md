@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / sprint | TASK-684 / Sprint 13 — hạ tầng Core/shared (ý 4) |
-| Severity / trạng thái | **Medium** / Open — PM giao owner, một writer/file |
+| Severity / trạng thái | **Medium** / **Done — Verified (historical)** — PM reconciliation 2026-12-22 (xem ghi chú cuối file) |
 | Reporter / owner-agent | Architect phát hiện / `sdlc-developer` (write scope chỉ component shared) |
 | AC / dependency | `CONF-S13-002` 2.0 **AC-32** · `DES-UI-S13-001` 0.7 §15 · block BUG-385 (aria-label thật, không chỉ fallback host) |
 | Input / baseline | `src/frontend/shared/components/sharp-button/sharp-button.component.ts:12-24` (không có input ariaLabel); `DES-UI` 0.7 §15.4 |
@@ -23,3 +23,7 @@ Inventory dùng input mới cho mọi nút icon-only (BUG-385); QA DOM assert 0 
 - Kiểm chứng: `npm run inventory:ui:build` EXIT 0; `npm run web:build` EXIT 0; self-check DOM 152 nút icon-only mang id `inventory-stock-*`: 0 nút thiếu aria-label; 0 console.error.
 - Rủi ro đã biết: các nút icon-only trong `inventory-list-screen.component.html` (toast `-close`, stepper `-prev/-next`) nằm ngoài write scope gói này — QA cần assert riêng trong TR 4.8; keyboard fallback là backlog TASK-682.
 - Trạng thái: **In Review**, chờ QA; không tự đánh Done/Pass.
+
+## PM reconciliation 2026-12-22 — Sprint 13 closure readiness
+
+- **Trạng thái hiện hành:** Done — Verified (historical). Đã đối soát 2026-12-22: `src/frontend/shared/components/sharp-button` có input `ariaLabel` và forward `[attr.aria-label]` ra nút native; QA follow-up 4/5 kiểm form/button aria Pass (TR 8.9/8.11).
