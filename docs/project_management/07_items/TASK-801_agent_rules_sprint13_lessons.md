@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / phạm vi | TASK-801 / Task quy trình toàn cục sau đóng Sprint (không mở lại Sprint 13) / Owner-directed 2026-12-22 |
-| Severity / trạng thái | **Medium** / **In Review** — PR docs-only chờ review/merge (PM Self-reviewed; không thay QA/khách hàng) |
+| Severity / trạng thái | **Medium** / **Done** — PR #177 đã merge vào `develop` (`2df114d8`, 2026-12-22); docs/rules-only, PM Self-reviewed; không thay QA/khách hàng |
 | Owner/agent / reviewer | `sdlc-pm` / Owner/reviewer PR |
 | Cập nhật / input version | 2026-12-22 / [sprint_review.md](../../sprints/sprint_13_plugin_inventory/09_review/sprint_review.md) 0.3 · `TR-S13-001` 8.11 §30 · `REV-S13-009/010/011` 1.1 |
 | depends_on / blocks | depends: chỉ thị Chủ dự án 2026-12-22 *"để tránh các lỗi đã gặp ở sprint 13 thì thêm vào rule cho các agent tránh và tạo PR đi nhé"* · không blocks Sprint 13 đã Closed |
@@ -39,3 +39,4 @@ Hệ thống hóa bài học Sprint 13 (BUG-781..809, follow-up 1–5B) thành q
 | Phiên bản | Ngày | Owner | Nội dung | Trạng thái |
 | :--- | :--- | :--- | :--- | :--- |
 | 1.0 | 2026-12-22 | `sdlc-pm` | Tạo task quy trình toàn cục sau đóng Sprint 13; cập nhật 11 file rule/AGENTS + logs; docs/rules-only; commit + PR mới base `develop` | **In Review** (PR chờ review/merge) |
+| 1.1 | 2026-12-22 | `sdlc-pm` | Đối soát trạng thái sau khi PR #177 được merge vào `origin/develop` tại `2df114d8`; xác nhận 16 file docs/rules đã nằm trên develop; giữ lịch sử 1.0 | **Done** — PR #177 merged (docs/rules-only; PM Self-reviewed) |
