@@ -49,6 +49,7 @@ import {
   CrmSalesOrderLine,
 } from '../core/crm.model';
 import { CrmPermissionService } from '../core/crm-permission.service';
+import { CrmRuntimeService } from '../core/crm-runtime.service';
 import {
   crmBadgeVariant,
   crmEnumLabel,
@@ -144,6 +145,7 @@ export class CrmOrderDrawerComponent implements OnInit {
   private i18n = inject(I18nService);
   private errors = inject(CrmErrorMapper);
   private permissions = inject(CrmPermissionService);
+  private runtime = inject(CrmRuntimeService);
 
   orderId = input<string>('');
   tab = input<string>('lines');
@@ -153,6 +155,7 @@ export class CrmOrderDrawerComponent implements OnInit {
   canConfirm = input<boolean>(true);
   canCancel = input<boolean>(true);
   canCloseRemaining = input<boolean>(true);
+  canApprove = input<boolean>(true);
   defaultBranchId = input<string>('');
   defaultPriceListId = input<string>('');
   initialAccountId = input<string>('');
@@ -185,6 +188,7 @@ export class CrmOrderDrawerComponent implements OnInit {
   readonly expectedDeliveryDate = signal(defaultExpectedDate());
   readonly actionReason = signal('');
   readonly actionNote = signal('');
+  readonly approvalComment = signal('');
   readonly localAuditTab = signal('approval');
 
   readonly formPayload = signal<{ custom_fields_data: Record<string, unknown>; form_version: string }>({
@@ -197,6 +201,18 @@ export class CrmOrderDrawerComponent implements OnInit {
   readonly isEdit = computed(() => this.orderId().trim().length > 0);
   readonly status = computed(() => (this.loaded()?.status ?? SalesOrderStatus.DRAFT).toUpperCase());
   readonly isDraft = computed(() => this.status() === SalesOrderStatus.DRAFT);
+  readonly isPendingApproval = computed(() => this.status() === SalesOrderStatus.PENDING_APPROVAL);
+  readonly canApproveNow = computed(() =>
+    this.isEdit() && this.canApprove() && this.isPendingApproval() && !this.busy(),
+  );
+  readonly approvalTaskId = computed(() => {
+    const order = this.loaded() as unknown as {
+      approval_task_id?: string;
+      pending_task_id?: string;
+      task_id?: string;
+    } | null;
+    return (order?.approval_task_id ?? order?.pending_task_id ?? order?.task_id ?? '').trim();
+  });
   readonly isBackorder = computed(() =>
     this.status() === SalesOrderStatus.CONFIRMED_BACKORDER
     || (this.loaded()?.confirmation_mode ?? '').toUpperCase() === ConfirmationMode.BACKORDER,
@@ -771,6 +787,81 @@ export class CrmOrderDrawerComponent implements OnInit {
     });
   }
 
+  approve(): void {
+    this.approvalAction('APPROVE', 'crm.success.sales_order_credit_override_approved');
+  }
+
+  reject(): void {
+    this.approvalAction('REJECT', 'crm.success.sales_order_credit_override_rejected');
+  }
+
+  /**
+   * Credit override approval (BUG-828 / Finding A): acts on the assigned
+   * workflow task through the workflow API, then polls the order until the
+   * outbox callback applies the final status (CONFIRMED / DRAFT or backorder).
+   */
+  private approvalAction(action: 'APPROVE' | 'REJECT', messageKey: string): void {
+    if (this.busy() || !this.canApproveNow() || !this.approvalTaskId()) {
+      return;
+    }
+    const actorId = this.runtime.userId().trim();
+    if (!actorId) {
+      this.errorText.set(this.i18n.t('crm.order.drawer.error.approval_unavailable'));
+      return;
+    }
+    if (action === 'REJECT' && !this.approvalComment().trim()) {
+      this.fieldErrors.set({ comment: this.i18n.t('crm.order.drawer.error.comment_required') });
+      focusFirstCrmError({ comment: '1' }, [['comment', 'crm-order-drawer-field-approval-comment']]);
+      return;
+    }
+    this.busy.set(true);
+    this.errorText.set('');
+    this.fieldErrors.set({});
+    this.api
+      .workflowTaskAction(this.approvalTaskId(), {
+        actor_user_id: actorId,
+        action,
+        comment: nullIfEmpty(this.approvalComment()),
+      })
+      .subscribe({
+        next: () => this.waitForApprovalResult(messageKey),
+        error: (error: ApiErrorResponse) => this.applyApiError(error),
+      });
+  }
+
+  private waitForApprovalResult(messageKey: string, attempt = 0): void {
+    const maxAttempts = 15;
+    this.api.getSalesOrder(this.orderId()).subscribe({
+      next: (response) => {
+        const order = response?.data ?? null;
+        if (order) {
+          this.applyOrder(order);
+          if ((order.status ?? '').toUpperCase() !== SalesOrderStatus.PENDING_APPROVAL) {
+            this.finishApproval(messageKey);
+            return;
+          }
+        }
+        if (attempt + 1 >= maxAttempts) {
+          this.finishApproval(messageKey);
+          return;
+        }
+        setTimeout(() => this.waitForApprovalResult(messageKey, attempt + 1), 700);
+      },
+      error: () => {
+        if (attempt + 1 >= maxAttempts) {
+          this.finishApproval(messageKey);
+          return;
+        }
+        setTimeout(() => this.waitForApprovalResult(messageKey, attempt + 1), 700);
+      },
+    });
+  }
+
+  private finishApproval(messageKey: string): void {
+    this.busy.set(false);
+    this.saved.emit({ messageKey, created: false, id: this.orderId() });
+  }
+
   private applyApiError(error: ApiErrorResponse): void {
     this.busy.set(false);
     const mapped = this.errors.map(error);
@@ -785,6 +876,7 @@ export class CrmOrderDrawerComponent implements OnInit {
       this.errorText.set('');
       focusFirstCrmError(fields, [
         ['account_id', 'crm-order-drawer-field-account'],
+        ['comment', 'crm-order-drawer-field-approval-comment'],
         ['reason', this.actionStep() === 'cancel' ? 'crm-order-drawer-field-cancel-reason' : 'crm-order-drawer-field-close-reason'],
       ]);
       return;

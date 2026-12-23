@@ -1480,6 +1480,8 @@ public class CrmSalesOrderService {
     public SalesOrderDetailDto toDetail(UUID tenantId, CrmSalesOrder order) {
         List<SalesOrderLineDto> lineDtos = linesOf(tenantId, order.id).stream()
             .map(CrmSalesOrderService::toLineDto).toList();
+        UUID approvalTaskId = order.status == SalesOrderStatus.PENDING_APPROVAL
+            ? workflows.pendingTaskId(tenantId, "SALES_ORDER", order.id) : null;
         return new SalesOrderDetailDto(order.id, order.orderNo, order.accountId,
             accountDisplay(tenantId, order.accountId), order.opportunityId, order.quotationId,
             order.quotationVersionId, order.contractId, order.priceListId,
@@ -1491,7 +1493,7 @@ public class CrmSalesOrderService {
             order.sourceType == null ? null : order.sourceType.name(), order.sourceRefId,
             order.expectedDeliveryDate, order.confirmedAt, order.confirmedBy, order.cancelledAt,
             order.cancelledBy, order.customFieldsData, order.formVersion, order.archivedAt,
-            order.createdAt, order.updatedAt, lineDtos);
+            order.createdAt, order.updatedAt, lineDtos, approvalTaskId);
     }
 
     public SalesOrderListItemDto toListItem(UUID tenantId, CrmSalesOrder order) {

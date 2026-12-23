@@ -544,6 +544,7 @@ export interface CrmSalesOrder {
   lines?: CrmSalesOrderLine[];
   custom_fields_data?: Record<string, unknown> | null;
   form_version?: string | null;
+  approval_task_id?: string | null;
   created_at?: string;
   updated_at?: string;
 }
@@ -613,6 +614,7 @@ export interface CrmContract {
   renewal_notice_days?: number | null;
   custom_fields_data?: Record<string, unknown> | null;
   form_version?: string | null;
+  approval_task_id?: string | null;
   created_at?: string;
   updated_at?: string;
 }
@@ -752,6 +754,7 @@ export interface CrmSalesReturn {
   lines?: CrmSalesReturnLine[];
   custom_fields_data?: Record<string, unknown> | null;
   form_version?: string | null;
+  approval_task_id?: string | null;
   created_at?: string;
   updated_at?: string;
 }

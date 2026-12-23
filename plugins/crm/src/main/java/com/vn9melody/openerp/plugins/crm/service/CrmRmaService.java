@@ -1117,12 +1117,14 @@ public class CrmRmaService {
     private SalesReturnDetailDto toDetail(UUID tenantId, CrmSalesReturn r) {
         List<SalesReturnLineDto> lineDtos = linesOf(tenantId, r.id).stream()
             .map(CrmRmaService::toLineDto).toList();
+        UUID approvalTaskId = r.status == RmaStatus.PENDING_APPROVAL
+            ? workflows.pendingTaskId(tenantId, "RMA", r.id) : null;
         return new SalesReturnDetailDto(r.id, r.rmaNo, r.orderId, r.accountId,
             accountDisplay(tenantId, r.accountId), r.status == null ? null : r.status.name(),
             r.method == null ? null : r.method.name(), r.reasonCode, r.reasonNote, r.restockingFee,
             r.acceptedReturnAmount, r.currencyCode, r.inventoryVoucherId, r.inventoryVoucherNo,
             r.stockReceivedAt, r.exchangeOrderId, r.requestedBy, r.approvedBy, r.approvedAt,
-            r.customFieldsData, r.formVersion, r.createdAt, r.updatedAt, lineDtos);
+            r.customFieldsData, r.formVersion, r.createdAt, r.updatedAt, lineDtos, approvalTaskId);
     }
 
     private SalesReturnListItemDto toListItem(UUID tenantId, CrmSalesReturn r) {

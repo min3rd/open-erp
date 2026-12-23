@@ -407,6 +407,63 @@
       }
 
       @if (activeTab() === 'approval' && isEdit()) {
+        <section id="crm-order-drawer-approval-panel" class="space-y-2">
+          <dl class="grid grid-cols-1 gap-1 text-xs sm:grid-cols-2">
+            <div class="flex flex-col gap-0.5">
+              <dt class="text-[11px] text-muted">{{ 'crm.order.drawer.field.status' | translate }}</dt>
+              <dd id="crm-order-drawer-approval-status" class="text-ink">{{ statusLabel() }}</dd>
+            </div>
+            <div class="flex flex-col gap-0.5">
+              <dt class="text-[11px] text-muted">{{ 'crm.order.drawer.field.owner' | translate }}</dt>
+              <dd id="crm-order-drawer-approval-owner" class="text-ink">{{ loaded()?.owner_display || '—' }}</dd>
+            </div>
+          </dl>
+          @if (isPendingApproval()) {
+            <app-sharp-textarea
+              inputId="crm-order-drawer-field-approval-comment"
+              [label]="'crm.order.drawer.field.approval_comment' | translate"
+              [placeholder]="'crm.order.drawer.field.approval_comment_placeholder' | translate"
+              [rows]="3"
+              [maxlength]="500"
+              [value]="approvalComment()"
+              [disabled]="!canApproveNow()"
+              [error]="fieldError('comment')"
+              errorId="crm-order-drawer-field-approval-comment-error"
+              (valueChange)="approvalComment.set($event)"
+            />
+            @if (canApproveNow()) {
+              @if (approvalTaskId()) {
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <app-sharp-button
+                    buttonId="crm-order-drawer-btn-approve"
+                    size="sm"
+                    shape="sharp"
+                    variant="primary"
+                    [disabled]="busy()"
+                    [loading]="busy()"
+                    (clicked)="approve()"
+                  >{{ 'crm.order.drawer.btn.approve' | translate }}</app-sharp-button>
+                  <app-sharp-button
+                    buttonId="crm-order-drawer-btn-reject"
+                    size="sm"
+                    shape="sharp"
+                    variant="outline"
+                    [disabled]="busy()"
+                    (clicked)="reject()"
+                  >{{ 'crm.order.drawer.btn.reject' | translate }}</app-sharp-button>
+                </div>
+              } @else {
+                <p id="crm-order-drawer-approval-unavailable" class="text-[11px] text-muted">
+                  {{ 'crm.order.drawer.approval_unavailable' | translate }}
+                </p>
+              }
+            }
+          } @else {
+            <p id="crm-order-drawer-approval-idle" class="text-[11px] text-muted">
+              {{ 'crm.order.drawer.approval_idle' | translate }}
+            </p>
+          }
+        </section>
         <app-crm-audit-panel
           entityType="SALES_ORDER"
           [entityId]="orderId()"

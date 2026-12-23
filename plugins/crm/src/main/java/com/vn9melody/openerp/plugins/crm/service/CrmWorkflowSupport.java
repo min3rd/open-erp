@@ -177,6 +177,40 @@ public class CrmWorkflowSupport {
         }
     }
 
+    /**
+     * Resolves the id of the open (PENDING/IN_PROGRESS) workflow task for the
+     * entity's open workflow link, or {@code null} when no link/task exists
+     * (BUG-829 / Finding B). Safe against missing workflow module, missing
+     * link, malformed task ids and progress failures; never throws.
+     */
+    public UUID pendingTaskId(UUID tenantId, String entityType, UUID entityId) {
+        if (tenantId == null || entityType == null || entityId == null) {
+            return null;
+        }
+        CrmWorkflowLink link = findOpenLink(tenantId, entityType, entityId);
+        if (link == null || link.workflowInstanceId == null) {
+            return null;
+        }
+        WorkflowCommandPort.WorkflowProgressView progress = progress(link.workflowInstanceId);
+        if (progress == null || progress.tasks() == null) {
+            return null;
+        }
+        for (WorkflowCommandPort.WorkflowTaskView task : progress.tasks()) {
+            if (task == null || task.taskId() == null) {
+                continue;
+            }
+            if ("PENDING".equalsIgnoreCase(task.status())
+                    || "IN_PROGRESS".equalsIgnoreCase(task.status())) {
+                try {
+                    return UUID.fromString(task.taskId());
+                } catch (IllegalArgumentException ignored) {
+                    return null;
+                }
+            }
+        }
+        return null;
+    }
+
     private static ApiException definitionMissing(String definitionKey, String triggerCode) {
         Map<String, Object> params = new LinkedHashMap<>();
         params.put(CrmResponseKey.Json.DEFINITION_KEY, definitionKey);

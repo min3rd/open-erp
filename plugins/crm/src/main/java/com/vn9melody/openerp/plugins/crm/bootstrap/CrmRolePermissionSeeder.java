@@ -1,6 +1,7 @@
 package com.vn9melody.openerp.plugins.crm.bootstrap;
 
 import io.agroal.api.AgroalDataSource;
+import io.quarkus.redis.datasource.RedisDataSource;
 import io.quarkus.runtime.StartupEvent;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Observes;
@@ -9,6 +10,7 @@ import java.sql.Array;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
+import java.util.LinkedHashSet;
 import java.util.List;
 import org.jboss.logging.Logger;
 
@@ -26,7 +28,12 @@ import org.jboss.logging.Logger;
  *       ({@code tenant_id IS NULL}, {@code is_system = true});</li>
  *   <li>grants all 63 CRM permissions to {@code TENANT_OWNER}/{@code TENANT_ADMIN}
  *       and applies the 9-role default matrix without touching any other
- *       system role.</li>
+ *       system role;</li>
+ *   <li>ensures {@code workflow:task:action} exists and grants it idempotently
+ *       to the CRM business approver roles plus {@code TENANT_OWNER}/
+ *       {@code TENANT_ADMIN} (BUG-828 / Finding A), independent of startup
+ *       order relative to {@code ModulePermissionSeeder}, and clears cached
+ *       {@code sec:ctx:*} Redis entries when those grants change.</li>
  * </ol>
  *
  * <p>Repeated boots are no-ops: every insert uses {@code ON CONFLICT DO NOTHING}
@@ -58,8 +65,21 @@ public class CrmRolePermissionSeeder {
             ON CONFLICT (role_id, permission_id) DO NOTHING
             """;
 
+    private static final String ENSURE_WORKFLOW_TASK_ACTION = """
+            INSERT INTO permissions
+                (id, code, domain, resource, action, description_key, is_system, created_at)
+            VALUES (gen_random_uuid(), ?, 'workflow', 'task', 'action',
+                    'PERM_WORKFLOW_TASK_ACTION', false, NOW())
+            ON CONFLICT (code) DO NOTHING
+            """;
+
+    private static final String SECURITY_CONTEXT_KEY_PATTERN = "sec:ctx:*";
+
     @Inject
     AgroalDataSource dataSource;
+
+    @Inject
+    RedisDataSource redis;
 
     void onStart(@Observes StartupEvent event) {
         int changed = seed();
@@ -75,6 +95,7 @@ public class CrmRolePermissionSeeder {
     /** Idempotent seed entry point; returns the number of inserted rows. */
     public int seed() {
         int inserted = 0;
+        int workflowActionChanged = 0;
         try (Connection connection = dataSource.getConnection()) {
             boolean previousAutoCommit = connection.getAutoCommit();
             connection.setAutoCommit(false);
@@ -83,6 +104,9 @@ public class CrmRolePermissionSeeder {
                 inserted += upsertRoles(connection);
                 inserted += grantTenantAdmins(connection);
                 inserted += grantRoleDefaults(connection);
+                workflowActionChanged += ensureWorkflowTaskActionPermission(connection);
+                workflowActionChanged += grantWorkflowTaskActionRoles(connection);
+                inserted += workflowActionChanged;
                 connection.commit();
             } catch (SQLException | RuntimeException e) {
                 try {
@@ -101,7 +125,65 @@ public class CrmRolePermissionSeeder {
         } catch (SQLException e) {
             throw new IllegalStateException("CRM role/permission seeding failed", e);
         }
+        if (workflowActionChanged > 0) {
+            // Existing sessions cache sec:ctx:{tenant}:{user} in Redis for 15
+            // minutes; drop those entries so users already holding an approver
+            // role pick up workflow:task:action without waiting for TTL.
+            invalidateCachedSecurityContexts();
+        }
         return inserted;
+    }
+
+    private int ensureWorkflowTaskActionPermission(Connection connection) throws SQLException {
+        try (PreparedStatement statement = connection.prepareStatement(ENSURE_WORKFLOW_TASK_ACTION)) {
+            statement.setString(1, CrmRolePermissionMatrix.WORKFLOW_TASK_ACTION);
+            return statement.executeUpdate();
+        }
+    }
+
+    /**
+     * Grants {@code workflow:task:action} to the CRM business approver roles
+     * (BUG-828 / Finding A) plus the tenant owner/admin fallback roles. Runs
+     * idempotently and ensures the permission row exists first so startup
+     * order relative to {@code ModulePermissionSeeder} does not matter.
+     */
+    private int grantWorkflowTaskActionRoles(Connection connection) throws SQLException {
+        LinkedHashSet<String> roles = new LinkedHashSet<>(
+                CrmRolePermissionMatrix.WORKFLOW_TASK_ACTION_ROLES);
+        roles.add(CrmRolePermissionMatrix.TENANT_OWNER);
+        roles.add(CrmRolePermissionMatrix.TENANT_ADMIN);
+        int inserted = 0;
+        try (PreparedStatement statement = connection.prepareStatement(GRANT_ROLE_PERMISSIONS)) {
+            Array codes = connection.createArrayOf("text",
+                    new String[]{CrmRolePermissionMatrix.WORKFLOW_TASK_ACTION});
+            try {
+                for (String roleCode : roles) {
+                    statement.setArray(1, codes);
+                    statement.setString(2, roleCode);
+                    inserted += statement.executeUpdate();
+                }
+            } finally {
+                codes.free();
+            }
+        }
+        return inserted;
+    }
+
+    private void invalidateCachedSecurityContexts() {
+        if (redis == null) {
+            return;
+        }
+        try {
+            List<String> keys = redis.key(String.class).keys(SECURITY_CONTEXT_KEY_PATTERN);
+            if (keys == null || keys.isEmpty()) {
+                return;
+            }
+            redis.key(String.class).del(keys.toArray(String[]::new));
+            LOG.infof("CRM role seed invalidated %d cached security context(s)", keys.size());
+        } catch (RuntimeException e) {
+            LOG.warnf("CRM role seed could not invalidate cached security contexts: %s",
+                    e.getClass().getSimpleName());
+        }
     }
 
     private int upsertPermissions(Connection connection) throws SQLException {

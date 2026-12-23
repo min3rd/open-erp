@@ -477,6 +477,18 @@ export class CrmApiService {
     return this.api.post<CrmSalesOrder>(this.url(`/sales-orders/${encodeURIComponent(id)}/close-remaining`), body);
   }
 
+  /**
+   * Executes an APPROVE/REJECT action on an assigned workflow task through the
+   * existing workflow API (BUG-828: credit override approval path from the
+   * order drawer, permitted by {@code workflow:task:action}).
+   */
+  workflowTaskAction(taskId: string, body: Record<string, unknown>): Observable<ApiResponse<Record<string, unknown>>> {
+    return this.api.post<Record<string, unknown>>(
+      `/api/v1/workflow/tasks/${encodeURIComponent(taskId)}/actions`,
+      body,
+    );
+  }
+
   salesOrderLines(id: string, query: Record<string, CrmQueryValue>): Observable<ApiResponse<PagedData<CrmSalesOrderLine>>> {
     return this.paged<CrmSalesOrderLine>(`/sales-orders/${encodeURIComponent(id)}/lines`, query);
   }
