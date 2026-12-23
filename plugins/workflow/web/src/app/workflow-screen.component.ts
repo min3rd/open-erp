@@ -396,6 +396,28 @@ export class WorkflowScreenComponent implements OnInit {
     );
   }
 
+  canActTasks(): boolean {
+    return this.can('workflow:task:action');
+  }
+
+  canReadInstances(): boolean {
+    return this.can('workflow:instance:read');
+  }
+
+  private canAccessTab(key: WorkflowTab): boolean {
+    switch (key) {
+      case 'flows':
+      case 'builder':
+        return this.canManageFlows();
+      case 'runs':
+      case 'reports':
+        return this.canReadInstances();
+      case 'inbox':
+      default:
+        return this.canActTasks();
+    }
+  }
+
   readonly pendingTaskCount = computed(
     () => this.tasks().filter((t) => t.status === 'PENDING').length,
   );
@@ -405,13 +427,23 @@ export class WorkflowScreenComponent implements OnInit {
   );
 
   get screenTabs(): Array<{ key: WorkflowTab; labelKey: string; icon: string; count?: number }> {
-    return [
-      { key: 'inbox', labelKey: 'PLUGIN_WORKFLOW_TAB_INBOX', icon: 'bell', count: this.tasks().length },
-      { key: 'flows', labelKey: 'PLUGIN_WORKFLOW_TAB_FLOWS', icon: 'grid', count: this.definitions().length },
-      { key: 'builder', labelKey: 'PLUGIN_WORKFLOW_TAB_BUILDER', icon: 'edit-2', count: this.nodes().length },
-      { key: 'runs', labelKey: 'PLUGIN_WORKFLOW_TAB_RUNS', icon: 'refresh-cw', count: this.instances().length },
-      { key: 'reports', labelKey: 'PLUGIN_WORKFLOW_TAB_REPORTS', icon: 'file-text' },
-    ];
+    const tabs: Array<{ key: WorkflowTab; labelKey: string; icon: string; count?: number }> = [];
+    if (this.canActTasks()) {
+      tabs.push({ key: 'inbox', labelKey: 'PLUGIN_WORKFLOW_TAB_INBOX', icon: 'bell', count: this.tasks().length });
+    }
+    if (this.canManageFlows()) {
+      tabs.push(
+        { key: 'flows', labelKey: 'PLUGIN_WORKFLOW_TAB_FLOWS', icon: 'grid', count: this.definitions().length },
+        { key: 'builder', labelKey: 'PLUGIN_WORKFLOW_TAB_BUILDER', icon: 'edit-2', count: this.nodes().length },
+      );
+    }
+    if (this.canReadInstances()) {
+      tabs.push(
+        { key: 'runs', labelKey: 'PLUGIN_WORKFLOW_TAB_RUNS', icon: 'refresh-cw', count: this.instances().length },
+        { key: 'reports', labelKey: 'PLUGIN_WORKFLOW_TAB_REPORTS', icon: 'file-text' },
+      );
+    }
+    return tabs;
   }
 
   selectTab(key: WorkflowTab): void {
@@ -798,45 +830,69 @@ export class WorkflowScreenComponent implements OnInit {
     if (origin) {
       this.api.setRuntimeOrigin(origin);
     }
+    const visibleTabs = this.screenTabs;
+    if (visibleTabs.length && !visibleTabs.some((item) => item.key === this.tab())) {
+      this.tab.set(visibleTabs[0].key);
+    }
     this.loadInbox();
-    this.loadFlows();
-    this.loadRuns();
-    this.loadDirectoryLookups();
+    if (this.canManageFlows()) {
+      this.loadFlows();
+      this.loadDirectoryLookups();
+    }
+    if (this.canReadInstances()) {
+      this.loadRuns();
+    }
+  }
+
+  refreshData(): void {
+    this.loadInbox();
+    if (this.canManageFlows()) {
+      this.loadFlows();
+    }
+    if (this.canReadInstances()) {
+      this.loadRuns();
+    }
   }
 
   loadDirectoryLookups(): void {
-    this.api.listTenantUsers().subscribe({
-      next: (res) => {
-        const items = res.data?.items ?? [];
-        if (items.length > 0) {
-          this.tenantUsers.set(items);
-        }
-      },
-      error: () => {
-        // Fallback to signed-in user via allKnownUsers()
-      },
-    });
-    this.api.listTenantRoles().subscribe({
-      next: (res) => {
-        const items = res.data?.items ?? [];
-        if (items.length > 0) {
-          const merged = [...items];
-          for (const sys of DEFAULT_SYSTEM_ROLES) {
-            if (!merged.some((r) => r.code === sys.code)) {
-              merged.push(sys);
-            }
+    if (this.can('core:user:read')) {
+      this.api.listTenantUsers().subscribe({
+        next: (res) => {
+          const items = res.data?.items ?? [];
+          if (items.length > 0) {
+            this.tenantUsers.set(items);
           }
-          this.tenantRoles.set(merged);
-        }
-      },
-      error: () => {
-        // Keep DEFAULT_SYSTEM_ROLES
-      },
-    });
-    this.api.listForms().subscribe({
-      next: (res) => this.availableForms.set(res.data?.items ?? []),
-      error: () => {},
-    });
+        },
+        error: () => {
+          // Fallback to signed-in user via allKnownUsers()
+        },
+      });
+    }
+    if (this.can('core:role:read')) {
+      this.api.listTenantRoles().subscribe({
+        next: (res) => {
+          const items = res.data?.items ?? [];
+          if (items.length > 0) {
+            const merged = [...items];
+            for (const sys of DEFAULT_SYSTEM_ROLES) {
+              if (!merged.some((r) => r.code === sys.code)) {
+                merged.push(sys);
+              }
+            }
+            this.tenantRoles.set(merged);
+          }
+        },
+        error: () => {
+          // Keep DEFAULT_SYSTEM_ROLES
+        },
+      });
+    }
+    if (this.can('form:definition:manage')) {
+      this.api.listForms().subscribe({
+        next: (res) => this.availableForms.set(res.data?.items ?? []),
+        error: () => {},
+      });
+    }
   }
 
   allKnownUsers(): TenantUserOption[] {
@@ -902,6 +958,9 @@ export class WorkflowScreenComponent implements OnInit {
 
   setTab(id: string): void {
     const next = id as WorkflowTab;
+    if (!this.canAccessTab(next)) {
+      return;
+    }
     if (this.tab() === 'builder' && next !== 'builder' && this.dirty()) {
       const discard = window.confirm(this.i18n.t('PLUGIN_WORKFLOW_DISCARD_CONFIRM'));
       if (!discard) {
@@ -931,6 +990,9 @@ export class WorkflowScreenComponent implements OnInit {
   }
 
   loadInbox(): void {
+    if (!this.canActTasks()) {
+      return;
+    }
     this.inboxLoading.set(true);
     this.api.inbox(this.inboxScope()).subscribe({
       next: (result) => {
@@ -945,7 +1007,7 @@ export class WorkflowScreenComponent implements OnInit {
   }
 
   setScope(scope: 'MINE' | 'ALL'): void {
-    if (this.inboxScope() === scope) {
+    if (!this.canActTasks() || this.inboxScope() === scope) {
       return;
     }
     this.inboxScope.set(scope);
@@ -953,6 +1015,9 @@ export class WorkflowScreenComponent implements OnInit {
   }
 
   loadFlows(): void {
+    if (!this.canManageFlows()) {
+      return;
+    }
     this.flowsLoading.set(true);
     this.api.definitions().subscribe({
       next: (result) => {
@@ -967,6 +1032,9 @@ export class WorkflowScreenComponent implements OnInit {
   }
 
   loadRuns(): void {
+    if (!this.canReadInstances()) {
+      return;
+    }
     this.runsLoading.set(true);
     this.api.instances().subscribe({
       next: (result) => {
@@ -981,6 +1049,9 @@ export class WorkflowScreenComponent implements OnInit {
   }
 
   loadReports(): void {
+    if (!this.canReadInstances()) {
+      return;
+    }
     this.reportsLoading.set(true);
     this.api.instances().subscribe({
       next: (result) => {
@@ -992,10 +1063,12 @@ export class WorkflowScreenComponent implements OnInit {
         this.error.set(err?.error?.code ?? 'PLUGIN_WORKFLOW_ERROR_REPORTS');
       },
     });
-    this.api.inbox('ALL').subscribe({
-      next: (result) => this.tasksAll.set(result.data?.items ?? []),
-      error: (err) => this.error.set(err?.error?.code ?? 'PLUGIN_WORKFLOW_ERROR_REPORTS'),
-    });
+    if (this.canActTasks()) {
+      this.api.inbox('ALL').subscribe({
+        next: (result) => this.tasksAll.set(result.data?.items ?? []),
+        error: (err) => this.error.set(err?.error?.code ?? 'PLUGIN_WORKFLOW_ERROR_REPORTS'),
+      });
+    }
   }
 
   // ------------------------------------------------------------------
@@ -1012,16 +1085,21 @@ export class WorkflowScreenComponent implements OnInit {
     this.reassignPickerOpen.set(false);
     this.error.set('');
     this.taskDrawerOpen.set(true);
+    if (!this.canReadInstances()) {
+      return;
+    }
     this.api.progress(task.instance_id).subscribe({
       next: (result) => {
         const run = result.data ?? null;
         this.taskRun.set(run);
-        if (run?.instance?.definition_id) {
+        if (run?.instance?.definition_id && this.canManageFlows()) {
           this.api.getDefinition(run.instance.definition_id).subscribe({
             next: (definition) => this.taskDefinition.set(definition.data ?? null),
+            error: () => this.taskDefinition.set(null),
           });
         }
       },
+      error: () => this.taskRun.set(null),
     });
   }
 
@@ -1726,6 +1804,9 @@ export class WorkflowScreenComponent implements OnInit {
   // ------------------------------------------------------------------
 
   openRun(instance: WorkflowInstance): void {
+    if (!this.canReadInstances()) {
+      return;
+    }
     this.runLoading.set(true);
     this.api.progress(instance.id).subscribe({
       next: (result) => {

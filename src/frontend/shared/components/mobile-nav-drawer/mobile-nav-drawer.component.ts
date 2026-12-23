@@ -11,6 +11,7 @@ import { ThemeSwitcherComponent } from '../theme-switcher/theme-switcher.compone
 import { SharpButtonComponent } from '../sharp-button/sharp-button.component';
 import { TenantSwitcherComponent, TenantSwitcherItem } from '../tenant-switcher/tenant-switcher.component';
 import { TranslatePipe } from '../../i18n/translate.pipe';
+import { RoleLabelPipe } from '../../i18n/role-label.pipe';
 
 @Component({
   selector: 'app-mobile-nav-drawer',
@@ -25,7 +26,8 @@ import { TranslatePipe } from '../../i18n/translate.pipe';
     ThemeSwitcherComponent,
     SharpButtonComponent,
     TenantSwitcherComponent,
-    TranslatePipe
+    TranslatePipe,
+    RoleLabelPipe
   ],
   templateUrl: './mobile-nav-drawer.component.html'
 })

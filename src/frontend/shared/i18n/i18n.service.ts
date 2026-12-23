@@ -126,6 +126,17 @@ export class I18nService {
     return this.t(code, params);
   }
 
+  /** True when the code exists in the current, fallback or default dictionary. */
+  hasTranslation(code: string): boolean {
+    this.currentLangSignal();
+    this.dictVersionSignal();
+    return Boolean(
+      this.dictionaries.get(this.currentLangSignal())?.[code] ||
+      this.dictionaries.get(FALLBACK_LANG)?.[code] ||
+      this.dictionaries.get(DEFAULT_LANG)?.[code]
+    );
+  }
+
   private staleCheckSet = new Set<string>();
 
   private triggerStaleDictionaryRefresh(lang: LangCode, key: string): void {

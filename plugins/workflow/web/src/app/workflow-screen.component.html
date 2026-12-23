@@ -12,7 +12,7 @@
           <span class="inline-flex items-center gap-1"><app-icon [hostId]="'workflow-screen-icon-3'" name="plus" size="sm" [decorative]="true" />{{ 'PLUGIN_WORKFLOW_NEW_FLOW' | translate }}</span>
         </app-sharp-button>
       }
-      <app-sharp-button [buttonId]="'workflow-screen-btn-2'" variant="ghost" size="sm" shape="sharp" (clicked)="loadInbox(); loadFlows(); loadRuns()">
+      <app-sharp-button [buttonId]="'workflow-screen-btn-2'" variant="ghost" size="sm" shape="sharp" (clicked)="refreshData()">
         <span class="inline-flex items-center gap-1"><app-icon [hostId]="'workflow-screen-icon-4'" name="refresh-cw" size="sm" [decorative]="true" />{{ 'COMMON_REFRESH' | translate }}</span>
       </app-sharp-button>
     </div>
