@@ -5026,5 +5026,22 @@
   "CRM_MENU_TICKETS": "Phiếu hỗ trợ",
   "CRM_MENU_ACTIVITIES": "Hoạt động",
   "CRM_MENU_REPORTS": "Báo cáo",
-  "CRM_MENU_MY_TASKS": "Công việc của tôi"
+  "CRM_MENU_MY_TASKS": "Công việc của tôi",
+  "ROLE_TENANT_OWNER": "Chủ sở hữu khách thuê",
+  "ROLE_TENANT_ADMIN": "Quản trị viên khách thuê",
+  "ROLE_GENERAL_MANAGER": "Tổng quản lý",
+  "ROLE_STAFF": "Nhân viên",
+  "ROLE_VIEWER": "Người xem",
+  "ROLE_TELESALES": "Telesales",
+  "ROLE_SALES_REP": "Nhân viên kinh doanh",
+  "ROLE_SALES_MANAGER": "Trưởng nhóm kinh doanh",
+  "ROLE_BRANCH_MANAGER": "Giám đốc chi nhánh",
+  "ROLE_AR_ACCOUNTANT": "Kế toán công nợ",
+  "ROLE_CFO": "Giám đốc tài chính",
+  "ROLE_CS_STAFF": "Nhân viên chăm sóc khách hàng",
+  "ROLE_AUDITOR": "Kiểm toán viên",
+  "ROLE_CRM_ADMIN": "Quản trị CRM",
+  "ROLE_MEMBER": "Thành viên",
+  "ROLE_SUPER_ADMIN": "Quản trị tối cao",
+  "ROLE_SUPPORT_ENGINEER": "Kỹ sư hỗ trợ"
 }

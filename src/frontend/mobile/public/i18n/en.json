@@ -3781,5 +3781,22 @@
   "MODULE_OFFICE_WEBAPP_DESCRIPTION": "Online Word, Excel editor and PDF viewer.",
   "MODULE_INVENTORY_NAME": "Inventory",
   "MODULE_INVENTORY_DESCRIPTION": "Stock, receipts, issues and suppliers management.",
-  "COMMON_FILTERS": "Filters"
+  "COMMON_FILTERS": "Filters",
+  "ROLE_TENANT_OWNER": "Tenant Owner",
+  "ROLE_TENANT_ADMIN": "Tenant Administrator",
+  "ROLE_GENERAL_MANAGER": "General Manager",
+  "ROLE_STAFF": "Staff",
+  "ROLE_VIEWER": "Viewer",
+  "ROLE_TELESALES": "Telesales",
+  "ROLE_SALES_REP": "Sales Representative",
+  "ROLE_SALES_MANAGER": "Sales Manager",
+  "ROLE_BRANCH_MANAGER": "Branch Manager",
+  "ROLE_AR_ACCOUNTANT": "AR Accountant",
+  "ROLE_CFO": "Chief Financial Officer",
+  "ROLE_CS_STAFF": "Customer Service Staff",
+  "ROLE_AUDITOR": "Auditor",
+  "ROLE_CRM_ADMIN": "CRM Administrator",
+  "ROLE_MEMBER": "Member",
+  "ROLE_SUPER_ADMIN": "Platform Super Admin",
+  "ROLE_SUPPORT_ENGINEER": "Support Engineer"
 }

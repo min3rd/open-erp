@@ -28,7 +28,7 @@
           </p>
         }
         <div class="mt-1.5 flex items-center gap-1.5">
-          <app-badge [variant]="colorInfo">{{ role() || 'MEMBER' }}</app-badge>
+          <app-badge badgeId="core-mobile-nav-role-badge" [variant]="colorInfo">{{ role() | roleLabel }}</app-badge>
           @if (tenants().length > 1) {
             <app-tenant-switcher
               [tenants]="tenants()"

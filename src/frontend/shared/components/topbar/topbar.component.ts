@@ -9,6 +9,7 @@ import { IconComponent } from '../icon/icon.component';
 import { UserMenuComponent } from '../user-menu/user-menu.component';
 import { MobileNavDrawerComponent } from '../mobile-nav-drawer/mobile-nav-drawer.component';
 import { TranslatePipe } from '../../i18n/translate.pipe';
+import { RoleLabelPipe } from '../../i18n/role-label.pipe';
 
 @Component({
   selector: 'app-topbar',
@@ -20,7 +21,8 @@ import { TranslatePipe } from '../../i18n/translate.pipe';
     UserMenuComponent,
     MobileNavDrawerComponent,
     ModuleSlotComponent,
-    TranslatePipe
+    TranslatePipe,
+    RoleLabelPipe
   ],
   templateUrl: './topbar.component.html'
 })

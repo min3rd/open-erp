@@ -12,7 +12,7 @@
       <span class="text-xs font-medium text-topbar-text/70 truncate max-w-[160px]">
         {{ tenantName() || ('AUTH_SELECT_TENANT_TITLE' | translate) }}
       </span>
-      <app-badge [variant]="colorInfo">{{ role() || 'MEMBER' }}</app-badge>
+      <app-badge badgeId="core-topbar-role-badge" [variant]="colorInfo">{{ role() | roleLabel }}</app-badge>
     </div>
   </div>
 

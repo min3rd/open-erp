@@ -5026,5 +5026,22 @@
   "CRM_MENU_TICKETS": "Tickets",
   "CRM_MENU_ACTIVITIES": "Activities",
   "CRM_MENU_REPORTS": "Reports",
-  "CRM_MENU_MY_TASKS": "My tasks"
+  "CRM_MENU_MY_TASKS": "My tasks",
+  "ROLE_TENANT_OWNER": "Tenant Owner",
+  "ROLE_TENANT_ADMIN": "Tenant Administrator",
+  "ROLE_GENERAL_MANAGER": "General Manager",
+  "ROLE_STAFF": "Staff",
+  "ROLE_VIEWER": "Viewer",
+  "ROLE_TELESALES": "Telesales",
+  "ROLE_SALES_REP": "Sales Representative",
+  "ROLE_SALES_MANAGER": "Sales Manager",
+  "ROLE_BRANCH_MANAGER": "Branch Manager",
+  "ROLE_AR_ACCOUNTANT": "AR Accountant",
+  "ROLE_CFO": "Chief Financial Officer",
+  "ROLE_CS_STAFF": "Customer Service Staff",
+  "ROLE_AUDITOR": "Auditor",
+  "ROLE_CRM_ADMIN": "CRM Administrator",
+  "ROLE_MEMBER": "Member",
+  "ROLE_SUPER_ADMIN": "Platform Super Admin",
+  "ROLE_SUPPORT_ENGINEER": "Support Engineer"
 }
