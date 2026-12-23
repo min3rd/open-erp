@@ -697,6 +697,64 @@
           "defaultConfiguration": "production"
         }
       }
+    },
+    "crm-plugin": {
+      "projectType": "application",
+      "root": "",
+      "sourceRoot": "../../../plugins/crm/web/src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "../../../plugins/crm/web/src/plugin-main.ts",
+            "index": {
+              "input": "../../../plugins/crm/web/src/plugin-index.html",
+              "output": "index.html"
+            },
+            "tsConfig": "../../../plugins/crm/web/tsconfig.json",
+            "assets": [
+              {
+                "glob": "**/*.json",
+                "input": "public/i18n",
+                "output": "i18n"
+              }
+            ],
+            "styles": [
+              "../../../plugins/crm/web/src/styles.css"
+            ],
+            "outputPath": {
+              "base": "dist/modules/crm",
+              "browser": ""
+            },
+            "deployUrl": "/modules/crm/"
+          },
+          "configurations": {
+            "production": {
+              "outputHashing": "none",
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "900kB",
+                  "maximumError": "1.5MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "4kB",
+                  "maximumError": "8kB"
+                }
+              ]
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true,
+              "outputHashing": "none"
+            }
+          },
+          "defaultConfiguration": "production"
+        }
+      }
     }
   }
 }

@@ -1,0 +1,149 @@
+<div [attr.id]="inputId() ? inputId() + '-host' : null" class="relative block min-w-0 space-y-1">
+  @if (label() || hint() || infoTooltipKey()) {
+    <div class="flex h-4 min-w-0 items-center justify-between gap-1">
+      <div class="flex min-w-0 flex-1 items-center gap-1">
+        @if (label()) {
+          <label
+            [attr.for]="inputId() || null"
+            class="min-w-0 truncate text-[11px] font-medium leading-4 text-ink"
+            [attr.title]="label()"
+          >
+            {{ label() }}
+            @if (required()) {
+              <span class="text-danger" aria-hidden="true">*</span>
+            }
+          </label>
+        }
+        @if (infoTooltipKey()) {
+          <app-info-tooltip [infoId]="infoTooltipId()" [tooltipKey]="infoTooltipKey()" />
+        }
+      </div>
+      @if (hint()) {
+        <span
+          class="max-w-[55%] shrink-0 truncate text-[10px] leading-4 text-muted"
+          [attr.title]="hint()"
+        >{{ hint() }}</span>
+      }
+    </div>
+  }
+
+  <div
+    class="flex min-h-10 min-w-0 items-center gap-1 bg-surface px-1 rounded-control ring-1 ring-inset transition-colors sm:min-h-8"
+    [class.opacity-60]="disabled()"
+    [class.ring-danger]="hasError()"
+    [class.ring-default]="!hasError()"
+  >
+    <input
+      type="text"
+      role="combobox"
+      aria-autocomplete="list"
+      aria-haspopup="listbox"
+      autocomplete="off"
+      [attr.id]="inputId() || null"
+      [value]="displayText()"
+      [disabled]="disabled()"
+      [attr.placeholder]="placeholderKey() | translate"
+      [attr.aria-label]="ariaLabel() || (label() || (placeholderKey() | translate))"
+      [attr.aria-expanded]="open() ? 'true' : 'false'"
+      [attr.aria-controls]="listboxId()"
+      [attr.aria-invalid]="hasError() ? 'true' : null"
+      [attr.aria-describedby]="hasError() && errorElementId() ? errorElementId() : null"
+      class="min-h-10 min-w-0 flex-1 border-0 bg-transparent p-1 text-xs text-ink placeholder:text-muted focus:outline-none disabled:cursor-not-allowed sm:min-h-0"
+      (input)="onInput($event)"
+      (focus)="onFocus()"
+      (keydown)="onKeydown($event)"
+    />
+    @if (selected(); as current) {
+      @if (current.inactive && inactiveLabelKey()) {
+        <span
+          class="shrink-0 border border-warning/40 bg-warning/10 px-1 py-0.5 text-[10px] font-mono uppercase tracking-wider text-warning"
+        >{{ inactiveLabelKey() | translate }}</span>
+      }
+      @if (!disabled()) {
+        <button
+          type="button"
+          class="inline-flex min-h-10 min-w-10 items-center justify-center text-muted hover:text-ink sm:min-h-6 sm:min-w-6"
+          [attr.id]="inputId() ? inputId() + '-clear' : null"
+          [attr.aria-label]="'COMMON_REMOVE' | translate"
+          [title]="'COMMON_REMOVE' | translate"
+          (click)="clear($event)"
+        >
+          <app-icon name="x" size="xs" [decorative]="true" />
+        </button>
+      }
+    }
+    <button
+      type="button"
+      class="inline-flex min-h-10 min-w-10 items-center justify-center text-muted hover:text-ink disabled:opacity-50 sm:min-h-6 sm:min-w-6"
+      [attr.id]="inputId() ? inputId() + '-toggle' : null"
+      [disabled]="disabled()"
+      [attr.aria-label]="ariaLabel() || (label() || (placeholderKey() | translate))"
+      [attr.aria-expanded]="open() ? 'true' : 'false'"
+      [title]="ariaLabel() || (label() || (placeholderKey() | translate))"
+      (click)="open() ? closeDropdown() : openDropdown()"
+    >
+      <app-icon name="chevron-down" size="xs" [decorative]="true" [class.rotate-180]="open()" />
+    </button>
+  </div>
+
+  @if (open()) {
+    <div
+      [attr.id]="resolvedPanelId()"
+      class="op-pop absolute z-30 mt-1 w-full min-w-[14rem] overflow-hidden border border-default bg-surface rounded-container shadow-panel"
+      [attr.aria-busy]="loading() ? 'true' : null"
+    >
+      <div class="max-h-64 overflow-y-auto overscroll-contain pb-[env(safe-area-inset-bottom)]">
+        @if (loading()) {
+          <p class="px-2 py-2 text-[11px] text-muted">{{ 'COMMON_LOADING' | translate }}</p>
+        } @else if (loadFailed()) {
+          <p class="px-2 py-2 text-[11px] text-danger" role="alert">{{ errorKey() | translate }}</p>
+        } @else if (options().length === 0) {
+          <p class="px-2 py-2 text-[11px] text-muted">{{ emptyKey() | translate }}</p>
+        } @else {
+          <div
+            [attr.id]="listboxId()"
+            role="listbox"
+            [attr.aria-label]="ariaLabel() || (label() || (placeholderKey() | translate))"
+          >
+            @for (option of options(); track option.id; let i = $index) {
+              <button
+                type="button"
+                role="option"
+                tabindex="-1"
+                [attr.id]="optionId(option)"
+                [attr.aria-selected]="selected()?.id === option.id ? 'true' : 'false'"
+                class="flex min-h-10 w-full items-center gap-2 border-b border-default/60 px-2 py-1.5 text-start last:border-b-0 sm:min-h-0"
+                [class.bg-surface-muted]="activeIndex() === i"
+                (mousedown)="$event.preventDefault()"
+                (mouseenter)="activeIndex.set(i)"
+                (click)="select(option)"
+              >
+                <span class="min-w-0 flex-1">
+                  <span class="block truncate text-xs text-ink">{{ option.name || option.code }}</span>
+                  @if (option.code) {
+                    <span class="block truncate font-mono text-[10px] text-muted">{{ option.code }}</span>
+                  }
+                </span>
+                @if (option.inactive && inactiveLabelKey()) {
+                  <span class="shrink-0 text-[10px] text-warning">{{ inactiveLabelKey() | translate }}</span>
+                }
+                @if (selected()?.id === option.id) {
+                  <app-icon name="check" size="xs" [decorative]="true" class="text-accent" />
+                }
+              </button>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  }
+
+  <p
+    [attr.id]="errorElementId()"
+    [attr.title]="errorText() || null"
+    [attr.aria-hidden]="hasError() ? null : 'true'"
+    [class.hidden]="!reserveErrorSpace() && !hasError()"
+    class="h-[18px] overflow-hidden truncate text-[11px] leading-[18px] text-danger"
+    role="alert"
+  >{{ errorText() }}</p>
+</div>

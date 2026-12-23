@@ -1,0 +1,82 @@
+@if (fields().length) {
+  <section [id]="prefix() + '-form-schema'" class="space-y-2">
+    @for (group of sections(); track group.key) {
+      <div [id]="prefix() + '-form-schema-section-' + group.key" class="space-y-1.5">
+        <app-form-grid [gridId]="prefix() + '-form-schema-grid-' + group.key" columns="2">
+          @for (field of group.fields; track field.key) {
+            <div class="flex min-w-0 flex-col gap-0.5">
+              <div class="flex h-4 min-w-0 items-center gap-1">
+                <label
+                  [id]="fieldLabelId(field)"
+                  [attr.for]="fieldInputId(field)"
+                  class="min-w-0 flex-1 truncate text-[11px] font-medium leading-4 text-ink"
+                  [attr.title]="field.labelKey ? (field.labelKey | translate) : (field.label || field.key)"
+                >
+                  @if (field.labelKey) {
+                    {{ field.labelKey | translate }}
+                  } @else if (field.label) {
+                    {{ field.label }}
+                  } @else {
+                    {{ 'crm.form.field_label' | translate: { field: field.key } }}
+                  }
+                  @if (field.required) {
+                    <span class="text-danger" aria-hidden="true">*</span>
+                  }
+                </label>
+              </div>
+              @switch (field.type) {
+                @case ('textarea') {
+                  <app-sharp-textarea
+                    [inputId]="fieldInputId(field)"
+                    [ariaLabel]="field.labelKey ? (field.labelKey | translate) : (field.label || field.key)"
+                    [rows]="3"
+                    [maxlength]="field.maxLength"
+                    [value]="isTextValue(field)"
+                    [disabled]="disabled()"
+                    [reserveErrorSpace]="false"
+                    (valueChange)="setValue(field.key, $event)"
+                  />
+                }
+                @case ('select') {
+                  <app-sharp-select
+                    [inputId]="fieldInputId(field)"
+                    [options]="field.options"
+                    [value]="isTextValue(field)"
+                    [ariaLabel]="field.labelKey ? (field.labelKey | translate) : (field.label || field.key)"
+                    [disabled]="disabled()"
+                    [reserveErrorSpace]="false"
+                    (valueChange)="setValue(field.key, $event)"
+                  />
+                }
+                @case ('toggle') {
+                  <app-sharp-toggle
+                    [buttonId]="fieldInputId(field)"
+                    [checked]="isBoolValue(field)"
+                    [ariaLabel]="field.labelKey ? (field.labelKey | translate) : (field.label || field.key)"
+                    [title]="field.labelKey ? (field.labelKey | translate) : (field.label || field.key)"
+                    [disabled]="disabled()"
+                    size="sm"
+                    (checkedChange)="setValue(field.key, $event)"
+                  />
+                }
+                @default {
+                  <app-sharp-input
+                    [inputId]="fieldInputId(field)"
+                    [type]="field.type === 'number' ? 'number' : field.type === 'date' ? 'date' : field.type === 'email' ? 'email' : 'text'"
+                    [ariaLabel]="field.labelKey ? (field.labelKey | translate) : (field.label || field.key)"
+                    [placeholder]="field.placeholder"
+                    [maxlength]="field.maxLength"
+                    [value]="isTextValue(field)"
+                    [disabled]="disabled()"
+                    [reserveErrorSpace]="false"
+                    (valueChange)="setValue(field.key, $event)"
+                  />
+                }
+              }
+            </div>
+          }
+        </app-form-grid>
+      </div>
+    }
+  </section>
+}

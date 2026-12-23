@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.vn9melody.openerp.plugin.sdk.api.ApiException;
 import com.vn9melody.openerp.plugin.sdk.api.PagedData;
+import com.vn9melody.openerp.plugin.sdk.event.ModuleEventPublisher;
 import com.vn9melody.openerp.plugins.doctpl.data.PluginDataClient;
 import com.vn9melody.openerp.plugins.doctpl.data.PluginQueryResult;
 import com.vn9melody.openerp.plugin.sdk.runtime.TenantContext;
@@ -60,17 +61,55 @@ public class OutputService {
     @Inject
     BlobStore blobStore;
 
+    @Inject
+    ModuleEventPublisher eventPublisher;
+
     @ConfigProperty(name = "doctpl.verify.hmac-secret", defaultValue = "openerp-doctpl-dev-qr-verify-secret")
     String verifySecret;
 
     public record RenderOutcome(DocumentTemplateDtos.OutputSnapshotDto snapshot, byte[] bytes) {}
 
+    /** Render outcome for in-process callers (adds the QR verify token and applied watermark). */
+    public record ApiRenderOutcome(DocumentTemplateDtos.OutputSnapshotDto snapshot, byte[] bytes,
+                                   String verifyToken, String watermark) {}
+
+    @Transactional
     public RenderOutcome render(DocumentTemplateDtos.RenderDocumentRequest request, boolean previewOnly) {
+        ApiRenderOutcome outcome = doRender(request, previewOnly, null, null, null, null);
+        return new RenderOutcome(outcome.snapshot(), outcome.bytes());
+    }
+
+    /**
+     * In-process render entry point (ADR-S14-002 §3): supports an explicit
+     * template version number, a forced watermark, caller-supplied merge data
+     * and a deterministic snapshot id for idempotency. Runs in the caller's
+     * JTA transaction (or opens one for the REST path).
+     */
+    @Transactional
+    public ApiRenderOutcome renderForApi(DocumentTemplateDtos.RenderDocumentRequest request,
+                                         boolean previewOnly, Integer templateVersionNumber,
+                                         String forcedWatermark, Map<String, Object> mergeData,
+                                         UUID snapshotIdOverride) {
+        return doRender(request, previewOnly, templateVersionNumber, forcedWatermark,
+                mergeData, snapshotIdOverride);
+    }
+
+    private ApiRenderOutcome doRender(DocumentTemplateDtos.RenderDocumentRequest request,
+                                      boolean previewOnly, Integer templateVersionNumber,
+                                      String forcedWatermark, Map<String, Object> mergeData,
+                                      UUID snapshotIdOverride) {
         require(request != null && request.entityType() != null, "entity_type is required");
         require(request.recordId() != null, "record_id is required");
         Map<String, Object> template = resolveTemplate(request);
-        Map<String, Object> version = registry.activeVersion(template, !previewOnly);
+        Map<String, Object> version = templateVersionNumber == null
+                ? registry.activeVersion(template, !previewOnly)
+                : registry.versionByNumber(Rows.uuid(template, "id"), templateVersionNumber);
         String versionStatus = Rows.str(version, "version_status");
+        if (!previewOnly && templateVersionNumber != null
+                && !"PUBLISHED".equalsIgnoreCase(versionStatus)) {
+            throw new ApiException(409, DocumentTemplateErrorCode.TEMPLATE_NOT_PUBLISHED,
+                    "Template version is not published");
+        }
         DocumentOutputFormat format = request.format() == null ? DocumentOutputFormat.PDF : request.format();
         String actionMode = request.actionMode() == null ? "EXPORT" : request.actionMode().toUpperCase(Locale.ROOT);
         if (!previewOnly && !"PUBLISHED".equalsIgnoreCase(versionStatus)
@@ -81,8 +120,12 @@ public class OutputService {
         }
         List<MergeContextService.LoadedSource> sources = mergeContext.loadSources(Rows.uuid(version, "id"));
         JsonNode runtimeParams = request.runtimeParams() == null ? Json.MAPPER.createObjectNode() : request.runtimeParams();
-        MergeContextService.MergeContext merge = mergeContext.buildContext(template, version, sources,
-                request.recordId(), request.branchId(), runtimeParams, true);
+        boolean hasMergeData = mergeData != null && !mergeData.isEmpty();
+        MergeContextService.MergeContext merge = hasMergeData
+                ? mergeContext.buildContext(template, version, List.of(), request.recordId(),
+                        request.branchId(), runtimeParams, true, mergeData)
+                : mergeContext.buildContext(template, version, sources,
+                        request.recordId(), request.branchId(), runtimeParams, true);
 
         int copyNumber = 0;
         if (!previewOnly && "PRINT".equals(actionMode)
@@ -90,7 +133,9 @@ public class OutputService {
             copyNumber = nextCopyNumber(Rows.str(template, "entity_type"), request.recordId(),
                     Rows.str(template, "template_code"));
         }
-        String watermark = watermarkFor(versionStatus, actionMode, copyNumber);
+        String watermark = forcedWatermark != null
+                ? forcedWatermark
+                : watermarkFor(versionStatus, actionMode, copyNumber);
         JsonNode layout = Rows.json(version, "visual_layout");
         String rawHtml = renderer.html(layout, merge.context(), watermark);
         byte[] bytes;
@@ -120,7 +165,7 @@ public class OutputService {
         String extension = format.name().toLowerCase(Locale.ROOT);
         BlobStore.StoredBlob blob = blobStore.store(bytes, extension);
         String fingerprint = fingerprint(merge.context(), Rows.uuid(version, "id"));
-        UUID snapshotId = UUID.randomUUID();
+        UUID snapshotId = snapshotIdOverride == null ? UUID.randomUUID() : snapshotIdOverride;
         String qrToken = Rows.bool(version, "enable_qr_verification", true)
                 ? issueVerifyToken(snapshotId, fingerprint) : null;
         var plan = mergeContext.validate(Rows.uuid(version, "id"), sources, OffsetDateTime.now());
@@ -136,7 +181,7 @@ public class OutputService {
                     Rows.str(template, "template_code"), Rows.integer(version, "version_number", 1),
                     format, "PREVIEW", WatermarkType.valueOf(watermark), copyNumber, false, pageCount,
                     blob.sha256(), null, provenance, OffsetDateTime.now(), null);
-            return new RenderOutcome(dto, bytes);
+            return new ApiRenderOutcome(dto, bytes, null, watermark);
         }
         Map<String, Object> params = new LinkedHashMap<>();
         params.put("id", snapshotId);
@@ -171,6 +216,8 @@ public class OutputService {
         write("doctpl.output.insert", params);
         insertLedger(snapshotId, "PRINT".equals(actionMode)
                 ? (copyNumber == 0 ? "PRINT_ORIGINAL" : "PRINT_COPY") : "PREVIEW_EXPORT", copyNumber);
+        publishOutputIssued(snapshotId, Rows.str(params, "source_doc_code"),
+                Rows.str(params, "source_entity_type"), request.recordId(), format.name());
         BlobStore.SignedDownload signed = blobStore.signedUrl(snapshotId, blob.storageKey(), false);
         DocumentTemplateDtos.OutputSnapshotDto dto = new DocumentTemplateDtos.OutputSnapshotDto(
                 snapshotId, Rows.str(params, "source_doc_code"), Rows.str(params, "source_entity_type"),
@@ -178,7 +225,39 @@ public class OutputService {
                 Rows.integer(version, "version_number", 1), format, actionMode,
                 WatermarkType.valueOf(watermark), copyNumber, copyNumber == 0, pageCount, blob.sha256(),
                 signed.url(), provenance, OffsetDateTime.now(), null);
-        return new RenderOutcome(dto, bytes);
+        return new ApiRenderOutcome(dto, bytes, qrToken, watermark);
+    }
+
+    /** Best-effort outbox publish (same transaction as the snapshot insert). */
+    private void publishOutputIssued(UUID snapshotId, String documentCode, String entityType,
+                                     UUID recordId, String format) {
+        if (eventPublisher == null) {
+            return;
+        }
+        try {
+            Map<String, Object> payload = new LinkedHashMap<>();
+            payload.put("snapshot_id", snapshotId == null ? null : snapshotId.toString());
+            payload.put("document_code", documentCode);
+            payload.put("source_entity_type", entityType);
+            payload.put("source_record_id", recordId == null ? null : recordId.toString());
+            payload.put("format", format);
+            payload.put("issued_at", OffsetDateTime.now().toString());
+            eventPublisher.publish("doctpl.output.issued", "OutputSnapshot",
+                    snapshotId == null ? null : snapshotId.toString(), payload,
+                    "doctpl-output-issued:" + snapshotId);
+        } catch (RuntimeException e) {
+            LOG.warnf("doctpl.output.issued publish skipped snapshot_id=%s reason=%s",
+                    snapshotId, e.getClass().getSimpleName());
+        }
+    }
+
+    /** Returns the raw snapshot row when present (used for idempotent API renders). */
+    public Map<String, Object> findSnapshotRow(UUID snapshotId) {
+        if (snapshotId == null) {
+            return null;
+        }
+        var rows = query("doctpl.output.get", Map.of("id", snapshotId)).rows();
+        return rows.isEmpty() ? null : rows.get(0);
     }
 
     public byte[] previewBytes(UUID templateId, UUID versionId, DocumentTemplateDtos.PreviewRequest request) {

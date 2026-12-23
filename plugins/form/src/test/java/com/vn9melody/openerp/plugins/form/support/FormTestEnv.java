@@ -1,0 +1,197 @@
+package com.vn9melody.openerp.plugins.form.support;
+
+import io.quarkus.test.common.QuarkusTestResourceLifecycleManager;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Stream;
+
+/**
+ * Real PostgreSQL 16 + Redis test harness for TASK-807 form definition
+ * resolution contracts. Dedicated database
+ * {@code openerp_test_s14_807_form} recreated from existing baseline migrations
+ * (<= V12.13.0, excluding parallel TASK-805 CRM migrations) and dedicated
+ * Redis DB index /12.
+ */
+public class FormTestEnv implements QuarkusTestResourceLifecycleManager {
+
+    public static final String TEST_DB = "openerp_test_s14_807_form";
+    public static final String TEST_REDIS_DB_INDEX = "12";
+
+    @Override
+    public Map<String, String> start() {
+        Map<String, String> fileEnv = readDotEnv();
+        String pgHost = envOrDefault("OPENERP_TEST_PG_HOST", fileEnv, "localhost");
+        String pgPort = envOrDefault("OPENERP_TEST_PG_PORT", fileEnv, "5432");
+        String pgUser = envOrDefault("OPENERP_TEST_PG_USER", fileEnv, "openerp");
+        String pgPassword = firstNonBlank(System.getenv("OPENERP_TEST_PG_PASSWORD"),
+                fileEnv.get("OPENERP_DB_PASSWORD"), "openerp_dev_password");
+        String redisHost = envOrDefault("OPENERP_TEST_REDIS_HOST", fileEnv, "localhost");
+        String redisPort = envOrDefault("OPENERP_TEST_REDIS_PORT", fileEnv, "6379");
+        String redisPassword = firstNonBlank(System.getenv("OPENERP_TEST_REDIS_PASSWORD"),
+                fileEnv.get("OPENERP_REDIS_PASSWORD"), "openerp_redis_password");
+        try {
+            recreateAndMigrate(pgHost, pgPort, pgUser, pgPassword);
+        } catch (Exception e) {
+            throw new IllegalStateException("Cannot prepare dedicated test database " + TEST_DB, e);
+        }
+        String jdbcUrl = "jdbc:postgresql://" + pgHost + ":" + pgPort + "/" + TEST_DB;
+
+        Map<String, String> overrides = new LinkedHashMap<>();
+        overrides.put("quarkus.datasource.db-kind", "postgresql");
+        overrides.put("quarkus.datasource.jdbc.url", jdbcUrl);
+        overrides.put("quarkus.datasource.username", pgUser);
+        overrides.put("quarkus.datasource.password", pgPassword);
+        overrides.put("quarkus.datasource.devservices.enabled", "false");
+        overrides.put("quarkus.datasource.\"form-ds\".db-kind", "postgresql");
+        overrides.put("quarkus.datasource.\"form-ds\".jdbc.url", jdbcUrl);
+        overrides.put("quarkus.datasource.\"form-ds\".username", pgUser);
+        overrides.put("quarkus.datasource.\"form-ds\".password", pgPassword);
+        overrides.put("quarkus.index-dependency.plugin-sdk.group-id", "com.vn9melody.openerp.plugins");
+        overrides.put("quarkus.index-dependency.plugin-sdk.artifact-id", "plugin-sdk");
+        overrides.put("quarkus.index-dependency.plugin-persistence-spi.group-id", "com.vn9melody.openerp.plugins");
+        overrides.put("quarkus.index-dependency.plugin-persistence-spi.artifact-id", "plugin-persistence-spi");
+        overrides.put("quarkus.index-dependency.persistence-spi.group-id", "com.vn9melody.openerp.plugins");
+        overrides.put("quarkus.index-dependency.persistence-spi.artifact-id", "plugin-persistence-spi");
+        overrides.put("quarkus.hibernate-orm.\"pu-form\".datasource", "<default>");
+        overrides.put("quarkus.hibernate-orm.\"pu-form\".multitenant", "DATABASE");
+        overrides.put("quarkus.hibernate-orm.\"pu-form\".packages",
+                "com.vn9melody.openerp.plugins.form.entity");
+        overrides.put("quarkus.hibernate-orm.\"pu-form\".database.generation", "none");
+        overrides.put("quarkus.hibernate-orm.\"pu-form\".schema-management.strategy", "none");
+        overrides.put("quarkus.hibernate-orm.\"pu-form\".dialect",
+                "org.hibernate.dialect.PostgreSQLDialect");
+        overrides.put("quarkus.hibernate-orm.\"pu-form\".database.version", "16");
+        overrides.put("quarkus.redis.hosts", "redis://:" + redisPassword + "@" + redisHost + ":"
+                + redisPort + "/" + TEST_REDIS_DB_INDEX);
+        overrides.put("quarkus.redis.devservices.enabled", "false");
+        overrides.put("quarkus.http.test-port", "0");
+        overrides.put("quarkus.log.level", "WARN");
+        return overrides;
+    }
+
+    @Override
+    public void stop() {
+        // no local resources
+    }
+
+    static void recreateAndMigrate(String host, String port, String user, String password)
+            throws Exception {
+        String adminUrl = "jdbc:postgresql://" + host + ":" + port + "/postgres";
+        try (Connection connection = DriverManager.getConnection(adminUrl, user, password);
+             Statement statement = connection.createStatement()) {
+            statement.execute("DROP DATABASE IF EXISTS \"" + TEST_DB + "\" WITH (FORCE)");
+            statement.execute("CREATE DATABASE \"" + TEST_DB + "\" OWNER \"" + user + "\"");
+        }
+        Path migrations = repoRoot().resolve("src/backend/src/main/resources/db/migration");
+        if (!Files.isDirectory(migrations)) {
+            throw new IllegalStateException("Existing migration directory not found: " + migrations);
+        }
+        List<Path> files = new ArrayList<>();
+        try (Stream<Path> stream = Files.list(migrations)) {
+            stream.filter(path -> path.getFileName().toString().matches("V\\d+(\\.\\d+)*__.*\\.sql"))
+                    .filter(path -> compareVersion(versionOf(path), List.of(12, 13, 0)) <= 0)
+                    .forEach(files::add);
+        }
+        files.sort(Comparator.comparing(path -> versionOf(path), FormTestEnv::compareVersion));
+        String url = "jdbc:postgresql://" + host + ":" + port + "/" + TEST_DB;
+        try (Connection connection = DriverManager.getConnection(url, user, password);
+             Statement statement = connection.createStatement()) {
+            connection.setAutoCommit(true);
+            for (Path file : files) {
+                String sql = Files.readString(file, StandardCharsets.UTF_8);
+                try {
+                    statement.execute(sql);
+                } catch (SQLException e) {
+                    throw new IllegalStateException("Migration failed: " + file.getFileName(), e);
+                }
+            }
+        }
+    }
+
+    static List<Integer> versionOf(Path file) {
+        String name = file.getFileName().toString();
+        String raw = name.substring(1, name.indexOf("__"));
+        List<Integer> parts = new ArrayList<>();
+        for (String part : raw.split("\\.")) {
+            parts.add(Integer.parseInt(part));
+        }
+        return parts;
+    }
+
+    static int compareVersion(List<Integer> left, List<Integer> right) {
+        int length = Math.max(left.size(), right.size());
+        for (int i = 0; i < length; i++) {
+            int a = i < left.size() ? left.get(i) : 0;
+            int b = i < right.size() ? right.get(i) : 0;
+            if (a != b) {
+                return Integer.compare(a, b);
+            }
+        }
+        return 0;
+    }
+
+    static Path repoRoot() {
+        Path dir = Path.of("").toAbsolutePath();
+        for (int i = 0; i < 6 && dir != null; i++) {
+            if (Files.isDirectory(dir.resolve("src/backend/src/main/resources/db/migration"))) {
+                return dir;
+            }
+            dir = dir.getParent();
+        }
+        throw new IllegalStateException("Repository root not found from " + Path.of("").toAbsolutePath());
+    }
+
+    static Map<String, String> readDotEnv() {
+        Map<String, String> out = new LinkedHashMap<>();
+        try {
+            Path file = repoRoot().resolve(".env");
+            if (!Files.isRegularFile(file)) {
+                return out;
+            }
+            for (String line : Files.readAllLines(file, StandardCharsets.UTF_8)) {
+                String trimmed = line.trim();
+                if (trimmed.isEmpty() || trimmed.startsWith("#")) {
+                    continue;
+                }
+                int eq = trimmed.indexOf('=');
+                if (eq <= 0) {
+                    continue;
+                }
+                String key = trimmed.substring(0, eq).trim();
+                String value = trimmed.substring(eq + 1).trim();
+                if (value.length() >= 2 && ((value.startsWith("\"") && value.endsWith("\""))
+                        || (value.startsWith("'") && value.endsWith("'")))) {
+                    value = value.substring(1, value.length() - 1);
+                }
+                out.put(key, value);
+            }
+        } catch (IOException | RuntimeException ignored) {
+            // fall back to defaults / environment variables
+        }
+        return out;
+    }
+
+    static String envOrDefault(String key, Map<String, String> fileEnv, String fallback) {
+        return firstNonBlank(System.getenv(key), fileEnv.get(key), fallback);
+    }
+
+    static String firstNonBlank(String... values) {
+        for (String value : values) {
+            if (value != null && !value.isBlank()) {
+                return value;
+            }
+        }
+        return "";
+    }
+}

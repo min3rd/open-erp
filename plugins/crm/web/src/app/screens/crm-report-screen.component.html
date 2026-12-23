@@ -1,0 +1,120 @@
+@if (forbidden()) {
+  <div id="crm-report-root" class="crm-embed flex min-h-0 min-w-0 flex-1 flex-col bg-surface text-ink">
+    <app-page-header
+      hostId="crm-report-header"
+      titleId="crm-report-header-title"
+      titleKey="crm.report.title"
+      infoTooltipKey="crm.report.info"
+      infoTooltipId="crm-report-header-info"
+    />
+    <div
+      id="crm-report-forbidden"
+      role="alert"
+      class="m-2 flex flex-wrap items-center justify-between gap-2 border border-danger/40 bg-danger/10 px-2 py-1.5 text-xs text-danger"
+    >
+      <span class="min-w-0 flex-1">{{ 'crm.error.forbidden_screen' | translate }}</span>
+      <app-sharp-button
+        buttonId="crm-report-forbidden-home"
+        size="sm"
+        shape="sharp"
+        variant="outline"
+        (clicked)="goFirstAllowed()"
+      >{{ 'crm.common.go_home' | translate }}</app-sharp-button>
+    </div>
+  </div>
+} @else {
+  <app-crm-data-view
+    rootId="crm-report-root"
+    headerPrefix="crm-report"
+    entityPrefix="crm-report"
+    titleKey="crm.report.title"
+    infoTooltipKey="crm.report.info"
+    emptyKey="crm.report.empty"
+    [columns]="view().columns"
+    [rows]="visibleRows()"
+    [loading]="loading()"
+    [errorText]="errorText()"
+    [page]="effectivePage()"
+    [size]="size()"
+    [totalItems]="totalItems()"
+    [totalPages]="totalPages()"
+    [sortField]="null"
+    sortDirection="asc"
+    [columnOrder]="columnOrder()"
+    [hiddenColumns]="hiddenColumns()"
+    [filters]="activeFilters()"
+    [filterValues]="filterValues()"
+    [filterOptions]="filterOptions()"
+    [filtersOpen]="filtersOpen()"
+    [tabs]="tabs"
+    [activeTab]="tab()"
+    tabsHostId="crm-report-filter"
+    tabIdPrefix="crm-report-filter"
+    [tableIdOverride]="tableId()"
+    columnIdPrefixOverride="crm-report"
+    loadingIdOverride="crm-report-loading"
+    emptyIdOverride="crm-report-empty"
+    errorIdOverride="crm-report-error"
+    [contextMenuResolver]="contextMenuResolver()"
+    [rowKey]="rowKeyFn"
+    (filterChange)="onFilterChange($event)"
+    (filtersToggle)="onFiltersToggle()"
+    (clearFilters)="onClearFilters()"
+    (sortChange)="onSortChange($event)"
+    (pageChange)="onPageChange($event)"
+    (sizeChange)="onSizeChange($event)"
+    (orderChange)="onOrderChange($event)"
+    (hiddenChange)="onHiddenChange($event)"
+    (columnsReset)="onColumnsReset()"
+    (refreshClick)="onRefreshClick()"
+    (tabChange)="onTabChange($event)"
+    (retry)="onRetry()"
+    (errorReset)="onErrorReset()"
+  >
+    <div view-toggle class="flex shrink-0 flex-wrap items-center gap-1">
+      @if (canExport()) {
+        <app-sharp-button
+          buttonId="crm-report-export-btn"
+          size="sm"
+          shape="sharp"
+          variant="outline"
+          [disabled]="exporting()"
+          [loading]="exporting()"
+          (clicked)="exportReport()"
+        >{{ 'crm.report.btn.export' | translate }}</app-sharp-button>
+      }
+    </div>
+
+    <div above-table class="shrink-0 space-y-1 px-2 pb-1">
+      @if (exportError()) {
+        <p id="crm-report-export-error" role="alert" class="border border-danger/40 bg-danger/10 px-2 py-1 text-[11px] text-danger">{{ exportError() }}</p>
+      }
+      @if (exportResult(); as result) {
+        <div id="crm-report-export-result" class="flex flex-wrap items-center gap-2 border border-success/40 bg-success/10 px-2 py-1 text-[11px] text-success">
+          <span>{{ 'crm.report.export.ready' | translate: { count: result.row_count ?? 0 } }}</span>
+          @if (result.download_url) {
+            <app-sharp-button
+              buttonId="crm-report-export-link"
+              size="sm"
+              shape="sharp"
+              variant="outline"
+              [disabled]="downloadingExport()"
+              [loading]="downloadingExport()"
+              (clicked)="downloadReportExport()"
+            >{{ 'crm.report.export.download' | translate }}</app-sharp-button>
+          }
+        </div>
+      }
+      @if (metrics().length) {
+        <section id="crm-report-metrics" class="flex flex-wrap gap-1.5 border border-default bg-surface-muted p-1.5">
+          @for (metric of metrics(); track metric.key) {
+            <div [id]="'crm-report-metric-' + metric.key" class="flex min-w-[8rem] flex-1 flex-col gap-0.5 border border-default bg-surface px-2 py-1">
+              <span class="text-[10px] uppercase tracking-wider text-muted">{{ metric.labelKey | translate }}</span>
+              <span [id]="'crm-report-metric-' + metric.key + '-value'" class="font-mono text-xs tabular-nums text-ink">{{ metric.value }}</span>
+            </div>
+          }
+        </section>
+      }
+    </div>
+  </app-crm-data-view>
+}

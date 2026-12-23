@@ -31,6 +31,23 @@ class UnifiedSchemaRlsTest {
     private static final String BACKFILL_DB = "openerp_test_s22_w1_backfill";
     private static final UUID SYSTEM_TENANT = UUID.fromString(LegacySchemaMigrator.SYSTEM_TENANT_ID);
 
+    /** Sprint 14 / TASK-805: the 41 crm_* tables created by V12.14.0 (DES-DB-S14-001 §3). */
+    private static final List<String> CRM_TABLES = List.of(
+            "crm_tenant_settings", "crm_lead_assignment_rules", "crm_duplicate_rules",
+            "crm_pipelines", "crm_pipeline_stages", "crm_price_lists", "crm_price_list_items",
+            "crm_sla_policies",
+            "crm_accounts", "crm_leads", "crm_contacts", "crm_account_addresses",
+            "crm_opportunities", "crm_credit_snapshots", "crm_quotations",
+            "crm_quotation_versions", "crm_quotation_lines", "crm_contracts",
+            "crm_sales_orders", "crm_sales_order_lines", "crm_contract_orders",
+            "crm_payment_milestones", "crm_payment_receipts", "crm_payment_allocations",
+            "crm_sales_returns", "crm_sales_return_lines", "crm_receivable_ledger",
+            "crm_return_settlements", "crm_support_tickets", "crm_ticket_sla_events",
+            "crm_csat_responses", "crm_activities", "crm_tasks",
+            "crm_approval_history", "crm_field_diffs", "crm_lineage_edges",
+            "crm_form_snapshots", "crm_workflow_links", "crm_document_links",
+            "crm_email_logs", "crm_processed_events");
+
     private static String url;
 
     @BeforeAll
@@ -231,6 +248,7 @@ class UnifiedSchemaRlsTest {
         for (List<String> values : LegacySchemaMigrator.MODULE_TABLES.values()) {
             tables.addAll(values);
         }
+        tables.addAll(CRM_TABLES);
         tables.add("tenant_modules");
         tables.add("module_outbox_events");
         return new ArrayList<>(tables);
@@ -249,22 +267,24 @@ class UnifiedSchemaRlsTest {
     // -----------------------------------------------------------------
 
     @Test
-    @DisplayName("Flyway V12.0.0..V12.12.0 applies cleanly on an empty real PostgreSQL database")
+    @DisplayName("Flyway V12.0.0..V12.15.0 applies cleanly on an empty real PostgreSQL database")
     void flywayMigratesFromEmptyDatabase() throws SQLException {
         try (Connection connection = owner()) {
             long v12Count = countAs(connection,
                     "SELECT count(*) FROM flyway_schema_history WHERE success = true AND version IN ("
                             + "'12.0.0','12.1.0','12.2.0','12.3.0','12.4.0','12.5.0','12.6.0',"
-                            + "'12.7.0','12.8.0','12.9.0','12.10.0','12.11.0','12.12.0')");
-            Assertions.assertEquals(13L, v12Count, "All 13 V12 migrations must be applied");
+                            + "'12.7.0','12.8.0','12.9.0','12.10.0','12.11.0','12.12.0',"
+                            + "'12.13.0','12.14.0','12.15.0')");
+            Assertions.assertEquals(16L, v12Count, "All 16 V12 migrations must be applied");
 
             List<String> tables = expectedModuleTables();
-            Assertions.assertEquals(110, tables.size(), "108 module tables + tenant_modules + module_outbox_events");
+            Assertions.assertEquals(151, tables.size(),
+                    "149 module tables (108 + 41 crm) + tenant_modules + module_outbox_events");
             Array array = connection.createArrayOf("text", tables.toArray());
             long present = countAs(connection,
                     "SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace "
                             + "WHERE n.nspname = 'public' AND c.relkind = 'r' AND c.relname = ANY (?)", array);
-            Assertions.assertEquals(110L, present, "Every unified module table must exist in public");
+            Assertions.assertEquals(151L, present, "Every unified module table must exist in public");
 
             long rlsGaps = countAs(connection,
                     "SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace "
@@ -272,6 +292,22 @@ class UnifiedSchemaRlsTest {
                             + "AND (NOT c.relrowsecurity OR NOT c.relforcerowsecurity "
                             + "OR NOT EXISTS (SELECT 1 FROM pg_policy p WHERE p.polrelid = c.oid))", array);
             Assertions.assertEquals(0L, rlsGaps, "Every module table must have ENABLE+FORCE RLS and a policy");
+
+            Assertions.assertEquals(41, CRM_TABLES.size(), "V12.14.0 defines 41 CRM tables");
+            long crmPresent = countAs(connection,
+                    "SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace "
+                            + "WHERE n.nspname = 'public' AND c.relkind = 'r' "
+                            + "AND c.relname LIKE 'crm\\_%'");
+            Assertions.assertEquals(41L, crmPresent,
+                    "Public schema must contain exactly 41 crm_* tables (no commission tables)");
+            for (String crmTable : CRM_TABLES) {
+                long crmPolicies = countAs(connection,
+                        "SELECT count(*) FROM pg_policies WHERE schemaname = 'public' "
+                                + "AND tablename = ? AND policyname = ?",
+                        crmTable, "pol_" + crmTable + "_tenant");
+                Assertions.assertEquals(1L, crmPolicies,
+                        crmTable + " must have policy pol_" + crmTable + "_tenant");
+            }
 
             for (String nullable : LegacySchemaMigrator.NULLABLE_TENANT_TABLES) {
                 long policies = countAs(connection,
@@ -908,7 +944,7 @@ class UnifiedSchemaRlsTest {
     }
 
     @Test
-    @DisplayName("V12.12 backfills 10 tenant_modules per tenant from legacy tenant_plugins statuses")
+    @DisplayName("V12.12 + V12.15 backfill 11 tenant_modules per tenant (10 legacy modules + crm), preserving disabled CRM")
     void tenantModulesBackfillFromLegacyLedger() throws SQLException {
         String backfillUrl = PostgresTestSupport.jdbcUrl(BACKFILL_DB);
         PostgresTestSupport.recreateDatabase(BACKFILL_DB);
@@ -932,13 +968,23 @@ class UnifiedSchemaRlsTest {
                 insertLedger(ps, activeTenant, "catalog", "ACTIVE", "tenant_x_catalog");
                 insertLedger(ps, activeTenant, "form", "INACTIVE", "tenant_x_form");
             }
+            // Pre-existing CRM row disabled by platform: V12.15.0 must not overwrite it.
+            try (PreparedStatement ps = connection.prepareStatement(
+                    "INSERT INTO public.tenant_modules "
+                            + "(tenant_id, module_key, status, source, enabled_at, disabled_at) "
+                            + "VALUES (?, 'crm', 'INACTIVE', 'PLATFORM', NULL, now())")) {
+                ps.setObject(1, defaultTenant);
+                ps.executeUpdate();
+            }
         }
         PostgresTestSupport.migrate(BACKFILL_DB, null);
         try (Connection connection = PostgresTestSupport.ownerConnection(BACKFILL_DB)) {
-            Assertions.assertEquals(10L, countAs(connection,
-                    "SELECT count(*) FROM public.tenant_modules WHERE tenant_id = ?", activeTenant));
-            Assertions.assertEquals(10L, countAs(connection,
-                    "SELECT count(*) FROM public.tenant_modules WHERE tenant_id = ?", defaultTenant));
+            Assertions.assertEquals(11L, countAs(connection,
+                    "SELECT count(*) FROM public.tenant_modules WHERE tenant_id = ?", activeTenant),
+                    "10 existing modules + crm");
+            Assertions.assertEquals(11L, countAs(connection,
+                    "SELECT count(*) FROM public.tenant_modules WHERE tenant_id = ?", defaultTenant),
+                    "10 existing modules + preserved crm row");
             Assertions.assertEquals(0L, countAs(connection,
                     "SELECT count(*) FROM public.tenant_modules WHERE tenant_id = ?", SYSTEM_TENANT));
             Assertions.assertEquals("ACTIVE", stringValue(connection,
@@ -950,10 +996,24 @@ class UnifiedSchemaRlsTest {
             Assertions.assertEquals("ACTIVE", stringValue(connection,
                     "SELECT status FROM public.tenant_modules WHERE tenant_id = ? AND module_key = 'inventory'",
                     activeTenant));
+            Assertions.assertEquals("ACTIVE", stringValue(connection,
+                    "SELECT status FROM public.tenant_modules WHERE tenant_id = ? AND module_key = 'crm'",
+                    activeTenant));
+            Assertions.assertEquals(1L, countAs(connection,
+                    "SELECT count(*) FROM public.tenant_modules WHERE tenant_id = ? "
+                            + "AND module_key = 'crm' AND status = 'ACTIVE' AND source = 'DEFAULT' "
+                            + "AND enabled_at IS NOT NULL AND disabled_at IS NULL",
+                    activeTenant), "V12.15.0 must backfill CRM ACTIVE/DEFAULT/enabled_at");
             Assertions.assertEquals(10L, countAs(connection,
                     "SELECT count(*) FROM public.tenant_modules WHERE tenant_id = ? "
-                            + "AND status = 'ACTIVE' AND source = 'DEFAULT' AND enabled_at IS NOT NULL",
+                            + "AND module_key <> 'crm' AND status = 'ACTIVE' "
+                            + "AND source = 'DEFAULT' AND enabled_at IS NOT NULL",
                     defaultTenant));
+            Assertions.assertEquals(1L, countAs(connection,
+                    "SELECT count(*) FROM public.tenant_modules WHERE tenant_id = ? "
+                            + "AND module_key = 'crm' AND status = 'INACTIVE' "
+                            + "AND source = 'PLATFORM' AND disabled_at IS NOT NULL",
+                    defaultTenant), "V12.15.0 must not overwrite a disabled CRM row");
             Assertions.assertEquals(1L, countAs(connection,
                     "SELECT count(*) FROM public.tenant_modules WHERE tenant_id = ? "
                             + "AND module_key = 'form' AND disabled_at IS NOT NULL",

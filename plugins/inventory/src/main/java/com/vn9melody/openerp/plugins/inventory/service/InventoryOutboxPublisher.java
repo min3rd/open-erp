@@ -6,9 +6,17 @@ import com.vn9melody.openerp.plugin.sdk.event.ModuleEventPublisher;
 import com.vn9melody.openerp.plugins.inventory.api.InventoryErrorCode;
 import com.vn9melody.openerp.plugins.inventory.api.InventoryResponseKey;
 import com.vn9melody.openerp.plugins.inventory.api.InventorySupport;
+import com.vn9melody.openerp.plugins.inventory.api.InventoryVoucherStatus;
 import com.vn9melody.openerp.plugins.inventory.entity.InventoryOutbox;
+import com.vn9melody.openerp.plugins.inventory.entity.InventoryVoucher;
+import com.vn9melody.openerp.plugins.inventory.entity.InventoryVoucherLine;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -53,6 +61,114 @@ public class InventoryOutboxPublisher {
             InventoryResponseKey.TENANT_ID.getKey(), tenantId.toString(),
             InventoryResponseKey.WAREHOUSE_ID.getKey(), String.valueOf(warehouseId),
             InventoryResponseKey.SKU_ID.getKey(), String.valueOf(skuId));
+    }
+
+    /**
+     * Sprint 14 / ADR-S14-002 §2.4 — additive payload for
+     * {@code inventory.voucher.posted}. Keeps the legacy keys
+     * {@code tenant_id}/{@code warehouse_id}/{@code sku_id} and adds voucher,
+     * reference, posted_at and line-level fields. {@code source_line_no} stays
+     * null because inventory does not persist the source document line number
+     * (CRM allocates FIFO per SKU).
+     */
+    public static Map<String, Object> voucherPostedPayload(UUID tenantId,
+                                                           InventoryPostingService.PostInput in,
+                                                           InventoryVoucher voucher,
+                                                           List<InventoryVoucherLine> lines) {
+        Map<String, Object> payload = new LinkedHashMap<>();
+        payload.put(InventoryResponseKey.TENANT_ID.getKey(), tenantId.toString());
+        payload.put(InventoryResponseKey.WAREHOUSE_ID.getKey(), String.valueOf(in.warehouseId()));
+        payload.put(InventoryResponseKey.SKU_ID.getKey(), String.valueOf(in.skuId()));
+        payload.put(InventoryResponseKey.VOUCHER_ID.getKey(), String.valueOf(in.voucherId()));
+        payload.put(InventoryResponseKey.VOUCHER_NO.getKey(), voucher == null ? null : voucher.voucherNo);
+        payload.put(InventoryResponseKey.VOUCHER_TYPE.getKey(),
+            voucher != null && voucher.voucherType != null ? voucher.voucherType.name()
+                : (in.voucherType() == null ? null : in.voucherType().name()));
+        payload.put(InventoryResponseKey.VOUCHER_STATUS.getKey(), InventoryVoucherStatus.POSTED.name());
+        payload.put(InventoryResponseKey.REFERENCE_TYPE.getKey(),
+            voucher != null ? voucher.referenceType : in.referenceType());
+        UUID referenceId = voucher != null ? voucher.referenceId : in.referenceId();
+        payload.put(InventoryResponseKey.REFERENCE_ID.getKey(),
+            referenceId == null ? null : referenceId.toString());
+        payload.put(InventoryResponseKey.REFERENCE_CODE.getKey(),
+            voucher != null ? voucher.referenceCode : in.referenceCode());
+        Instant postedAt = in.postingAt() == null ? Instant.now() : in.postingAt();
+        payload.put(InventoryResponseKey.POSTED_AT.getKey(), postedAt.toString());
+        payload.put(InventoryResponseKey.LINES.getKey(), voucherLinePayloads(in, lines));
+        return payload;
+    }
+
+    /**
+     * Sprint 14 / ADR-S14-002 §2.4 — additive payload for
+     * {@code inventory.voucher.reversed}. Keeps the legacy keys and describes the
+     * reversal voucher plus the original voucher reference
+     * ({@code reversal_of_id}).
+     */
+    public static Map<String, Object> voucherReversedPayload(UUID tenantId,
+                                                             InventoryVoucher reversal,
+                                                             InventoryVoucher original,
+                                                             List<InventoryVoucherLine> originalLines,
+                                                             Instant reversedAt) {
+        UUID warehouseId = original != null
+            ? (original.toWarehouseId != null ? original.toWarehouseId : original.fromWarehouseId)
+            : (reversal.fromWarehouseId != null ? reversal.fromWarehouseId : reversal.toWarehouseId);
+        UUID skuId = originalLines == null || originalLines.isEmpty()
+            ? null : originalLines.get(0).skuId;
+        UUID reversalOfId = original != null && original.id != null
+            ? original.id : reversal.reversalOfId;
+        Map<String, Object> payload = new LinkedHashMap<>();
+        payload.put(InventoryResponseKey.TENANT_ID.getKey(), tenantId.toString());
+        payload.put(InventoryResponseKey.WAREHOUSE_ID.getKey(), String.valueOf(warehouseId));
+        payload.put(InventoryResponseKey.SKU_ID.getKey(), String.valueOf(skuId));
+        payload.put(InventoryResponseKey.VOUCHER_ID.getKey(), String.valueOf(reversal.id));
+        payload.put(InventoryResponseKey.VOUCHER_NO.getKey(), reversal.voucherNo);
+        payload.put(InventoryResponseKey.VOUCHER_TYPE.getKey(),
+            reversal.voucherType == null ? null : reversal.voucherType.name());
+        payload.put(InventoryResponseKey.REFERENCE_TYPE.getKey(),
+            original == null ? null : original.referenceType);
+        payload.put(InventoryResponseKey.REFERENCE_ID.getKey(),
+            original == null || original.referenceId == null ? null : original.referenceId.toString());
+        payload.put(InventoryResponseKey.REVERSAL_OF_ID.getKey(),
+            reversalOfId == null ? null : reversalOfId.toString());
+        Instant when = reversedAt == null ? Instant.now() : reversedAt;
+        payload.put(InventoryResponseKey.REVERSED_AT.getKey(), when.toString());
+        return payload;
+    }
+
+    private static List<Map<String, Object>> voucherLinePayloads(
+            InventoryPostingService.PostInput in, List<InventoryVoucherLine> lines) {
+        List<Map<String, Object>> out = new ArrayList<>();
+        if (lines != null && !lines.isEmpty()) {
+            for (InventoryVoucherLine line : lines) {
+                Map<String, Object> item = new LinkedHashMap<>();
+                item.put(InventoryResponseKey.SKU_ID.getKey(),
+                    line.skuId == null ? null : line.skuId.toString());
+                item.put(InventoryResponseKey.UOM_ID.getKey(),
+                    line.uomId == null ? null : line.uomId.toString());
+                BigDecimal baseQty = line.baseQty != null ? line.baseQty : line.qty;
+                item.put(InventoryResponseKey.BASE_QTY_NAME.getKey(),
+                    baseQty == null ? null : baseQty.toPlainString());
+                item.put(InventoryResponseKey.LOT_ID.getKey(),
+                    line.lotId == null ? null : line.lotId.toString());
+                item.put(InventoryResponseKey.SERIAL_IDS.getKey(),
+                    InventorySupport.uuidList(line.serialIds).stream().map(UUID::toString).toList());
+                item.put(InventoryResponseKey.SOURCE_LINE_NO.getKey(), null);
+                out.add(item);
+            }
+            return out;
+        }
+        Map<String, Object> item = new LinkedHashMap<>();
+        item.put(InventoryResponseKey.SKU_ID.getKey(),
+            in == null || in.skuId() == null ? null : in.skuId().toString());
+        item.put(InventoryResponseKey.UOM_ID.getKey(), null);
+        item.put(InventoryResponseKey.BASE_QTY_NAME.getKey(),
+            in == null || in.qtyDelta() == null ? null : in.qtyDelta().abs().toPlainString());
+        item.put(InventoryResponseKey.LOT_ID.getKey(),
+            in == null || in.lotId() == null ? null : in.lotId().toString());
+        item.put(InventoryResponseKey.SERIAL_IDS.getKey(), List.of());
+        item.put(InventoryResponseKey.SOURCE_LINE_NO.getKey(), null);
+        out.add(item);
+        return out;
     }
 
     /** Raised when an outbound integration is unavailable — fail-closed, no silent fallback. */

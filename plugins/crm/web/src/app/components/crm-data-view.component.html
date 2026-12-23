@@ -1,0 +1,403 @@
+<div [id]="rootId()" class="crm-embed flex min-h-0 min-w-0 flex-1 flex-col bg-surface text-ink">
+  <ng-template #filtersToggleButton>
+    <app-sharp-button
+      [buttonId]="filtersToggleId()"
+      size="sm"
+      shape="sharp"
+      variant="outline"
+      [ariaExpanded]="filtersOpen()"
+      [ariaControls]="filtersHostId()"
+      (clicked)="filtersToggle.emit()"
+    >
+      <app-icon name="filter" size="xs" [decorative]="true" class="me-1" />
+      {{ 'crm.common.filters' | translate }}
+      @if (activeFilterCount() > 0) {
+        <span class="ms-1 font-mono text-[10px]">({{ activeFilterCount() }})</span>
+      }
+    </app-sharp-button>
+  </ng-template>
+  @if (showHeader()) {
+  <app-page-header
+    [hostId]="headerId()"
+    [titleId]="titleId()"
+    [titleKey]="titleKey()"
+    [infoTooltipKey]="infoTooltipKey()"
+    [infoTooltipId]="infoTooltipId()"
+  >
+    <div page-header-actions class="flex shrink-0 flex-wrap items-center gap-1">
+      <ng-content select="[view-toggle]"></ng-content>
+      @if (showFilters() && filters().length && shortViewport()) {
+        <ng-container [ngTemplateOutlet]="filtersToggleButton"></ng-container>
+      }
+      @if (showCreate()) {
+        <app-sharp-button
+          [buttonId]="createButtonId()"
+          size="sm"
+          shape="sharp"
+          variant="primary"
+          [title]="createLabelKey() | translate"
+          (clicked)="createClick.emit()"
+        >
+          <app-icon name="plus" size="xs" [decorative]="true" class="me-1" />
+          {{ createLabelKey() | translate }}
+        </app-sharp-button>
+      }
+      <app-table-columns
+        [columns]="columnOptions()"
+        [order]="columnOrder()"
+        [hidden]="hiddenColumns()"
+        [buttonId]="columnsButtonId()"
+        [panelId]="columnsPanelId()"
+        [itemIdPrefix]="columnsItemPrefix()"
+        buttonLabelKey="COMMON_COLUMNS"
+        panelTitleKey="COMMON_COLUMNS"
+        orderLabelKey="crm.common.column_order"
+        (orderChange)="orderChange.emit($event)"
+        (hiddenChange)="hiddenChange.emit($event)"
+      />
+      <app-sharp-button
+        [buttonId]="resetColumnsButtonId()"
+        size="sm"
+        shape="sharp"
+        variant="ghost"
+        [title]="'crm.common.reset_columns' | translate"
+        [ariaLabel]="'crm.common.reset_columns' | translate"
+        (clicked)="columnsReset.emit()"
+      >
+        <app-icon name="rotate-ccw" size="xs" [decorative]="true" />
+        <span class="sr-only">{{ 'crm.common.reset_columns' | translate }}</span>
+      </app-sharp-button>
+      <app-sharp-button
+        [buttonId]="refreshButtonId()"
+        size="sm"
+        shape="sharp"
+        variant="ghost"
+        [title]="'COMMON_REFRESH' | translate"
+        [ariaLabel]="'COMMON_REFRESH' | translate"
+        (clicked)="refreshClick.emit()"
+      >
+        <app-icon name="refresh-cw" size="xs" [decorative]="true" />
+        <span class="sr-only">{{ 'COMMON_REFRESH' | translate }}</span>
+      </app-sharp-button>
+    </div>
+  </app-page-header>
+  } @else {
+    <div class="flex shrink-0 flex-wrap items-center justify-end gap-1 border-b border-default bg-surface px-2 py-1">
+      <ng-content select="[view-toggle]"></ng-content>
+      @if (showFilters() && filters().length && shortViewport()) {
+        <ng-container [ngTemplateOutlet]="filtersToggleButton"></ng-container>
+      }
+      <app-table-columns
+        [columns]="columnOptions()"
+        [order]="columnOrder()"
+        [hidden]="hiddenColumns()"
+        [buttonId]="columnsButtonId()"
+        [panelId]="columnsPanelId()"
+        [itemIdPrefix]="columnsItemPrefix()"
+        buttonLabelKey="COMMON_COLUMNS"
+        panelTitleKey="COMMON_COLUMNS"
+        orderLabelKey="crm.common.column_order"
+        (orderChange)="orderChange.emit($event)"
+        (hiddenChange)="hiddenChange.emit($event)"
+      />
+      <app-sharp-button
+        [buttonId]="resetColumnsButtonId()"
+        size="sm"
+        shape="sharp"
+        variant="ghost"
+        [title]="'crm.common.reset_columns' | translate"
+        [ariaLabel]="'crm.common.reset_columns' | translate"
+        (clicked)="columnsReset.emit()"
+      >
+        <app-icon name="rotate-ccw" size="xs" [decorative]="true" />
+        <span class="sr-only">{{ 'crm.common.reset_columns' | translate }}</span>
+      </app-sharp-button>
+      <app-sharp-button
+        [buttonId]="refreshButtonId()"
+        size="sm"
+        shape="sharp"
+        variant="ghost"
+        [title]="'COMMON_REFRESH' | translate"
+        [ariaLabel]="'COMMON_REFRESH' | translate"
+        (clicked)="refreshClick.emit()"
+      >
+        <app-icon name="refresh-cw" size="xs" [decorative]="true" />
+        <span class="sr-only">{{ 'COMMON_REFRESH' | translate }}</span>
+      </app-sharp-button>
+    </div>
+  }
+
+  @if (toastMessage()) {
+    <div
+      [id]="toastId()"
+      role="status"
+      class="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-success/40 bg-success/10 px-2 py-1 text-[11px] text-success"
+    >
+      <span class="min-w-0 flex-1">{{ toastMessage() }}</span>
+      <span class="flex shrink-0 items-center gap-1">
+        @if (showToastContinue()) {
+          <app-sharp-button
+            [buttonId]="toastContinueId()"
+            size="sm"
+            shape="sharp"
+            variant="outline"
+            (clicked)="toastContinue.emit()"
+          >{{ toastContinueLabelKey() | translate }}</app-sharp-button>
+        }
+        <app-sharp-button
+          [buttonId]="toastCloseId()"
+          size="sm"
+          shape="sharp"
+          variant="ghost"
+          [ariaLabel]="'COMMON_CLOSE' | translate"
+          [title]="'COMMON_CLOSE' | translate"
+          (clicked)="toastClose.emit()"
+        >
+          <app-icon name="x" size="xs" [decorative]="true" />
+        </app-sharp-button>
+      </span>
+    </div>
+  }
+
+  @if (errorText()) {
+    <div
+      [id]="errorId()"
+      role="alert"
+      class="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-danger/40 bg-danger/10 px-2 py-1 text-[11px] text-danger"
+    >
+      <span class="min-w-0 flex-1">{{ errorText() }}</span>
+      <span class="flex shrink-0 items-center gap-1">
+        <app-sharp-button
+          [buttonId]="errorRetryId()"
+          size="sm"
+          shape="sharp"
+          variant="outline"
+          (clicked)="retry.emit()"
+        >{{ 'COMMON_RETRY' | translate }}</app-sharp-button>
+        <app-sharp-button
+          [buttonId]="errorResetId()"
+          size="sm"
+          shape="sharp"
+          variant="ghost"
+          (clicked)="errorReset.emit()"
+        >{{ 'crm.common.reset_filters' | translate }}</app-sharp-button>
+      </span>
+    </div>
+  }
+
+  @if (showFilters() && filters().length) {
+    @if (!shortViewport()) {
+      <div class="crm-dv-filter-bar flex shrink-0 items-center justify-between gap-1 border-b border-default bg-surface px-2 py-0.5 sm:hidden">
+        <ng-container [ngTemplateOutlet]="filtersToggleButton"></ng-container>
+      </div>
+    }
+    <div [id]="filterToolbarId()" class="crm-dv-toolbar block shrink-0">
+      <app-filter-toolbar
+        [hostId]="filtersHostId()"
+        [class.crm-filters-collapsed]="!filtersOpen()"
+      >
+        @for (filter of filters(); track filter.key) {
+          @if (filterVisible(filter)) {
+            <app-filter-field
+              [fieldId]="fieldId(filter)"
+              [labelKey]="filter.labelKey"
+              [labelId]="filterLabelId(filter)"
+              [forId]="controlId(filter)"
+              [ngClass]="filter.span2 ? 'sm:col-span-2' : ''"
+            >
+              @switch (filter.type) {
+                @case ('select') {
+                  <app-sharp-select
+                    [inputId]="controlId(filter)"
+                    [options]="optionsFor(filter)"
+                    [value]="filterValue(filter.key)"
+                    [ariaLabel]="filter.labelKey | translate"
+                    [reserveErrorSpace]="false"
+                    (valueChange)="onSelect(filter.key, $event)"
+                  />
+                }
+                @case ('date') {
+                  <app-date-field
+                    [inputId]="controlId(filter)"
+                    [value]="filterValue(filter.key)"
+                    [ariaLabel]="filter.labelKey | translate"
+                    [reserveErrorSpace]="false"
+                    (valueChange)="onSelect(filter.key, $event)"
+                  />
+                }
+                @case ('toggle') {
+                  <app-sharp-toggle
+                    [buttonId]="controlId(filter)"
+                    [checked]="isChecked(filter.key)"
+                    [ariaLabel]="filter.labelKey | translate"
+                    [title]="filter.labelKey | translate"
+                    size="sm"
+                    (checkedChange)="onToggle(filter.key, $event)"
+                  />
+                }
+                @case ('entity') {
+                  @if (filter.loadOptions) {
+                    <app-entity-picker
+                      [inputId]="controlId(filter)"
+                      [placeholderKey]="filter.placeholderKey || 'COMMON_SEARCH'"
+                      [ariaLabel]="filter.labelKey | translate"
+                      [loader]="filter.loadOptions"
+                      [selected]="entitySelection(filter.key)"
+                      [reserveErrorSpace]="false"
+                      (selectedChange)="onEntity(filter.key, $event)"
+                    />
+                  }
+                }
+                @default {
+                  <app-sharp-input
+                    [inputId]="controlId(filter)"
+                    type="text"
+                    [placeholder]="(filter.placeholderKey ?? filter.labelKey) | translate"
+                    [value]="filterValue(filter.key)"
+                    [reserveErrorSpace]="false"
+                    (valueChange)="onText(filter.key, $event)"
+                  />
+                }
+              }
+            </app-filter-field>
+          }
+        }
+        <app-sharp-button
+          filter-actions
+          [buttonId]="clearFiltersButtonId()"
+          size="sm"
+          shape="sharp"
+          variant="ghost"
+          [disabled]="activeFilterCount() === 0"
+          [title]="'crm.common.clear_filters' | translate"
+          (clicked)="clearFilters.emit()"
+        >
+          <app-icon name="x" size="xs" [decorative]="true" class="me-1" />
+          {{ 'crm.common.clear_filters' | translate }}
+        </app-sharp-button>
+      </app-filter-toolbar>
+    </div>
+  }
+
+  @if (tabs().length) {
+    <div class="shrink-0 overflow-x-auto">
+      <app-tab-strip
+        class="crm-tab-strip"
+        [hostId]="resolvedTabsHostId()"
+        [tabIdPrefix]="resolvedTabPrefix()"
+        [tabs]="tabItems()"
+        [activeId]="activeTab()"
+        (activeChange)="tabChange.emit($event)"
+      />
+    </div>
+  }
+
+  <!-- Only the tbody scrolls; thead sticks and the footer slot stays fixed. -->
+  @if (showTable()) {
+  <ng-content select="[above-table]"></ng-content>
+  <app-table
+    [tableId]="tableId()"
+    [columnIdPrefix]="columnIdPrefix()"
+    [scrollId]="scrollId()"
+    [footerId]="footerId()"
+    [loadingId]="loadingId()"
+    [emptyId]="emptyId()"
+    scrollClass="crm-table-scroll"
+    [columns]="tableColumns()"
+    [rows]="rows()"
+    [loading]="loading()"
+    [emptyKey]="emptyKey()"
+    [contextMenuItems]="contextMenuResolver()"
+    [contextMenuPanelId]="entityPrefix() + '-context-menu'"
+    [sortField]="sortField()"
+    [sortDirection]="sortDirection()"
+    (sortChange)="sortChange.emit($event)"
+  >
+    <ng-template let-row let-index="index">
+      @if (rowKeyValue(row)) {
+        <tr
+          [id]="rowElementId(row)"
+          tabindex="0"
+          class="h-8 cursor-pointer hover:bg-surface-muted"
+          (click)="onRowClick(row)"
+          (keydown.enter)="onRowClick(row)"
+        >
+          @for (column of visibleColumns(); track column.key) {
+            <td
+              [id]="cellId(row, column.key)"
+              class="px-2 py-1 text-xs text-ink whitespace-nowrap overflow-hidden text-ellipsis"
+              [attr.title]="cellText(row, column)"
+              [class.font-mono]="column.mono || column.cellType === 'code'"
+              [class.text-end]="column.align === 'right'"
+              [class.text-center]="column.align === 'center'"
+              [class.tabular-nums]="column.cellType === 'number'"
+            >
+              @if (isBadgeColumn(column)) {
+                <app-badge
+                  [badgeId]="badgeId(row, column.key)"
+                  class="inline-flex whitespace-nowrap"
+                  [variant]="badgeVariant(row, column)"
+                >{{ cellText(row, column) }}</app-badge>
+              } @else if (isReferrerColumn(column)) {
+                <span class="inline-flex min-w-0 items-center gap-1">
+                  <span class="truncate">{{ cellText(row, column) }}</span>
+                  @if (referrerInactive(row)) {
+                    <app-badge
+                      [badgeId]="referrerInactiveId(row)"
+                      variant="warning"
+                      shape="sharp"
+                    >{{ 'crm.referrer.inactive' | translate }}</app-badge>
+                  }
+                </span>
+              } @else {
+                {{ cellText(row, column) }}
+              }
+            </td>
+          }
+          <td [id]="cellId(row, 'actions')" class="px-1 py-0.5 text-end whitespace-nowrap">
+            <span class="inline-flex items-center justify-end gap-0.5">
+              @if (primaryActionLabelKey()) {
+                <app-sharp-button
+                  [buttonId]="rowViewButtonId(row)"
+                  size="sm"
+                  shape="sharp"
+                  variant="outline"
+                  [title]="primaryActionLabelKey() | translate"
+                  [ariaLabel]="primaryActionLabelKey() | translate"
+                  (clicked)="onRowPrimary($event, row)"
+                >{{ primaryActionLabelKey() | translate }}</app-sharp-button>
+              }
+              <app-sharp-button
+                [buttonId]="rowActionsButtonId(row)"
+                size="sm"
+                shape="sharp"
+                variant="ghost"
+                [title]="'COMMON_CONTEXT_MENU' | translate"
+                [ariaLabel]="'COMMON_CONTEXT_MENU' | translate"
+                (clicked)="openRowMenu($event, row, index)"
+              >
+                <app-icon name="more-vertical" size="xs" [decorative]="true" />
+              </app-sharp-button>
+            </span>
+          </td>
+        </tr>
+      }
+    </ng-template>
+    <div table-footer class="crm-dv-footer w-full min-w-0">
+      <app-pagination
+        [paginationId]="paginationId()"
+        [totalId]="totalId()"
+        [page]="page()"
+        [size]="size()"
+        [totalItems]="totalItems()"
+        [totalPages]="totalPages()"
+        [pageSizeOptions]="[20, 50, 100, 200]"
+        [showTotal]="true"
+        (pageChange)="pageChange.emit($event)"
+        (pageSizeChange)="sizeChange.emit($event)"
+      />
+    </div>
+  </app-table>
+  }
+  <ng-content select="[board]"></ng-content>
+</div>

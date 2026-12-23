@@ -1,0 +1,345 @@
+@if (forbidden()) {
+  <div
+    [id]="rootId()"
+    class="crm-embed flex min-h-0 min-w-0 flex-1 flex-col bg-surface text-ink"
+  >
+    <app-page-header
+      [hostId]="headerPrefix() + '-header'"
+      [titleId]="headerPrefix() + '-header-title'"
+      [titleKey]="titleKey()"
+      [infoTooltipKey]="infoTooltipKey()"
+      [infoTooltipId]="headerPrefix() + '-header-info'"
+    />
+    <div
+      [id]="entityPrefix() + '-list-forbidden'"
+      role="alert"
+      class="m-2 flex flex-wrap items-center justify-between gap-2 border border-danger/40 bg-danger/10 px-2 py-1.5 text-xs text-danger"
+    >
+      <span class="min-w-0 flex-1">{{ 'crm.error.forbidden_screen' | translate }}</span>
+      <app-sharp-button
+        [buttonId]="entityPrefix() + '-list-forbidden-home'"
+        size="sm"
+        shape="sharp"
+        variant="outline"
+        (clicked)="goFirstAllowed()"
+      >{{ 'crm.common.go_home' | translate }}</app-sharp-button>
+    </div>
+  </div>
+} @else {
+  <app-crm-data-view
+    [rootId]="rootId()"
+    [headerPrefix]="headerPrefix()"
+    [entityPrefix]="entityPrefix()"
+    [titleKey]="titleKey()"
+    [infoTooltipKey]="infoTooltipKey()"
+    [createLabelKey]="createLabelKey()"
+    [showCreate]="canCreate()"
+    [emptyKey]="emptyKey()"
+    [columns]="visibleColumnDefs()"
+    [rows]="rows()"
+    [loading]="loading()"
+    [errorText]="errorText()"
+    [page]="page()"
+    [size]="size()"
+    [totalItems]="totalItems()"
+    [totalPages]="totalPages()"
+    [sortField]="sortField()"
+    [sortDirection]="sortDirection()"
+    [columnOrder]="columnOrder()"
+    [hiddenColumns]="hiddenColumns()"
+    [filters]="activeFilters()"
+    [filterValues]="filterValues()"
+    [filterOptions]="filterOptions()"
+    [filtersOpen]="filtersOpen()"
+    [showTable]="viewMode() !== 'kanban'"
+    [tabs]="config().tabs"
+    [activeTab]="screenKey() === 'activities' ? tab() : ''"
+    [tabsHostId]="screenKey() === 'activities' ? 'crm-activity-filter' : ''"
+    [tabIdPrefix]="screenKey() === 'activities' ? 'crm-activity-filter' : ''"
+    [contextMenuResolver]="contextMenuResolver()"
+    [rowKey]="rowKeyFn"
+    [primaryActionLabelKey]="primaryActionLabelKey()"
+    [toastMessage]="toastMessage()"
+    [showToastContinue]="showToastContinue()"
+    toastContinueLabelKey="crm.common.continue_create"
+    (filterChange)="onFilterChange($event)"
+    (filtersToggle)="onFiltersToggle()"
+    (clearFilters)="onClearFilters()"
+    (sortChange)="onSortChange($event)"
+    (pageChange)="onPageChange($event)"
+    (sizeChange)="onSizeChange($event)"
+    (orderChange)="onOrderChange($event)"
+    (hiddenChange)="onHiddenChange($event)"
+    (columnsReset)="onColumnsReset()"
+    (createClick)="onCreateClick()"
+    (refreshClick)="onRefreshClick()"
+    (rowClick)="onRowClick($event)"
+    (rowPrimary)="onRowPrimary($event)"
+    (tabChange)="onTabChange($event)"
+    (toastContinue)="onToastContinue()"
+    (toastClose)="onToastClose()"
+    (retry)="onRetry()"
+    (errorReset)="onErrorReset()"
+  >
+    @if (screenKey() === 'opportunities') {
+      <div
+        view-toggle
+        id="crm-opportunity-view-toggle"
+        role="group"
+        [attr.aria-label]="'crm.opportunity.view.toggle' | translate"
+        class="flex items-center gap-0.5"
+      >
+        <app-sharp-button
+          buttonId="crm-opportunity-view-toggle-table"
+          size="sm"
+          shape="sharp"
+          [variant]="viewMode() === 'table' ? 'primary' : 'outline'"
+          [title]="'crm.opportunity.view.table' | translate"
+          [ariaLabel]="'crm.opportunity.view.table' | translate"
+          (clicked)="setViewMode('table')"
+        >
+          <app-icon name="table" size="xs" [decorative]="true" class="me-1" />
+          {{ 'crm.opportunity.view.table' | translate }}
+        </app-sharp-button>
+        <app-sharp-button
+          buttonId="crm-opportunity-view-toggle-kanban"
+          size="sm"
+          shape="sharp"
+          [variant]="viewMode() === 'kanban' ? 'primary' : 'outline'"
+          [title]="'crm.opportunity.view.kanban' | translate"
+          [ariaLabel]="'crm.opportunity.view.kanban' | translate"
+          (clicked)="setViewMode('kanban')"
+        >
+          <app-icon name="columns" size="xs" [decorative]="true" class="me-1" />
+          {{ 'crm.opportunity.view.kanban' | translate }}
+        </app-sharp-button>
+      </div>
+    }
+
+    <div
+      board
+      class="flex min-h-0 min-w-0 flex-1 flex-col"
+      [class.hidden]="viewMode() !== 'kanban'"
+    >
+      <div
+        id="crm-opportunity-board"
+        class="flex min-h-0 min-w-0 flex-1 gap-1.5 overflow-x-auto overflow-y-hidden p-2"
+        [attr.aria-busy]="boardLoading() ? 'true' : null"
+      >
+        @if (boardLoading() && boardStages().length === 0) {
+          @for (slot of [1, 2, 3]; track slot) {
+            <div
+              class="flex w-64 shrink-0 flex-col gap-1 border border-default bg-surface-muted p-1.5"
+              aria-hidden="true"
+            >
+              <app-skeleton variant="line" height="0.75rem" />
+              <app-skeleton variant="block" height="3.5rem" />
+              <app-skeleton variant="block" height="3.5rem" />
+            </div>
+          }
+        } @else if (boardError()) {
+          <div
+            id="crm-opportunity-board-error"
+            role="alert"
+            class="flex w-full flex-wrap items-center justify-between gap-2 self-start border border-danger/40 bg-danger/10 px-2 py-1.5 text-xs text-danger"
+          >
+            <span class="min-w-0 flex-1">{{ boardError() }}</span>
+            <app-sharp-button
+              buttonId="crm-opportunity-board-error-retry"
+              size="sm"
+              shape="sharp"
+              variant="outline"
+              (clicked)="onRetry()"
+            >{{ 'COMMON_RETRY' | translate }}</app-sharp-button>
+          </div>
+        } @else if (boardStages().length === 0) {
+          <div
+            id="crm-opportunity-board-empty"
+            class="flex min-h-0 flex-1 items-center justify-center px-2 py-6 text-xs text-muted"
+          >
+            {{ 'crm.opportunity.board.no_pipeline' | translate }}
+          </div>
+        } @else {
+          @for (stage of boardStages(); track stage.id) {
+            <section
+              [id]="'crm-opportunity-board-col-' + stage.id"
+              class="flex min-h-0 w-64 shrink-0 flex-col border border-default bg-surface-muted"
+              (dragover)="onBoardDragOver($event)"
+              (drop)="onBoardDrop($event, stage.id)"
+            >
+              <header class="flex shrink-0 items-center justify-between gap-1 border-b border-default px-2 py-1">
+                <h2
+                  class="min-w-0 truncate text-[11px] font-semibold uppercase tracking-wider text-muted"
+                  [title]="stage.name"
+                >{{ stage.name }}</h2>
+                <span
+                  [id]="'crm-opportunity-board-col-' + stage.id + '-count'"
+                  class="shrink-0 font-mono text-[10px] text-muted"
+                >{{ stage.totalItems }}</span>
+              </header>
+              <div class="min-h-0 flex-1 space-y-1 overflow-y-auto p-1">
+                @if (stage.items.length === 0) {
+                  <p
+                    [id]="'crm-opportunity-board-col-' + stage.id + '-empty'"
+                    class="px-1 py-2 text-[11px] text-muted"
+                  >{{ 'crm.opportunity.board.col.empty' | translate }}</p>
+                } @else {
+                  @for (opportunity of stage.items; track opportunity.id) {
+                    <article
+                      [id]="'crm-opportunity-board-card-' + opportunity.id"
+                      draggable="true"
+                      tabindex="0"
+                      class="cursor-grab border border-default bg-surface p-1.5 text-xs"
+                      (dragstart)="onBoardDragStart($event, opportunity)"
+                      (dragend)="onBoardDragEnd()"
+                      (click)="openBoardCard(opportunity)"
+                      (keydown.enter)="openBoardCard(opportunity)"
+                      (contextmenu)="onBoardCardMenu($event, opportunity)"
+                    >
+                      <div class="flex items-start justify-between gap-1">
+                        <span class="min-w-0 flex-1 truncate font-medium text-ink" [title]="opportunity.name">
+                          {{ opportunity.name }}
+                        </span>
+                        <app-sharp-button
+                          [buttonId]="'crm-opportunity-board-card-' + opportunity.id + '-menu'"
+                          size="sm"
+                          shape="sharp"
+                          variant="ghost"
+                          [title]="'COMMON_CONTEXT_MENU' | translate"
+                          [ariaLabel]="'COMMON_CONTEXT_MENU' | translate"
+                          (clicked)="onBoardCardMenu($event, opportunity)"
+                        >
+                          <app-icon name="more-vertical" size="xs" [decorative]="true" />
+                        </app-sharp-button>
+                      </div>
+                      @if (opportunity.account_display) {
+                        <p class="truncate text-[11px] text-muted">{{ opportunity.account_display }}</p>
+                      }
+                      <div class="mt-1 flex items-center justify-between gap-1 font-mono text-[10px] text-muted">
+                        <span>{{ boardAmount(opportunity.expected_amount) }}</span>
+                        <span>{{ boardDate(opportunity.expected_close_date) }}</span>
+                      </div>
+                      @if (opportunity.owner_display) {
+                        <p class="mt-0.5 truncate text-[10px] text-muted">{{ opportunity.owner_display }}</p>
+                      }
+                    </article>
+                  }
+                  @if (stage.hasMore) {
+                    <p
+                      [id]="'crm-opportunity-board-col-' + stage.id + '-more'"
+                      class="px-1 py-1 text-[10px] text-muted"
+                    >{{ 'crm.opportunity.board.has_more' | translate: { count: stage.totalItems - stage.items.length } }}</p>
+                  }
+                }
+              </div>
+            </section>
+          }
+        }
+      </div>
+    </div>
+  </app-crm-data-view>
+
+  @switch (drawer()) {
+    @case ('lead') {
+      <app-crm-lead-drawer
+        [leadId]="drawerId()"
+        [step]="drawerStep()"
+        [employees]="workingContext.employees()"
+        [branches]="workingContext.branches()"
+        [canManage]="canManageLeadDrawer()"
+        [canConvert]="permissions.has('crm:lead:convert')"
+        [canAssign]="permissions.has('crm:lead:assign')"
+        [defaultBranchId]="defaultBranchId()"
+        (closed)="onDrawerClosed()"
+        (saved)="onSaved($event)"
+        (convertRequested)="onConvertRequested($event)"
+        (stepChange)="onDrawerStepChange($event)"
+      />
+    }
+    @case ('lead-convert') {
+      <app-crm-lead-convert-drawer
+        [leadId]="drawerId()"
+        [employees]="workingContext.employees()"
+        [pipelines]="workingContext.pipelines()"
+        [defaultPipelineId]="defaultPipelineId()"
+        [canConvert]="permissions.has('crm:lead:convert')"
+        (closed)="onDrawerClosed()"
+        (saved)="onSaved($event)"
+      />
+    }
+    @case ('account') {
+      <app-crm-customer-drawer
+        [accountId]="drawerId()"
+        [employees]="workingContext.employees()"
+        [branches]="workingContext.branches()"
+        [canManage]="permissions.has('crm:account:manage')"
+        [canManageCredit]="permissions.has('crm:credit-limit:manage')"
+        [defaultBranchId]="defaultBranchId()"
+        (closed)="onDrawerClosed()"
+        (saved)="onSaved($event)"
+      />
+    }
+    @case ('opportunity') {
+      <app-crm-opportunity-drawer
+        [opportunityId]="drawerId()"
+        [step]="drawerStep()"
+        [targetStageId]="targetStageId()"
+        [employees]="workingContext.employees()"
+        [branches]="workingContext.branches()"
+        [pipelines]="workingContext.pipelines()"
+        [canManage]="permissions.has('crm:opportunity:manage')"
+        [canMoveStage]="permissions.has('crm:opportunity:stage-move')"
+        [defaultBranchId]="defaultBranchId()"
+        [defaultPipelineId]="defaultPipelineId()"
+        [initialAccountId]="initialAccountId()"
+        (closed)="onDrawerClosed()"
+        (saved)="onSaved($event)"
+        (stepChange)="onDrawerStepChange($event)"
+      />
+    }
+    @case ('quotation') {
+      <app-crm-quotation-drawer
+        [quotationId]="drawerId()"
+        [tab]="drawerTab() || 'lines'"
+        [step]="drawerStep()"
+        [employees]="workingContext.employees()"
+        [canManage]="permissions.has('crm:quotation:manage')"
+        [canRevise]="permissions.has('crm:quotation:revise')"
+        [canApprove]="permissions.has('crm:quotation:approve')"
+        [defaultBranchId]="defaultBranchId()"
+        [defaultPriceListId]="defaultPriceListId()"
+        [initialAccountId]="initialAccountId()"
+        (closed)="onDrawerClosed()"
+        (saved)="onSaved($event)"
+        (tabChange)="onDrawerTabChange($event)"
+        (stepChange)="onDrawerStepChange($event)"
+      />
+    }
+    @case ('activity') {
+      <app-crm-activity-drawer
+        kind="activity"
+        [recordId]="drawerId()"
+        [step]="drawerStep()"
+        [employees]="workingContext.employees()"
+        [canManage]="permissions.has('crm:activity:manage')"
+        [initialRecord]="activityRecord()"
+        [recordSearched]="!loading() && contextReady()"
+        (closed)="onDrawerClosed()"
+        (saved)="onSaved($event)"
+      />
+    }
+    @case ('task') {
+      <app-crm-activity-drawer
+        kind="task"
+        [recordId]="drawerId()"
+        [step]="drawerStep()"
+        [employees]="workingContext.employees()"
+        [canManage]="permissions.has('crm:task:manage')"
+        [initialRecord]="taskRecord()"
+        [recordSearched]="!loading() && contextReady()"
+        (closed)="onDrawerClosed()"
+        (saved)="onSaved($event)"
+      />
+    }
+  }
+}

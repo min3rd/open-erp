@@ -1,0 +1,165 @@
+@if (forbidden()) {
+  <div id="crm-receivable-list-root" class="crm-embed flex min-h-0 min-w-0 flex-1 flex-col bg-surface text-ink">
+    <app-page-header
+      hostId="crm-receivable-header"
+      titleId="crm-receivable-header-title"
+      titleKey="crm.receivable.list.title"
+      infoTooltipKey="crm.receivable.list.info"
+      infoTooltipId="crm-receivable-header-info"
+    />
+    <div
+      id="crm-receivable-list-forbidden"
+      role="alert"
+      class="m-2 flex flex-wrap items-center justify-between gap-2 border border-danger/40 bg-danger/10 px-2 py-1.5 text-xs text-danger"
+    >
+      <span class="min-w-0 flex-1">{{ 'crm.error.forbidden_screen' | translate }}</span>
+      <app-sharp-button
+        buttonId="crm-receivable-list-forbidden-home"
+        size="sm"
+        shape="sharp"
+        variant="outline"
+        (clicked)="goFirstAllowed()"
+      >{{ 'crm.common.go_home' | translate }}</app-sharp-button>
+    </div>
+  </div>
+} @else {
+  <app-crm-data-view
+    rootId="crm-receivable-list-root"
+    headerPrefix="crm-receivable"
+    entityPrefix="crm-receivable"
+    titleKey="crm.receivable.list.title"
+    infoTooltipKey="crm.receivable.list.info"
+    [emptyKey]="emptyKey()"
+    [columns]="activeColumns()"
+    [rows]="rows()"
+    [loading]="loading()"
+    [errorText]="errorText()"
+    [page]="page()"
+    [size]="size()"
+    [totalItems]="totalItems()"
+    [totalPages]="totalPages()"
+    [sortField]="sortField()"
+    [sortDirection]="sortDirection()"
+    [columnOrder]="columnOrder()"
+    [hiddenColumns]="hiddenColumns()"
+    [filters]="activeFilters()"
+    [filterValues]="filterValues()"
+    [filterOptions]="filterOptions()"
+    [filtersOpen]="filtersOpen()"
+    [tabs]="tabs"
+    [activeTab]="tab()"
+    tabsHostId="crm-receivable-filter"
+    tabIdPrefix="crm-receivable-filter"
+    [tableIdOverride]="tableId()"
+    [columnIdPrefixOverride]="columnIdPrefix()"
+    [contextMenuResolver]="contextMenuResolver()"
+    [rowKey]="rowKeyFn()"
+    [toastMessage]="toastMessage()"
+    [showToastContinue]="showToastContinue()"
+    toastContinueLabelKey="crm.common.continue_create"
+    (filterChange)="onFilterChange($event)"
+    (filtersToggle)="onFiltersToggle()"
+    (clearFilters)="onClearFilters()"
+    (sortChange)="onSortChange($event)"
+    (pageChange)="onPageChange($event)"
+    (sizeChange)="onSizeChange($event)"
+    (orderChange)="onOrderChange($event)"
+    (hiddenChange)="onHiddenChange($event)"
+    (columnsReset)="onColumnsReset()"
+    (refreshClick)="onRefreshClick()"
+    (rowClick)="onRowClick($event)"
+    (rowPrimary)="onRowPrimary($event)"
+    (tabChange)="onTabChange($event)"
+    (toastContinue)="onToastContinue()"
+    (toastClose)="onToastClose()"
+    (retry)="onRetry()"
+    (errorReset)="onErrorReset()"
+  >
+    <div view-toggle class="flex shrink-0 flex-wrap items-center gap-1">
+      @if (tab() === 'aging' && canExport()) {
+        <app-sharp-button
+          buttonId="crm-receivable-export-btn"
+          size="sm"
+          shape="sharp"
+          variant="outline"
+          [disabled]="exporting()"
+          [loading]="exporting()"
+          (clicked)="exportAging()"
+        >{{ 'crm.receivable.btn.export' | translate }}</app-sharp-button>
+      }
+      @if (canRecord()) {
+        <app-sharp-button
+          buttonId="crm-receivable-header-btn-record"
+          size="sm"
+          shape="sharp"
+          variant="primary"
+          (clicked)="openRecordReceipt()"
+        >{{ 'crm.receivable.btn.record_receipt' | translate }}</app-sharp-button>
+      }
+    </div>
+
+    <div above-table class="shrink-0 space-y-1 px-2 pb-1">
+      @if (tab() === 'aging') {
+        @if (exportError()) {
+          <p id="crm-receivable-export-error" role="alert" class="border border-danger/40 bg-danger/10 px-2 py-1 text-[11px] text-danger">{{ exportError() }}</p>
+        }
+        @if (exportResult(); as result) {
+          <div id="crm-receivable-export-result" class="flex flex-wrap items-center gap-2 border border-success/40 bg-success/10 px-2 py-1 text-[11px] text-success">
+            <span>{{ 'crm.receivable.export.ready' | translate: { count: result.row_count ?? 0 } }}</span>
+            @if (result.download_url) {
+              <app-sharp-button
+                buttonId="crm-receivable-export-link"
+                size="sm"
+                shape="sharp"
+                variant="outline"
+                [disabled]="downloadingExport()"
+                [loading]="downloadingExport()"
+                (clicked)="downloadAgingExport()"
+              >{{ 'crm.receivable.export.download' | translate }}</app-sharp-button>
+            }
+          </div>
+        }
+        <section id="crm-receivable-aging-summary" class="flex flex-wrap gap-1.5 border border-default bg-surface-muted p-1.5">
+          @if (summaryLoading() && !summary()) {
+            <span id="crm-receivable-aging-loading" class="text-[11px] text-muted">{{ 'COMMON_LOADING' | translate }}</span>
+          } @else if (summaryError()) {
+            <span id="crm-receivable-aging-error" role="alert" class="text-[11px] text-danger">{{ summaryError() }}</span>
+          } @else {
+            @for (card of bucketCards(); track card.bucket) {
+              <div
+                [id]="'crm-receivable-aging-bucket-' + card.key"
+                class="flex min-w-[7.5rem] flex-1 flex-col gap-0.5 border border-default bg-surface px-2 py-1"
+              >
+                <span class="text-[10px] uppercase tracking-wider text-muted">{{ bucketLabel(card.bucket) }}</span>
+                <span [id]="'crm-receivable-aging-bucket-' + card.key + '-amount'" class="font-mono text-xs tabular-nums text-ink">{{ moneyText(card.amount) }}</span>
+                <span [id]="'crm-receivable-aging-bucket-' + card.key + '-count'" class="text-[10px] text-muted">{{ 'crm.receivable.aging.customer_count' | translate: { count: countText(card.count) } }}</span>
+              </div>
+            }
+            <div class="flex min-w-[10rem] flex-col gap-0.5 border border-default bg-surface px-2 py-1">
+              <span class="text-[10px] uppercase tracking-wider text-muted">{{ 'crm.receivable.aging.total_outstanding' | translate }}</span>
+              <span id="crm-receivable-aging-total-outstanding" class="font-mono text-xs tabular-nums text-ink">{{ moneyText(summary()?.total_outstanding) }}</span>
+              <span class="text-[10px] text-muted">
+                {{ 'crm.receivable.aging.total_overdue' | translate }}:
+                <span id="crm-receivable-aging-total-overdue" class="font-mono tabular-nums">{{ moneyText(summary()?.total_overdue) }}</span>
+                ·
+                {{ 'crm.receivable.aging.total_customers' | translate }}:
+                <span id="crm-receivable-aging-total-customers" class="font-mono tabular-nums">{{ countText(summary()?.total_customers) }}</span>
+              </span>
+            </div>
+          }
+        </section>
+      }
+    </div>
+  </app-crm-data-view>
+
+  @if (drawer() === 'receipt') {
+    <app-crm-receipt-drawer
+      [receiptId]="drawerId()"
+      [initialAccountId]="initialAccountId()"
+      [canRecord]="canRecord()"
+      [canReverse]="permissions.has('crm:payment:reverse')"
+      (closed)="onDrawerClosed()"
+      (saved)="onSaved($event)"
+    />
+  }
+}

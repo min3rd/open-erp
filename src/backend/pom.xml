@@ -119,6 +119,13 @@
             <version>1.0.0</version>
             <classifier>lib</classifier>
         </dependency>
+        <!-- Sprint 14 / ADR-S14-001 1.1 (TASK-804): CRM module #11 in-process. -->
+        <dependency>
+            <groupId>com.vn9melody.openerp.plugins</groupId>
+            <artifactId>plugin-crm</artifactId>
+            <version>1.0.0</version>
+            <classifier>lib</classifier>
+        </dependency>
         <!-- Quarkus REST (RESTEasy Reactive) & JSON Jackson -->
         <dependency>
             <groupId>io.quarkus</groupId>

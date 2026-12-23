@@ -181,6 +181,20 @@ public class TemplateRegistryService {
         return version;
     }
 
+    /** Loads one explicit template version by its 1-based version number. */
+    public Map<String, Object> versionByNumber(UUID templateId, int versionNumber) {
+        if (templateId == null) {
+            throw new ApiException(404, DocumentTemplateErrorCode.TEMPLATE_NOT_FOUND, "Template was not found");
+        }
+        List<Map<String, Object>> versions = query("doctpl.version.list",
+                Map.of("template_id", templateId, "size", 200)).rows();
+        return versions.stream()
+                .filter(row -> Rows.integer(row, "version_number", 0) == versionNumber)
+                .findFirst()
+                .orElseThrow(() -> new ApiException(404, DocumentTemplateErrorCode.VERSION_NOT_FOUND,
+                        "Template version was not found"));
+    }
+
     // ----------------------------------------------------------------- writes
 
     public DocumentTemplateDtos.TemplateDetailDto create(DocumentTemplateDtos.CreateTemplateRequest request) {

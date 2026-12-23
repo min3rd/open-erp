@@ -1,0 +1,418 @@
+<app-drawer
+  [isOpen]="true"
+  panelId="crm-rma-drawer-panel"
+  closeButtonId="crm-rma-drawer-close"
+  [title]="titleKey() | translate"
+  width="w-screen max-w-3xl"
+  [zIndex]="55"
+  (close)="closed.emit()"
+>
+  @if (loading()) {
+    <div id="crm-rma-drawer-loading" class="space-y-2 p-2" aria-busy="true">
+      @for (slot of [1, 2, 3]; track slot) {
+        <app-skeleton variant="line" height="2rem" />
+      }
+    </div>
+  } @else if (loadErrorText()) {
+    <div id="crm-rma-drawer-load-error" role="alert" class="flex flex-wrap items-center justify-between gap-2 border border-danger/40 bg-danger/10 px-2 py-1.5 text-xs text-danger">
+      <span class="min-w-0 flex-1">{{ loadErrorText() }}</span>
+      <app-sharp-button buttonId="crm-rma-drawer-load-retry" size="sm" shape="sharp" variant="outline" (clicked)="retryLoad()">{{ 'COMMON_RETRY' | translate }}</app-sharp-button>
+    </div>
+  } @else {
+    <div id="crm-rma-drawer-form" class="space-y-2 p-2">
+      @if (isEdit()) {
+        <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-muted">
+          @if (loaded()?.rma_no) {
+            <span id="crm-rma-drawer-no" class="font-mono text-ink">{{ loaded()!.rma_no }}</span>
+          }
+          <app-badge badgeId="crm-rma-drawer-status" [variant]="statusVariant()" shape="sharp">{{ statusLabel(status()) }}</app-badge>
+          <span id="crm-rma-drawer-method-label">{{ methodLabel(loaded()?.method) }}</span>
+        </div>
+        <div class="border-b border-default pb-1.5">
+          <app-tab-strip
+            hostId="crm-rma-filter"
+            tabIdPrefix="crm-rma-filter"
+            [tabs]="tabs()"
+            [activeId]="activeTab()"
+            (activeChange)="onTabChange($event)"
+          />
+        </div>
+      }
+
+      @if (!isEdit() || activeTab() === 'info') {
+        <app-form-grid gridId="crm-rma-drawer-grid" columns="2">
+          <app-entity-picker
+            inputId="crm-rma-drawer-field-order"
+            panelId="crm-rma-drawer-order-panel"
+            [label]="'crm.rma.drawer.field.order' | translate"
+            placeholderKey="crm.common.search_placeholder"
+            [required]="true"
+            [loader]="orderLoader"
+            [selected]="order()"
+            [disabled]="formDisabled() || isEdit()"
+            inactiveLabelKey="crm.rma.drawer.order_inactive"
+            emptyKey="crm.common.entity_picker_empty"
+            [error]="fieldError('order_id')"
+            errorId="crm-rma-drawer-field-order-error"
+            (selectedChange)="onOrderChange($event)"
+          />
+          <app-sharp-select
+            inputId="crm-rma-drawer-field-method"
+            [label]="'crm.rma.drawer.field.method' | translate"
+            [options]="methodOptions"
+            [value]="method()"
+            [required]="true"
+            [disabled]="formDisabled()"
+            errorId="crm-rma-drawer-field-method-error"
+            (valueChange)="method.set($event); clearError('method')"
+          />
+          <app-sharp-input
+            inputId="crm-rma-drawer-field-reason"
+            type="text"
+            [label]="'crm.rma.drawer.field.reason' | translate"
+            [value]="reasonCode()"
+            [required]="true"
+            [maxlength]="64"
+            [disabled]="formDisabled()"
+            [error]="fieldError('reason_code')"
+            errorId="crm-rma-drawer-field-reason-error"
+            (valueChange)="reasonCode.set($event); clearError('reason_code')"
+          />
+          <app-sharp-input
+            inputId="crm-rma-drawer-field-restocking-fee"
+            type="number"
+            [label]="'crm.rma.drawer.field.restocking_fee' | translate"
+            [value]="restockingFee()"
+            [min]="0"
+            [disabled]="formDisabled()"
+            [error]="fieldError('restocking_fee')"
+            errorId="crm-rma-drawer-field-restocking-fee-error"
+            (valueChange)="restockingFee.set($event); clearError('restocking_fee')"
+          />
+          <div class="col-span-2">
+            <app-sharp-textarea
+              inputId="crm-rma-drawer-field-reason-note"
+              [label]="'crm.rma.drawer.field.reason_note' | translate"
+              [rows]="2"
+              [maxlength]="500"
+              [value]="reasonNote()"
+              [disabled]="formDisabled()"
+              errorId="crm-rma-drawer-field-reason-note-error"
+              (valueChange)="reasonNote.set($event)"
+            />
+            <p id="crm-rma-drawer-restocking-fee-hint" class="mt-0.5 text-[11px] text-muted">{{ 'crm.rma.drawer.field.restocking_fee_hint' | translate }}</p>
+          </div>
+        </app-form-grid>
+
+        @if (isEdit()) {
+          <section id="crm-rma-drawer-info" class="space-y-1.5 border-t border-default pt-2">
+            <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
+              <div class="flex min-w-0 flex-col gap-0.5">
+                <dt class="text-[11px] text-muted">{{ 'crm.rma.drawer.field.account' | translate }}</dt>
+                <dd id="crm-rma-drawer-info-account" class="truncate text-ink">{{ loaded()?.account_display || '—' }}</dd>
+              </div>
+              <div class="flex min-w-0 flex-col gap-0.5">
+                <dt class="text-[11px] text-muted">{{ 'crm.rma.drawer.field.accepted_amount' | translate }}</dt>
+                <dd id="crm-rma-drawer-info-accepted-amount" class="font-mono tabular-nums text-ink">{{ moneyText(loaded()?.accepted_return_amount) }}</dd>
+              </div>
+              <div class="flex min-w-0 flex-col gap-0.5">
+                <dt class="text-[11px] text-muted">{{ 'crm.rma.drawer.field.inventory_voucher' | translate }}</dt>
+                <dd id="crm-rma-drawer-info-inventory-voucher" class="truncate text-ink">{{ loaded()?.inventory_voucher_no || '—' }}</dd>
+              </div>
+              <div class="flex min-w-0 flex-col gap-0.5">
+                <dt class="text-[11px] text-muted">{{ 'crm.rma.drawer.field.stock_received_at' | translate }}</dt>
+                <dd id="crm-rma-drawer-info-stock-received" class="text-ink">{{ dateText(loaded()?.stock_received_at) }}</dd>
+              </div>
+            </dl>
+            @if (status() === 'APPROVED_WAIT_INVENTORY') {
+              <p id="crm-rma-drawer-inventory-pending" class="border border-warning/40 bg-warning/10 px-2 py-1 text-[11px] text-warning">{{ 'crm.rma.drawer.info.inventory_pending' | translate }}</p>
+            }
+            <app-crm-form-schema
+              entityType="RMA"
+              prefix="crm-rma-drawer"
+              [initialData]="loaded()?.custom_fields_data ?? null"
+              [formVersion]="loaded()?.form_version ?? ''"
+              [disabled]="formDisabled()"
+              (formChange)="onFormPayload($event)"
+            />
+          </section>
+        } @else {
+          <section id="crm-rma-drawer-field-lines" class="space-y-1.5 border-t border-default pt-2">
+            <div class="flex items-center justify-between gap-1.5">
+              <h3 class="text-[11px] font-semibold uppercase tracking-wider text-muted">{{ 'crm.rma.drawer.section.lines' | translate }}</h3>
+              <app-sharp-button buttonId="crm-rma-line-btn-add" size="sm" shape="sharp" variant="outline" [disabled]="formDisabled() || !order()" (clicked)="addLine()">{{ 'crm.rma.drawer.btn.add_line' | translate }}</app-sharp-button>
+            </div>
+            @if (subLoading()) {
+              <p id="crm-rma-order-lines-loading" class="text-[11px] text-muted">{{ 'COMMON_LOADING' | translate }}</p>
+            }
+            @if (fieldError('lines')) {
+              <p id="crm-rma-drawer-lines-error" role="alert" class="text-[11px] text-danger">{{ fieldError('lines') }}</p>
+            }
+            @for (row of lines(); track trackLine($index, row); let i = $index) {
+              <div [id]="lineRowId(i)" class="flex flex-wrap items-end gap-1.5 border border-default bg-surface-muted p-1.5">
+                <div class="min-w-[14rem] flex-1">
+                  <app-sharp-select
+                    [inputId]="lineInputId(i, 'order-line')"
+                    [options]="lineOptions(row)"
+                    [value]="row.orderLineId"
+                    [ariaLabel]="'crm.rma.drawer.field.order_line' | translate"
+                    [disabled]="formDisabled()"
+                    [reserveErrorSpace]="false"
+                    (valueChange)="updateLine(i, 'orderLineId', $event)"
+                  />
+                </div>
+                <div class="w-20">
+                  <app-sharp-input
+                    [inputId]="lineInputId(i, 'qty')"
+                    type="number"
+                    [ariaLabel]="'crm.rma.drawer.field.qty' | translate"
+                    [value]="row.qty"
+                    [min]="0"
+                    [disabled]="formDisabled()"
+                    [reserveErrorSpace]="false"
+                    (valueChange)="updateLine(i, 'qty', $event)"
+                  />
+                </div>
+                <div class="w-36">
+                  <app-sharp-select
+                    [inputId]="lineInputId(i, 'condition')"
+                    [options]="conditionOptions"
+                    [value]="row.condition"
+                    [ariaLabel]="'crm.rma.drawer.field.condition' | translate"
+                    [disabled]="formDisabled()"
+                    [reserveErrorSpace]="false"
+                    (valueChange)="updateLine(i, 'condition', $event)"
+                  />
+                </div>
+                <div class="w-28">
+                  <app-sharp-input
+                    [inputId]="lineInputId(i, 'restocking-fee')"
+                    type="number"
+                    [ariaLabel]="'crm.rma.drawer.field.restocking_fee' | translate"
+                    [value]="row.restockingFee"
+                    [min]="0"
+                    [disabled]="formDisabled()"
+                    [reserveErrorSpace]="false"
+                    (valueChange)="updateLine(i, 'restockingFee', $event)"
+                  />
+                </div>
+                <app-sharp-button
+                  [buttonId]="lineInputId(i, 'remove')"
+                  size="sm"
+                  shape="sharp"
+                  variant="ghost"
+                  [disabled]="formDisabled()"
+                  [title]="'COMMON_REMOVE' | translate"
+                  [ariaLabel]="'COMMON_REMOVE' | translate"
+                  (clicked)="removeLine(i)"
+                >{{ 'COMMON_REMOVE' | translate }}</app-sharp-button>
+              </div>
+            }
+            @if (lines().length === 0) {
+              <p id="crm-rma-lines-empty" class="text-[11px] text-muted">{{ 'crm.rma.drawer.lines_empty' | translate }}</p>
+            }
+            @if (order()) {
+              <app-crm-form-schema
+                entityType="RMA"
+                prefix="crm-rma-drawer"
+                [disabled]="formDisabled()"
+                (formChange)="onFormPayload($event)"
+              />
+            }
+          </section>
+        }
+      }
+
+      @if (isEdit() && activeTab() === 'lines') {
+        @if (subError()) {
+          <p id="crm-rma-lines-sub-error" role="alert" class="border border-danger/40 bg-danger/10 px-2 py-1 text-[11px] text-danger">{{ subError() }}</p>
+        }
+        <div class="min-w-0 overflow-x-auto border border-default">
+          <table id="crm-rma-lines-table" class="w-full min-w-[40rem] border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-default bg-surface-muted text-[11px] text-muted">
+                <th class="px-2 py-1 text-start font-medium">{{ 'crm.rma.line.col.no' | translate }}</th>
+                <th class="px-2 py-1 text-start font-medium">{{ 'crm.rma.line.col.item' | translate }}</th>
+                <th class="px-2 py-1 text-end font-medium">{{ 'crm.rma.line.col.qty' | translate }}</th>
+                <th class="px-2 py-1 text-end font-medium">{{ 'crm.rma.line.col.accepted_amount' | translate }}</th>
+                <th class="px-2 py-1 text-end font-medium">{{ 'crm.rma.line.col.restocking_fee' | translate }}</th>
+                <th class="px-2 py-1 text-start font-medium">{{ 'crm.rma.line.col.condition' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @if (subLoading()) {
+                <tr><td colspan="6" id="crm-rma-lines-loading" class="px-2 py-3 text-center text-[11px] text-muted">{{ 'COMMON_LOADING' | translate }}</td></tr>
+              } @else if (lines().length === 0) {
+                <tr><td colspan="6" id="crm-rma-lines-tab-empty" class="px-2 py-3 text-center text-[11px] text-muted">{{ 'crm.rma.drawer.lines_empty' | translate }}</td></tr>
+              } @else {
+                @for (row of lines(); track trackLine($index, row); let i = $index) {
+                  <tr [id]="'crm-rma-line-detail-row-' + (i + 1)" class="border-b border-default last:border-b-0">
+                    <td class="px-2 py-1 font-mono">{{ i + 1 }}</td>
+                    <td class="px-2 py-1">{{ row.display || row.orderLineId || '—' }}</td>
+                    <td class="px-2 py-1 text-end font-mono tabular-nums">{{ row.qty || '—' }}</td>
+                    <td class="px-2 py-1 text-end font-mono tabular-nums">{{ moneyText(row.acceptedAmount) }}</td>
+                    <td class="px-2 py-1 text-end font-mono tabular-nums">{{ row.restockingFee || '—' }}</td>
+                    <td class="px-2 py-1">{{ conditionLabel(row.condition) }}</td>
+                  </tr>
+                }
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+
+      @if (isEdit() && activeTab() === 'settlements') {
+        @if (subError()) {
+          <p id="crm-rma-settlements-error" role="alert" class="border border-danger/40 bg-danger/10 px-2 py-1 text-[11px] text-danger">{{ subError() }}</p>
+        }
+        <div class="min-w-0 overflow-x-auto border border-default">
+          <table id="crm-rma-settlements-table" class="w-full min-w-[32rem] border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-default bg-surface-muted text-[11px] text-muted">
+                <th class="px-2 py-1 text-start font-medium">{{ 'crm.rma.settlement.col.method' | translate }}</th>
+                <th class="px-2 py-1 text-end font-medium">{{ 'crm.rma.settlement.col.amount' | translate }}</th>
+                <th class="px-2 py-1 text-start font-medium">{{ 'crm.rma.settlement.col.status' | translate }}</th>
+                <th class="px-2 py-1 text-start font-medium">{{ 'crm.rma.settlement.col.created_at' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @if (subLoading()) {
+                <tr><td colspan="4" id="crm-rma-settlements-loading" class="px-2 py-3 text-center text-[11px] text-muted">{{ 'COMMON_LOADING' | translate }}</td></tr>
+              } @else if (settlements().length === 0) {
+                <tr><td colspan="4" id="crm-rma-settlements-empty" class="px-2 py-3 text-center text-[11px] text-muted">{{ 'crm.rma.drawer.settlements_empty' | translate }}</td></tr>
+              } @else {
+                @for (item of settlements(); track item.id || $index) {
+                  <tr [id]="'crm-rma-settlement-row-' + (item.id || $index + 1)" class="border-b border-default last:border-b-0">
+                    <td class="px-2 py-1">{{ methodLabel(item.method) }}</td>
+                    <td class="px-2 py-1 text-end font-mono tabular-nums">{{ moneyText(item.amount) }}</td>
+                    <td class="px-2 py-1">{{ settlementStatusLabel(item.status) }}</td>
+                    <td class="px-2 py-1">{{ dateText(item.created_at) }}</td>
+                  </tr>
+                }
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+
+      @if (isEdit() && activeTab() === 'audit') {
+        <app-crm-audit-panel
+          entityType="RMA"
+          [entityId]="returnId()"
+          [activeTab]="activeAuditTab()"
+          panelPrefix="crm-rma-audit"
+          contentPrefix="crm-rma-audit"
+          [showTabs]="true"
+          (tabChange)="onAuditTabChange($event)"
+        />
+      }
+
+      @if (actionStep() === 'submit') {
+        <section id="crm-rma-drawer-submit-dialog" role="dialog" [attr.aria-label]="'crm.rma.drawer.submit_dialog.title' | translate" class="space-y-2 border border-accent/50 bg-surface-muted p-2">
+          <h3 class="text-[11px] font-semibold uppercase tracking-wider text-muted">{{ 'crm.rma.drawer.submit_dialog.title' | translate }}</h3>
+          <app-sharp-textarea
+            inputId="crm-rma-drawer-field-submit-note"
+            [label]="'crm.rma.drawer.field.submit_note' | translate"
+            [rows]="2"
+            [maxlength]="500"
+            [value]="submitNote()"
+            [disabled]="busy()"
+            errorId="crm-rma-drawer-field-submit-note-error"
+            (valueChange)="submitNote.set($event)"
+          />
+          <div class="flex flex-wrap items-center gap-1.5">
+            <app-sharp-button buttonId="crm-rma-drawer-btn-submit-cancel" size="sm" shape="sharp" variant="outline" [disabled]="busy()" (clicked)="cancelAction()">{{ 'COMMON_CANCEL' | translate }}</app-sharp-button>
+            <app-sharp-button buttonId="crm-rma-drawer-btn-submit-confirm" size="sm" shape="sharp" variant="primary" [disabled]="busy()" [loading]="busy()" (clicked)="submitRma()">{{ 'crm.rma.drawer.btn.submit' | translate }}</app-sharp-button>
+          </div>
+        </section>
+      }
+
+      @if (actionStep() === 'approve' || actionStep() === 'reject') {
+        <section id="crm-rma-drawer-approval-dialog" role="dialog" [attr.aria-label]="'crm.rma.drawer.approval_dialog.title' | translate" class="space-y-2 border border-accent/50 bg-surface-muted p-2">
+          <h3 class="text-[11px] font-semibold uppercase tracking-wider text-muted">{{ 'crm.rma.drawer.approval_dialog.title' | translate }}</h3>
+          @if (approvalTaskId()) {
+            <app-sharp-textarea
+              inputId="crm-rma-drawer-field-approval-comment"
+              [label]="'crm.rma.drawer.field.approval_comment' | translate"
+              [rows]="2"
+              [maxlength]="500"
+              [value]="approvalComment()"
+              [disabled]="busy()"
+              [error]="fieldError('comment')"
+              errorId="crm-rma-drawer-field-approval-comment-error"
+              (valueChange)="approvalComment.set($event)"
+            />
+            <div class="flex flex-wrap items-center gap-1.5">
+              <app-sharp-button buttonId="crm-rma-drawer-btn-approval-cancel" size="sm" shape="sharp" variant="outline" [disabled]="busy()" (clicked)="cancelAction()">{{ 'COMMON_CANCEL' | translate }}</app-sharp-button>
+              <app-sharp-button buttonId="crm-rma-drawer-btn-approval-submit" size="sm" shape="sharp" variant="primary" [disabled]="busy()" [loading]="busy()" (clicked)="actionStep() === 'approve' ? approveRma() : rejectRma()">{{ (actionStep() === 'approve' ? 'crm.rma.drawer.btn.approve' : 'crm.rma.drawer.btn.reject') | translate }}</app-sharp-button>
+            </div>
+          } @else {
+            <p id="crm-rma-drawer-approval-unavailable" class="text-[11px] text-muted">{{ 'crm.rma.drawer.approval_unavailable' | translate }}</p>
+            <app-sharp-button buttonId="crm-rma-drawer-btn-approval-close" size="sm" shape="sharp" variant="outline" (clicked)="cancelAction()">{{ 'COMMON_CLOSE' | translate }}</app-sharp-button>
+          }
+        </section>
+      }
+
+      @if (actionStep() === 'cancel') {
+        <section id="crm-rma-drawer-cancel-dialog" role="dialog" [attr.aria-label]="'crm.rma.drawer.cancel_dialog.title' | translate" class="space-y-2 border border-danger/40 bg-danger/5 p-2">
+          <h3 class="text-[11px] font-semibold uppercase tracking-wider text-muted">{{ 'crm.rma.drawer.cancel_dialog.title' | translate }}</h3>
+          <app-sharp-textarea
+            inputId="crm-rma-drawer-field-cancel-reason"
+            [label]="'crm.rma.drawer.field.cancel_reason' | translate"
+            [rows]="2"
+            [maxlength]="500"
+            [required]="true"
+            [value]="cancelReason()"
+            [disabled]="busy()"
+            [error]="fieldError('cancel_reason')"
+            errorId="crm-rma-drawer-field-cancel-reason-error"
+            (valueChange)="cancelReason.set($event)"
+          />
+          <div class="flex flex-wrap items-center gap-1.5">
+            <app-sharp-button buttonId="crm-rma-drawer-btn-cancel-dialog-close" size="sm" shape="sharp" variant="outline" [disabled]="busy()" (clicked)="cancelAction()">{{ 'COMMON_CANCEL' | translate }}</app-sharp-button>
+            <app-sharp-button buttonId="crm-rma-drawer-btn-cancel-confirm" size="sm" shape="sharp" variant="primary" [disabled]="busy()" [loading]="busy()" (clicked)="cancelRma()">{{ 'crm.rma.drawer.btn.cancel' | translate }}</app-sharp-button>
+          </div>
+        </section>
+      }
+
+      @if (actionStep() === 'settle') {
+        <section id="crm-rma-drawer-settle-dialog" role="dialog" [attr.aria-label]="'crm.rma.drawer.settle_dialog.title' | translate" class="space-y-2 border border-accent/50 bg-surface-muted p-2">
+          <h3 class="text-[11px] font-semibold uppercase tracking-wider text-muted">{{ 'crm.rma.drawer.settle_dialog.title' | translate }}</h3>
+          <p class="text-[11px] text-muted">{{ 'crm.rma.drawer.settle_dialog.hint' | translate }}</p>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <app-sharp-button buttonId="crm-rma-drawer-btn-settle-cancel" size="sm" shape="sharp" variant="outline" [disabled]="busy()" (clicked)="cancelAction()">{{ 'COMMON_CANCEL' | translate }}</app-sharp-button>
+            <app-sharp-button buttonId="crm-rma-drawer-btn-settle-confirm" size="sm" shape="sharp" variant="primary" [disabled]="busy()" [loading]="busy()" (clicked)="settleRma()">{{ 'crm.rma.drawer.btn.settle' | translate }}</app-sharp-button>
+          </div>
+        </section>
+      }
+
+      <div id="crm-rma-drawer-error" role="alert" class="min-h-9 text-xs text-danger">
+        @if (errorText()) {
+          <p class="border border-danger/40 bg-danger/10 px-2 py-1">{{ errorText() }}</p>
+        }
+      </div>
+    </div>
+  }
+
+  <div drawer-footer>
+    <app-form-actions actionsId="crm-rma-drawer-actions">
+      @if (canCancelNow()) {
+        <app-sharp-button buttonId="crm-rma-drawer-btn-cancel" size="sm" shape="sharp" variant="outline" [disabled]="busy()" (clicked)="requestAction('cancel')">{{ 'crm.rma.drawer.btn.cancel' | translate }}</app-sharp-button>
+      }
+      @if (canApproveNow()) {
+        <app-sharp-button buttonId="crm-rma-drawer-btn-approve" size="sm" shape="sharp" variant="outline" [disabled]="busy()" (clicked)="requestAction('approve')">{{ 'crm.rma.drawer.btn.approve' | translate }}</app-sharp-button>
+        <app-sharp-button buttonId="crm-rma-drawer-btn-reject" size="sm" shape="sharp" variant="outline" [disabled]="busy()" (clicked)="requestAction('reject')">{{ 'crm.rma.drawer.btn.reject' | translate }}</app-sharp-button>
+      }
+      @if (canSubmitWorkflow()) {
+        <app-sharp-button buttonId="crm-rma-drawer-btn-submit" size="sm" shape="sharp" variant="outline" [disabled]="busy()" (clicked)="requestAction('submit')">{{ 'crm.rma.drawer.btn.submit' | translate }}</app-sharp-button>
+      }
+      @if (canSettleNow()) {
+        <app-sharp-button buttonId="crm-rma-drawer-btn-settle" size="sm" shape="sharp" variant="outline" [disabled]="busy()" (clicked)="requestAction('settle')">{{ 'crm.rma.drawer.btn.settle' | translate }}</app-sharp-button>
+      }
+      <app-sharp-button buttonId="crm-rma-drawer-btn-close" size="sm" shape="sharp" variant="outline" [disabled]="busy()" (clicked)="closed.emit()">{{ 'COMMON_CLOSE' | translate }}</app-sharp-button>
+      @if (editable()) {
+        <app-sharp-button buttonId="crm-rma-drawer-save" size="sm" shape="sharp" variant="primary" [disabled]="busy()" [loading]="busy()" (clicked)="save()">{{ 'crm.rma.drawer.btn.save' | translate }}</app-sharp-button>
+      }
+    </app-form-actions>
+  </div>
+</app-drawer>

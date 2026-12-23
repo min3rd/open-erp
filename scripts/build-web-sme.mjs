@@ -2,7 +2,7 @@
 /**
  * Single web dist build for the Sprint 22 modular monolith (DES-UI-S22-001 §2.3).
  *
- * Builds the Angular web app and the 10 module UI bundles, then merges the
+ * Builds the Angular web app and the 11 module UI bundles, then merges the
  * static module bundles into the web dist under `/modules/<key>/`:
  *
  *   src/frontend/web/dist/web/browser/
@@ -51,6 +51,7 @@ const MODULES = [
   { key: 'in-app-notification', project: 'notification-plugin', source: 'plugins/in-app-notification/web' },
   { key: 'office-webapp', project: 'office-webapp-plugin', source: 'plugins/office-webapp/web' },
   { key: 'inventory', project: 'inventory-plugin', source: 'plugins/inventory/web' },
+  { key: 'crm', project: 'crm-plugin', source: 'plugins/crm/web' },
 ];
 
 function log(message) {

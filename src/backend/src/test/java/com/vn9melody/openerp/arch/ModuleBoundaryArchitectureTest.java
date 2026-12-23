@@ -45,7 +45,7 @@ import org.junit.jupiter.api.Test;
  * (ADR-S22-002 §2.5, ADR-S22-003 §4.2, ADR-S22-005, DES-ARCH-S22-001 §2–§4,
  * DES-DB-S22-001 §9.3).
  *
- * <p>Runs as a plain JUnit 5 test with no database and no Quarkus boot. The 10
+ * <p>Runs as a plain JUnit 5 test with no database and no Quarkus boot. The 11
  * module libraries are discovered on the backend test classpath (the
  * {@code plugin-*-lib} jars or their {@code target/classes} directories),
  * indexed with Jandex (the same library Core's {@code EntityRegistryService}
@@ -63,9 +63,11 @@ import org.junit.jupiter.api.Test;
  *       {@code KafkaConsumer}, {@code producerSchema}, dynamic
  *       {@code tenant_*} schema strings or {@code api_*_v} view SQL
  *       constants.</li>
- *   <li>Every {@code @Entity} in the 10 module packages is registered with
+ *   <li>Every {@code @Entity} in the module packages is registered with
  *       {@code @RegisterEntity} using the owning module's {@link ModuleKey}
- *       value and the unified {@code public} schema (108 entities).</li>
+ *       value and the unified {@code public} schema. TASK-812 asserts the
+ *       complete 11-module baseline: 149 entities (108 + 41 CRM) and 11 module
+ *       resource packages (17 CRM JAX-RS resources).</li>
  *   <li>Every module JAX-RS {@code @Path} resource package maps to a
  *       {@link ModuleKey} and every {@code @RequirePermission} code exists in
  *       {@link ModuleRegistry}.</li>
@@ -87,6 +89,7 @@ class ModuleBoundaryArchitectureTest {
         MODULE_PACKAGES.put("inappnotification", ModuleKey.IN_APP_NOTIFICATION);
         MODULE_PACKAGES.put("office", ModuleKey.OFFICE_WEBAPP);
         MODULE_PACKAGES.put("inventory", ModuleKey.INVENTORY);
+        MODULE_PACKAGES.put("crm", ModuleKey.CRM);
     }
 
     private static final String MODULE_ROOT_PREFIX = "com.vn9melody.openerp.plugins.";
@@ -95,25 +98,44 @@ class ModuleBoundaryArchitectureTest {
     private static final String ALLOWED_CORE_PREFIX = "com.vn9melody.openerp.core.";
     private static final String ALLOWED_MODULES_PREFIX = "com.vn9melody.openerp.modules.";
 
-    /** Entity count per module package after the Sprint 22 unified schema (108 total). */
-    private static final Map<String, Integer> EXPECTED_ENTITY_COUNT = Map.of(
-            "catalog", 8,
-            "organization", 5,
-            "employee", 17,
-            "form", 4,
-            "workflow", 6,
-            "attendance", 21,
-            "doctpl", 16,
-            "inappnotification", 3,
-            "office", 3,
-            "inventory", 25);
+    /**
+     * Entity count per module package after the Sprint 14 CRM addition to the
+     * unified schema (11 modules / 149 total = 108 existing + 41 CRM).
+     */
+    private static final Map<String, Integer> EXPECTED_ENTITY_COUNT = Map.ofEntries(
+            Map.entry("catalog", 8),
+            Map.entry("organization", 5),
+            Map.entry("employee", 17),
+            Map.entry("form", 4),
+            Map.entry("workflow", 6),
+            Map.entry("attendance", 21),
+            Map.entry("doctpl", 16),
+            Map.entry("inappnotification", 3),
+            Map.entry("office", 3),
+            Map.entry("inventory", 25),
+            Map.entry("crm", 41));
 
     /**
-     * Explicit cross-module allowlist. Empty: Sprint 22 W5 moved every
-     * cross-module call to the SDK ports / in-process APIs / outbox, and the
-     * compiled module classpath confirms 0 remaining references.
+     * Explicit cross-module reference allowlist keyed by
+     * {@code "<sourceModule> -> <targetModule>"}. Values are fully-qualified
+     * published API classes (nested records/types included via {@code $...})
+     * that the source module may reference in compiled bytecode. CRM may only
+     * reference the published {@code api/} contracts of {@code inventory},
+     * {@code form} and {@code document-template}; any reference to an internal
+     * package (e.g. {@code plugins.inventory.service},
+     * {@code plugins.doctpl.entity}, {@code plugins.form.service}) fails the
+     * boundary test. Other module pairs have no cross-module references.
      */
-    private static final Map<String, Set<String>> CROSS_MODULE_ALLOWLIST = Map.of();
+    private static final Map<String, Set<String>> CROSS_MODULE_ALLOWLIST = Map.of(
+            "crm -> inventory", Set.of(
+                    "com.vn9melody.openerp.plugins.inventory.api.InventoryAvailabilityApi",
+                    "com.vn9melody.openerp.plugins.inventory.api.InventoryReservationApi",
+                    "com.vn9melody.openerp.plugins.inventory.api.InventoryVoucherApi"),
+            "crm -> form", Set.of(
+                    "com.vn9melody.openerp.plugins.form.api.FormDefinitionQueryApi"),
+            "crm -> document-template", Set.of(
+                    "com.vn9melody.openerp.plugins.doctpl.api.DocumentOutputApi",
+                    "com.vn9melody.openerp.plugins.doctpl.api.DocumentEmailApi"));
 
     private static final List<String> FORBIDDEN_CLASS_TOKENS = List.of(
             "PluginDataServiceGrpc",
@@ -137,18 +159,19 @@ class ModuleBoundaryArchitectureTest {
             "com.vn9melody.openerp.plugins.inventory.service.ReportService",
             Set.of("^tenant_[0-9a-f]{8}_inventory$"));
 
-    /** Permission-domain namespace owned by each module (ADR-S22-005). */
-    private static final Map<ModuleKey, String> MODULE_PERMISSION_PREFIX = Map.of(
-            ModuleKey.CATALOG, "catalog",
-            ModuleKey.ORG_STRUCTURE, "organization",
-            ModuleKey.EMPLOYEE, "employee",
-            ModuleKey.FORM, "form",
-            ModuleKey.WORKFLOW, "workflow",
-            ModuleKey.ATTENDANCE, "attendance",
-            ModuleKey.DOCUMENT_TEMPLATE, "doctpl",
-            ModuleKey.IN_APP_NOTIFICATION, "in-app-notification",
-            ModuleKey.OFFICE_WEBAPP, "office",
-            ModuleKey.INVENTORY, "inventory");
+    /** Permission-domain namespace owned by each module (ADR-S22-005; ADR-S14-001). */
+    private static final Map<ModuleKey, String> MODULE_PERMISSION_PREFIX = Map.ofEntries(
+            Map.entry(ModuleKey.CATALOG, "catalog"),
+            Map.entry(ModuleKey.ORG_STRUCTURE, "organization"),
+            Map.entry(ModuleKey.EMPLOYEE, "employee"),
+            Map.entry(ModuleKey.FORM, "form"),
+            Map.entry(ModuleKey.WORKFLOW, "workflow"),
+            Map.entry(ModuleKey.ATTENDANCE, "attendance"),
+            Map.entry(ModuleKey.DOCUMENT_TEMPLATE, "doctpl"),
+            Map.entry(ModuleKey.IN_APP_NOTIFICATION, "in-app-notification"),
+            Map.entry(ModuleKey.OFFICE_WEBAPP, "office"),
+            Map.entry(ModuleKey.INVENTORY, "inventory"),
+            Map.entry(ModuleKey.CRM, "crm"));
 
     private static final Pattern API_VIEW_SQL =
             Pattern.compile("(?<![A-Za-z0-9_])api_[a-z0-9]+(?:_[a-z0-9]+)*_v(?![A-Za-z0-9_])");
@@ -200,15 +223,13 @@ class ModuleBoundaryArchitectureTest {
     }
 
     @Test
-    @DisplayName("Module classpath covers exactly the 10 business module packages and no cross-module references")
+    @DisplayName("Module classpath covers exactly the 11 business module packages and no cross-module references")
     void moduleBoundaryNoCrossModuleReferences() {
         assertTrue(moduleClasses.size() > 200,
-                "Expected all 10 module libraries on the test classpath, found " + moduleClasses.size() + " classes");
+                "Expected all 11 module libraries on the test classpath, found " + moduleClasses.size() + " classes");
         List<String> violations = new ArrayList<>();
         for (ModuleClass mc : moduleClasses) {
             assertNotNull(mc.moduleKey, "Unknown module package " + mc.packageName);
-            Set<String> allowedTargets = CROSS_MODULE_ALLOWLIST.getOrDefault(
-                    mc.moduleKey.value(), Set.of());
             for (String entry : mc.utf8) {
                 for (Map.Entry<String, ModuleKey> target : MODULE_PACKAGES.entrySet()) {
                     if (target.getValue() == mc.moduleKey) {
@@ -218,7 +239,8 @@ class ModuleBoundaryArchitectureTest {
                             + target.getKey() + "/";
                     String dottedPrefix = MODULE_ROOT_PREFIX + target.getKey() + ".";
                     boolean referencesTarget = entry.contains(internalPrefix) || entry.contains(dottedPrefix);
-                    if (referencesTarget && !allowedTargets.contains(target.getValue().value())) {
+                    if (referencesTarget && !isAllowedCrossModuleReference(
+                            mc.moduleKey.value(), target.getValue().value(), entry)) {
                         violations.add(mc.moduleKey.value() + " -> " + target.getValue().value()
                                 + " in " + mc.className + " (" + entry + ")");
                     }
@@ -228,6 +250,97 @@ class ModuleBoundaryArchitectureTest {
         assertTrue(violations.isEmpty(),
                 "Cross-module references are forbidden (use plugin.sdk ports/events/api):\n"
                         + String.join("\n", violations));
+    }
+
+    @Test
+    @DisplayName("CRM cross-module allowlist is reference-specific: published api classes only, internal packages fail")
+    void crmCrossModuleAllowlistIsReferenceSpecific() {
+        for (String allowed : List.of(
+                "com/vn9melody/openerp/plugins/inventory/api/InventoryAvailabilityApi",
+                "com/vn9melody/openerp/plugins/inventory/api/InventoryAvailabilityApi$AvailabilityItem",
+                "Lcom/vn9melody/openerp/plugins/inventory/api/InventoryReservationApi$ReserveRequest;",
+                "com/vn9melody/openerp/plugins/inventory/api/InventoryVoucherApi",
+                "com/vn9melody/openerp/plugins/form/api/FormDefinitionQueryApi",
+                "com/vn9melody/openerp/plugins/form/api/FormDefinitionQueryApi$FormDefinitionSnapshot",
+                "com/vn9melody/openerp/plugins/doctpl/api/DocumentOutputApi",
+                "com/vn9melody/openerp/plugins/doctpl/api/DocumentOutputApi$RenderRequest",
+                "com/vn9melody/openerp/plugins/doctpl/api/DocumentEmailApi",
+                "com/vn9melody/openerp/plugins/doctpl/api/DocumentEmailApi$SendEmailCommand",
+                "com.vn9melody.openerp.plugins.inventory.api.InventoryVoucherApi$ReturnInLine")) {
+            assertTrue(isAllowedCrossModuleReference("crm", targetModuleOf(allowed), allowed),
+                    "Published API reference must be allowed: " + allowed);
+        }
+        for (String forbidden : List.of(
+                "com/vn9melody/openerp/plugins/inventory/service/InventoryPostingService",
+                "com/vn9melody/openerp/plugins/inventory/repository/SkuRepository",
+                "com/vn9melody/openerp/plugins/inventory/entity/Sku",
+                "com/vn9melody/openerp/plugins/doctpl/entity/DocumentOutputSnapshot",
+                "com/vn9melody/openerp/plugins/doctpl/service/OutputService",
+                "com/vn9melody/openerp/plugins/form/service/FormService",
+                "com/vn9melody/openerp/plugins/form/entity/FormDefinition",
+                "com/vn9melody/openerp/plugins/workflow/service/WorkflowEngineService",
+                "com/vn9melody/openerp/plugins/inventory/api/InventoryAvailabilityApiExtra")) {
+            assertFalse(isAllowedCrossModuleReference("crm", targetModuleOf(forbidden), forbidden),
+                    "Internal/non-API reference must be rejected: " + forbidden);
+        }
+        assertFalse(isAllowedCrossModuleReference("inventory", "crm",
+                "com/vn9melody/openerp/plugins/crm/api/CrmErrorCode"),
+                "Only CRM -> published api references are allowlisted");
+    }
+
+    private static String targetModuleOf(String entry) {
+        String normalized = entry.replace('/', '.');
+        for (Map.Entry<String, ModuleKey> entryKey : MODULE_PACKAGES.entrySet()) {
+            if (normalized.contains(MODULE_ROOT_PREFIX + entryKey.getKey() + ".")) {
+                return entryKey.getValue().value();
+            }
+        }
+        throw new IllegalArgumentException("Cannot map reference to a module: " + entry);
+    }
+
+    /**
+     * True when {@code entry} references only an allowlisted published API
+     * class of {@code targetModule} (nested types via {@code $...} allowed).
+     * The match must stop at a type-token boundary so a similarly named
+     * internal class cannot pass.
+     */
+    static boolean isAllowedCrossModuleReference(String sourceModule, String targetModule,
+                                                 String entry) {
+        if (sourceModule == null || targetModule == null || entry == null) {
+            return false;
+        }
+        Set<String> allowed = CROSS_MODULE_ALLOWLIST.getOrDefault(
+                sourceModule + " -> " + targetModule, Set.of());
+        if (allowed.isEmpty()) {
+            return false;
+        }
+        for (String fqn : allowed) {
+            if (containsTypeReference(entry, fqn)
+                    || containsTypeReference(entry, fqn.replace('.', '/'))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean containsTypeReference(String entry, String typeName) {
+        int from = 0;
+        while (true) {
+            int index = entry.indexOf(typeName, from);
+            if (index < 0) {
+                return false;
+            }
+            int end = index + typeName.length();
+            if (end == entry.length()) {
+                return true;
+            }
+            char next = entry.charAt(end);
+            boolean boundary = !(Character.isLetterOrDigit(next) || next == '_' || next == '/');
+            if (boundary) {
+                return true;
+            }
+            from = index + 1;
+        }
     }
 
     @Test
@@ -260,7 +373,7 @@ class ModuleBoundaryArchitectureTest {
     }
 
     @Test
-    @DisplayName("Every module @Entity has @RegisterEntity with owning moduleKey and schema 'public' (108 entities)")
+    @DisplayName("Every module @Entity has @RegisterEntity with owning moduleKey and schema 'public' (149 entities)")
     void everyModuleEntityRegisteredWithPublicSchema() {
         ModuleRegistry registry = new ModuleRegistry();
         Map<String, Integer> perModule = new LinkedHashMap<>();
@@ -303,9 +416,11 @@ class ModuleBoundaryArchitectureTest {
         }
 
         assertEquals(EXPECTED_ENTITY_COUNT, perModule,
-                "Entity count per module must match the Sprint 22 unified schema baseline");
-        assertEquals(108, entityNames.size(),
-                "Expected 108 registered module entities (no leftover view entities)");
+                "Entity count per module must match the 11-module unified schema baseline (149 total)");
+        assertEquals(41, perModule.get("crm"),
+                "TASK-812: CRM must register its 41 @RegisterEntity entities");
+        assertEquals(149, entityNames.size(),
+                "Expected 149 registered module entities (108 existing + 41 CRM, no leftover view entities)");
 
         // Reverse check: every @RegisterEntity in a module package is a real JPA @Entity.
         for (AnnotationInstance register : moduleIndex.getAnnotations(REGISTER_ENTITY_ANN)) {
@@ -322,7 +437,7 @@ class ModuleBoundaryArchitectureTest {
     }
 
     @Test
-    @DisplayName("Every module JAX-RS resource package maps to its ModuleKey and all 10 modules expose resources")
+    @DisplayName("Every module JAX-RS resource package maps to its ModuleKey and all 11 modules expose resources")
     void moduleResourcesMapToModuleKey() {
         ModuleRegistry registry = new ModuleRegistry();
         Map<ModuleKey, Integer> resourceCount = new EnumMap<>(ModuleKey.class);
@@ -345,11 +460,13 @@ class ModuleBoundaryArchitectureTest {
                     "Resource package not under ModuleKey prefix: " + className);
             resourceCount.merge(expected, 1, Integer::sum);
         }
-        for (ModuleKey key : MODULE_PACKAGES.values()) {
-            assertTrue(resourceCount.getOrDefault(key, 0) > 0,
-                    "No JAX-RS resource mapped to module " + key.value());
+        for (Map.Entry<String, ModuleKey> entry : MODULE_PACKAGES.entrySet()) {
+            assertTrue(resourceCount.getOrDefault(entry.getValue(), 0) > 0,
+                    "No JAX-RS resource mapped to module " + entry.getValue().value());
         }
-        assertEquals(10, resourceCount.size());
+        assertEquals(17, resourceCount.getOrDefault(ModuleKey.CRM, 0),
+                "TASK-812: CRM must expose its 17 JAX-RS resource classes");
+        assertEquals(11, resourceCount.size());
     }
 
     @Test
@@ -357,7 +474,7 @@ class ModuleBoundaryArchitectureTest {
     void modulePermissionsMatchRegistry() {
         ModuleRegistry registry = new ModuleRegistry();
         Set<String> allPermissions = registry.allPermissions();
-        assertEquals(96, allPermissions.size());
+        assertEquals(159, allPermissions.size());
         for (String permission : allPermissions) {
             assertNotNull(permission);
             assertFalse(permission.isBlank());
@@ -406,7 +523,7 @@ class ModuleBoundaryArchitectureTest {
         for (String permission : ModuleRegistry.CORE_PERMISSIONS) {
             assertTrue(permission.startsWith("core:module:"), permission);
         }
-        assertEquals(10, MODULE_PERMISSION_PREFIX.size());
+        assertEquals(11, MODULE_PERMISSION_PREFIX.size());
 
         // Cross-check module-to-package map against ModuleKey declarations.
         for (Map.Entry<String, ModuleKey> entry : MODULE_PACKAGES.entrySet()) {
@@ -415,7 +532,7 @@ class ModuleBoundaryArchitectureTest {
             assertEquals(entry.getValue(),
                     registry.moduleForPackage(entry.getValue().packagePrefix() + "service").orElse(null));
         }
-        assertEquals(10, registry.all().size());
+        assertEquals(11, registry.all().size());
     }
 
     // ------------------------------------------------------------------

@@ -1,0 +1,19 @@
+<app-drawer
+  [isOpen]="true"
+  panelId="crm-audit-drawer-panel"
+  closeButtonId="crm-audit-drawer-close"
+  [title]="'crm.audit.drawer.title' | translate"
+  width="w-screen max-w-2xl"
+  [zIndex]="60"
+  (close)="closed.emit()"
+>
+  <app-crm-audit-panel
+    panelPrefix="crm-audit-drawer"
+    contentPrefix="crm-audit"
+    [entityType]="entityType()"
+    [entityId]="entityId()"
+    [activeTab]="auditTab()"
+    [showTabs]="true"
+    (tabChange)="onTabChange($event)"
+  />
+</app-drawer>

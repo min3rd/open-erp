@@ -1,0 +1,417 @@
+<app-drawer
+  [isOpen]="true"
+  panelId="crm-price-list-drawer-panel"
+  closeButtonId="crm-price-list-drawer-close"
+  [title]="titleKey() | translate"
+  width="w-screen max-w-3xl"
+  [zIndex]="55"
+  (close)="closed.emit()"
+>
+  @if (loading()) {
+    <div id="crm-price-list-drawer-loading" class="space-y-2 p-2" aria-busy="true">
+      @for (slot of [1, 2, 3, 4]; track slot) {
+        <app-skeleton variant="line" height="2rem" />
+      }
+    </div>
+  } @else if (loadErrorText()) {
+    <div
+      id="crm-price-list-drawer-load-error"
+      role="alert"
+      class="flex flex-wrap items-center justify-between gap-2 border border-danger/40 bg-danger/10 px-2 py-1.5 text-xs text-danger"
+    >
+      <span class="min-w-0 flex-1">{{ loadErrorText() }}</span>
+      <app-sharp-button
+        buttonId="crm-price-list-drawer-load-retry"
+        size="sm"
+        shape="sharp"
+        variant="outline"
+        (clicked)="retryLoad()"
+      >{{ 'COMMON_RETRY' | translate }}</app-sharp-button>
+    </div>
+  } @else {
+    <div id="crm-price-list-drawer-form" class="space-y-2 p-2">
+      @if (isEdit() && loaded()?.code) {
+        <p id="crm-price-list-drawer-code" class="font-mono text-[11px] text-muted">{{ loaded()!.code }}</p>
+      }
+      <app-form-grid gridId="crm-price-list-drawer-grid" columns="2">
+        <app-sharp-input
+          inputId="crm-price-list-drawer-field-code"
+          type="text"
+          [label]="'crm.price_list.drawer.field.code' | translate"
+          [placeholder]="'crm.price_list.drawer.field.code_placeholder' | translate"
+          [value]="code()"
+          [required]="!isEdit()"
+          [maxlength]="40"
+          [disabled]="formDisabled() || isEdit()"
+          [error]="fieldError('code')"
+          errorId="crm-price-list-drawer-field-code-error"
+          (valueChange)="setText('code', code, $event)"
+        />
+        <app-sharp-input
+          inputId="crm-price-list-drawer-field-name"
+          type="text"
+          [label]="'crm.price_list.drawer.field.name' | translate"
+          [placeholder]="'crm.price_list.drawer.field.name_placeholder' | translate"
+          [value]="name()"
+          [required]="true"
+          [maxlength]="255"
+          [disabled]="formDisabled()"
+          [error]="fieldError('name')"
+          errorId="crm-price-list-drawer-field-name-error"
+          (valueChange)="setText('name', name, $event)"
+        />
+        <app-sharp-select
+          inputId="crm-price-list-drawer-field-applies-to"
+          [label]="'crm.price_list.drawer.field.applies_to' | translate"
+          [options]="appliesOptions"
+          [value]="appliesTo()"
+          [disabled]="formDisabled()"
+          [error]="fieldError('applies_to')"
+          errorId="crm-price-list-drawer-field-applies-to-error"
+          (valueChange)="onAppliesChange($event)"
+        />
+        @if (appliesTo() === 'CUSTOMER') {
+          <app-entity-picker
+            inputId="crm-price-list-drawer-field-customer"
+            panelId="crm-price-list-drawer-customer-panel"
+            [label]="'crm.price_list.drawer.field.customer' | translate"
+            placeholderKey="crm.common.search_placeholder"
+            [loader]="accountLoader"
+            [selected]="customer()"
+            [disabled]="formDisabled()"
+            [error]="fieldError('customer_id')"
+            errorId="crm-price-list-drawer-field-customer-error"
+            (selectedChange)="onCustomerChange($event)"
+          />
+        }
+        @if (appliesTo() === 'TIER') {
+          <app-sharp-input
+            inputId="crm-price-list-drawer-field-tier"
+            type="text"
+            [label]="'crm.price_list.drawer.field.tier' | translate"
+            [placeholder]="'crm.price_list.drawer.field.tier_placeholder' | translate"
+            [value]="tier()"
+            [maxlength]="32"
+            [disabled]="formDisabled()"
+            [error]="fieldError('tier')"
+            errorId="crm-price-list-drawer-field-tier-error"
+            (valueChange)="setText('tier', tier, $event)"
+          />
+        }
+        @if (appliesTo() === 'BRANCH') {
+          <app-sharp-select
+            inputId="crm-price-list-drawer-field-branch"
+            [label]="'crm.price_list.drawer.field.branch' | translate"
+            [options]="branchOptions()"
+            [value]="branchId()"
+            [disabled]="formDisabled()"
+            [error]="fieldError('branch_id')"
+            errorId="crm-price-list-drawer-field-branch-error"
+            (valueChange)="onBranchChange($event)"
+          />
+        }
+        <app-sharp-input
+          inputId="crm-price-list-drawer-field-currency"
+          type="text"
+          [label]="'crm.price_list.drawer.field.currency' | translate"
+          [placeholder]="'crm.price_list.drawer.field.currency_placeholder' | translate"
+          [value]="currencyCode()"
+          [maxlength]="3"
+          [disabled]="formDisabled()"
+          errorId="crm-price-list-drawer-field-currency-error"
+          (valueChange)="setText('currency_code', currencyCode, $event)"
+        />
+        <app-sharp-input
+          inputId="crm-price-list-drawer-field-valid-from"
+          type="date"
+          [label]="'crm.price_list.drawer.field.valid_from' | translate"
+          [value]="validFrom()"
+          [disabled]="formDisabled()"
+          errorId="crm-price-list-drawer-field-valid-from-error"
+          (valueChange)="setText('valid_from', validFrom, $event)"
+        />
+        <app-sharp-input
+          inputId="crm-price-list-drawer-field-valid-to"
+          type="date"
+          [label]="'crm.price_list.drawer.field.valid_to' | translate"
+          [value]="validTo()"
+          [disabled]="formDisabled()"
+          [error]="fieldError('valid_to')"
+          errorId="crm-price-list-drawer-field-valid-to-error"
+          (valueChange)="setText('valid_to', validTo, $event)"
+        />
+        <app-sharp-input
+          inputId="crm-price-list-drawer-field-priority"
+          type="number"
+          [label]="'crm.price_list.drawer.field.priority' | translate"
+          [value]="priority()"
+          [min]="0"
+          [disabled]="formDisabled()"
+          [error]="fieldError('priority')"
+          errorId="crm-price-list-drawer-field-priority-error"
+          (valueChange)="setText('priority', priority, $event)"
+        />
+        <div class="flex min-w-0 flex-col gap-0.5">
+          <span class="h-4 text-[11px] font-medium leading-4 text-ink">
+            {{ 'crm.price_list.drawer.field.active' | translate }}
+          </span>
+          <app-sharp-toggle
+            buttonId="crm-price-list-drawer-field-active"
+            [checked]="isActive()"
+            [disabled]="formDisabled()"
+            [ariaLabel]="'crm.price_list.drawer.field.active' | translate"
+            [title]="'crm.price_list.drawer.field.active' | translate"
+            (checkedChange)="isActive.set($event)"
+          />
+        </div>
+      </app-form-grid>
+
+      @if (isEdit()) {
+        <section id="crm-price-list-drawer-items" class="space-y-1.5 border-t border-default pt-2">
+          <div class="flex flex-wrap items-center justify-between gap-1.5">
+            <h3 class="text-[11px] font-semibold uppercase tracking-wider text-muted">
+              {{ 'crm.price_list.drawer.section.items' | translate }}
+            </h3>
+            <app-sharp-button
+              buttonId="crm-price-list-drawer-btn-refresh-items"
+              size="sm"
+              shape="sharp"
+              variant="ghost"
+              (clicked)="loadItems()"
+            >{{ 'COMMON_REFRESH' | translate }}</app-sharp-button>
+          </div>
+
+          @if (itemsError()) {
+            <p id="crm-price-list-items-error" role="alert" class="border border-danger/40 bg-danger/10 px-2 py-1 text-[11px] text-danger">
+              {{ itemsError() }}
+            </p>
+          }
+
+          @if (canManage()) {
+            <div id="crm-price-list-item-new" class="flex flex-wrap items-end gap-1.5 border border-default bg-surface-muted p-1.5">
+              <div class="min-w-[10rem] flex-1">
+                <app-sharp-input
+                  inputId="crm-price-list-item-new-sku"
+                  type="text"
+                  [label]="'crm.price_list.item.field.sku_id' | translate"
+                  [placeholder]="'crm.price_list.item.field.sku_id_placeholder' | translate"
+                  [value]="newSkuId()"
+                  [reserveErrorSpace]="false"
+                  (valueChange)="newSkuId.set($event)"
+                />
+              </div>
+              <div class="w-24">
+                <app-sharp-input
+                  inputId="crm-price-list-item-new-uom"
+                  type="text"
+                  [label]="'crm.price_list.item.field.uom' | translate"
+                  [value]="newUom()"
+                  [maxlength]="32"
+                  [reserveErrorSpace]="false"
+                  (valueChange)="newUom.set($event)"
+                />
+              </div>
+              <div class="w-28">
+                <app-sharp-input
+                  inputId="crm-price-list-item-new-price"
+                  type="number"
+                  [label]="'crm.price_list.item.field.unit_price' | translate"
+                  [value]="newPrice()"
+                  [min]="0"
+                  [reserveErrorSpace]="false"
+                  (valueChange)="newPrice.set($event)"
+                />
+              </div>
+              <div class="w-24">
+                <app-sharp-input
+                  inputId="crm-price-list-item-new-min-qty"
+                  type="number"
+                  [label]="'crm.price_list.item.field.min_qty' | translate"
+                  [value]="newMinQty()"
+                  [min]="0"
+                  [reserveErrorSpace]="false"
+                  (valueChange)="newMinQty.set($event)"
+                />
+              </div>
+              <div class="w-24">
+                <app-sharp-input
+                  inputId="crm-price-list-item-new-discount"
+                  type="number"
+                  [label]="'crm.price_list.item.field.discount_pct' | translate"
+                  [value]="newDiscount()"
+                  [min]="0"
+                  [max]="100"
+                  [reserveErrorSpace]="false"
+                  (valueChange)="newDiscount.set($event)"
+                />
+              </div>
+              <app-sharp-button
+                buttonId="crm-price-list-item-btn-add"
+                size="sm"
+                shape="sharp"
+                variant="outline"
+                [disabled]="itemBusy()"
+                (clicked)="addItem()"
+              >{{ 'crm.price_list.item.btn.add' | translate }}</app-sharp-button>
+            </div>
+          }
+
+          <div class="min-w-0 overflow-x-auto border border-default">
+            <table id="crm-price-list-items-table" class="w-full min-w-[48rem] border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-default bg-surface-muted text-[11px] text-muted">
+                  <th class="px-2 py-1 text-start font-medium">{{ 'crm.price_list.item.col.sku_code' | translate }}</th>
+                  <th class="px-2 py-1 text-start font-medium">{{ 'crm.price_list.item.col.sku_name' | translate }}</th>
+                  <th class="px-2 py-1 text-start font-medium">{{ 'crm.price_list.item.col.uom' | translate }}</th>
+                  <th class="px-2 py-1 text-end font-medium">{{ 'crm.price_list.item.col.unit_price' | translate }}</th>
+                  <th class="px-2 py-1 text-end font-medium">{{ 'crm.price_list.item.col.min_qty' | translate }}</th>
+                  <th class="px-2 py-1 text-end font-medium">{{ 'crm.price_list.item.col.discount_pct' | translate }}</th>
+                  <th class="w-32 px-2 py-1 text-end font-medium">{{ 'COMMON_ACTIONS' | translate }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @if (itemsLoading()) {
+                  <tr>
+                    <td colspan="7" id="crm-price-list-items-loading" class="px-2 py-3 text-center text-[11px] text-muted">
+                      {{ 'COMMON_LOADING' | translate }}
+                    </td>
+                  </tr>
+                } @else if (items().length === 0) {
+                  <tr>
+                    <td colspan="7" id="crm-price-list-items-empty" class="px-2 py-3 text-center text-[11px] text-muted">
+                      {{ 'crm.price_list.drawer.items_empty' | translate }}
+                    </td>
+                  </tr>
+                } @else {
+                  @for (item of items(); track item.id || $index; let i = $index) {
+                    <tr [id]="itemRowId(item, i)" class="border-b border-default last:border-b-0">
+                      <td [id]="itemCellId(item, i, 'sku-code')" class="px-2 py-1 font-mono">{{ skuCodeText(item) }}</td>
+                      <td [id]="itemCellId(item, i, 'sku-name')" class="px-2 py-1">{{ skuNameText(item) }}</td>
+                      <td [id]="itemCellId(item, i, 'uom')" class="px-2 py-1">{{ item.uom_code || '—' }}</td>
+                      @if (editingItemId() === item.id) {
+                        <td class="px-1 py-1">
+                          <app-sharp-input
+                            [inputId]="'crm-price-list-item-' + item.id + '-price'"
+                            type="number"
+                            [ariaLabel]="'crm.price_list.item.col.unit_price' | translate"
+                            [value]="editPrice()"
+                            [min]="0"
+                            [reserveErrorSpace]="false"
+                            (valueChange)="editPrice.set($event)"
+                          />
+                        </td>
+                        <td class="px-1 py-1">
+                          <app-sharp-input
+                            [inputId]="'crm-price-list-item-' + item.id + '-min-qty'"
+                            type="number"
+                            [ariaLabel]="'crm.price_list.item.col.min_qty' | translate"
+                            [value]="editMinQty()"
+                            [min]="0"
+                            [reserveErrorSpace]="false"
+                            (valueChange)="editMinQty.set($event)"
+                          />
+                        </td>
+                        <td class="px-1 py-1">
+                          <app-sharp-input
+                            [inputId]="'crm-price-list-item-' + item.id + '-discount'"
+                            type="number"
+                            [ariaLabel]="'crm.price_list.item.col.discount_pct' | translate"
+                            [value]="editDiscount()"
+                            [min]="0"
+                            [max]="100"
+                            [reserveErrorSpace]="false"
+                            (valueChange)="editDiscount.set($event)"
+                          />
+                        </td>
+                        <td class="px-1 py-1 text-end">
+                          <span class="inline-flex items-center justify-end gap-0.5">
+                            <app-sharp-button
+                              [buttonId]="'crm-price-list-item-' + item.id + '-save'"
+                              size="sm"
+                              shape="sharp"
+                              variant="primary"
+                              [disabled]="itemBusy()"
+                              (clicked)="saveEditItem(item)"
+                            >{{ 'crm.price_list.item.btn.save' | translate }}</app-sharp-button>
+                            <app-sharp-button
+                              [buttonId]="'crm-price-list-item-' + item.id + '-cancel'"
+                              size="sm"
+                              shape="sharp"
+                              variant="ghost"
+                              [disabled]="itemBusy()"
+                              (clicked)="cancelEditItem()"
+                            >{{ 'COMMON_CANCEL' | translate }}</app-sharp-button>
+                          </span>
+                        </td>
+                      } @else {
+                        <td [id]="itemCellId(item, i, 'unit-price')" class="px-2 py-1 text-end font-mono tabular-nums">{{ moneyText(item.unit_price) }}</td>
+                        <td [id]="itemCellId(item, i, 'min-qty')" class="px-2 py-1 text-end font-mono tabular-nums">{{ moneyText(item.min_qty) }}</td>
+                        <td [id]="itemCellId(item, i, 'discount-pct')" class="px-2 py-1 text-end font-mono tabular-nums">{{ moneyText(item.discount_pct) }}</td>
+                        <td class="px-1 py-1 text-end">
+                          @if (canManage()) {
+                            <span class="inline-flex items-center justify-end gap-0.5">
+                              <app-sharp-button
+                                [buttonId]="'crm-price-list-item-' + item.id + '-edit'"
+                                size="sm"
+                                shape="sharp"
+                                variant="ghost"
+                                [disabled]="itemBusy()"
+                                [title]="'COMMON_EDIT' | translate"
+                                [ariaLabel]="'COMMON_EDIT' | translate"
+                                (clicked)="startEditItem(item)"
+                              >{{ 'COMMON_EDIT' | translate }}</app-sharp-button>
+                              <app-sharp-button
+                                [buttonId]="'crm-price-list-item-' + item.id + '-delete'"
+                                size="sm"
+                                shape="sharp"
+                                variant="ghost"
+                                [disabled]="itemBusy()"
+                                [title]="'COMMON_DELETE' | translate"
+                                [ariaLabel]="'COMMON_DELETE' | translate"
+                                (clicked)="deleteItem(item)"
+                              >{{ 'COMMON_DELETE' | translate }}</app-sharp-button>
+                            </span>
+                          }
+                        </td>
+                      }
+                    </tr>
+                  }
+                }
+              </tbody>
+            </table>
+          </div>
+        </section>
+      }
+
+      <div id="crm-price-list-drawer-error" role="alert" class="min-h-9 text-xs text-danger">
+        @if (errorText()) {
+          <p class="border border-danger/40 bg-danger/10 px-2 py-1">{{ errorText() }}</p>
+        }
+      </div>
+    </div>
+  }
+
+  <div drawer-footer>
+    <app-form-actions actionsId="crm-price-list-drawer-actions">
+      <app-sharp-button
+        buttonId="crm-price-list-drawer-cancel"
+        size="sm"
+        shape="sharp"
+        variant="outline"
+        [disabled]="busy()"
+        (clicked)="closed.emit()"
+      >{{ 'COMMON_CANCEL' | translate }}</app-sharp-button>
+      @if (canSubmit()) {
+        <app-sharp-button
+          buttonId="crm-price-list-drawer-btn-save"
+          size="sm"
+          shape="sharp"
+          variant="primary"
+          [disabled]="busy()"
+          [loading]="busy()"
+          (clicked)="save()"
+        >{{ 'crm.price_list.drawer.btn.save' | translate }}</app-sharp-button>
+      }
+    </app-form-actions>
+  </div>
+</app-drawer>

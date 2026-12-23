@@ -14,6 +14,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -39,6 +40,17 @@ public class SchemaFoundationTest {
     private static final Set<String> SYSTEM_ROLE_CODES = Set.of(
         "TENANT_OWNER", "TENANT_ADMIN", "GENERAL_MANAGER", "STAFF", "VIEWER"
     );
+
+    /** CRM business role codes seeded as global system roles (ADR-S14-001 1.1 D-140-15). */
+    private static final Set<String> CRM_ROLE_CODES = Set.of(
+        "TELESALES", "SALES_REP", "SALES_MANAGER", "BRANCH_MANAGER", "AR_ACCOUNTANT",
+        "CFO", "CS_STAFF", "AUDITOR", "CRM_ADMIN"
+    );
+
+    /** Exact set of global roles: 5 Sprint 02 baseline + 9 CRM business roles. */
+    private static final Set<String> GLOBAL_ROLE_CODES = Stream.concat(
+        SYSTEM_ROLE_CODES.stream(), CRM_ROLE_CODES.stream()
+    ).collect(Collectors.toUnmodifiableSet());
 
     @Inject
     EntityManager entityManager;
@@ -75,18 +87,21 @@ public class SchemaFoundationTest {
 
     @Test
     @TestTransaction
-    @DisplayName("TASK-268: 5 system roles toÃ n cá»¥c + phÃ¢n bá»• role_permissions theo thiáº¿t káº¿")
+    @DisplayName("TASK-268/TASK-804: 14 global roles (5 baseline + 9 CRM) + phân bổ role_permissions theo thiết kế")
     public void testSystemRolesAndPermissionAllocation() {
         @SuppressWarnings("unchecked")
         List<Object[]> roles = entityManager.createNativeQuery(
                 "SELECT code, is_system, tenant_id FROM roles WHERE tenant_id IS NULL")
             .getResultList();
         Map<String, Object[]> byCode = roles.stream().collect(Collectors.toMap(row -> (String) row[0], row -> row));
-        Assertions.assertEquals(5, byCode.size(), "Pháº£i seed Ä‘Ãºng 5 system roles toÃ n cá»¥c");
+        Assertions.assertEquals(14, byCode.size(), "Phải seed đúng 14 global roles (5 baseline + 9 CRM)");
+        Assertions.assertEquals(GLOBAL_ROLE_CODES, byCode.keySet(),
+            "Tập global roles phải khớp chính xác 5 system roles baseline + 9 CRM role");
         Assertions.assertTrue(byCode.keySet().containsAll(SYSTEM_ROLE_CODES), "Thiáº¿u system role: " + byCode.keySet());
-        for (String code : SYSTEM_ROLE_CODES) {
-            Assertions.assertEquals(true, byCode.get(code)[1], code + " pháº£i is_system = true");
-            Assertions.assertNull(byCode.get(code)[2], code + " pháº£i cÃ³ tenant_id NULL (vai trÃ² toÃ n cá»¥c)");
+        for (Map.Entry<String, Object[]> entry : byCode.entrySet()) {
+            String code = entry.getKey();
+            Assertions.assertEquals(true, entry.getValue()[1], code + " phải is_system = true");
+            Assertions.assertNull(entry.getValue()[2], code + " phải có tenant_id NULL (vai trò toàn cục)");
         }
 
         long totalPermissions = count("SELECT count(*) FROM permissions WHERE is_system = true");

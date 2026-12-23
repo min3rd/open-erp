@@ -53,6 +53,14 @@ public class WorkflowEngineService {
     public WorkflowInstance open(String definitionKey, Map<String, Object> context,
             String triggerType, String idempotencyKey, Map<String, Object> sourceRef,
             UUID initiatedBy) {
+        if (definitionKey == null || definitionKey.isBlank()) {
+            throw new ApiException(400, WorkflowErrorCode.WORKFLOW_DEFINITION_INVALID,
+                    "definitionKey is required", Map.of("definition_key", ""));
+        }
+        if (idempotencyKey == null || idempotencyKey.isBlank()) {
+            throw new ApiException(400, WorkflowErrorCode.WORKFLOW_DEFINITION_INVALID,
+                    "idempotencyKey is required");
+        }
         var existing = query(WorkflowOperation.INSTANCE_BY_IDEM, Map.of("idempotency_key", idempotencyKey)).rows();
         if (!existing.isEmpty()) {
             return WorkflowInstance.from(existing.get(0));
@@ -60,8 +68,16 @@ public class WorkflowEngineService {
         var rows = query(WorkflowOperation.DEFINITION_LATEST,
                 Map.of("key", definitionKey, "status", "PUBLISHED")).rows();
         if (rows.isEmpty()) {
+            var anyStatus = query(WorkflowOperation.DEFINITION_LATEST,
+                    Map.of("key", definitionKey)).rows();
+            if (anyStatus.isEmpty()) {
+                throw new ApiException(404, WorkflowErrorCode.WORKFLOW_DEFINITION_NOT_FOUND,
+                        "Workflow definition was not found for key '" + definitionKey + "'",
+                        Map.of("definition_key", definitionKey == null ? "" : definitionKey));
+            }
             throw new ApiException(404, WorkflowErrorCode.WORKFLOW_NOT_PUBLISHED,
-                    "No PUBLISHED definition for key '" + definitionKey + "'");
+                    "No PUBLISHED definition for key '" + definitionKey + "'",
+                    Map.of("definition_key", definitionKey == null ? "" : definitionKey));
         }
         WorkflowDefinition definition = WorkflowDefinition.from(rows.get(0));
         return insertAndStart(definition, context, triggerType, idempotencyKey, sourceRef, initiatedBy);
@@ -95,13 +111,15 @@ public class WorkflowEngineService {
         Map<String, Object> params = new java.util.HashMap<>();
         params.put("definition_id", definition.id());
         params.put("definition_version", definition.version());
+        params.put("status", "RUNNING");
         params.put("trigger_type", triggerType);
         params.put("source_ref", writeJson(sourceRef));
         params.put("context", writeJson(context));
         params.put("idempotency_key", idempotencyKey);
         params.put("initiated_by", initiatedBy);
         var result = write(WorkflowOperation.INSTANCE_INSERT, params);
-        WorkflowInstance instance = WorkflowInstance.from(result.first());
+        UUID instanceId = UUID.fromString(String.valueOf(result.first().get("id")));
+        WorkflowInstance instance = reload(instanceId);
         logEvent(instance.id(), null, "INSTANCE_STARTED", null,
                 Map.of("definition_key", definition.key(),
                         "definition_version", definition.version()));
@@ -324,10 +342,13 @@ public class WorkflowEngineService {
         taskParams.put("instance_id", instance.id());
         taskParams.put("node_id", nodeId);
         taskParams.put("node_type", String.valueOf(node.get("type")));
+        taskParams.put("status", "PENDING");
         taskParams.put("approval_mode", node.getOrDefault("approval_mode",
                 WorkflowNodeTypes.APPROVAL_ANY_ONE));
         taskParams.put("assignees", writeJson(assignees));
         taskParams.put("candidates", writeJson(assignees));
+        taskParams.put("action_votes", "[]");
+        taskParams.put("reminder_slots", "[]");
         taskParams.put("vote_ratio", node.get("vote_ratio"));
         taskParams.put("due_at", dueAt);
         taskParams.put("remind_before_hours", remindBefore);
@@ -488,6 +509,12 @@ public class WorkflowEngineService {
         if (businessKey == null) {
             businessKey = sourceRef.get("businessKey");
         }
+        if (businessKey == null) {
+            businessKey = context.get("business_key");
+        }
+        if (businessKey == null) {
+            businessKey = context.get("businessKey");
+        }
         Map<String, Object> variables = new LinkedHashMap<>();
         if (businessKey != null) {
             variables.put("request_id", String.valueOf(businessKey));
@@ -496,6 +523,9 @@ public class WorkflowEngineService {
         Map<String, Object> eventPayload = new LinkedHashMap<>();
         eventPayload.put("instance_id", instance.id().toString());
         eventPayload.put("outcome", outcome);
+        eventPayload.put("status", "COMPLETED");
+        eventPayload.put("definition_key", definition == null ? null : definition.key());
+        eventPayload.put("definition_version", definition == null ? null : definition.version());
         eventPayload.put("source_ref", sourceRef);
         eventPayload.put("context", context);
         eventPayload.put("business_key", businessKey == null ? "" : String.valueOf(businessKey));

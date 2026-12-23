@@ -1,0 +1,306 @@
+package com.vn9melody.openerp.plugins.crm.api;
+
+/** DES-API-S14-001 1.1 §3 — canonical UPPER_SNAKE_CASE CRM codes (no localised text). */
+public final class CrmErrorCode {
+    private CrmErrorCode() {}
+
+    // Success codes
+    public static final String CRM_WORKSPACE_OVERVIEW_SUCCESS = "CRM_WORKSPACE_OVERVIEW_SUCCESS";
+    public static final String CRM_CONTEXT_GET_SUCCESS = "CRM_CONTEXT_GET_SUCCESS";
+
+    public static final String CRM_LEAD_LIST_SUCCESS = "CRM_LEAD_LIST_SUCCESS";
+    public static final String CRM_LEAD_GET_SUCCESS = "CRM_LEAD_GET_SUCCESS";
+    public static final String CRM_LEAD_CREATED = "CRM_LEAD_CREATED";
+    public static final String CRM_LEAD_UPDATED = "CRM_LEAD_UPDATED";
+    public static final String CRM_LEAD_ARCHIVED = "CRM_LEAD_ARCHIVED";
+    public static final String CRM_LEAD_ASSIGNED = "CRM_LEAD_ASSIGNED";
+    public static final String CRM_LEAD_CONVERTED = "CRM_LEAD_CONVERTED";
+    public static final String CRM_LEAD_DISQUALIFIED = "CRM_LEAD_DISQUALIFIED";
+    public static final String CRM_LEAD_DUPLICATE_CHECK_SUCCESS = "CRM_LEAD_DUPLICATE_CHECK_SUCCESS";
+    public static final String CRM_LEAD_IMPORT_SUCCESS = "CRM_LEAD_IMPORT_SUCCESS";
+    public static final String CRM_LEAD_ACTIVITY_LIST_SUCCESS = "CRM_LEAD_ACTIVITY_LIST_SUCCESS";
+    public static final String CRM_LEAD_ACTIVITY_CREATED = "CRM_LEAD_ACTIVITY_CREATED";
+
+    public static final String CRM_ACCOUNT_LIST_SUCCESS = "CRM_ACCOUNT_LIST_SUCCESS";
+    public static final String CRM_ACCOUNT_GET_SUCCESS = "CRM_ACCOUNT_GET_SUCCESS";
+    public static final String CRM_ACCOUNT_CREATED = "CRM_ACCOUNT_CREATED";
+    public static final String CRM_ACCOUNT_UPDATED = "CRM_ACCOUNT_UPDATED";
+    public static final String CRM_ACCOUNT_ARCHIVED = "CRM_ACCOUNT_ARCHIVED";
+    public static final String CRM_ACCOUNT_OVERVIEW_SUCCESS = "CRM_ACCOUNT_OVERVIEW_SUCCESS";
+    public static final String CRM_ACCOUNT_MERGED = "CRM_ACCOUNT_MERGED";
+    public static final String CRM_ACCOUNT_REASSIGNED = "CRM_ACCOUNT_REASSIGNED";
+    public static final String CRM_ACCOUNT_CREDIT_SUCCESS = "CRM_ACCOUNT_CREDIT_SUCCESS";
+    public static final String CRM_CREDIT_LIMIT_REQUESTED = "CRM_CREDIT_LIMIT_REQUESTED";
+    public static final String CRM_ACCOUNT_ADDRESS_LIST_SUCCESS = "CRM_ACCOUNT_ADDRESS_LIST_SUCCESS";
+    public static final String CRM_ACCOUNT_ADDRESS_CREATED = "CRM_ACCOUNT_ADDRESS_CREATED";
+    public static final String CRM_ACCOUNT_ADDRESS_UPDATED = "CRM_ACCOUNT_ADDRESS_UPDATED";
+    public static final String CRM_ACCOUNT_ADDRESS_DELETED = "CRM_ACCOUNT_ADDRESS_DELETED";
+    public static final String CRM_CONTACT_LIST_SUCCESS = "CRM_CONTACT_LIST_SUCCESS";
+    public static final String CRM_CONTACT_GET_SUCCESS = "CRM_CONTACT_GET_SUCCESS";
+    public static final String CRM_CONTACT_CREATED = "CRM_CONTACT_CREATED";
+    public static final String CRM_CONTACT_UPDATED = "CRM_CONTACT_UPDATED";
+    public static final String CRM_CONTACT_ARCHIVED = "CRM_CONTACT_ARCHIVED";
+    public static final String CRM_ACCOUNT_ORDERS_SUCCESS = "CRM_ACCOUNT_ORDERS_SUCCESS";
+    public static final String CRM_RECEIVABLE_SUMMARY_SUCCESS = "CRM_RECEIVABLE_SUMMARY_SUCCESS";
+    public static final String CRM_RECEIVABLE_LEDGER_SUCCESS = "CRM_RECEIVABLE_LEDGER_SUCCESS";
+    public static final String CRM_ACCOUNT_TICKETS_SUCCESS = "CRM_ACCOUNT_TICKETS_SUCCESS";
+    public static final String CRM_ACCOUNT_ACTIVITY_LIST_SUCCESS = "CRM_ACCOUNT_ACTIVITY_LIST_SUCCESS";
+    public static final String CRM_ACCOUNT_ACTIVITY_CREATED = "CRM_ACCOUNT_ACTIVITY_CREATED";
+
+    public static final String CRM_PIPELINE_LIST_SUCCESS = "CRM_PIPELINE_LIST_SUCCESS";
+    public static final String CRM_PIPELINE_CREATED = "CRM_PIPELINE_CREATED";
+    public static final String CRM_PIPELINE_UPDATED = "CRM_PIPELINE_UPDATED";
+    public static final String CRM_STAGE_CREATED = "CRM_STAGE_CREATED";
+    public static final String CRM_STAGE_UPDATED = "CRM_STAGE_UPDATED";
+    public static final String CRM_STAGE_DELETED = "CRM_STAGE_DELETED";
+    public static final String CRM_OPPORTUNITY_LIST_SUCCESS = "CRM_OPPORTUNITY_LIST_SUCCESS";
+    public static final String CRM_OPPORTUNITY_BOARD_SUCCESS = "CRM_OPPORTUNITY_BOARD_SUCCESS";
+    public static final String CRM_OPPORTUNITY_CREATED = "CRM_OPPORTUNITY_CREATED";
+    public static final String CRM_OPPORTUNITY_GET_SUCCESS = "CRM_OPPORTUNITY_GET_SUCCESS";
+    public static final String CRM_OPPORTUNITY_UPDATED = "CRM_OPPORTUNITY_UPDATED";
+    public static final String CRM_OPPORTUNITY_ARCHIVED = "CRM_OPPORTUNITY_ARCHIVED";
+    public static final String CRM_OPPORTUNITY_STAGE_MOVED = "CRM_OPPORTUNITY_STAGE_MOVED";
+    public static final String CRM_OPPORTUNITY_CLOSED = "CRM_OPPORTUNITY_CLOSED";
+    public static final String CRM_OPPORTUNITY_QUOTATION_LIST_SUCCESS = "CRM_OPPORTUNITY_QUOTATION_LIST_SUCCESS";
+    public static final String CRM_OPPORTUNITY_ACTIVITY_LIST_SUCCESS = "CRM_OPPORTUNITY_ACTIVITY_LIST_SUCCESS";
+
+    public static final String CRM_PRICE_LIST_LIST_SUCCESS = "CRM_PRICE_LIST_LIST_SUCCESS";
+    public static final String CRM_PRICE_LIST_CREATED = "CRM_PRICE_LIST_CREATED";
+    public static final String CRM_PRICE_LIST_GET_SUCCESS = "CRM_PRICE_LIST_GET_SUCCESS";
+    public static final String CRM_PRICE_LIST_UPDATED = "CRM_PRICE_LIST_UPDATED";
+    public static final String CRM_PRICE_LIST_ARCHIVED = "CRM_PRICE_LIST_ARCHIVED";
+    public static final String CRM_PRICE_LIST_ITEM_LIST_SUCCESS = "CRM_PRICE_LIST_ITEM_LIST_SUCCESS";
+    public static final String CRM_PRICE_LIST_ITEM_CREATED = "CRM_PRICE_LIST_ITEM_CREATED";
+    public static final String CRM_PRICE_LIST_ITEM_UPDATED = "CRM_PRICE_LIST_ITEM_UPDATED";
+    public static final String CRM_PRICE_LIST_ITEM_DELETED = "CRM_PRICE_LIST_ITEM_DELETED";
+
+    public static final String CRM_QUOTATION_LIST_SUCCESS = "CRM_QUOTATION_LIST_SUCCESS";
+    public static final String CRM_QUOTATION_CREATED = "CRM_QUOTATION_CREATED";
+    public static final String CRM_QUOTATION_GET_SUCCESS = "CRM_QUOTATION_GET_SUCCESS";
+    public static final String CRM_QUOTATION_UPDATED = "CRM_QUOTATION_UPDATED";
+    public static final String CRM_QUOTATION_ARCHIVED = "CRM_QUOTATION_ARCHIVED";
+    public static final String CRM_QUOTATION_REVISED = "CRM_QUOTATION_REVISED";
+    public static final String CRM_QUOTATION_VERSION_LIST_SUCCESS = "CRM_QUOTATION_VERSION_LIST_SUCCESS";
+    public static final String CRM_QUOTATION_VERSION_GET_SUCCESS = "CRM_QUOTATION_VERSION_GET_SUCCESS";
+    public static final String CRM_QUOTATION_LINES_REPLACED = "CRM_QUOTATION_LINES_REPLACED";
+    public static final String CRM_QUOTATION_SUBMITTED = "CRM_QUOTATION_SUBMITTED";
+    public static final String CRM_QUOTATION_APPROVAL_ACTION_SUCCESS = "CRM_QUOTATION_APPROVAL_ACTION_SUCCESS";
+    public static final String CRM_QUOTATION_ACCEPTED = "CRM_QUOTATION_ACCEPTED";
+
+    public static final String CRM_ACTIVITY_LIST_SUCCESS = "CRM_ACTIVITY_LIST_SUCCESS";
+    public static final String CRM_ACTIVITY_CREATED = "CRM_ACTIVITY_CREATED";
+    public static final String CRM_ACTIVITY_UPDATED = "CRM_ACTIVITY_UPDATED";
+    public static final String CRM_ACTIVITY_DELETED = "CRM_ACTIVITY_DELETED";
+    public static final String CRM_TASK_LIST_SUCCESS = "CRM_TASK_LIST_SUCCESS";
+    public static final String CRM_TASK_CREATED = "CRM_TASK_CREATED";
+    public static final String CRM_TASK_GET_SUCCESS = "CRM_TASK_GET_SUCCESS";
+    public static final String CRM_TASK_UPDATED = "CRM_TASK_UPDATED";
+    public static final String CRM_TASK_COMPLETED = "CRM_TASK_COMPLETED";
+    public static final String CRM_TASK_CANCELLED = "CRM_TASK_CANCELLED";
+
+    public static final String CRM_SETTINGS_GET_SUCCESS = "CRM_SETTINGS_GET_SUCCESS";
+    public static final String CRM_SETTINGS_UPDATED = "CRM_SETTINGS_UPDATED";
+    public static final String CRM_ASSIGNMENT_RULE_LIST_SUCCESS = "CRM_ASSIGNMENT_RULE_LIST_SUCCESS";
+    public static final String CRM_ASSIGNMENT_RULE_CREATED = "CRM_ASSIGNMENT_RULE_CREATED";
+    public static final String CRM_ASSIGNMENT_RULE_UPDATED = "CRM_ASSIGNMENT_RULE_UPDATED";
+    public static final String CRM_ASSIGNMENT_RULE_DELETED = "CRM_ASSIGNMENT_RULE_DELETED";
+    public static final String CRM_DUPLICATE_RULE_LIST_SUCCESS = "CRM_DUPLICATE_RULE_LIST_SUCCESS";
+    public static final String CRM_DUPLICATE_RULE_CREATED = "CRM_DUPLICATE_RULE_CREATED";
+    public static final String CRM_DUPLICATE_RULE_UPDATED = "CRM_DUPLICATE_RULE_UPDATED";
+    public static final String CRM_SLA_POLICY_LIST_SUCCESS = "CRM_SLA_POLICY_LIST_SUCCESS";
+    public static final String CRM_SLA_POLICY_CREATED = "CRM_SLA_POLICY_CREATED";
+    public static final String CRM_SLA_POLICY_UPDATED = "CRM_SLA_POLICY_UPDATED";
+    public static final String CRM_SLA_POLICY_DELETED = "CRM_SLA_POLICY_DELETED";
+
+    public static final String CRM_FORM_SCHEMA_SUCCESS = "CRM_FORM_SCHEMA_SUCCESS";
+    public static final String CRM_FORM_SNAPSHOT_LIST_SUCCESS = "CRM_FORM_SNAPSHOT_LIST_SUCCESS";
+
+    public static final String CRM_AUDIT_APPROVAL_LIST_SUCCESS = "CRM_AUDIT_APPROVAL_LIST_SUCCESS";
+    public static final String CRM_AUDIT_FIELD_DIFF_LIST_SUCCESS = "CRM_AUDIT_FIELD_DIFF_LIST_SUCCESS";
+    public static final String CRM_AUDIT_LINEAGE_SUCCESS = "CRM_AUDIT_LINEAGE_SUCCESS";
+    public static final String CRM_AUDIT_ENTITY_SUCCESS = "CRM_AUDIT_ENTITY_SUCCESS";
+    public static final String CRM_AUDIT_EXPORT_SUCCESS = "CRM_AUDIT_EXPORT_SUCCESS";
+    public static final String CRM_AUDIT_EXPORT_DOWNLOAD = "CRM_AUDIT_EXPORT_DOWNLOAD";
+
+    // TASK-809 — commercial / AR / RMA / ticket / report / document success codes
+    public static final String CRM_QUOTATION_CONVERTED = "CRM_QUOTATION_CONVERTED";
+    public static final String CRM_ACTIVITY_GET_SUCCESS = "CRM_ACTIVITY_GET_SUCCESS";
+
+    public static final String CRM_SALES_ORDER_LIST_SUCCESS = "CRM_SALES_ORDER_LIST_SUCCESS";
+    public static final String CRM_SALES_ORDER_CREATED = "CRM_SALES_ORDER_CREATED";
+    public static final String CRM_SALES_ORDER_GET_SUCCESS = "CRM_SALES_ORDER_GET_SUCCESS";
+    public static final String CRM_SALES_ORDER_UPDATED = "CRM_SALES_ORDER_UPDATED";
+    public static final String CRM_SALES_ORDER_CREDIT_CHECK_SUCCESS = "CRM_SALES_ORDER_CREDIT_CHECK_SUCCESS";
+    public static final String CRM_SALES_ORDER_CONFIRMED = "CRM_SALES_ORDER_CONFIRMED";
+    public static final String CRM_SALES_ORDER_RESERVED = "CRM_SALES_ORDER_RESERVED";
+    public static final String CRM_SALES_ORDER_CANCELLED = "CRM_SALES_ORDER_CANCELLED";
+    public static final String CRM_SALES_ORDER_CLOSED_REMAINING = "CRM_SALES_ORDER_CLOSED_REMAINING";
+    public static final String CRM_SALES_ORDER_LINE_LIST_SUCCESS = "CRM_SALES_ORDER_LINE_LIST_SUCCESS";
+    public static final String CRM_SALES_ORDER_DELIVERY_LIST_SUCCESS = "CRM_SALES_ORDER_DELIVERY_LIST_SUCCESS";
+    public static final String CRM_SALES_ORDER_RESERVATION_LIST_SUCCESS = "CRM_SALES_ORDER_RESERVATION_LIST_SUCCESS";
+
+    public static final String CRM_CONTRACT_LIST_SUCCESS = "CRM_CONTRACT_LIST_SUCCESS";
+    public static final String CRM_CONTRACT_CREATED = "CRM_CONTRACT_CREATED";
+    public static final String CRM_CONTRACT_GET_SUCCESS = "CRM_CONTRACT_GET_SUCCESS";
+    public static final String CRM_CONTRACT_UPDATED = "CRM_CONTRACT_UPDATED";
+    public static final String CRM_CONTRACT_SUBMITTED = "CRM_CONTRACT_SUBMITTED";
+    public static final String CRM_CONTRACT_APPROVAL_ACTION_SUCCESS = "CRM_CONTRACT_APPROVAL_ACTION_SUCCESS";
+    public static final String CRM_CONTRACT_TERMINATED = "CRM_CONTRACT_TERMINATED";
+    public static final String CRM_CONTRACT_ORDER_LIST_SUCCESS = "CRM_CONTRACT_ORDER_LIST_SUCCESS";
+    public static final String CRM_CONTRACT_ORDERS_LINKED = "CRM_CONTRACT_ORDERS_LINKED";
+    public static final String CRM_CONTRACT_MILESTONE_LIST_SUCCESS = "CRM_CONTRACT_MILESTONE_LIST_SUCCESS";
+    public static final String CRM_CONTRACT_MILESTONE_CREATED = "CRM_CONTRACT_MILESTONE_CREATED";
+    public static final String CRM_CONTRACT_MILESTONE_UPDATED = "CRM_CONTRACT_MILESTONE_UPDATED";
+    public static final String CRM_CONTRACT_MILESTONE_DELETED = "CRM_CONTRACT_MILESTONE_DELETED";
+    public static final String CRM_PAYMENT_MILESTONE_LIST_SUCCESS = "CRM_PAYMENT_MILESTONE_LIST_SUCCESS";
+
+    public static final String CRM_PAYMENT_RECEIPT_LIST_SUCCESS = "CRM_PAYMENT_RECEIPT_LIST_SUCCESS";
+    public static final String CRM_PAYMENT_RECEIPT_CREATED = "CRM_PAYMENT_RECEIPT_CREATED";
+    public static final String CRM_PAYMENT_RECEIPT_GET_SUCCESS = "CRM_PAYMENT_RECEIPT_GET_SUCCESS";
+    public static final String CRM_PAYMENT_RECEIPT_ALLOCATION_CREATED = "CRM_PAYMENT_RECEIPT_ALLOCATION_CREATED";
+    public static final String CRM_PAYMENT_RECEIPT_ALLOCATION_LIST_SUCCESS = "CRM_PAYMENT_RECEIPT_ALLOCATION_LIST_SUCCESS";
+    public static final String CRM_PAYMENT_RECEIPT_REVERSAL_REQUESTED = "CRM_PAYMENT_RECEIPT_REVERSAL_REQUESTED";
+    public static final String CRM_PAYMENT_RECEIPT_REVERSAL_ACTION_SUCCESS = "CRM_PAYMENT_RECEIPT_REVERSAL_ACTION_SUCCESS";
+    public static final String CRM_RECEIVABLE_LEDGER_LIST_SUCCESS = "CRM_RECEIVABLE_LEDGER_LIST_SUCCESS";
+    public static final String CRM_RECEIVABLE_AGING_SUMMARY_SUCCESS = "CRM_RECEIVABLE_AGING_SUMMARY_SUCCESS";
+    public static final String CRM_RECEIVABLE_AGING_CUSTOMERS_SUCCESS = "CRM_RECEIVABLE_AGING_CUSTOMERS_SUCCESS";
+    public static final String CRM_RECEIVABLE_AGING_EXPORT_SUCCESS = "CRM_RECEIVABLE_AGING_EXPORT_SUCCESS";
+    public static final String CRM_RECEIVABLE_AGING_EXPORT_DOWNLOAD = "CRM_RECEIVABLE_AGING_EXPORT_DOWNLOAD";
+
+    public static final String CRM_RMA_LIST_SUCCESS = "CRM_RMA_LIST_SUCCESS";
+    public static final String CRM_RMA_CREATED = "CRM_RMA_CREATED";
+    public static final String CRM_RMA_GET_SUCCESS = "CRM_RMA_GET_SUCCESS";
+    public static final String CRM_RMA_UPDATED = "CRM_RMA_UPDATED";
+    public static final String CRM_RMA_SUBMITTED = "CRM_RMA_SUBMITTED";
+    public static final String CRM_RMA_APPROVAL_ACTION_SUCCESS = "CRM_RMA_APPROVAL_ACTION_SUCCESS";
+    public static final String CRM_RMA_CANCELLED = "CRM_RMA_CANCELLED";
+    public static final String CRM_RMA_LINE_LIST_SUCCESS = "CRM_RMA_LINE_LIST_SUCCESS";
+    public static final String CRM_RMA_SETTLEMENT_LIST_SUCCESS = "CRM_RMA_SETTLEMENT_LIST_SUCCESS";
+    public static final String CRM_RMA_SETTLED = "CRM_RMA_SETTLED";
+
+    public static final String CRM_TICKET_LIST_SUCCESS = "CRM_TICKET_LIST_SUCCESS";
+    public static final String CRM_TICKET_CREATED = "CRM_TICKET_CREATED";
+    public static final String CRM_TICKET_GET_SUCCESS = "CRM_TICKET_GET_SUCCESS";
+    public static final String CRM_TICKET_UPDATED = "CRM_TICKET_UPDATED";
+    public static final String CRM_TICKET_ASSIGNED = "CRM_TICKET_ASSIGNED";
+    public static final String CRM_TICKET_STATUS_UPDATED = "CRM_TICKET_STATUS_UPDATED";
+    public static final String CRM_TICKET_CLOSED = "CRM_TICKET_CLOSED";
+    public static final String CRM_TICKET_SLA_EVENT_LIST_SUCCESS = "CRM_TICKET_SLA_EVENT_LIST_SUCCESS";
+    public static final String CRM_TICKET_CSAT_LIST_SUCCESS = "CRM_TICKET_CSAT_LIST_SUCCESS";
+    public static final String CRM_CSAT_SENT = "CRM_CSAT_SENT";
+    public static final String CRM_CSAT_RESPONSE_SUBMITTED = "CRM_CSAT_RESPONSE_SUBMITTED";
+    public static final String CRM_CSAT_LIST_SUCCESS = "CRM_CSAT_LIST_SUCCESS";
+
+    public static final String CRM_REPORT_LEAD_FUNNEL_SUCCESS = "CRM_REPORT_LEAD_FUNNEL_SUCCESS";
+    public static final String CRM_REPORT_FORECAST_SUCCESS = "CRM_REPORT_FORECAST_SUCCESS";
+    public static final String CRM_REPORT_WIN_LOSS_SUCCESS = "CRM_REPORT_WIN_LOSS_SUCCESS";
+    public static final String CRM_REPORT_SALES_PERFORMANCE_SUCCESS = "CRM_REPORT_SALES_PERFORMANCE_SUCCESS";
+    public static final String CRM_REPORT_RECEIVABLES_AGING_SUCCESS = "CRM_REPORT_RECEIVABLES_AGING_SUCCESS";
+    public static final String CRM_REPORT_CSAT_SUCCESS = "CRM_REPORT_CSAT_SUCCESS";
+    public static final String CRM_REPORT_TICKETS_SLA_SUCCESS = "CRM_REPORT_TICKETS_SLA_SUCCESS";
+    public static final String CRM_REPORT_EXPORT_SUCCESS = "CRM_REPORT_EXPORT_SUCCESS";
+    public static final String CRM_REPORT_EXPORT_DOWNLOAD = "CRM_REPORT_EXPORT_DOWNLOAD";
+
+    public static final String CRM_DOCUMENT_RENDER_SUCCESS = "CRM_DOCUMENT_RENDER_SUCCESS";
+    public static final String CRM_DOCUMENT_EMAIL_SUCCESS = "CRM_DOCUMENT_EMAIL_SUCCESS";
+    public static final String CRM_DOCUMENT_LIST_SUCCESS = "CRM_DOCUMENT_LIST_SUCCESS";
+    public static final String CRM_DOCUMENT_GET_SUCCESS = "CRM_DOCUMENT_GET_SUCCESS";
+    public static final String CRM_DOCUMENT_DOWNLOAD_URL_SUCCESS = "CRM_DOCUMENT_DOWNLOAD_URL_SUCCESS";
+    public static final String CRM_EMAIL_LIST_SUCCESS = "CRM_EMAIL_LIST_SUCCESS";
+    public static final String CRM_EMAIL_GET_SUCCESS = "CRM_EMAIL_GET_SUCCESS";
+    public static final String CRM_EMAIL_RESEND_SUCCESS = "CRM_EMAIL_RESEND_SUCCESS";
+
+    // Error codes
+    public static final String CRM_VALIDATION_FAILED = "CRM_VALIDATION_FAILED";
+    public static final String CRM_INVALID_PAGE_SIZE = "CRM_INVALID_PAGE_SIZE";
+    public static final String CRM_UNSUPPORTED_SORT = "CRM_UNSUPPORTED_SORT";
+    public static final String CRM_INVALID_ENUM = "CRM_INVALID_ENUM";
+    public static final String CRM_REFERRER_INVALID = "CRM_REFERRER_INVALID";
+    public static final String CRM_DATA_SCOPE_DENIED = "CRM_DATA_SCOPE_DENIED";
+    public static final String CRM_REFERRER_SELF_REFERENCE = "CRM_REFERRER_SELF_REFERENCE";
+    public static final String SOD_VIOLATION = "SOD_VIOLATION";
+    public static final String CRM_LEAD_NOT_FOUND = "CRM_LEAD_NOT_FOUND";
+    public static final String CRM_ACCOUNT_NOT_FOUND = "CRM_ACCOUNT_NOT_FOUND";
+    public static final String CRM_CONTACT_NOT_FOUND = "CRM_CONTACT_NOT_FOUND";
+    public static final String CRM_OPPORTUNITY_NOT_FOUND = "CRM_OPPORTUNITY_NOT_FOUND";
+    public static final String CRM_QUOTATION_NOT_FOUND = "CRM_QUOTATION_NOT_FOUND";
+    public static final String CRM_FORM_NOT_FOUND = "CRM_FORM_NOT_FOUND";
+    public static final String CRM_DUPLICATE_BLOCKED = "CRM_DUPLICATE_BLOCKED";
+    public static final String CRM_DUPLICATE_VALUE = "CRM_DUPLICATE_VALUE";
+    public static final String CRM_LEAD_ALREADY_CONVERTED = "CRM_LEAD_ALREADY_CONVERTED";
+    public static final String CRM_QUOTATION_IMMUTABLE = "CRM_QUOTATION_IMMUTABLE";
+    public static final String CRM_QUOTATION_NOT_APPROVED = "CRM_QUOTATION_NOT_APPROVED";
+    public static final String CRM_WORKFLOW_DEFINITION_MISSING = "CRM_WORKFLOW_DEFINITION_MISSING";
+    public static final String CRM_STAGE_GUARDRAIL_VIOLATION = "CRM_STAGE_GUARDRAIL_VIOLATION";
+    public static final String CRM_GUARDRAIL_REQUIRED = "CRM_GUARDRAIL_REQUIRED";
+    public static final String CRM_LOST_REASON_REQUIRED = "CRM_LOST_REASON_REQUIRED";
+    public static final String CRM_SETTINGS_INVALID = "CRM_SETTINGS_INVALID";
+    public static final String CRM_IMPORT_ROW_INVALID = "CRM_IMPORT_ROW_INVALID";
+    public static final String CRM_EXPORT_TOO_LARGE = "CRM_EXPORT_TOO_LARGE";
+    public static final String CRM_STAGE_IN_USE = "CRM_STAGE_IN_USE";
+    public static final String CRM_SLA_POLICY_IN_USE = "CRM_SLA_POLICY_IN_USE";
+    public static final String CRM_OPPORTUNITY_INVALID_STATE = "CRM_OPPORTUNITY_INVALID_STATE";
+    public static final String CRM_WORKFLOW_LINK_NOT_FOUND = "CRM_WORKFLOW_LINK_NOT_FOUND";
+    public static final String CRM_DUPLICATE_RULE_EXISTS = "CRM_DUPLICATE_RULE_EXISTS";
+    public static final String CRM_PRICE_LIST_ITEM_DUPLICATE = "CRM_PRICE_LIST_ITEM_DUPLICATE";
+    public static final String CRM_ACTIVITY_SYSTEM_PROTECTED = "CRM_ACTIVITY_SYSTEM_PROTECTED";
+    public static final String CRM_TASK_NOT_FOUND = "CRM_TASK_NOT_FOUND";
+    public static final String CRM_ACTIVITY_NOT_FOUND = "CRM_ACTIVITY_NOT_FOUND";
+    public static final String CRM_ADDRESS_NOT_FOUND = "CRM_ADDRESS_NOT_FOUND";
+    public static final String CRM_PIPELINE_NOT_FOUND = "CRM_PIPELINE_NOT_FOUND";
+    public static final String CRM_STAGE_NOT_FOUND = "CRM_STAGE_NOT_FOUND";
+    public static final String CRM_PRICE_LIST_NOT_FOUND = "CRM_PRICE_LIST_NOT_FOUND";
+    public static final String CRM_PRICE_LIST_ITEM_NOT_FOUND = "CRM_PRICE_LIST_ITEM_NOT_FOUND";
+    public static final String CRM_ASSIGNMENT_RULE_NOT_FOUND = "CRM_ASSIGNMENT_RULE_NOT_FOUND";
+    public static final String CRM_DUPLICATE_RULE_NOT_FOUND = "CRM_DUPLICATE_RULE_NOT_FOUND";
+    public static final String CRM_SLA_POLICY_NOT_FOUND = "CRM_SLA_POLICY_NOT_FOUND";
+    public static final String CRM_QUOTATION_VERSION_NOT_FOUND = "CRM_QUOTATION_VERSION_NOT_FOUND";
+    public static final String CRM_ENTITY_NOT_FOUND = "CRM_ENTITY_NOT_FOUND";
+    public static final String CRM_DATE_RANGE_INVALID = "CRM_DATE_RANGE_INVALID";
+    public static final String CRM_EXPORT_NOT_FOUND = "CRM_EXPORT_NOT_FOUND";
+    public static final String CRM_SETTINGS_CONFLICT = "CRM_SETTINGS_CONFLICT";
+    public static final String CRM_ACTIVITY_ENTITY_NOT_FOUND = "CRM_ACTIVITY_ENTITY_NOT_FOUND";
+    public static final String CRM_ACCOUNT_MERGE_INVALID = "CRM_ACCOUNT_MERGE_INVALID";
+    public static final String CRM_CREDIT_LIMIT_INVALID = "CRM_CREDIT_LIMIT_INVALID";
+    public static final String CRM_INVENTORY_UNAVAILABLE = "CRM_INVENTORY_UNAVAILABLE";
+    public static final String CRM_TASK_INVALID_STATE = "CRM_TASK_INVALID_STATE";
+    public static final String CRM_QUOTATION_INVALID_STATE = "CRM_QUOTATION_INVALID_STATE";
+
+    // TASK-809 error codes
+    public static final String CRM_SALES_ORDER_NOT_FOUND = "CRM_SALES_ORDER_NOT_FOUND";
+    public static final String CRM_CONTRACT_NOT_FOUND = "CRM_CONTRACT_NOT_FOUND";
+    public static final String CRM_MILESTONE_NOT_FOUND = "CRM_MILESTONE_NOT_FOUND";
+    public static final String CRM_PAYMENT_RECEIPT_NOT_FOUND = "CRM_PAYMENT_RECEIPT_NOT_FOUND";
+    public static final String CRM_RMA_NOT_FOUND = "CRM_RMA_NOT_FOUND";
+    public static final String CRM_TICKET_NOT_FOUND = "CRM_TICKET_NOT_FOUND";
+    public static final String CRM_CSAT_NOT_FOUND = "CRM_CSAT_NOT_FOUND";
+    public static final String CRM_DOCUMENT_NOT_FOUND = "CRM_DOCUMENT_NOT_FOUND";
+    public static final String CRM_EMAIL_NOT_FOUND = "CRM_EMAIL_NOT_FOUND";
+    public static final String CRM_ORDER_STATUS_INVALID = "CRM_ORDER_STATUS_INVALID";
+    public static final String CRM_ORDER_PARTIALLY_DELIVERED = "CRM_ORDER_PARTIALLY_DELIVERED";
+    public static final String CRM_BACKORDER_NOT_ENABLED = "CRM_BACKORDER_NOT_ENABLED";
+    public static final String CRM_CREDIT_LIMIT_EXCEEDED = "CRM_CREDIT_LIMIT_EXCEEDED";
+    public static final String CRM_ORDER_INSUFFICIENT_STOCK = "CRM_ORDER_INSUFFICIENT_STOCK";
+    public static final String CRM_ALLOCATION_EXCEEDS_RECEIVABLE = "CRM_ALLOCATION_EXCEEDS_RECEIVABLE";
+    public static final String CRM_RMA_CAP_EXCEEDED = "CRM_RMA_CAP_EXCEEDED";
+    public static final String CRM_RMA_INVALID_STATE = "CRM_RMA_INVALID_STATE";
+    public static final String CRM_RMA_NOT_STOCK_RECEIVED = "CRM_RMA_NOT_STOCK_RECEIVED";
+    public static final String CRM_RECEIPT_ALREADY_REVERSED = "CRM_RECEIPT_ALREADY_REVERSED";
+    public static final String CRM_RECEIPT_REVERSAL_PENDING = "CRM_RECEIPT_REVERSAL_PENDING";
+    public static final String CRM_TICKET_INVALID_TRANSITION = "CRM_TICKET_INVALID_TRANSITION";
+    public static final String CRM_CSAT_ALREADY_RESPONDED = "CRM_CSAT_ALREADY_RESPONDED";
+    public static final String CRM_CSAT_DISABLED = "CRM_CSAT_DISABLED";
+    public static final String CRM_IDEMPOTENCY_CONFLICT = "CRM_IDEMPOTENCY_CONFLICT";
+    public static final String CRM_DOCUMENT_RENDER_FAILED = "CRM_DOCUMENT_RENDER_FAILED";
+    public static final String CRM_DOCUMENT_EMAIL_FAILED = "CRM_DOCUMENT_EMAIL_FAILED";
+    public static final String CRM_DOCUMENT_TEMPLATE_UNAVAILABLE = "CRM_DOCUMENT_TEMPLATE_UNAVAILABLE";
+    public static final String CRM_CONTRACT_INVALID_STATE = "CRM_CONTRACT_INVALID_STATE";
+    public static final String CRM_RECEIPT_INVALID_STATE = "CRM_RECEIPT_INVALID_STATE";
+    public static final String CRM_QUOTATION_ALREADY_CONVERTED = "CRM_QUOTATION_ALREADY_CONVERTED";
+    public static final String CRM_ALLOCATION_EXCEEDS_RECEIPT = "CRM_ALLOCATION_EXCEEDS_RECEIPT";
+    public static final String CRM_MILESTONE_IN_USE = "CRM_MILESTONE_IN_USE";
+    public static final String CRM_CONTRACT_ORDER_INVALID = "CRM_CONTRACT_ORDER_INVALID";
+    public static final String CRM_RMA_LINE_INVALID = "CRM_RMA_LINE_INVALID";
+    public static final String CRM_REPORT_NOT_FOUND = "CRM_REPORT_NOT_FOUND";
+    public static final String CRM_DOCUMENT_ENTITY_UNSUPPORTED = "CRM_DOCUMENT_ENTITY_UNSUPPORTED";
+}

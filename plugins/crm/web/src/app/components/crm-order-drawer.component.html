@@ -1,0 +1,565 @@
+<app-drawer
+  [isOpen]="true"
+  panelId="crm-order-drawer-panel"
+  closeButtonId="crm-order-drawer-close"
+  [title]="titleKey() | translate"
+  width="w-screen max-w-4xl"
+  [zIndex]="55"
+  (close)="closed.emit()"
+>
+  @if (loading()) {
+    <div id="crm-order-drawer-loading" class="space-y-2 p-2" aria-busy="true">
+      @for (slot of [1, 2, 3, 4]; track slot) {
+        <app-skeleton variant="line" height="2rem" />
+      }
+    </div>
+  } @else if (loadErrorText()) {
+    <div
+      id="crm-order-drawer-load-error"
+      role="alert"
+      class="flex flex-wrap items-center justify-between gap-2 border border-danger/40 bg-danger/10 px-2 py-1.5 text-xs text-danger"
+    >
+      <span class="min-w-0 flex-1">{{ loadErrorText() }}</span>
+      <app-sharp-button
+        buttonId="crm-order-drawer-load-retry"
+        size="sm"
+        shape="sharp"
+        variant="outline"
+        (clicked)="retryLoad()"
+      >{{ 'COMMON_RETRY' | translate }}</app-sharp-button>
+    </div>
+  } @else {
+    <div id="crm-order-drawer-form" class="space-y-2 p-2">
+      @if (isEdit()) {
+        <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-muted">
+          <span>{{ 'crm.order.drawer.field.status' | translate }}:</span>
+          <app-badge
+            badgeId="crm-order-drawer-status"
+            [variant]="statusVariant()"
+            shape="sharp"
+          >{{ statusLabel() }}</app-badge>
+          @if (loaded()?.order_no) {
+            <span id="crm-order-drawer-no" class="font-mono">{{ loaded()!.order_no }}</span>
+          }
+          @if (confirmationModeLabel()) {
+            <app-badge
+              badgeId="crm-order-drawer-confirmation-mode"
+              [variant]="isBackorder() ? 'warning' : 'info'"
+              shape="sharp"
+            >{{ confirmationModeLabel() }}</app-badge>
+          }
+          <app-info-tooltip
+            infoId="crm-order-drawer-info-preorder"
+            tooltipKey="crm.order.info.preorder"
+          />
+          <span class="ms-auto flex items-center gap-1">
+            <app-sharp-button
+              buttonId="crm-order-drawer-btn-doc-output"
+              size="sm"
+              shape="sharp"
+              variant="ghost"
+              (clicked)="requestSubDrawer('doc-output')"
+            >{{ 'crm.order.drawer.btn.doc_output' | translate }}</app-sharp-button>
+            <app-sharp-button
+              buttonId="crm-order-drawer-btn-audit"
+              size="sm"
+              shape="sharp"
+              variant="ghost"
+              (clicked)="requestSubDrawer('audit')"
+            >{{ 'crm.order.drawer.btn.audit' | translate }}</app-sharp-button>
+          </span>
+        </div>
+        <div class="shrink-0 overflow-x-auto border-b border-default">
+          <app-tab-strip
+            hostId="crm-order-filter"
+            tabIdPrefix="crm-order-filter"
+            [tabs]="tabs()"
+            [activeId]="activeTab()"
+            (activeChange)="onTabChange($event)"
+          />
+        </div>
+      }
+
+      @if (activeTab() === 'lines') {
+        <app-form-grid gridId="crm-order-drawer-header-grid" columns="2">
+          <app-entity-picker
+            inputId="crm-order-drawer-field-account"
+            panelId="crm-order-drawer-account-panel"
+            [label]="'crm.order.drawer.field.account' | translate"
+            placeholderKey="crm.common.search_placeholder"
+            [required]="!isEdit()"
+            [loader]="accountLoader"
+            [selected]="account()"
+            [disabled]="!editable() || isEdit()"
+            inactiveLabelKey="crm.referrer.inactive"
+            emptyKey="crm.common.entity_picker_empty"
+            [error]="fieldError('account_id')"
+            errorId="crm-order-drawer-field-account-error"
+            (selectedChange)="onAccountChange($event)"
+          />
+          <app-sharp-select
+            inputId="crm-order-drawer-field-price-list"
+            [label]="'crm.order.drawer.field.price_list' | translate"
+            [options]="priceListOptions()"
+            [value]="priceListId()"
+            [disabled]="!editable()"
+            errorId="crm-order-drawer-field-price-list-error"
+            (valueChange)="onPriceListChange($event)"
+          />
+          <app-sharp-input
+            inputId="crm-order-drawer-field-expected-date"
+            type="date"
+            [label]="'crm.order.drawer.field.expected_date' | translate"
+            [value]="expectedDeliveryDate()"
+            [disabled]="!editable()"
+            errorId="crm-order-drawer-field-expected-date-error"
+            (valueChange)="onExpectedDateChange($event)"
+          />
+        </app-form-grid>
+
+        <app-crm-form-schema
+          entityType="SALES_ORDER"
+          prefix="crm-order-drawer"
+          [branchId]="defaultBranchId()"
+          [initialData]="loaded()?.custom_fields_data ?? null"
+          [formVersion]="loaded()?.form_version ?? ''"
+          [disabled]="!editable()"
+          (formChange)="onFormPayload($event)"
+        />
+
+        @if (isEdit()) {
+          <section id="crm-order-credit-check-panel" class="space-y-1 border border-default bg-surface p-2">
+            <div class="flex flex-wrap items-center justify-between gap-1">
+              <h3 class="text-[11px] font-semibold uppercase tracking-wider text-muted">
+                {{ 'crm.order.credit_check.title' | translate }}
+              </h3>
+              @if (creditCheck()) {
+                <app-badge
+                  badgeId="crm-order-credit-check-status"
+                  [variant]="creditOverrideNeeded() ? 'warning' : 'success'"
+                  shape="sharp"
+                >{{ (creditOverrideNeeded() ? 'crm.order.credit_check.override_needed' : 'crm.order.credit_check.allowed') | translate }}</app-badge>
+              }
+            </div>
+            @if (creditLoading()) {
+              <p id="crm-order-credit-check-loading" class="text-[11px] text-muted">{{ 'COMMON_LOADING' | translate }}</p>
+            } @else if (!creditCheck()) {
+              <p id="crm-order-credit-check-empty" class="text-[11px] text-muted">
+                {{ 'crm.order.credit_check.unavailable' | translate }}
+              </p>
+            } @else {
+              <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-[11px] sm:grid-cols-4">
+                <div class="flex min-w-0 flex-col gap-0.5">
+                  <dt class="text-muted">{{ 'crm.order.credit_check.remaining_credit' | translate }}</dt>
+                  <dd id="crm-order-credit-check-remaining" class="font-mono text-ink">{{ creditValue('remaining_credit') }}</dd>
+                </div>
+                <div class="flex min-w-0 flex-col gap-0.5">
+                  <dt class="text-muted">{{ 'crm.order.credit_check.open_receivable' | translate }}</dt>
+                  <dd id="crm-order-credit-check-open" class="font-mono text-ink">{{ creditValue('open_receivable') }}</dd>
+                </div>
+                <div class="flex min-w-0 flex-col gap-0.5">
+                  <dt class="text-muted">{{ 'crm.order.credit_check.pending_exposure' | translate }}</dt>
+                  <dd id="crm-order-credit-check-pending" class="font-mono text-ink">{{ creditValue('pending_exposure') }}</dd>
+                </div>
+                <div class="flex min-w-0 flex-col gap-0.5">
+                  <dt class="text-muted">{{ 'crm.order.credit_check.required' | translate }}</dt>
+                  <dd id="crm-order-credit-check-required" class="font-mono text-ink">{{ creditValue('required') }}</dd>
+                </div>
+              </dl>
+            }
+          </section>
+        }
+
+        <div class="flex items-center justify-between gap-1.5">
+          <h3 class="text-[11px] font-semibold uppercase tracking-wider text-muted">
+            {{ 'crm.order.drawer.section.lines' | translate }}
+          </h3>
+          @if (editable()) {
+            <app-sharp-button
+              buttonId="crm-order-drawer-btn-add-line"
+              size="sm"
+              shape="sharp"
+              variant="outline"
+              [disabled]="!editable()"
+              (clicked)="addLine()"
+            >
+              {{ 'crm.order.drawer.btn.add_line' | translate }}
+            </app-sharp-button>
+          }
+        </div>
+
+        <div class="min-w-0 overflow-x-auto border border-default">
+          <table id="crm-order-lines-table" class="w-full min-w-[56rem] border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-default bg-surface-muted text-[11px] text-muted">
+                <th class="px-2 py-1 text-start font-medium">{{ 'crm.order.drawer.line.sku' | translate }}</th>
+                <th class="px-2 py-1 text-start font-medium">{{ 'crm.order.drawer.line.description' | translate }}</th>
+                <th class="w-20 px-2 py-1 text-start font-medium">{{ 'crm.order.drawer.line.uom' | translate }}</th>
+                <th class="w-20 px-2 py-1 text-end font-medium">{{ 'crm.order.drawer.line.qty' | translate }}</th>
+                <th class="w-24 px-2 py-1 text-end font-medium">{{ 'crm.order.drawer.line.unit_price' | translate }}</th>
+                <th class="w-20 px-2 py-1 text-end font-medium">{{ 'crm.order.drawer.line.discount_pct' | translate }}</th>
+                <th class="w-20 px-2 py-1 text-end font-medium">{{ 'crm.order.drawer.line.tax_pct' | translate }}</th>
+                <th class="w-20 px-2 py-1 text-end font-medium">{{ 'crm.order.drawer.line.delivered' | translate }}</th>
+                @if (editable()) {
+                  <th class="w-12 px-2 py-1 text-end font-medium">{{ 'COMMON_ACTIONS' | translate }}</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of lines(); track trackLine($index, row); let i = $index) {
+                <tr [id]="lineRowId(row, i)" class="border-b border-default align-top last:border-b-0">
+                  @if (editable()) {
+                    <td class="px-1 py-1">
+                      <app-sharp-input
+                        [inputId]="lineInputId(i, 'sku')"
+                        type="text"
+                        [ariaLabel]="'crm.order.drawer.line.sku' | translate"
+                        [value]="row.skuCode"
+                        [maxlength]="64"
+                        [reserveErrorSpace]="false"
+                        (valueChange)="updateLine(i, 'skuCode', $event)"
+                      />
+                    </td>
+                    <td class="px-1 py-1">
+                      <app-sharp-input
+                        [inputId]="lineInputId(i, 'description')"
+                        type="text"
+                        [ariaLabel]="'crm.order.drawer.line.description' | translate"
+                        [value]="row.description"
+                        [maxlength]="500"
+                        [reserveErrorSpace]="false"
+                        (valueChange)="updateLine(i, 'description', $event)"
+                      />
+                    </td>
+                    <td class="px-1 py-1">
+                      <app-sharp-input
+                        [inputId]="lineInputId(i, 'uom')"
+                        type="text"
+                        [ariaLabel]="'crm.order.drawer.line.uom' | translate"
+                        [value]="row.uomCode"
+                        [maxlength]="32"
+                        [reserveErrorSpace]="false"
+                        (valueChange)="updateLine(i, 'uomCode', $event)"
+                      />
+                    </td>
+                    <td class="px-1 py-1">
+                      <app-sharp-input
+                        [inputId]="lineInputId(i, 'qty')"
+                        type="number"
+                        step="0.01"
+                        [ariaLabel]="'crm.order.drawer.line.qty' | translate"
+                        [value]="row.qty"
+                        [min]="0"
+                        [reserveErrorSpace]="false"
+                        (valueChange)="updateLine(i, 'qty', $event)"
+                      />
+                    </td>
+                    <td class="px-1 py-1">
+                      <app-sharp-input
+                        [inputId]="lineInputId(i, 'unit-price')"
+                        type="number"
+                        step="0.01"
+                        [ariaLabel]="'crm.order.drawer.line.unit_price' | translate"
+                        [value]="row.unitPrice"
+                        [min]="0"
+                        [reserveErrorSpace]="false"
+                        (valueChange)="updateLine(i, 'unitPrice', $event)"
+                      />
+                    </td>
+                    <td class="px-1 py-1">
+                      <app-sharp-input
+                        [inputId]="lineInputId(i, 'discount')"
+                        type="number"
+                        step="0.01"
+                        [ariaLabel]="'crm.order.drawer.line.discount_pct' | translate"
+                        [value]="row.discountPct"
+                        [min]="0"
+                        [max]="100"
+                        [reserveErrorSpace]="false"
+                        (valueChange)="updateLine(i, 'discountPct', $event)"
+                      />
+                    </td>
+                    <td class="px-1 py-1">
+                      <app-sharp-input
+                        [inputId]="lineInputId(i, 'tax')"
+                        type="number"
+                        step="0.01"
+                        [ariaLabel]="'crm.order.drawer.line.tax_pct' | translate"
+                        [value]="row.taxRate"
+                        [min]="0"
+                        [max]="100"
+                        [reserveErrorSpace]="false"
+                        (valueChange)="updateLine(i, 'taxRate', $event)"
+                      />
+                    </td>
+                    <td class="px-2 py-1 text-end font-mono">{{ row.deliveredQty || '0' }}</td>
+                    <td class="px-1 py-1 text-end">
+                      <app-sharp-button
+                        [buttonId]="lineInputId(i, 'remove')"
+                        size="sm"
+                        shape="sharp"
+                        variant="ghost"
+                        [disabled]="!editable()"
+                        [title]="'COMMON_REMOVE' | translate"
+                        [ariaLabel]="'COMMON_REMOVE' | translate"
+                        (clicked)="removeLine(i)"
+                      >{{ 'COMMON_REMOVE' | translate }}</app-sharp-button>
+                    </td>
+                  } @else {
+                    <td class="px-2 py-1 font-mono">{{ row.skuCode || '—' }}</td>
+                    <td class="px-2 py-1">{{ row.description || row.skuName || '—' }}</td>
+                    <td class="px-2 py-1">{{ row.uomCode || '—' }}</td>
+                    <td class="px-2 py-1 text-end font-mono tabular-nums">{{ row.qty || '—' }}</td>
+                    <td class="px-2 py-1 text-end font-mono tabular-nums">{{ moneyText(row.unitPrice) }}</td>
+                    <td class="px-2 py-1 text-end font-mono tabular-nums">{{ moneyText(row.discountPct) }}</td>
+                    <td class="px-2 py-1 text-end font-mono tabular-nums">{{ moneyText(row.taxRate) }}</td>
+                    <td class="px-2 py-1 text-end font-mono tabular-nums">{{ row.deliveredQty || '0' }}</td>
+                  }
+                </tr>
+              }
+              @if (lines().length === 0) {
+                <tr>
+                  <td [attr.colspan]="editable() ? 9 : 8" id="crm-order-lines-empty" class="px-2 py-2 text-[11px] text-muted">
+                    {{ 'crm.order.drawer.lines_empty' | translate }}
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <div id="crm-order-drawer-totals" class="flex flex-wrap items-center justify-end gap-x-4 gap-y-1 text-[11px] text-muted">
+          <span>{{ 'crm.order.drawer.total.grand' | translate }}:
+            <span id="crm-order-drawer-total-grand" class="font-mono font-semibold text-ink">{{ moneyText(loaded()?.grand_total) }}</span>
+          </span>
+          <span>{{ 'crm.order.drawer.total.delivered' | translate }}:
+            <span id="crm-order-drawer-total-delivered" class="font-mono text-ink">{{ moneyText(loaded()?.delivered_amount) }}</span>
+          </span>
+        </div>
+      }
+
+      @if (activeTab() === 'deliveries') {
+        <div class="min-w-0 overflow-x-auto border border-default">
+          <table id="crm-order-deliveries-table" class="w-full min-w-[42rem] border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-default bg-surface-muted text-[11px] text-muted">
+                <th class="px-2 py-1 text-start font-medium">{{ 'crm.order.delivery.col.voucher' | translate }}</th>
+                <th class="px-2 py-1 text-start font-medium">{{ 'crm.order.delivery.col.date' | translate }}</th>
+                <th class="px-2 py-1 text-start font-medium">{{ 'crm.order.delivery.col.sku' | translate }}</th>
+                <th class="px-2 py-1 text-end font-medium">{{ 'crm.order.delivery.col.qty' | translate }}</th>
+                <th class="px-2 py-1 text-start font-medium">{{ 'crm.order.delivery.col.status' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @if (subLoading()) {
+                <tr><td colspan="5" id="crm-order-deliveries-loading" class="px-2 py-3 text-center text-[11px] text-muted">{{ 'COMMON_LOADING' | translate }}</td></tr>
+              } @else if (subError()) {
+                <tr><td colspan="5" id="crm-order-deliveries-error" role="alert" class="px-2 py-3 text-center text-[11px] text-danger">{{ subError() }}</td></tr>
+              } @else if (deliveries().length === 0) {
+                <tr><td colspan="5" id="crm-order-deliveries-empty" class="px-2 py-3 text-center text-[11px] text-muted">{{ 'crm.order.drawer.deliveries_empty' | translate }}</td></tr>
+              } @else {
+                @for (item of deliveries(); track item.id || $index; let i = $index) {
+                  <tr [id]="'crm-order-delivery-row-' + (item.id || i)" class="border-b border-default last:border-b-0">
+                    <td class="px-2 py-1 font-mono">{{ item.voucher_no || '—' }}</td>
+                    <td class="px-2 py-1">{{ dateOnlyText(item.voucher_date || item.delivery_date || item.date) }}</td>
+                    <td class="px-2 py-1">{{ item.sku_code || item.sku_name || '—' }}</td>
+                    <td class="px-2 py-1 text-end font-mono tabular-nums">{{ moneyText(item.qty ?? item.quantity) }}</td>
+                    <td class="px-2 py-1">{{ item.status || '—' }}</td>
+                  </tr>
+                }
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+
+      @if (activeTab() === 'reservations') {
+        <div class="min-w-0 overflow-x-auto border border-default">
+          <table id="crm-order-reservations-table" class="w-full min-w-[40rem] border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-default bg-surface-muted text-[11px] text-muted">
+                <th class="px-2 py-1 text-start font-medium">{{ 'crm.order.reservation.col.warehouse' | translate }}</th>
+                <th class="px-2 py-1 text-start font-medium">{{ 'crm.order.reservation.col.sku' | translate }}</th>
+                <th class="px-2 py-1 text-end font-medium">{{ 'crm.order.reservation.col.qty' | translate }}</th>
+                <th class="px-2 py-1 text-start font-medium">{{ 'crm.order.reservation.col.status' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @if (subLoading()) {
+                <tr><td colspan="4" id="crm-order-reservations-loading" class="px-2 py-3 text-center text-[11px] text-muted">{{ 'COMMON_LOADING' | translate }}</td></tr>
+              } @else if (subError()) {
+                <tr><td colspan="4" id="crm-order-reservations-error" role="alert" class="px-2 py-3 text-center text-[11px] text-danger">{{ subError() }}</td></tr>
+              } @else if (reservations().length === 0) {
+                <tr><td colspan="4" id="crm-order-reservations-empty" class="px-2 py-3 text-center text-[11px] text-muted">{{ 'crm.order.drawer.reservations_empty' | translate }}</td></tr>
+              } @else {
+                @for (item of reservations(); track item.id || item.reservation_id || $index; let i = $index) {
+                  <tr [id]="'crm-order-reservation-row-' + (item.id || item.reservation_id || i)" class="border-b border-default last:border-b-0">
+                    <td class="px-2 py-1">{{ item.warehouse_display || '—' }}</td>
+                    <td class="px-2 py-1">{{ item.sku_code || item.sku_name || '—' }}</td>
+                    <td class="px-2 py-1 text-end font-mono tabular-nums">{{ moneyText(item.qty ?? item.quantity) }}</td>
+                    <td class="px-2 py-1">{{ item.status || '—' }}</td>
+                  </tr>
+                }
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+
+      @if (activeTab() === 'approval' && isEdit()) {
+        <app-crm-audit-panel
+          entityType="SALES_ORDER"
+          [entityId]="orderId()"
+          activeTab="approval"
+          panelPrefix="crm-order-approval"
+          contentPrefix="crm-order-approval"
+          [showTabs]="false"
+        />
+      }
+
+      @if (activeTab() === 'audit' && isEdit()) {
+        <app-crm-audit-panel
+          entityType="SALES_ORDER"
+          [entityId]="orderId()"
+          [activeTab]="activeAuditTab()"
+          panelPrefix="crm-order-audit"
+          contentPrefix="crm-order-audit"
+          [showTabs]="true"
+          (tabChange)="onAuditTabChange($event)"
+        />
+      }
+
+      @if (actionStep() === 'confirm') {
+        <section id="crm-order-drawer-confirm-dialog" role="dialog" [attr.aria-label]="'crm.order.drawer.confirm_dialog.title' | translate" class="space-y-2 border border-accent/50 bg-surface-muted p-2">
+          <h3 class="text-[11px] font-semibold uppercase tracking-wider text-muted">{{ 'crm.order.drawer.confirm_dialog.title' | translate }}</h3>
+          <p class="text-[11px] text-muted">{{ 'crm.order.drawer.confirm_dialog.hint' | translate }}</p>
+          <app-sharp-textarea
+            inputId="crm-order-drawer-field-confirm-note"
+            [label]="'crm.order.drawer.field.note' | translate"
+            [rows]="2"
+            [maxlength]="500"
+            [value]="actionNote()"
+            [disabled]="busy()"
+            [reserveErrorSpace]="false"
+            (valueChange)="actionNote.set($event)"
+          />
+          <div class="flex flex-wrap items-center gap-1.5">
+            <app-sharp-button buttonId="crm-order-drawer-btn-confirm-cancel" size="sm" shape="sharp" variant="outline" [disabled]="busy()" (clicked)="cancelAction()">{{ 'COMMON_CANCEL' | translate }}</app-sharp-button>
+            <app-sharp-button buttonId="crm-order-drawer-btn-confirm-submit" size="sm" shape="sharp" variant="primary" [disabled]="busy()" [loading]="busy()" (clicked)="confirmOrder()">{{ 'crm.order.drawer.btn.confirm' | translate }}</app-sharp-button>
+          </div>
+        </section>
+      }
+      @if (actionStep() === 'reserve') {
+        <section id="crm-order-drawer-reserve-dialog" role="dialog" [attr.aria-label]="'crm.order.drawer.reserve_dialog.title' | translate" class="space-y-2 border border-accent/50 bg-surface-muted p-2">
+          <h3 class="text-[11px] font-semibold uppercase tracking-wider text-muted">{{ 'crm.order.drawer.reserve_dialog.title' | translate }}</h3>
+          <p class="text-[11px] text-muted">{{ 'crm.order.drawer.reserve_dialog.hint' | translate }}</p>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <app-sharp-button buttonId="crm-order-drawer-btn-reserve-cancel" size="sm" shape="sharp" variant="outline" [disabled]="busy()" (clicked)="cancelAction()">{{ 'COMMON_CANCEL' | translate }}</app-sharp-button>
+            <app-sharp-button buttonId="crm-order-drawer-btn-reserve-submit" size="sm" shape="sharp" variant="primary" [disabled]="busy()" [loading]="busy()" (clicked)="reserveBackorder()">{{ 'crm.order.drawer.btn.reserve' | translate }}</app-sharp-button>
+          </div>
+        </section>
+      }
+      @if (actionStep() === 'cancel' || actionStep() === 'close-remaining') {
+        <section id="crm-order-drawer-reason-dialog" role="dialog" [attr.aria-label]="'crm.order.drawer.reason_dialog.title' | translate" class="space-y-2 border border-accent/50 bg-surface-muted p-2">
+          <h3 class="text-[11px] font-semibold uppercase tracking-wider text-muted">
+            {{ (actionStep() === 'cancel' ? 'crm.order.drawer.cancel_dialog.title' : 'crm.order.drawer.close_remaining_dialog.title') | translate }}
+          </h3>
+          <app-sharp-textarea
+            [inputId]="actionStep() === 'cancel' ? 'crm-order-drawer-field-cancel-reason' : 'crm-order-drawer-field-close-reason'"
+            [label]="'crm.order.drawer.field.reason' | translate"
+            [rows]="2"
+            [maxlength]="500"
+            [required]="true"
+            [value]="actionReason()"
+            [disabled]="busy()"
+            [error]="fieldError('reason')"
+            [errorId]="actionStep() === 'cancel' ? 'crm-order-drawer-field-cancel-reason-error' : 'crm-order-drawer-field-close-reason-error'"
+            (valueChange)="actionReason.set($event)"
+          />
+          <div class="flex flex-wrap items-center gap-1.5">
+            <app-sharp-button buttonId="crm-order-drawer-btn-reason-cancel" size="sm" shape="sharp" variant="outline" [disabled]="busy()" (clicked)="cancelAction()">{{ 'COMMON_CANCEL' | translate }}</app-sharp-button>
+            <app-sharp-button
+              [buttonId]="actionStep() === 'cancel' ? 'crm-order-drawer-btn-cancel-submit' : 'crm-order-drawer-btn-close-remaining-submit'"
+              size="sm"
+              shape="sharp"
+              variant="primary"
+              [disabled]="busy()"
+              [loading]="busy()"
+              (clicked)="actionStep() === 'cancel' ? cancelOrder() : closeRemaining()"
+            >{{ (actionStep() === 'cancel' ? 'crm.order.drawer.btn.cancel_order' : 'crm.order.drawer.btn.close_remaining') | translate }}</app-sharp-button>
+          </div>
+        </section>
+      }
+
+      <div id="crm-order-drawer-error" role="alert" class="min-h-9 text-xs text-danger">
+        @if (errorText()) {
+          <p class="border border-danger/40 bg-danger/10 px-2 py-1">{{ errorText() }}</p>
+        }
+      </div>
+    </div>
+  }
+
+  <div drawer-footer>
+    <app-form-actions actionsId="crm-order-drawer-actions">
+      @if (canConfirmNow()) {
+        <app-sharp-button
+          buttonId="crm-order-drawer-btn-confirm"
+          size="sm"
+          shape="sharp"
+          variant="outline"
+          [disabled]="busy()"
+          (clicked)="requestAction('confirm')"
+        >{{ 'crm.order.drawer.btn.confirm' | translate }}</app-sharp-button>
+      }
+      @if (canReserveNow()) {
+        <app-sharp-button
+          buttonId="crm-order-drawer-btn-reserve"
+          size="sm"
+          shape="sharp"
+          variant="outline"
+          [disabled]="busy()"
+          (clicked)="requestAction('reserve')"
+        >{{ 'crm.order.drawer.btn.reserve' | translate }}</app-sharp-button>
+      }
+      @if (canCancelNow()) {
+        <app-sharp-button
+          buttonId="crm-order-drawer-btn-cancel"
+          size="sm"
+          shape="sharp"
+          variant="outline"
+          [disabled]="busy()"
+          (clicked)="requestAction('cancel')"
+        >{{ 'crm.order.drawer.btn.cancel_order' | translate }}</app-sharp-button>
+      }
+      @if (canCloseRemainingNow()) {
+        <app-sharp-button
+          buttonId="crm-order-drawer-btn-close-remaining"
+          size="sm"
+          shape="sharp"
+          variant="outline"
+          [disabled]="busy()"
+          (clicked)="requestAction('close-remaining')"
+        >{{ 'crm.order.drawer.btn.close_remaining' | translate }}</app-sharp-button>
+      }
+      <app-sharp-button
+        buttonId="crm-order-drawer-btn-close"
+        size="sm"
+        shape="sharp"
+        variant="outline"
+        [disabled]="busy()"
+        (clicked)="closed.emit()"
+      >{{ 'COMMON_CLOSE' | translate }}</app-sharp-button>
+      @if (canSubmit()) {
+        <app-sharp-button
+          buttonId="crm-order-drawer-save"
+          size="sm"
+          shape="sharp"
+          variant="primary"
+          [disabled]="busy()"
+          [loading]="busy()"
+          (clicked)="save()"
+        >{{ 'crm.order.drawer.btn.save' | translate }}</app-sharp-button>
+      }
+    </app-form-actions>
+  </div>
+</app-drawer>

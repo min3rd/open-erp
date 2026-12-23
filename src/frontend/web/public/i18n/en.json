@@ -5011,5 +5011,20 @@
   "SETTINGS_MOBILE_NAV_PANEL": "Settings menu",
   "PLATFORM_MOBILE_NAV_TOGGLE_ARIA": "Open platform navigation menu",
   "PLATFORM_MOBILE_NAV_PANEL": "Platform navigation",
-  "COMMON_FILTERS": "Filters"
+  "COMMON_FILTERS": "Filters",
+  "MODULE_CRM_NAME": "Customer management",
+  "MODULE_CRM_DESCRIPTION": "Customer, sales, receivables, warranty and customer care management",
+  "CRM_SCREEN_TITLE": "Customer management",
+  "CRM_MENU_LEADS": "Leads",
+  "CRM_MENU_CUSTOMERS": "Customers",
+  "CRM_MENU_OPPORTUNITIES": "Opportunities",
+  "CRM_MENU_QUOTATIONS": "Quotations",
+  "CRM_MENU_ORDERS": "Orders",
+  "CRM_MENU_CONTRACTS": "Contracts",
+  "CRM_MENU_RECEIVABLES": "Receivables",
+  "CRM_MENU_RETURNS": "Returns",
+  "CRM_MENU_TICKETS": "Tickets",
+  "CRM_MENU_ACTIVITIES": "Activities",
+  "CRM_MENU_REPORTS": "Reports",
+  "CRM_MENU_MY_TASKS": "My tasks"
 }

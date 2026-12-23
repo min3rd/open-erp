@@ -132,7 +132,18 @@ public class ModuleEventPublisherImpl implements ModuleEventPublisher {
         }
     }
 
+    /**
+     * Derives the owning module key from the event-type prefix. Legacy
+     * {@code doctpl.*} events (document-template output/email lifecycle) use a
+     * short prefix that does not match {@link ModuleKey#DOCUMENT_TEMPLATE}
+     * ({@code document-template}), so they are mapped explicitly; every other
+     * event keeps the canonical {@code <module-key>.*} convention and events
+     * outside any module fall back to {@code core}.
+     */
     private String sourceModule(String eventType) {
+        if (eventType.startsWith("doctpl.")) {
+            return ModuleKey.DOCUMENT_TEMPLATE.value();
+        }
         for (ModuleKey key : ModuleKey.values()) {
             if (eventType.startsWith(key.value() + ".")) {
                 return key.value();

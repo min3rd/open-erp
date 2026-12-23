@@ -4,8 +4,9 @@ import com.fasterxml.jackson.annotation.JsonValue;
 import java.util.Optional;
 
 /**
- * Canonical module keys for the 10 in-process business modules
- * (Sprint 22 / ADR-S22-005 D-040; DES-API-S22-001 §2.1, §8.3).
+ * Canonical module keys for the 11 in-process business modules
+ * (Sprint 22 / ADR-S22-005 D-040; Sprint 14 / ADR-S14-001 D-140-01;
+ * DES-API-S22-001 §2.1, §8.3).
  *
  * <p>Mirrors {@code ModuleKey} in the frontend {@code @shared/module-host}
  * enum 1-1. Each value also owns the legacy package prefix
@@ -23,7 +24,8 @@ public enum ModuleKey {
     DOCUMENT_TEMPLATE("document-template", "com.vn9melody.openerp.plugins.doctpl."),
     IN_APP_NOTIFICATION("in-app-notification", "com.vn9melody.openerp.plugins.inappnotification."),
     OFFICE_WEBAPP("office-webapp", "com.vn9melody.openerp.plugins.office."),
-    INVENTORY("inventory", "com.vn9melody.openerp.plugins.inventory.");
+    INVENTORY("inventory", "com.vn9melody.openerp.plugins.inventory."),
+    CRM("crm", "com.vn9melody.openerp.plugins.crm.");
 
     private final String value;
     private final String packagePrefix;

@@ -1,0 +1,305 @@
+<div
+  id="crm-customer-detail-root"
+  class="crm-embed flex min-h-0 min-w-0 flex-1 flex-col bg-surface text-ink"
+>
+  <app-page-header
+    hostId="crm-customer-header"
+    titleId="crm-customer-header-title"
+    titleKey="crm.customer.detail.title"
+    infoTooltipKey="crm.customer.detail.info"
+    infoTooltipId="crm-customer-header-info"
+  >
+    <div page-header-actions class="flex shrink-0 flex-wrap items-center gap-1">
+      <app-sharp-button
+        buttonId="crm-customer-detail-btn-back"
+        size="sm"
+        shape="sharp"
+        variant="outline"
+        [title]="'crm.common.back' | translate"
+        [ariaLabel]="'crm.common.back' | translate"
+        (clicked)="backToList()"
+      >
+        <app-icon name="chevron-left" size="xs" [decorative]="true" class="me-1" />
+        {{ 'crm.common.back' | translate }}
+      </app-sharp-button>
+      <app-sharp-button
+        buttonId="crm-customer-detail-btn-refresh"
+        size="sm"
+        shape="sharp"
+        variant="ghost"
+        [title]="'COMMON_REFRESH' | translate"
+        [ariaLabel]="'COMMON_REFRESH' | translate"
+        (clicked)="retry()"
+      >
+        <app-icon name="refresh-cw" size="xs" [decorative]="true" />
+        <span class="sr-only">{{ 'COMMON_REFRESH' | translate }}</span>
+      </app-sharp-button>
+      @if (canEdit()) {
+        <app-sharp-button
+          buttonId="crm-customer-detail-btn-edit"
+          size="sm"
+          shape="sharp"
+          variant="outline"
+          [title]="'COMMON_EDIT' | translate"
+          [ariaLabel]="'COMMON_EDIT' | translate"
+          (clicked)="editAccount()"
+        >
+          <app-icon name="edit-2" size="xs" [decorative]="true" class="me-1" />
+          {{ 'COMMON_EDIT' | translate }}
+        </app-sharp-button>
+      }
+      @if (canCreateOpportunity()) {
+        <app-sharp-button
+          buttonId="crm-customer-detail-btn-create-opportunity"
+          size="sm"
+          shape="sharp"
+          variant="outline"
+          [title]="'crm.customer.action.create_opportunity' | translate"
+          [ariaLabel]="'crm.customer.action.create_opportunity' | translate"
+          (clicked)="createOpportunity()"
+        >
+          <app-icon name="layers" size="xs" [decorative]="true" class="me-1" />
+          {{ 'crm.customer.action.create_opportunity' | translate }}
+        </app-sharp-button>
+      }
+      @if (canCreateQuotation()) {
+        <app-sharp-button
+          buttonId="crm-customer-detail-btn-create-quotation"
+          size="sm"
+          shape="sharp"
+          variant="outline"
+          [title]="'crm.customer.action.create_quotation' | translate"
+          [ariaLabel]="'crm.customer.action.create_quotation' | translate"
+          (clicked)="createQuotation()"
+        >
+          <app-icon name="file-text" size="xs" [decorative]="true" class="me-1" />
+          {{ 'crm.customer.action.create_quotation' | translate }}
+        </app-sharp-button>
+      }
+      @if (canAddActivity()) {
+        <app-sharp-button
+          buttonId="crm-customer-detail-btn-add-activity"
+          size="sm"
+          shape="sharp"
+          variant="outline"
+          [title]="'crm.customer.detail.action.add_activity' | translate"
+          [ariaLabel]="'crm.customer.detail.action.add_activity' | translate"
+          (clicked)="addActivity()"
+        >
+          <app-icon name="plus" size="xs" [decorative]="true" class="me-1" />
+          {{ 'crm.customer.detail.action.add_activity' | translate }}
+        </app-sharp-button>
+      }
+      @if (phone()) {
+        <app-sharp-button
+          buttonId="crm-customer-detail-btn-call"
+          size="sm"
+          shape="sharp"
+          variant="outline"
+          [title]="'crm.customer.detail.action.call' | translate"
+          [ariaLabel]="'crm.customer.detail.action.call' | translate"
+          (clicked)="callPhone()"
+        >
+          <app-icon name="phone" size="xs" [decorative]="true" />
+        </app-sharp-button>
+      }
+    </div>
+  </app-page-header>
+
+  @if (toastMessage()) {
+    <div
+      id="crm-customer-detail-toast"
+      role="status"
+      class="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-success/40 bg-success/10 px-2 py-1 text-[11px] text-success"
+    >
+      <span class="min-w-0 flex-1">{{ toastMessage() }}</span>
+      <app-sharp-button
+        buttonId="crm-customer-detail-toast-close"
+        size="sm"
+        shape="sharp"
+        variant="ghost"
+        [ariaLabel]="'COMMON_CLOSE' | translate"
+        [title]="'COMMON_CLOSE' | translate"
+        (clicked)="clearToast()"
+      >
+        <app-icon name="x" size="xs" [decorative]="true" />
+      </app-sharp-button>
+    </div>
+  }
+
+  @if (detail.loading() && !detail.overview()) {
+    <div id="crm-customer-detail-loading" class="flex-1 space-y-2 p-2" aria-busy="true">
+      <app-skeleton variant="line" height="1.25rem" width="40%" />
+      <app-skeleton variant="block" height="4rem" />
+      <app-skeleton variant="line" height="2rem" />
+      <app-skeleton variant="block" height="6rem" />
+    </div>
+  } @else if (detail.errorText()) {
+    <div
+      id="crm-customer-detail-error"
+      role="alert"
+      class="m-2 flex flex-wrap items-center justify-between gap-2 border border-danger/40 bg-danger/10 px-2 py-1.5 text-xs text-danger"
+    >
+      <span class="min-w-0 flex-1">{{ detail.errorText() }}</span>
+      <span class="flex shrink-0 items-center gap-1">
+        <app-sharp-button
+          buttonId="crm-customer-detail-error-retry"
+          size="sm"
+          shape="sharp"
+          variant="outline"
+          (clicked)="retry()"
+        >{{ 'COMMON_RETRY' | translate }}</app-sharp-button>
+        <app-sharp-button
+          buttonId="crm-customer-detail-error-back"
+          size="sm"
+          shape="sharp"
+          variant="ghost"
+          (clicked)="backToList()"
+        >{{ 'crm.common.back' | translate }}</app-sharp-button>
+      </span>
+    </div>
+  } @else {
+    <div class="max-h-[38vh] shrink-0 overflow-y-auto border-b border-default bg-surface p-2">
+      <section id="crm-customer-detail-profile" class="space-y-2">
+        <div class="flex min-w-0 flex-wrap items-center gap-1.5">
+          <span id="crm-customer-detail-name" class="min-w-0 truncate text-sm font-semibold text-ink">
+            {{ profile()?.name || '—' }}
+          </span>
+          <span id="crm-customer-detail-code" class="font-mono text-[11px] text-muted">
+            {{ profile()?.account_code || '' }}
+          </span>
+          @if (statusLabel()) {
+            <app-badge
+              badgeId="crm-customer-detail-status"
+              [variant]="statusVariant()"
+              shape="sharp"
+            >{{ statusLabel() }}</app-badge>
+          }
+        </div>
+        <app-detail-list listId="crm-customer-detail-profile-list" [columns]="2">
+          <app-detail-item
+            labelKey="crm.customer.table.col.type"
+            [value]="typeLabel()"
+            valueId="crm-customer-detail-type"
+          />
+          <app-detail-item
+            labelKey="crm.customer.table.col.tax_code"
+            [value]="profile()?.tax_code || ''"
+            valueId="crm-customer-detail-tax-code"
+            [mono]="true"
+          />
+          <app-detail-item
+            labelKey="crm.customer.table.col.phone"
+            [value]="phone()"
+            valueId="crm-customer-detail-phone"
+          />
+          <app-detail-item
+            labelKey="crm.customer.table.col.email"
+            [value]="email()"
+            valueId="crm-customer-detail-email"
+          />
+          <app-detail-item
+            labelKey="crm.customer.table.col.owner"
+            [value]="ownerDisplay()"
+            valueId="crm-customer-detail-owner"
+          />
+          <app-detail-item
+            labelKey="crm.customer.table.col.branch"
+            [value]="branchDisplay()"
+            valueId="crm-customer-detail-branch"
+          />
+          <app-detail-item
+            labelKey="crm.customer.table.col.tier"
+            [value]="profile()?.tier || ''"
+            valueId="crm-customer-detail-tier"
+          />
+          @if (showCredit()) {
+            <app-detail-item
+              labelKey="crm.customer.table.col.credit_limit"
+              [value]="creditDisplay()"
+              valueId="crm-customer-detail-credit"
+              [mono]="true"
+            />
+          }
+        </app-detail-list>
+
+        <section id="crm-customer-detail-referrer" class="space-y-1.5 border-t border-default pt-2">
+          <h2 class="text-[11px] font-semibold uppercase tracking-wider text-muted">
+            {{ 'crm.customer.detail.referrer' | translate }}
+          </h2>
+          <div class="grid grid-cols-1 gap-x-4 gap-y-1.5 text-xs sm:grid-cols-2">
+            <div class="flex min-w-0 flex-col gap-0.5">
+              <span class="text-[11px] text-muted">{{ 'crm.referrer.field.type' | translate }}</span>
+              <span id="crm-customer-detail-referrer-type" class="text-ink">{{ referrerTypeLabel() }}</span>
+            </div>
+            <div class="flex min-w-0 flex-col gap-0.5">
+              <span class="text-[11px] text-muted">{{ 'crm.referrer.field.display' | translate }}</span>
+              <span class="flex min-w-0 flex-wrap items-center gap-1">
+                <span
+                  id="crm-customer-detail-referrer-display"
+                  class="min-w-0 truncate text-ink"
+                  [title]="referrerDisplayText()"
+                >{{ referrerDisplayText() }}</span>
+                @if (referrerInactive()) {
+                  <app-badge
+                    badgeId="crm-customer-detail-referrer-inactive"
+                    variant="warning"
+                    shape="sharp"
+                  >{{ 'crm.referrer.inactive' | translate }}</app-badge>
+                }
+              </span>
+            </div>
+            <div class="flex min-w-0 flex-col gap-0.5">
+              <span class="text-[11px] text-muted">{{ 'crm.referrer.field.phone' | translate }}</span>
+              <span id="crm-customer-detail-referrer-phone" class="text-ink">{{ referrerPhone() }}</span>
+            </div>
+            <div class="flex min-w-0 flex-col gap-0.5">
+              <span class="text-[11px] text-muted">{{ 'crm.referrer.field.note' | translate }}</span>
+              <span id="crm-customer-detail-referrer-note" class="break-words text-ink">{{ referrerNote() }}</span>
+            </div>
+          </div>
+        </section>
+      </section>
+    </div>
+
+    <div class="shrink-0 overflow-x-auto border-b border-default bg-surface px-2">
+      <app-tab-strip
+        hostId="crm-customer-detail-tabs"
+        tabIdPrefix="crm-customer-detail"
+        [tabs]="tabs"
+        [activeId]="activeTab()"
+        (activeChange)="openTab($event)"
+      />
+    </div>
+
+    <div class="flex min-h-0 min-w-0 flex-1 flex-col">
+      <router-outlet />
+    </div>
+  }
+
+  @if (drawer() === 'account') {
+    <app-crm-customer-drawer
+      [accountId]="accountId()"
+      [employees]="workingContext.employees()"
+      [branches]="workingContext.branches()"
+      [canManage]="canEdit()"
+      [canManageCredit]="permissions.has('crm:credit-limit:manage')"
+      [defaultBranchId]="defaultBranchId()"
+      (closed)="onDrawerClosed()"
+      (saved)="onSaved($event)"
+    />
+  }
+  @if (drawer() === 'activity') {
+    <app-crm-activity-drawer
+      kind="activity"
+      recordId=""
+      [employees]="workingContext.employees()"
+      [canManage]="permissions.has('crm:activity:manage')"
+      initialEntityType="ACCOUNT"
+      [initialEntityId]="accountId()"
+      [initialEntityDisplay]="accountDisplay()"
+      (closed)="onDrawerClosed()"
+      (saved)="onSaved($event)"
+    />
+  }
+</div>

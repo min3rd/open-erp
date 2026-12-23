@@ -1,0 +1,378 @@
+@import '../../../../src/frontend/web/src/styles.css';
+
+/* Plugin-owned Tailwind entry: scan this plugin's sources only. Shared UI is
+   scanned by the imported core entry; the core never scans plugin paths. */
+@source './';
+
+.crm-embed {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+}
+
+/* Custom element host + shell fill the Core module host height chain. */
+app-crm-plugin-shell,
+app-crm-list-screen,
+app-crm-entity-list-screen,
+app-crm-receivable-screen,
+app-crm-report-screen,
+app-crm-customer-detail-screen,
+app-crm-customer-overview-tab,
+app-crm-customer-sublist-tab,
+app-crm-home-screen,
+app-crm-settings-screen {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0%;
+  min-height: 0;
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+}
+
+app-crm-audit-drawer,
+app-crm-doc-output-drawer,
+app-crm-price-list-drawer,
+app-crm-order-drawer,
+app-crm-contract-drawer,
+app-crm-rma-drawer,
+app-crm-ticket-drawer,
+app-crm-receipt-drawer,
+app-crm-audit-panel,
+app-crm-form-schema {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+}
+
+app-crm-data-view {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0%;
+  min-height: 0;
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+/* Routed screens fill the shell below the nav + context bar. */
+.crm-router-container > router-outlet + * {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0%;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* Only the tbody scrolls: sticky thead + fixed footer slot. Paint containment
+   stops a max-content table from widening the mobile layout viewport. */
+.crm-table-scroll {
+  min-height: 0;
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  flex: 1 1 auto;
+  contain: paint;
+  overflow: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scroll-padding-top: 2rem;
+}
+
+.crm-table-scroll thead th {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--color-surface-muted, #f5f5f5);
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+
+.crm-table-scroll tr,
+.crm-table-scroll button {
+  scroll-margin-top: 2rem;
+}
+
+.crm-table-scroll table {
+  width: max-content;
+  min-width: 100%;
+}
+
+.crm-table-scroll td:not(.font-mono):not(.tabular-nums) {
+  font-family: inherit;
+}
+
+.crm-dv-footer {
+  padding-bottom: calc(0.25rem + env(safe-area-inset-bottom, 0px));
+}
+
+/* Shared drawer fixed wrapper must not swallow taps outside the panel on
+   mobile; keep the backdrop and dialog interactive only. */
+.crm-embed app-drawer > div.fixed,
+.crm-embed app-drawer .fixed.inset-y-0 {
+  pointer-events: none;
+}
+.crm-embed app-drawer .absolute.inset-0,
+.crm-embed app-drawer [role='dialog'] {
+  pointer-events: auto;
+}
+
+.crm-embed app-drawer {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.crm-tab-strip {
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.crm-tab-strip [role='tab'] {
+  white-space: nowrap;
+}
+
+/* Customer 360 profile block scrolls inside its own bounded area so child
+   tabs keep a full-height scroll region for their sticky tables. */
+.crm-customer-profile-scroll {
+  max-height: 38vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Quotation line grid and other editable tables scroll horizontally inside
+   their wrapper, never widening the drawer or page. */
+.crm-lines-scroll {
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Mobile-only rules: filter collapse, touch floor >=40px, compact typography. */
+@media (max-width: 639px) {
+  .crm-embed button,
+  .crm-embed a[href],
+  .crm-embed [role='button'],
+  .crm-embed [role='tab'],
+  .crm-embed select,
+  .crm-embed input,
+  .crm-embed textarea {
+    min-height: 2.5rem;
+  }
+
+  .crm-embed app-sharp-button button,
+  .crm-embed app-sharp-toggle button,
+  .crm-embed button:has(> app-icon:only-child),
+  .crm-embed app-table-columns input[type='checkbox'] {
+    min-width: 2.5rem;
+    min-height: 2.5rem;
+  }
+
+  .crm-embed .crm-tab-strip button {
+    min-width: 2.5rem;
+    min-height: 2.5rem;
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+
+  .crm-embed button,
+  .crm-embed select,
+  .crm-embed input,
+  .crm-embed textarea {
+    font-size: 0.75rem;
+  }
+
+  /* Mobile filters collapse by default; ?filters=1 opens the single-column
+     stack. BUG-823: the opened stack is capped and scrolls internally so the
+     table keeps a usable scroll region and the pagination footer stays fully
+     inside the mobile viewport. */
+  .crm-embed .crm-dv-toolbar {
+    max-height: min(11rem, 20vh);
+    max-height: min(11rem, 20dvh);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .crm-embed .crm-filters-collapsed {
+    display: none;
+  }
+
+  .crm-embed .crm-dv-toolbar app-filter-field > div > p {
+    display: none;
+  }
+
+  .crm-embed .crm-customer-profile-scroll {
+    max-height: 34vh;
+  }
+
+  .crm-embed .crm-nav-mobile-panel {
+    max-height: 100dvh;
+  }
+}
+
+/* Desktop keeps the filter toolbar visible even without ?filters=1. */
+@media (min-width: 640px) {
+  .crm-embed .crm-filters-collapsed {
+    display: block;
+  }
+}
+
+/* Board columns keep a bounded scroll area inside the horizontal board. */
+.crm-board {
+  min-width: 0;
+  max-width: 100%;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.crm-board [draggable='true'] {
+  user-select: none;
+}
+
+/* Home KPI + quick action blocks. */
+.crm-home-action-btn button {
+  min-height: 2.5rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: normal;
+}
+
+.crm-home-scroll {
+  padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
+}
+
+/* Navigation (desktop group rail + mobile off-canvas). */
+app-crm-nav {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.crm-nav-mobile-panel {
+  max-height: 100dvh;
+}
+
+.crm-nav-mobile-backdrop {
+  touch-action: none;
+}
+
+.crm-nav-group-label {
+  white-space: nowrap;
+}
+
+/* Mobile full-width drawer line table stays inside its scroll wrapper. */
+.crm-embed table {
+  max-width: none;
+}
+
+@media (max-width: 639px) {
+  .crm-embed .crm-customer-profile-scroll {
+    padding-bottom: 0.25rem;
+  }
+  .crm-embed .crm-dv-footer {
+    padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* BUG-814 / BUG-822: short viewports (landscape phones, small windows up to
+   720px tall such as 840x700) — collapse the filter toolbar behind the stable
+   toggle, keep the opened toolbar as one horizontally scrollable row, and
+   compact the chrome so the sticky table header + pagination footer always
+   stay inside the viewport with a >=200px table scroll region. Desktop
+   1366x768+ and mobile 390x844 (height > 720px) keep their existing layout. */
+@media (max-height: 720px) {
+  .crm-embed .crm-dv-filter-bar {
+    display: flex;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
+  .crm-embed .crm-filters-collapsed {
+    display: none;
+  }
+
+  .crm-embed .crm-nav-scroll > div {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
+  .crm-embed .crm-context-bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
+  .crm-embed .crm-context-bar > div {
+    flex: 0 0 auto;
+    width: 10rem;
+    min-width: 9rem;
+  }
+
+  .crm-embed .crm-context-bar > span {
+    flex: 0 0 auto;
+    max-width: 9rem;
+  }
+
+  .crm-embed app-page-header header {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
+  .crm-embed .crm-dv-toolbar app-filter-toolbar > section {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding: 0.125rem 0.5rem;
+  }
+
+  .crm-embed .crm-dv-toolbar app-filter-toolbar > section > div:first-child {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    gap: 0.5rem;
+    overflow-x: auto;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .crm-embed .crm-dv-toolbar app-filter-field {
+    flex: 0 0 auto;
+    width: 10.5rem;
+    min-width: 9rem;
+  }
+
+  .crm-embed .crm-dv-toolbar app-filter-field > div > p {
+    display: none;
+  }
+
+  .crm-embed .crm-dv-toolbar app-filter-toolbar > section > div:last-child {
+    padding-top: 1.25rem;
+  }
+
+  .crm-embed .crm-dv-footer app-pagination > div {
+    padding-top: 0.125rem;
+    padding-bottom: 0.125rem;
+    row-gap: 0.125rem;
+  }
+
+  .crm-embed .crm-dv-footer app-pagination select,
+  .crm-embed .crm-dv-footer app-pagination button {
+    min-height: 2rem;
+    height: 2rem;
+  }
+
+  .crm-embed app-table {
+    min-height: 6rem;
+  }
+}

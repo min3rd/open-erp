@@ -53,6 +53,23 @@ public class NotificationRepository implements PanacheRepositoryBase<Notificatio
         return entity;
     }
 
+    /**
+     * Creates a notification with a caller-supplied id (deterministic id for
+     * idempotent event consumers). The primary key makes retries no-ops.
+     */
+    public Notification create(UUID id, UUID tenantId, UUID recipientId, String recipientText,
+                               String title, String body, String level, Instant createdAt) {
+        Notification entity = new Notification(id, tenantId, recipientId, recipientText, title,
+                body, level, null, createdAt);
+        persist(entity);
+        return entity;
+    }
+
+    /** True when a notification with this id already exists for the tenant. */
+    public boolean exists(UUID tenantId, UUID id) {
+        return count("tenantId = ?1 and id = ?2", tenantId, id) > 0;
+    }
+
     public int markRead(UUID tenantId, UUID id, UUID recipientId, Instant now) {
         return update("readAt = ?1 where tenantId = ?2 and id = ?3 and recipientId = ?4",
                 now, tenantId, id, recipientId);

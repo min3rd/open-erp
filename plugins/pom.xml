@@ -26,6 +26,8 @@
         <module>attendance</module>
         <module>office-webapp</module>
         <module>document-template</module>
+        <!-- Sprint 14 / ADR-S14-001 1.1 (TASK-804): CRM module #11 in-process. -->
+        <module>crm</module>
     </modules>
 
     <properties>

@@ -1,0 +1,49 @@
+<section id="crm-shell" class="crm-embed flex h-full min-h-0 min-w-0 flex-1 flex-col bg-surface text-ink">
+  <app-crm-nav [activeScreen]="activeScreen()" (navigate)="onScreenChange($event)" />
+  <app-crm-context-bar
+    hostId="crm-context-bar"
+    [branches]="workingContext.branches()"
+    [pipelines]="workingContext.pipelines()"
+    [branchId]="workingContext.context().branch_id ?? ''"
+    [pipelineId]="workingContext.context().pipeline_id ?? ''"
+    [branchValue]="workingContext.contextBranch() ? (workingContext.contextBranch()!.code + ' - ' + workingContext.contextBranch()!.name) : ''"
+    [pipelineValue]="workingContext.contextPipeline() ? ((workingContext.contextPipeline()!.code ?? '') + ' - ' + (workingContext.contextPipeline()!.name ?? '')) : ''"
+    [canUseContext]="permissionService.has('crm:workspace:read')"
+    (branchChange)="onBranchChange($event)"
+    (pipelineChange)="onPipelineChange($event)"
+    (forget)="onForgetContext()"
+  />
+  @if (shellToast()) {
+    <div id="crm-shell-toast" role="status" class="flex shrink-0 items-center justify-between gap-2 border-b border-success/40 bg-success/10 px-2 py-1 text-[11px] text-success">
+      <span class="min-w-0 flex-1">{{ shellToast() }}</span>
+      <button id="crm-shell-toast-close" type="button" class="min-h-10 px-2 text-[11px] underline sm:min-h-0" (click)="dismissShellToast()">{{ 'COMMON_CLOSE' | translate }}</button>
+    </div>
+  }
+  <div class="crm-router-container flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+    <router-outlet />
+  </div>
+  @defer (when auditOpen()) {
+    @if (auditOpen()) {
+      <app-crm-audit-drawer
+        [entityType]="auditEntityType()"
+        [entityId]="shellDrawerId()"
+        [auditTab]="auditTab()"
+        (closed)="onShellSubDrawerClosed()"
+        (tabChange)="onShellAuditTabChange($event)"
+      />
+    }
+  }
+  @defer (when docOutputOpen()) {
+    @if (docOutputOpen()) {
+      <app-crm-doc-output-drawer
+        [entityType]="docOutputEntityType()"
+        [entityId]="shellDrawerId()"
+        [templateId]="docOutputTemplateId()"
+        [format]="docOutputFormat()"
+        (closed)="onShellSubDrawerClosed()"
+        (notified)="onShellNotified($event)"
+      />
+    }
+  }
+  <app-context-menu [panelId]="'crm-context-menu'" />
+</section>

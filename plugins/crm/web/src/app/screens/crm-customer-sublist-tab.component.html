@@ -1,0 +1,115 @@
+@if (kind() === 'debt') {
+  <section
+    id="crm-customer-detail-debt-summary"
+    class="shrink-0 space-y-1.5 border-b border-default bg-surface p-2"
+  >
+    @if (summaryError()) {
+      <div
+        id="crm-customer-detail-debt-summary-error"
+        role="alert"
+        class="flex flex-wrap items-center justify-between gap-2 border border-danger/40 bg-danger/10 px-2 py-1.5 text-xs text-danger"
+      >
+        <span class="min-w-0 flex-1">{{ summaryError() }}</span>
+        <app-sharp-button
+          buttonId="crm-customer-detail-debt-summary-retry"
+          size="sm"
+          shape="sharp"
+          variant="outline"
+          (clicked)="retrySummary()"
+        >{{ 'COMMON_RETRY' | translate }}</app-sharp-button>
+      </div>
+    } @else if (summaryLoading() && !summary()) {
+      <div id="crm-customer-detail-debt-summary-loading" aria-busy="true">
+        <app-skeleton variant="line" height="1.5rem" />
+      </div>
+    } @else if (summary()) {
+      <div class="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+        <div id="crm-customer-detail-debt-open" class="border border-default bg-surface px-2 py-1.5">
+          <div class="text-[11px] font-medium uppercase tracking-wider text-muted">
+            {{ 'crm.customer.detail.ar.open' | translate }}
+          </div>
+          <div class="font-mono text-sm font-semibold tabular-nums text-ink">
+            {{ summaryAmount(summary()!.open_amount ?? summary()!.open ?? summary()!.balance) }}
+          </div>
+        </div>
+        <div id="crm-customer-detail-debt-overdue" class="border border-default bg-surface px-2 py-1.5">
+          <div class="text-[11px] font-medium uppercase tracking-wider text-muted">
+            {{ 'crm.customer.detail.ar.overdue' | translate }}
+          </div>
+          <div class="font-mono text-sm font-semibold tabular-nums text-ink">
+            {{ summaryAmount(summary()!.overdue_amount) }}
+          </div>
+        </div>
+        <div id="crm-customer-detail-debt-overdue-count" class="border border-default bg-surface px-2 py-1.5">
+          <div class="text-[11px] font-medium uppercase tracking-wider text-muted">
+            {{ 'crm.customer.detail.ar.overdue_count' | translate }}
+          </div>
+          <div class="font-mono text-sm font-semibold tabular-nums text-ink">
+            {{ summaryCount(summary()!.overdue_count) }}
+          </div>
+        </div>
+        <div id="crm-customer-detail-debt-balance" class="border border-default bg-surface px-2 py-1.5">
+          <div class="text-[11px] font-medium uppercase tracking-wider text-muted">
+            {{ 'crm.customer.detail.ar.balance' | translate }}
+          </div>
+          <div class="font-mono text-sm font-semibold tabular-nums text-ink">
+            {{ summaryAmount(summary()!.balance) }}
+          </div>
+        </div>
+      </div>
+      <div id="crm-customer-detail-debt-buckets" class="flex flex-wrap gap-1.5">
+        @for (bucket of summaryBuckets(); track bucket.key) {
+          <div
+            [id]="'crm-customer-detail-debt-bucket-' + bucket.key.toLowerCase()"
+            class="border border-default bg-surface px-2 py-1 text-[11px]"
+          >
+            <span class="text-muted">{{ bucket.labelKey | translate }}</span>
+            <span class="ms-1 font-mono tabular-nums text-ink">{{ bucket.amount }}</span>
+          </div>
+        }
+      </div>
+    }
+  </section>
+}
+
+<app-crm-data-view
+  [rootId]="rootId()"
+  [headerPrefix]="headerPrefix()"
+  [entityPrefix]="entityPrefix()"
+  [titleKey]="titleKey()"
+  [showHeader]="false"
+  [showCreate]="false"
+  [emptyKey]="emptyKey()"
+  [columns]="columns()"
+  [rows]="rows()"
+  [loading]="loading()"
+  [errorText]="errorText()"
+  [page]="page()"
+  [size]="size()"
+  [totalItems]="totalItems()"
+  [totalPages]="totalPages()"
+  [sortField]="sortField()"
+  [sortDirection]="sortDirection()"
+  [columnOrder]="columnOrder()"
+  [hiddenColumns]="hiddenColumns()"
+  [filters]="filters()"
+  [filterValues]="filterValues()"
+  [filterOptions]="filterOptions()"
+  [filtersOpen]="filtersOpen()"
+  [contextMenuResolver]="contextMenuResolver()"
+  [rowKey]="rowKeyFn"
+  [primaryActionLabelKey]="''"
+  [toastMessage]="''"
+  (filterChange)="onFilterChange($event)"
+  (filtersToggle)="onFiltersToggle()"
+  (clearFilters)="onClearFilters()"
+  (sortChange)="onSortChange($event)"
+  (pageChange)="onPageChange($event)"
+  (sizeChange)="onSizeChange($event)"
+  (orderChange)="onOrderChange($event)"
+  (hiddenChange)="onHiddenChange($event)"
+  (columnsReset)="onColumnsReset()"
+  (refreshClick)="onRefreshClick()"
+  (retry)="onRetry()"
+  (errorReset)="onErrorReset()"
+/>

@@ -1,0 +1,225 @@
+<div id="crm-customer-detail-overview" class="min-h-0 flex-1 space-y-2 overflow-y-auto p-2">
+  @if (!overview()) {
+    <p id="crm-customer-detail-empty" class="px-2 py-4 text-xs text-muted">
+      {{ 'crm.customer.detail.empty' | translate }}
+    </p>
+  } @else {
+    <section id="crm-customer-detail-overview-kpis" class="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+      <div id="crm-customer-detail-kpi-opportunities" class="border border-default bg-surface px-2 py-1.5">
+        <div class="text-[11px] font-medium uppercase tracking-wider text-muted">
+          {{ 'crm.customer.detail.kpi.opportunities' | translate }}
+        </div>
+        <div class="font-mono text-sm font-semibold tabular-nums text-ink">{{ openOpportunityCount() }}</div>
+        <div class="truncate text-[10px] text-muted" [title]="'crm.customer.detail.kpi.opportunities_hint' | translate">
+          {{ 'crm.customer.detail.kpi.opportunities_hint' | translate }}
+        </div>
+      </div>
+      <div id="crm-customer-detail-kpi-orders" class="border border-default bg-surface px-2 py-1.5">
+        <div class="text-[11px] font-medium uppercase tracking-wider text-muted">
+          {{ 'crm.customer.detail.kpi.orders' | translate }}
+        </div>
+        <div class="font-mono text-sm font-semibold tabular-nums text-ink">{{ totalOrders() }}</div>
+        <div class="truncate text-[10px] text-muted" [title]="'crm.customer.detail.kpi.orders_hint' | translate">
+          {{ 'crm.customer.detail.kpi.orders_hint' | translate: { count: pendingOrders(), amount: totalOrdersAmount() } }}
+        </div>
+      </div>
+      <div id="crm-customer-detail-kpi-ar" class="border border-default bg-surface px-2 py-1.5">
+        <div class="text-[11px] font-medium uppercase tracking-wider text-muted">
+          {{ 'crm.customer.detail.kpi.ar' | translate }}
+        </div>
+        <div class="font-mono text-sm font-semibold tabular-nums text-ink">{{ arOpen() }}</div>
+        <div class="truncate text-[10px] text-muted" [title]="'crm.customer.detail.kpi.ar_hint' | translate">
+          {{ 'crm.customer.detail.kpi.ar_hint' | translate: { amount: arOverdue(), count: arOverdueCount() } }}
+        </div>
+      </div>
+      <div id="crm-customer-detail-kpi-tickets" class="border border-default bg-surface px-2 py-1.5">
+        <div class="text-[11px] font-medium uppercase tracking-wider text-muted">
+          {{ 'crm.customer.detail.kpi.tickets' | translate }}
+        </div>
+        <div class="font-mono text-sm font-semibold tabular-nums text-ink">{{ openTickets() }}</div>
+        <div class="truncate text-[10px] text-muted" [title]="'crm.customer.detail.kpi.tickets_hint' | translate">
+          {{ 'crm.customer.detail.kpi.tickets_hint' | translate: { total: totalTickets() } }}
+        </div>
+      </div>
+    </section>
+
+    <div class="grid grid-cols-1 gap-2 lg:grid-cols-2">
+      <section id="crm-customer-detail-overview-opportunities" class="space-y-1 border border-default bg-surface p-2">
+        <div class="flex items-center justify-between gap-1">
+          <h2 class="text-[11px] font-semibold uppercase tracking-wider text-muted">
+            {{ 'crm.customer.detail.section.opportunities' | translate }}
+          </h2>
+          <span class="font-mono text-[10px] text-muted">{{ openOpportunityCount() }}</span>
+        </div>
+        @if (openOpportunities().length === 0) {
+          <p id="crm-customer-detail-overview-opportunities-empty" class="text-[11px] text-muted">
+            {{ 'crm.customer.detail.section.opportunities_empty' | translate }}
+          </p>
+        } @else {
+          <ul class="divide-y divide-default">
+            @for (opportunity of openOpportunities(); track opportunity.id) {
+              <li
+                [id]="'crm-customer-detail-opportunity-' + opportunity.id"
+                class="flex min-w-0 items-center justify-between gap-2 py-1 text-xs"
+              >
+                <span class="min-w-0 flex-1 truncate text-ink" [title]="opportunity.name">{{ opportunity.name }}</span>
+                <span class="shrink-0 truncate text-[11px] text-muted">{{ opportunity.stage_name || '—' }}</span>
+                <span class="shrink-0 font-mono text-[11px] tabular-nums text-ink">
+                  {{ amountText(opportunity.expected_amount) }}
+                </span>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+
+      <section id="crm-customer-detail-overview-contacts" class="space-y-1 border border-default bg-surface p-2">
+        <div class="flex items-center justify-between gap-1">
+          <h2 class="text-[11px] font-semibold uppercase tracking-wider text-muted">
+            {{ 'crm.customer.detail.section.contacts' | translate }}
+          </h2>
+          <app-sharp-button
+            buttonId="crm-customer-detail-link-contacts"
+            size="sm"
+            shape="sharp"
+            variant="ghost"
+            (clicked)="goTab('contacts')"
+          >{{ 'crm.customer.detail.view_all' | translate }}</app-sharp-button>
+        </div>
+        @if (contactsPreview().length === 0) {
+          <p id="crm-customer-detail-overview-contacts-empty" class="text-[11px] text-muted">
+            {{ 'crm.customer.detail.section.contacts_empty' | translate }}
+          </p>
+        } @else {
+          <ul class="divide-y divide-default">
+            @for (contact of contactsPreview(); track contact.id) {
+              <li
+                [id]="'crm-customer-detail-contact-' + contact.id"
+                class="flex min-w-0 flex-col gap-0.5 py-1 text-xs"
+              >
+                <span class="flex min-w-0 items-center gap-1">
+                  <span class="min-w-0 truncate font-medium text-ink">{{ contact.full_name || '—' }}</span>
+                  @if (contact.title) {
+                    <span class="truncate text-[11px] text-muted">{{ contact.title }}</span>
+                  }
+                </span>
+                <span class="flex flex-wrap gap-x-2 text-[11px] text-muted">
+                  @if (contact.phone) { <span class="font-mono">{{ contact.phone }}</span> }
+                  @if (contact.email) { <span class="truncate">{{ contact.email }}</span> }
+                </span>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+
+      <section id="crm-customer-detail-overview-ar" class="space-y-1 border border-default bg-surface p-2">
+        <div class="flex items-center justify-between gap-1">
+          <h2 class="text-[11px] font-semibold uppercase tracking-wider text-muted">
+            {{ 'crm.customer.detail.section.ar' | translate }}
+          </h2>
+          <app-sharp-button
+            buttonId="crm-customer-detail-link-debt"
+            size="sm"
+            shape="sharp"
+            variant="ghost"
+            (clicked)="goTab('debt')"
+          >{{ 'crm.customer.detail.view_all' | translate }}</app-sharp-button>
+        </div>
+        <dl class="grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
+          <div class="flex min-w-0 flex-col gap-0.5">
+            <dt class="text-[11px] text-muted">{{ 'crm.customer.detail.ar.open' | translate }}</dt>
+            <dd id="crm-customer-detail-ar-open" class="font-mono tabular-nums text-ink">{{ arOpen() }}</dd>
+          </div>
+          <div class="flex min-w-0 flex-col gap-0.5">
+            <dt class="text-[11px] text-muted">{{ 'crm.customer.detail.ar.overdue' | translate }}</dt>
+            <dd id="crm-customer-detail-ar-overdue" class="font-mono tabular-nums text-ink">{{ arOverdue() }}</dd>
+          </div>
+          <div class="flex min-w-0 flex-col gap-0.5">
+            <dt class="text-[11px] text-muted">{{ 'crm.customer.detail.ar.overdue_count' | translate }}</dt>
+            <dd id="crm-customer-detail-ar-overdue-count" class="font-mono tabular-nums text-ink">{{ arOverdueCount() }}</dd>
+          </div>
+        </dl>
+        <ul class="divide-y divide-default border-t border-default">
+          @for (bucket of buckets(); track bucket.key) {
+            <li
+              [id]="'crm-customer-detail-ar-bucket-' + bucket.key.toLowerCase()"
+              class="flex min-w-0 items-center justify-between gap-2 py-1 text-[11px]"
+            >
+              <span class="min-w-0 truncate text-muted">{{ bucket.labelKey | translate }}</span>
+              <span class="shrink-0 font-mono tabular-nums text-ink">{{ bucket.amount }}</span>
+            </li>
+          }
+        </ul>
+      </section>
+
+      <section id="crm-customer-detail-overview-tickets" class="space-y-1 border border-default bg-surface p-2">
+        <div class="flex items-center justify-between gap-1">
+          <h2 class="text-[11px] font-semibold uppercase tracking-wider text-muted">
+            {{ 'crm.customer.detail.section.tickets' | translate }}
+          </h2>
+          <app-sharp-button
+            buttonId="crm-customer-detail-link-tickets"
+            size="sm"
+            shape="sharp"
+            variant="ghost"
+            (clicked)="goTab('tickets')"
+          >{{ 'crm.customer.detail.view_all' | translate }}</app-sharp-button>
+        </div>
+        <dl class="grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
+          <div class="flex min-w-0 flex-col gap-0.5">
+            <dt class="text-[11px] text-muted">{{ 'crm.customer.detail.tickets.open' | translate }}</dt>
+            <dd id="crm-customer-detail-tickets-open" class="font-mono tabular-nums text-ink">{{ openTickets() }}</dd>
+          </div>
+          <div class="flex min-w-0 flex-col gap-0.5">
+            <dt class="text-[11px] text-muted">{{ 'crm.customer.detail.tickets.total' | translate }}</dt>
+            <dd id="crm-customer-detail-tickets-total" class="font-mono tabular-nums text-ink">{{ totalTickets() }}</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section
+        id="crm-customer-detail-overview-activities"
+        class="space-y-1 border border-default bg-surface p-2 lg:col-span-2"
+      >
+        <div class="flex items-center justify-between gap-1">
+          <h2 class="text-[11px] font-semibold uppercase tracking-wider text-muted">
+            {{ 'crm.customer.detail.section.activities' | translate }}
+          </h2>
+          <app-sharp-button
+            buttonId="crm-customer-detail-link-activities"
+            size="sm"
+            shape="sharp"
+            variant="ghost"
+            (clicked)="goTab('activities')"
+          >{{ 'crm.customer.detail.view_all' | translate }}</app-sharp-button>
+        </div>
+        @if (recentActivitiesPreview().length === 0) {
+          <p id="crm-customer-detail-overview-activities-empty" class="text-[11px] text-muted">
+            {{ 'crm.customer.detail.section.activities_empty' | translate }}
+          </p>
+        } @else {
+          <ul class="divide-y divide-default">
+            @for (activity of recentActivitiesPreview(); track activity.id) {
+              <li
+                [id]="'crm-customer-detail-activity-' + activity.id"
+                class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 py-1 text-xs"
+              >
+                <span class="font-mono text-[11px] text-muted">{{ dateText(activity.happened_at) }}</span>
+                <app-badge
+                  [badgeId]="'crm-customer-detail-activity-type-' + activity.id"
+                  [variant]="badgeVariant(activity.activity_type)"
+                  shape="sharp"
+                >{{ enumLabel('activity_type', activity.activity_type) }}</app-badge>
+                <span class="min-w-0 flex-1 truncate text-ink" [title]="activity.subject || ''">
+                  {{ activity.subject || '—' }}
+                </span>
+                <span class="shrink-0 truncate text-[11px] text-muted">{{ activity.owner_display || '' }}</span>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+    </div>
+  }
+</div>

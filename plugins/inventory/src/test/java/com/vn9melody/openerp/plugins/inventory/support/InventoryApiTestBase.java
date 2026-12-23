@@ -172,6 +172,22 @@ public abstract class InventoryApiTestBase {
         return new SkuRef(id, baseUom, code, name);
     }
 
+    /** Creates a SKU with an explicit UoM table (e.g. base EA + BOX factor 12). */
+    protected SkuRef createSkuWithUoms(String code, String name, String trackingMode,
+                                       List<Map<String, Object>> uoms) {
+        Response response = api(ALL).body(map(
+            "sku_code", code,
+            "name", name,
+            "name_en", name + " EN",
+            "tracking_mode", trackingMode,
+            "form_version", "v1",
+            "uoms", uoms))
+            .post("/api/v1/inventory/skus");
+        UUID id = UUID.fromString(idOf(response, 201));
+        UUID baseUom = UUID.fromString(response.jsonPath().getString("data.base_uom_id"));
+        return new SkuRef(id, baseUom, code, name);
+    }
+
     protected UUID createDraftReceipt(UUID warehouseId, String voucherType,
                                       List<Map<String, Object>> lines) {
         Response response = api(ALL).body(map(

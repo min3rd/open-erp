@@ -251,6 +251,7 @@ public class BatchService {
             Map<String, Object> ledger = new LinkedHashMap<>();
             ledger.put("batch_job_id", jobId);
             ledger.put("event_type", "BATCH_GENERATED");
+            ledger.put("metadata", "{}");
             write("doctpl.ledger.insert", ledger);
         } catch (Exception ignored) {
             // ledger is best effort

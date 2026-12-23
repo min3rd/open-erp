@@ -1,0 +1,19 @@
+{
+  "extends": "../../../src/frontend/web/tsconfig.json",
+  "compilerOptions": {
+    "outDir": "./out-tsc/plugin",
+    "resolveJsonModule": true,
+    "paths": {
+      "@shared": ["../../../src/frontend/shared/index.ts"],
+      "@shared/*": ["../../../src/frontend/shared/*"]
+    }
+  },
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.json",
+    "../../../src/frontend/shared/**/*.ts"
+  ],
+  "exclude": [
+    "src/**/*.spec.ts"
+  ]
+}

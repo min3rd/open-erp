@@ -272,7 +272,13 @@ public enum InventoryResponseKey {
     TOTAL_ERRORS("total_errors"),
     EXPECTED_RACK_ROW("expected_rack_row"),
     CONFLICT("conflict"),
-    VALUE("value");
+    VALUE("value"),
+    // Sprint 14 / ADR-S14-002 additive keys (TASK-806 in-process contracts + event payload)
+    VOUCHER_STATUS("voucher_status"),
+    POSTED_AT("posted_at"),
+    REVERSED_AT("reversed_at"),
+    SOURCE_LINE_NO("source_line_no"),
+    ALTERNATIVES("alternatives");
 
     /** Compile-time constants for @JsonProperty (annotation requires constants). */
     public interface Json {
@@ -545,6 +551,12 @@ public enum InventoryResponseKey {
         String EXPECTED_RACK_ROW = "expected_rack_row";
         String CONFLICT = "conflict";
         String VALUE = "value";
+        // Sprint 14 / ADR-S14-002 additive keys
+        String VOUCHER_STATUS = "voucher_status";
+        String POSTED_AT = "posted_at";
+        String REVERSED_AT = "reversed_at";
+        String SOURCE_LINE_NO = "source_line_no";
+        String ALTERNATIVES = "alternatives";
     }
 
     private final String key;

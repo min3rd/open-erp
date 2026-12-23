@@ -12,10 +12,17 @@ import org.jboss.logging.Logger;
 
 /**
  * Idempotent startup seed of the module permission catalog (ADR-S22-005
- * D-044): every permission in {@link ModuleRegistry} (94 module + 2 Core
- * module-admin = 96) is upserted into {@code permissions} and granted to the
- * system roles {@code TENANT_OWNER}/{@code TENANT_ADMIN}, plus the existing
- * Sprint 07 role defaults for {@code GENERAL_MANAGER}/{@code STAFF}/{@code VIEWER}.
+ * D-044; ADR-S14-001 D-140-03/D-140-15): every permission in
+ * {@link ModuleRegistry} (157 module + 2 Core module-admin = 159) is upserted
+ * into {@code permissions} and granted to the system roles
+ * {@code TENANT_OWNER}/{@code TENANT_ADMIN}, plus the existing Sprint 07 role
+ * defaults for {@code GENERAL_MANAGER}/{@code STAFF}/{@code VIEWER}.
+ *
+ * <p>The CRM business role matrix (3 new system roles {@code CFO}/
+ * {@code BRANCH_MANAGER}/{@code AUDITOR} plus the 9-role default mapping from
+ * DES-API-S14-001 §1.5) is seeded idempotently by the CRM module's
+ * {@code CrmRolePermissionSeeder} at startup; it never widens the permissions
+ * of any other system role.</p>
  *
  * <p>Runs once per boot before requests are served; no permission code is
  * deleted. Repeated boots are no-ops.</p>

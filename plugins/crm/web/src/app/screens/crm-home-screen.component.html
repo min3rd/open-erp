@@ -1,0 +1,125 @@
+<div id="crm-home-root" class="crm-embed flex min-h-0 min-w-0 flex-1 flex-col bg-surface text-ink">
+  <app-page-header
+    hostId="crm-home-header"
+    titleId="crm-home-title"
+    titleKey="crm.home.title"
+    infoTooltipKey="crm.home.info"
+    infoTooltipId="crm-home-info"
+  >
+    <div page-header-actions class="flex shrink-0 flex-wrap items-center gap-1">
+      <app-sharp-button
+        buttonId="crm-home-btn-refresh"
+        size="sm"
+        shape="sharp"
+        variant="ghost"
+        [title]="'COMMON_REFRESH' | translate"
+        [ariaLabel]="'COMMON_REFRESH' | translate"
+        (clicked)="retry()"
+      >
+        <app-icon name="refresh-cw" size="xs" [decorative]="true" />
+        <span class="sr-only">{{ 'COMMON_REFRESH' | translate }}</span>
+      </app-sharp-button>
+    </div>
+  </app-page-header>
+
+  <div class="min-h-0 flex-1 overflow-y-auto p-2 space-y-2">
+    @if (loading()) {
+      <div id="crm-home-loading" class="grid grid-cols-2 gap-1.5 sm:grid-cols-4 lg:grid-cols-7" aria-busy="true">
+        @for (slot of [1, 2, 3, 4, 5, 6, 7]; track slot) {
+          <div class="border border-default bg-surface p-2">
+            <app-skeleton variant="line" height="0.75rem" />
+            <div class="mt-2">
+              <app-skeleton variant="line" height="1.25rem" />
+            </div>
+          </div>
+        }
+      </div>
+    } @else if (errorText()) {
+      <div
+        id="crm-home-error"
+        role="alert"
+        class="flex flex-wrap items-center justify-between gap-2 border border-danger/40 bg-danger/10 px-2 py-1.5 text-[11px] text-danger"
+      >
+        <span class="min-w-0 flex-1">{{ errorText() }}</span>
+        <span class="flex shrink-0 items-center gap-1">
+          <app-sharp-button
+            buttonId="crm-home-error-retry"
+            size="sm"
+            shape="sharp"
+            variant="outline"
+            (clicked)="retry()"
+          >{{ 'COMMON_RETRY' | translate }}</app-sharp-button>
+          <app-sharp-button
+            buttonId="crm-home-error-reset"
+            size="sm"
+            shape="sharp"
+            variant="ghost"
+            (clicked)="errorReset()"
+          >{{ 'crm.common.reset_filters' | translate }}</app-sharp-button>
+        </span>
+      </div>
+    } @else {
+      <section id="crm-home-kpi" class="grid grid-cols-2 gap-1.5 sm:grid-cols-4 lg:grid-cols-7">
+        @for (kpi of kpis(); track kpi.key) {
+          <div
+            [id]="'crm-home-kpi-' + kpi.key"
+            class="border border-default bg-surface px-2 py-1.5"
+            [title]="kpi.hintKey | translate"
+          >
+            <div class="flex items-center gap-1 text-[11px] font-medium uppercase tracking-wider text-muted">
+              <app-icon [name]="kpi.icon" size="xs" [decorative]="true" />
+              <span class="truncate">{{ kpi.labelKey | translate }}</span>
+            </div>
+            <div class="font-mono text-sm font-semibold tabular-nums text-ink">{{ kpi.value }}</div>
+          </div>
+        }
+      </section>
+
+      @if (quickActions().length) {
+        <section id="crm-home-quick-actions" class="flex flex-wrap items-center gap-1.5">
+          <h2 class="w-full text-[11px] font-semibold uppercase tracking-wider text-muted">
+            {{ 'crm.home.quick_actions' | translate }}
+          </h2>
+          @for (action of quickActions(); track action.key) {
+            <app-sharp-button
+              [buttonId]="action.buttonId"
+              size="sm"
+              shape="sharp"
+              variant="outline"
+              [title]="action.labelKey | translate"
+              (clicked)="openAction(action)"
+            >
+              <app-icon [name]="action.icon" size="xs" [decorative]="true" class="me-1" />
+              {{ action.labelKey | translate }}
+            </app-sharp-button>
+          }
+        </section>
+      }
+
+      <section id="crm-home-tasks" class="border border-default bg-surface">
+        <div class="flex items-center justify-between gap-1 border-b border-default bg-surface-muted px-2 py-1">
+          <h2 class="text-[11px] font-semibold uppercase tracking-wider text-muted">
+            {{ 'crm.home.tasks_title' | translate }}
+          </h2>
+          <span id="crm-home-tasks-count" class="font-mono text-[11px] text-muted">
+            {{ taskItems().length }}
+          </span>
+        </div>
+        @if (taskItems().length === 0) {
+          <p id="crm-home-tasks-empty" class="px-2 py-3 text-[11px] text-muted">
+            {{ 'crm.home.tasks_empty' | translate }}
+          </p>
+        } @else {
+          <ul class="divide-y divide-default">
+            @for (task of taskItems(); track task.id) {
+              <li [id]="'crm-home-task-' + task.id" class="flex items-center justify-between gap-2 px-2 py-1 text-xs">
+                <span class="min-w-0 flex-1 truncate text-ink" [title]="task.title">{{ task.title }}</span>
+                <span class="shrink-0 font-mono text-[11px] text-muted">{{ task.due }}</span>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+    }
+  </div>
+</div>
