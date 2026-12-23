@@ -2074,3 +2074,9 @@ Tài liệu này ghi nhận lại toàn bộ tiến độ thực hiện từng c
 - **PR #182 (Phase 4 design sync 05–06) đã merge vào `develop`** ngày 2026-12-23 tại merge commit `f5f8eeb50ff84afef9a9fd2e8ef8b6660bc959bf` (head `5fda1970`, base `6cbe1b16`); `origin/develop` = `f5f8eeb5`; follow-up status docs trên nhánh `docs/sprint-14-design-sync-status`.
 - **Trạng thái:** `FEAT-88` QA Pass — PM Gate DoD PASS; closure Pending; **Sprint 14 CHƯA Closed** — Owner acceptance Pending ("Chưa nghiệm thu" lần 2), independent reviewer Pending; PM không ký thay Owner.
 - **Tài liệu:** `READ-S14-001` **4.2**; `REV-S14-003` **1.5**; `FEAT-88` 1.19; `task_board`/`changelog`/`work_log`.
+
+## 2026-12-23 — Sprint 14 Phase 5 Independent Review `REV-S14-004` 1.0 FAIL + dispatch fix `BUG-826`/`BUG-827`
+
+- **Phase 5 Independent Review `REV-S14-004` 1.0 hoàn tất — FAIL** (agent `general-purpose` mới, không tham gia Sprint 14; baseline `b9c00a03`): 0 Critical, 1 High `IR-01` (audit API thiếu data scope — `BUG-826`), 1 Medium `IR-02` (workflow role users — `BUG-827`), 4 Low (`IR-03` docs đã sửa guide 1.2; `IR-04`/`IR-05`/`IR-06` backlog); PM dispatch `sdlc-developer` fix `BUG-826`/`BUG-827` → QA retest `TR-S14-001` 1.3 → independent reviewer xác nhận lại; Owner acceptance vẫn **"Chưa nghiệm thu" lần 2**; **Sprint 14 chưa Closed**.
+- **Trạng thái:** `FEAT-88` QA Pass — PM Gate DoD PASS; closure Pending; **Sprint 14 CHƯA Closed** — Owner acceptance Pending ("Chưa nghiệm thu" lần 2), independent reviewer chưa PASS; PM không ký thay Owner.
+- **Tài liệu:** `READ-S14-001` **4.3**; `REV-S14-003` **1.6**; `REV-S14-004` 1.0; `FEAT-88` 1.20; `BUG-826`/`BUG-827`; `task_board`/`changelog`/`work_log`.
