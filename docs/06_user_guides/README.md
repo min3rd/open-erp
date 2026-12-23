@@ -26,6 +26,7 @@ Thư mục này chứa toàn bộ các tài liệu hướng dẫn sử dụng d�
 | **6** | **UG-06** | [Sprint 06 - Plugin UI extension & Catalog Web Component](sprint_06_plugin_ui_extension_user_guide.md) | [`assets/sprint_06/`](assets/sprint_06/) (13 ảnh desktop + mobile) |
 | **8** | **UG-08** | [Sprint 08 - Biểu mẫu động (Form Builder) & Quy trình phê duyệt (Workflow Engine)](sprint_08_form_workflow_user_guide.md) | [`assets/sprint_08/`](assets/sprint_08/) (12 ảnh desktop + mobile) |
 | **12** | **UG-12** | [Sprint 12 - Office WebApp: Word, Excel, PDF & Mobile Viewer](sprint_12_office_webapp_user_guide.md) | [`assets/sprint_12/`](assets/sprint_12/) (9 ảnh desktop + mobile) |
+| **14** | **UG-S14-CRM-001** | [Sprint 14 - CRM: Khách hàng 360, Bán hàng, Công nợ, RMA & CSKH](sprint_14_crm_user_guide.md) | **Chưa có ảnh** — Draft 1.0 (Dev handoff `TASK-812`); ảnh nghiệm thu bổ sung từ `TR-S14-001` canonical sau QA `TASK-813` (QA/independent reviewer Pending) |
 | **22** | **UG-S22-001** | [Sprint 22 - Modular Monolith SME: Quản trị phân hệ, Module UI, Form công khai & Quy trình](sprint_22_modular_monolith_user_guide.md) | [`assets/sprint_22/`](assets/sprint_22/) (16 ảnh Desktop + Mobile từ TR-S22-001 1.1, guide 1.1 theo TR 1.3 + REV 1.1) |
 
 > Các Sprint tiếp theo sẽ được bổ sung với tiền tố `sprint_04_`, `sprint_05_`... để giữ đúng thứ tự đọc tuần tự.
