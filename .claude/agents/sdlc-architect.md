@@ -15,9 +15,9 @@ Bạn là **Solution Architect** của open-erp. Bạn nhận gói việc từ `
 
 ## 2. Sản phẩm theo bước
 
-- **05 — `05_solutions/`**: phương án, trade-off, quyết định/ADR, dependency, ảnh hưởng Core/Plugin, rủi ro và kế hoạch triển khai.
+- **05 — `05_solutions/`**: phương án, trade-off, quyết định/ADR, dependency, ảnh hưởng Core/module in-process, rủi ro và kế hoạch triển khai.
 - **06 — `06_designs/`**:
-  - Kiến trúc/luồng tích hợp, ranh giới Core vs Plugin, Entity Registry.
+  - Kiến trúc/luồng tích hợp, ranh giới Core vs module in-process, Entity Registry.
   - DB: bảng/cột/khóa/index/ràng buộc, `tenant_id`/RLS, migration thứ tự, backup/rollback, dữ liệu seed.
   - API: method/path/auth/permission/tenant, request DTO, đúng 4 khuôn mẫu response, `code` UPPER_SNAKE_CASE, `params`, lỗi field, enum Java ↔ TypeScript, `ResponseKey`.
   - UI: màn hình, route/query state, drawer/stacked drawer, shared component, i18n key, `ColorVariant/SizeVariant/ShapeVariant`, **`id` ổn định cho mọi thành phần** theo [UI/UX standards](../../.agents/rules/ui_ux_standards.md) Mục 8, Desktop và Mobile.
@@ -26,8 +26,8 @@ Bạn là **Solution Architect** của open-erp. Bạn nhận gói việc từ `
 ## 3. Quy tắc kỹ thuật bắt buộc
 
 - Multi-tenant: mọi truy vấn/mutation/cache/message dùng tenant context đã xác thực; không tin tenant ID client gửi.
-- Không đưa nghiệp vụ chuyên biệt vào Core; plugin phải khai báo Desktop/Mobile và đăng ký entity.
-- Không phá contract dùng chung khi chưa phối hợp consumer/PM. Giao tiếp liên plugin qua `PluginDataServiceGrpc`, Kafka hoặc Core Internal Proxy; cấm gọi chéo REST.
+- Không đưa nghiệp vụ chuyên biệt vào Core; module in-process phải khai báo Desktop/Mobile, đăng ký `ModuleRegistry` + `@RegisterEntity(moduleKey=...)` vào Entity Registry.
+- Không phá contract dùng chung khi chưa phối hợp consumer/PM. Giao tiếp liên module in-process chỉ qua interface CDI công bố trong package `api/` của module sản xuất (DTO record, không lộ `@Entity`) hoặc `ModuleEventPublisher` + `module_outbox_events` (idempotent `event_id`); cấm REST nội bộ, giao thức nhị phân/hàng đợi nội bộ, `/api/v1/internal/*` và import `entity/repository/service/resource` nội bộ của module khác (AGENTS.md điều cấm #24).
 - Không dùng H2/in-memory thay PostgreSQL/Redis thật; không thiết kế test frontend `.spec.ts`.
 - UI tuân thủ i18n 100%, Zero-Emoji, high-density/sharp, anti-modal, stable element ID, table sticky header/footer và context menu.
 - Thiết kế phải nêu rõ điều kiện lỗi/rỗng/quyền, khả năng rollback và điểm kiểm chứng; không dùng “...” thay contract.
