@@ -3,9 +3,9 @@
 | Thuộc tính | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | ADR-S14-002 / Architecture Decision Record / Sprint 14 (`sprint_14_plugin_crm`) |
-| Trạng thái / phiên bản / ngày | Design Ready — PM Gate DES PASS có điều kiện (REV-S14-002, 2026-12-22) / `1.1` / `2026-12-22` |
-| Owner / reviewer | `sdlc-architect` / PM Gate DES — **PASS có điều kiện** (`REV-S14-002`, 2026-12-22); independent design reviewer **Pending** (chưa review độc lập) |
-| Đầu vào | Owner decision A 2026-12-22; [CONF-S14-001](../04_confirmation/01_CONF-S14-001_sprint_14_scope_and_ac.md) 3.0; [ANL-S14-001](../02_analysis/01_ANL-S14-001_crm_customer_workflows.md) 1.1 §1.3–§1.4; [SOL-S14-001](./01_SOL-S14-001_crm_module_solution.md) 1.0; [ADR-S22-002](../../sprint_22_modular_monolith/05_solutions/03_ADR-S22-002_module_structure_and_inprocess_boundaries.md) 1.0; source `plugins/sdk/.../port/*`, `plugins/inventory/.../api/*`, `plugins/inventory/.../service/{ReservationService,InventoryOutboxPublisher,InventoryPostingService}.java`, `plugins/document-template/.../{api,resource,service}/*`, `plugins/workflow/.../service/WorkflowEngineService.java`, `plugins/form/.../api/*`, `plugins/in-app-notification/.../service/*` |
+| Trạng thái / phiên bản / ngày | Design Ready — PM Gate DES PASS có điều kiện (REV-S14-002, 2026-12-22); đồng bộ thiết kế với triển khai thực tế + TR-S14-001 1.2 (QA Pass) 2026-12-23 — không tạo approval mới / `1.2` / `2026-12-23` |
+| Owner / reviewer | `sdlc-architect` / PM Gate DES — **PASS có điều kiện** (`REV-S14-002`, 2026-12-22); independent design reviewer **Pending** (chưa review độc lập). Bản 1.2 chỉ đồng bộ thiết kế với triển khai thực tế + TR-S14-001 1.2, giữ nguyên Gate DES `REV-S14-002` 1.0 và không tạo approval mới |
+| Đầu vào | Owner decision A 2026-12-22; [CONF-S14-001](../04_confirmation/01_CONF-S14-001_sprint_14_scope_and_ac.md) 3.0; [ANL-S14-001](../02_analysis/01_ANL-S14-001_crm_customer_workflows.md) 1.1 §1.3–§1.4; [SOL-S14-001](./01_SOL-S14-001_crm_module_solution.md) 1.0; [ADR-S22-002](../../sprint_22_modular_monolith/05_solutions/03_ADR-S22-002_module_structure_and_inprocess_boundaries.md) 1.0; [TR-S14-001](../08_testing/01_TR-S14-001_crm_module_acceptance.md) 1.2; [REV-S14-003](../09_review/03_REV-S14-003_dod_gate.md) 1.3; source `plugins/sdk/.../port/*`, `plugins/inventory/.../api/*`, `plugins/inventory/.../service/{ReservationService,InventoryOutboxPublisher,InventoryPostingService}.java`, `plugins/document-template/.../api/{DocumentOutputApi,DocumentEmailApi,DocumentOutputApiImpl,DocumentEmailApiImpl}.java`, `plugins/document-template/.../{resource,service}/*`, `plugins/crm/.../service/{CrmDocumentService,CrmSettingsService,CrmSodGuard,CrmDataScopeService}.java`, `plugins/crm/.../resource/{CrmDocumentResource,CrmSettingsResource,CrmModuleGuardFilter}.java`, `plugins/form/.../api/FormDefinitionQueryApiImpl.java`, `src/backend/.../core/event/ModuleEventPublisherImpl.java`, `plugins/crm/web/src/app/components/crm-doc-output-drawer.component.ts` |
 | Đọc trước / đọc tiếp | Đọc trước: [ADR-S14-001](./02_ADR-S14-001_crm_module_11_modular_monolith.md). Đọc tiếp: [DES-ARCH-S14-001](../06_designs/architecture/01_DES-ARCH-S14-001_crm_module_architecture.md) → [DES-API-S14-001](../06_designs/api/01_DES-API-S14-001_crm_api_design.md) → [DES-DB-S14-001](../06_designs/db/01_DES-DB-S14-001_crm_database_design.md) |
 
 **Lịch sử phiên bản**
@@ -14,6 +14,7 @@
 | :--- | :--- | :--- | :--- |
 | 1.0 | 2026-12-22 | `sdlc-architect` | Chốt nguyên tắc in-process, contract `PROPOSED` cho `inventory`/`document-template`/`form`/`in-app-notification`, event catalog, ma trận transaction và idempotency |
 | 1.1 | 2026-12-22 | `sdlc-architect` / PM Gate DES | Bổ sung Referral validate qua `EmployeeDirectoryPort`/CRM data scope, snapshot tên, cấm PII trong outbox và không công thức/ledger hoa hồng; PM Gate DES PASS có điều kiện (`REV-S14-002`), independent reviewer Pending; giữ 1.0 lịch sử. |
+| 1.2 | 2026-12-23 | `sdlc-architect` | **Đồng bộ thiết kế với triển khai thực tế + `TR-S14-001` 1.2 (QA Pass)** — không tạo approval mới, giữ Gate DES `REV-S14-002` 1.0: ghi contract additive đã triển khai (`DocumentOutputApi.downloadUrl`/`SignedUrl`, `templateCode` trên `RenderRequest`/`SendEmailCommand`); endpoint additive `POST /api/v1/crm/settings/duplicate-rules` (B4); deviation export CSV-only (XLSX → 400 `CRM_INVALID_ENUM`); contract assumptions thực tế (`GET /price-lists` chưa có `q`, `/reports/receivables-aging` bỏ qua `aging_bucket`, `UpdateLeadRequest` không đổi `status`, `note` chỉ ở submit/accept/convert quotation); đóng `source_module` `doctpl.*` → `document-template` (`TASK-816`/`BUG-824`); `BUG-815` bin-aware reservation Open — Deferred; B3/B4/B5 Pending Owner/Architect; giữ 1.0/1.1 lịch sử |
 
 ---
 
@@ -104,6 +105,8 @@ public interface InventoryReservationApi {
 | Module tắt | Fail-closed 403 `MODULE_DISABLED_FOR_TENANT` (`module="inventory"`) |
 
 > **Ghi chú hiện trạng:** `ReservationService.create` hiện dùng `InventoryTx.run(tenantId, ...)` (mở transaction mới) và tạo một `stock_reservations` row theo dòng đầu tiên. Implementation phải bổ sung lớp facade trong `api/` thực thi trong transaction caller (không gọi lại `InventoryTx.requiringNew()`), tách đúng reservation theo từng dòng và giữ nguyên các invariant `qty_released + qty_consumed <= qty_requested`, `status` enum `InventoryReservationStatus`.
+>
+> **Trạng thái triển khai 1.2 (`TR-S14-001` 1.2):** `InventoryAvailabilityApi`/`InventoryReservationApi`/`InventoryVoucherApi` đã triển khai in-process và kiểm chứng (`InventoryInProcessApiIntegrationTest` 5/5). Tồn đọng **`BUG-815` (Medium, Open — Deferred theo PM decision 2026-12-23):** kho `bin_mode=SIMPLE` — availability cộng tồn theo bin nhưng reservation chỉ khóa dòng `bin_id IS NULL` → CRM confirm 422 `CRM_ORDER_INSUFFICIENT_STOCK`; workaround `bin_mode=NONE`; owner `sdlc-developer`; đích Sprint 15 backlog + Architect; không chặn QA Pass (xem §13.6).
 
 ### 2.3. `InventoryVoucherApi` (cho RMA `RETURN_IN`)
 
@@ -159,20 +162,23 @@ Hiện trạng: `InventoryPostingService.emitEvents` gọi `outbox.publish(tenan
 ### 3.1. Hiện trạng & quyết định
 
 - Module `document-template` hiện hữu; REST `/api/v1/doctpl/outputs/render`, `/outputs`, `/outputs/{id}/download-url`, `/outputs/{id}/revoke`, `/emails/preview`, `/emails/send`, `/emails`, `/emails/{id}/resend`, `/verify/{token}`; `DocumentVerifyPort` đã công bố; `OutputService`/`EmailService` là service nội bộ.
-- Event `doctpl.email.sent` là tên **hiện hành trong manifest lịch sử Sprint 16** (`event_publications`: `doctpl.email.sent`, `doctpl.email.failed`, `doctpl.email.bounced`); đây là tên event đã kiểm chứng trong tài liệu/module hiện hữu, **không** phải tên cũ đã bãi bỏ. Tuy nhiên trong code baseline **chưa thấy** `ModuleEventPublisher.publish` cho event này (chỉ ghi `plg_doctpl_email_logs` + ledger nội bộ `EMAIL_SENT`/`EMAIL_FAILED`). Vì vậy:
-  - **Cần xác nhận/bổ sung contract outbox** tại `document-template` khi triển khai: phát `doctpl.email.sent` qua `ModuleEventPublisher` khi `EmailDeliveryStatus` chuyển `SENT`, `idempotencyKey = "doctpl-email-sent:" + emailLogId`; `doctpl.email.failed` tương tự.
-  - CRM chỉ lắng nghe event sau khi contract này được bổ sung; không tự ghi bảng doctpl.
+- Event `doctpl.email.sent` là tên **hiện hành trong manifest lịch sử Sprint 16** (`event_publications`: `doctpl.email.sent`, `doctpl.email.failed`, `doctpl.email.bounced`); đây là tên event đã kiểm chứng trong tài liệu/module hiện hữu, **không** phải tên cũ đã bãi bỏ.
+- **Trạng thái 1.2 (đã triển khai + kiểm chứng, `TR-S14-001` 1.2):** `DocumentOutputApi`/`DocumentEmailApi` đã được công bố trong `plugins/document-template/.../api/` (`DocumentOutputApiImpl`/`DocumentEmailApiImpl` gọi `OutputService`/`EmailService`, kiểm `ModuleStatusPort.isActive("document-template")` → 403 `MODULE_DISABLED_FOR_TENANT`, `TenantContext` → 401 `TENANT_CONTEXT_REQUIRED`). `EmailService`/`OutputService` phát outbox `doctpl.email.sent` (khi `SENT`, `idempotencyKey = "doctpl-email-sent:" + emailLogId`) và `doctpl.output.issued` (`idempotencyKey` theo snapshot); sau `TASK-816`/`BUG-824`, `ModuleEventPublisherImpl.sourceModule` map `doctpl.*` → `source_module='document-template'` (xem §13.5). CRM chỉ lắng nghe event, không tự ghi bảng doctpl.
 
-### 3.2. Contract đề xuất (`PROPOSED`)
+### 3.2. Contract đã triển khai (additive so với bản `PROPOSED` 1.1)
 
 ```java
 public interface DocumentOutputApi {
     RenderResult render(RenderRequest request);
+    SignedUrl downloadUrl(UUID snapshotId, String reason);
 
     record RenderRequest(String entityType, UUID recordId, UUID templateId, Integer templateVersionId,
                          String format, String outputMode, Map<String, Object> mergeData,
                          Map<String, String> runtimeParams, WatermarkMode watermarkMode,
-                         String idempotencyKey) {}
+                         String idempotencyKey, String templateCode) {
+        // Constructor 10 tham số cũ delegate templateCode=null (tương thích additive)
+    }
+    record SignedUrl(String url, Instant expiresAt, long expiresInSeconds, String sha256Hash) {}
     record RenderResult(UUID snapshotId, String documentCode, String format, String status,
                         boolean watermarked, String verifyToken, Instant issuedAt) {}
     enum WatermarkMode { NONE, DRAFT_PENDING_APPROVAL }
@@ -183,10 +189,15 @@ public interface DocumentEmailApi {
 
     record SendEmailCommand(String entityType, UUID recordId, UUID snapshotId, UUID templateId,
                             String language, List<String> to, List<String> cc, List<String> bcc,
-                            Map<String, Object> runtimeParams, String idempotencyKey) {}
+                            Map<String, Object> runtimeParams, String idempotencyKey,
+                            String templateCode) {
+        // Constructor 10 tham số cũ delegate templateCode=null (tương thích additive)
+    }
     record EmailResult(UUID emailLogId, String status, String subject, Instant queuedAt) {}
 }
 ```
+
+> Bản 1.1 mô tả các contract này ở trạng thái `PROPOSED`; bản 1.2 ghi nhận đã triển khai thực tế (additive `downloadUrl`/`SignedUrl`/`templateCode`), chi tiết hành vi/lỗi/tải tệp ở §13.1–§13.2.
 
 | Khía cạnh | Quy định |
 | :--- | :--- |
@@ -197,6 +208,7 @@ public interface DocumentEmailApi {
 | Email | `DocumentEmailApi.send` render (nếu `snapshotId` null) + gửi; `idempotencyKey = "crm-email:<entityType>:<recordId>:<templateCode>:<revision>"`; kết quả `QUEUED`/`SENT`/`FAILED`; khi thành công phát `doctpl.email.sent` |
 | Danh mục chứng từ | Quotation, Sales Order, Contract B2B (.docx/.pdf), AR Statement + VietQR, RMA; hỗ trợ batch (AR statement) qua doctpl batch nếu cần |
 | Drawer | UI mở `?drawer=doc-output&entity=<type>&id=<uuid>&templateId=<id>&format=pdf\|docx\|xlsx`; dữ liệu lấy từ doctpl API + CRM document links |
+| Tải tệp | `DocumentOutputApi.downloadUrl(snapshotId, reason)` trả `SignedUrl(url, expiresAt, expiresInSeconds, sha256Hash)` (signed URL HMAC/TTL + download ledger); `CrmDocumentService.downloadUrl` trả `SignedUrlDto(url, expires_at)`; UI tải bằng `HttpClient` blob + `Authorization` từ `SESSION_TOKEN_KEY` (không token trên URL/history); lỗi 401/403/404/410 |
 | Lỗi | Mapping mã doctpl (`DOCTPL_TEMPLATE_NOT_FOUND`, `DOCTPL_OUTPUT_*`, `DOCTPL_EMAIL_*`, `DOCTPL_DRAFT_EXPORT_BLOCKED`, `MODULE_DISABLED_FOR_TENANT`); CRM trả lỗi chuẩn hóa, không lộ stack trace |
 | Module tắt | 403 `MODULE_DISABLED_FOR_TENANT` (`module="document-template"`) |
 
@@ -204,8 +216,8 @@ public interface DocumentEmailApi {
 
 | Event | Trạng thái | Payload tối thiểu | CRM xử lý |
 | :--- | :--- | :--- | :--- |
-| `doctpl.email.sent` | Tên event hiện hành (manifest); **cần bổ sung publish outbox** khi triển khai | `email_log_id`, `snapshot_id`, `source_entity_type`, `source_record_id`, `status`, `sent_at` | `CrmDoctplEmailEventHandler` ghi `crm_email_logs` + `crm_activities` (loại Email) vào Customer 360 Timeline, idempotent theo `event_id` |
-| `doctpl.output.issued` | Có trong manifest lịch sử; **cần xác nhận publish** | `snapshot_id`, `document_code`, `source_entity_type`, `source_record_id`, `format`, `issued_at` | Tùy chọn ghi `crm_document_links`/lineage; không chặn luồng chính nếu chưa phát |
+| `doctpl.email.sent` | Tên event hiện hành (manifest); **đã bổ sung publish outbox** khi triển khai (`EmailService`); `source_module='document-template'` sau `TASK-816`/`BUG-824` (các dòng lịch sử trước fix vẫn `core`, không backfill) | `email_log_id`, `snapshot_id`, `source_entity_type`, `source_record_id`, `status`, `sent_at` | `CrmDoctplEmailEventHandler` ghi `crm_email_logs` + `crm_activities` (loại Email) vào Customer 360 Timeline, idempotent theo `event_id`; QA `BUG-824` Verified (probe-824 15/15) |
+| `doctpl.output.issued` | Tên event thật trong code (`OutputService`/`CrmDoctplEventHandler.OUTPUT_ISSUED`); **đã phát outbox**; `source_module='document-template'` sau `TASK-816`/`BUG-824` | `snapshot_id`, `document_code`, `source_entity_type`, `source_record_id`, `format`, `issued_at` | Ghi `crm_document_links`/lineage nếu chưa có; không chặn luồng chính; QA kiểm render mới → document link + processed event |
 
 ---
 
@@ -264,6 +276,7 @@ public interface DocumentEmailApi {
 | Lỗi | `MODULE_DISABLED_FOR_TENANT`, `CRM_FORM_NOT_FOUND` (nếu entity chưa cấu hình và không có system template), mapping lỗi form |
 
 - Sau khi `form` trả response (public form/CSAT), CRM có thể nhận `form.response.submitted` nếu cần? Hiện `FormResponseService.EVENT_RESPONSE_SUBMITTED = "form.response.submitted"` đã tồn tại; CRM có thể dùng cho CSAT survey submission (đề xuất optional, xác nhận payload khi triển khai). Không bắt buộc cho luồng cốt lõi; CSAT có thể dùng form nội bộ/CRM endpoint.
+- **Trạng thái triển khai 1.2 (`TR-S14-001` 1.2):** `FormDefinitionQueryApi`/`FormDefinitionQueryApiImpl` đã triển khai; `FormDefinitionQueryContractsIntegrationTest` 5/5, `CrmFormIntegrationTest` 2/2; schema 8 entity `CRM_*` trả 200; snapshot `crm_form_snapshots` ghi đủ. **B3 (Pending Owner/Architect):** tầng `scope_level=SYSTEM` hiện là form `PUBLISHED` tenant-visible (row theo tenant), **chưa có global cross-tenant row**; `AC-22` đạt qua TENANT/BRANCH + `system_locked_fields` + snapshot. Nếu Owner/Architect yêu cầu global cross-tenant row thì cần thiết kế riêng (xem §13.7).
 
 ---
 
@@ -384,8 +397,82 @@ public interface DocumentEmailApi {
 
 ---
 
-## 13. Liên Kết
+## 13. Đồng Bộ Triển Khai Thực Tế & Mục Mở (1.2 — `TR-S14-001` 1.2 QA Pass)
+
+> Nguồn: triển khai thực tế + `TR-S14-001` 1.2 (QA Pass, 34/34 AC, 143/143 backend test, 58/58 static, 83 ảnh mới) + `REV-S14-003` 1.3. Bản 1.2 chỉ **đồng bộ tài liệu thiết kế** với thực tế; không tạo approval mới, không thay đổi Gate DES `REV-S14-002` 1.0, không đổi trạng thái Owner acceptance/closure (Owner vẫn "Chưa nghiệm thu").
+
+### 13.1. `DocumentOutputApi.downloadUrl` + tải tệp an toàn
+
+| Khía cạnh | Thực tế đã triển khai / kiểm chứng |
+| :--- | :--- |
+| Contract | `DocumentOutputApi.downloadUrl(UUID snapshotId, String reason)` → `SignedUrl(url, expiresAt, expiresInSeconds, sha256Hash)`; `DocumentOutputApiImpl` gọi `requireActive()`/`requireTenant()` rồi `OutputService.downloadUrl` (signed URL HMAC/TTL + download ledger) |
+| CRM REST | `POST /api/v1/crm/documents/{id}/download-url` → `SignedUrlDto(url, expires_at)`; giữ 403 `MODULE_DISABLED_FOR_TENANT` khi `document-template` tắt; 404 `CRM_DOCUMENT_NOT_FOUND` khi snapshot/link không tồn tại hoặc ngoài scope |
+| UI | Drawer `doc-output` tải qua `HttpClient` blob + `Authorization: Bearer` lấy từ `SESSION_TOKEN_KEY` (`CrmApiService.downloadSignedDocument`); **không** đưa token lên URL/history; map lỗi 401/403/404/410 |
+| Signed URL | TTL 300s; lỗi 401 `UNAUTHORIZED`/`DOCTPL_SIGNED_URL_INVALID`, 403, 404, **410 `DOCTPL_SIGNED_URL_EXPIRED`** sau hết hạn |
+| Kiểm chứng | QA `signed.*` 6/6 (no-auth 401, tampered sig/exp 401, unknown token 401, invalid bearer 401, other-role same tenant 200), `signed-expiry.mjs` 200 → 410 expired; `document.*` 25/25; `CrmDocumentApiIntegrationTest` 4/4; PDF 4 loại glyph dấu 11/11, DejaVuSans Type0 |
+
+### 13.2. `templateCode` additive trên `RenderRequest`/`SendEmailCommand`
+
+- `RenderRequest`/`SendEmailCommand` thêm field cuối `String templateCode`; constructor 10 tham số cũ giữ nguyên delegating `templateCode=null` → tương thích source/binary với consumer cũ.
+- `DocumentOutputApiImpl.render`/`DocumentEmailApiImpl.send`: khi `templateId`/`snapshotId` không xác định template, resolve theo `templateCode` (trim) nếu có; nếu `templateCode=null` → resolve theo `entity_type`/document type mặc định (200 nếu có template active); CRM gửi `template_code` cho mã thật hoặc `template_code: null` + `template_id: <uuid>` khi giá trị là UUID (`BUG-825`).
+- QA: `email.default-no-template-200`, `email.template-id-only-200`, `render.template-id-only-200`, `render.template-id-only-link-no-uuid` (`template_code=(null)`), chọn mã `QA_BAO_GIA` → 200; `BUG-825` Verified (probe-825 10/10); `DocumentTemplateContractsIntegrationTest` 9/9.
+
+### 13.3. Endpoint additive `POST /api/v1/crm/settings/duplicate-rules` (B4)
+
+- **Ngoài DES-API §5.14 bản 1.1**; additive, không thay đổi endpoint hiện hữu; **B4 vẫn Pending Owner/Architect** (backlog) — ghi nhận đúng contract đã triển khai:
+
+| Hạng mục | Giá trị thực tế (`CrmSettingsResource`/`CrmSettingsService`/`CrmSettingsDtos`) |
+| :--- | :--- |
+| Method/Path | `POST /api/v1/crm/settings/duplicate-rules` (cùng nhóm `GET /settings/duplicate-rules`, `PUT /settings/duplicate-rules/{id}`) |
+| Auth/permission/tenant | Tenant Bearer; `@RequirePermission("crm:settings:manage")`; module `crm` tắt → 403 `MODULE_DISABLED_FOR_TENANT`; tenant từ `TenantContext`, RLS |
+| Request | `CreateDuplicateRuleRequest` `{ "field_code": "TAX_CODE\|PHONE\|EMAIL", "mode": "WARN\|BLOCK", "applies_to": "LEAD\|ACCOUNT\|BOTH", "is_active": true\|false (tùy chọn, mặc định true) }` |
+| Response | Single 200: `{ success: true, code: "CRM_DUPLICATE_RULE_CREATED", message: "Duplicate rule created.", params: {}, data: { id, field_code, mode, applies_to, is_active, created_at, updated_at } }` (`DuplicateRuleDto`, snake_case `@JsonProperty`) |
+| Validation | Thiếu/sai enum → 400 `CRM_INVALID_ENUM` (`errors[{field, code: VALIDATION_INVALID_ENUM, params:{allowed}}]`) hoặc 400 `CRM_VALIDATION_FAILED` (`VALIDATION_REQUIRED` khi thiếu field/bỏ trống `field_code`/`mode`/`applies_to`); `field_code` không đổi khi update (`UpdateDuplicateRuleRequest` chỉ `mode`/`applies_to`/`is_active`) |
+| Trùng lặp | Unique `(tenant_id, field_code, applies_to)`; trùng → 409 `CRM_DUPLICATE_RULE_EXISTS`; update id không tồn tại/khác tenant → 404 `CRM_DUPLICATE_RULE_NOT_FOUND` |
+| SoD/audit | `CrmSodGuard.requireNotAuditor` → 403 `SOD_VIOLATION` (`action=DUPLICATE_RULE_CREATE\|DUPLICATE_RULE_UPDATE`, `actor_role=AUDITOR`); ghi `crm_field_diffs` (`entity_type=DUPLICATE_RULE`, `field_name=rule`, reason `CREATE`/`UPDATE`) |
+| Idempotency/event | Không có `idempotency_key`; chống trùng bằng unique constraint; không phát outbox event |
+
+### 13.4. Deviation export CSV-only (so với DES-API §5.13)
+
+- Thực tế: `POST /api/v1/crm/reports/export`, `POST /api/v1/crm/receivables/aging/export`, `POST /api/v1/crm/audit/export` chỉ chấp nhận `format=CSV` (mặc định `CSV` khi bỏ trống); giá trị khác kể cả `XLSX` → 400 `CRM_INVALID_ENUM` (`params.allowed=["CSV"]`); tải file qua `GET .../export/{token}` (`text/csv`, `Content-Disposition: attachment`, `Cache-Control: no-store`).
+- DES-API §5.13 bản 1.1 ghi `XLSX/CSV` → **deviation**; `AC-16` vẫn đạt (QA test CSV Pass); `XLSX` ghi `Not Run/Deviation`; **backlog Architect/BA** (không tự mở rộng scope).
+
+### 13.5. `source_module` của outbox `doctpl.*` — đã đóng (`TASK-816`/`BUG-824`)
+
+- Trước fix: `ModuleEventPublisherImpl.sourceModule` chỉ map theo `ModuleKey.value()` (`document-template.`), nên `doctpl.email.sent`/`doctpl.output.issued` bị gán `source_module='core'`; `CrmDoctplEventHandler.supports()` false → không ghi `crm_email_logs`/activity `EMAIL`.
+- Đã đóng: `ModuleEventPublisherImpl.sourceModule` map prefix `doctpl.` → `ModuleKey.DOCUMENT_TEMPLATE.value()` = `document-template`, giữ fallback `core` cho event ngoài module; `CrmDoctplEventHandler` (`OUTPUT_ISSUED="doctpl.output.issued"`, `EMAIL_SENT="doctpl.email.sent"`) xử lý idempotent qua `crm_processed_events` + `source_event_id` (activity `EMAIL`/`EMAIL_SENT` trên Customer 360 Timeline). Tên event thật trong code/`TR-S14-001` 1.2 là **`doctpl.output.issued`** (không phải `doctpl.output.rendered`).
+- QA `BUG-824` Verified: email mới qua drawer → outbox `source_module='document-template'` `DELIVERED`, `crm_processed_events` 1 dòng, `crm_email_logs` `SENT`, activity `EMAIL`/`EMAIL_SENT`; replay không nhân đôi; `doctpl.output.issued` render mới → document link + processed event; Core `ModuleOutboxDispatcherTest` 3/3, CRM `CrmOutboxIdempotencyIntegrationTest` 4/4. Các dòng lịch sử trước fix vẫn `core` (không backfill).
+
+### 13.6. `BUG-815` — bin-aware reservation (Open — Deferred, Medium)
+
+- Kho `bin_mode=SIMPLE`: `InventoryAvailabilityApi` cộng tồn theo bin nhưng `InventoryReservationApi`/`ReservationService.reserveInCurrentTransaction` chỉ khóa dòng `bin_id IS NULL` → CRM confirm 422 `CRM_ORDER_INSUFFICIENT_STOCK`; `StockReservation` hiện chưa có `bin_id`.
+- PM decision 2026-12-23: **Open — Deferred** (Sprint 15 backlog + Architect), workaround `bin_mode=NONE` (mặc định khi tạo kho qua API), owner `sdlc-developer`, **không chặn QA Pass** (Medium, có workaround; `AC-09` Pass với ghi chú). Hướng xử lý tương lai: bin-aware reservation hoặc đồng nhất availability/reservation + chặn cấu hình không hỗ trợ giữ hàng.
+
+### 13.7. Mục Pending Owner/Architect & ghi chú đồng bộ
+
+| Mục | Trạng thái | Nội dung |
+| :--- | :---: | :--- |
+| B3 — form `SYSTEM` tier | **Pending Owner/Architect** | `scope_level=SYSTEM` là form `PUBLISHED` tenant-visible, chưa có global cross-tenant row; `AC-22` đã triển khai/kiểm qua TENANT/BRANCH + system locked fields + snapshot + schema `CRM_*` 200. Nếu cần global cross-tenant row: câu hỏi mở cho Owner/Architect, không tự quyết định. |
+| B4 — duplicate-rules endpoint | **Pending Owner/Architect** | Endpoint additive ngoài DES-API §5.14 (xem §13.3); cần Owner/Architect chốt bổ sung vào contract chính thức hoặc giữ backlog. |
+| B5 — RLS production seeder global role | **Pending Owner/Architect/vận hành** | Seed global role `tenant_id IS NULL` dưới FORCE RLS: local datasource là superuser; production cần datasource owner/BYPASSRLS hoặc phương án migration/DBA. Không thay đổi thiết kế RLS fail-closed (`openerp_app` NOSUPERUSER NOBYPASSRLS, không owner). |
+| XLSX export | **Deviation/backlog Architect/BA** | CSV-only; xem §13.4. |
+| Route `DEV-S14-ROUTE-01` | **Deviation/backlog Architect/Core guard** | Xem `DES-UI-S14-001` 1.2 §2.4; không sửa Core. |
+| QA / Gate | Đã kiểm chứng | `TR-S14-001` 1.2 Pass (34/34 AC, 0 Critical/High mở, 143/143 backend, 58/58 static, 83 ảnh mới); `REV-S14-003` 1.3 PM Gate DoD PASS; **Owner acceptance vẫn "Chưa nghiệm thu"**, independent reviewer Pending; không tạo approval mới. |
+
+### 13.8. Contract assumptions / deviation thực tế (không che giấu)
+
+| # | Điểm | Thực tế triển khai | Ảnh hưởng |
+| :---: | :--- | :--- | :--- |
+| 1 | `GET /api/v1/crm/price-lists` | Chưa có tham số `q`; filter hiện có `applies_to`, `is_active`, `customer_id`, `tier`, `branch_id`, `valid_on` | UI/tests không gửi `q`; nếu cần tìm kiếm bảng giá → backlog (không chặn AC) |
+| 2 | `GET /api/v1/crm/reports/receivables-aging` | Nhận `as_of`, `branch_id`; bỏ qua `aging_bucket` (không phải param) | Filter theo rổ tuổi nợ dùng `/receivables/aging/customers`; report tổng hợp 5 rổ |
+| 3 | `UpdateLeadRequest` | Không có `status`; chuyển trạng thái qua `/assign`, `/convert`, `/disqualify` | Đúng thiết kế state machine; UI dùng action tương ứng |
+| 4 | `note` quotation | Chỉ có ở `SubmitQuotationRequest`/`AcceptQuotationRequest`/`ConvertQuotationRequest`; không có cột DB | Ghi nhận trong luồng/audit nếu có; không kỳ vọng lưu cột `note` |
+
+---
+
+## 14. Liên Kết
 
 - [SOL-S14-001](./01_SOL-S14-001_crm_module_solution.md) · [ADR-S14-001](./02_ADR-S14-001_crm_module_11_modular_monolith.md)
 - [DES-ARCH-S14-001](../06_designs/architecture/01_DES-ARCH-S14-001_crm_module_architecture.md) · [DES-DB-S14-001](../06_designs/db/01_DES-DB-S14-001_crm_database_design.md) · [DES-API-S14-001](../06_designs/api/01_DES-API-S14-001_crm_api_design.md) · [TRACE-S14-001](../06_designs/01_TRACE-S14-001_crm_traceability.md)
+- [TR-S14-001](../08_testing/01_TR-S14-001_crm_module_acceptance.md) · [REV-S14-003](../09_review/03_REV-S14-003_dod_gate.md) · [TASK-816](../07_items/TASK-816_crm_qa_retest_defect_fixes_round2.md) · [BUG-815](../07_items/BUG-815_inventory_bin_mode_availability_reservation_mismatch.md) · [BUG-824](../07_items/BUG-824_crm_email_outbox_timeline_activity_missing.md) · [BUG-825](../07_items/BUG-825_crm_doc_output_drawer_uuid_template_code_422.md)
 - [ANL-S14-001](../02_analysis/01_ANL-S14-001_crm_customer_workflows.md) §1.3–§1.4 · [CONF-S14-001](../04_confirmation/01_CONF-S14-001_sprint_14_scope_and_ac.md) · [ADR-S22-002](../../sprint_22_modular_monolith/05_solutions/03_ADR-S22-002_module_structure_and_inprocess_boundaries.md)

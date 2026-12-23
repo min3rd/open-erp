@@ -3,9 +3,9 @@
 | Thuộc tính | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | DES-DB-S14-001 / Thiết kế CSDL & Migration / Sprint 14 (`sprint_14_plugin_crm`) |
-| Trạng thái / phiên bản / ngày | Design Ready — PM Gate DES PASS có điều kiện (REV-S14-002, 2026-12-22) / `1.1` / `2026-12-22` |
-| Owner / reviewer | `sdlc-architect` / PM Gate DES — **PASS có điều kiện** (`REV-S14-002`, 2026-12-22); independent design reviewer **Pending** (chưa review độc lập) |
-| Đầu vào | [SOL-S14-001](../../05_solutions/01_SOL-S14-001_crm_module_solution.md) 1.1; [ADR-S14-001](../../05_solutions/02_ADR-S14-001_crm_module_11_modular_monolith.md) 1.1; [ADR-S14-002](../../05_solutions/03_ADR-S14-002_crm_inprocess_integration_contracts.md) 1.1; [ANL-S14-001](../../02_analysis/01_ANL-S14-001_crm_customer_workflows.md) 1.1; [CONF-S14-001](../../04_confirmation/01_CONF-S14-001_sprint_14_scope_and_ac.md) 3.0; source `V12.0.0__unified_schema_foundation.sql`, `V12.10.0__inventory_module_schema.sql`, `V12.11.0__module_rls_and_grants.sql`, `V12.12.0__tenant_modules_backfill.sql`, `V12.13.0__inventory_feedback_columns.sql`, `DES-DB-S22-001` |
+| Trạng thái / phiên bản / ngày | Design Ready — PM Gate DES PASS có điều kiện (REV-S14-002, 2026-12-22); đồng bộ thiết kế với triển khai thực tế + TR-S14-001 1.2 (QA Pass) 2026-12-23 — không tạo approval mới / `1.2` / `2026-12-23` |
+| Owner / reviewer | `sdlc-architect` / PM Gate DES — **PASS có điều kiện** (`REV-S14-002`, 2026-12-22); independent design reviewer **Pending** (chưa review độc lập). Bản 1.2 chỉ đồng bộ thiết kế với triển khai thực tế + TR-S14-001 1.2, giữ nguyên Gate DES `REV-S14-002` 1.0 và không tạo approval mới |
+| Đầu vào | [SOL-S14-001](../../05_solutions/01_SOL-S14-001_crm_module_solution.md) 1.1; [ADR-S14-001](../../05_solutions/02_ADR-S14-001_crm_module_11_modular_monolith.md) 1.1; [ADR-S14-002](../../05_solutions/03_ADR-S14-002_crm_inprocess_integration_contracts.md) 1.2; [ANL-S14-001](../../02_analysis/01_ANL-S14-001_crm_customer_workflows.md) 1.1; [CONF-S14-001](../../04_confirmation/01_CONF-S14-001_sprint_14_scope_and_ac.md) 3.0; [TR-S14-001](../../08_testing/01_TR-S14-001_crm_module_acceptance.md) 1.2; [REV-S14-003](../../09_review/03_REV-S14-003_dod_gate.md) 1.3; source `V12.0.0__unified_schema_foundation.sql`, `V12.10.0__inventory_module_schema.sql`, `V12.11.0__module_rls_and_grants.sql`, `V12.12.0__tenant_modules_backfill.sql`, `V12.13.0__inventory_feedback_columns.sql`, `V12.14.0__crm_module_schema.sql`, `V12.15.0__crm_module_seed.sql`, `plugins/crm/.../bootstrap/CrmRolePermissionSeeder.java`, `DES-DB-S22-001` |
 | Đọc trước / đọc tiếp | Đọc trước: [ADR-S14-002](../../05_solutions/03_ADR-S14-002_crm_inprocess_integration_contracts.md). Đọc tiếp: [DES-API-S14-001](../api/01_DES-API-S14-001_crm_api_design.md) → [DES-UI-S14-001](../ui/01_DES-UI-S14-001_crm_ui_design.md) → [TRACE-S14-001](../01_TRACE-S14-001_crm_traceability.md) |
 
 **Lịch sử phiên bản**
@@ -14,8 +14,9 @@
 | :--- | :--- | :--- | :--- |
 | 1.0 | 2026-12-22 | `sdlc-architect` | Thiết kế 41 bảng `crm_*` trong schema `public`, migration additive `V12.14.0`/`V12.15.0`, RLS/grant, append-only, index/constraint, backfill, retention/PII |
 | 1.1 | 2026-12-22 | `sdlc-architect` / PM Gate DES | Bổ sung cột/constraint/index Referral (`referrer_*`) trên `crm_leads` và `crm_accounts` theo `AC-34`/`BR-C24`; giữ 41 bảng (không bảng hoa hồng); cập nhật role seed, PII, test; PM Gate DES PASS có điều kiện (`REV-S14-002`), independent reviewer Pending |
+| 1.2 | 2026-12-23 | `sdlc-architect` | **Đồng bộ thiết kế với triển khai thực tế + `TR-S14-001` 1.2 (QA Pass)** — không tạo approval mới: xác nhận `V12.14.0`/`V12.15.0` đã áp dụng (41 bảng `crm_*`, backfill 11 module/tenant, 41/41 RLS ENABLE+FORCE); sửa heading §3.2 còn ghi "13 bảng" → "25 bảng" (tổng vẫn 41); thêm §10 đồng bộ B3 (form `SYSTEM` tier chưa có global cross-tenant row — câu hỏi mở Owner/Architect), B5 (RLS production seeder global role cần datasource owner/BYPASSRLS hoặc phương án migration/DBA — Pending, RLS fail-closed không đổi), B4 duplicate-rules dùng bảng `crm_duplicate_rules` hiện hữu, `BUG-815` bin-aware reservation Open — Deferred, kết quả test DB thực tế; giữ 1.0/1.1 lịch sử |
 
-> Tài liệu là **thiết kế**; chưa tạo migration thực tế. Mọi DDL dưới đây là **đặc tả để Developer viết migration** sau Gate DES. Không sửa `V12.0.0`…`V12.13.0`; không DDL runtime; không dùng H2/in-memory cho test.
+> **Trạng thái 1.2:** §1–§9 giữ **thiết kế nền** (bản 1.1); `V12.14.0`/`V12.15.0` đã được triển khai và kiểm chứng trên PostgreSQL 16 thật theo `TR-S14-001` 1.2 (QA Pass) — trạng thái thực tế, mục mở B3/B4/B5/`BUG-815` và kết quả test ghi tại **§10**. Gate DES `REV-S14-002` 1.0 giữ nguyên; không tạo approval mới; Owner acceptance vẫn "Chưa nghiệm thu".
 
 ---
 
@@ -38,8 +39,8 @@
 
 | Migration | Nội dung | Ghi chú |
 | :--- | :--- | :--- |
-| `V12.14.0__crm_module_schema.sql` | Tạo 41 bảng `crm_*`, PK/FK/unique/check/index; hàm + trigger append-only; `ENABLE` + `FORCE` RLS + policy tenant; `GRANT` cho `openerp_app`; invariant checks (bảng tồn tại, RLS đầy đủ, role không superuser/bypass) | Sau `V12.13.0`; không sửa migration cũ; chạy trước `V12.15.0` |
-| `V12.15.0__crm_module_seed.sql` | Backfill `tenant_modules` cho module `crm` trên mọi tenant hiện hữu (trừ system tenant `00000000-0000-0000-0000-000000000001`): `status='ACTIVE'`, `source='DEFAULT'`, `enabled_at=now()`, `ON CONFLICT (tenant_id, module_key) DO NOTHING`; set GUC tenant-local theo từng tenant như `V12.12.0` | Không sửa `V12.12.0`; permission CRM do `ModulePermissionSeeder` seed lúc startup (idempotent), không cần migration permission |
+| `V12.14.0__crm_module_schema.sql` | Tạo 41 bảng `crm_*`, PK/FK/unique/check/index; hàm + trigger append-only; `ENABLE` + `FORCE` RLS + policy tenant; `GRANT` cho `openerp_app`; invariant checks (bảng tồn tại, RLS đầy đủ, role không superuser/bypass) | Sau `V12.13.0`; không sửa migration cũ; chạy trước `V12.15.0`. **Đã áp dụng + kiểm chứng (TR 1.2):** 41 bảng `crm_*`, Flyway success; `CrmRlsIntegrationTest` 6/6, `CrmAppendOnlyIntegrationTest` 3/3 |
+| `V12.15.0__crm_module_seed.sql` | Backfill `tenant_modules` cho module `crm` trên mọi tenant hiện hữu (trừ system tenant `00000000-0000-0000-0000-000000000001`): `status='ACTIVE'`, `source='DEFAULT'`, `enabled_at=now()`, `ON CONFLICT (tenant_id, module_key) DO NOTHING`; set GUC tenant-local theo từng tenant như `V12.12.0` | Không sửa `V12.12.0`; permission CRM do `ModulePermissionSeeder`/`CrmRolePermissionSeeder` seed lúc startup (idempotent), không cần migration permission. **Đã áp dụng + kiểm chứng (TR 1.2):** `CrmMigrationBackfillIntegrationTest` 2/2; tenant QA 11/11 module ACTIVE |
 | `V12.16.0__...` (nếu cần) | Chỉ tạo nếu implementation cần bổ sung cột/index sau review; đánh số tiếp theo, additive | Không đặc tả trước nội dung chưa chốt |
 
 > **Không** đưa DDL vào `V12.14.0` cho module khác (inventory/doctpl); các thay đổi payload/contract của module khác thuộc task riêng và migration riêng nếu có (ví dụ cột `source_line_id` không bắt buộc vì CRM phân bổ FIFO theo SKU).
@@ -126,7 +127,7 @@ CREATE TABLE IF NOT EXISTS public.crm_leads (
 | 7 | `crm_price_list_items` | `price_list_id UUID NOT NULL FK crm_price_lists`, `sku_id UUID NOT NULL`, `uom_code VARCHAR(32)`, `unit_price NUMERIC(19,4) NOT NULL`, `min_qty NUMERIC(18,6) DEFAULT 1`, `discount_pct NUMERIC(5,2) DEFAULT 0` | `UNIQUE(tenant_id, price_list_id, sku_id, uom_code, min_qty)`; check `unit_price >= 0`, `min_qty > 0`, `discount_pct BETWEEN 0 AND 100` | `(tenant_id, price_list_id)`, `(tenant_id, sku_id)` |
 | 8 | `crm_sla_policies` | `code VARCHAR(64)`, `name VARCHAR(200)`, `priority VARCHAR(16)`, `first_response_hours NUMERIC(8,2)`, `resolution_hours NUMERIC(8,2)`, `work_hours JSONB`, `pause_on_waiting_customer BOOLEAN DEFAULT true`, `warning_pct INT DEFAULT 75`, `escalation_user_ids UUID[] DEFAULT '{}'`, `is_active BOOLEAN DEFAULT true` | `UNIQUE(tenant_id, code)`; check `priority IN ('LOW','MEDIUM','HIGH','URGENT')`, `first_response_hours > 0`, `resolution_hours > 0`, `warning_pct BETWEEN 1 AND 99` | `(tenant_id, priority, is_active)` |
 
-### 3.2. Khách hàng, Lead, Cơ hội & Công nợ (13 bảng)
+### 3.2. Khách hàng, Lead, Cơ hội, Chứng từ & Công nợ (25 bảng)
 
 | # | Bảng | Cột chính (ngoài `id`, `tenant_id`, audit chuẩn) | PK / FK / Unique / Check | Index chính |
 | :---: | :--- | :--- | :--- | :--- |
@@ -367,7 +368,7 @@ CREATE TRIGGER trg_crm_receivable_ledger_append_only
 
 ---
 
-## 9. Test CSDL Dự Kiến (Chưa Chạy)
+## 9. Test CSDL Dự Kiến (Chưa Chạy — tại bản 1.1; kết quả thực tế xem §10.1)
 
 | Nhóm test | Nội dung | File dự kiến |
 | :--- | :--- | :--- |
@@ -382,8 +383,53 @@ CREATE TRIGGER trg_crm_receivable_ledger_append_only
 
 ---
 
-## 10. Liên Kết
+## 10. Đồng Bộ Triển Khai Thực Tế & Mục Mở (1.2 — `TR-S14-001` 1.2 QA Pass)
+
+> Nguồn: triển khai thực tế + `TR-S14-001` 1.2 (QA Pass, 34/34 AC, 143/143 backend test, 58/58 static) + `REV-S14-003` 1.3. Bản 1.2 chỉ **đồng bộ tài liệu thiết kế** với thực tế; không tạo approval mới, không thay đổi Gate DES `REV-S14-002` 1.0, không đổi trạng thái Owner acceptance/closure.
+
+### 10.1. Migration, RLS & test DB thực tế
+
+| Hạng mục | Kết quả thực tế (`TR-S14-001` 1.2) |
+| :--- | :--- |
+| Flyway | `V12.14.0` (`crm module schema`) + `V12.15.0` (`crm module seed`) success=`t` trên PostgreSQL 16; **41 bảng `crm_*`**; không có migration mới ở lượt retest vòng 2; không sửa `V12.0.0`…`V12.13.0` |
+| RLS / grant / invariant | 41/41 bảng `crm_*` `ENABLE` + `FORCE` RLS + policy `pol_<table>_tenant`; `openerp_app` `NOSUPERUSER NOBYPASSRLS`, không owner; grant SELECT/INSERT đủ 41 bảng, UPDATE/DELETE 34 bảng thường, 7 bảng append-only chỉ SELECT/INSERT; invariant checks trong `V12.14.0` |
+| Backfill | `tenant_modules` 11 module/tenant; tenant QA 11/11 ACTIVE; không ghi đè trạng thái CRM đã tắt; không đổi 10 module cũ/system tenant |
+| Test DB (PostgreSQL 16 + Redis 7 thật) | `CrmRlsIntegrationTest` 6/6, `CrmAppendOnlyIntegrationTest` 3/3, `CrmMigrationBackfillIntegrationTest` 2/2, `UnifiedSchemaRlsTest` 11/11; tổng backend 143/143 Pass (CRM 22 class/78 test; DB/Redis QA riêng `openerp_test_s14_qa3_*` + Redis `/3`,`/4`,`/5`,`/10`); 0 H2/mock |
+| Tenant QA | 11/11 module ACTIVE; 41 bảng `crm_*`; 58 lead, 15 quotation, 12 đơn, 6 hợp đồng, 5 receivable, 7 ticket, 25 email log tại cuối retest (additive fixture) |
+
+### 10.2. B3 — Form `SYSTEM` tier (Pending Owner/Architect)
+
+- Tầng `scope_level=SYSTEM` hiện là form `PUBLISHED` **tenant-visible** (row theo tenant), **chưa có global cross-tenant row**; `FormDefinitionQueryApiImpl` đọc form `PUBLISHED` theo tenant và phân giải Branch → Tenant → System; `system_locked_fields` gộp mặc định + field khóa của form + document.
+- **Không thay đổi schema CRM** trong Sprint 14; `AC-22` đã triển khai/kiểm qua TENANT/BRANCH + system locked fields + `crm_form_snapshots` + schema `CRM_*` 200 (`CrmFormIntegrationTest` 2/2, `FormDefinitionQueryContractsIntegrationTest` 5/5, QA form 7/7).
+- **Câu hỏi mở cho Owner/Architect:** có cần global cross-tenant row cho tầng `SYSTEM` hay giữ mô hình tenant-visible? **Giữ Pending — không tự quyết định thay Owner/Architect**; nếu cần thì phải thiết kế bảng/row toàn cục + cơ chế seed/đọc có kiểm soát (ngoài phạm vi 1.2).
+
+### 10.3. B5 — RLS production seeder global role (Pending Owner/Architect/vận hành)
+
+- `CrmRolePermissionSeeder` (startup, idempotent) upsert 3 vai trò hệ thống mới `CFO`/`BRANCH_MANAGER`/`AUDITOR` + 6 role nghiệp vụ vào `roles` với `tenant_id IS NULL` qua `AgroalDataSource`; `roles` có FORCE RLS. Trên local/QA datasource user là superuser nên seed thành công.
+- **Production:** seed global role `tenant_id IS NULL` dưới FORCE RLS cần datasource owner/BYPASSRLS hoặc phương án migration/DBA (chạy seed bằng owner/migration role, hoặc cấp quyền tối thiểu cho bước seed). **Pending Owner/Architect/vận hành** — chốt trước triển khai production.
+- **Không thay đổi thiết kế RLS fail-closed:** runtime vẫn `openerp_app` `NOSUPERUSER NOBYPASSRLS`, không owner; thiếu GUC fail-closed 0 dòng/không ghi; invariant check `V12.14.0` giữ nguyên; `UnifiedSchemaRlsTest` 11/11, `CrmRlsIntegrationTest` 6/6.
+
+### 10.4. B4 — `POST /api/v1/crm/settings/duplicate-rules` (additive, Pending Owner/Architect)
+
+- Dùng bảng `crm_duplicate_rules` **hiện hữu** (không đổi schema/migration): `UNIQUE (tenant_id, field_code, applies_to)` + check `field_code IN ('TAX_CODE','PHONE','EMAIL')`, `mode IN ('WARN','BLOCK')`, `applies_to IN ('LEAD','ACCOUNT','BOTH')`; service kiểm trùng trước khi persist → 409 `CRM_DUPLICATE_RULE_EXISTS`; audit ghi `crm_field_diffs` (`entity_type='DUPLICATE_RULE'`, `field_name='rule'`).
+- Contract chi tiết tại `DES-API-S14-001` 1.2 §5.17.1 / `ADR-S14-002` 1.2 §13.3; **B4 Pending Owner/Architect** (chốt bổ sung chính thức hoặc giữ backlog). Không phát outbox event, không có cột `idempotency_key`.
+
+### 10.5. `BUG-815` — bin-aware reservation (Open — Deferred, Medium)
+
+- Nguyên nhân DB/schema: `stock_reservations` (inventory) hiện **chưa có `bin_id`**; `ReservationService.reserveInCurrentTransaction` khóa balance dòng `bin_id IS NULL` trong khi `InventoryAvailabilityApiImpl.check` cộng cả dòng theo bin → kho `bin_mode=SIMPLE` availability 5 nhưng reserve 0 → CRM confirm 422 `CRM_ORDER_INSUFFICIENT_STOCK`.
+- PM decision 2026-12-23: **Open — Deferred** (Sprint 15 backlog + Architect), workaround `bin_mode=NONE` (mặc định khi tạo kho qua API), owner `sdlc-developer`, **không chặn QA Pass**; không thay đổi schema CRM/inventory trong Sprint 14. Hướng tương lai: thiết kế bin-aware reservation (thêm `bin_id`/định tuyến bin trong inventory schema/contract) hoặc đồng nhất availability/reservation + chặn cấu hình kho không hỗ trợ giữ hàng.
+
+### 10.6. Ghi chú đồng bộ khác
+
+- **`TASK-816`/`BUG-824` (đã đóng):** Core `ModuleEventPublisherImpl.sourceModule` map `doctpl.*` → `document-template`; outbox `doctpl.email.sent`/`doctpl.output.issued` ghi đúng `source_module`; CRM xử lý idempotent qua `crm_processed_events` (`UNIQUE (tenant_id, event_id)`) + `crm_email_logs.source_event_id`; các dòng lịch sử trước fix vẫn `source_module='core'` (không backfill).
+- **Export CSV-only (deviation):** không đổi DB; `XLSX` không hỗ trợ (400 `CRM_INVALID_ENUM`); backlog Architect/BA (chi tiết `DES-API` 1.2 §5.17.2).
+- **QA/Gate:** `TR-S14-001` 1.2 Pass (34/34 AC, 0 Critical/High mở); `REV-S14-003` 1.3 PM Gate DoD PASS; **Owner acceptance vẫn "Chưa nghiệm thu"**, independent reviewer Pending; không tạo approval mới.
+
+---
+
+## 11. Liên Kết
 
 - [SOL-S14-001](../../05_solutions/01_SOL-S14-001_crm_module_solution.md) · [ADR-S14-001](../../05_solutions/02_ADR-S14-001_crm_module_11_modular_monolith.md) · [ADR-S14-002](../../05_solutions/03_ADR-S14-002_crm_inprocess_integration_contracts.md)
 - [DES-ARCH-S14-001](../architecture/01_DES-ARCH-S14-001_crm_module_architecture.md) · [DES-API-S14-001](../api/01_DES-API-S14-001_crm_api_design.md) · [DES-UI-S14-001](../ui/01_DES-UI-S14-001_crm_ui_design.md) · [TRACE-S14-001](../01_TRACE-S14-001_crm_traceability.md)
+- [TR-S14-001](../../08_testing/01_TR-S14-001_crm_module_acceptance.md) · [REV-S14-003](../../09_review/03_REV-S14-003_dod_gate.md) · [TASK-805](../../07_items/TASK-805_crm_database_migrations_rls_seed.md) · [BUG-815](../../07_items/BUG-815_inventory_bin_mode_availability_reservation_mismatch.md)
 - [DES-DB-S22-001](../../../sprint_22_modular_monolith/06_designs/db/01_DES-DB-S22-001_unified_schema_rls_legacy_migration.md) · [ADR-S22-003](../../../sprint_22_modular_monolith/05_solutions/04_ADR-S22-003_unified_schema_rls_and_legacy_migration.md)
