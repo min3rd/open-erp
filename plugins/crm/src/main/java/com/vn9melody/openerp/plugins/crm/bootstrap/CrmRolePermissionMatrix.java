@@ -20,6 +20,16 @@ public final class CrmRolePermissionMatrix {
     public static final String PERMISSION_PREFIX = "crm:";
     public static final String WORKSPACE_READ = "crm:workspace:read";
 
+    /**
+     * Workflow task action permission required by {@code POST
+     * /api/v1/workflow/tasks/{id}/actions} (BUG-828 / Finding A). It belongs to
+     * the workflow module catalog and is granted to the CRM business approver
+     * roles below (and to {@code TENANT_OWNER}/{@code TENANT_ADMIN}) by
+     * {@link CrmRolePermissionSeeder} idempotently at startup; it is never
+     * added to the 63 {@code crm:*} codes or to non-approver roles.
+     */
+    public static final String WORKFLOW_TASK_ACTION = "workflow:task:action";
+
     public static final String TENANT_OWNER = "TENANT_OWNER";
     public static final String TENANT_ADMIN = "TENANT_ADMIN";
     public static final String TELESALES = "TELESALES";
@@ -31,6 +41,10 @@ public final class CrmRolePermissionMatrix {
     public static final String CS_STAFF = "CS_STAFF";
     public static final String AUDITOR = "AUDITOR";
     public static final String CRM_ADMIN = "CRM_ADMIN";
+
+    /** CRM business approver roles allowed to act on assigned workflow tasks. */
+    public static final List<String> WORKFLOW_TASK_ACTION_ROLES = List.of(
+            SALES_MANAGER, BRANCH_MANAGER, AR_ACCOUNTANT, CFO, CRM_ADMIN);
 
     /** The 3 new global system roles required by ADR-S14-001 D-140-15. */
     public static final List<String> NEW_SYSTEM_ROLES = List.of(CFO, BRANCH_MANAGER, AUDITOR);
@@ -346,6 +360,32 @@ public final class CrmRolePermissionMatrix {
         return ROLE_DEFAULTS.stream()
                 .filter(defaultRole -> defaultRole.roleCode().equals(roleCode))
                 .findFirst();
+    }
+
+    /**
+     * True when the role receives {@link #WORKFLOW_TASK_ACTION} (BUG-828):
+     * the 5 CRM business approver roles plus the tenant owner/admin fallback
+     * roles (the latter also receive it from {@code ModulePermissionSeeder}).
+     */
+    public static boolean grantsWorkflowTaskAction(String roleCode) {
+        if (roleCode == null) {
+            return false;
+        }
+        String normalized = roleCode.trim().toUpperCase(java.util.Locale.ROOT);
+        return WORKFLOW_TASK_ACTION_ROLES.contains(normalized)
+                || TENANT_OWNER.equals(normalized)
+                || TENANT_ADMIN.equals(normalized);
+    }
+
+    /** Effective permission codes granted by {@code roleCode} for HTTP test headers. */
+    public static List<String> permissionsWithWorkflowAction(String roleCode) {
+        List<String> permissions = new ArrayList<>(findRoleDefault(roleCode)
+                .map(RoleDefault::permissions)
+                .orElse(List.of()));
+        if (grantsWorkflowTaskAction(roleCode) && !permissions.contains(WORKFLOW_TASK_ACTION)) {
+            permissions.add(WORKFLOW_TASK_ACTION);
+        }
+        return List.copyOf(permissions);
     }
 
     private static List<String> combine(List<String> first, List<String> second) {

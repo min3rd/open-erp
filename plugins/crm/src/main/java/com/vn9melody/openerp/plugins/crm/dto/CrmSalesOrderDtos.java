@@ -138,7 +138,8 @@ public final class CrmSalesOrderDtos {
             @JsonProperty(CrmResponseKey.Json.ARCHIVED_AT) Instant archivedAt,
             @JsonProperty(CrmResponseKey.Json.CREATED_AT) Instant createdAt,
             @JsonProperty(CrmResponseKey.Json.UPDATED_AT) Instant updatedAt,
-            @JsonProperty(CrmResponseKey.Json.LINES) List<SalesOrderLineDto> lines) {}
+            @JsonProperty(CrmResponseKey.Json.LINES) List<SalesOrderLineDto> lines,
+            @JsonProperty(CrmResponseKey.Json.APPROVAL_TASK_ID) UUID approvalTaskId) {}
 
     public record CreditCheckResultDto(
             @JsonProperty(CrmResponseKey.Json.ACCOUNT_ID) UUID accountId,

@@ -67,6 +67,20 @@ public abstract class CrmApiTestBase {
         return api(tenant, actor, allPermissions(), "");
     }
 
+    /**
+     * All 63 CRM permissions plus {@code workflow:task:action} — mirrors the
+     * effective permission set of a tenant admin / CRM approver after
+     * BUG-828 seeding when calling {@code /api/v1/workflow/tasks/{id}/actions}.
+     */
+    protected RequestSpecification allPermsWithWorkflow() {
+        return allPermsWithWorkflow(tenantId, actorId);
+    }
+
+    protected RequestSpecification allPermsWithWorkflow(UUID tenant, UUID actor) {
+        return api(tenant, actor,
+            allPermissions() + "," + CrmRolePermissionMatrix.WORKFLOW_TASK_ACTION, "");
+    }
+
     protected RequestSpecification api(String... permissions) {
         return api(tenantId, actorId, permissions.length == 0 ? "" : String.join(",", permissions),
             "");
@@ -89,9 +103,10 @@ public abstract class CrmApiTestBase {
     }
 
     protected RequestSpecification asRole(UUID user, String roleCode, UUID... branches) {
-        CrmRolePermissionMatrix.RoleDefault role = CrmRolePermissionMatrix.findRoleDefault(roleCode)
+        CrmRolePermissionMatrix.findRoleDefault(roleCode)
             .orElseThrow(() -> new IllegalArgumentException("Unknown role " + roleCode));
-        RequestSpecification spec = api(tenantId, user, String.join(",", role.permissions()),
+        RequestSpecification spec = api(tenantId, user,
+            String.join(",", CrmRolePermissionMatrix.permissionsWithWorkflowAction(roleCode)),
             roleCode);
         if (branches != null && branches.length > 0) {
             String[] values = new String[branches.length];
@@ -105,9 +120,10 @@ public abstract class CrmApiTestBase {
 
     protected RequestSpecification asRoleInTenant(UUID tenant, UUID user, String roleCode,
                                                   UUID... branches) {
-        CrmRolePermissionMatrix.RoleDefault role = CrmRolePermissionMatrix.findRoleDefault(roleCode)
+        CrmRolePermissionMatrix.findRoleDefault(roleCode)
             .orElseThrow(() -> new IllegalArgumentException("Unknown role " + roleCode));
-        RequestSpecification spec = api(tenant, user, String.join(",", role.permissions()),
+        RequestSpecification spec = api(tenant, user,
+            String.join(",", CrmRolePermissionMatrix.permissionsWithWorkflowAction(roleCode)),
             roleCode);
         if (branches != null && branches.length > 0) {
             String[] values = new String[branches.length];

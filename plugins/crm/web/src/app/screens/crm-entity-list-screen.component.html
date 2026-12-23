@@ -102,6 +102,7 @@
         [canConfirm]="permissions.has('crm:sales-order:confirm')"
         [canCancel]="permissions.has('crm:sales-order:cancel')"
         [canCloseRemaining]="permissions.has('crm:sales-order:close-remaining')"
+        [canApprove]="permissions.has('crm:credit-override:approve')"
         [defaultBranchId]="defaultBranchId()"
         [defaultPriceListId]="defaultPriceListId()"
         [initialAccountId]="initialAccountId()"

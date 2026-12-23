@@ -115,5 +115,6 @@ public final class CrmContractDtos {
             @JsonProperty(CrmResponseKey.Json.CREATED_AT) Instant createdAt,
             @JsonProperty(CrmResponseKey.Json.UPDATED_AT) Instant updatedAt,
             @JsonProperty(CrmResponseKey.Json.ORDERS) List<SalesOrderListItemDto> orders,
-            @JsonProperty(CrmResponseKey.Json.MILESTONES) List<PaymentMilestoneDto> milestones) {}
+            @JsonProperty(CrmResponseKey.Json.MILESTONES) List<PaymentMilestoneDto> milestones,
+            @JsonProperty(CrmResponseKey.Json.APPROVAL_TASK_ID) UUID approvalTaskId) {}
 }

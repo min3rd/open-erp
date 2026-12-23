@@ -103,7 +103,8 @@ public final class CrmRmaDtos {
             @JsonProperty(CrmResponseKey.Json.FORM_VERSION) String formVersion,
             @JsonProperty(CrmResponseKey.Json.CREATED_AT) Instant createdAt,
             @JsonProperty(CrmResponseKey.Json.UPDATED_AT) Instant updatedAt,
-            @JsonProperty(CrmResponseKey.Json.LINES) List<SalesReturnLineDto> lines) {}
+            @JsonProperty(CrmResponseKey.Json.LINES) List<SalesReturnLineDto> lines,
+            @JsonProperty(CrmResponseKey.Json.APPROVAL_TASK_ID) UUID approvalTaskId) {}
 
     public record ReturnSettlementDto(
             @JsonProperty(CrmResponseKey.Json.ID) UUID id,

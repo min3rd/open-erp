@@ -907,6 +907,8 @@ public class CrmContractService {
         List<PaymentMilestoneDto> milestoneDtos = milestones.find(
                 "tenantId = ?1 and contractId = ?2 order by milestoneNo asc", tenantId,
                 contract.id).list().stream().map(CrmContractService::toMilestoneDto).toList();
+        UUID approvalTaskId = contract.status == ContractStatus.PENDING_APPROVAL
+            ? workflows.pendingTaskId(tenantId, "CONTRACT", contract.id) : null;
         return new ContractDetailDto(contract.id, contract.contractNo, contract.accountId,
             accountDisplay(tenantId, contract.accountId), contract.title,
             contract.status == null ? null : contract.status.name(), contract.signedDate,
@@ -914,7 +916,7 @@ public class CrmContractService {
             contract.ownerEmployeeId, ctx.employeeDisplay(contract.ownerEmployeeId),
             contract.branchId, contract.teamId, contract.renewalNoticeDays,
             contract.customFieldsData, contract.formVersion, contract.archivedAt,
-            contract.createdAt, contract.updatedAt, orderDtos, milestoneDtos);
+            contract.createdAt, contract.updatedAt, orderDtos, milestoneDtos, approvalTaskId);
     }
 
     private ContractListItemDto toListItem(UUID tenantId, CrmContract contract) {
