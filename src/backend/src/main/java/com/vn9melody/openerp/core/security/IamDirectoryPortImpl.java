@@ -9,6 +9,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 
 /**
@@ -82,6 +83,25 @@ public class IamDirectoryPortImpl implements IamDirectoryPort {
                 .setParameter(1, tenantId).getResultList()
                 .stream().map(String::valueOf).toList();
         return userIds;
+    }
+
+    @Override
+    public List<String> listUsersByRole(String roleCode) {
+        UUID tenantId = requireTenant();
+        if (roleCode == null || roleCode.isBlank()) {
+            return List.of();
+        }
+        List<?> rows = entityManager.createNativeQuery("""
+                SELECT ur.user_id::text FROM user_roles ur
+                JOIN roles r ON r.id = ur.role_id
+                JOIN users u ON u.id = ur.user_id
+                WHERE ur.tenant_id = ?1 AND r.code = ?2 AND u.status = 'ACTIVE'
+                  AND (r.tenant_id IS NULL OR r.tenant_id = ?1)
+                """)
+                .setParameter(1, tenantId)
+                .setParameter(2, roleCode.trim().toUpperCase(Locale.ROOT))
+                .getResultList();
+        return rows.stream().map(String::valueOf).toList();
     }
 
     private UUID requireTenant() {

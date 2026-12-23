@@ -14,6 +14,12 @@ public interface IamDirectoryPort {
 
     List<String> listTenantAdmins();
 
+    /**
+     * Active user ids holding the given role code in the authenticated tenant
+     * (tenant-scoped; TASK-817 / BUG-827 additive contract).
+     */
+    List<String> listUsersByRole(String roleCode);
+
     record OffboardingDecision(boolean lastOwner, boolean lastAdmin, boolean platformRole,
                                long ownerCount, long adminCount, List<String> platformRoles) {
     }

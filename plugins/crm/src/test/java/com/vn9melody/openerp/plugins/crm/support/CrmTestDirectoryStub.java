@@ -10,6 +10,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -33,11 +34,13 @@ public class CrmTestDirectoryStub
     private static volatile List<BranchRow> branches = List.of();
     private static volatile List<EmployeeRow> employees = List.of();
     private static volatile List<String> tenantAdmins = List.of();
+    private static volatile Map<String, List<String>> roleUsers = Map.of();
 
     public static void reset() {
         branches = List.of();
         employees = List.of();
         tenantAdmins = List.of();
+        roleUsers = Map.of();
     }
 
     public static void addBranch(UUID id, String code, String name, boolean isDefault) {
@@ -64,6 +67,36 @@ public class CrmTestDirectoryStub
 
     public static void setTenantAdmins(List<String> admins) {
         tenantAdmins = admins == null ? List.of() : List.copyOf(admins);
+    }
+
+    /** Registers an active tenant user holding the given business role code. */
+    public static void addRoleUser(String roleCode, UUID userId) {
+        if (roleCode == null || roleCode.isBlank() || userId == null) {
+            return;
+        }
+        String key = roleCode.trim().toUpperCase(Locale.ROOT);
+        List<String> next = new ArrayList<>(roleUsers.getOrDefault(key, List.of()));
+        String value = userId.toString();
+        if (!next.contains(value)) {
+            next.add(value);
+        }
+        Map<String, List<String>> copy = new LinkedHashMap<>(roleUsers);
+        copy.put(key, List.copyOf(next));
+        roleUsers = Map.copyOf(copy);
+    }
+
+    public static void setRoleUsers(String roleCode, List<String> userIds) {
+        if (roleCode == null || roleCode.isBlank()) {
+            return;
+        }
+        String key = roleCode.trim().toUpperCase(Locale.ROOT);
+        Map<String, List<String>> copy = new LinkedHashMap<>(roleUsers);
+        if (userIds == null || userIds.isEmpty()) {
+            copy.remove(key);
+        } else {
+            copy.put(key, List.copyOf(userIds));
+        }
+        roleUsers = Map.copyOf(copy);
     }
 
     // ------------------------------------------------------------------
@@ -163,6 +196,14 @@ public class CrmTestDirectoryStub
     @Override
     public List<String> listTenantAdmins() {
         return tenantAdmins;
+    }
+
+    @Override
+    public List<String> listUsersByRole(String roleCode) {
+        if (roleCode == null || roleCode.isBlank()) {
+            return List.of();
+        }
+        return roleUsers.getOrDefault(roleCode.trim().toUpperCase(Locale.ROOT), List.of());
     }
 
     // ------------------------------------------------------------------

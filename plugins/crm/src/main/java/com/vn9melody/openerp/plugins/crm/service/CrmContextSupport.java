@@ -22,6 +22,7 @@ import jakarta.inject.Inject;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -295,23 +296,45 @@ public class CrmContextSupport {
     }
 
     /**
-     * Resolves approver user ids for a workflow role: manager of the record
-     * owner when available, otherwise the tenant administrators.
+     * Resolves approver user ids for a workflow role (BUG-827 / IR-02): active
+     * users actually holding the business role in this tenant, merged with the
+     * direct manager of the record owner for manager roles. Falls back to
+     * tenant administrators/owners only when no user holds the role.
      */
     public List<String> roleUsers(String role, UUID ownerEmployeeId) {
         LinkedHashSet<String> out = new LinkedHashSet<>();
-        if (ownerEmployeeId != null && ("SALES_MANAGER".equals(role) || "BRANCH_MANAGER".equals(role))) {
-            EmployeeAssignmentView assignment = primaryAssignment(ownerEmployeeId);
-            if (assignment != null && assignment.managerEmployeeId() != null) {
-                findEmployee(assignment.managerEmployeeId())
-                    .map(EmployeeIdentityView::userId)
-                    .map(UUID::toString)
-                    .ifPresent(out::add);
+        String normalized = role == null ? "" : role.trim().toUpperCase(Locale.ROOT);
+        if (!normalized.isEmpty()) {
+            out.addAll(roleUserIds(normalized));
+            if (ownerEmployeeId != null && ("SALES_MANAGER".equals(normalized)
+                || "BRANCH_MANAGER".equals(normalized))) {
+                EmployeeAssignmentView assignment = primaryAssignment(ownerEmployeeId);
+                if (assignment != null && assignment.managerEmployeeId() != null) {
+                    findEmployee(assignment.managerEmployeeId())
+                        .map(EmployeeIdentityView::userId)
+                        .map(UUID::toString)
+                        .ifPresent(out::add);
+                }
             }
         }
-        if (out.isEmpty() || "CFO".equals(role) || "CRM_ADMIN".equals(role)) {
+        if (out.isEmpty()) {
             out.addAll(tenantAdminUserIds());
+            out.addAll(roleUserIds("TENANT_OWNER"));
         }
         return List.copyOf(out);
+    }
+
+    private List<String> roleUserIds(String roleCode) {
+        if (iam == null || iam.isUnsatisfied()) {
+            return List.of();
+        }
+        try {
+            List<String> users = iam.get().listUsersByRole(roleCode);
+            return users == null ? List.of() : List.copyOf(users);
+        } catch (RuntimeException e) {
+            LOG.debugf("CRM IAM role lookup failed for role=%s: %s", roleCode,
+                e.getClass().getSimpleName());
+            return List.of();
+        }
     }
 }
