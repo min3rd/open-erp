@@ -3,8 +3,8 @@
 | Thuộc tính | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | `REV-S14-003` / PM Gate DoD (Step 09 — QA/DoD Gate; **không phải** Sprint Closed/Owner acceptance) / Sprint 14 — `sprint_14_plugin_crm` |
-| Trạng thái / phiên bản / ngày | **PASS QA — CHỜ CLOSURE (Owner acceptance, PR merge, independent reviewer Pending)** / `1.0` / `2026-12-23` |
-| Owner / reviewer | `sdlc-pm` (kiểm gate theo quy trình) / `sdlc-qa` (TR-S14-001 1.2) / Chủ dự án — **Owner acceptance Pending**; independent reviewer **Pending** (PM không ký thay) |
+| Trạng thái / phiên bản / ngày | **PASS QA — CHỜ CLOSURE (Owner: chưa nghiệm thu — chờ xem TR/UG; independent reviewer Pending; commit/push/PR theo chỉ thị Owner 2026-12-23)** / `1.1` / `2026-12-23` |
+| Owner / reviewer | `sdlc-pm` (kiểm gate theo quy trình) / `sdlc-qa` (TR-S14-001 1.2) / Chủ dự án — **Owner: chưa nghiệm thu — chờ xem `TR-S14-001` 1.2 + User Guide 1.1 trước khi nghiệm thu (AskUserQuestion phiên chính 2026-12-23)**; independent reviewer **Pending** (PM không ký thay) |
 | Đầu vào chính | [READ-S14-001](../00_READING_GUIDE.md) 3.7 · [CONF-S14-001](../04_confirmation/01_CONF-S14-001_sprint_14_scope_and_ac.md) 3.0 (34 AC) · [TP-S14-001](../08_testing/01_TP-S14-001_crm_module_test_plan.md) 1.0 · [TR-S14-001](../08_testing/01_TR-S14-001_crm_module_acceptance.md) **1.2** (Pass) · [FEAT-88](../07_items/FEAT-88_crm_module_11_inprocess.md) 1.14 · `TASK-804..816` · `BUG-810..825` · [REV-S14-002](./02_REV-S14-002_design_gate.md) 1.0 · 3 bộ docs CRM |
 | Baseline | Nhánh `docs/sprint-14-crm-monolith-rework`, HEAD `9bf01cbb6ab0f1c474667f99cd3f981122a8c735` + working tree (Phase 1/2A/2B/2C + QA + `TASK-814`/`TASK-815`/`TASK-816` + cập nhật tài liệu PM) — **chưa commit/push**; stack local 4 container `openerp-postgres-primary`/`openerp-redis`/`openerp-backend`/`openerp-web`; QA rebuild image backend `d5e1542ae1a9`, web `8b7d34223576`, giữ nguyên PostgreSQL/Redis/volume |
 | Đầu ra / liên kết | Trạng thái item `TASK-804..816`, `BUG-810..825`, `FEAT-88`; [Reading Guide](../00_READING_GUIDE.md) 3.7; User Guide `UG-S14-CRM-001` 1.1; Deployment Guide `DEP-CRM-001` 1.1; Developer Guide `DEV-CRM-001` 1.1; `docs/project_management/{task_board,work_log,changelog}.md` |
@@ -44,7 +44,7 @@ Kiểm tra điều kiện **Gate DoD chất lượng (QA)** của Sprint 14 sau 
 | 13 | `check-docs.mjs` 0 lỗi; link ảnh tồn tại | **ĐẠT** | `node .agents/skills/sdlc-workflow/scripts/check-docs.mjs docs/sprints/sprint_14_plugin_crm docs/project_management docs/06_user_guides docs/07_deployment_guides docs/08_developer_guides` → EXIT 0: 96 file, 2116 link, 952 item, 50 doc ID, **0 lỗi** |
 | 14 | Không còn item stale/severity rỗng; baseline/lịch sử rõ | **ĐẠT** | `git status` 123 dòng (working tree chưa commit/push); `git diff --check` EXIT 0 (chỉ cảnh báo LF/CRLF); không có item Done/Closed khống; `TASK-802` PR #178 docs-only riêng |
 | 15 | Điều kiện Gate DES `C-01..C-06` (`REV-S14-002` 1.0) | **ĐẠT (giữ nguyên)** | C-01..C-06 vẫn hiệu lực; các mục mở B3/B4/B5, route deviation `DEV-S14-ROUTE-01`, XLSX deviation/backlog, `BUG-815` ghi rõ owner/đích |
-| 16 | Owner acceptance | **PENDING** | Chưa có xác nhận nghiệm thu của Chủ dự án; PM không ký thay |
+| 16 | Owner acceptance | **PENDING — Chủ dự án: "Chưa nghiệm thu" (2026-12-23)** | Chủ dự án muốn xem `TR-S14-001` 1.2 + User Guide 1.1 trước khi nghiệm thu (AskUserQuestion phiên chính 2026-12-23); **không ghi Owner acceptance**, không đóng Sprint; PM không ký thay |
 | 17 | PR merge / trạng thái merge | **PENDING** | Working tree chưa commit/push; PR #178 hiện docs-only chưa merge; không tự merge/force-push |
 | 18 | Independent reviewer | **PENDING** | Chưa có reviewer độc lập; PM Gate không thay thế |
 
@@ -83,10 +83,20 @@ Kiểm tra điều kiện **Gate DoD chất lượng (QA)** của Sprint 14 sau 
 
 - `TR-S14-001` **1.2 Pass** — 34/34 AC, 0 Critical/High mở, 10/10 luồng, 143/143 backend, 58/58 static, PDF 11/11, 83 ảnh mới 100% unique nhúng TR.
 - 15/16 bug Verified; `BUG-815` Medium Open-Deferred có owner/đích backlog; 3 bộ tài liệu đồng bộ; `check-docs.mjs` 0 lỗi; item/severity/lịch sử nhất quán.
-- **Sprint 14 CHƯA Closed** và `FEAT-88` chưa Done: còn **Owner acceptance**, **PR merge**, **independent reviewer** Pending. PM không ký thay Chủ dự án/reviewer; không commit/push.
+- **Sprint 14 CHƯA Closed** và `FEAT-88` chưa Done: **Owner: chưa nghiệm thu — chờ xem `TR-S14-001` 1.2 + User Guide 1.1 (AskUserQuestion phiên chính 2026-12-23)**; independent reviewer **Pending**. PM không ký thay Chủ dự án/reviewer.
+- **Git theo chỉ thị rõ ràng của Chủ dự án 2026-12-23 (AskUserQuestion phiên chính): "Commit + push + merge PR":** PM đã commit working tree thành các commit `9acd2a79` (code/migrations/UI/tests), `193da3b5` (sprint pack/QA evidence/TR), `d0c92c61` (guides) + commit tài liệu trạng thái này trên nhánh `docs/sprint-14-crm-monolith-rework`; push nhánh và tạo PR mới vào `develop` (PR #178 đã merge docs-only 2026-12-22, merge commit `2c987253` = HEAD `develop`; PR #178 không chứa code Sprint 14). Trạng thái PR/merge thực tế được ghi bổ sung sau khi merge (xem §6 lịch sử).
 
-**Việc Chủ dự án cần quyết:**
-1. **Owner acceptance** nghiệm thu Sprint 14 (`TR-S14-001` 1.2, `UG-S14-CRM-001` 1.1).
-2. **PR merge / commit** working tree (123 dòng `git status`, HEAD `9bf01cbb`, nhánh `docs/sprint-14-crm-monolith-rework`; PR #178 hiện docs-only chưa merge) — cần chỉ thị rõ ràng.
+**Việc Chủ dự án cần làm để đóng Sprint:**
+1. **Xem `TR-S14-001` 1.2 + User Guide 1.1** (`docs/sprints/sprint_14_plugin_crm/08_testing/01_TR-S14-001_crm_module_acceptance.md`, `docs/06_user_guides/sprint_14_crm_user_guide.md`) rồi **xác nhận nghiệm thu (Owner acceptance)** — hiện ghi "Chưa nghiệm thu".
+2. **PR merge / trạng thái merge:** PR #178 đã merge docs-only (`2c987253`); PR implementation mới vào `develop` được tạo sau push — xem trạng thái merge thực tế ghi bổ sung.
 3. **Independent reviewer** cho thiết kế + sản phẩm.
 4. Các mục Pending: B3/B4/B5 (Owner/Architect), route deviation `DEV-S14-ROUTE-01` (Architect/Core guard), XLSX export deviation/backlog (Architect/BA), `BUG-815` bin-aware reservation (Sprint 15 backlog + Architect).
+
+---
+
+## 6. Lịch Sử
+
+| Phiên bản | Ngày | Owner | Nội dung | Trạng thái |
+| :--- | :--- | :--- | :--- | :--- |
+| 1.0 | 2026-12-23 | `sdlc-pm` | Lập biên bản PM Gate DoD sau `TR-S14-001` 1.2 Pass; 18 mục checklist; PASS QA — chờ closure | **PASS QA — CHỜ CLOSURE (Owner acceptance/PR merge/independent reviewer Pending)** |
+| 1.1 | 2026-12-23 | `sdlc-pm` | Ghi nhận Chủ dự án trả lời AskUserQuestion phiên chính 2026-12-23: **Owner acceptance "Chưa nghiệm thu" — muốn xem `TR-S14-001` 1.2 + User Guide 1.1 trước**; chỉ thị git **"Commit + push + merge PR"**; ghi commit `9acd2a79`/`193da3b5`/`d0c92c61` + trạng thái PR #178 đã merge docs-only (`2c987253`); giữ closure Pending | **PASS QA — CHỜ CLOSURE (Owner: chưa nghiệm thu — chờ xem TR/UG; independent reviewer Pending; PR implementation mới chờ merge)** |
