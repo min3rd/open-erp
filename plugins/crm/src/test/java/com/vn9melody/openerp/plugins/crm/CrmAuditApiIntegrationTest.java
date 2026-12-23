@@ -7,10 +7,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.vn9melody.openerp.plugins.crm.support.CrmApiTestBase;
 import com.vn9melody.openerp.plugins.crm.support.CrmTestDb;
+import com.vn9melody.openerp.plugins.crm.support.CrmTestDirectoryStub;
 import com.vn9melody.openerp.plugins.crm.support.CrmTestEnv;
 import io.quarkus.test.common.QuarkusTestResource;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.response.Response;
+import io.restassured.specification.RequestSpecification;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
@@ -362,10 +364,12 @@ class CrmAuditApiIntegrationTest extends CrmApiTestBase {
         long allDiffs = ((Number) assertPaged(allPerms().get("/api/v1/crm/audit/field-diffs"),
             "CRM_AUDIT_FIELD_DIFF_LIST_SUCCESS").get("total_items")).longValue();
         assertTrue(allDiffs > 0);
-        assertEquals(allDiffs, ((Number) assertPaged(asRole(UUID.randomUUID(), "SALES_MANAGER")
+        // IR-01: a TEAM-scoped manager with no matching team sees none of the tenant diffs.
+        assertEquals(0, ((Number) assertPaged(asRole(UUID.randomUUID(), "SALES_MANAGER")
             .get("/api/v1/crm/audit/field-diffs"), "CRM_AUDIT_FIELD_DIFF_LIST_SUCCESS")
             .get("total_items")).longValue());
-        assertStatus(asRole(UUID.randomUUID(), "BRANCH_MANAGER")
+        // A BRANCH_MANAGER projected to the lead's branch still sees the in-branch lead.
+        assertStatus(asRole(UUID.randomUUID(), "BRANCH_MANAGER", branchId)
             .queryParam("entity_type", "LEAD").queryParam("entity_id", leadId)
             .get("/api/v1/crm/audit/lineage"), 200);
         assertStatus(asRole(UUID.randomUUID(), "AUDITOR")
@@ -395,5 +399,433 @@ class CrmAuditApiIntegrationTest extends CrmApiTestBase {
         assertTrue(((List<?>) bBundle.get("approval_history")).isEmpty());
         assertTrue(((List<?>) bBundle.get("field_diffs")).isEmpty());
         assertTrue(((List<?>) bBundle.get("ledger_refs")).isEmpty());
+    }
+
+    @Test
+    @DisplayName("IR-01: approvals/field-diffs/lineage/entity bundle enforce OWN/TEAM/BRANCH scope; ALL unchanged")
+    @SuppressWarnings("unchecked")
+    void auditScopeEnforcedForScopedRoles() {
+        UUID branch2 = UUID.randomUUID();
+        UUID dept2 = UUID.randomUUID();
+        CrmTestDirectoryStub.addBranch(branch2, "HCM", "Chi nhánh Hồ Chí Minh", false);
+        UUID repUser = UUID.randomUUID();
+        UUID repEmp = UUID.randomUUID();
+        UUID otherRepUser = UUID.randomUUID();
+        UUID otherRepEmp = UUID.randomUUID();
+        UUID teamMgrUser = UUID.randomUUID();
+        UUID teamMgrEmp = UUID.randomUUID();
+        UUID branchMgrUser = UUID.randomUUID();
+        UUID branchMgrEmp = UUID.randomUUID();
+        UUID arUser = UUID.randomUUID();
+        UUID arEmp = UUID.randomUUID();
+        UUID arAllUser = UUID.randomUUID();
+        UUID arAllEmp = UUID.randomUUID();
+        UUID cfoUser = UUID.randomUUID();
+        UUID cfoEmp = UUID.randomUUID();
+        UUID auditorUser = UUID.randomUUID();
+        CrmTestDirectoryStub.addEmployee(repEmp, repUser, "NV101", "Sales Rep A", "ACTIVE", null,
+            branchId, departmentId, teamMgrEmp);
+        CrmTestDirectoryStub.addEmployee(otherRepEmp, otherRepUser, "NV102", "Sales Rep HCM",
+            "ACTIVE", null, branch2, dept2, null);
+        CrmTestDirectoryStub.addEmployee(teamMgrEmp, teamMgrUser, "MGR101", "Team Manager",
+            "ACTIVE", null, branchId, departmentId, null);
+        CrmTestDirectoryStub.addEmployee(branchMgrEmp, branchMgrUser, "BM101", "Branch Manager",
+            "ACTIVE", null, branchId, departmentId, null);
+        CrmTestDirectoryStub.addEmployee(arEmp, arUser, "AR101", "AR Accountant", "ACTIVE", null,
+            branchId, departmentId, null);
+        CrmTestDirectoryStub.addEmployee(arAllEmp, arAllUser, "AR102", "AR Accountant All",
+            "ACTIVE", null, null, departmentId, null);
+        CrmTestDirectoryStub.addEmployee(cfoEmp, cfoUser, "CFO101", "CFO", "ACTIVE", null,
+            branchId, departmentId, null);
+
+        // In-scope (branch1/team) and out-of-scope (branch2) leads, both updated -> field diffs.
+        String inLeadId = idOf(assertStatus(asRole(repUser, "SALES_REP", branchId).body(map(
+            "name", "Lead trong team", "phone", "0908170001")).post("/api/v1/crm/leads"), 200));
+        assertStatus(asRole(repUser, "SALES_REP", branchId).body(map("name", "Lead trong team 2"))
+            .put("/api/v1/crm/leads/" + inLeadId), 200);
+        String outLeadId = idOf(assertStatus(asRole(otherRepUser, "SALES_REP", branch2).body(map(
+            "name", "Lead HCM", "phone", "0908170002")).post("/api/v1/crm/leads"), 200));
+        assertStatus(asRole(otherRepUser, "SALES_REP", branch2).body(map("name", "Lead HCM 2"))
+            .put("/api/v1/crm/leads/" + outLeadId), 200);
+
+        // Convert both leads -> in/out scope accounts, contacts, opportunities and lineage.
+        PipelineFixture pipeline = createDefaultPipeline("SCOPE");
+        Map<String, Object> inConverted = assertSingle(asRole(repUser, "SALES_REP", branchId)
+            .body(map("mode", "CREATE_ACCOUNT", "create_opportunity", true,
+                "contact", map("full_name", "Liên hệ trong team"),
+                "opportunity", map("name", "Cơ hội trong team",
+                    "pipeline_id", pipeline.pipelineId(), "stage_id", pipeline.openStageId(),
+                    "expected_amount", 1000000, "probability", 20,
+                    "expected_close_date", LocalDate.now().plusDays(10).toString())))
+            .post("/api/v1/crm/leads/" + inLeadId + "/convert"), "CRM_LEAD_CONVERTED");
+        String inAccountId = String.valueOf(inConverted.get("account_id"));
+        String inContactId = String.valueOf(inConverted.get("contact_id"));
+        String inOppId = String.valueOf(inConverted.get("opportunity_id"));
+        Map<String, Object> outConverted = assertSingle(asRole(otherRepUser, "SALES_REP", branch2)
+            .body(map("mode", "CREATE_ACCOUNT", "create_opportunity", true,
+                "contact", map("full_name", "Liên hệ HCM"),
+                "opportunity", map("name", "Cơ hội HCM",
+                    "pipeline_id", pipeline.pipelineId(), "stage_id", pipeline.openStageId(),
+                    "expected_amount", 2000000, "probability", 20,
+                    "expected_close_date", LocalDate.now().plusDays(10).toString())))
+            .post("/api/v1/crm/leads/" + outLeadId + "/convert"), "CRM_LEAD_CONVERTED");
+        String outAccountId = String.valueOf(outConverted.get("account_id"));
+        String outOppId = String.valueOf(outConverted.get("opportunity_id"));
+
+        // Cross-scope lineage edge (in-scope lead -> out-of-scope account) must be hidden.
+        CrmTestDb.executeInTenant(tenantId,
+            "INSERT INTO crm_lineage_edges (id, tenant_id, from_type, from_id, to_type, to_id, "
+                + "relation, created_by) VALUES (?, ?, 'LEAD', ?, 'ACCOUNT', ?, 'QUOTED_TO', ?)",
+            UUID.randomUUID(), tenantId, UUID.fromString(inLeadId),
+            UUID.fromString(outAccountId), repUser);
+
+        // Quotations (approval history + QUOTATION/QUOTATION_VERSION diffs) in/out of scope.
+        UUID sku = UUID.randomUUID();
+        Map<String, Object> inQuote = assertSingle(asRole(repUser, "SALES_REP", branchId).body(map(
+            "account_id", inAccountId,
+            "lines", List.of(map("sku_id", sku.toString(), "qty", 1, "unit_price", 100000,
+                "discount_pct", 0, "tax_rate", 0))))
+            .post("/api/v1/crm/quotations"), "CRM_QUOTATION_CREATED");
+        String inQuoteId = String.valueOf(inQuote.get("id"));
+        String inVersionId = String.valueOf(inQuote.get("current_version_id"));
+        assertStatus(asRole(repUser, "SALES_REP", branchId).body(map())
+            .post("/api/v1/crm/quotations/" + inQuoteId + "/submit"), 200);
+        Map<String, Object> outQuote = assertSingle(asRole(otherRepUser, "SALES_REP", branch2)
+            .body(map("account_id", outAccountId,
+                "lines", List.of(map("sku_id", sku.toString(), "qty", 1, "unit_price", 100000,
+                    "discount_pct", 0, "tax_rate", 0))))
+            .post("/api/v1/crm/quotations"), "CRM_QUOTATION_CREATED");
+        String outQuoteId = String.valueOf(outQuote.get("id"));
+        String outVersionId = String.valueOf(outQuote.get("current_version_id"));
+        assertStatus(asRole(otherRepUser, "SALES_REP", branch2).body(map())
+            .post("/api/v1/crm/quotations/" + outQuoteId + "/submit"), 200);
+
+        // Tickets assigned in/out of scope (TICKET resolves via assignee/branch).
+        Map<String, Object> inTicket = assertSingle(asRole(repUser, "SALES_REP", branchId).body(map(
+            "account_id", inAccountId, "subject", "Ticket trong team", "priority", "MEDIUM",
+            "assignee_employee_id", repEmp.toString())).post("/api/v1/crm/tickets"),
+            "CRM_TICKET_CREATED");
+        String inTicketId = String.valueOf(inTicket.get("id"));
+        Map<String, Object> outTicket = assertSingle(asRole(otherRepUser, "SALES_REP", branch2)
+            .body(map("account_id", outAccountId, "subject", "Ticket HCM", "priority", "MEDIUM",
+                "assignee_employee_id", otherRepEmp.toString())).post("/api/v1/crm/tickets"),
+            "CRM_TICKET_CREATED");
+        String outTicketId = String.valueOf(outTicket.get("id"));
+
+        java.util.Set<String> outIds = java.util.Set.of(outLeadId, outAccountId, outQuoteId,
+            outVersionId, outTicketId, outOppId);
+
+        // --- SALES_MANAGER (TEAM): only in-scope team rows
+        Map<String, Object> mgrApprovals = assertPaged(asRole(teamMgrUser, "SALES_MANAGER",
+            branchId).get("/api/v1/crm/audit/approvals"), "CRM_AUDIT_APPROVAL_LIST_SUCCESS");
+        assertEquals(1, ((Number) mgrApprovals.get("total_items")).intValue());
+        assertEquals(inQuoteId, String.valueOf(itemsOf(mgrApprovals, "items").get(0).get("entity_id")));
+        assertEquals(0, totalItems(asRole(teamMgrUser, "SALES_MANAGER", branchId)
+            .queryParam("entity_type", "QUOTATION").queryParam("entity_id", outQuoteId)
+            .get("/api/v1/crm/audit/approvals"), "CRM_AUDIT_APPROVAL_LIST_SUCCESS"));
+        assertEquals(1, totalItems(asRole(teamMgrUser, "SALES_MANAGER", branchId)
+            .queryParam("entity_type", "LEAD").queryParam("entity_id", inLeadId)
+            .queryParam("field_name", "name").get("/api/v1/crm/audit/field-diffs"),
+            "CRM_AUDIT_FIELD_DIFF_LIST_SUCCESS"));
+        assertEquals(0, totalItems(asRole(teamMgrUser, "SALES_MANAGER", branchId)
+            .queryParam("entity_type", "LEAD").queryParam("entity_id", outLeadId)
+            .queryParam("field_name", "name").get("/api/v1/crm/audit/field-diffs"),
+            "CRM_AUDIT_FIELD_DIFF_LIST_SUCCESS"));
+        assertEquals(1, totalItems(asRole(teamMgrUser, "SALES_MANAGER", branchId)
+            .queryParam("entity_type", "QUOTATION_VERSION").queryParam("entity_id", inVersionId)
+            .get("/api/v1/crm/audit/field-diffs"), "CRM_AUDIT_FIELD_DIFF_LIST_SUCCESS"));
+        assertEquals(0, totalItems(asRole(teamMgrUser, "SALES_MANAGER", branchId)
+            .queryParam("entity_type", "QUOTATION_VERSION").queryParam("entity_id", outVersionId)
+            .get("/api/v1/crm/audit/field-diffs"), "CRM_AUDIT_FIELD_DIFF_LIST_SUCCESS"));
+        assertEquals(1, totalItems(asRole(teamMgrUser, "SALES_MANAGER", branchId)
+            .queryParam("entity_type", "TICKET").queryParam("entity_id", inTicketId)
+            .get("/api/v1/crm/audit/field-diffs"), "CRM_AUDIT_FIELD_DIFF_LIST_SUCCESS"));
+        assertEquals(0, totalItems(asRole(teamMgrUser, "SALES_MANAGER", branchId)
+            .queryParam("entity_type", "TICKET").queryParam("entity_id", outTicketId)
+            .get("/api/v1/crm/audit/field-diffs"), "CRM_AUDIT_FIELD_DIFF_LIST_SUCCESS"));
+        Map<String, Object> mgrDiffs = assertPaged(asRole(teamMgrUser, "SALES_MANAGER", branchId)
+            .get("/api/v1/crm/audit/field-diffs"), "CRM_AUDIT_FIELD_DIFF_LIST_SUCCESS");
+        List<Map<String, Object>> mgrDiffItems = itemsOf(mgrDiffs, "items");
+        assertTrue(mgrDiffItems.stream().noneMatch(d -> outIds.contains(
+            String.valueOf(d.get("entity_id")))), "TEAM diffs leaked out-of-scope rows: " + mgrDiffItems);
+        assertTrue(mgrDiffItems.stream().anyMatch(d -> inLeadId.equals(String.valueOf(d.get("entity_id")))));
+
+        Map<String, Object> mgrLineage = assertSingle(asRole(teamMgrUser, "SALES_MANAGER", branchId)
+            .queryParam("entity_type", "LEAD").queryParam("entity_id", inLeadId)
+            .get("/api/v1/crm/audit/lineage"), "CRM_AUDIT_LINEAGE_SUCCESS");
+        List<Map<String, Object>> mgrNodes = itemsOf(mgrLineage, "nodes");
+        List<Map<String, Object>> mgrEdges = itemsOf(mgrLineage, "edges");
+        assertTrue(mgrNodes.stream().anyMatch(n -> "LEAD".equals(n.get("type"))
+            && inLeadId.equals(String.valueOf(n.get("id")))));
+        assertTrue(mgrNodes.stream().anyMatch(n -> "ACCOUNT".equals(n.get("type"))
+            && inAccountId.equals(String.valueOf(n.get("id")))));
+        assertTrue(mgrNodes.stream().anyMatch(n -> "CONTACT".equals(n.get("type"))
+            && inContactId.equals(String.valueOf(n.get("id")))));
+        assertTrue(mgrNodes.stream().anyMatch(n -> "OPPORTUNITY".equals(n.get("type"))
+            && inOppId.equals(String.valueOf(n.get("id")))));
+        assertTrue(mgrNodes.stream().noneMatch(n -> outAccountId.equals(String.valueOf(n.get("id")))
+            || outLeadId.equals(String.valueOf(n.get("id")))), mgrNodes.toString());
+        assertTrue(mgrEdges.stream().noneMatch(e -> outAccountId.equals(String.valueOf(e.get("to_id")))
+            || outAccountId.equals(String.valueOf(e.get("from_id")))), mgrEdges.toString());
+        assertError(asRole(teamMgrUser, "SALES_MANAGER", branchId)
+            .queryParam("entity_type", "LEAD").queryParam("entity_id", outLeadId)
+            .get("/api/v1/crm/audit/lineage"), 404, "CRM_ENTITY_NOT_FOUND");
+        assertError(asRole(teamMgrUser, "SALES_MANAGER", branchId)
+            .queryParam("entity_type", "LEAD").queryParam("entity_id", UUID.randomUUID().toString())
+            .get("/api/v1/crm/audit/lineage"), 404, "CRM_ENTITY_NOT_FOUND");
+
+        Map<String, Object> mgrBundle = assertSingle(asRole(teamMgrUser, "SALES_MANAGER", branchId)
+            .get("/api/v1/crm/audit/entities/LEAD/" + inLeadId), "CRM_AUDIT_ENTITY_SUCCESS");
+        assertTrue(itemsOf(mgrBundle, "field_diffs").stream().anyMatch(d ->
+            "name".equals(d.get("field_name"))));
+        assertTrue(itemsOf((Map<String, Object>) mgrBundle.get("lineage"), "nodes").stream()
+            .noneMatch(n -> outAccountId.equals(String.valueOf(n.get("id")))));
+        assertError(asRole(teamMgrUser, "SALES_MANAGER", branchId)
+            .get("/api/v1/crm/audit/entities/LEAD/" + outLeadId), 404, "CRM_ENTITY_NOT_FOUND");
+        assertError(asRole(teamMgrUser, "SALES_MANAGER", branchId)
+            .get("/api/v1/crm/audit/entities/LEAD/" + UUID.randomUUID()), 404,
+            "CRM_ENTITY_NOT_FOUND");
+
+        // --- BRANCH_MANAGER and AR_ACCOUNTANT (BRANCH projected): branch1 only
+        assertBranchScopedAudit(branchMgrUser, "BRANCH_MANAGER", inQuoteId, outQuoteId,
+            inLeadId, outLeadId);
+        assertBranchScopedAudit(arUser, "AR_ACCOUNTANT", inQuoteId, outQuoteId, inLeadId,
+            outLeadId);
+
+        // AR_ACCOUNTANT without a branch restriction resolves ALL (existing design).
+        assertEquals(1, totalItems(asRole(arAllUser, "AR_ACCOUNTANT")
+            .queryParam("entity_type", "QUOTATION").queryParam("entity_id", outQuoteId)
+            .get("/api/v1/crm/audit/approvals"), "CRM_AUDIT_APPROVAL_LIST_SUCCESS"));
+        assertStatus(asRole(arAllUser, "AR_ACCOUNTANT")
+            .queryParam("entity_type", "LEAD").queryParam("entity_id", outLeadId)
+            .get("/api/v1/crm/audit/lineage"), 200);
+        assertStatus(asRole(arAllUser, "AR_ACCOUNTANT")
+            .get("/api/v1/crm/audit/entities/LEAD/" + outLeadId), 200);
+
+        // --- SALES_REP (OWN, when audit permission is granted): only own records
+        assertEquals(1, totalItems(ownRep(repUser).get("/api/v1/crm/audit/approvals"),
+            "CRM_AUDIT_APPROVAL_LIST_SUCCESS"));
+        assertEquals(1, totalItems(ownRep(repUser).queryParam("entity_type", "LEAD")
+            .queryParam("entity_id", inLeadId).queryParam("field_name", "name")
+            .get("/api/v1/crm/audit/field-diffs"), "CRM_AUDIT_FIELD_DIFF_LIST_SUCCESS"));
+        assertEquals(0, totalItems(ownRep(repUser).queryParam("entity_type", "LEAD")
+            .queryParam("entity_id", outLeadId).queryParam("field_name", "name")
+            .get("/api/v1/crm/audit/field-diffs"), "CRM_AUDIT_FIELD_DIFF_LIST_SUCCESS"));
+        assertEquals(1, totalItems(ownRep(repUser).queryParam("entity_type", "TICKET")
+            .queryParam("entity_id", inTicketId).get("/api/v1/crm/audit/field-diffs"),
+            "CRM_AUDIT_FIELD_DIFF_LIST_SUCCESS"));
+        assertEquals(0, totalItems(ownRep(repUser).queryParam("entity_type", "TICKET")
+            .queryParam("entity_id", outTicketId).get("/api/v1/crm/audit/field-diffs"),
+            "CRM_AUDIT_FIELD_DIFF_LIST_SUCCESS"));
+        assertStatus(ownRep(repUser).queryParam("entity_type", "LEAD")
+            .queryParam("entity_id", inLeadId).get("/api/v1/crm/audit/lineage"), 200);
+        assertError(ownRep(repUser).queryParam("entity_type", "LEAD")
+            .queryParam("entity_id", outLeadId).get("/api/v1/crm/audit/lineage"), 404,
+            "CRM_ENTITY_NOT_FOUND");
+        assertError(ownRep(repUser).get("/api/v1/crm/audit/entities/LEAD/" + outLeadId), 404,
+            "CRM_ENTITY_NOT_FOUND");
+        assertStatus(ownRep(repUser).get("/api/v1/crm/audit/entities/LEAD/" + inLeadId), 200);
+
+        // --- ALL roles (AUDITOR, CFO, platform/admin) keep full tenant visibility
+        assertEquals(2, totalItems(asRole(auditorUser, "AUDITOR")
+            .get("/api/v1/crm/audit/approvals"), "CRM_AUDIT_APPROVAL_LIST_SUCCESS"));
+        assertEquals(1, totalItems(asRole(auditorUser, "AUDITOR")
+            .queryParam("entity_type", "QUOTATION").queryParam("entity_id", outQuoteId)
+            .get("/api/v1/crm/audit/approvals"), "CRM_AUDIT_APPROVAL_LIST_SUCCESS"));
+        assertEquals(1, totalItems(asRole(auditorUser, "AUDITOR")
+            .queryParam("entity_type", "LEAD").queryParam("entity_id", outLeadId)
+            .queryParam("field_name", "name").get("/api/v1/crm/audit/field-diffs"),
+            "CRM_AUDIT_FIELD_DIFF_LIST_SUCCESS"));
+        Map<String, Object> auditorLineage = assertSingle(asRole(auditorUser, "AUDITOR")
+            .queryParam("entity_type", "LEAD").queryParam("entity_id", inLeadId)
+            .get("/api/v1/crm/audit/lineage"), "CRM_AUDIT_LINEAGE_SUCCESS");
+        assertTrue(itemsOf(auditorLineage, "nodes").stream().anyMatch(n ->
+            "ACCOUNT".equals(n.get("type")) && outAccountId.equals(String.valueOf(n.get("id")))));
+        assertTrue(itemsOf(auditorLineage, "edges").stream().anyMatch(e ->
+            outAccountId.equals(String.valueOf(e.get("to_id")))));
+        assertStatus(asRole(auditorUser, "AUDITOR").queryParam("entity_type", "LEAD")
+            .queryParam("entity_id", outLeadId).get("/api/v1/crm/audit/lineage"), 200);
+        assertStatus(asRole(auditorUser, "AUDITOR")
+            .get("/api/v1/crm/audit/entities/LEAD/" + outLeadId), 200);
+        assertStatus(asRole(auditorUser, "AUDITOR").queryParam("entity_type", "LEAD")
+            .queryParam("entity_id", UUID.randomUUID().toString())
+            .get("/api/v1/crm/audit/lineage"), 200);
+
+        assertEquals(1, totalItems(asRole(cfoUser, "CFO").queryParam("entity_type", "QUOTATION")
+            .queryParam("entity_id", outQuoteId).get("/api/v1/crm/audit/approvals"),
+            "CRM_AUDIT_APPROVAL_LIST_SUCCESS"));
+        assertStatus(asRole(cfoUser, "CFO").queryParam("entity_type", "LEAD")
+            .queryParam("entity_id", outLeadId).get("/api/v1/crm/audit/lineage"), 200);
+        assertStatus(asRole(cfoUser, "CFO")
+            .get("/api/v1/crm/audit/entities/LEAD/" + outLeadId), 200);
+        assertEquals(2, totalItems(allPerms().get("/api/v1/crm/audit/approvals"),
+            "CRM_AUDIT_APPROVAL_LIST_SUCCESS"));
+    }
+
+    @Test
+    @DisplayName("IR-01: audit export filters rows by scope and export token is bound to its issuing actor")
+    void auditExportScopeAndActorBoundToken() {
+        UUID branch2 = UUID.randomUUID();
+        UUID dept2 = UUID.randomUUID();
+        CrmTestDirectoryStub.addBranch(branch2, "HCM", "Chi nhánh Hồ Chí Minh", false);
+        UUID repUser = UUID.randomUUID();
+        UUID repEmp = UUID.randomUUID();
+        UUID otherRepUser = UUID.randomUUID();
+        UUID otherRepEmp = UUID.randomUUID();
+        UUID teamMgrUser = UUID.randomUUID();
+        UUID teamMgrEmp = UUID.randomUUID();
+        UUID branchMgrUser = UUID.randomUUID();
+        UUID branchMgrEmp = UUID.randomUUID();
+        UUID arUser = UUID.randomUUID();
+        UUID arEmp = UUID.randomUUID();
+        UUID cfoUser = UUID.randomUUID();
+        UUID cfoEmp = UUID.randomUUID();
+        UUID auditorUser = UUID.randomUUID();
+        CrmTestDirectoryStub.addEmployee(repEmp, repUser, "NV201", "Sales Rep Export", "ACTIVE",
+            null, branchId, departmentId, teamMgrEmp);
+        CrmTestDirectoryStub.addEmployee(otherRepEmp, otherRepUser, "NV202", "Sales Rep HCM",
+            "ACTIVE", null, branch2, dept2, null);
+        CrmTestDirectoryStub.addEmployee(teamMgrEmp, teamMgrUser, "MGR201", "Team Manager",
+            "ACTIVE", null, branchId, departmentId, null);
+        CrmTestDirectoryStub.addEmployee(branchMgrEmp, branchMgrUser, "BM201", "Branch Manager",
+            "ACTIVE", null, branchId, departmentId, null);
+        CrmTestDirectoryStub.addEmployee(arEmp, arUser, "AR201", "AR Accountant", "ACTIVE", null,
+            branchId, departmentId, null);
+        CrmTestDirectoryStub.addEmployee(cfoEmp, cfoUser, "CFO201", "CFO", "ACTIVE", null,
+            branchId, departmentId, null);
+
+        String leadA = idOf(assertStatus(asRole(repUser, "SALES_REP", branchId).body(map(
+            "name", "Lead A trong team", "phone", "0908170101")).post("/api/v1/crm/leads"), 200));
+        assertStatus(asRole(repUser, "SALES_REP", branchId).body(map("name", "Lead A trong team 2"))
+            .put("/api/v1/crm/leads/" + leadA), 200);
+        String leadB = idOf(assertStatus(asRole(repUser, "SALES_REP", branchId).body(map(
+            "name", "Lead B trong team", "phone", "0908170102")).post("/api/v1/crm/leads"), 200));
+        String leadC = idOf(assertStatus(asRole(otherRepUser, "SALES_REP", branch2).body(map(
+            "name", "Lead C HCM", "phone", "0908170103")).post("/api/v1/crm/leads"), 200));
+        assertStatus(asRole(otherRepUser, "SALES_REP", branch2).body(map("name", "Lead C HCM 2"))
+            .put("/api/v1/crm/leads/" + leadC), 200);
+
+        // In-scope edge A->B and mixed edge C->A (C is out of branch1 scope).
+        CrmTestDb.executeInTenant(tenantId,
+            "INSERT INTO crm_lineage_edges (id, tenant_id, from_type, from_id, to_type, to_id, "
+                + "relation, created_by) VALUES (?, ?, 'LEAD', ?, 'LEAD', ?, 'CONVERTED_TO', ?)",
+            UUID.randomUUID(), tenantId, UUID.fromString(leadA), UUID.fromString(leadB), repUser);
+        CrmTestDb.executeInTenant(tenantId,
+            "INSERT INTO crm_lineage_edges (id, tenant_id, from_type, from_id, to_type, to_id, "
+                + "relation, created_by) VALUES (?, ?, 'LEAD', ?, 'LEAD', ?, 'CONVERTED_TO', ?)",
+            UUID.randomUUID(), tenantId, UUID.fromString(leadC), UUID.fromString(leadA),
+            otherRepUser);
+
+        // ALL (Auditor): 2 field diffs + 2 lineage rows = 4 rows (cap is 5 in test profile).
+        Map<String, Object> auditorExport = assertSingle(asRole(auditorUser, "AUDITOR").body(map(
+            "format", "CSV")).post("/api/v1/crm/audit/export"), "CRM_AUDIT_EXPORT_SUCCESS");
+        assertEquals(4L, ((Number) auditorExport.get("row_count")).longValue());
+        String auditorUrl = String.valueOf(auditorExport.get("download_url"));
+        Response auditorCsv = asRole(auditorUser, "AUDITOR").accept("text/csv").get(auditorUrl);
+        assertStatus(auditorCsv, 200);
+        String auditorContent = auditorCsv.asString();
+        assertTrue(auditorContent.contains("FIELD_DIFF,LEAD," + leadA), auditorContent);
+        assertTrue(auditorContent.contains("FIELD_DIFF,LEAD," + leadC), auditorContent);
+        assertTrue(auditorContent.contains("LINEAGE,LEAD," + leadA), auditorContent);
+        assertTrue(auditorContent.contains("LINEAGE,LEAD," + leadC), auditorContent);
+
+        // Token is actor-bound: another user in the same tenant cannot download it.
+        assertError(allPerms().accept("text/csv").get(auditorUrl), 404, "CRM_EXPORT_NOT_FOUND");
+        assertError(asRole(cfoUser, "CFO").accept("text/csv").get(auditorUrl), 404,
+            "CRM_EXPORT_NOT_FOUND");
+        UUID tenantB = UUID.randomUUID();
+        CrmTestDb.ensureTenant(tenantB);
+        assertStatus(allPerms(tenantB, UUID.randomUUID()).accept("text/csv").get(auditorUrl), 404);
+        assertStatus(asRole(auditorUser, "AUDITOR").accept("text/csv").get(auditorUrl), 200);
+
+        // TEAM manager: only lead A diff + in-scope edge A->B; lead C and C->A are dropped.
+        Map<String, Object> mgrExport = assertSingle(asRole(teamMgrUser, "SALES_MANAGER", branchId)
+            .body(map("format", "CSV")).post("/api/v1/crm/audit/export"),
+            "CRM_AUDIT_EXPORT_SUCCESS");
+        assertEquals(2L, ((Number) mgrExport.get("row_count")).longValue());
+        String mgrUrl = String.valueOf(mgrExport.get("download_url"));
+        Response mgrCsv = asRole(teamMgrUser, "SALES_MANAGER", branchId).accept("text/csv")
+            .get(mgrUrl);
+        assertStatus(mgrCsv, 200);
+        String mgrContent = mgrCsv.asString();
+        assertEquals(3, mgrContent.split("\n").length, mgrContent);
+        assertTrue(mgrContent.contains("FIELD_DIFF,LEAD," + leadA), mgrContent);
+        assertTrue(mgrContent.contains("LINEAGE,LEAD," + leadA + ",LEAD->LEAD"), mgrContent);
+        assertTrue(!mgrContent.contains(leadC), "TEAM export must not contain out-of-scope lead: "
+            + mgrContent);
+        // Another user (even in the same tenant/scope) cannot download the manager's token.
+        assertError(asRole(branchMgrUser, "BRANCH_MANAGER", branchId).accept("text/csv")
+            .get(mgrUrl), 404, "CRM_EXPORT_NOT_FOUND");
+        assertError(allPerms().accept("text/csv").get(mgrUrl), 404, "CRM_EXPORT_NOT_FOUND");
+
+        // Filter for an out-of-scope entity yields 0 rows (header-only CSV, no leak).
+        Map<String, Object> filtered = assertSingle(asRole(teamMgrUser, "SALES_MANAGER", branchId)
+            .body(map("entity_type", "LEAD", "entity_id", leadC, "format", "CSV"))
+            .post("/api/v1/crm/audit/export"), "CRM_AUDIT_EXPORT_SUCCESS");
+        assertEquals(0L, ((Number) filtered.get("row_count")).longValue());
+        Response filteredCsv = asRole(teamMgrUser, "SALES_MANAGER", branchId).accept("text/csv")
+            .get(String.valueOf(filtered.get("download_url")));
+        assertStatus(filteredCsv, 200);
+        assertEquals(1, filteredCsv.asString().split("\n").length, filteredCsv.asString());
+        assertTrue(!filteredCsv.asString().contains(leadC));
+
+        // BRANCH_MANAGER and AR_ACCOUNTANT (BRANCH) see the same 2 in-branch rows.
+        Map<String, Object> branchExport = assertSingle(asRole(branchMgrUser, "BRANCH_MANAGER",
+            branchId).body(map("format", "CSV")).post("/api/v1/crm/audit/export"),
+            "CRM_AUDIT_EXPORT_SUCCESS");
+        assertEquals(2L, ((Number) branchExport.get("row_count")).longValue());
+        Map<String, Object> arExport = assertSingle(asRole(arUser, "AR_ACCOUNTANT", branchId)
+            .body(map("format", "CSV")).post("/api/v1/crm/audit/export"),
+            "CRM_AUDIT_EXPORT_SUCCESS");
+        assertEquals(2L, ((Number) arExport.get("row_count")).longValue());
+        // SALES_REP (OWN, with audit permission) sees only its own lead diff + in-scope edge.
+        Map<String, Object> ownExport = assertSingle(api(tenantId, repUser, allPermissions(),
+            "SALES_REP").body(map("format", "CSV")).post("/api/v1/crm/audit/export"),
+            "CRM_AUDIT_EXPORT_SUCCESS");
+        assertEquals(2L, ((Number) ownExport.get("row_count")).longValue());
+        // CFO (ALL) sees all 4 rows.
+        Map<String, Object> cfoExport = assertSingle(asRole(cfoUser, "CFO").body(map("format", "CSV"))
+            .post("/api/v1/crm/audit/export"), "CRM_AUDIT_EXPORT_SUCCESS");
+        assertEquals(4L, ((Number) cfoExport.get("row_count")).longValue());
+    }
+
+    private static long totalItems(Response response, String code) {
+        return ((Number) assertPaged(response, code).get("total_items")).longValue();
+    }
+
+    private RequestSpecification ownRep(UUID user) {
+        return api(tenantId, user, allPermissions(), "SALES_REP");
+    }
+
+    private void assertBranchScopedAudit(UUID user, String roleCode, String inQuoteId,
+                                         String outQuoteId, String inLeadId, String outLeadId) {
+        assertEquals(1, totalItems(asRole(user, roleCode, branchId)
+            .queryParam("entity_type", "QUOTATION").queryParam("entity_id", inQuoteId)
+            .get("/api/v1/crm/audit/approvals"), "CRM_AUDIT_APPROVAL_LIST_SUCCESS"));
+        assertEquals(0, totalItems(asRole(user, roleCode, branchId)
+            .queryParam("entity_type", "QUOTATION").queryParam("entity_id", outQuoteId)
+            .get("/api/v1/crm/audit/approvals"), "CRM_AUDIT_APPROVAL_LIST_SUCCESS"));
+        assertEquals(1, totalItems(asRole(user, roleCode, branchId)
+            .queryParam("entity_type", "LEAD").queryParam("entity_id", inLeadId)
+            .queryParam("field_name", "name").get("/api/v1/crm/audit/field-diffs"),
+            "CRM_AUDIT_FIELD_DIFF_LIST_SUCCESS"));
+        assertEquals(0, totalItems(asRole(user, roleCode, branchId)
+            .queryParam("entity_type", "LEAD").queryParam("entity_id", outLeadId)
+            .queryParam("field_name", "name").get("/api/v1/crm/audit/field-diffs"),
+            "CRM_AUDIT_FIELD_DIFF_LIST_SUCCESS"));
+        assertStatus(asRole(user, roleCode, branchId).queryParam("entity_type", "LEAD")
+            .queryParam("entity_id", inLeadId).get("/api/v1/crm/audit/lineage"), 200);
+        assertError(asRole(user, roleCode, branchId).queryParam("entity_type", "LEAD")
+            .queryParam("entity_id", outLeadId).get("/api/v1/crm/audit/lineage"), 404,
+            "CRM_ENTITY_NOT_FOUND");
+        assertStatus(asRole(user, roleCode, branchId)
+            .get("/api/v1/crm/audit/entities/LEAD/" + inLeadId), 200);
+        assertError(asRole(user, roleCode, branchId)
+            .get("/api/v1/crm/audit/entities/LEAD/" + outLeadId), 404, "CRM_ENTITY_NOT_FOUND");
+    }
+
+    @SuppressWarnings("unchecked")
+    private static List<Map<String, Object>> itemsOf(Map<String, Object> container, String key) {
+        return (List<Map<String, Object>>) container.get(key);
     }
 }
