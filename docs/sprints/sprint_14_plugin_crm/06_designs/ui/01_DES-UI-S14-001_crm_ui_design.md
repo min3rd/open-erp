@@ -3,9 +3,9 @@
 | Thuộc tính | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | DES-UI-S14-001 / Thiết kế UI & Build/Route / Sprint 14 (`sprint_14_plugin_crm`) |
-| Trạng thái / phiên bản / ngày | Design Ready — PM Gate DES PASS có điều kiện (REV-S14-002, 2026-12-22) / `1.1` / `2026-12-22` |
-| Owner / reviewer | `sdlc-architect` / PM Gate DES — **PASS có điều kiện** (`REV-S14-002`, 2026-12-22); independent design reviewer **Pending** (chưa review độc lập) |
-| Đầu vào | [CONF-S14-001](../../04_confirmation/01_CONF-S14-001_sprint_14_scope_and_ac.md) 3.0; [ANL-S14-001](../../02_analysis/01_ANL-S14-001_crm_customer_workflows.md) 1.1 §6; [SOL-S14-001](../../05_solutions/01_SOL-S14-001_crm_module_solution.md) 1.1; [ADR-S14-001](../../05_solutions/02_ADR-S14-001_crm_module_11_modular_monolith.md) 1.1; [DES-API-S14-001](../api/01_DES-API-S14-001_crm_api_design.md) 1.1; [ui_ux_standards.md](../../../../../.agents/rules/ui_ux_standards.md) §1–§13; [agent_qa.md](../../../../../.agents/rules/agent_qa.md) §2.6; source `src/frontend/shared/module-host/*`, `src/frontend/shared/components/*`, `src/frontend/web/src/app/app.routes.ts`, `scripts/build-web-sme.mjs`, `deployments/` nginx config |
+| Trạng thái / phiên bản / ngày | Design Ready — PM Gate DES PASS có điều kiện (REV-S14-002, 2026-12-22); đồng bộ thiết kế với triển khai thực tế + TR-S14-001 1.2 (QA Pass) 2026-12-23 — không tạo approval mới / `1.2` / `2026-12-23` |
+| Owner / reviewer | `sdlc-architect` / PM Gate DES — **PASS có điều kiện** (`REV-S14-002`, 2026-12-22); independent design reviewer **Pending** (chưa review độc lập). Bản 1.2 chỉ đồng bộ thiết kế với triển khai thực tế + TR-S14-001 1.2, giữ nguyên Gate DES `REV-S14-002` 1.0 và không tạo approval mới |
+| Đầu vào | [CONF-S14-001](../../04_confirmation/01_CONF-S14-001_sprint_14_scope_and_ac.md) 3.0; [ANL-S14-001](../../02_analysis/01_ANL-S14-001_crm_customer_workflows.md) 1.1 §6; [SOL-S14-001](../../05_solutions/01_SOL-S14-001_crm_module_solution.md) 1.1; [ADR-S14-001](../../05_solutions/02_ADR-S14-001_crm_module_11_modular_monolith.md) 1.1; [ADR-S14-002](../../05_solutions/03_ADR-S14-002_crm_inprocess_integration_contracts.md) 1.2; [DES-API-S14-001](../api/01_DES-API-S14-001_crm_api_design.md) 1.2; [TR-S14-001](../../08_testing/01_TR-S14-001_crm_module_acceptance.md) 1.2; [REV-S14-003](../../09_review/03_REV-S14-003_dod_gate.md) 1.3; [ui_ux_standards.md](../../../../../.agents/rules/ui_ux_standards.md) §1–§13; [agent_qa.md](../../../../../.agents/rules/agent_qa.md) §2.6; source `src/frontend/shared/module-host/*`, `src/frontend/shared/components/*`, `src/frontend/web/src/app/app.routes.ts`, `src/frontend/web/src/app/core/guards/legacy-module-redirect.guard.ts`, `scripts/build-web-sme.mjs`, `deployments/` nginx config, `plugins/crm/web/src/app/{crm-plugin-shell.component.ts,core/crm-api.service.ts,components/crm-data-view.component.ts,components/crm-doc-output-drawer.component.ts}`, `plugins/crm/web/src/styles.css` |
 | Đọc trước / đọc tiếp | Đọc trước: [DES-API-S14-001](../api/01_DES-API-S14-001_crm_api_design.md) → [DES-ARCH-S14-001](../architecture/01_DES-ARCH-S14-001_crm_module_architecture.md). Đọc tiếp: [TRACE-S14-001](../01_TRACE-S14-001_crm_traceability.md) |
 
 **Lịch sử phiên bản**
@@ -14,8 +14,9 @@
 | :--- | :--- | :--- | :--- |
 | 1.0 | 2026-12-22 | `sdlc-architect` | Thiết kế route/alias, URL state, screen list, shared components, chuẩn đo được §7.2–§13, Context Continuity, stable ID, static cache/served==local, viewport matrix & QA |
 | 1.1 | 2026-12-22 | `sdlc-architect` / PM Gate DES | Bổ sung Referral UI (field điều kiện form Lead/Customer, hiển thị tên + mã/fallback snapshot trên Customer 360/table, filter `referrer_type`, stable ID, i18n/Zero-Emoji, không khu vực hoa hồng); bỏ nhãn Pending; PM Gate DES PASS có điều kiện, independent reviewer Pending |
+| 1.2 | 2026-12-23 | `sdlc-architect` | **Đồng bộ thiết kế với triển khai thực tế + `TR-S14-001` 1.2 (QA Pass)** — không tạo approval mới: thêm §2.4 deviation route `DEV-S14-ROUTE-01` (Core `legacyModuleRedirectGuard` rewrite `/apps/crm*` → `/settings/apps/crm*`; root/alias hydrate `/home` replace; Settings `/settings/apps/crm/settings` + alias `/apps/crm/settings`; **không phải thiết kế đích**, không sửa Core, owner Architect/Core guard backlog); thêm §4.7 đồng bộ fix UI (`BUG-822`/`823` data-view compact/mobile, `BUG-825` doc-output không lộ raw UUID, `BUG-811` form schema `CRM_*`, `BUG-820` AR bucket labels/ID, `BUG-819` banner accent, tải tài liệu blob + `Authorization`); thêm §8.3 kết quả kiểm chứng thực tế (flows 84/84, viewport 169/169, routes 38/38, ID scan 9076 ID, static 58/58, 83 ảnh mới); giữ 1.0/1.1 lịch sử |
 
-> Tài liệu là **thiết kế**; chưa viết component/build/test. Không có browser/QA nào được chạy trong đợt docs-only. Mọi tên file/route/ID là **đề xuất** để implementation sau Gate DES. Các tiêu chí "Theo rule hiện hành" kế thừa `ui_ux_standards.md` §1–§13 và `agent_qa.md` §2.6.
+> **Trạng thái 1.2:** nội dung §1–§8.2 giữ nguyên **thiết kế nền** của bản 1.1 (mọi route/ID/i18n/tiêu chí là thiết kế đích); hành vi đã triển khai thực tế, deviation và kết quả kiểm chứng được đồng bộ tại **§2.4**, **§4.7**, **§8.3** theo `TR-S14-001` 1.2 (QA Pass). Gate DES `REV-S14-002` 1.0 giữ nguyên; không tạo approval mới; Owner acceptance vẫn "Chưa nghiệm thu".
 
 ---
 
@@ -94,6 +95,18 @@
 
 - Quy tắc chung: mọi click/đổi trạng thái dùng `router.navigate([], { queryParams: {...}, queryParamsHandling: 'merge', replaceUrl: ... })`; không reload/remount khi chỉ đổi query; component đọc `ActivatedRoute` snapshot/observable để khôi phục; **cấm** lưu tab/filter/pagination/drawer thuần trong `signal()` cục bộ.
 - Trạng thái rỗng/lỗi/loading: mọi màn có `empty`/`loading`/`error` state với ID ổn định (xem §8); lỗi quyền 403 hiển thị `forbidden` state; module tắt hiển thị `module-screen-disabled`.
+
+### 2.4. Deviation route thực tế — `DEV-S14-ROUTE-01` (1.2)
+
+> **Đây là deviation so với thiết kế đích §2.2, không phải thiết kế đích.** Bản 1.2 ghi nhận đúng hành vi đã triển khai của Core + module host theo `TR-S14-001` 1.2; **không sửa Core** trong Sprint 14; owner Architect/Core guard; đích backlog.
+
+| Hạng mục | Hành vi thực tế đã triển khai (`TR-S14-001` 1.2) |
+| :--- | :--- |
+| Core guard | `src/frontend/web/src/app/core/guards/legacy-module-redirect.guard.ts` (`legacyModuleRedirectGuard`) rewrite `/apps/crm*` → `/settings/apps/crm*` (giữ query/child path) |
+| Root / alias | `/apps/crm`, `/apps/crm/`, `/settings/apps/crm`, `/settings/apps/crm/` hydrate `/home` bằng `replaceUrl` → `/settings/apps/crm/home`; QA: `overview=1`, `push=0`, không loop, `replace=2` |
+| Settings | Màn Settings thực tế tại `/settings/apps/crm/settings`; alias `/apps/crm/settings` → `/settings/apps/crm/settings` (`replace=1`, `overview=0`) |
+| Khác §2.2 | §2.2 (thiết kế đích 1.1) ghi `/settings/apps/crm` = Settings và `/apps/crm` → `/apps/crm/home`; thực tế dùng prefix `/settings/apps/crm/*` cho mọi màn CRM (do Core guard + settings layout) |
+| Phạm vi ảnh hưởng | Không sửa `src/frontend/web/src/app/**` (Core) trong Sprint 14; giữ `DEV-S14-ROUTE-01`; owner Architect/Core guard (backlog); QA AC-31 Pass với hành vi thực tế |
 
 ---
 
@@ -204,6 +217,17 @@
 - Thay modal bằng Nested Routes (Customer 360), Split-View (danh sách + chi tiết) và Stacked Drawers (`?drawer=quotation&id=...&subDrawer=credit-check`; `?drawer=audit&auditTab=...`; `?drawer=doc-output`); đóng `Esc`.
 - Mobile Ionic 8: viewport `390×844`; menu layout ẩn mặc định/off-canvas ≥40px, không đẩy nội dung xuống; nút/ô nhập/icon vùng chạm ≥40px; safe-area padding; `scrollWidth <= innerWidth`; 0 `console.error`; không `.spec.ts`; Ionic đặt ID trên host light-DOM và ghi selector xuyên shadow cho `ion-input/ion-textarea/ion-select/ion-searchbar/ion-toggle/ion-checkbox/ion-datetime`.
 - 100% component tách `.html`; 100% text/tooltip/placeholder/`aria-label`/enum/params qua i18n; **0 emoji Unicode**; icon component độc lập; dùng `ColorVariant`/`SizeVariant`/`ShapeVariant`.
+
+### 4.7. Đồng bộ fix UI thực tế (1.2 — `TR-S14-001` 1.2 QA Pass)
+
+| Nhóm | Fix đã triển khai | Kiểm chứng thực tế |
+| :--- | :--- | :--- |
+| Data view compact/mobile (`BUG-822`/`BUG-823`) | `crm-data-view.component.ts`: `shortViewport` dùng `matchMedia('(max-height: 720px)')`; `styles.css`: compact `@media (max-height: 720px)`, mobile `.crm-dv-toolbar` `max-height: min(11rem, 20dvh)` + `overflow-y: auto` | `390×844` `?filters=1`: toolbar 169px tự cuộn, scroller 206px, cuộn tới dòng cuối, footer 725–835 ≤ 844; `840×700`: toggle hiển thị, toolbar thu gọn, scroller 467px (filters-open 406px), footer 645–687; 6 viewport 169/169; `BUG-822`/`BUG-823` Verified |
+| Doc-output không lộ raw UUID (`BUG-825`) | `crm-doc-output-drawer.component.ts`: `templateOptions` bỏ qua UUID lịch sử, option hiện tại dùng nhãn i18n `crm.common.hidden_value`; `templatePayload()` gửi `template_code` cho mã thật hoặc `template_code: null` + `template_id` cho UUID ở cả render/email; mặc định không mẫu → `template_code: null` | Mặc định / `?templateId=<uuid>` / mã `QA_BAO_GIA` đều 200; không auto-select/không hiển thị UUID; 0 `console.error`; probe-825 10/10 |
+| Form schema `CRM_*` (`BUG-811`) | `crm-api.service.ts` (`normalizeCrmFormEntityType`) chuẩn hóa short name → `CRM_*` trước khi gọi `/forms/{entityType}/schema` | 8/8 entity `CRM_*` schema 200; 7 drawer form động; 0 `console.error` |
+| AR bucket labels/ID (`BUG-820`) | `crm-display.util.ts` đọc `buckets`/`aging_buckets`, nhãn `enum.crm.aging_bucket.*`; 5 ID duy nhất `crm-customer-detail-ar-bucket-current/-days_1_30/-days_31_60/-days_61_90/-over_90` | 5 nhãn dịch, 5 ID duy nhất, 0 raw key, 0 ID trùng |
+| Banner info (`BUG-819`) | `border-info/40` → `border-accent/40` trong drawer Lead/Quotation | CSS serve có `border-accent\/40`; 0 `border-info` |
+| Tải tài liệu | `crm-api.service.ts` `downloadSignedDocument` dùng `HttpClient` blob + `Authorization` từ `SESSION_TOKEN_KEY`; `downloadCrmBlob` lưu file; map lỗi 401/403/404/410 | PDF 4 loại tải 200; signed URL 401/403/404/410 expired; không token trên URL/history |
 
 ---
 
@@ -326,7 +350,7 @@
 - Regression bắt buộc khi sửa shared/route/API/CSS/i18n/module host: chạy lại các bug đã `Verified` liên quan + matrix module/core settings + 10 module cũ (đặc biệt `/apps/*`, `/settings/modules`, `/platform/modules`, menu, manifest, static cache) và ghi kết quả/evidence; hồi quy thì reopen bug cũ hoặc tạo BUG mới kèm evidence.
 - **Referral UI check (AC-34):** trên cùng luồng Lead/Customer, chọn đủ 4 loại `referrer_type`, kiểm field điều kiện/validate 1 nơi/data scope/lỗi 400-403-422 hiển thị i18n, lưu và xem lại trên bảng + Customer 360 (tên + mã), case referrer ngừng hoạt động hiển thị snapshot + "Không còn hiệu lực", 0 khu vực/công thức hoa hồng, stable ID đúng, mobile `390×844` touch ≥40px/overflow 0.
 
-### 8.2. Not Run / Limitation dự kiến (đợt docs-only)
+### 8.2. Not Run / Limitation dự kiến (tại bản 1.1 — đợt docs-only)
 
 | Hạng mục | Trạng thái | Lý do |
 | :--- | :---: | :--- |
@@ -336,6 +360,19 @@
 | Served==local header/md5 | **Not Run** | Chưa deploy build có CRM; sẽ chạy khi implementation + QA |
 | Baseline tải trang CRM (DOMContentLoaded) | **Chưa có** | Ghi vào TR khi có build; không đặt ngưỡng blocking nếu Owner chưa chốt trong delta |
 | Kết quả visual/touch | **Chưa có** | Chờ QA Dual-Mode |
+
+### 8.3. Kết quả kiểm chứng thực tế (`TR-S14-001` 1.2 — QA Pass 2026-12-23)
+
+| Hạng mục | Kết quả thực tế |
+| :--- | :--- |
+| Dual-Mode browser | 6 viewport (`1440×1000`, `1366×768`, `840×700`, `840×560`, `911×433`, `390×844`): **169/169 Pass** (overflow 0, footer trong viewport, touch ≥40px, 0 `console.error`); flows E2E **84/84**; routes/context/cache **38/38**; module toggle **8/8**; smoke 13 màn cũ (0 overflow, 0 legacy request) |
+| Static cache / served==local | **58/58 Pass** — served == image dist md5 `index.html` `da61048471c7987d2db93934045b845e` + 11/11 module `main.js` + 11 styles + crm i18n; token `c7c511cb9cb9192e`; đúng 1 header `Cache-Control`; `no-cache`/`immutable`; 404 module không SPA; fresh + warm + persistent + old-cache |
+| Stable ID / i18n / Zero-Emoji | 22 màn/drawer: **9076 ID** (7646 `crm-*`), 0 ID trùng, 0 màn >1 `<h1>`, 0 raw key, 0 emoji, 0 `.spec.ts`; 5 bucket ID Customer 360 duy nhất; host vi/en 5028/5028, CRM vi/en 6614/6614 |
+| Route alias (`DEV-S14-ROUTE-01`) | 4 root/alias → `/settings/apps/crm/home` `replace`, `overview=1`, `push=0`, không loop; `/apps/crm/settings` → `/settings/apps/crm/settings` `replace=1`; F5/Back/Forward đạt; deep link thắng bộ nhớ; context forget/invalid fallback Pass |
+| Viewport thực tế | `390×844` `?filters=1` scroller 206px/footer 725–835; `840×700` scroller 467px (filters-open 406px); `911×433` 200/139; `840×560` 327/266; `1366×768` 304; `1440×1000` 536 — `BUG-822`/`BUG-823` Verified |
+| Ảnh nghiệm thu | 83 ảnh mới 100% trong `08_testing/evidence/qa-2026-12-23-r2/` (83/83 md5 duy nhất; cross-dir md5 overlap 0), nhúng đủ `TR-S14-001` 1.2 |
+| Not Run (TR 1.2) | XLSX export (deviation CSV-only); DOCX/HTML & VietQR visual; deep browser regression 10 module cũ (chỉ smoke 13 màn); cross-tenant UI browser; real Ionic device; real SMTP (mail mock) |
+| Quan sát không tạo bug | ID cột/cell còn snake_case/UUID (`crm-lead-list-col-lead_code`, `crm-lead-list-cell-<uuid>-<col>`) — ổn định/duy nhất/ASCII, QA chọn `#id` được; đề nghị PM/Architect cân nhắc chuẩn hóa khi refactor |
 
 ---
 
@@ -402,4 +439,5 @@
 
 - [SOL-S14-001](../../05_solutions/01_SOL-S14-001_crm_module_solution.md) · [ADR-S14-001](../../05_solutions/02_ADR-S14-001_crm_module_11_modular_monolith.md) · [ADR-S14-002](../../05_solutions/03_ADR-S14-002_crm_inprocess_integration_contracts.md)
 - [DES-ARCH-S14-001](../architecture/01_DES-ARCH-S14-001_crm_module_architecture.md) · [DES-DB-S14-001](../db/01_DES-DB-S14-001_crm_database_design.md) · [DES-API-S14-001](../api/01_DES-API-S14-001_crm_api_design.md) · [TRACE-S14-001](../01_TRACE-S14-001_crm_traceability.md)
+- [TR-S14-001](../../08_testing/01_TR-S14-001_crm_module_acceptance.md) · [REV-S14-003](../../09_review/03_REV-S14-003_dod_gate.md) · [TASK-816](../../07_items/TASK-816_crm_qa_retest_defect_fixes_round2.md) · [BUG-811](../../07_items/BUG-811_crm_form_schema_ui_entity_type_400.md) · [BUG-819](../../07_items/BUG-819_crm_info_banner_border_info_utility_missing.md) · [BUG-820](../../07_items/BUG-820_crm_customer360_ar_bucket_raw_key_duplicate_id.md) · [BUG-822](../../07_items/BUG-822_crm_840x700_table_scroll_region_below_200px.md) · [BUG-823](../../07_items/BUG-823_crm_mobile_filters_open_footer_clipped_scroller_zero.md) · [BUG-825](../../07_items/BUG-825_crm_doc_output_drawer_uuid_template_code_422.md)
 - [ui_ux_standards.md](../../../../../.agents/rules/ui_ux_standards.md) · [agent_qa.md](../../../../../.agents/rules/agent_qa.md) · [CONF-S14-001](../../04_confirmation/01_CONF-S14-001_sprint_14_scope_and_ac.md)

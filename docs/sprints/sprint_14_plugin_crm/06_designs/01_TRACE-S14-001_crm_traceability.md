@@ -3,9 +3,9 @@
 | Thuộc tính | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | TRACE-S14-001 / Traceability Matrix / Sprint 14 (`sprint_14_plugin_crm`) |
-| Trạng thái / phiên bản / ngày | Design Ready — PM Gate DES PASS có điều kiện (REV-S14-002, 2026-12-22); Owner-confirmed 2026-12-22 / `1.1` / `2026-12-22` |
-| Owner / reviewer | `sdlc-architect` / PM Gate DES — **PASS có điều kiện** (`REV-S14-002`, 2026-12-22); independent design reviewer **Pending** (chưa review độc lập) |
-| Đầu vào | [CONF-S14-001](../04_confirmation/01_CONF-S14-001_sprint_14_scope_and_ac.md) 3.0; [ANL-S14-001](../02_analysis/01_ANL-S14-001_crm_customer_workflows.md) 1.1; [SOL-S14-001](../05_solutions/01_SOL-S14-001_crm_module_solution.md) 1.1; [ADR-S14-001](../05_solutions/02_ADR-S14-001_crm_module_11_modular_monolith.md) 1.1; [ADR-S14-002](../05_solutions/03_ADR-S14-002_crm_inprocess_integration_contracts.md) 1.1; [DES-ARCH-S14-001](./architecture/01_DES-ARCH-S14-001_crm_module_architecture.md) 1.1; [DES-DB-S14-001](./db/01_DES-DB-S14-001_crm_database_design.md) 1.1; [DES-API-S14-001](./api/01_DES-API-S14-001_crm_api_design.md) 1.1; [DES-UI-S14-001](./ui/01_DES-UI-S14-001_crm_ui_design.md) 1.1; [REV-S14-001](../09_review/01_REV-S14-001_sprint_14_analysis_design_review.md) 1.0; [REV-S14-002](../09_review/02_REV-S14-002_design_gate.md) 1.0 |
+| Trạng thái / phiên bản / ngày | Design Ready — PM Gate DES PASS có điều kiện (REV-S14-002, 2026-12-22); Owner-confirmed 2026-12-22; đồng bộ thiết kế với triển khai thực tế + TR-S14-001 1.2 (QA Pass) 2026-12-23 — không tạo approval mới / `1.2` / `2026-12-23` |
+| Owner / reviewer | `sdlc-architect` / PM Gate DES — **PASS có điều kiện** (`REV-S14-002`, 2026-12-22); independent design reviewer **Pending** (chưa review độc lập). Bản 1.2 chỉ đồng bộ thiết kế với triển khai thực tế + TR-S14-001 1.2, giữ nguyên Gate DES `REV-S14-002` 1.0 và không tạo approval mới |
+| Đầu vào | [CONF-S14-001](../04_confirmation/01_CONF-S14-001_sprint_14_scope_and_ac.md) 3.0; [ANL-S14-001](../02_analysis/01_ANL-S14-001_crm_customer_workflows.md) 1.1; [SOL-S14-001](../05_solutions/01_SOL-S14-001_crm_module_solution.md) 1.1; [ADR-S14-001](../05_solutions/02_ADR-S14-001_crm_module_11_modular_monolith.md) 1.1; [ADR-S14-002](../05_solutions/03_ADR-S14-002_crm_inprocess_integration_contracts.md) 1.2; [DES-ARCH-S14-001](./architecture/01_DES-ARCH-S14-001_crm_module_architecture.md) 1.2; [DES-DB-S14-001](./db/01_DES-DB-S14-001_crm_database_design.md) 1.2; [DES-API-S14-001](./api/01_DES-API-S14-001_crm_api_design.md) 1.2; [DES-UI-S14-001](./ui/01_DES-UI-S14-001_crm_ui_design.md) 1.2; [TR-S14-001](../08_testing/01_TR-S14-001_crm_module_acceptance.md) 1.2; [REV-S14-001](../09_review/01_REV-S14-001_sprint_14_analysis_design_review.md) 1.0; [REV-S14-002](../09_review/02_REV-S14-002_design_gate.md) 1.0; [REV-S14-003](../09_review/03_REV-S14-003_dod_gate.md) 1.3 |
 | Đọc trước / đọc tiếp | Đọc trước: 05 (`SOL`, `ADR-S14-001`, `ADR-S14-002`) → 06 (`DES-ARCH`, `DES-DB`, `DES-API`, `DES-UI`). Đọc tiếp: PM kiểm Gate DES; sau đó mở `07_items/` và `08_testing/` (chưa tạo) |
 
 **Lịch sử phiên bản**
@@ -14,8 +14,9 @@
 | :--- | :--- | :--- | :--- |
 | 1.0 | 2026-12-22 | `sdlc-architect` | Lập ma trận 33 AC ↔ 31 US ↔ 23 BR ↔ 10 luồng ↔ 12 EC ↔ DES ↔ test dự kiến; đánh dấu AC Pending Owner confirmation; test plan/Not Run |
 | 1.1 | 2026-12-22 | `sdlc-architect` / PM Gate DES | Cập nhật Owner confirmation 2026-12-22: 34 AC ↔ 32 US ↔ 24 BR ↔ 10 luồng ↔ 13 EC; thêm `AC-34`/`US-S14-32`/`BR-C24`/`EC-13` (Referral chỉ lưu người giới thiệu), role matrix/test, bỏ nhãn Pending; PM Gate DES PASS có điều kiện (`REV-S14-002`), independent reviewer Pending; giữ 1.0 lịch sử |
+| 1.2 | 2026-12-23 | `sdlc-architect` | **Đồng bộ thiết kế với triển khai thực tế + `TR-S14-001` 1.2 (QA Pass)** — không tạo approval mới, giữ nguyên ma trận 34 AC / 32 US / 24 BR / 13 EC / 10 luồng, 0 mồ côi; thêm §7 ghi kết quả thực thi test/QA (143/143 backend, 34/34 AC Pass), ghi chú deviation/additive (CSV-only, `DEV-S14-ROUTE-01`, B3/B4/B5, `BUG-815`, `TASK-816`/`BUG-824`, `downloadUrl`/`templateCode`); cập nhật §4/§5 chú thích trạng thái thực tế; giữ 1.0/1.1 lịch sử |
 
-> **Lưu ý phạm vi:** Đợt 2026-12-22 là **docs-only**; PM đã mở `07_items/` (`FEAT-88`, `TASK-804..813`) và `08_testing/01_TP-S14-001_crm_module_test_plan.md` sau Gate DES; **chưa chạy** bất kỳ test/QA nào. Các test dự kiến là mã tham chiếu (`TC-S14-001`…`TC-S14-034`) + tên class dự kiến, chưa phải test đã tồn tại. Independent design reviewer **Pending**.
+> **Lưu ý phạm vi:** Bản 1.1 (2026-12-22) là **docs-only**; PM đã mở `07_items/` (`FEAT-88`, `TASK-804..816`) và `08_testing/` sau Gate DES; khi đó **chưa chạy** bất kỳ test/QA nào. **Bản 1.2 (2026-12-23):** triển khai đã hoàn tất và được QA kiểm chứng theo `TR-S14-001` 1.2 (QA Pass — 34/34 AC Pass, 0 Critical/High mở); kết quả thực tế và ghi chú deviation/additive ghi tại **§7**; ma trận AC/US/BR/EC giữ nguyên, 0 mồ côi. Gate DES `REV-S14-002` 1.0 giữ nguyên; không tạo approval mới; Owner acceptance vẫn "Chưa nghiệm thu".
 
 ---
 
@@ -145,7 +146,9 @@
 
 ---
 
-## 4. Test Plan Sơ Bộ (Chưa Chạy)
+## 4. Test Plan Sơ Bộ (Kế Hoạch 1.1 — Đã Thực Thi Theo TR-S14-001 1.2; Kết Quả Ở §7)
+
+> §4.1–§4.2 là kế hoạch dự kiến của bản 1.1; kết quả thực thi test/QA thực tế được ghi tại **§7**.
 
 ### 4.1. Backend — PostgreSQL 16 & Redis 7 thật
 
@@ -172,7 +175,7 @@
 
 ---
 
-## 5. Gap, Limitation & Not Run Dự Kiến
+## 5. Gap, Limitation & Not Run Dự Kiến (tại 1.1 — trạng thái thực tế xem §7)
 
 | Hạng mục | Trạng thái | Ghi chú / xử lý |
 | :--- | :---: | :--- |
@@ -197,12 +200,64 @@
 
 - `TRACE-S14-001` 1.1 phản ánh `CONF-S14-001` 3.0 (Owner-confirmed 2026-12-22), PM Gate DES PASS có điều kiện (`REV-S14-002`) và item `FEAT-88`/`TASK-804..813` + `TP-S14-001`. **Không** phải test report/QA Done; `TR-S14-001` sẽ do QA tạo/cập nhật trong `08_testing/` sau khi có implementation và Dev handoff.
 - **Không** sửa code/DB/ModuleKey/ModuleRegistry/tests/AGENTS/rules trong đợt docs-only này; independent reviewer **Pending**.
+- **Bản 1.2 (2026-12-23):** chỉ đồng bộ tài liệu truy vết với triển khai thực tế + `TR-S14-001` 1.2 (QA Pass) + `REV-S14-003` 1.3; giữ nguyên ma trận §1–§3 (34 AC / 32 US / 24 BR / 13 EC / 10 luồng, 0 mồ côi); kết quả thực thi, deviation/additive và mục mở ghi tại §7; không tạo approval mới, không thay đổi Gate DES `REV-S14-002` 1.0.
 
 ---
 
-## 7. Liên Kết
+## 7. Đồng Bộ Triển Khai Thực Tế & TR-S14-001 1.2 (1.2)
+
+> Nguồn: `TR-S14-001` 1.2 (QA Pass 2026-12-23), `REV-S14-003` 1.3 (PM Gate DoD PASS — chờ closure), code + test thực tế. Bản 1.2 **không thay đổi** ma trận truy vết §1–§3.
+
+### 7.1. Đối soát phủ (giữ nguyên 1.1, xác nhận lại 1.2)
+
+| Nhóm | Tổng | Được tham chiếu | Mồ côi | Xác nhận thực tế (`TR-S14-001` 1.2) |
+| :--- | :---: | :---: | :---: | :--- |
+| AC (`AC-01`–`AC-34`) | 34 | 34 (100%) | 0 | QA **34/34 AC Pass** — 0 Fail / 0 Blocked / 0 Not Run; 10/10 flow E2E Pass |
+| US (`US-S14-01`–`US-S14-32`) | 32 | 32 (100%) | 0 | Không đổi mapping; không thêm/bớt US |
+| BR (`BR-C01`–`BR-C24`) | 24 | 24 (100%) | 0 | Không đổi mapping; không thêm/bớt BR |
+| EC (`EC-01`–`EC-13`) | 13 | 13 (100%) | 0 | Không đổi mapping; không thêm/bớt EC |
+| Luồng (`1`–`10`) | 10 | 10 (100%) | 0 | 10 flow E2E Pass (F-01…F-10) |
+
+- Cách kiểm: đối chiếu bảng §1 (`AC-01..AC-34`), §2.1 (`US-S14-01..32`), §2.2 (`BR-C01..24`), §2.3 (`EC-01..13`, luồng `1..10`); mọi ID đều có ít nhất 1 tham chiếu chéo. Không sửa/xóa dòng nào trong ma trận ở bản 1.2.
+
+### 7.2. Kết quả thực thi test/QA theo `TR-S14-001` 1.2
+
+| Nhóm kiểm chứng | Kết quả thực tế |
+| :--- | :--- |
+| Backend PostgreSQL 16 + Redis 7 thật | **143/143 Pass** — 0 Fail/Error/Skipped: CRM 22 class/78 test (gồm `CrmRlsIntegrationTest` 6, `CrmAppendOnlyIntegrationTest` 3, `CrmMigrationBackfillIntegrationTest` 2, `CrmOwnDataScopeIntegrationTest` 2, `CrmSodGuardIntegrationTest` 5, `CrmRolePermissionIntegrationTest` 5, `CrmOutboxIdempotencyIntegrationTest` 4, `CrmDocumentApiIntegrationTest` 4, `CrmApiContractIntegrationTest` 6, ...); inventory 5; doctpl 9; form 5; workflow 8; notification 5; boundary/registry 12; foundation 4; `UnifiedSchemaRlsTest` 11; Core event 6 |
+| API checks | **136/136** — scope 15/15, SoD 18/18, Referral 14/14, settings 9/9, form 7/7, emails/signed/document 25+6+7, module toggle 9/9, contract 5/5 |
+| Static / served==local | **58/58** — served == image dist md5, token `c7c511cb9cb9192e`, 11/11 module, cache fresh/warm/persistent/old |
+| Browser Dual-Mode | flows **84/84**, viewport matrix **169/169**, routes **38/38**, ID scan 22 màn/**9076 ID** (0 trùng, 0 raw key), module toggle 8/8, smoke 13 màn cũ, 0 `console.error` |
+| Ảnh nghiệm thu | **83 ảnh mới 100%** trong `08_testing/evidence/qa-2026-12-23-r2/` (83/83 md5 duy nhất; cross-dir md5 overlap 0), nhúng đủ `TR-S14-001` 1.2 |
+| Bug | 15/16 `Verified` (`BUG-810..814`, `BUG-816..825`); `BUG-815` Medium **Open — Deferred** theo PM decision 2026-12-23 |
+| Not Run (TR 1.2) | XLSX export (deviation CSV-only); DOCX/HTML & VietQR visual; deep browser regression 10 module cũ (chỉ smoke 13 màn); cross-tenant UI browser; real Ionic device; real SMTP (mail mock) |
+
+### 7.3. Deviation, additive & mục mở (không phá counts)
+
+| Hạng mục | Ảnh hưởng AC | Trạng thái / ghi chú |
+| :--- | :--- | :--- |
+| Export CSV-only (`XLSX` → 400 `CRM_INVALID_ENUM`) | `AC-16` **Pass** (CSV); `XLSX` `Not Run/Deviation` | Deviation so với `DES-API` §5.13 bản 1.1 (`XLSX/CSV`); backlog Architect/BA; xem `DES-API` 1.2 §5.17.2 |
+| Route deviation `DEV-S14-ROUTE-01` | `AC-31` **Pass** | Core `legacyModuleRedirectGuard` rewrite `/apps/crm*` → `/settings/apps/crm*`; root/alias hydrate `/home` replace; Settings `/settings/apps/crm/settings` + alias `/apps/crm/settings`; không sửa Core; owner Architect/Core guard (backlog); xem `DES-UI` 1.2 §2.4 |
+| B3 — form `SYSTEM` tier | `AC-22` **Pass** | `scope_level=SYSTEM` tenant-visible, chưa có global cross-tenant row; TENANT/BRANCH + system locked fields + snapshot + schema `CRM_*` 200; câu hỏi mở Owner/Architect **Pending**; xem `DES-ARCH` 1.2 §11.2 |
+| B4 — `POST /api/v1/crm/settings/duplicate-rules` | `AC-28` (settings) không hồi quy | Endpoint additive ngoài `DES-API` §5.14; **Pending Owner/Architect**; xem `DES-API` 1.2 §5.17.1 |
+| B5 — RLS production seeder global role | `AC-01`/`AC-24` Pass trên local/QA | Production cần datasource owner/BYPASSRLS hoặc phương án migration/DBA; **Pending Owner/Architect/vận hành**; RLS fail-closed không đổi; xem `DES-DB` 1.2 §10.3 |
+| `BUG-815` — bin-aware reservation | `AC-09` **Pass** (ghi chú workaround) | Medium **Open — Deferred** theo PM decision 2026-12-23; workaround `bin_mode=NONE`; owner `sdlc-developer`; đích Sprint 15 backlog + Architect; không chặn QA Pass; xem `ADR-S14-002` 1.2 §13.6 |
+| `TASK-816`/`BUG-824` — Core `source_module` | `AC-23` **Pass** | **Đã đóng**: `doctpl.*` → `source_module='document-template'`; `doctpl.email.sent`/`doctpl.output.issued`; CRM activity `EMAIL` idempotent; dòng lịch sử `core` không backfill |
+| `DocumentOutputApi.downloadUrl`/`SignedUrl` + `templateCode` additive | `AC-23` **Pass** | Đã triển khai; QA signed 6/6 + 410 expired, `BUG-825` Verified; xem `ADR-S14-002` 1.2 §13.1–§13.2 |
+| Contract assumptions | Không chặn AC | `GET /price-lists` chưa có `q`; `/reports/receivables-aging` bỏ qua `aging_bucket`; `UpdateLeadRequest` không đổi `status`; `note` chỉ ở submit/accept/convert quotation |
+
+### 7.4. Gate & trạng thái (không tự tạo approval)
+
+- `REV-S14-002` 1.0 (Gate DES PASS có điều kiện, `C-01..C-06`) **giữ nguyên**; không tạo approval mới.
+- `TR-S14-001` 1.2 **QA Pass**; `REV-S14-003` 1.3 **PM Gate DoD PASS — chờ closure**; **Owner acceptance vẫn "Chưa nghiệm thu"**; independent reviewer **Pending**; Sprint 14 **chưa Closed**.
+- Bản 1.2 không thay đổi scope/AC (34 AC), không thêm item, không sửa code/test/migration/guide/status doc.
+
+---
+
+## 8. Liên Kết
 
 - [CONF-S14-001](../04_confirmation/01_CONF-S14-001_sprint_14_scope_and_ac.md) · [ANL-S14-001](../02_analysis/01_ANL-S14-001_crm_customer_workflows.md) · [RAW-S14-001](../01_raw_notes/01_RAW-S14-001_crm_customer_requirements.md) · [BENCH-S14-001](../03_benchmarks/01_BENCH-S14-001_crm_customer_benchmarks.md)
 - [SOL-S14-001](../05_solutions/01_SOL-S14-001_crm_module_solution.md) · [ADR-S14-001](../05_solutions/02_ADR-S14-001_crm_module_11_modular_monolith.md) · [ADR-S14-002](../05_solutions/03_ADR-S14-002_crm_inprocess_integration_contracts.md)
 - [DES-ARCH-S14-001](./architecture/01_DES-ARCH-S14-001_crm_module_architecture.md) · [DES-DB-S14-001](./db/01_DES-DB-S14-001_crm_database_design.md) · [DES-API-S14-001](./api/01_DES-API-S14-001_crm_api_design.md) · [DES-UI-S14-001](./ui/01_DES-UI-S14-001_crm_ui_design.md)
+- [TR-S14-001](../08_testing/01_TR-S14-001_crm_module_acceptance.md) · [REV-S14-003](../09_review/03_REV-S14-003_dod_gate.md) · [TASK-816](../07_items/TASK-816_crm_qa_retest_defect_fixes_round2.md) · [BUG-815](../07_items/BUG-815_inventory_bin_mode_availability_reservation_mismatch.md)
 - [READ-S14-001](../00_READING_GUIDE.md) · [REV-S14-001](../09_review/01_REV-S14-001_sprint_14_analysis_design_review.md) · [REV-S14-002](../09_review/02_REV-S14-002_design_gate.md) · [TP-S14-001](../08_testing/01_TP-S14-001_crm_module_test_plan.md) · [FEAT-88](../07_items/FEAT-88_crm_module_11_inprocess.md)
