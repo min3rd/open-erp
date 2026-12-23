@@ -3,13 +3,13 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | `TR-S14-001` / Test Report / Sprint 14 — `sprint_14_plugin_crm` |
-| Trạng thái / phiên bản / cập nhật | **Pass — 34/34 AC Pass, 0 Critical/High mở; `BUG-822..825` Verified; 11 bug cũ `BUG-810..814`, `BUG-816..821` Verified không hồi quy; `BUG-815` Open — Deferred theo PM decision (Sprint 15 backlog + Architect, workaround `bin_mode=NONE`, owner `sdlc-developer`, không chặn QA Pass); PM Gate DoD / independent reviewer / Owner acceptance Pending** / `1.2` / `2026-12-23` |
-| Owner / tester / reviewer | `sdlc-qa` / `sdlc-qa` (QA Retest vòng 2 theo `TASK-813` §4E trên stack QA local) / PM Gate DoD **Pending**; independent reviewer **Pending** |
-| Baseline | Nhánh `docs/sprint-14-crm-monolith-rework`, HEAD `9bf01cbb6ab0f1c474667f99cd3f981122a8c735` + working tree Phase 1/2A/2B/2C + QA lần 1 + `TASK-814` + `TASK-815` + `TASK-816` (Fix vòng 2 — chưa commit/push); rebuild/redeploy từ working tree: `openerp/openerp-backend:sme-local` **`d5e1542ae1a9`** (2026-12-23 02:57:19 +07) + `openerp/openerp-web:sme-local` **`8b7d34223576`** (2026-12-23 02:58:49 +07); token served **`c7c511cb9cb9192e`** (host local dist `87d8c2df8df42cf7`); Flyway `V12.14.0` + `V12.15.0` giữ nguyên trên DB `openerp` |
-| Môi trường | Windows 10 Pro, Node 24, Java 21 (`21.0.12`), Maven 3.9.12; PostgreSQL 16 (`openerp-postgres-primary` :5432), Redis 7.2 (`openerp-redis` :6379), `openerp-backend` :8088, `openerp-web` :8080 (4 container healthy; PostgreSQL/Redis không reset, uptime 30h); Playwright chromium headless (`e2e/node_modules/playwright`), viewport `1440×1000`, `1366×768`, `840×700`, `840×560`, `911×433`, `390×844` |
-| Tenant / tài khoản / role | Tenant QA riêng `qa-s14-crm` (`5e14c0de-0000-4000-8000-000000000001`), 11 user `qa-s14-*@example.com` (TENANT_ADMIN ×2, TELESALES, SALES_REP, SALES_MANAGER, BRANCH_MANAGER, AR_ACCOUNTANT, CFO, CS_STAFF, AUDITOR, CRM_ADMIN); 11/11 module ACTIVE; chi tiết §0 |
-| Báo cáo canonical | **File này là TR duy nhất của Sprint 14**; mọi retest cập nhật cùng file, tăng version, giữ lịch sử (1.0/1.1 lưu trong §10) |
-| Đọc trước / đọc tiếp | `CONF-S14-001` 3.0 (`AC-01..AC-34`), `TP-S14-001` 1.0, `TRACE-S14-001` 1.1, `DES-ARCH/DB/API/UI-S14-001` 1.1, `00_HANDOFF-S14-DEV.md` 1.0, `TASK-813` §4E, `TASK-816` §4B/§4C, `BUG-810..825`, `REV-S14-002` 1.0, PM Gate DoD, Owner acceptance |
+| Trạng thái / phiên bản / cập nhật | **Fail — QA Retest vòng 3 (`TASK-817`/PR #185): `BUG-826` (IR-01, High) Verified; `BUG-827` (IR-02, Medium) Open (đạt gán role holder + 4/8 workflow duyệt được; 3/8 workflow không có đường duyệt HTTP/UI cho role holder); phát hiện mới Finding A (High, hồi quy quy trình duyệt `CREDIT_OVERRIDE`/`CREDIT_LIMIT_CHANGE`/`CUSTOMER_MERGE` — chờ PM cấp BUG ID) + Finding B (UI duyệt Hợp đồng/RMA không khả dụng — chờ PM cấp BUG ID); AC 33 Pass / 1 Fail (`AC-21`); 3 flow retest: 2 Pass / 1 Fail** / `1.3` / `2026-12-23` |
+| Owner / tester / reviewer | `sdlc-qa` / `sdlc-qa` (QA Retest vòng 3 theo `TASK-817` §4B trên baseline `origin/develop` `73cf7c4f`, stack QA local) / PM Gate DoD **Pending**; independent reviewer **Pending** |
+| Baseline | Nhánh `develop`, HEAD `73cf7c4f0e7366d596a5e3383f64d5c10c59239c` (merge PR #185 — `TASK-817`, `BUG-826`, `BUG-827`; working tree sạch, chỉ thêm thư mục evidence r3 untracked); rebuild/redeploy từ baseline: `openerp/openerp-backend:sme-local` **`2cd240a16994`** + `openerp/openerp-web:sme-local` **`89e4e732e2b6`** (2026-12-23 10:36–10:40 +07); token served **`c7c511cb9cb9192e`** (host local dist `87d8c2df8df42cf7`, md5 bundle giống hệt 1.2); Flyway `V12.14.0` + `V12.15.0` giữ nguyên trên DB `openerp` |
+| Môi trường | Windows 10 Pro, Node 24, Java 21 (`21.0.12`), Maven 3.9.12; PostgreSQL 16 (`openerp-postgres-primary` :5432, uptime 38h), Redis 7.2 (`openerp-redis` :6379, uptime 38h), `openerp-backend` :8088, `openerp-web` :8080 (4 container healthy; PostgreSQL/Redis/volume không reset); Playwright chromium headless (`e2e/node_modules/playwright`), viewport `1440×1000`, `1366×768`, `840×700`, `840×560`, `911×433`, `390×844` |
+| Tenant / tài khoản / role | Tenant QA riêng `qa-s14-crm` (`5e14c0de-0000-4000-8000-000000000001`), 11 user `qa-s14-*@example.com` (TENANT_ADMIN ×2, TELESALES, SALES_REP, SALES_MANAGER, BRANCH_MANAGER, AR_ACCOUNTANT, CFO, CS_STAFF, AUDITOR, CRM_ADMIN); 11/11 module ACTIVE; tenant fallback QA `qa-s14-fb` (TENANT_ADMIN, TENANT_OWNER, CFO inactive) cho kịch bản fallback IR-02; chi tiết §0 |
+| Báo cáo canonical | **File này là TR duy nhất của Sprint 14**; mọi retest cập nhật cùng file, tăng version, giữ lịch sử (1.0/1.1/1.2 lưu trong §10) |
+| Đọc trước / đọc tiếp | `CONF-S14-001` 3.0 (`AC-01..AC-34`), `TP-S14-001` 1.0, `TRACE-S14-001` 1.1, `DES-ARCH/DB/API/UI-S14-001` 1.1, `DES-API-S14-001` 1.2 §1.5, `00_HANDOFF-S14-DEV.md` 1.0, `TASK-813` §4E, `TASK-816` §4B/§4C, `TASK-817` 1.1 §4B, `REV-S14-004` 1.0 §4.2, `BUG-810..827`, `REV-S14-002` 1.0, PM Gate DoD, Owner acceptance |
 
 > **Quy tắc bất biến (theo [agent_qa.md](../../../../.agents/rules/agent_qa.md) §2):** mỗi sprint chỉ có một TR canonical. Mọi lần chạy lại, retest, sửa bug, bổ sung ảnh hoặc QA lại UI đều cập nhật **file này**, tăng version và ghi lịch sử; không tạo report thứ hai. Kết quả chỉ dùng `Pass`/`Fail`/`Blocked`/`Not Run`; không Pass cho `Not Run`/`Blocked`; không sign-off khi còn `Critical`/`High` mở.
 
@@ -22,8 +22,8 @@
 | Ứng dụng / URL | Web `http://localhost:8080` (SPA same-origin, API `/api/v1` qua nginx → backend :8088); đăng nhập `http://localhost:8080/login`; backend health `http://localhost:8088` |
 | Tenant | `QA S14 CRM` — slug `qa-s14-crm`, UUID `5e14c0de-0000-4000-8000-000000000001` (tenant QA riêng, additive; không đụng tenant khác) |
 | Module / phân hệ ACTIVE | 11/11: `catalog`, `org-structure`, `employee`, `form`, `workflow`, `attendance`, `document-template`, `in-app-notification`, `office-webapp`, `inventory`, `crm` |
-| Hạ tầng / baseline | Stack SME local 4 container (`openerp-web`, `openerp-backend`, `openerp-postgres-primary`, `openerp-redis`), image backend/web rebuild từ working tree ngày 2026-12-23 02:57–02:58 +07; PostgreSQL 16 + Redis 7.2 thật, giữ nguyên volume `openerp-pgdata`/`openerp-storage` (uptime 30h, không reset) |
-| Cảnh báo phạm vi | Repo public — **không** ghi token/mật khẩu/JWT/secret vào TR/log/ảnh; credential QA chỉ lưu cục bộ trong `.tmp/qa-s14/state.json` + `.tmp/qa-s22-r3-creds.json` (gitignored, không commit); chỉ dùng cho local QA |
+| Hạ tầng / baseline | Stack SME local 4 container (`openerp-web`, `openerp-backend`, `openerp-postgres-primary`, `openerp-redis`), image backend `2cd240a16994` + web `89e4e732e2b6` rebuild từ baseline `73cf7c4f` ngày 2026-12-23 10:36–10:40 +07; PostgreSQL 16 + Redis 7.2 thật, giữ nguyên volume `openerp-pgdata`/`openerp-storage` (uptime 38h, không reset) |
+| Cảnh báo phạm vi | Repo public — **không** ghi token/mật khẩu/JWT/secret vào TR/log/ảnh; credential QA chỉ lưu cục bộ trong `.tmp/qa-s14/state.json`, `.tmp/qa-s14-r3/state.json` + `.tmp/qa-s22-r3-creds.json` (gitignored, không commit); chỉ dùng cho local QA |
 
 ### 0.2. Tài khoản test
 
@@ -43,6 +43,7 @@
 
 - User ID QA: `5e14c000-0000-4000-8000-000000000001` … `…0011` (admin → admin2), gán trong bảng `user_roles` theo role code hệ thống (`roles.tenant_id IS NULL`).
 - Không ghi JWT/refresh token/mật khẩu/hash vào TR, ảnh hay log; script QA đọc credential từ `.tmp/` lúc chạy.
+- **Bổ sung lượt retest vòng 3 (IR-02):** quan sát `GET /api/v1/auth/me` trên baseline `73cf7c4f`: 6 vai trò nghiệp vụ (`CFO`, `AR_ACCOUNTANT`, `CRM_ADMIN`, `SALES_MANAGER`, `BRANCH_MANAGER`, `AUDITOR`) có `crm:audit:read=true` nhưng **`workflow:task:action=false`**; `admin`/`admin2` (`TENANT_ADMIN`) có `workflow:task:action=true`. Tenant fallback riêng `qa-s14-fb` (`5e14fb00-0000-4000-8000-000000000001`): `qa-s14-fb-admin@example.com` (`TENANT_ADMIN`), `qa-s14-fb-owner@example.com` (`OWNER` trong `user_tenants`), `qa-s14-fb-cfo-inactive@example.com` (`CFO`, `users.status='INACTIVE'`) — dùng cho kịch bản fallback `TENANT_ADMIN`/`TENANT_OWNER` và lọc inactive/tenant-scoped; không ghi mật khẩu vào TR.
 
 ### 0.3. Dữ liệu test / fixture
 
@@ -67,6 +68,7 @@
 | Nhân viên | `EMP-S14-001`…`EMP-S14-014` (gồm `EMP-S14-014` gắn manager `empSalesMgr` cho test SoD; `empInactive` cho fallback referrer) | Data scope OWN/TEAM/BRANCH, referrer | `setup-tenant.mjs` + `seed.mjs` |
 
 - **Cách seed lại (script QA tạm, không commit, nằm trong `.tmp/qa-s14/`):** `node .tmp/qa-s14/setup-tenant.mjs` → `node .tmp/qa-s14/seed.mjs`. Dữ liệu QA **additive** trên tenant `qa-s14-crm`; không xóa/reset dữ liệu tenant khác; không reset volume PostgreSQL/Redis. Lượt retest vòng 2 chỉ bổ sung fixture additive (email/activity/outbox, báo giá/hợp đồng/account merge SoD, lead/ticket do probe scope) — không xóa dữ liệu cũ.
+- **Bổ sung lượt retest vòng 3 (IR-01/IR-02, additive, không xóa dữ liệu cũ):** account HCM sẵn có `ACC-S14-003` (Công ty HCM Đối Tác, CN-HCM) + lead HCM mới (`QA r3 HCM lead …`), hợp đồng HCM (`QA r3 HCM Contract …`) và hợp đồng CN-HN (`UI CFO …`) chờ duyệt, báo giá chờ duyệt `QUO-00023`/`QUO-00022`, RMA chờ duyệt `RMA-00009`, đơn vượt hạn mức `SO-00019` (credit override), account credit-limit 0 (`QA r3 Credit Limit …`), cặp account merge nguồn/đích (`QA r3 Merge Source/Target …`, đơn `SO-00018` DELIVERED + receivable mở), lead additive `QA r3…`; tenant fallback `qa-s14-fb` (§0.2). Số dòng danh sách tại thời điểm chạy r3: Leads **63**, Orders **20**, Contracts **19**, RMA **9**, Quotations **23**; không xóa tenant `qa-s14-fb`/dữ liệu cũ.
 - **Ghi chú dữ liệu QA:** (1) kho QA dùng `bin_mode=NONE` để tránh `BUG-815` (kho `bin_mode=SIMPLE` tái hiện riêng, giữ Open-Deferred); (2) `EMP-S14-014` được thêm để test SoD duyệt báo giá q4; (3) `WH-S14-HN/HCM` cũ đã đảo phiếu nhập bằng `admin2` (SoD) trước khi chuyển sang kho QA; (4) số dòng danh sách tăng do fixture additive (Leads 58, Quotations 15, Orders 12, Contracts 6, Receivables 5, Tickets 7, Email logs 25) — mọi so sánh trong TR dùng số đo thật tại thời điểm chạy; (5) 7 dòng outbox `doctpl.email.sent` và 42 dòng `doctpl.output.issued` lịch sử vẫn `source_module='core'` (không backfill theo `TASK-816`); các dòng mới sau rebuild có `source_module='document-template'`; (6) để kiểm replay idempotent, QA cập nhật tạm 1 dòng outbox của tenant QA (`status='PENDING'`, `attempts=0`, `processed_at=null`) rồi chờ relay drain lại — không đụng tenant khác.
 
 ## 1. Tóm tắt và verdict
@@ -102,29 +104,31 @@
 
 ## 2. Phạm vi và truy vết AC
 
+> **Phạm vi cập nhật 1.3:** PR #185 (`TASK-817`) chỉ sửa backend `CrmAuditQueryService`/`CrmContextSupport`/`IamDirectoryPortImpl` + test; bundle web served có md5 giống hệt 1.2 (static 58/58). Do đó các AC không ghi chú r3 giữ kết quả 1.2 (bằng chứng 1.2 trong §4), được phủ hồi quy bởi backend full suite §6.1 + regression R-03; các AC có thay đổi/ghi chú r3: `AC-01`, `AC-08`, `AC-10`, `AC-12`, `AC-14`, `AC-20`, `AC-21`, `AC-33`.
+
 | AC | Business flow | Kịch bản/TC | Kết quả | Bằng chứng |
 | :--- | :--- | :--- | :--- | :--- |
-| AC-01 | Multi-tenant & Data Scope | `CrmRlsIntegrationTest` 6/6, `UnifiedSchemaRlsTest` 11/11, `CrmOwnDataScopeIntegrationTest` 2/2; API scope 11 user/9 role (OWN salesrep/telesales/CS, TEAM, BRANCH, ALL); UI F8 salesrep/CS | **Pass** | `results-api.json` `scope.*` 15/15; `f24`, `f24b`; log `02-crm-suite`, `10-unified-schema-rls` |
+| AC-01 | Multi-tenant & Data Scope | `CrmRlsIntegrationTest` 6/6, `UnifiedSchemaRlsTest` 11/11, `CrmOwnDataScopeIntegrationTest` 2/2, `CrmAuditApiIntegrationTest` 5/5; API scope 11 user/9 role (OWN salesrep/telesales/CS, TEAM, BRANCH, ALL); **r3 audit scope (`BUG-826` Verified):** 3 role scoped (`SALES_MANAGER` TEAM, `BRANCH_MANAGER`/`AR_ACCOUNTANT` BRANCH) × 11 check lọc scope + ngoài scope 404 `CRM_ENTITY_NOT_FOUND`/0 dòng; 5 role ALL × 7 check giữ hành vi cũ; `SALES_REP` 403 ×6; token export issuer-only + Redis actor-scoped TTL 900s; UI F8 salesrep/CS + r3 `BRANCH_MANAGER`/`AUDITOR` audit drawer + export | **Pass** | `results-api.json` `scope.*` 15/15 + `audit.*` (r3); `f24`, `f24b`; `r3-01`–`r3-05`; log `02-crm-suite`, `10-unified-schema-rls` |
 | AC-02 | Ranh giới & Entity Registry | `ModuleBoundaryArchitectureTest` 6/6, `ModuleRegistryTest` 6/6, `ModuleFoundationIntegrationTest` 4/4, manifest 11 module | **Pass** | Log `08-boundary-registry`, `09-foundation`; static `served.module.crm.main.js` |
 | AC-03 | Lead & Duplicate Guard | `CrmLeadApiIntegrationTest` 8/8; F-01 leads (58 dòng), filter referrer, context menu 9 mục | **Pass** | Log `02-crm-suite`; `f01`, `f02`, `f03` |
 | AC-04 | Convert Lead 3-trong-1 | `CrmLeadApiIntegrationTest` (convert 3-trong-1), seed `convertedLead2`, F-01 Customer 360 | **Pass** | Log `02-crm-suite`; `f05` |
 | AC-05 | Customer 360 & Contacts | `CrmAccountApiIntegrationTest` 7/7; F-01 nested route + tab URL `/orders`, `/debt`, 4 KPI, 5 rổ tuổi nợ dịch đúng + 5 ID duy nhất | **Pass** | Log `02-crm-suite`; `f05`, `f06`; `F1.customer360.ar-buckets` |
 | AC-06 | Pipeline Kanban & Guardrails | `CrmOpportunityApiIntegrationTest` 2/2; F-02 Kanban `?view=kanban`, stage filter `?stage=…&view=table` | **Pass** | Log `02-crm-suite`; `f07`–`f10` |
 | AC-07 | Bảng giá & Báo giá Versioning | `CrmQuotationApiIntegrationTest` 3/3; F-03 quotations (15 dòng), drawer q2, banner immutable `border-accent/40` | **Pass** | Log `02-crm-suite`; `f11`, `f12`, `f12b` |
-| AC-08 | Duyệt Chiết khấu `workflow` | `CrmQuotationApiIntegrationTest` 3/3, `CrmRolePermissionIntegrationTest` 5/5; SoD API: maker 403 `SOD_VIOLATION`, salesmgr 200 `APPROVED`; owner≠creator 403, approver khác 200 | **Pass** | Log `02-crm-suite`; API `sod.*` 18/18; `f12` |
+| AC-08 | Duyệt Chiết khấu `workflow` | `CrmQuotationApiIntegrationTest` 3/3, `CrmRolePermissionIntegrationTest` 5/5; SoD API: maker 403 `SOD_VIOLATION`, salesmgr 200 `APPROVED`; owner≠creator 403, approver khác 200; **r3:** `DISCOUNT_APPROVAL` gán `SALES_MANAGER` (role holder), maker 403 `SOD_VIOLATION`, salesmgr 200 `APPROVED` qua CRM approval-action; UI drawer duyệt được desktop + mobile `390×844` (overflow 0, 1 `<h1>`, touch 92/0 bad) | **Pass** | Log `02-crm-suite`; API `sod.*` 18/18 + `wf.discount.*`; `f12`; `r3-12`–`r3-15` |
 | AC-09 | Sales Order & Kho (`inventory`) | `CrmSalesOrderApiIntegrationTest` 3/3, `InventoryInProcessApiIntegrationTest` 5/5; SO1 DELIVERED, reserve/delivery, 422 `CRM_ORDER_INSUFFICIENT_STOCK`; merge SO DELIVERED qua kho `WH-QA-HCM` | **Pass** (ghi chú **BUG-815** Medium Open — Deferred theo PM decision; workaround `bin_mode=NONE`) | Log `02-crm-suite`, `03-inventory-inprocess`; `f13`, `f14`; API `sod.merge.*` |
-| AC-10 | Hạn mức Công nợ & Concurrency | `CrmCreditConcurrencyIntegrationTest` 1/1; credit 422 `CRM_CREDIT_LIMIT_EXCEEDED` | **Pass** | Log `02-crm-suite`; seed `ordersExtra.credit*` |
+| AC-10 | Hạn mức Công nợ & Concurrency | `CrmCreditConcurrencyIntegrationTest` 1/1; credit 422 `CRM_CREDIT_LIMIT_EXCEEDED`; **r3:** đơn vượt hạn mức `SO-00019` và yêu cầu tăng hạn mức tạo `PENDING_APPROVAL` + gán CFO, nhưng không có đường duyệt HTTP/UI cho role holder (Finding A — ghi tại AC-21; concurrency vẫn 1/1 Pass) | **Pass** (concurrency; ghi chú Finding A/AC-21) | Log `02-crm-suite`; seed `ordersExtra.credit*`; `r3-20`; `results-api.json` `fixture.credit-*` |
 | AC-11 | Hủy Đơn Nhả Giữ Hàng | `CrmSalesOrderApiIntegrationTest` 3/3; cancel `CANCELLED`, backorder không giữ ảo | **Pass** | Log `02-crm-suite`; F-03 backorder row `SO-00004` |
-| AC-12 | Hợp đồng & Milestones | `CrmContractArApiIntegrationTest` 2/2, `CrmNotificationEventHandlerIntegrationTest` 5/5; F-04 2 milestone/1 order | **Pass** | Log `02-crm-suite`, `07-notification-contracts`; `f15` |
+| AC-12 | Hợp đồng & Milestones | `CrmContractArApiIntegrationTest` 2/2, `CrmNotificationEventHandlerIntegrationTest` 5/5; F-04 2 milestone/1 order; **r3:** `CONTRACT_APPROVAL` gán `CFO` (admin2 403 `WORKFLOW_TASK_NOT_ASSIGNEE`), CFO duyệt 200 `ACTIVE` qua CRM approval-action; UI drawer Hợp đồng báo chưa có công việc phê duyệt (Finding B) | **Pass** (ghi chú Finding B — UI duyệt Hợp đồng) | Log `02-crm-suite`, `07-notification-contracts`; `f15`; `r3-06`–`r3-08` |
 | AC-13 | Phiếu Thu, AR Ledger & Tuổi nợ | `CrmContractArApiIntegrationTest` 2/2, `CrmAppendOnlyIntegrationTest` 3/3; F-04 aging 5 rổ, outstanding 2.500.000 | **Pass** | Log `02-crm-suite`; `f16` |
-| AC-14 | Đổi / Trả Hàng (`RMA`) Khép Kín | `CrmRmaApiIntegrationTest` 2/2, `CrmOutboxIdempotencyIntegrationTest` 4/4; RMA1 PENDING_APPROVAL, `RETURN_IN` | **Pass** | Log `02-crm-suite`; `f17`, `f18` |
+| AC-14 | Đổi / Trả Hàng (`RMA`) Khép Kín | `CrmRmaApiIntegrationTest` 2/2, `CrmOutboxIdempotencyIntegrationTest` 4/4; RMA1 PENDING_APPROVAL, `RETURN_IN`; **r3:** `RMA_APPROVAL` gán `BRANCH_MANAGER` (owner không manager vẫn gán), branchmgr duyệt 200 `APPROVED_WAIT_INVENTORY` qua CRM approval-action; UI drawer RMA báo chưa có công việc phê duyệt (Finding B) | **Pass** (ghi chú Finding B — UI duyệt RMA) | Log `02-crm-suite`; `f17`, `f18`; `r3-09`–`r3-11` |
 | AC-15 | Ticket `SLA` & Tạm Dừng | `CrmTicketApiIntegrationTest` 2/2; F-06 SLA summary + CSAT section | **Pass** | Log `02-crm-suite`; `f19`, `f20`, `f20b` |
 | AC-16 | Báo cáo & Thống kê | `CrmReportApiIntegrationTest` 1/1; F-10 reports 6 metric node | **Pass** | Log `02-crm-suite`; `f29` |
 | AC-17 | API Contract & Code Quality | `CrmApiContractIntegrationTest` 6/6; API contract checks 5/5 (envelope, error 404 + errors/timestamp, page-size 400, enum 400, no-auth 401) | **Pass** | Log `02-crm-suite`; API `contract.*` |
 | AC-18 | Data View, Sticky Table & Context Menu | F-10 default 100/20-50-100-200, sticky header, ẩn/hiện cột + reset, sort/size URL, context menu 9 item; viewport matrix **169/169**: `390×844` `?filters=1` toolbar 169px tự cuộn, vùng cuộn **206px**, cuộn tới dòng cuối OK, footer **725–835 ≤ 844**, touch 172/0 bad; `840×700` toggle hiển thị, toolbar thu gọn, vùng cuộn **467px** mặc định / **406px** filters-open, footer 645–687; `911×433` 200/139, `840×560` 327/266, `1366×768` 304, `1440×1000` 536; mọi viewport footer trong viewport, chỉ content cuộn, overflow 0 | **Pass** | `vp.390x844.filters-open.*`, `vp.840x700.*`, `probe-840x700-leads.png`, `probe-390x844-filters-open.png`, `vp-390x844-filters-open.png`, `vp-840x700-leads-filters-open.png`, `f02`, `f30`, `f31`; **`BUG-823`, `BUG-822` Verified** |
 | AC-19 | Anti-Modal, Route-State, i18n & Zero-Emoji | Nested route/drawer URL/F5/Back/Forward đạt; 0 emoji; 0 `.spec.ts`; shared component; scan 22 màn 0 raw key; host + crm i18n parity (5028/5028, 6614/6614) | **Pass** | `results-id-scan.json`; `results-browser-routes.json`; `F10.last-screen.rawkeys` |
 | AC-20 | Kiểm thử Thực dụng & Dual-Mode QA | Backend 143/143 Pass trên PG/Redis thật; 6 viewport chạy (0 `console.error`, overflow 0, touch ≥40, 83 ảnh mới unique, 1 TR, served==local, cache fresh/warm/persistent/old, regression bug Verified) | **Pass** | `results-*`; `static-check-results-v2.json`; §6 |
-| AC-21 | Phê duyệt `SoD` & Lưu vết 4 Tầng | `CrmAuditApiIntegrationTest` 3/3, `CrmRolePermissionIntegrationTest` 5/5, `CrmSodGuardIntegrationTest` 5/5; SoD 403 `SOD_VIOLATION` (quotation/contract/merge/reassign), approver khác 200; audit drawer diff + lineage | **Pass** | Log `02-crm-suite`; API `sod.*` 18/18; `f21`, `f22` |
+| AC-21 | Phê duyệt `SoD` & Lưu vết 4 Tầng | `CrmAuditApiIntegrationTest` 5/5, `CrmRolePermissionIntegrationTest` 5/5, `CrmSodGuardIntegrationTest` 5/5; SoD 403 `SOD_VIOLATION` (quotation/contract/merge/reassign); audit scope 4 tầng + audit drawer diff + lineage Pass (`BUG-826` Verified); **r3 role-based DOA (`BUG-827` Open):** 8/8 workflow gán đúng role holder, fallback `TENANT_ADMIN`+`TENANT_OWNER` đúng, 4/8 workflow duyệt được (`DISCOUNT_APPROVAL` salesmgr, `CONTRACT_APPROVAL`/`PAYMENT_REVERSAL` cfo, `RMA_APPROVAL` branchmgr); **3/8 workflow `CREDIT_OVERRIDE`/`CREDIT_LIMIT_CHANGE`/`CUSTOMER_MERGE` không actor nào duyệt được qua HTTP/UI (Finding A — đề xuất High)**; UI duyệt Hợp đồng/RMA không khả dụng (Finding B) | **Fail** | Log `02-crm-suite`; API `sod.*` 18/18 + `audit.*` r3 Pass + 3 Fail `wf.*-approves-http`; browser 2 Fail `R2.*.ui-approval-available`; `r3-06`–`r3-14`, `r3-20` |
 | AC-22 | Tích hợp Dynamic Form Builder | `CrmFormIntegrationTest` 2/2, `FormDefinitionQueryContractsIntegrationTest` 5/5; schema TENANT/BRANCH + system locked + snapshot; UI 7 drawer form động, schema `CRM_*` 200, 0 console.error | **Pass** | API `form.*`; `F1..F6.drawer-form-schema`; `F10.form-schema.all-200-CRM`; `f12b` |
 | AC-23 | Kết xuất Báo giá, Hợp đồng, `VietQR` & Email | PDF 4 loại 200 + watermark + glyph dấu 11/11 + DejaVuSans Type0; signed URL 200; lỗi 401/403/404; 410 expired Pass; email drawer 200 + history + email row 22; gửi email mới qua drawer ghi outbox `doctpl.email.sent` `source_module='document-template'` → `crm_processed_events` + `crm_email_logs` + activity `EMAIL`/`EMAIL_SENT` trong API + Customer 360 Activity Timeline, replay idempotent; `doctpl.output.issued` render mới ghi document link + processed event; drawer không tự chọn/không hiển thị UUID, default/`templateId`/mã `QA_BAO_GIA` đều 200, 0 `console.error` | **Pass** | API `document.*` 25/25, `signed.*` 6/6, `email.*` 7/7, `render.*` 2/2; probe-824 15/15, probe-825 10/10; `f28`, `f33`–`f35`, `bug824-r2-*`, `bug825-r2-*`, `pdf-*-page1.png`; **`BUG-824`, `BUG-825` Verified**; ghi chú DOCX/HTML/VietQR visual — §8 |
 | AC-24 | Module #11 in-process & Lifecycle | `ModuleRegistryTest` 6/6 (11 module, 183 permission/63 `crm:*`), boundary 6/6, foundation 4/4; toggle off → 403 `MODULE_DISABLED_FOR_TENANT` (leads/overview), manifest/menu ẩn, UI báo module tắt; bật lại dữ liệu còn (API total 58; UI rows 58) | **Pass** | API `module.*` 9/9; `module-toggle-ui.mjs` 8/8; log `08`, `09`; `module-toggle-*.png` |
@@ -136,24 +140,26 @@
 | AC-30 | Screen Header, Info Copy, Filter/Toolbar & Form/Drawer | 1 `<h1>`/màn (0 màn lỗi/22 màn scan), control desktop 32/40, drawer footer không che field cuối, validation 1 nơi, 0 raw key/emoji/console.error | **Pass** | `results-id-scan.json`; `results-browser-viewports.json`; `f05`, `vp-*` |
 | AC-31 | URL-Driven State & Route Alias | 4 root/alias hydrate `/settings/apps/crm/home` replace, **overview=1**, push=0, không loop; `/apps/crm/settings` → `/settings/apps/crm/settings` replace=1; F5/Back/Forward đạt; deep link thắng bộ nhớ | **Pass** | `results-browser-routes.json` `route.*`; §4.12 |
 | AC-32 | Stable Element ID | 22 màn/**9076 ID** (7646 `crm-*`), 0 ID trùng, 0 raw key, 5 bucket ID duy nhất; quan sát snake_case cột/UUID cell (§8) | **Pass** | `results-id-scan.json`; `F1.customer360.ar-buckets` |
-| AC-33 | Static Cache, Build-Token & Served==Local | 58/58: served==image dist md5 `index.html` `da61048471c7987d2db93934045b845e` + 11/11 `main.js` + 11 styles + crm i18n; token `c7c511cb9cb9192e`; 1 `Cache-Control`; no-cache/immutable; 404 module không SPA; fresh + warm + persistent + old-cache | **Pass** | `static-check-results-v2.json`; `cache-fresh-home.png`, `cache-warm-activities.png`, `cache-persistent-contacts.png`; §6.3 |
+| AC-33 | Static Cache, Build-Token & Served==Local | **r3:** `static-check-v3.mjs` 58/58 Pass — served==image dist md5 `index.html` `da61048471c7987d2db93934045b845e` + 11/11 `main.js` + 11 styles + crm i18n; token `c7c511cb9cb9192e`; 1 `Cache-Control`; no-cache/immutable; 404 module không SPA; old-cache/revalidate Pass; fresh + warm + persistent đo ở 1.2 (bundle md5 giống hệt) | **Pass** | `static-check-results-v2.json` (r3); `cache-fresh-home.png`, `cache-warm-activities.png`, `cache-persistent-contacts.png` (1.2); §6.3 |
 | AC-34 | Referral — Lưu Người Giới Thiệu | API 14/14 (4 loại, inactive/not-found, missing name, invalid type, none shape, self-ref 422, out-of-scope 403, no commission endpoint/field, fallback `Đỗ Văn Sơn` inactive); audit diff referrer | **Pass** | API `referral.*`; `f03`, `f04`; log `02-crm-suite` |
 
 Chỉ ghi `Pass` khi có baseline, actual/expected và ảnh/log tương ứng. `Not Run`/`Blocked` không thay `Pass`.
 
 ## 3. Môi trường, baseline và dữ liệu
 
-- **Baseline:** nhánh `docs/sprint-14-crm-monolith-rework`, HEAD `9bf01cbb6ab0f1c474667f99cd3f981122a8c735`, working tree Phase 1/2A/2B/2C + QA lần 1 + `TASK-814` + `TASK-815` + `TASK-816` (chưa commit; không commit/push trong phiên QA; 121 file thay đổi/untracked theo `git status --short`).
-- **Image/container:** rebuild/redeploy từ working tree lúc 2026-12-23 02:57–02:58 +07: `openerp/openerp-backend:sme-local` `d5e1542ae1a9`, `openerp/openerp-web:sme-local` `8b7d34223576`; `docker compose up -d --no-deps backend web` giữ nguyên PostgreSQL/Redis/volume (`openerp-pgdata`, `openerp-storage`); 4 container `Up … (healthy)`; PostgreSQL/Redis uptime 30h (không reset).
-- **Schema/migration:** Flyway trên `openerp`: `12.14.0 crm module schema` success=`t`, `12.15.0 crm module seed` success=`t`; 41 bảng `crm_*`; tenant QA có 11 dòng `tenant_modules` ACTIVE. Không có migration mới ở lượt retest vòng 2.
-- **Hạ tầng thật:** PostgreSQL 16-alpine + Redis 7.2-alpine (16 DB index 0–15). Backend test dùng DB/Redis riêng của lượt retest vòng 2: `openerp_test_s14_qa3_crm` (CRM, Redis DB 3) + `openerp_test_s14_qa3_append`/`_qa3_backfill`/`_qa3_rls`; `openerp_test_s14_qa3_inv` (inventory, Redis DB 10); `openerp_test_s14_qa3_be` (foundation, Redis DB 4 — `/6` đang có 11 key của lượt trước nên chọn index trống khác); `openerp_test_s14_qa3_core` (Core event, Redis DB 5 — `/15` đang có 14 key nên chọn index trống khác); 4 harness hợp đồng `openerp_test_s14_807_doctpl/_form/_workflow/_notification` (hardcode trong test, recreate — deviation ghi §6.1); `UnifiedSchemaRlsTest` tự tạo/drop DB riêng. **Không đụng** `openerp_test_s13_r4`, `_804`, `_805_*`, `_808`, `_809`, `_812_*`, `_814_*`, `_815_*`, `_816_*`, `_qa_*`, `_qa2_*`: xác nhận `PG_VERSION` không đổi (không drop/migrate lại); mtime thư mục `base/<oid>` chỉ đổi đúng bằng mtime `pg_internal.init` relcache / autovacuum nội bộ PostgreSQL (`pg_shdepend` 20:52:10 UTC) — không có lệnh QA nào kết nối các DB này (`.tmp/qa-s14-r2/logs/pgversion-check.txt`). Không dùng H2/mock DB.
-- **Dữ liệu:** seed additive tenant `qa-s14-crm` (§0.3); retest vòng 2 chỉ bổ sung fixture additive (email/activity/outbox, SoD quotation/contract/merge, lead/ticket do probe); không sửa/xóa tenant khác.
-- **Công cụ:** Playwright chromium (headless) qua `e2e/node_modules/playwright`, script QA tạm `.tmp/qa-s14-r2/{api-retest,browser-flows,browser-viewports,browser-routes,static-check-v2,scan-ids,module-toggle-ui,smoke-old-modules,signed-expiry,probe-824,probe-825,probe-822,recapture-dups,recapture-mobile2,pdf_extract.py,pdf_to_png.py}`; selector theo `#id` (UI/UX Mục 8); PyMuPDF đọc text/font PDF; `node .agents/skills/sdlc-workflow/scripts/check-docs.mjs` kiểm tài liệu.
-- **Giới hạn môi trường:** (1) Redis 7 chỉ 16 DB (0–15) → dùng `/3` CRM, `/10` inventory, `/4` foundation, `/5` Core (đúng work order; `/6`/`/15` bận nên thay bằng index trống); (2) không có SMTP/Mailpit thật — dùng mail mock của backend (`OPENERP_MAIL_MOCK=true`), email log `SENT` được ghi; (3) `CrmTestEnv` (CRM) recreate `openerp_test_s14_qa3_crm` mỗi lần chạy; 4 contract harness recreate `_807_*` (hardcode, không có property override); (4) `-Duser.timezone=UTC` dùng cho CRM suite + Core event để tránh flake múi giờ của `CrmAuditApiIntegrationTest` (như 1.1); (5) 15 ảnh thuộc màn không đổi UI so với 1.1 được chụp lại từ build mới với trạng thái hover/focus trên control trung tính để bảo đảm cross-dir md5 overlap 0 (ghi §7).
+- **Baseline:** nhánh `develop`, HEAD `73cf7c4f0e7366d596a5e3383f64d5c10c59239c` (merge PR #185 — `TASK-817`: `BUG-826`/`BUG-827`; commit trước `36174b20`), working tree sạch trước khi chạy (chỉ thêm thư mục evidence r3 untracked; không commit/push trong phiên QA).
+- **Image/container:** rebuild/redeploy từ baseline `73cf7c4f` lúc 2026-12-23 10:35:42 +07 (backend) / 10:38:43 +07 (web): `openerp/openerp-backend:sme-local` `2cd240a16994f9bab970ae3cd58a1efd3d07f27ad6afcc6ab8781ca14e271783`, `openerp/openerp-web:sme-local` `89e4e732e2b67cff90fb4d97c2603a5cc3693600720b44997db6d090c290e64a`; `docker compose up -d --no-deps backend web` giữ nguyên PostgreSQL/Redis/volume (`openerp-pgdata`, `openerp-storage`); container start 10:39:46 / 10:40:08 +07, 4 container `Up … (healthy)`; PostgreSQL/Redis uptime 38h (không reset, không `down -v`).
+- **Schema/migration:** Flyway trên `openerp`: `12.14.0 crm module schema` success=`t`, `12.15.0 crm module seed` success=`t`; 41 bảng `crm_*`; tenant QA có 11 dòng `tenant_modules` ACTIVE; tenant `qa-s14-fb` thêm bởi fixture r3. Không có migration mới ở lượt retest vòng 3 (PR #185 chỉ sửa Java + test).
+- **Hạ tầng thật:** PostgreSQL 16-alpine + Redis 7.2-alpine (16 DB index 0–15). Backend test dùng DB/Redis riêng của lượt retest vòng 3: `openerp_test_s14_qa4_crm` (CRM, Redis DB 3) + `openerp_test_s14_qa4_append`/`_qa4_backfill`/`_qa4_rls`; `openerp_test_s14_qa4_inv` (inventory, Redis DB 8); `openerp_test_s14_qa4_be` (foundation, Redis DB 3 — chạy sau CRM); `openerp_test_s14_qa4_core` (Core event, Redis DB 8 — chạy sau inventory); 4 harness hợp đồng `openerp_test_s14_807_doctpl/_form/_workflow/_notification` (hardcode trong test, recreate — deviation ghi §6.1); `UnifiedSchemaRlsTest` tự tạo/drop DB riêng. **Không đụng** các DB protected (`openerp_test_s13_r4`, `_804`, `_805_*`, `_808`, `_809`, `_812_*`, `_814_*`, `_815_*`, `_816_*`, `_817_*`, `_qa_*`, `_qa2_*`, `_qa3_*`): đối chiếu snapshot `pg_stat_file('PG_VERSION').modification` trước/sau tại `.tmp/qa-s14-r3/logs/00-protected-dbs-before.txt`/`-after.txt` (không có thay đổi). Không dùng H2/mock DB.
+- **Dữ liệu:** seed additive tenant `qa-s14-crm` (§0.3); retest vòng 3 chỉ bổ sung fixture additive + tenant fallback `qa-s14-fb`; không sửa/xóa tenant khác, không reset volume.
+- **Công cụ:** Playwright chromium (headless) qua `e2e/node_modules/playwright`, script QA tạm `.tmp/qa-s14-r3/{api-r3.mjs,browser-r3.mjs,static-check-v3.mjs,backend-r3.sh,pwlib.mjs,lib.mjs}`; kết quả thô `.tmp/qa-s14-r3/results-api.json`, `results-browser-r3.json`, `static-check-results-v2.json`; log `.tmp/qa-s14-r3/logs/`; selector theo `#id` (UI/UX Mục 8); `node .agents/skills/sdlc-workflow/scripts/check-docs.mjs` kiểm tài liệu.
+- **Giới hạn môi trường:** (1) Redis 7 chỉ 16 DB (0–15) → dùng `/3` CRM + foundation (tuần tự), `/8` inventory + Core (tuần tự); 4 contract harness dùng `/9`, `/12`, `/11`, `/10` (hardcode); không flush DB nào; (2) không có SMTP/Mailpit thật — mail mock (`OPENERP_MAIL_MOCK=true`); (3) `CrmTestEnv` (CRM) recreate `openerp_test_s14_qa4_crm` mỗi lần chạy; 4 contract harness recreate `_807_*` (hardcode, không có property override); (4) `-Duser.timezone=UTC` dùng cho CRM suite + Core event để tránh flake múi giờ; (5) `listUsersByRole` được kiểm chứng trên backend thật + PostgreSQL (SQL đối chiếu trực tiếp) thay vì chỉ stub như Dev; (6) host dist token `87d8c2df8df42cf7` khác image/served `c7c511cb9cb9192e` (deviation giải trình như 1.0–1.2; `hostOnlySelectors=80`, `imageOnlySelectors=0`; bundle md5 served giống hệt 1.2).
 
 ## 4. Kiểm thử theo luồng sử dụng
 
-> Mọi flow chạy trên stack đã rebuild (image web `8b7d34223576`, backend `d5e1542ae1a9`, token `c7c511cb9cb9192e`) với tenant `qa-s14-crm`, user admin trừ khi ghi khác; viewport mặc định `1440×1000`; script `browser-flows.mjs` (F-01…F-10), `browser-viewports.mjs`, `browser-routes.mjs`, `api-retest.mjs`, `scan-ids.mjs`, `module-toggle-ui.mjs`, `smoke-old-modules.mjs`, `probe-824.mjs`, `probe-825.mjs`, `probe-822.mjs`, `recapture-dups.mjs`, `recapture-mobile2.mjs`; kết quả thô `.tmp/qa-s14-r2/results-*.json`. Số dòng danh sách tăng so với 1.1 do fixture additive (§0.3).
+> **Lịch sử 1.2:** các flow F-01…F-10, 4.11 viewport, 4.12 route/cache, 4.13 regression 10 module, 4.14 module toggle bên dưới được chạy trên baseline 1.2 (`9bf01cbb` + working tree, image `d5e1542ae1a9`/`8b7d34223576`, token `c7c511cb9cb9192e`) — giữ nguyên làm bằng chứng lịch sử; bundle web baseline 1.3 có md5 served giống hệt 1.2 (static 58/58). **Lượt retest vòng 3 (baseline `73cf7c4f`, image `2cd240a16994`/`89e4e732e2b6`) chạy 3 flow R-01…R-03 tại §4.15**, kèm regression smoke trong R-03; không chạy lại toàn bộ F-01…F-10, 4.11–4.14 (backend full suite ở §6.1 phủ hồi quy).
+>
+> Script 1.2: `browser-flows.mjs`, `browser-viewports.mjs`, `browser-routes.mjs`, `api-retest.mjs`, `scan-ids.mjs`, `module-toggle-ui.mjs`, `smoke-old-modules.mjs`, `probe-824.mjs`, `probe-825.mjs`, `probe-822.mjs`, `recapture-dups.mjs`, `recapture-mobile2.mjs` (`.tmp/qa-s14-r2/`).
 
 ### F-01 — Lead → Customer 360 → Referral (EC-13)
 
@@ -734,6 +740,164 @@ Chạy `smoke-old-modules.mjs` (sau rebuild, 1366×768): 13 màn (`/settings/app
 
 *Hình 80 — 4.14 — Bật lại CRM ACTIVE: menu CRM trở lại, danh sách Leads hiển thị dữ liệu cũ (58 dòng), 0 console.error.*
 
+### 4.15. QA Retest vòng 3 — IR-01 (`BUG-826`) & IR-02 (`BUG-827`) trên baseline `73cf7c4f`
+
+Chạy trên stack rebuild từ baseline `73cf7c4f` (image backend `2cd240a16994`, web `89e4e732e2b6`, token served `c7c511cb9cb9192e`), tenant `qa-s14-crm` + tenant fallback `qa-s14-fb`: `.tmp/qa-s14-r3/api-r3.mjs` (**143 check: 140 Pass / 3 Fail** — 3 Fail đều thuộc Finding A), `.tmp/qa-s14-r3/browser-r3.mjs` (**40 check: 38 Pass / 2 Fail** — 2 Fail thuộc Finding B; **0 `console.error`**; **20 ảnh**), `.tmp/qa-s14-r3/static-check-v3.mjs` (**58/58 Pass**, token `c7c511cb9cb9192e`, md5 bundle giống 1.2). Log `.tmp/qa-s14-r3/logs/{api-r3,browser-r3,static-check}.log`; kết quả thô `.tmp/qa-s14-r3/results-{api,browser-r3}.json`.
+
+#### R-01 — Audit data scope theo vai trò & token export (`BUG-826` / IR-01)
+
+| Thuộc tính | Giá trị |
+| :--- | :--- |
+| Actor / mục tiêu | `SALES_MANAGER` (TEAM), `BRANCH_MANAGER` (BRANCH), `AR_ACCOUNTANT` (BRANCH), `SALES_REP` (không quyền), `AUDITOR`/`CFO`/`CRM_ADMIN`/`TENANT_ADMIN` ×2 (ALL) / Chỉ thấy audit/lineage/bundle/export trong scope; ngoài scope 404 hoặc 0 dòng; token export chỉ issuer tải được |
+| Tiền điều kiện | Account HCM `ACC-S14-003`, lead HCM mới, hợp đồng HCM + hợp đồng HN chờ duyệt; SO1/ACC-S14-001 CN-HN có diff; 11 user QA; Redis thật |
+| AC liên quan | AC-01, AC-21, AC-16 |
+| Kết quả | **Pass** (`BUG-826` **Verified**; 0 `console.error`) |
+
+**Các bước**
+
+| # | Thao tác | Kỳ vọng | Thực tế | Kết quả |
+| :--- | :--- | :--- | :--- | :--- |
+| 1 | Đăng nhập 11 user + `GET /auth/me` | 11/11 200; 6 vai trò nghiệp vụ có `crm:audit:read=true`, `SALES_REP` false; `workflow:task:action` chỉ `admin`/`admin2` | 11/11 200; `auditRead=true` cho auditor/cfo/crmadmin/salesmgr/branchmgr/ar, `salesrep=false`; `workflowTaskAction` chỉ admin/admin2 | Pass |
+| 2 | `SALES_MANAGER`/`BRANCH_MANAGER`/`AR_ACCOUNTANT` gọi 6 endpoint audit (approvals, field-diffs, lineage, entities, export, download) | Chỉ dữ liệu trong scope; ngoài scope 404/0 dòng; export lọc theo scope | 3 role × 11 check: approvals 200 total 73 có HĐ HN, không HCM; diffs 200 total 545 có `ACC-S14-001`, không HCM; filter entity ngoài scope `total=0` (approvals/diffs/lead); lineage in-scope 200 nodes 2 edges 2; lineage ngoài scope 404 `CRM_ENTITY_NOT_FOUND`; bundle in-scope 200; bundle ACCOUNT/CONTRACT/LEAD ngoài scope 404 `CRM_ENTITY_NOT_FOUND`; bundle unknown 404 fail-closed; export toàn bộ 200 rowCount 626 không chứa HCM, có HN; export entity ngoài scope 200 chỉ header 0 dòng dữ liệu; download 200 | Pass |
+| 3 | `AUDITOR`/`CFO`/`CRM_ADMIN`/`admin`/`admin2` (ALL) gọi lại 6 endpoint | Giữ hành vi cũ: thấy cả HCM + HN | 5 role × 7 check: approvals 200 total 83 có HCM+HN; diffs 200 total 673 + lọc HCM account/lead + HN account; lineage/bundle ngoài scope 200; bundle unknown 200; export 200 rowCount 825 có HCM+HN | Pass |
+| 4 | `SALES_REP` gọi 6 endpoint audit | 403 `IAM_PERMISSION_DENIED_FUNCTIONAL` | 6/6 403 `IAM_PERMISSION_DENIED_FUNCTIONAL` | Pass |
+| 5 | Token export: `AUDITOR` export account HCM → tải bằng issuer / actor khác / không auth; kiểm header + Redis | Issuer 200 CSV `text/csv` `no-store`; actor khác 404 `CRM_EXPORT_NOT_FOUND`; no-auth 401; key Redis actor-scoped TTL ≤900s, key cũ `tenant:token` không tồn tại | Issuer 200 CSV 326 byte có `ACC-S14-003`; headers `cache-control=no-store`, `content-type=text/csv`; `admin2`/`salesmgr`/`cfo`/`crmadmin` 404 `CRM_EXPORT_NOT_FOUND`; no-auth 401 `UNAUTHORIZED`; key `crm:audit:export:<tenant>:<actor>:<token>` TTL 900s, `oldKeyExists=0` | Pass |
+| 6 | UI `BRANCH_MANAGER` mở `/settings/apps/crm/orders?drawer=audit&entity=SALES_ORDER&id=SO1&auditTab=diff` → lineage → export | Drawer audit URL-driven, diff/lineage trong scope, export CSV tải được, 1 `<h1>`, overflow 0, 0 raw key/emoji, 0 console.error | diffRows=6, h1=1, overflow=0, rawKey=[], emoji=[]; URL giữ `drawer=audit…&auditTab=diff`; lineage nodes=2 edges=2, URL `auditTab=lineage`; nút Xuất dữ liệu → tải `crm-audit-sales_order.csv`; 0 console.error | Pass |
+| 7 | UI `AUDITOR` mở audit account HCM (ALL) → export | Thấy diff HCM (ALL), export CSV, 0 console.error | diffRows=1 entityType "Khách hàng"; export tải `crm-audit-account.csv`; 0 console.error | Pass |
+
+- **Bổ sung `TENANT_OWNER` (ALL):** `extra-owner-audit.mjs` 9/9 Pass trên tenant `qa-s14-fb` — approvals 200 total 5, field-diffs 200 total 13, lineage 200 nodes 1, bundle 200, export+download 200 rowCount 1; cross-tenant id trả 200 rỗng 0 dữ liệu (§6.2).
+
+**Bằng chứng**
+
+![Hình 81 — R-01 — BRANCH_MANAGER audit drawer tab Thay đổi trong scope (SO-00001)](evidence/qa-2026-12-23-r3/r3-01-branchmgr-audit-diff-in-scope.png)
+
+*Hình 81 — R-01 — `BRANCH_MANAGER` mở drawer Kiểm toán & Truy vết cho `SO-00001` (CN-HN, trong scope): 6 dòng diff, 1 `<h1>`, overflow 0, 0 raw key/emoji.*
+
+![Hình 82 — R-01 — BRANCH_MANAGER audit tab Truy vết (lineage) đồng bộ URL auditTab=lineage](evidence/qa-2026-12-23-r3/r3-02-branchmgr-audit-lineage.png)
+
+*Hình 82 — R-01 — Tab Truy vết: 2 node/2 cạnh, URL `…&auditTab=lineage`.*
+
+![Hình 83 — R-01 — BRANCH_MANAGER xuất dữ liệu audit CSV thành công](evidence/qa-2026-12-23-r3/r3-03-branchmgr-audit-export-ready.png)
+
+*Hình 83 — R-01 — Panel xuất dữ liệu sẵn sàng; bấm tải xuống tạo file `crm-audit-sales_order.csv`.*
+
+![Hình 84 — R-01 — AUDITOR (ALL) xem audit account HCM ngoài scope chi nhánh](evidence/qa-2026-12-23-r3/r3-04-auditor-audit-hcm-all.png)
+
+*Hình 84 — R-01 — `AUDITOR` (ALL) thấy diff account HCM `ACC-S14-003` (giữ hành vi cũ).*
+
+![Hình 85 — R-01 — AUDITOR xuất dữ liệu audit account HCM](evidence/qa-2026-12-23-r3/r3-05-auditor-audit-export-hcm.png)
+
+*Hình 85 — R-01 — `AUDITOR` xuất CSV audit account HCM thành công (`crm-audit-account.csv`).*
+
+#### R-02 — Gán & duyệt workflow theo role nghiệp vụ (`BUG-827` / IR-02) + Finding A/B/C
+
+| Thuộc tính | Giá trị |
+| :--- | :--- |
+| Actor / mục tiêu | `SALES_MANAGER`, `CFO`, `BRANCH_MANAGER`, `CRM_ADMIN`, `AR_ACCOUNTANT`, `TENANT_ADMIN`/`TENANT_OWNER` (fallback) / Task duyệt gán đúng role holder, role holder duyệt được end-to-end, fallback đúng khi không có role holder |
+| Tiền điều kiện | 8 workflow CRM (`DISCOUNT_APPROVAL`, `CONTRACT_APPROVAL`, `RMA_APPROVAL`, `PAYMENT_REVERSAL`, `CREDIT_OVERRIDE`, `CREDIT_LIMIT_CHANGE`, `CUSTOMER_MERGE`, `OWNER_REASSIGN`); fixture additive r3; tenant fallback `qa-s14-fb` |
+| AC liên quan | AC-08, AC-10, AC-12, AC-14, AC-21, AC-26 |
+| Kết quả | **Fail** (`BUG-827` **Open** — đạt gán role holder + 4/8 workflow duyệt được; 3/8 workflow không có đường duyệt HTTP/UI → **Finding A**; UI duyệt Hợp đồng/RMA không khả dụng → **Finding B**; 0 `console.error`) |
+
+**Các bước**
+
+| # | Thao tác | Kỳ vọng | Thực tế | Kết quả |
+| :--- | :--- | :--- | :--- | :--- |
+| 1 | Đối chiếu `IamDirectoryPortImpl.listUsersByRole` trên backend thật + SQL trực tiếp `user_roles`/`roles`/`users` | 5 role trả đúng user active trong tenant | SQL khớp API: `SALES_MANAGER`→uid `…0004`, `CFO`→`…0007`, `BRANCH_MANAGER`→`…0005`, `CRM_ADMIN`→`…0010`, `AR_ACCOUNTANT`→`…0006` | Pass |
+| 2 | Tạo task cho 8 workflow, đọc `assignees` | Gán role holder; không còn `admin`/`admin2`; owner không manager vẫn gán role holder | 8/8 assignee đúng role holder (`DISCOUNT`→salesmgr, `CONTRACT`/`PAYMENT_REVERSAL`/`CREDIT_OVERRIDE`/`CREDIT_LIMIT_CHANGE`→cfo, `RMA`→branchmgr, `CUSTOMER_MERGE`→crmadmin, `OWNER_REASSIGN`→salesmgr), không chứa admin/admin2; `empSalesRep.manager_employee_id=NULL` vẫn gán branchmgr | Pass |
+| 3 | Tenant fallback `qa-s14-fb` (không có role holder active): tạo/submit hợp đồng → đọc assignees → `TENANT_OWNER` duyệt qua workflow API | Assignees gồm `TENANT_ADMIN` + `TENANT_OWNER`; loại CFO inactive + CFO tenant QA; owner duyệt 200 → hợp đồng ACTIVE | Assignees `["…fb-admin","…fb-owner"]`; không chứa `qa-s14-fb-cfo-inactive` hay CFO tenant QA; `fb-owner` 200 `WORKFLOW_TASK_ACTION_SUCCESS`; hợp đồng `ACTIVE` | Pass |
+| 4 | `DISCOUNT_APPROVAL`: maker tự duyệt → salesmgr duyệt qua CRM approval-action; UI desktop + mobile | Maker 403 `SOD_VIOLATION`; salesmgr 200 `APPROVED`; UI drawer pending → nút Duyệt/Từ chối hoạt động → ĐÃ DUYỆT; mobile overflow 0, 1 `<h1>`, touch ≥40, 0 console.error | maker 403 `SOD_VIOLATION`; salesmgr 200 `CRM_QUOTATION_APPROVAL_ACTION_SUCCESS` `APPROVED`; UI `QUO-00022` pending → duyệt → `ĐÃ DUYỆT`, nút duyệt biến mất; mobile `390×844` overflow 0, h1=1, touch 92/0 bad; 0 console.error | Pass |
+| 5 | `CONTRACT_APPROVAL`: `admin2` thử duyệt → `CFO` duyệt qua CRM approval-action; UI drawer trước/sau duyệt | `admin2` 403 `WORKFLOW_TASK_NOT_ASSIGNEE` (fallback chỉ khi không có role holder); CFO 200 `ACTIVE`; UI có nút duyệt; sau duyệt hiển thị ĐANG HIỆU LỰC | `admin2` 403 `WORKFLOW_TASK_NOT_ASSIGNEE`; CFO 200 `CRM_CONTRACT_APPROVAL_ACTION_SUCCESS` `ACTIVE`; UI drawer pending hiển thị panel "PHÊ DUYỆT HỢP ĐỒNG / Chưa có công việc phê duyệt đang chờ cho hợp đồng này." (`unavailable=1`, `submitBtn=0`) → **Finding B Fail**; sau API duyệt UI `ĐANG HIỆU LỰC`, nút duyệt biến mất; 0 console.error | **Fail** (Finding B) |
+| 6 | `RMA_APPROVAL`: `BRANCH_MANAGER` duyệt qua CRM approval-action; UI drawer trước/sau duyệt | Branchmgr 200 `APPROVED_WAIT_INVENTORY`; UI có nút duyệt; sau duyệt CHỜ NHẬP KHO | Branchmgr 200 `CRM_RMA_APPROVAL_ACTION_SUCCESS` `APPROVED_WAIT_INVENTORY`; UI drawer `RMA-00009` pending hiển thị "Chưa có công việc phê duyệt đang chờ cho phiếu trả hàng này." (`unavailable=1`, `submitBtn=0`) → **Finding B Fail**; sau API duyệt UI `CHỜ NHẬP KHO`; 0 console.error | **Fail** (Finding B) |
+| 7 | `PAYMENT_REVERSAL`: `CFO` duyệt qua CRM reversal-action | CFO 200 `REVERSED` | CFO 200 `CRM_PAYMENT_RECEIPT_REVERSAL_ACTION_SUCCESS` `REVERSED` | Pass |
+| 8 | `CREDIT_OVERRIDE`: đơn vượt hạn mức `SO-00019` PENDING_APPROVAL; `CFO` / `admin2` / `admin` thử duyệt qua workflow API; UI drawer đơn tab Phê duyệt | CFO (role holder) duyệt được 200; UI có nút duyệt | CFO 403 `IAM_PERMISSION_DENIED_FUNCTIONAL` (thiếu `workflow:task:action`); `admin2`/`admin` 403 `WORKFLOW_TASK_NOT_ASSIGNEE`; CRM không có endpoint approval-action cho credit override; UI tab Phê duyệt chỉ có bước "GỬI DUYỆT", `approveButtons=0` → task kẹt | **Fail** (Finding A) |
+| 9 | `CREDIT_LIMIT_CHANGE`: yêu cầu tăng hạn mức PENDING_APPROVAL; `CFO` / `admin2` thử duyệt workflow API | CFO duyệt được 200 | CFO 403 `IAM_PERMISSION_DENIED_FUNCTIONAL`; `admin2` 403 `WORKFLOW_TASK_NOT_ASSIGNEE`; không có endpoint approval-action → task kẹt | **Fail** (Finding A) |
+| 10 | `CUSTOMER_MERGE`: merge account nguồn có receivable mở → PENDING_APPROVAL; `CRM_ADMIN` / `admin2` thử duyệt workflow API | CRM_ADMIN duyệt được 200 | `crmadmin` 403 `IAM_PERMISSION_DENIED_FUNCTIONAL`; `admin2` 403 `WORKFLOW_TASK_NOT_ASSIGNEE`; không có endpoint approval-action → task kẹt | **Fail** (Finding A) |
+| 11 | `OWNER_REASSIGN`: gọi `POST /accounts/{id}/reassign` | Quan sát đường kích hoạt HTTP | Reassign trực tiếp 200 `CRM_ACCOUNT_REASSIGNED`; không có trigger HTTP mở workflow `OWNER_REASSIGN` (chỉ có trong integration test) — **quan sát C** | Pass (quan sát) |
+
+**Bằng chứng**
+
+![Hình 86 — R-02 — CFO mở drawer Hợp đồng chờ duyệt](evidence/qa-2026-12-23-r3/r3-06-cfo-contract-pending.png)
+
+*Hình 86 — R-02 — `CFO` mở drawer hợp đồng `CTR-00019` trạng thái CHỜ DUYỆT.*
+
+![Hình 87 — R-02 — Drawer Hợp đồng báo chưa có công việc phê duyệt (Finding B)](evidence/qa-2026-12-23-r3/r3-07-cfo-contract-ui-approval-unavailable.png)
+
+*Hình 87 — R-02 — Tab Phê duyệt của drawer Hợp đồng: "Chưa có công việc phê duyệt đang chờ cho hợp đồng này." — không có nút Duyệt/Từ chối (Finding B).*
+
+![Hình 88 — R-02 — Hợp đồng ACTIVE sau khi CFO duyệt qua API](evidence/qa-2026-12-23-r3/r3-08-cfo-contract-approved-api.png)
+
+*Hình 88 — R-02 — Sau khi `CFO` duyệt qua CRM approval-action (200), drawer hiển thị ĐANG HIỆU LỰC, nút duyệt biến mất.*
+
+![Hình 89 — R-02 — BRANCH_MANAGER mở drawer RMA-00009 chờ duyệt](evidence/qa-2026-12-23-r3/r3-09-branchmgr-rma-pending.png)
+
+*Hình 89 — R-02 — `BRANCH_MANAGER` mở drawer `RMA-00009` trạng thái CHỜ DUYỆT.*
+
+![Hình 90 — R-02 — Drawer RMA báo chưa có công việc phê duyệt (Finding B)](evidence/qa-2026-12-23-r3/r3-10-branchmgr-rma-ui-approval-unavailable.png)
+
+*Hình 90 — R-02 — Tab Phê duyệt của drawer RMA: "Chưa có công việc phê duyệt đang chờ cho phiếu trả hàng này." — không có nút Duyệt/Từ chối (Finding B).*
+
+![Hình 91 — R-02 — RMA chuyển CHỜ NHẬP KHO sau khi BRANCH_MANAGER duyệt qua API](evidence/qa-2026-12-23-r3/r3-11-branchmgr-rma-approved-api.png)
+
+*Hình 91 — R-02 — Sau khi `BRANCH_MANAGER` duyệt qua CRM approval-action (200), drawer hiển thị CHỜ NHẬP KHO.*
+
+![Hình 92 — R-02 — SALES_MANAGER mở drawer báo giá chờ duyệt QUO-00022](evidence/qa-2026-12-23-r3/r3-12-salesmgr-quotation-pending.png)
+
+*Hình 92 — R-02 — `SALES_MANAGER` mở drawer báo giá `QUO-00022` CHỜ DUYỆT: tab Duyệt có nút Duyệt/Từ chối.*
+
+![Hình 93 — R-02 — SALES_MANAGER duyệt báo giá thành công trên UI (ĐÃ DUYỆT)](evidence/qa-2026-12-23-r3/r3-13-salesmgr-quotation-approved.png)
+
+*Hình 93 — R-02 — Sau khi `SALES_MANAGER` duyệt trên drawer: trạng thái ĐÃ DUYỆT, nút duyệt biến mất.*
+
+![Hình 94 — R-02 — Mobile 390×844: SALES_MANAGER mở báo giá chờ duyệt](evidence/qa-2026-12-23-r3/r3-14-mobile-salesmgr-quotation-pending.png)
+
+*Hình 94 — R-02 — Mobile `390×844`: drawer báo giá chờ duyệt có nút Duyệt/Từ chối, overflow 0, 1 `<h1>`, touch 92/0 bad.*
+
+![Hình 95 — R-02 — Mobile 390×844: báo giá ĐÃ DUYỆT sau thao tác duyệt](evidence/qa-2026-12-23-r3/r3-15-mobile-salesmgr-quotation-approved.png)
+
+*Hình 95 — R-02 — Mobile `390×844`: sau khi duyệt, báo giá hiển thị ĐÃ DUYỆT, 0 console.error.*
+
+![Hình 96 — R-02 — Đơn SO-00019 chờ duyệt credit override: tab Phê duyệt không có nút duyệt (Finding A)](evidence/qa-2026-12-23-r3/r3-20-order-credit-override-pending-no-approval.png)
+
+*Hình 96 — R-02 — `TENANT_ADMIN` mở `SO-00019` CHỜ DUYỆT (credit override): tab Phê duyệt chỉ có bước GỬI DUYỆT, không có nút duyệt (`approveButtons=0`) — Finding A.*
+
+#### R-03 — Regression smoke sau fix IR-01/IR-02
+
+| Thuộc tính | Giá trị |
+| :--- | :--- |
+| Actor / mục tiêu | `TENANT_ADMIN`, `AUDITOR`, mobile `390×844` / Xác nhận luồng chính CRM không hồi quy sau PR #185 |
+| Tiền điều kiện | Baseline `73cf7c4f`, tenant `qa-s14-crm`, fixture additive r3 |
+| AC liên quan | AC-03, AC-05, AC-19, AC-20, AC-30, AC-33 |
+| Kết quả | **Pass** (0 `console.error`) |
+
+**Các bước**
+
+| # | Thao tác | Kỳ vọng | Thực tế | Kết quả |
+| :--- | :--- | :--- | :--- | :--- |
+| 1 | Đăng nhập 11 user + permission matrix; API regression (`settings` restore, main CRM API, audit ALL cũ, salesmgr duyệt quotation cũ) | 11/11 200; 4/4 regression check Pass | 11/11 200; `regression.settings.restored`, `regression.main-crm-api`, `regression.audit-all-old`, `regression.salesmgr-old-approval` Pass | Pass |
+| 2 | Admin mở `/settings/apps/crm/leads` | 63 dòng (additive), 1 `<h1>`, footer trong viewport, overflow 0, 0 raw key/emoji, nút tạo hiển thị | rows=63, h1=1, footerVisible=true, overflow=0, rawKey=[], emoji=[], createBtn=1 | Pass |
+| 3 | Admin mở Customer 360 `ACC-S14-001` | 4 KPI, 5 rổ tuổi nợ | kpi=4, buckets=[true,true,true,true,true] | Pass |
+| 4 | `AUDITOR` mở `/leads` | Đọc được danh sách, không nút tạo | rows=63, createBtn=0 | Pass |
+| 5 | Mobile `390×844` mở `/leads` | 63 dòng, 1 `<h1>`, footer visible, overflow 0, touch ≥40 | rows=63, h1=1, footerVisible=true, overflow=0, touch=182/0 bad | Pass |
+| 6 | Static cache/served==local (`static-check-v3.mjs`) | 58/58 Pass, token `c7c511cb9cb9192e`, served==image dist | 58/58 Pass; index md5 `da61048471c7987d2db93934045b845e`; 11/11 `main.js` + styles + crm i18n khớp artifact; token `c7c511cb9cb9192e`; `hostOnlySelectors=80`, `imageOnlySelectors=0` | Pass |
+
+**Bằng chứng**
+
+![Hình 97 — R-03 — Admin Leads 63 dòng sau rebuild baseline 73cf7c4f](evidence/qa-2026-12-23-r3/r3-16-admin-leads-regression.png)
+
+*Hình 97 — R-03 — Admin `/settings/apps/crm/leads`: 63 dòng (additive), 1 `<h1>`, footer trong viewport, 0 raw key/emoji.*
+
+![Hình 98 — R-03 — Customer 360 ACC-S14-001: 4 KPI, 5 rổ tuổi nợ](evidence/qa-2026-12-23-r3/r3-17-admin-customer360-regression.png)
+
+*Hình 98 — R-03 — Customer 360 `ACC-S14-001`: 4 KPI, 5 rổ tuổi nợ hiển thị đúng.*
+
+![Hình 99 — R-03 — AUDITOR chỉ đọc danh sách Leads, không nút tạo](evidence/qa-2026-12-23-r3/r3-18-auditor-leads-readonly.png)
+
+*Hình 99 — R-03 — `AUDITOR` mở `/leads`: 63 dòng, không nút tạo.*
+
+![Hình 100 — R-03 — Mobile 390×844 Leads: footer hiển thị, overflow 0, touch 182/0 bad](evidence/qa-2026-12-23-r3/r3-19-mobile-leads-regression.png)
+
+*Hình 100 — R-03 — Mobile `390×844` `/leads`: 63 dòng, 1 `<h1>`, footer trong viewport, overflow 0, touch 182 control/0 bad.*
+
 ## 5. Defect phát hiện
 
 | ID | Severity | Mô tả | Bước tái hiện | Expected / Actual | Trạng thái | Retest |
@@ -754,8 +918,13 @@ Chạy `smoke-old-modules.mjs` (sau rebuild, 1366×768): 13 màn (`/settings/app
 | [`BUG-823`](../07_items/BUG-823_crm_mobile_filters_open_footer_clipped_scroller_zero.md) | **High** | Mobile `390×844` mở filters (`?filters=1`): footer 757–867 bị cắt, scroller 0, bảng 2278px không cuộn tới được | Mở `/leads?filters=1` ở `390×844` | Expected: footer hiển thị đủ + bảng cuộn được; Actual: footer cắt 23px, scroller 0 | **Verified** | **QA retest vòng 2 2026-12-23 (`TR-S14-001` 1.2)** — `390×844` `?filters=1`: toolbar 169px tự cuộn, scroller **206px** (scrollH 2638), cuộn tới dòng cuối `scrollTop=2432` `lastRowVisible=true`, footer **725–835 ≤ 844**, overflow 0, touch 172/0 bad, 0 console.error; default 390×844 footer 725–835/scroller 375; `vp-390x844-filters-open.png`, `probe-390x844-filters-open.png` |
 | [`BUG-824`](../07_items/BUG-824_crm_email_outbox_timeline_activity_missing.md) | Medium | Gửi email qua drawer không ghi Customer 360 Activity Timeline: outbox `doctpl.email.sent` có `source_module='core'` → `CrmDoctplEventHandler.supports()` false; `crm_activities` 0 `EMAIL` | Gửi email qua drawer → mở Customer 360 tab Hoạt động | Expected: activity `EMAIL`/`EMAIL_SENT`; Actual: `total=0`, outbox DELIVERED nhưng CRM không xử lý | **Verified** | **QA retest vòng 2 2026-12-23 (`TR-S14-001` 1.2)** — email mới qua drawer → outbox `source_module='document-template'` `DELIVERED`, `crm_processed_events` 1 dòng, `crm_email_logs` `SENT`, activity `EMAIL`/`EMAIL_SENT` API + Customer 360 UI; replay idempotent (11/18/1 trước=sau); duplicate idempotency key cùng log; `doctpl.output.issued` render mới → processed + link `template_code=QA_BAO_GIA`; Core `ModuleOutboxDispatcherTest` 3/3 + CRM `CrmOutboxIdempotencyIntegrationTest` 4/4; `bug824-r2-*.png`, `f34` |
 | [`BUG-825`](../07_items/BUG-825_crm_doc_output_drawer_uuid_template_code_422.md) | Medium | Drawer `doc-output` tự chọn `template_code` UUID từ lịch sử → gửi email 422 `CRM_DOCUMENT_TEMPLATE_UNAVAILABLE`; dropdown hiện UUID | Mở drawer không `templateId` sau khi có link lịch sử UUID → Gửi Email | Expected: chọn mã mẫu hợp lệ/gửi `template_id`, 200; Actual: 422, chọn `QA_BAO_GIA` mới 200 | **Verified** | **QA retest vòng 2 2026-12-23 (`TR-S14-001` 1.2)** — không tự chọn/không hiển thị raw UUID; mặc định `template_code:null`+`template_id:null` → 200; `?templateId=<uuid>` nhãn ẩn, render/email `template_code:null`+`template_id:<uuid>` → 200; mã `QA_BAO_GIA` → 200; 0 console.error; probe-825 10/10; `CrmDocumentApiIntegrationTest` 4/4; `bug825-r2-*.png`, `f35` |
+| [`BUG-826`](../07_items/BUG-826_crm_audit_api_missing_data_scope.md) | **High** | Audit API không áp Data Scope: vai trò scoped đọc/export được audit ngoài team/branch; token export không gắn actor (`IR-01`, `REV-S14-004`) | User `SALES_MANAGER`/`BRANCH_MANAGER`/`AR_ACCOUNTANT` gọi 6 endpoint audit cho entity ngoài scope; tải token export bằng user khác | Expected: scope theo caller, ngoài scope 404/0 dòng, token issuer-only; Actual (trước fix): dữ liệu ngoài scope, token dùng chung | **Verified** | **QA retest vòng 3 2026-12-23 (`TR-S14-001` 1.3)** — baseline `73cf7c4f`, image `2cd240a16994`/`89e4e732e2b6`: 3 role scoped × 11 check Pass (approvals/diffs lọc scope, ngoài scope 404 `CRM_ENTITY_NOT_FOUND` hoặc 0 dòng, export lọc scope); 5 role ALL × 7 check Pass giữ hành vi cũ; `SALES_REP` 403 ×6; token issuer-only (4 actor khác 404 `CRM_EXPORT_NOT_FOUND`, no-auth 401), Redis key actor-scoped TTL 900s, old key absent, `no-store`/`text/csv`; UI branchmgr/auditor audit + export Pass; `CrmAuditApiIntegrationTest` 5/5; ảnh `r3-01`–`r3-05` |
+| [`BUG-827`](../07_items/BUG-827_crm_workflow_role_users_missing_roles.md) | Medium | Gán người duyệt workflow theo role không tới user giữ role thực tế (CFO/AR_ACCOUNTANT/CRM_ADMIN/BRANCH_MANAGER) (`IR-02`, `REV-S14-004`) | Tenant có user giữ role nghiệp vụ; tạo task duyệt; role holder duyệt | Expected: role holder là assignee/candidate và duyệt được; fallback `TENANT_ADMIN`/`TENANT_OWNER` chỉ khi không có role holder; Actual (trước fix): role users rỗng, chỉ tenant admin duyệt được | **Open** — đạt một phần: `listUsersByRole` thật trên backend đúng 5 role (tenant-scoped, active); 8/8 workflow gán đúng role holder (không còn admin/admin2); fallback `qa-s14-fb` đúng `TENANT_ADMIN`+`TENANT_OWNER` (loại inactive/khác tenant) và owner duyệt 200; 4/8 workflow role holder duyệt được qua HTTP/UI (`DISCOUNT_APPROVAL` salesmgr UI desktop+mobile, `CONTRACT_APPROVAL` cfo API, `RMA_APPROVAL` branchmgr API, `PAYMENT_REVERSAL` cfo API). **Chưa đạt:** 3/8 workflow (`CREDIT_OVERRIDE`, `CREDIT_LIMIT_CHANGE` → CFO; `CUSTOMER_MERGE` → CRM_ADMIN) không có đường duyệt HTTP/UI (role holder 403 `IAM_PERMISSION_DENIED_FUNCTIONAL`; admin/admin2 403 `WORKFLOW_TASK_NOT_ASSIGNEE`) → Finding A; UI duyệt Hợp đồng/RMA không khả dụng do DTO thiếu `approval_task_id` → Finding B; `OWNER_REASSIGN` không có trigger HTTP (quan sát C) | **QA retest vòng 3 2026-12-23 (`TR-S14-001` 1.3)** — baseline `73cf7c4f`, image `2cd240a16994`/`89e4e732e2b6`: API 3 Fail (`wf.credit-override.cfo-approves-http`, `wf.credit-limit.cfo-approves-http`, `wf.merge.crmadmin-approves-http`); browser 2 Fail (`R2.cfo.contract.ui-approval-available`, `R2.branchmgr.rma.ui-approval-available`); `CrmWorkflowRoleUsersIntegrationTest` (xem §6.1); ảnh `r3-06`–`r3-14`, `r3-20`; chờ Dev/PM xử lý Finding A/B |
+| Finding A — *chờ PM cấp BUG ID* | **High** (đề xuất — hồi quy quy trình duyệt) | Sau fix IR-02, `CREDIT_OVERRIDE`/`CREDIT_LIMIT_CHANGE` (CFO) và `CUSTOMER_MERGE` (CRM_ADMIN) gán đúng role holder nhưng role holder thiếu `workflow:task:action`, CRM không có endpoint approval-action cho 3 workflow này, `admin`/`admin2` không còn là assignee → không actor nào duyệt được task qua HTTP/UI (trên 1.2 admin/admin2 duyệt được qua workflow API) | Tạo đơn vượt hạn mức → `SO-00019` PENDING_APPROVAL / yêu cầu tăng hạn mức / merge account; CFO/CRM_ADMIN gọi `POST /workflow/tasks/{id}/actions`; admin2 gọi tương tự; mở drawer đơn tab Phê duyệt | Expected: role holder duyệt được 200; Actual: CFO/CRM_ADMIN 403 `IAM_PERMISSION_DENIED_FUNCTIONAL`, admin2 403 `WORKFLOW_TASK_NOT_ASSIGNEE`, UI `approveButtons=0` | **Open — chờ PM cấp BUG ID** (QA retest vòng 3 phát hiện; không tự tạo file bug) | Baseline `73cf7c4f`; `results-api.json` 3 Fail + `results-browser-r3.json` `R2.finding.credit-override-no-ui-approval`; ảnh `r3-20` |
+| Finding B — *chờ PM cấp BUG ID* | Medium (đề xuất — UI defect, có workaround API) | Drawer Hợp đồng/RMA không hiển thị nút Duyệt/Từ chối khi có task chờ duyệt: `ContractDetailDto`/`SalesReturnDetailDto` thiếu `approval_task_id` (Quotation có) → panel "Chưa có công việc phê duyệt đang chờ…"; role holder nghiệp vụ không có `workflow:task:action` nên không duyệt được từ UI | Role holder mở drawer Hợp đồng/RMA đang PENDING_APPROVAL, xem tab Phê duyệt | Expected: panel duyệt + nút Duyệt/Từ chối; Actual: "Chưa có công việc phê duyệt đang chờ cho hợp đồng/phiếu trả hàng này.", `submitBtn=0` | **Open — chờ PM cấp BUG ID** (QA retest vòng 3 phát hiện; lỗi UI có sẵn, lộ ra khi role holder là assignee) | Baseline `73cf7c4f`; `results-browser-r3.json` 2 Fail; ảnh `r3-07`, `r3-10` |
+| Quan sát C — *không tạo bug* | — | `OWNER_REASSIGN` không có trigger HTTP: `POST /crm/accounts/{id}/reassign` thực hiện reassign trực tiếp 200 `CRM_ACCOUNT_REASSIGNED`, không mở workflow; workflow `OWNER_REASSIGN` chỉ được mở qua test nội bộ | Gọi reassign endpoint | Expected (theo quan sát): ghi nhận đường kích hoạt; Actual: reassign trực tiếp 200 | Quan sát — ghi §8 | Baseline `73cf7c4f`; `wf.owner-reassign.http-trigger-absent`; `CrmWorkflowRoleUsersIntegrationTest` |
 
-Không đóng Sprint khi còn Critical/High. Giữ lịch sử Fail/Blocked cũ khi retest. **Lượt retest vòng 2: 0 Critical/High mở; 0 AC Fail; `BUG-822..825` Verified; 11 bug cũ Verified không hồi quy; `BUG-815` Open — Deferred theo PM decision (Medium, không chặn QA Pass) → QA verdict Pass.** PM Gate DoD, independent reviewer và Owner acceptance vẫn **Pending**.
+Không đóng Sprint khi còn Critical/High. Giữ lịch sử Fail/Blocked cũ khi retest. **Lượt retest vòng 3 (`1.3`): `BUG-826` Verified; `BUG-827` Open (đạt một phần); 0 Critical mở; 1 High mới Finding A (chờ PM cấp BUG ID) + 1 Medium mới Finding B (chờ PM cấp BUG ID) + `BUG-827` Medium Open + `BUG-815` Medium Open-Deferred; AC 33 Pass / 1 Fail (`AC-21`); 3 flow r3: 2 Pass / 1 Fail → QA verdict Fail.** PM Gate DoD, independent reviewer và Owner acceptance vẫn **Pending**.
 
 ## 6. Kiểm chứng bổ trợ
 
@@ -785,28 +954,22 @@ Môi trường: PostgreSQL 16 `openerp-postgres-primary` + Redis 7.2 `openerp-re
 - **Điều chỉnh Redis index:** work order đề xuất `/6` (foundation) và `/15` (Core) nhưng trước khi chạy `/6` có 11 key, `/15` có 14 key (lượt trước) → chọn index trống `/4` (foundation) và `/5` (Core); `/3` (CRM) và `/10` (inventory) trống đúng kế hoạch. Không flush DB nào.
 - **Timezone:** CRM suite và Core event chạy với `-Duser.timezone=UTC` (work order yêu cầu) để tránh flake `CrmAuditApiIntegrationTest` dùng `LocalDate.now()` local vs ngày UTC.
 
-### 6.2. API checks (stack đã deploy, tenant `qa-s14-crm`)
+### 6.2. API checks (stack đã deploy, tenant `qa-s14-crm` + `qa-s14-fb`)
 
-`node .tmp/qa-s14-r2/api-retest.mjs` → `.tmp/qa-s14-r2/results-api.json`: **136/136 Pass**.
+`node .tmp/qa-s14-r3/api-r3.mjs` → `.tmp/qa-s14-r3/results-api.json`: **143 check — 140 Pass / 3 Fail** (lượt 1.2: 136/136 Pass — lịch sử §10). Log `.tmp/qa-s14-r3/logs/api-r3.log`.
 
-- Đăng nhập 11 user: 11/11 200, permission/`crm:*` đúng ma trận (183/63, 183/63, 10, 35, 42, 48, 26, 33, 19, 25, 63).
-- Data scope: 15/15 — OWN salesrep (list 34 chỉ owner, GET own 200, foreign 404), telesales own lead (list 5), CS ticket (total 2, GET own 200, foreign 404), TEAM salesmgr 37, BRANCH branchmgr 41 chỉ CN-HN (HCM 404), ALL admin/admin2/cfo/auditor/crmadmin cùng 50 (tại thời điểm đọc); visibility matrix account/order/ticket theo role.
-- Negative quyền: 5/5 (auditor create lead 403, salesrep approve quotation 403, telesales create account 403, cs create lead 403, auditor export 200).
-- SoD: 18/18 — maker tự duyệt 403 `SOD_VIOLATION`; q4 tạo/submit 200 → maker 403 → salesmgr 200 `APPROVED`; quotation owner≠creator 403 `QUOTATION_APPROVE`, maker 403, approver khác `admin2` 200 `APPROVED`; contract owner=`branchmgr` 403 `CONTRACT_APPROVE`, maker 403, `admin2` 200 `ACTIVE`; reassign self 403 `ACCOUNT_REASSIGN`, gán employee khác 200; merge source owner=`crmadmin` (SO DELIVERED qua kho `WH-QA-HCM`, AR mở 500.000) → merge 403 `ACCOUNT_MERGE`.
-- Referral EC-13: 14/14 (mục F-01 bước 6).
-- Settings US-24: 9/9 (422 invalid, 403 salesrep, crmadmin cập nhật + persisted, audit total=472, restore).
-- API contract: 5/5 (envelope `items/page/size/total_items/total_pages`, error 404 `CRM_LEAD_NOT_FOUND` + `errors`/`timestamp`, page-size 400, enum 400, no-auth 401).
-- Form: 7/7 — schema 8/8 entity `CRM_*` 200; short `LEAD` 400 `CRM_INVALID_ENUM`; `CRM_CSAT` 404 `CRM_FORM_NOT_FOUND`; TENANT/BRANCH tier + system locked + fallback + snapshot.
-- Emails: `GET /crm/emails?size=20` 200; `size=10` 400 `CRM_INVALID_PAGE_SIZE`; `email.send` 200 `CRM_DOCUMENT_EMAIL_SUCCESS` `SENT`, log=yes; `email.history` 200; **`email.timeline` Pass** (`EMAIL`/`EMAIL_SENT` sau relay); `email.outbox-source-module` `document-template` `DELIVERED`; `email.processed-event` rows=7; `email.default-no-template-200`; `email.template-id-only-200`; `render.template-id-only-200`; `render.template-id-only-link-no-uuid` (`template_code=(null)`).
-- Customer: `customer.ar-buckets-api` 200 keys `CURRENT/DAYS_1_30/DAYS_31_60/DAYS_61_90/OVER_90`, open 500.000.
-- Module toggle: 9/9 (ACTIVE v1.0.0, manifest on; disable → 403 `MODULE_DISABLED_FOR_TENANT` trên leads/overview, manifest off; enable → data kept total 58, manifest back).
-- Document: 25/25 — 4 loại render/link/download-url/download 200 `%PDF`, watermark đúng, glyph 11/11 + font DejaVuSans Type0, `Cache-Control: private, no-store`; list 200; render telesales/auditor 403; download-url random 404 `CRM_DOCUMENT_NOT_FOUND`; telesales download-url 403; download 200.
-- Signed: 6/6 — no-auth 401 `UNAUTHORIZED`, tampered sig 401, tampered exp 401 `DOCTPL_SIGNED_URL_INVALID`, unknown token 401, invalid bearer 401, other-role same tenant 200.
-- Signed expiry (`signed-expiry.mjs`): render 200, download-url 200 (`expires_at` = +300s), GET ngay 200 `%PDF`; sau 320s GET **410 `DOCTPL_SIGNED_URL_EXPIRED`** — Pass trên build mới.
+- Đăng nhập 11 user: 11/11 200, permission/`crm:*` đúng ma trận (183/63, 183/63, 10, 35, 42, 48, 26, 33, 19, 25, 63); `crm:audit:read=true` cho auditor/cfo/crmadmin/salesmgr/branchmgr/ar, `salesrep=false`; `workflow:task:action` chỉ `admin`/`admin2` (quan sát dùng phân tích BUG-827).
+- Audit scope (`BUG-826`): 3 role scoped (salesmgr TEAM, branchmgr BRANCH, ar BRANCH) × 11 check Pass — approvals 200 total 73 có HĐ HN không HCM; field-diffs 200 total 545 có `ACC-S14-001` không HCM; filter ngoài scope `total=0`; lineage in-scope 200 nodes 2 edges 2; lineage ngoài scope 404 `CRM_ENTITY_NOT_FOUND`; bundle in-scope 200; bundle ACCOUNT/CONTRACT/LEAD ngoài scope 404; bundle unknown 404 fail-closed; export toàn bộ 200 rowCount 626 không HCM có HN; export entity ngoài scope 200 header-only 0 dòng; download 200. 5 role ALL (auditor/cfo/crmadmin/admin/admin2) × 7 check Pass — approvals 200 total 83 có HCM+HN; diffs 200 total 673; lineage/bundle ngoài scope + unknown 200; export 200 rowCount 825. `SALES_REP` × 6 check 403 `IAM_PERMISSION_DENIED_FUNCTIONAL`.
+- Token export: issuer download 200 CSV 326 byte có `ACC-S14-003`; `Cache-Control: no-store`, `Content-Type: text/csv`; actor khác (admin2/salesmgr/cfo/crmadmin) 404 `CRM_EXPORT_NOT_FOUND`; no-auth 401 `UNAUTHORIZED`; Redis key `crm:audit:export:<tenant>:<actor>:<token>` TTL 900s, key cũ `tenant:token` không tồn tại.
+- Workflow role holders (`BUG-827`): `sql.listUsersByRole.*` 5/5 khớp SQL trực tiếp; assignees 8/8 workflow đúng role holder (không admin/admin2); `DISCOUNT_APPROVAL` maker 403 `SOD_VIOLATION` → salesmgr 200 `APPROVED`; `CONTRACT_APPROVAL` `admin2` 403 `WORKFLOW_TASK_NOT_ASSIGNEE` → cfo 200 `ACTIVE`; `RMA_APPROVAL` branchmgr 200 `APPROVED_WAIT_INVENTORY` (owner không manager vẫn gán); `PAYMENT_REVERSAL` cfo 200 `REVERSED`; **3 Fail:** `wf.credit-override.cfo-approves-http` (cfo 403 `IAM_PERMISSION_DENIED_FUNCTIONAL`; admin2/admin 403 `WORKFLOW_TASK_NOT_ASSIGNEE`), `wf.credit-limit.cfo-approves-http` (cfo 403 `IAM_PERMISSION_DENIED_FUNCTIONAL`; admin2 403 `WORKFLOW_TASK_NOT_ASSIGNEE`), `wf.merge.crmadmin-approves-http` (crmadmin 403 `IAM_PERMISSION_DENIED_FUNCTIONAL`; admin2 403 `WORKFLOW_TASK_NOT_ASSIGNEE`); `wf.owner-reassign.http-trigger-absent` quan sát.
+- Fallback tenant `qa-s14-fb`: login admin/owner 200; bootstrap workflow 200; tạo account 200; submit contract `PENDING_APPROVAL`; assignees chỉ `fb TENANT_ADMIN` + `fb TENANT_OWNER` (loại CFO inactive + CFO tenant QA); `fb-owner` duyệt workflow API 200 `WORKFLOW_TASK_ACTION_SUCCESS` → contract `ACTIVE` (8/8 check Pass).
+- Regression: `regression.settings.restored`, `regression.main-crm-api`, `regression.audit-all-old`, `regression.salesmgr-old-approval` 4/4 Pass.
+- **Bổ sung `TENANT_OWNER` (ALL)** — `node .tmp/qa-s14-r3/extra-owner-audit.mjs` → `.tmp/qa-s14-r3/results-extra-owner.json`: **9/9 Pass** trên tenant `qa-s14-fb` (`qa-s14-fb-owner@example.com`, `crm:audit:read=true`): approvals 200 total 5, field-diffs 200 total 13, lineage 200 nodes 1, bundle 200, export+download 200 rowCount 1. Cross-tenant (owner `qa-s14-fb` hỏi audit account thuộc `qa-s14-crm`): lineage/bundle/export 200 nhưng **0 dữ liệu** (nodes 1/edges 0, approvals 0, diffs 0, ledger 0, export row_count 0, CSV 0 dòng dữ liệu) — cùng hành vi "unknown entity" của scope ALL từ 1.2, không rò dữ liệu chéo tenant; ghi nhận quan sát §8.
+- Ghi chú: hành vi `admin2` không còn là assignee khi đã có role holder là **thay đổi có chủ đích** theo `TASK-817` (fallback `TENANT_ADMIN`/`TENANT_OWNER` chỉ khi không có role holder) — `wf.contract.admin2-not-assignee-403` Pass; không phải hồi quy. `AR_ACCOUNTANT` không nằm trong `APPROVER_ROLES` của workflow CRM nào (chỉ kiểm `listUsersByRole(AR_ACCOUNTANT)` + quyền audit BRANCH).
 
 ### 6.3. Static cache, build-token, served==local
 
-`node .tmp/qa-s14-r2/static-check-v2.mjs` → `.tmp/qa-s14-r2/static-check-results-v2.json`: **58/58 Pass**.
+`node .tmp/qa-s14-r3/static-check-v3.mjs` → `.tmp/qa-s14-r3/static-check-results-v2.json`: **58/58 Pass** trên baseline `73cf7c4f` (image web `89e4e732e2b6`); md5 `index.html`/root hashed/11 module `main.js`+styles/crm i18n và token `c7c511cb9cb9192e` **giống hệt lượt 1.2** (web code không đổi trong PR #185). Bảng dưới giữ số đo 1.2, đã xác nhận lại đúng ở r3:
 
 | Hạng mục | Kết quả thật |
 | :--- | :--- |
@@ -821,6 +984,8 @@ Môi trường: PostgreSQL 16 `openerp-postgres-primary` + Redis 7.2 `openerp-re
 | Baseline hiệu năng | Login UI + màn Leads đo trong flows (không đặt ngưỡng blocking — Owner chưa chốt); fresh DCL 57ms/load 122ms, warm DCL 50ms, persistent DCL 114ms |
 
 ### 6.4. PDF tiếng Việt, signed URL & 410 expired (backend container rebuild)
+
+> Số đo dưới đây từ lượt 1.2; lượt r3 không chạy lại (PR #185 chỉ sửa audit scope/workflow role users + test, không đổi pipeline document-template; backend full suite r3 vẫn phủ `CrmDocumentApiIntegrationTest` và contract tests).
 
 - Render `POST /api/v1/crm/documents/render` 4 loại: Báo giá (`QA_BAO_GIA-E18034B2`, watermark `DRAFT_PENDING_APPROVAL`), Đơn hàng (`QA_DON_HANG-F8EDAC8A`, `NONE`), Hợp đồng (`QA_HOP_DONG-29AEF3CA`, watermark), RMA (`QA_PHIEU_RMA-98A4ED95`, watermark) — 4/4 HTTP 200.
 - `POST /api/v1/crm/documents/{id}/download-url` 4/4 200 → `GET /api/v1/doctpl/signed-documents/<token>?sig=&exp=` với Bearer 4/4 200 `%PDF` 21–22 KB, `Cache-Control: private, no-store`; 4/4 glyph dấu tiếng Việt **11/11 token** (kể cả `ă â đ ê ô ơ ư`), 0 U+FFFD, font nhúng `DejaVuSans` Type0 (PyMuPDF).
@@ -838,7 +1003,35 @@ Môi trường: PostgreSQL 16 `openerp-postgres-primary` + Redis 7.2 `openerp-re
 
 ## 7. Evidence index
 
-Tất cả **83 ảnh mới** trong `docs/sprints/sprint_14_plugin_crm/08_testing/evidence/qa-2026-12-23-r2/` (chụp từ build `d5e1542ae1a9`/`8b7d34223576` ngày 2026-12-23, viewport full-page=false; **83/83 md5 duy nhất; cross-dir md5 overlap 0** so với 4963 ảnh khác trong `docs/`); tất cả đã nhúng trong §4.
+**Lượt retest vòng 3 (`1.3`):** **20 ảnh mới 100%** trong `docs/sprints/sprint_14_plugin_crm/08_testing/evidence/qa-2026-12-23-r3/` (chụp từ baseline `73cf7c4f`, image `2cd240a16994`/`89e4e732e2b6`, ngày 2026-12-23 10:46–10:51 +07, viewport full-page=false; **20/20 md5 duy nhất; cross-dir md5 overlap 0** so với 5081 ảnh PNG khác trong `docs/` — đối chiếu `.tmp/qa-s14-r3/other-png-md5.txt`); tất cả đã nhúng trong §4.15 (Hình 81–100). Bảng 1.2 bên dưới giữ nguyên làm lịch sử (83 ảnh `qa-2026-12-23-r2/`, 83/83 md5 duy nhất, cross-dir overlap 0 với 4963 ảnh tại thời điểm 1.2).
+
+| Hình | File | Flow / mục | Viewport | md5 |
+| :--- | :--- | :--- | :--- | :--- |
+| 81 | `evidence/qa-2026-12-23-r3/r3-01-branchmgr-audit-diff-in-scope.png` | R-01 | 1440×1000 | `cf9b4a93723398e6c48d18fe183bc375` |
+| 82 | `evidence/qa-2026-12-23-r3/r3-02-branchmgr-audit-lineage.png` | R-01 | 1440×1000 | `c6cfe383865f0cba2f421e153c2615a2` |
+| 83 | `evidence/qa-2026-12-23-r3/r3-03-branchmgr-audit-export-ready.png` | R-01 | 1440×1000 | `8c6020208f130e1e0182f0e58f330f88` |
+| 84 | `evidence/qa-2026-12-23-r3/r3-04-auditor-audit-hcm-all.png` | R-01 | 1440×1000 | `cdf380fb7b892cdb939a692f61a9663d` |
+| 85 | `evidence/qa-2026-12-23-r3/r3-05-auditor-audit-export-hcm.png` | R-01 | 1440×1000 | `a3452ae491552c80604a4905bddaca71` |
+| 86 | `evidence/qa-2026-12-23-r3/r3-06-cfo-contract-pending.png` | R-02 | 1440×1000 | `dd18c21a02f08c7bc6f44cd8820e0891` |
+| 87 | `evidence/qa-2026-12-23-r3/r3-07-cfo-contract-ui-approval-unavailable.png` | R-02 (Finding B) | 1440×1000 | `48777fb542b4d355b6151c3669da4034` |
+| 88 | `evidence/qa-2026-12-23-r3/r3-08-cfo-contract-approved-api.png` | R-02 | 1440×1000 | `f9e62d2dd3e3011a139e4487c8ce32c7` |
+| 89 | `evidence/qa-2026-12-23-r3/r3-09-branchmgr-rma-pending.png` | R-02 | 1440×1000 | `9e891b745d0478a6cc40cf167d5566b6` |
+| 90 | `evidence/qa-2026-12-23-r3/r3-10-branchmgr-rma-ui-approval-unavailable.png` | R-02 (Finding B) | 1440×1000 | `d7860f9bbeafd6cc101a8afe215c0ff7` |
+| 91 | `evidence/qa-2026-12-23-r3/r3-11-branchmgr-rma-approved-api.png` | R-02 | 1440×1000 | `dc9fec6fb5fdc645b2f1fde4c9231fc8` |
+| 92 | `evidence/qa-2026-12-23-r3/r3-12-salesmgr-quotation-pending.png` | R-02 | 1440×1000 | `57bccf081df4e029828f35f9174b996a` |
+| 93 | `evidence/qa-2026-12-23-r3/r3-13-salesmgr-quotation-approved.png` | R-02 | 1440×1000 | `0c218a5f5c3ee49b692faf58b07b26b5` |
+| 94 | `evidence/qa-2026-12-23-r3/r3-14-mobile-salesmgr-quotation-pending.png` | R-02 | 390×844 | `56b5bace4e9781ee9fed6076f5e915d5` |
+| 95 | `evidence/qa-2026-12-23-r3/r3-15-mobile-salesmgr-quotation-approved.png` | R-02 | 390×844 | `259163519fdc46277db839a27e7a4b0a` |
+| 96 | `evidence/qa-2026-12-23-r3/r3-20-order-credit-override-pending-no-approval.png` | R-02 (Finding A) | 1440×1000 | `daa7f539abe225c3c32b0bd5504ecc2d` |
+| 97 | `evidence/qa-2026-12-23-r3/r3-16-admin-leads-regression.png` | R-03 | 1440×1000 | `51840a8f778ce18f5e47c1d8ad31b6d3` |
+| 98 | `evidence/qa-2026-12-23-r3/r3-17-admin-customer360-regression.png` | R-03 | 1440×1000 | `db1832fea70531fe924e8f853d4bf912` |
+| 99 | `evidence/qa-2026-12-23-r3/r3-18-auditor-leads-readonly.png` | R-03 | 1440×1000 | `173282641ccae3e1342bc18abc94d2d5` |
+| 100 | `evidence/qa-2026-12-23-r3/r3-19-mobile-leads-regression.png` | R-03 | 390×844 | `b8aea7adbb94bad3176dce6bb2201fe5` |
+
+**Lịch sử 1.2 — 83 ảnh trong `qa-2026-12-23-r2/`:**
+
+| Hình | File | Flow / mục | Viewport | md5 |
+| :--- | :--- | :--- | :--- | :--- |
 
 | Hình | File | Flow / mục | Viewport | md5 |
 | :--- | :--- | :--- | :--- | :--- |
@@ -928,33 +1121,38 @@ Tất cả **83 ảnh mới** trong `docs/sprints/sprint_14_plugin_crm/08_testin
 
 ## 8. Rủi ro tồn đọng và giới hạn
 
-- **0 Critical/High mở:** `BUG-823` (High) và `BUG-822` (Medium) đã `Verified` trên build mới; viewport matrix 169/169 Pass; 2 AC từng Fail (`AC-18`, `AC-23`) đã Pass.
-- **Medium/Low mở:** `BUG-815` — PM decision 2026-12-23: giữ **Open**, workaround `bin_mode=NONE` mặc định (kho QA `WH-QA-HN`/`WH-QA-HCM`), owner `sdlc-developer`, đích **Sprint 15 backlog + Architect**, **không chặn QA Pass**. Low: 0 mở.
-- **Đã Verified (15):** `BUG-810`, `BUG-811`, `BUG-812`, `BUG-813`, `BUG-814`, `BUG-816`, `BUG-817`, `BUG-818`, `BUG-819`, `BUG-820`, `BUG-821` (không hồi quy trên build mới) + `BUG-822`, `BUG-823`, `BUG-824`, `BUG-825` (retest vòng 2).
+- **Verdict 1.3 `Fail` — còn High mới Finding A (chờ PM cấp BUG ID) + `BUG-827` Medium Open + Finding B (Medium đề xuất, chờ PM ID); AC-21 Fail.** `BUG-826` (High) đã `Verified`; các bug `BUG-810..814`, `BUG-816..825` giữ `Verified` (không hồi quy theo backend suite + regression R-03).
+- **Mở:**
+  - **Finding A (đề xuất High, chờ PM cấp BUG ID):** `CREDIT_OVERRIDE`, `CREDIT_LIMIT_CHANGE` (CFO) và `CUSTOMER_MERGE` (CRM_ADMIN) gán đúng role holder nhưng không actor nào duyệt được task qua HTTP/UI (role holder thiếu `workflow:task:action`; admin/admin2 không còn là assignee; CRM không có approval-action cho 3 workflow này). Trên 1.2 admin/admin2 duyệt được qua workflow API → **hồi quy quy trình duyệt**; không đủ điều kiện QA Pass/đóng Sprint.
+  - **`BUG-827` (Medium) — Open (đạt một phần):** đạt `listUsersByRole` thật + gán role holder 8/8 + fallback + 4/8 workflow duyệt được; chưa đạt 3/8 workflow (Finding A) + UI duyệt Hợp đồng/RMA (Finding B).
+  - **Finding B (đề xuất Medium, chờ PM cấp BUG ID):** drawer Hợp đồng/RMA thiếu `approval_task_id` trong DTO → panel duyệt báo "Chưa có công việc phê duyệt đang chờ…"; workaround duyệt qua API CRM (200); ảnh hưởng trực tiếp role holder nghiệp vụ vì không có `workflow:task:action`.
+  - **`BUG-815` (Medium) — Open — Deferred** theo PM decision 2026-12-23 (Sprint 15 backlog + Architect, workaround `bin_mode=NONE`).
+- **Đã Verified (16):** `BUG-810`–`BUG-814`, `BUG-816`–`BUG-825` + **`BUG-826`** (retest vòng 3).
 - **Not Run (chưa kiểm, không Pass):**
-  1. **XLSX export** — `Not Run/Deviation` theo quyết định PM (CSV-only; `CrmAuditQueryService.export` chỉ CSV).
-  2. **DOCX/HTML & VietQR visual của `AC-23`** — lượt này kiểm PDF 4 loại theo work order (render/download/glyph/font/signed/410) + email/outbox/timeline; chưa render DOCX/HTML hay kiểm ảnh VietQR động trong chứng từ công nợ (không có template đối chiếu công nợ trong seed QA).
-  3. **Browser regression sâu 10 module cũ** (`/apps/*`, `/settings/modules`, `/platform/modules`, shared `table`/`drawer` trên các màn cũ) — chỉ chạy smoke 13 màn (§4.13) + backend contract tests; working tree có sửa shared components nên rủi ro hồi quy UI thấp–trung bình; đề xuất PM chạy thêm matrix UI 10 module trước Gate DoD.
-  4. **Cross-tenant UI/RLS trên browser với tenant thứ 2** — không chạy trên browser; RLS kiểm bằng `CrmRlsIntegrationTest` 6/6 + `UnifiedSchemaRlsTest` 11/11 (DB riêng).
-  5. **Thiết bị Ionic thật** — chỉ emulation Chromium `390×844` (isMobile/hasTouch/DPR 3), không chạy máy thật.
-  6. **Email thật qua SMTP** — chỉ mail mock (`OPENERP_MAIL_MOCK=true`), email log `SENT` được ghi; chưa gửi qua SMTP/Mailpit thật (không có trong stack mặc định).
+  1. **Toàn bộ F-01…F-10, 4.11 viewport matrix, 4.12 route/cache, 4.13 smoke 10 module, 4.14 module toggle** — không chạy lại ở r3 (giữ kết quả 1.2; bundle web served md5 giống hệt 1.2, backend full suite §6.1 phủ hồi quy); r3 chỉ chạy R-01…R-03.
+  2. **XLSX export** — `Not Run/Deviation` theo quyết định PM (CSV-only).
+  3. **DOCX/HTML & VietQR visual của `AC-23`** — chưa kiểm (như 1.2).
+  4. **Browser regression sâu 10 module cũ** — chỉ smoke 1.2 + backend contract tests r3.
+  5. **Cross-tenant UI/RLS trên browser với tenant thứ 2** — không chạy trên browser; RLS kiểm bằng backend suite.
+  6. **Thiết bị Ionic thật** — chỉ emulation Chromium `390×844`.
+  7. **Email thật qua SMTP** — chỉ mail mock (`OPENERP_MAIL_MOCK=true`).
+  8. **UI duyệt `CREDIT_OVERRIDE`/`CREDIT_LIMIT_CHANGE`/`CUSTOMER_MERGE`** — không có nút/đường duyệt để kiểm (Finding A).
 - **Deviation/ghi nhận môi trường:**
-  - 4 contract harness hardcode và recreate `openerp_test_s14_807_{doctpl,form,workflow,notification}` (không có property override, không sửa test) — ghi rõ §6.1; các DB protected khác không bị drop/migrate lại.
-  - Redis `/6` và `/15` đang có key của lượt trước → dùng index trống `/4` (foundation) và `/5` (Core); `/3` (CRM) và `/10` (inventory) đúng work order; không flush DB nào.
-  - CRM suite/Core event chạy `-Duser.timezone=UTC` để tránh flake múi giờ của `CrmAuditApiIntegrationTest` (test dùng `LocalDate.now()` local vs API so ngày UTC — không sửa test, ngoài write scope).
-  - Host dist token `87d8c2df8df42cf7` khác image/served `c7c511cb9cb9192e` do Tailwind quét từ git root (`hostOnlySelectors=80`, `imageOnlySelectors=0`); served==image 100%, 11/11 module `main.js` + crm i18n host==image.
-  - 15 ảnh thuộc màn không đổi UI so với 1.1 (`f05`–`f10`, `f18`, `cache-persistent-contacts`, `module-toggle-off-403`, `reg-1366-core-settings-modules`, `reg-1366-module-catalog`, `vp-390x844-mobile-nav-open`, `vp-390x844-order-drawer`, `vp-840x560-order-drawer`, `vp-911x433-order-drawer`) được chụp lại từ build mới với trạng thái hover/focus trên control trung tính (hoặc nhãn ẩn) để bảo đảm cross-dir md5 overlap 0; nội dung màn hình không đổi.
-  - 7 dòng outbox `doctpl.email.sent` và 42 dòng `doctpl.output.issued` lịch sử (trước fix) vẫn `source_module='core'` (không backfill theo `TASK-816`); mọi event mới sau rebuild có `source_module='document-template'`.
-- **Quan sát không tạo bug:** (a) ID chứa khóa cột snake_case / UUID cell (§6.5); (b) `/settings/apps/employee` với admin trả `/api/v1/employee/me` 404 do admin chưa gắn hồ sơ nhân viên trong tenant QA, salesrep có hồ sơ tải bình thường; (c) Customer 360 account timeline (`/accounts/{id}/activities`) gồm activity `EMAIL` của báo giá thuộc account, đúng kỳ vọng.
-- **Điều kiện vào QA/Deviation:** `DEV-S14-ROUTE-01` (root/alias hydrate `/home` replace; Settings `/settings/apps/crm/settings` + alias `/apps/crm/settings`) được áp dụng đúng; `REV-S14-002` Gate DES PASS có điều kiện `C-01..C-06` giữ nguyên; independent reviewer **Pending**.
+  - 4 contract harness hardcode và recreate `openerp_test_s14_807_{doctpl,form,workflow,notification}` (không có property override, không sửa test) — ghi rõ §6.1; các DB protected khác có `PG_VERSION` không đổi theo snapshot trước/sau.
+  - Redis 7 chỉ 16 DB: `/3` dùng tuần tự cho CRM rồi foundation; `/8` dùng tuần tự cho inventory rồi Core; 4 harness hardcode `/9`, `/12`, `/11`, `/10`; không flush DB nào.
+  - CRM suite/Core event chạy `-Duser.timezone=UTC` để tránh flake múi giờ (không sửa test).
+  - Host dist token `87d8c2df8df42cf7` khác image/served `c7c511cb9cb9192e` do Tailwind quét từ git root (`hostOnlySelectors=80`, `imageOnlySelectors=0`); served==image 100%; bundle md5 served giống hệt 1.2 dù image web ID đổi do rebuild.
+  - Hành vi `admin2` không còn là assignee khi có role holder là thay đổi có chủ đích theo `TASK-817` (fallback `TENANT_ADMIN`/`TENANT_OWNER` chỉ khi không có role holder) — không phải hồi quy.
+- **Quan sát không tạo bug:** (a) ID chứa khóa cột snake_case / UUID cell (§6.5, từ 1.2); (b) `/settings/apps/employee` với admin trả `/api/v1/employee/me` 404 (từ 1.2); (c) Customer 360 account timeline gồm activity `EMAIL` của báo giá (từ 1.2); (d) `OWNER_REASSIGN` không có trigger HTTP — reassign endpoint thực hiện trực tiếp 200, workflow chỉ mở qua test nội bộ; (e) 6 vai trò nghiệp vụ không có `workflow:task:action` — đường duyệt dự kiến là CRM approval-action/UI drawer; (f) drawer đơn hàng `SO-00019` tab Phê duyệt chỉ hiển thị bước GỬI DUYỆT, không có nút duyệt (Finding A); (g) scope ALL gọi audit cho entity không tồn tại/khác tenant trả 200 rỗng (0 node/diff/row) thay vì 404 — hành vi sẵn có từ 1.2 (`bundle.unknown-200`), không rò dữ liệu; nếu muốn fail-closed 404 cho mọi scope cần PM/Architect xem xét ngoài phạm vi `BUG-826`.
+- **Điều kiện vào QA/Deviation:** `DEV-S14-ROUTE-01` giữ nguyên; `REV-S14-002` Gate DES PASS có điều kiện `C-01..C-06` giữ nguyên; `REV-S14-004` independent review FAIL (`IR-01` Verified, `IR-02` Open một phần, `IR-03..06` Low không chặn); independent reviewer **Pending**.
 
 ## 9. Sign-off
 
 | Vai trò | Kết quả | Người/ngày | Nguồn/baseline |
 | :--- | :--- | :--- | :--- |
-| QA sign-off | **Pass** — 34/34 AC Pass, 0 Critical/High mở; `BUG-822..825` Verified; 11 bug cũ Verified không hồi quy; `BUG-815` Open — Deferred theo PM decision (không chặn QA Pass) | `sdlc-qa` / 2026-12-23 | `TR-S14-001` 1.2, HEAD `9bf01cbb` + working tree + `TASK-814`/`TASK-815`/`TASK-816`, image `d5e1542ae1a9`/`8b7d34223576`, token `c7c511cb9cb9192e` |
-| PM Gate DoD | Pending | `sdlc-pm` / — | `REV-S14-002` 1.0; chờ PM xét Gate DoD |
-| Independent reviewer | Pending | — / — | `REV-S14-002` 1.0 |
+| QA sign-off | **Fail — chưa sign-off** — `BUG-826` Verified; `BUG-827` Open (đạt một phần); Finding A (High, chờ PM cấp BUG ID) + Finding B (Medium đề xuất, chờ PM ID); AC 33 Pass / 1 Fail (`AC-21`); 3 flow r3: 2 Pass / 1 Fail | `sdlc-qa` / 2026-12-23 | `TR-S14-001` 1.3, `origin/develop` `73cf7c4f`, image `2cd240a16994`/`89e4e732e2b6`, token `c7c511cb9cb9192e` |
+| PM Gate DoD | Pending | `sdlc-pm` / — | Chờ PM cấp BUG ID Finding A/B và xét Gate DoD |
+| Independent reviewer | Pending | — / — | `REV-S14-004` 1.0 (FAIL) |
 | Customer acceptance | Pending | Khách hàng / — | Chưa có xác nhận |
 
 ## 10. Lịch sử phiên bản
