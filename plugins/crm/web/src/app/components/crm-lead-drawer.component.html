@@ -1,0 +1,330 @@
+<app-drawer
+  [isOpen]="true"
+  panelId="crm-lead-drawer-panel"
+  closeButtonId="crm-lead-drawer-close"
+  [title]="titleKey() | translate"
+  width="w-screen max-w-lg"
+  [zIndex]="55"
+  (close)="closed.emit()"
+>
+  @if (loading()) {
+    <div id="crm-lead-drawer-loading" class="space-y-2 p-2" aria-busy="true">
+      @for (slot of [1, 2, 3, 4]; track slot) {
+        <app-skeleton variant="line" height="2rem" />
+      }
+    </div>
+  } @else if (loadErrorText()) {
+    <div
+      id="crm-lead-drawer-load-error"
+      role="alert"
+      class="flex flex-wrap items-center justify-between gap-2 border border-danger/40 bg-danger/10 px-2 py-1.5 text-xs text-danger"
+    >
+      <span class="min-w-0 flex-1">{{ loadErrorText() }}</span>
+      <app-sharp-button
+        buttonId="crm-lead-drawer-load-retry"
+        size="sm"
+        shape="sharp"
+        variant="outline"
+        (clicked)="retryLoad()"
+      >{{ 'COMMON_RETRY' | translate }}</app-sharp-button>
+    </div>
+  } @else {
+    <div class="space-y-2 p-2">
+      @if (isEdit()) {
+        <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-muted">
+          <span>{{ 'crm.lead.drawer.field.status' | translate }}:</span>
+          @if (isStatusKnown()) {
+            <app-badge
+              badgeId="crm-lead-drawer-status"
+              [variant]="statusVariant()"
+              shape="sharp"
+            >{{ statusLabelKey() | translate }}</app-badge>
+          }
+          @if (loaded()?.lead_code) {
+            <span class="font-mono" id="crm-lead-drawer-code">{{ loaded()!.lead_code }}</span>
+          }
+        </div>
+      }
+
+      @if (isConverted()) {
+        <p
+          id="crm-lead-drawer-converted-hint"
+          class="border border-accent/40 bg-accent/10 px-2 py-1 text-[11px] text-ink"
+        >{{ 'crm.lead.drawer.converted_hint' | translate }}</p>
+      }
+
+      @if (isAssign()) {
+        <p id="crm-lead-drawer-assign-hint" class="text-[11px] text-muted">
+          {{ 'crm.lead.drawer.assign_hint' | translate }}
+        </p>
+        <app-form-grid gridId="crm-lead-drawer-assign-form" columns="2">
+          <app-sharp-select
+            inputId="crm-lead-drawer-field-owner"
+            [label]="'crm.lead.drawer.field.owner' | translate"
+            [options]="ownerOptions()"
+            [value]="ownerId()"
+            [required]="true"
+            [disabled]="formDisabled()"
+            [error]="fieldError('owner_employee_id')"
+            errorId="crm-lead-drawer-field-owner-error"
+            (valueChange)="onOwnerChange($event)"
+          />
+          <app-sharp-select
+            inputId="crm-lead-drawer-field-branch"
+            [label]="'crm.lead.drawer.field.branch' | translate"
+            [options]="branchOptions()"
+            [value]="branchId()"
+            [disabled]="formDisabled()"
+            [error]="fieldError('branch_id')"
+            errorId="crm-lead-drawer-field-branch-error"
+            (valueChange)="onBranchChange($event)"
+          />
+          <app-sharp-input
+            class="sm:col-span-2"
+            inputId="crm-lead-drawer-field-assign-reason"
+            type="text"
+            [label]="'crm.lead.drawer.field.assign_reason' | translate"
+            [placeholder]="'crm.lead.drawer.field.assign_reason_placeholder' | translate"
+            [value]="assignReason()"
+            [maxlength]="255"
+            [disabled]="formDisabled()"
+            [error]="fieldError('assign_reason')"
+            errorId="crm-lead-drawer-field-assign-reason-error"
+            (valueChange)="setText('assign_reason', assignReason, $event)"
+          />
+        </app-form-grid>
+      } @else if (isDisqualify()) {
+        <p id="crm-lead-drawer-disqualify-hint" class="text-[11px] text-muted">
+          {{ 'crm.lead.drawer.disqualify_hint' | translate }}
+        </p>
+        <app-form-grid gridId="crm-lead-drawer-disqualify-form" columns="1">
+          <app-sharp-input
+            inputId="crm-lead-drawer-field-lost-reason"
+            type="text"
+            [label]="'crm.lead.drawer.field.lost_reason' | translate"
+            [placeholder]="'crm.lead.drawer.field.lost_reason_placeholder' | translate"
+            [value]="lostReason()"
+            [required]="true"
+            [maxlength]="64"
+            [disabled]="formDisabled()"
+            [error]="fieldError('lost_reason_code')"
+            errorId="crm-lead-drawer-field-lost-reason-error"
+            (valueChange)="setText('lost_reason_code', lostReason, $event)"
+          />
+          <app-sharp-textarea
+            inputId="crm-lead-drawer-field-disqualify-note"
+            [label]="'crm.lead.drawer.field.disqualify_note' | translate"
+            [placeholder]="'crm.lead.drawer.field.disqualify_note_placeholder' | translate"
+            [rows]="3"
+            [maxlength]="500"
+            [value]="disqualifyNote()"
+            [disabled]="formDisabled()"
+            [error]="fieldError('disqualify_note')"
+            errorId="crm-lead-drawer-field-disqualify-note-error"
+            (valueChange)="setText('disqualify_note', disqualifyNote, $event)"
+          />
+        </app-form-grid>
+      } @else {
+        <app-form-grid gridId="crm-lead-drawer-form" columns="2">
+          <app-sharp-input
+            class="sm:col-span-2"
+            inputId="crm-lead-drawer-field-name"
+            type="text"
+            [label]="'crm.lead.drawer.field.name' | translate"
+            [placeholder]="'crm.lead.drawer.field.name_placeholder' | translate"
+            [value]="name()"
+            [required]="true"
+            [maxlength]="255"
+            [disabled]="formDisabled()"
+            [error]="fieldError('name')"
+            errorId="crm-lead-drawer-field-name-error"
+            (valueChange)="setText('name', name, $event)"
+          />
+          <app-sharp-input
+            inputId="crm-lead-drawer-field-company"
+            type="text"
+            [label]="'crm.lead.drawer.field.company' | translate"
+            [placeholder]="'crm.lead.drawer.field.company_placeholder' | translate"
+            [value]="companyName()"
+            [maxlength]="255"
+            [disabled]="formDisabled()"
+            [error]="fieldError('company_name')"
+            errorId="crm-lead-drawer-field-company-error"
+            (valueChange)="setText('company_name', companyName, $event)"
+          />
+          <app-sharp-input
+            inputId="crm-lead-drawer-field-phone"
+            type="tel"
+            [label]="'crm.lead.drawer.field.phone' | translate"
+            [placeholder]="'crm.lead.drawer.field.phone_placeholder' | translate"
+            [value]="phone()"
+            [maxlength]="32"
+            [disabled]="formDisabled()"
+            [error]="fieldError('phone')"
+            errorId="crm-lead-drawer-field-phone-error"
+            (valueChange)="setText('phone', phone, $event)"
+          />
+          <app-sharp-input
+            inputId="crm-lead-drawer-field-email"
+            type="email"
+            [label]="'crm.lead.drawer.field.email' | translate"
+            [placeholder]="'crm.lead.drawer.field.email_placeholder' | translate"
+            [value]="email()"
+            [maxlength]="255"
+            [disabled]="formDisabled()"
+            [error]="fieldError('email')"
+            errorId="crm-lead-drawer-field-email-error"
+            (valueChange)="setText('email', email, $event)"
+          />
+          <app-sharp-input
+            inputId="crm-lead-drawer-field-tax-code"
+            type="text"
+            [label]="'crm.lead.drawer.field.tax_code' | translate"
+            [placeholder]="'crm.lead.drawer.field.tax_code_placeholder' | translate"
+            [value]="taxCode()"
+            [maxlength]="64"
+            [disabled]="formDisabled()"
+            [error]="fieldError('tax_code')"
+            errorId="crm-lead-drawer-field-tax-code-error"
+            (valueChange)="setText('tax_code', taxCode, $event)"
+          />
+          <app-sharp-input
+            inputId="crm-lead-drawer-field-source"
+            type="text"
+            [label]="'crm.lead.drawer.field.source' | translate"
+            [placeholder]="'crm.lead.drawer.field.source_placeholder' | translate"
+            [value]="sourceCode()"
+            [maxlength]="64"
+            [disabled]="formDisabled()"
+            [error]="fieldError('source_code')"
+            errorId="crm-lead-drawer-field-source-error"
+            (valueChange)="setText('source_code', sourceCode, $event)"
+          />
+          <app-sharp-select
+            inputId="crm-lead-drawer-field-owner"
+            [label]="'crm.lead.drawer.field.owner' | translate"
+            [options]="ownerOptions()"
+            [value]="ownerId()"
+            [disabled]="formDisabled()"
+            [error]="fieldError('owner_employee_id')"
+            errorId="crm-lead-drawer-field-owner-error"
+            (valueChange)="onOwnerChange($event)"
+          />
+          <app-sharp-select
+            inputId="crm-lead-drawer-field-branch"
+            [label]="'crm.lead.drawer.field.branch' | translate"
+            [options]="branchOptions()"
+            [value]="branchId()"
+            [disabled]="formDisabled()"
+            [error]="fieldError('branch_id')"
+            errorId="crm-lead-drawer-field-branch-error"
+            (valueChange)="onBranchChange($event)"
+          />
+        </app-form-grid>
+
+        <app-crm-form-schema
+          entityType="LEAD"
+          prefix="crm-lead-drawer"
+          [branchId]="branchId()"
+          [initialData]="loaded()?.custom_fields_data ?? null"
+          [formVersion]="loaded()?.form_version ?? ''"
+          [disabled]="formDisabled()"
+          (formChange)="onFormPayload($event)"
+        />
+
+        <app-crm-referrer-fields
+          prefix="crm-lead-drawer"
+          [referrerType]="referrer().referrerType"
+          [employeeId]="referrer().referrerEmployeeId"
+          [account]="referrerAccount()"
+          [name]="referrer().referrerName"
+          [phone]="referrer().referrerPhone"
+          [note]="referrer().referrerNote"
+          [employees]="employees()"
+          [employeeDisplay]="employeeReferrerDisplay()"
+          [employeeInactive]="employeeReferrerInactive()"
+          [accountInactive]="accountReferrerInactive()"
+          [accountLoader]="accountLoader"
+          [errors]="fieldErrors()"
+          [disabled]="formDisabled()"
+          (referrerTypeChange)="onReferrerTypeChange($event)"
+          (employeeIdChange)="onReferrerEmployeeChange($event)"
+          (accountChange)="onReferrerAccountChange($event)"
+          (nameChange)="onReferrerNameChange($event)"
+          (phoneChange)="onReferrerPhoneChange($event)"
+          (noteChange)="onReferrerNoteChange($event)"
+        />
+      }
+
+      <div id="crm-lead-drawer-error" role="alert" class="min-h-9 text-xs text-danger">
+        @if (errorText()) {
+          <p class="border border-danger/40 bg-danger/10 px-2 py-1">{{ errorText() }}</p>
+        }
+      </div>
+    </div>
+  }
+
+  <div drawer-footer>
+    <app-form-actions actionsId="crm-lead-drawer-actions">
+      @if (isEdit() && !isDisqualify() && !isAssign() && !isConverted() && canAssign()) {
+        <app-sharp-button
+          buttonId="crm-lead-drawer-btn-assign"
+          size="sm"
+          shape="sharp"
+          variant="outline"
+          [disabled]="busy()"
+          (clicked)="requestStep('assign')"
+        >
+          {{ 'crm.lead.drawer.btn.assign' | translate }}
+        </app-sharp-button>
+      }
+      @if (isEdit() && !isDisqualify() && !isAssign() && !isConverted() && canManage() && status() !== 'UNQUALIFIED') {
+        <app-sharp-button
+          buttonId="crm-lead-drawer-btn-disqualify"
+          size="sm"
+          shape="sharp"
+          variant="outline"
+          [disabled]="busy()"
+          (clicked)="requestStep('disqualify')"
+        >
+          {{ 'crm.lead.drawer.btn.disqualify' | translate }}
+        </app-sharp-button>
+      }
+      @if (isEdit() && !isDisqualify() && !isAssign() && !isConverted() && canConvert() && canManage()) {
+        <app-sharp-button
+          buttonId="crm-lead-drawer-btn-convert"
+          size="sm"
+          shape="sharp"
+          variant="outline"
+          [disabled]="busy()"
+          (clicked)="requestConvert()"
+        >
+          {{ 'crm.lead.drawer.btn.convert' | translate }}
+        </app-sharp-button>
+      }
+      <app-sharp-button
+        buttonId="crm-lead-drawer-cancel"
+        size="sm"
+        shape="sharp"
+        variant="outline"
+        [disabled]="busy()"
+        (clicked)="closed.emit()"
+      >
+        {{ 'COMMON_CANCEL' | translate }}
+      </app-sharp-button>
+      @if (canSubmit()) {
+        <app-sharp-button
+          buttonId="crm-lead-drawer-save"
+          size="sm"
+          shape="sharp"
+          variant="primary"
+          [disabled]="busy()"
+          [loading]="busy()"
+          (clicked)="save()"
+        >
+          {{ (isDisqualify() ? 'crm.lead.drawer.btn.disqualify' : isAssign() ? 'crm.lead.drawer.btn.assign' : 'crm.lead.drawer.btn.save') | translate }}
+        </app-sharp-button>
+      }
+    </app-form-actions>
+  </div>
+</app-drawer>

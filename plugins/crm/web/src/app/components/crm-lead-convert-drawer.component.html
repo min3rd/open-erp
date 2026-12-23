@@ -1,0 +1,278 @@
+<app-drawer
+  [isOpen]="true"
+  panelId="crm-lead-convert-drawer-panel"
+  closeButtonId="crm-lead-convert-drawer-close"
+  [title]="'crm.lead.convert.title' | translate"
+  width="w-screen max-w-lg"
+  [zIndex]="55"
+  (close)="closed.emit()"
+>
+  @if (loading()) {
+    <div id="crm-lead-convert-drawer-loading" class="space-y-2 p-2" aria-busy="true">
+      @for (slot of [1, 2, 3]; track slot) {
+        <app-skeleton variant="line" height="2rem" />
+      }
+    </div>
+  } @else if (loadErrorText()) {
+    <div
+      id="crm-lead-convert-drawer-load-error"
+      role="alert"
+      class="flex flex-wrap items-center justify-between gap-2 border border-danger/40 bg-danger/10 px-2 py-1.5 text-xs text-danger"
+    >
+      <span class="min-w-0 flex-1">{{ loadErrorText() }}</span>
+      <app-sharp-button
+        buttonId="crm-lead-convert-drawer-load-retry"
+        size="sm"
+        shape="sharp"
+        variant="outline"
+        (clicked)="retryLoad()"
+      >{{ 'COMMON_RETRY' | translate }}</app-sharp-button>
+    </div>
+  } @else {
+    <div id="crm-lead-convert-drawer-form" class="space-y-2 p-2">
+      @if (leadSummary()) {
+        <p id="crm-lead-convert-drawer-lead" class="truncate text-xs text-ink" [title]="leadSummary()">
+          {{ leadSummary() }}
+        </p>
+      }
+
+      @if (isConverted()) {
+        <p
+          id="crm-lead-convert-drawer-converted-hint"
+          class="border border-danger/40 bg-danger/10 px-2 py-1 text-[11px] text-danger"
+        >{{ 'crm.lead.convert.already_converted' | translate }}</p>
+      }
+
+      <app-form-section
+        sectionId="crm-lead-convert-drawer-account-section"
+        titleKey="crm.lead.convert.section.account"
+        titleId="crm-lead-convert-drawer-account-title"
+      >
+        <app-form-grid gridId="crm-lead-convert-drawer-account-grid" columns="2">
+          <app-sharp-select
+            inputId="crm-lead-convert-drawer-field-mode"
+            [label]="'crm.lead.convert.field.mode' | translate"
+            [options]="modeOptions()"
+            [value]="mode()"
+            [disabled]="disabled()"
+            [error]="fieldError('mode')"
+            errorId="crm-lead-convert-drawer-field-mode-error"
+            (valueChange)="onModeChange($event)"
+          />
+          @if (mode() === 'MERGE_ACCOUNT') {
+            <app-entity-picker
+              inputId="crm-lead-convert-drawer-field-account"
+              panelId="crm-lead-convert-drawer-account-panel"
+              [label]="'crm.lead.convert.field.account' | translate"
+              placeholderKey="crm.lead.convert.field.account_placeholder"
+              [required]="true"
+              [loader]="accountLoader"
+              [selected]="account()"
+              [disabled]="disabled()"
+              inactiveLabelKey="crm.referrer.inactive"
+              emptyKey="crm.common.entity_picker_empty"
+              [error]="fieldError('account_id')"
+              errorId="crm-lead-convert-drawer-field-account-error"
+              (selectedChange)="onAccountChange($event)"
+            />
+          }
+        </app-form-grid>
+      </app-form-section>
+
+      <app-form-section
+        sectionId="crm-lead-convert-drawer-opportunity-section"
+        titleKey="crm.lead.convert.section.opportunity"
+        titleId="crm-lead-convert-drawer-opportunity-title"
+      >
+        <app-sharp-toggle
+          buttonId="crm-lead-convert-drawer-field-create-opportunity"
+          [label]="'crm.lead.convert.field.create_opportunity' | translate"
+          [checked]="createOpportunity()"
+          [disabled]="disabled()"
+          (checkedChange)="onCreateOpportunityChange($event)"
+        />
+        @if (createOpportunity()) {
+          <app-form-grid gridId="crm-lead-convert-drawer-opportunity-grid" columns="2">
+            <app-sharp-input
+              class="sm:col-span-2"
+              inputId="crm-lead-convert-drawer-field-opportunity-name"
+              type="text"
+              [label]="'crm.lead.convert.field.opportunity_name' | translate"
+              [placeholder]="'crm.lead.convert.field.opportunity_name_placeholder' | translate"
+              [value]="opportunityName()"
+              [required]="true"
+              [maxlength]="255"
+              [disabled]="disabled()"
+              [error]="fieldError('opportunity.name')"
+              errorId="crm-lead-convert-drawer-field-opportunity-name-error"
+              (valueChange)="setText('opportunity.name', opportunityName, $event)"
+            />
+            <app-sharp-input
+              inputId="crm-lead-convert-drawer-field-opportunity-amount"
+              type="number"
+              step="0.01"
+              [label]="'crm.lead.convert.field.opportunity_amount' | translate"
+              [placeholder]="'crm.lead.convert.field.opportunity_amount_placeholder' | translate"
+              [value]="expectedAmount()"
+              [disabled]="disabled()"
+              [error]="fieldError('opportunity.expected_amount')"
+              errorId="crm-lead-convert-drawer-field-opportunity-amount-error"
+              (valueChange)="setText('opportunity.expected_amount', expectedAmount, $event)"
+            />
+            <app-sharp-input
+              inputId="crm-lead-convert-drawer-field-opportunity-probability"
+              type="number"
+              [label]="'crm.lead.convert.field.opportunity_probability' | translate"
+              [placeholder]="'crm.lead.convert.field.opportunity_probability_placeholder' | translate"
+              [value]="probability()"
+              [min]="0"
+              [max]="100"
+              [disabled]="disabled()"
+              [error]="fieldError('opportunity.probability')"
+              errorId="crm-lead-convert-drawer-field-opportunity-probability-error"
+              (valueChange)="setText('opportunity.probability', probability, $event)"
+            />
+            <app-date-field
+              inputId="crm-lead-convert-drawer-field-opportunity-close-date"
+              [label]="'crm.lead.convert.field.opportunity_close_date' | translate"
+              [value]="expectedCloseDate()"
+              [disabled]="disabled()"
+              [error]="fieldError('opportunity.expected_close_date')"
+              errorId="crm-lead-convert-drawer-field-opportunity-close-date-error"
+              (valueChange)="setText('opportunity.expected_close_date', expectedCloseDate, $event)"
+            />
+            <app-sharp-select
+              inputId="crm-lead-convert-drawer-field-pipeline"
+              [label]="'crm.lead.convert.field.pipeline' | translate"
+              [options]="pipelineOptions()"
+              [value]="pipelineId()"
+              [disabled]="disabled()"
+              [error]="fieldError('opportunity.pipeline_id')"
+              errorId="crm-lead-convert-drawer-field-pipeline-error"
+              (valueChange)="onPipelineChange($event)"
+            />
+            <app-sharp-select
+              inputId="crm-lead-convert-drawer-field-stage"
+              [label]="'crm.lead.convert.field.stage' | translate"
+              [options]="stageOptions()"
+              [value]="stageId()"
+              [disabled]="disabled()"
+              [error]="fieldError('opportunity.stage_id')"
+              errorId="crm-lead-convert-drawer-field-stage-error"
+              (valueChange)="onStageChange($event)"
+            />
+            <app-sharp-select
+              class="sm:col-span-2"
+              inputId="crm-lead-convert-drawer-field-owner"
+              [label]="'crm.lead.convert.field.owner' | translate"
+              [options]="ownerOptions()"
+              [value]="opportunityOwnerId()"
+              [disabled]="disabled()"
+              errorId="crm-lead-convert-drawer-field-owner-error"
+              (valueChange)="setText('opportunity.owner_employee_id', opportunityOwnerId, $event)"
+            />
+          </app-form-grid>
+        }
+      </app-form-section>
+
+      <app-form-section
+        sectionId="crm-lead-convert-drawer-contact-section"
+        titleKey="crm.lead.convert.section.contact"
+        titleId="crm-lead-convert-drawer-contact-title"
+      >
+        <app-form-grid gridId="crm-lead-convert-drawer-contact-grid" columns="2">
+          <app-sharp-input
+            inputId="crm-lead-convert-drawer-field-contact-name"
+            type="text"
+            [label]="'crm.lead.convert.field.contact_name' | translate"
+            [placeholder]="'crm.lead.convert.field.contact_name_placeholder' | translate"
+            [value]="contactName()"
+            [maxlength]="255"
+            [disabled]="disabled()"
+            [error]="fieldError('contact.full_name')"
+            errorId="crm-lead-convert-drawer-field-contact-name-error"
+            (valueChange)="setText('contact.full_name', contactName, $event)"
+          />
+          <app-sharp-input
+            inputId="crm-lead-convert-drawer-field-contact-title"
+            type="text"
+            [label]="'crm.lead.convert.field.contact_title' | translate"
+            [placeholder]="'crm.lead.convert.field.contact_title_placeholder' | translate"
+            [value]="contactTitle()"
+            [maxlength]="120"
+            [disabled]="disabled()"
+            errorId="crm-lead-convert-drawer-field-contact-title-error"
+            (valueChange)="setText('contact.title', contactTitle, $event)"
+          />
+          <app-sharp-input
+            inputId="crm-lead-convert-drawer-field-contact-phone"
+            type="tel"
+            [label]="'crm.lead.convert.field.contact_phone' | translate"
+            [placeholder]="'crm.lead.convert.field.contact_phone_placeholder' | translate"
+            [value]="contactPhone()"
+            [maxlength]="32"
+            [disabled]="disabled()"
+            [error]="fieldError('contact.phone')"
+            errorId="crm-lead-convert-drawer-field-contact-phone-error"
+            (valueChange)="setText('contact.phone', contactPhone, $event)"
+          />
+          <app-sharp-input
+            inputId="crm-lead-convert-drawer-field-contact-email"
+            type="email"
+            [label]="'crm.lead.convert.field.contact_email' | translate"
+            [placeholder]="'crm.lead.convert.field.contact_email_placeholder' | translate"
+            [value]="contactEmail()"
+            [maxlength]="255"
+            [disabled]="disabled()"
+            [error]="fieldError('contact.email')"
+            errorId="crm-lead-convert-drawer-field-contact-email-error"
+            (valueChange)="setText('contact.email', contactEmail, $event)"
+          />
+          <app-sharp-select
+            inputId="crm-lead-convert-drawer-field-contact-role"
+            [label]="'crm.lead.convert.field.contact_role' | translate"
+            [options]="contactRoleOptions()"
+            [value]="contactRole()"
+            [disabled]="disabled()"
+            errorId="crm-lead-convert-drawer-field-contact-role-error"
+            (valueChange)="setText('contact.role', contactRole, $event)"
+          />
+        </app-form-grid>
+      </app-form-section>
+
+      <div id="crm-lead-convert-drawer-error" role="alert" class="min-h-9 text-xs text-danger">
+        @if (errorText()) {
+          <p class="border border-danger/40 bg-danger/10 px-2 py-1">{{ errorText() }}</p>
+        }
+      </div>
+    </div>
+  }
+
+  <div drawer-footer>
+    <app-form-actions actionsId="crm-lead-convert-drawer-actions">
+      <app-sharp-button
+        buttonId="crm-lead-convert-drawer-cancel"
+        size="sm"
+        shape="sharp"
+        variant="outline"
+        [disabled]="busy()"
+        (clicked)="closed.emit()"
+      >
+        {{ 'COMMON_CANCEL' | translate }}
+      </app-sharp-button>
+      @if (canSubmit()) {
+        <app-sharp-button
+          buttonId="crm-lead-convert-drawer-save"
+          size="sm"
+          shape="sharp"
+          variant="primary"
+          [disabled]="busy()"
+          [loading]="busy()"
+          (clicked)="submit()"
+        >
+          {{ 'crm.lead.convert.btn.convert' | translate }}
+        </app-sharp-button>
+      }
+    </app-form-actions>
+  </div>
+</app-drawer>

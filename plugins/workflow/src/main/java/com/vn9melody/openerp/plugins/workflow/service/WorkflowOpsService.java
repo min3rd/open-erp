@@ -29,13 +29,18 @@ public class WorkflowOpsService {
     @Inject
     WorkflowEngineService engineService;
 
+    @Inject
+    WorkflowCrmDefinitionSeeder crmDefinitionSeeder;
+
     public int scanSla() {
         return engineService.scanSla();
     }
 
     public Map<String, Object> bootstrapTenant() {
         ensureEmployeeProfileChangeDefinition();
-        return Map.of("definition_key", EMPLOYEE_PROFILE_CHANGE_KEY);
+        crmDefinitionSeeder.ensureForCurrentTenant();
+        return Map.of("definition_key", EMPLOYEE_PROFILE_CHANGE_KEY,
+                "crm_definition_keys", com.vn9melody.openerp.plugins.workflow.api.WorkflowCrmDefinitions.ALL_KEYS);
     }
 
     @SuppressWarnings("unchecked")

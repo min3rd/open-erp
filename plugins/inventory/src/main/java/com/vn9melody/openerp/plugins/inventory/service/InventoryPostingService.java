@@ -11,6 +11,7 @@ import com.vn9melody.openerp.plugins.inventory.api.InventoryVoucherType;
 import com.vn9melody.openerp.plugins.inventory.entity.AvcoCostHistory;
 import com.vn9melody.openerp.plugins.inventory.entity.InventoryLineage;
 import com.vn9melody.openerp.plugins.inventory.entity.InventoryVoucher;
+import com.vn9melody.openerp.plugins.inventory.entity.InventoryVoucherLine;
 import com.vn9melody.openerp.plugins.inventory.entity.Lot;
 import com.vn9melody.openerp.plugins.inventory.entity.PeriodLock;
 import com.vn9melody.openerp.plugins.inventory.entity.Sku;
@@ -19,6 +20,8 @@ import com.vn9melody.openerp.plugins.inventory.entity.StockLedgerEntry;
 import com.vn9melody.openerp.plugins.inventory.entity.Warehouse;
 import com.vn9melody.openerp.plugins.inventory.repository.AvcoCostHistoryRepository;
 import com.vn9melody.openerp.plugins.inventory.repository.InventoryLineageRepository;
+import com.vn9melody.openerp.plugins.inventory.repository.InventoryVoucherLineRepository;
+import com.vn9melody.openerp.plugins.inventory.repository.InventoryVoucherRepository;
 import com.vn9melody.openerp.plugins.inventory.repository.LotRepository;
 import com.vn9melody.openerp.plugins.inventory.repository.PeriodLockRepository;
 import com.vn9melody.openerp.plugins.inventory.repository.SkuRepository;
@@ -70,6 +73,12 @@ public class InventoryPostingService {
     @Inject
     @PersistenceUnit("pu-inventory")
     LotRepository lots;
+    @Inject
+    @PersistenceUnit("pu-inventory")
+    InventoryVoucherRepository vouchers;
+    @Inject
+    @PersistenceUnit("pu-inventory")
+    InventoryVoucherLineRepository voucherLines;
     @Inject InventoryOutboxPublisher outbox;
     @Inject InventoryAuditTrail auditTrail;
 
@@ -266,6 +275,18 @@ public class InventoryPostingService {
     public void adjustReserved(UUID tenantId, UUID actorId, UUID warehouseId, UUID binId, UUID skuId,
                                UUID lotId, BigDecimal delta, UUID voucherId, InventoryVoucherType voucherType,
                                String idempotencyKey) {
+        adjustReserved(tenantId, actorId, warehouseId, binId, skuId, lotId, delta, voucherId,
+            voucherType, idempotencyKey, "reservation-release");
+    }
+
+    /**
+     * Same balance lock/audit path as {@link #adjustReserved(UUID, UUID, UUID, UUID, UUID, UUID,
+     * BigDecimal, UUID, InventoryVoucherType, String)} with an explicit audit reason marker
+     * (used by the in-process API to look up release idempotency by key).
+     */
+    public void adjustReserved(UUID tenantId, UUID actorId, UUID warehouseId, UUID binId, UUID skuId,
+                               UUID lotId, BigDecimal delta, UUID voucherId, InventoryVoucherType voucherType,
+                               String idempotencyKey, String auditReason) {
         if (delta.signum() == 0) {
             return;
         }
@@ -289,7 +310,7 @@ public class InventoryPostingService {
                 "available_qty", balance.availableQty.toPlainString(),
                 "delta", delta.toPlainString(),
                 "idempotency_key", String.valueOf(idempotencyKey)),
-            "reservation-release");
+            auditReason == null ? "reservation-release" : auditReason);
         // No inventory_lineage row here: ADR-S13-004 D4.2 — a pure release has no
         // voucher/ledger target; the outbox event is the cross-plugin evidence.
     }
@@ -422,9 +443,13 @@ public class InventoryPostingService {
 
     private void emitEvents(UUID tenantId, StockBalance balance, PostInput in) {
         if (in.voucherId() != null) {
+            InventoryVoucher voucher = vouchers.findById(in.voucherId());
+            List<InventoryVoucherLine> lines = voucherLines.find(
+                "tenantId = ?1 and voucherId = ?2 order by lineNo asc",
+                tenantId, in.voucherId()).list();
             outbox.publish(tenantId, InventoryOutboxPublisher.VOUCHER_POSTED, "VOUCHER", in.voucherId(),
                 "voucher-posted:" + in.voucherId(),
-                InventoryOutboxPublisher.payload(tenantId, in.warehouseId(), in.skuId()));
+                InventoryOutboxPublisher.voucherPostedPayload(tenantId, in, voucher, lines));
         }
         Sku sku = skus.findById(in.skuId());
         if (sku != null && sku.minQty != null && nz(balance.availableQty).compareTo(sku.minQty) <= 0) {

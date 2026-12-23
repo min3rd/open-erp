@@ -1,0 +1,179 @@
+<app-drawer
+  [isOpen]="true"
+  panelId="crm-doc-output-drawer-panel"
+  closeButtonId="crm-doc-output-drawer-close"
+  [title]="'crm.doc_output.drawer.title' | translate"
+  width="w-screen max-w-xl"
+  [zIndex]="60"
+  (close)="closed.emit()"
+>
+  @if (loading()) {
+    <div id="crm-doc-output-drawer-loading" class="space-y-2 p-2" aria-busy="true">
+      @for (slot of [1, 2, 3]; track slot) {
+        <app-skeleton variant="line" height="2rem" />
+      }
+    </div>
+  } @else if (!canRead() && !canOutput()) {
+    <p id="crm-doc-output-drawer-empty" class="px-2 py-4 text-xs text-muted">
+      {{ 'crm.error.forbidden_screen' | translate }}
+    </p>
+  } @else {
+    <div id="crm-doc-output-drawer-form" class="space-y-2 p-2">
+      <app-form-grid gridId="crm-doc-output-drawer-grid" columns="2">
+        <app-sharp-select
+          inputId="crm-doc-output-drawer-field-template"
+          [label]="'crm.doc_output.field.template' | translate"
+          [options]="templateOptions()"
+          [value]="templateCode()"
+          [disabled]="busy() || !canOutput()"
+          errorId="crm-doc-output-drawer-field-template-error"
+          (valueChange)="onTemplateChange($event)"
+        />
+        <app-sharp-select
+          inputId="crm-doc-output-drawer-field-format"
+          [label]="'crm.doc_output.field.format' | translate"
+          [options]="formatOptions"
+          [value]="formatValue()"
+          [disabled]="busy() || !canOutput()"
+          errorId="crm-doc-output-drawer-field-format-error"
+          (valueChange)="onFormatChange($event)"
+        />
+        <app-sharp-select
+          inputId="crm-doc-output-drawer-field-language"
+          [label]="'crm.doc_output.field.language' | translate"
+          [options]="languageOptions"
+          [value]="language()"
+          [disabled]="busy() || !canOutput()"
+          errorId="crm-doc-output-drawer-field-language-error"
+          (valueChange)="onLanguageChange($event)"
+        />
+        <app-sharp-input
+          inputId="crm-doc-output-drawer-field-recipient"
+          type="text"
+          [label]="'crm.doc_output.field.recipient' | translate"
+          [placeholder]="'crm.doc_output.field.recipient_placeholder' | translate"
+          [value]="recipient()"
+          [disabled]="busy() || !canOutput()"
+          [error]="fieldError('recipient')"
+          errorId="crm-doc-output-drawer-field-recipient-error"
+          (valueChange)="onRecipientChange($event)"
+        />
+      </app-form-grid>
+
+      <div class="flex flex-wrap items-center gap-1.5">
+        <app-sharp-button
+          buttonId="crm-doc-output-drawer-btn-preview"
+          size="sm"
+          shape="sharp"
+          variant="outline"
+          [disabled]="busy() || !canOutput()"
+          [loading]="busy()"
+          (clicked)="preview()"
+        >{{ 'crm.doc_output.btn.preview' | translate }}</app-sharp-button>
+        <app-sharp-button
+          buttonId="crm-doc-output-drawer-btn-download"
+          size="sm"
+          shape="sharp"
+          variant="outline"
+          [disabled]="busy() || !canRead() || !documentLinkId()"
+          (clicked)="download()"
+        >{{ 'crm.doc_output.btn.download' | translate }}</app-sharp-button>
+        <app-sharp-button
+          buttonId="crm-doc-output-drawer-btn-send-email"
+          size="sm"
+          shape="sharp"
+          variant="primary"
+          [disabled]="busy() || !canOutput()"
+          [loading]="busy()"
+          (clicked)="sendEmail()"
+        >{{ 'crm.doc_output.btn.send_email' | translate }}</app-sharp-button>
+      </div>
+
+      <div id="crm-doc-output-drawer-error" role="alert" class="min-h-6 text-xs text-danger">
+        @if (errorText()) {
+          <p class="border border-danger/40 bg-danger/10 px-2 py-1">{{ errorText() }}</p>
+        }
+      </div>
+
+      @if (rendered()) {
+        <section id="crm-doc-output-drawer-preview" class="space-y-1 border border-default bg-surface p-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-muted">
+              {{ 'crm.doc_output.preview.title' | translate }}
+            </span>
+            <app-badge
+              badgeId="crm-doc-output-drawer-watermark-badge"
+              [variant]="rendered()!.watermarked ? 'warning' : 'success'"
+              shape="sharp"
+            >{{ (rendered()!.watermarked ? 'crm.doc_output.watermarked' : 'crm.doc_output.clean') | translate }}</app-badge>
+          </div>
+          <dl class="grid grid-cols-1 gap-1 text-xs sm:grid-cols-2">
+            <div class="flex min-w-0 flex-col gap-0.5">
+              <dt class="text-[11px] text-muted">{{ 'crm.doc_output.preview.code' | translate }}</dt>
+              <dd id="crm-doc-output-drawer-preview-code" class="truncate font-mono text-ink">{{ previewSummary() }}</dd>
+            </div>
+            <div class="flex min-w-0 flex-col gap-0.5">
+              <dt class="text-[11px] text-muted">{{ 'crm.doc_output.preview.issued_at' | translate }}</dt>
+              <dd id="crm-doc-output-drawer-preview-issued" class="text-ink">{{ dateText(rendered()!.issued_at) }}</dd>
+            </div>
+          </dl>
+        </section>
+      }
+
+      @if (emailResult()) {
+        <section id="crm-doc-output-drawer-email-result" class="border border-success/40 bg-success/10 px-2 py-1.5 text-[11px] text-ink">
+          <span>{{ 'crm.doc_output.email.sent' | translate }}:</span>
+          <span id="crm-doc-output-drawer-email-status" class="ms-1 font-medium">{{ emailResult()!.status || '—' }}</span>
+          @if (emailResult()!.subject) {
+            <span class="ms-2 truncate">{{ emailResult()!.subject }}</span>
+          }
+        </section>
+      }
+
+      <section class="space-y-1 border-t border-default pt-2">
+        <h3 class="text-[11px] font-semibold uppercase tracking-wider text-muted">
+          {{ 'crm.doc_output.history.title' | translate }}
+        </h3>
+        @if (documents().length === 0) {
+          <p id="crm-doc-output-drawer-history-empty" class="text-[11px] text-muted">
+            {{ 'crm.doc_output.history.empty' | translate }}
+          </p>
+        } @else {
+          <ul class="divide-y divide-default border border-default">
+            @for (doc of documents(); track doc.id || $index) {
+              <li [id]="'crm-doc-output-drawer-document-' + (doc.id || $index)" class="flex items-center justify-between gap-2 px-2 py-1 text-[11px]">
+                <span class="min-w-0 flex-1 truncate font-mono text-ink">{{ documentLabel(doc) }}</span>
+                <span class="shrink-0 text-muted">{{ doc.format || '—' }}</span>
+                <span class="shrink-0 text-muted">{{ dateText(doc.created_at) }}</span>
+              </li>
+            }
+          </ul>
+        }
+        @if (emails().length) {
+          <ul class="divide-y divide-default border border-default">
+            @for (email of emails(); track email.id || $index) {
+              <li [id]="'crm-doc-output-drawer-email-' + (email.id || $index)" class="flex items-center justify-between gap-2 px-2 py-1 text-[11px]">
+                <span class="min-w-0 flex-1 truncate text-ink">{{ emailLabel(email) }}</span>
+                <span class="shrink-0 text-muted">{{ emailStatusLabel(email) }}</span>
+                <span class="shrink-0 text-muted">{{ dateText(email.created_at) }}</span>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+    </div>
+  }
+
+  <div drawer-footer>
+    <app-form-actions actionsId="crm-doc-output-drawer-actions">
+      <app-sharp-button
+        buttonId="crm-doc-output-drawer-cancel"
+        size="sm"
+        shape="sharp"
+        variant="outline"
+        [disabled]="busy()"
+        (clicked)="closed.emit()"
+      >{{ 'COMMON_CLOSE' | translate }}</app-sharp-button>
+    </app-form-actions>
+  </div>
+</app-drawer>

@@ -16,6 +16,8 @@ export class DrawerComponent {
   isOpen = input<boolean>(false);
   /** Stable panel id; when provided, title and close ids derive from it. */
   panelId = input<string>('');
+  /** Optional explicit close-button id; defaults to `<panelId>-close`. */
+  closeButtonId = input<string>('');
   title = input<string>('');
   subtitle = input<string>('');
   width = input<string>('w-screen max-w-md');

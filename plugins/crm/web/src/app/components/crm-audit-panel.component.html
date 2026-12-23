@@ -1,0 +1,200 @@
+<div [id]="panelPrefix() + '-content'" class="space-y-2">
+  @if (showTabs()) {
+    <div class="shrink-0 overflow-x-auto border-b border-default">
+      <app-tab-strip
+        [hostId]="tabStripHostId()"
+        [tabIdPrefix]="tabStripPrefix()"
+        [tabs]="tabs"
+        [activeId]="resolvedTab()"
+        (activeChange)="onTabChange($event)"
+      />
+    </div>
+  }
+
+  @if (!entityType() || !entityId()) {
+    <p [id]="panelPrefix() + '-empty'" class="px-2 py-3 text-xs text-muted">
+      {{ 'crm.audit.drawer.empty' | translate }}
+    </p>
+  } @else if (loading()) {
+    <div [id]="panelPrefix() + '-loading'" class="space-y-2 p-2" aria-busy="true">
+      @for (slot of [1, 2, 3]; track slot) {
+        <app-skeleton variant="line" height="1.5rem" />
+      }
+    </div>
+  } @else if (errorText()) {
+    <div
+      [id]="panelPrefix() + '-error'"
+      role="alert"
+      class="flex flex-wrap items-center justify-between gap-2 border border-danger/40 bg-danger/10 px-2 py-1.5 text-xs text-danger"
+    >
+      <span class="min-w-0 flex-1">{{ errorText() }}</span>
+      <app-sharp-button
+        [buttonId]="panelPrefix() + '-error-retry'"
+        size="sm"
+        shape="sharp"
+        variant="outline"
+        (clicked)="retry()"
+      >{{ 'COMMON_RETRY' | translate }}</app-sharp-button>
+    </div>
+  } @else {
+    <div class="flex flex-wrap items-center justify-between gap-1.5">
+      <span class="text-[11px] text-muted">
+        {{ 'crm.audit.drawer.entity' | translate }}:
+        <span [id]="panelPrefix() + '-entity-type'" class="font-medium text-ink">{{ entityTypeLabel(entityType()) }}</span>
+      </span>
+      @if (canExport()) {
+        <app-sharp-button
+          [buttonId]="panelPrefix() + '-btn-export'"
+          size="sm"
+          shape="sharp"
+          variant="outline"
+          [disabled]="exporting()"
+          [loading]="exporting()"
+          (clicked)="exportCsv()"
+        >
+          {{ 'crm.audit.drawer.btn.export' | translate }}
+        </app-sharp-button>
+      }
+    </div>
+
+    @if (exportError()) {
+      <p [id]="panelPrefix() + '-export-error'" role="alert" class="border border-danger/40 bg-danger/10 px-2 py-1 text-[11px] text-danger">
+        {{ exportError() }}
+      </p>
+    }
+    @if (downloadUrl()) {
+      <p class="flex flex-wrap items-center gap-1.5 border border-default bg-surface-muted px-2 py-1 text-[11px] text-ink">
+        <span>{{ 'crm.audit.drawer.export_ready' | translate: { count: exportRowCount() } }}</span>
+        <app-sharp-button
+          [buttonId]="panelPrefix() + '-export-download'"
+          size="sm"
+          shape="sharp"
+          variant="outline"
+          [disabled]="downloadingExport()"
+          [loading]="downloadingExport()"
+          (clicked)="downloadExportFile()"
+        >{{ 'crm.audit.drawer.btn.download' | translate }}</app-sharp-button>
+      </p>
+    }
+
+    @if (resolvedTab() === 'approval') {
+      <div class="min-w-0 overflow-x-auto border border-default">
+        <table [id]="contentPrefix() + '-approval-table'" class="w-full min-w-[42rem] border-collapse text-xs">
+          <thead>
+            <tr class="border-b border-default bg-surface-muted text-[11px] text-muted">
+              <th class="px-2 py-1 text-start font-medium">{{ 'crm.audit.col.step' | translate }}</th>
+              <th class="px-2 py-1 text-start font-medium">{{ 'crm.audit.col.decision' | translate }}</th>
+              <th class="px-2 py-1 text-start font-medium">{{ 'crm.audit.col.actor' | translate }}</th>
+              <th class="px-2 py-1 text-start font-medium">{{ 'crm.audit.col.comment' | translate }}</th>
+              <th class="px-2 py-1 text-start font-medium">{{ 'crm.audit.col.decided_at' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of approvals(); track item.id || $index) {
+              <tr [id]="contentPrefix() + '-approval-row-' + (item.id || $index)" class="border-b border-default last:border-b-0">
+                <td class="px-2 py-1 font-mono">{{ item.step_no ?? '—' }}</td>
+                <td class="px-2 py-1">
+                  <app-badge
+                    [badgeId]="contentPrefix() + '-approval-badge-' + (item.id || $index)"
+                    [variant]="decisionVariant(item.decision)"
+                    shape="sharp"
+                  >{{ decisionLabel(item.decision) || '—' }}</app-badge>
+                </td>
+                <td class="px-2 py-1">{{ item.actor_role || actorText(item.actor_id) }}</td>
+                <td class="px-2 py-1">{{ item.comment || '—' }}</td>
+                <td class="px-2 py-1">{{ dateText(item.decided_at) }}</td>
+              </tr>
+            }
+            @if (approvals().length === 0) {
+              <tr>
+                <td colspan="5" [id]="contentPrefix() + '-approval-empty'" class="px-2 py-3 text-[11px] text-muted">
+                  {{ 'crm.audit.drawer.approval_empty' | translate }}
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+
+    @if (resolvedTab() === 'diff') {
+      <div class="min-w-0 overflow-x-auto border border-default">
+        <table [id]="contentPrefix() + '-diff-table'" class="w-full min-w-[44rem] border-collapse text-xs">
+          <thead>
+            <tr class="border-b border-default bg-surface-muted text-[11px] text-muted">
+              <th class="px-2 py-1 text-start font-medium">{{ 'crm.audit.col.field' | translate }}</th>
+              <th class="px-2 py-1 text-start font-medium">{{ 'crm.audit.col.old_value' | translate }}</th>
+              <th class="px-2 py-1 text-start font-medium">{{ 'crm.audit.col.new_value' | translate }}</th>
+              <th class="px-2 py-1 text-start font-medium">{{ 'crm.audit.col.reason' | translate }}</th>
+              <th class="px-2 py-1 text-start font-medium">{{ 'crm.audit.col.changed_at' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of diffs(); track item.id || $index) {
+              <tr [id]="contentPrefix() + '-diff-row-' + (item.id || $index)" class="border-b border-default last:border-b-0">
+                <td class="px-2 py-1 font-mono">{{ item.field_name || '—' }}</td>
+                <td class="max-w-[12rem] truncate px-2 py-1" [title]="valueText(item.old_value)">{{ valueText(item.old_value) }}</td>
+                <td class="max-w-[12rem] truncate px-2 py-1" [title]="valueText(item.new_value)">{{ valueText(item.new_value) }}</td>
+                <td class="max-w-[10rem] truncate px-2 py-1" [title]="item.reason || ''">{{ item.reason || '—' }}</td>
+                <td class="px-2 py-1">{{ dateText(item.changed_at) }}</td>
+              </tr>
+            }
+            @if (diffs().length === 0) {
+              <tr>
+                <td colspan="5" [id]="contentPrefix() + '-diff-empty'" class="px-2 py-3 text-[11px] text-muted">
+                  {{ 'crm.audit.drawer.diff_empty' | translate }}
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+
+    @if (resolvedTab() === 'lineage') {
+      <div [id]="contentPrefix() + '-lineage-graph'" class="space-y-2 border border-default bg-surface p-2">
+        @if (lineageNodes().length === 0 && lineageEdges().length === 0) {
+          <p [id]="contentPrefix() + '-lineage-empty'" class="text-[11px] text-muted">
+            {{ 'crm.audit.drawer.lineage_empty' | translate }}
+          </p>
+        } @else {
+          <div class="space-y-1">
+            <h4 class="text-[11px] font-semibold uppercase tracking-wider text-muted">
+              {{ 'crm.audit.drawer.lineage_nodes' | translate }}
+            </h4>
+            <ul class="flex flex-wrap gap-1.5">
+              @for (node of lineageNodes(); track node.id || $index; let i = $index) {
+                <li
+                  [id]="contentPrefix() + '-lineage-node-' + nodeKey(node, i)"
+                  class="border border-default bg-surface-muted px-2 py-1 text-[11px] text-ink"
+                >
+                  <span class="font-medium">{{ entityTypeLabel(node.type) }}</span>
+                  <span class="ms-1">{{ nodeDisplay(node) }}</span>
+                </li>
+              }
+            </ul>
+          </div>
+          <div class="space-y-1">
+            <h4 class="text-[11px] font-semibold uppercase tracking-wider text-muted">
+              {{ 'crm.audit.drawer.lineage_edges' | translate }}
+            </h4>
+            <ul class="space-y-0.5">
+              @for (edge of lineageEdges(); track edgeKey(edge, $index); let i = $index) {
+                <li
+                  [id]="contentPrefix() + '-lineage-edge-' + edgeKey(edge, i)"
+                  class="flex flex-wrap items-center gap-1 text-[11px] text-ink"
+                >
+                  <span>{{ edgeFrom(edge) }}</span>
+                  <span class="text-muted" aria-hidden="true">&gt;</span>
+                  <span class="font-medium">{{ relationLabel(edge.relation) }}</span>
+                  <span class="text-muted" aria-hidden="true">&gt;</span>
+                  <span>{{ edgeTo(edge) }}</span>
+                </li>
+              }
+            </ul>
+          </div>
+        }
+      </div>
+    }
+  }
+</div>

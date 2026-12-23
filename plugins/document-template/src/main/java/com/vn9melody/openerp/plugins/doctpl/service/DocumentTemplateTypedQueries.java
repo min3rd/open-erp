@@ -454,6 +454,10 @@ public final class DocumentTemplateTypedQueries {
                     DoctplEmailLogsEntity.class, EMAIL_COLS,
                     List.of("t.tenantId = ?", "t.id = ?"),
                     List.of(tenantId, requireUuid(params, "id")));
+            case "doctpl.email.by_idem" -> singleRow(
+                    DoctplEmailLogsEntity.class, EMAIL_COLS,
+                    List.of("t.tenantId = ?", "t.idempotencyKey = ?"),
+                    List.of(tenantId, requireParam(params, "idempotency_key")));
             case "doctpl.email.insert" -> insert(
                     DoctplEmailLogsEntity.class,
                     List.of(
@@ -472,6 +476,7 @@ public final class DocumentTemplateTypedQueries {
                             new FieldSpec("extraAttachments", "extra_attachments", ValueKind.JSONB, true, true),
                             new FieldSpec("status", "status", ValueKind.PLAIN, false, false),
                             new FieldSpec("retryCount", "retry_count", ValueKind.INT, true, true),
+                            new FieldSpec("providerEventCount", "provider_event_count", ValueKind.INT, false, false),
                             new FieldSpec("idempotencyKey", "idempotency_key", ValueKind.PLAIN, false, false),
                             new FieldSpec("sentBy", "sent_by", ValueKind.UUID, false, false)),
                     "id, status, created_at", params, tenantId);

@@ -156,7 +156,8 @@ public class ReversalService {
             original.status = InventoryVoucherStatus.REVERSED;
             outbox.publish(tenantId, InventoryOutboxPublisher.VOUCHER_REVERSED, "VOUCHER", reversal.id,
                 "voucher-reversed:" + reversal.id,
-                InventoryOutboxPublisher.payload(tenantId, original.toWarehouseId, null));
+                InventoryOutboxPublisher.voucherReversedPayload(tenantId, reversal, original,
+                    originalLines, reversal.postedAt));
             Map<String, Object> before = new LinkedHashMap<>();
             before.put(InventoryResponseKey.STATUS.getKey(), InventoryVoucherStatus.POSTED.name());
             Map<String, Object> after = new LinkedHashMap<>();

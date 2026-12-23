@@ -1,0 +1,565 @@
+<app-drawer
+  [isOpen]="true"
+  panelId="crm-quotation-drawer-panel"
+  closeButtonId="crm-quotation-drawer-close"
+  [title]="titleKey() | translate"
+  width="w-screen max-w-3xl"
+  [zIndex]="55"
+  (close)="closed.emit()"
+>
+  @if (loading()) {
+    <div id="crm-quotation-drawer-loading" class="space-y-2 p-2" aria-busy="true">
+      @for (slot of [1, 2, 3, 4]; track slot) {
+        <app-skeleton variant="line" height="2rem" />
+      }
+    </div>
+  } @else if (loadErrorText()) {
+    <div
+      id="crm-quotation-drawer-load-error"
+      role="alert"
+      class="flex flex-wrap items-center justify-between gap-2 border border-danger/40 bg-danger/10 px-2 py-1.5 text-xs text-danger"
+    >
+      <span class="min-w-0 flex-1">{{ loadErrorText() }}</span>
+      <app-sharp-button
+        buttonId="crm-quotation-drawer-load-retry"
+        size="sm"
+        shape="sharp"
+        variant="outline"
+        (clicked)="retryLoad()"
+      >{{ 'COMMON_RETRY' | translate }}</app-sharp-button>
+    </div>
+  } @else {
+    <div id="crm-quotation-drawer-form" class="space-y-2 p-2">
+      @if (isEdit()) {
+        <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-muted">
+          <span>{{ 'crm.quotation.drawer.field.status' | translate }}:</span>
+          <app-badge
+            badgeId="crm-quotation-drawer-status"
+            [variant]="statusVariant()"
+            shape="sharp"
+          >{{ statusLabel() }}</app-badge>
+          @if (loaded()?.quotation_no) {
+            <span id="crm-quotation-drawer-no" class="font-mono">{{ loaded()!.quotation_no }}</span>
+          }
+        </div>
+        @if (!isDraft()) {
+          <p
+            id="crm-quotation-drawer-immutable-hint"
+            class="border border-accent/40 bg-accent/10 px-2 py-1 text-[11px] text-ink"
+          >{{ 'crm.quotation.drawer.immutable_hint' | translate }}</p>
+        }
+        <div class="shrink-0 overflow-x-auto border-b border-default">
+          <app-tab-strip
+            hostId="crm-quotation-filter"
+            tabIdPrefix="crm-quotation-filter"
+            [tabs]="tabs()"
+            [activeId]="activeTab()"
+            (activeChange)="onTabChange($event)"
+          />
+        </div>
+      }
+
+      @if (activeTab() === 'lines') {
+        <app-form-grid gridId="crm-quotation-drawer-header-grid" columns="2">
+          <app-entity-picker
+            inputId="crm-quotation-drawer-field-account"
+            panelId="crm-quotation-drawer-account-panel"
+            [label]="'crm.quotation.drawer.field.account' | translate"
+            placeholderKey="crm.quotation.drawer.field.account_placeholder"
+            [required]="!isEdit()"
+            [loader]="accountLoader"
+            [selected]="account()"
+            [disabled]="!editable() || isEdit()"
+            inactiveLabelKey="crm.referrer.inactive"
+            emptyKey="crm.common.entity_picker_empty"
+            [error]="fieldError('account_id')"
+            errorId="crm-quotation-drawer-field-account-error"
+            (selectedChange)="onAccountChange($event)"
+          />
+          <app-entity-picker
+            inputId="crm-quotation-drawer-field-opportunity"
+            panelId="crm-quotation-drawer-opportunity-panel"
+            [label]="'crm.quotation.drawer.field.opportunity' | translate"
+            placeholderKey="crm.quotation.drawer.field.opportunity_placeholder"
+            [loader]="opportunityLoader"
+            [selected]="opportunity()"
+            [disabled]="!editable() || isEdit()"
+            emptyKey="crm.common.entity_picker_empty"
+            errorId="crm-quotation-drawer-field-opportunity-error"
+            (selectedChange)="onOpportunityChange($event)"
+          />
+          <app-sharp-select
+            inputId="crm-quotation-drawer-field-price-list"
+            [label]="'crm.quotation.drawer.field.price_list' | translate"
+            [options]="priceListOptions()"
+            [value]="priceListId()"
+            [disabled]="!editable()"
+            [error]="fieldError('price_list_id')"
+            errorId="crm-quotation-drawer-field-price-list-error"
+            (valueChange)="onPriceListChange($event)"
+          />
+          <app-date-field
+            inputId="crm-quotation-drawer-field-valid-until"
+            [label]="'crm.quotation.drawer.field.valid_until' | translate"
+            [value]="validUntil()"
+            [required]="true"
+            [disabled]="!editable()"
+            [error]="fieldError('valid_until')"
+            errorId="crm-quotation-drawer-field-valid-until-error"
+            (valueChange)="onValidUntilChange($event)"
+          />
+          <app-sharp-input
+            inputId="crm-quotation-drawer-field-discount"
+            type="number"
+            [label]="'crm.quotation.drawer.field.discount' | translate"
+            [placeholder]="'crm.quotation.drawer.field.discount_placeholder' | translate"
+            [value]="globalDiscount()"
+            [min]="0"
+            [max]="100"
+            [disabled]="!editable()"
+            errorId="crm-quotation-drawer-field-discount-error"
+            (valueChange)="onGlobalDiscountChange($event)"
+          />
+        </app-form-grid>
+
+        <app-crm-form-schema
+          entityType="QUOTATION"
+          prefix="crm-quotation-drawer"
+          [branchId]="defaultBranchId()"
+          [initialData]="loaded()?.custom_fields_data ?? null"
+          [formVersion]="loaded()?.form_version ?? ''"
+          [disabled]="!editable()"
+          (formChange)="onFormPayload($event)"
+        />
+
+        <div class="flex items-center justify-between gap-1.5">
+          <h3 class="text-[11px] font-semibold uppercase tracking-wider text-muted">
+            {{ 'crm.quotation.drawer.section.lines' | translate }}
+          </h3>
+          <app-sharp-button
+            buttonId="crm-quotation-drawer-btn-add-line"
+            size="sm"
+            shape="sharp"
+            variant="outline"
+            [disabled]="!editable()"
+            (clicked)="addLine()"
+          >
+            <app-icon name="plus" size="xs" [decorative]="true" class="me-1" />
+            {{ 'crm.quotation.drawer.btn.add_line' | translate }}
+          </app-sharp-button>
+        </div>
+
+        <div class="min-w-0 overflow-x-auto border border-default">
+          <table id="crm-quotation-lines-table" class="w-full min-w-[48rem] border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-default bg-surface-muted text-[11px] text-muted">
+                <th class="px-2 py-1 text-start font-medium">{{ 'crm.quotation.drawer.line.description' | translate }}</th>
+                <th class="w-28 px-2 py-1 text-start font-medium">{{ 'crm.quotation.drawer.line.sku' | translate }}</th>
+                <th class="w-20 px-2 py-1 text-start font-medium">{{ 'crm.quotation.drawer.line.uom' | translate }}</th>
+                <th class="w-20 px-2 py-1 text-end font-medium">{{ 'crm.quotation.drawer.line.qty' | translate }}</th>
+                <th class="w-28 px-2 py-1 text-end font-medium">{{ 'crm.quotation.drawer.line.unit_price' | translate }}</th>
+                <th class="w-20 px-2 py-1 text-end font-medium">{{ 'crm.quotation.drawer.line.discount_pct' | translate }}</th>
+                <th class="w-20 px-2 py-1 text-end font-medium">{{ 'crm.quotation.drawer.line.tax_pct' | translate }}</th>
+                <th class="w-12 px-2 py-1 text-end font-medium">{{ 'COMMON_ACTIONS' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of lines(); track trackLine($index, row); let i = $index) {
+                <tr [id]="lineRowId(row, i)" class="border-b border-default align-top last:border-b-0">
+                  <td class="px-1 py-1">
+                    <app-sharp-input
+                      [inputId]="lineInputId(i, 'description')"
+                      type="text"
+                      [ariaLabel]="'crm.quotation.drawer.line.description' | translate"
+                      [value]="row.description"
+                      [maxlength]="500"
+                      [reserveErrorSpace]="false"
+                      [disabled]="!editable()"
+                      (valueChange)="updateLine(i, 'description', $event)"
+                    />
+                  </td>
+                  <td class="px-1 py-1">
+                    <app-sharp-input
+                      [inputId]="lineInputId(i, 'sku-code')"
+                      type="text"
+                      [ariaLabel]="'crm.quotation.drawer.line.sku' | translate"
+                      [value]="row.skuCode"
+                      [maxlength]="64"
+                      [reserveErrorSpace]="false"
+                      [disabled]="!editable()"
+                      (valueChange)="updateLine(i, 'skuCode', $event)"
+                    />
+                  </td>
+                  <td class="px-1 py-1">
+                    <app-sharp-input
+                      [inputId]="lineInputId(i, 'uom')"
+                      type="text"
+                      [ariaLabel]="'crm.quotation.drawer.line.uom' | translate"
+                      [value]="row.uomCode"
+                      [maxlength]="32"
+                      [reserveErrorSpace]="false"
+                      [disabled]="!editable()"
+                      (valueChange)="updateLine(i, 'uomCode', $event)"
+                    />
+                  </td>
+                  <td class="px-1 py-1">
+                    <app-sharp-input
+                      [inputId]="lineInputId(i, 'qty')"
+                      type="number"
+                      step="0.01"
+                      [ariaLabel]="'crm.quotation.drawer.line.qty' | translate"
+                      [value]="row.qty"
+                      [min]="0"
+                      [reserveErrorSpace]="false"
+                      [disabled]="!editable()"
+                      (valueChange)="updateLine(i, 'qty', $event)"
+                    />
+                  </td>
+                  <td class="px-1 py-1">
+                    <app-sharp-input
+                      [inputId]="lineInputId(i, 'unit-price')"
+                      type="number"
+                      step="0.01"
+                      [ariaLabel]="'crm.quotation.drawer.line.unit_price' | translate"
+                      [value]="row.unitPrice"
+                      [min]="0"
+                      [reserveErrorSpace]="false"
+                      [disabled]="!editable()"
+                      (valueChange)="updateLine(i, 'unitPrice', $event)"
+                    />
+                  </td>
+                  <td class="px-1 py-1">
+                    <app-sharp-input
+                      [inputId]="lineInputId(i, 'discount')"
+                      type="number"
+                      step="0.01"
+                      [ariaLabel]="'crm.quotation.drawer.line.discount_pct' | translate"
+                      [value]="row.discountPct"
+                      [min]="0"
+                      [max]="100"
+                      [reserveErrorSpace]="false"
+                      [disabled]="!editable()"
+                      (valueChange)="updateLine(i, 'discountPct', $event)"
+                    />
+                  </td>
+                  <td class="px-1 py-1">
+                    <app-sharp-input
+                      [inputId]="lineInputId(i, 'tax')"
+                      type="number"
+                      step="0.01"
+                      [ariaLabel]="'crm.quotation.drawer.line.tax_pct' | translate"
+                      [value]="row.taxRate"
+                      [min]="0"
+                      [max]="100"
+                      [reserveErrorSpace]="false"
+                      [disabled]="!editable()"
+                      (valueChange)="updateLine(i, 'taxRate', $event)"
+                    />
+                  </td>
+                  <td class="px-1 py-1 text-end">
+                    <app-sharp-button
+                      [buttonId]="lineInputId(i, 'remove')"
+                      size="sm"
+                      shape="sharp"
+                      variant="ghost"
+                      [disabled]="!editable()"
+                      [title]="'COMMON_REMOVE' | translate"
+                      [ariaLabel]="'COMMON_REMOVE' | translate"
+                      (clicked)="removeLine(i)"
+                    >
+                      <app-icon name="x" size="xs" [decorative]="true" />
+                    </app-sharp-button>
+                  </td>
+                </tr>
+              }
+              @if (lines().length === 0) {
+                <tr>
+                  <td colspan="8" id="crm-quotation-lines-empty" class="px-2 py-2 text-[11px] text-muted">
+                    {{ 'crm.quotation.drawer.lines_empty' | translate }}
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <div id="crm-quotation-drawer-totals" class="flex flex-wrap items-center justify-end gap-x-4 gap-y-1 text-[11px] text-muted">
+          <span>
+            {{ 'crm.quotation.drawer.total.subtotal' | translate }}:
+            <span id="crm-quotation-drawer-total-subtotal" class="font-mono text-ink">{{ totalText(loaded()?.subtotal) || '—' }}</span>
+          </span>
+          <span>
+            {{ 'crm.quotation.drawer.total.discount' | translate }}:
+            <span id="crm-quotation-drawer-total-discount" class="font-mono text-ink">{{ totalText(loaded()?.discount_total) || '—' }}</span>
+          </span>
+          <span>
+            {{ 'crm.quotation.drawer.total.tax' | translate }}:
+            <span id="crm-quotation-drawer-total-tax" class="font-mono text-ink">{{ totalText(loaded()?.tax_total) || '—' }}</span>
+          </span>
+          <span>
+            {{ 'crm.quotation.drawer.total.grand' | translate }}:
+            <span id="crm-quotation-drawer-total-grand" class="font-mono font-semibold text-ink">{{ totalText(loaded()?.grand_total) || '—' }}</span>
+          </span>
+        </div>
+      }
+
+      @if (activeTab() === 'versions') {
+        <div id="crm-quotation-versions-panel" class="space-y-1">
+          @if (versions().length === 0) {
+            <p id="crm-quotation-versions-empty" class="px-2 py-3 text-[11px] text-muted">
+              {{ 'crm.quotation.drawer.versions_empty' | translate }}
+            </p>
+          } @else {
+            <div class="min-w-0 overflow-x-auto border border-default">
+              <table id="crm-quotation-versions-table" class="w-full min-w-[40rem] border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-default bg-surface-muted text-[11px] text-muted">
+                    <th class="px-2 py-1 text-start font-medium">{{ 'crm.quotation.drawer.version.no' | translate }}</th>
+                    <th class="px-2 py-1 text-start font-medium">{{ 'crm.quotation.drawer.version.status' | translate }}</th>
+                    <th class="px-2 py-1 text-end font-medium">{{ 'crm.quotation.drawer.version.grand_total' | translate }}</th>
+                    <th class="px-2 py-1 text-start font-medium">{{ 'crm.quotation.drawer.version.valid_until' | translate }}</th>
+                    <th class="px-2 py-1 text-start font-medium">{{ 'crm.quotation.drawer.version.created_at' | translate }}</th>
+                    <th class="px-2 py-1 text-start font-medium">{{ 'crm.quotation.drawer.version.revision_reason' | translate }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (version of versions(); track version.id) {
+                    <tr [id]="'crm-quotation-version-row-' + version.id" class="border-b border-default last:border-b-0">
+                      <td class="px-2 py-1 font-mono">{{ versionNo(version) }}</td>
+                      <td class="px-2 py-1">
+                        <app-badge
+                          [badgeId]="'crm-quotation-version-status-' + version.id"
+                          [variant]="versionStatusVariant(version)"
+                          shape="sharp"
+                        >{{ versionStatus(version) }}</app-badge>
+                      </td>
+                      <td class="px-2 py-1 text-end font-mono tabular-nums">{{ totalText(version.grand_total) }}</td>
+                      <td class="px-2 py-1">{{ versionValidUntil(version.valid_until) }}</td>
+                      <td class="px-2 py-1">{{ versionDate(version.created_at) }}</td>
+                      <td class="px-2 py-1">{{ version.revision_reason || '—' }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </div>
+      }
+
+      @if (activeTab() === 'approval') {
+        <div id="crm-quotation-drawer-approval-panel" class="space-y-2">
+          <dl class="grid grid-cols-1 gap-1 text-xs sm:grid-cols-2">
+            <div class="flex flex-col gap-0.5">
+              <dt class="text-[11px] text-muted">{{ 'crm.quotation.drawer.field.status' | translate }}</dt>
+              <dd id="crm-quotation-drawer-approval-status" class="text-ink">{{ statusLabel() }}</dd>
+            </div>
+            <div class="flex flex-col gap-0.5">
+              <dt class="text-[11px] text-muted">{{ 'crm.quotation.drawer.field.owner' | translate }}</dt>
+              <dd id="crm-quotation-drawer-approval-owner" class="text-ink">{{ loaded()?.owner_display || '—' }}</dd>
+            </div>
+          </dl>
+          @if (isPendingApproval()) {
+            <app-sharp-textarea
+              inputId="crm-quotation-drawer-field-approval-comment"
+              [label]="'crm.quotation.drawer.field.approval_comment' | translate"
+              [placeholder]="'crm.quotation.drawer.field.approval_comment_placeholder' | translate"
+              [rows]="3"
+              [maxlength]="500"
+              [value]="approvalComment()"
+              [disabled]="!canApproveNow()"
+              (valueChange)="approvalComment.set($event)"
+            />
+            @if (canApproveNow()) {
+              @if (approvalTaskId()) {
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <app-sharp-button
+                    buttonId="crm-quotation-drawer-btn-approve"
+                    size="sm"
+                    shape="sharp"
+                    variant="primary"
+                    [disabled]="busy()"
+                    [loading]="busy()"
+                    (clicked)="approve()"
+                  >{{ 'crm.quotation.drawer.btn.approve' | translate }}</app-sharp-button>
+                  <app-sharp-button
+                    buttonId="crm-quotation-drawer-btn-reject"
+                    size="sm"
+                    shape="sharp"
+                    variant="outline"
+                    [disabled]="busy()"
+                    (clicked)="reject()"
+                  >{{ 'crm.quotation.drawer.btn.reject' | translate }}</app-sharp-button>
+                </div>
+              } @else {
+                <p id="crm-quotation-drawer-approval-unavailable" class="text-[11px] text-muted">
+                  {{ 'crm.quotation.drawer.approval_unavailable' | translate }}
+                </p>
+              }
+            }
+          } @else {
+            <p id="crm-quotation-drawer-approval-idle" class="text-[11px] text-muted">
+              {{ 'crm.quotation.drawer.approval_idle' | translate }}
+            </p>
+          }
+        </div>
+      }
+
+      @if (actionStep() === 'submit') {
+        <section
+          id="crm-quotation-drawer-submit-dialog"
+          role="dialog"
+          [attr.aria-label]="'crm.quotation.drawer.submit_dialog.title' | translate"
+          class="space-y-2 border border-accent/50 bg-surface-muted p-2"
+        >
+          <h3 class="text-[11px] font-semibold uppercase tracking-wider text-muted">
+            {{ 'crm.quotation.drawer.submit_dialog.title' | translate }}
+          </h3>
+          <app-sharp-textarea
+            inputId="crm-quotation-drawer-field-submit-note"
+            [label]="'crm.quotation.drawer.field.submit_note' | translate"
+            [placeholder]="'crm.quotation.drawer.field.submit_note_placeholder' | translate"
+            [rows]="2"
+            [maxlength]="2000"
+            [value]="note()"
+            [disabled]="busy()"
+            errorId="crm-quotation-drawer-field-submit-note-error"
+            (valueChange)="note.set($event)"
+          />
+          <div class="flex flex-wrap items-center gap-1.5">
+            <app-sharp-button
+              buttonId="crm-quotation-drawer-btn-submit-cancel"
+              size="sm"
+              shape="sharp"
+              variant="outline"
+              [disabled]="busy()"
+              (clicked)="cancelAction()"
+            >{{ 'COMMON_CANCEL' | translate }}</app-sharp-button>
+            <app-sharp-button
+              buttonId="crm-quotation-drawer-btn-submit-confirm"
+              size="sm"
+              shape="sharp"
+              variant="primary"
+              [disabled]="busy()"
+              [loading]="busy()"
+              (clicked)="submitForApproval()"
+            >{{ 'crm.quotation.drawer.btn.submit' | translate }}</app-sharp-button>
+          </div>
+        </section>
+      }
+      @if (actionStep() === 'accept') {
+        <section
+          id="crm-quotation-drawer-accept-dialog"
+          role="dialog"
+          [attr.aria-label]="'crm.quotation.drawer.accept_dialog.title' | translate"
+          class="space-y-2 border border-accent/50 bg-surface-muted p-2"
+        >
+          <h3 class="text-[11px] font-semibold uppercase tracking-wider text-muted">
+            {{ 'crm.quotation.drawer.accept_dialog.title' | translate }}
+          </h3>
+          <app-sharp-textarea
+            inputId="crm-quotation-drawer-field-accept-note"
+            [label]="'crm.quotation.drawer.field.accept_note' | translate"
+            [placeholder]="'crm.quotation.drawer.field.accept_note_placeholder' | translate"
+            [rows]="2"
+            [maxlength]="2000"
+            [value]="note()"
+            [disabled]="busy()"
+            errorId="crm-quotation-drawer-field-accept-note-error"
+            (valueChange)="note.set($event)"
+          />
+          <div class="flex flex-wrap items-center gap-1.5">
+            <app-sharp-button
+              buttonId="crm-quotation-drawer-btn-accept-cancel"
+              size="sm"
+              shape="sharp"
+              variant="outline"
+              [disabled]="busy()"
+              (clicked)="cancelAction()"
+            >{{ 'COMMON_CANCEL' | translate }}</app-sharp-button>
+            <app-sharp-button
+              buttonId="crm-quotation-drawer-btn-accept-confirm"
+              size="sm"
+              shape="sharp"
+              variant="primary"
+              [disabled]="busy()"
+              [loading]="busy()"
+              (clicked)="accept()"
+            >{{ 'crm.quotation.drawer.btn.accept' | translate }}</app-sharp-button>
+          </div>
+        </section>
+      }
+
+      <div id="crm-quotation-drawer-error" role="alert" class="min-h-9 text-xs text-danger">
+        @if (errorText()) {
+          <p class="border border-danger/40 bg-danger/10 px-2 py-1">{{ errorText() }}</p>
+        }
+      </div>
+    </div>
+  }
+
+  <div drawer-footer>
+    <app-form-actions actionsId="crm-quotation-drawer-actions">
+      @if (canReviseNow()) {
+        <app-sharp-button
+          buttonId="crm-quotation-drawer-btn-new-revision"
+          size="sm"
+          shape="sharp"
+          variant="outline"
+          [disabled]="busy()"
+          (clicked)="createRevision()"
+        >
+          {{ 'crm.quotation.drawer.btn.new_revision' | translate }}
+        </app-sharp-button>
+      }
+      <app-sharp-button
+        buttonId="crm-quotation-drawer-cancel"
+        size="sm"
+        shape="sharp"
+        variant="outline"
+        [disabled]="busy()"
+        (clicked)="closed.emit()"
+      >
+        {{ 'COMMON_CLOSE' | translate }}
+      </app-sharp-button>
+      @if (canAccept()) {
+        <app-sharp-button
+          buttonId="crm-quotation-drawer-btn-accept"
+          size="sm"
+          shape="sharp"
+          variant="outline"
+          [disabled]="busy()"
+          [loading]="busy()"
+          (clicked)="requestAction('accept')"
+        >
+          {{ 'crm.quotation.drawer.btn.accept' | translate }}
+        </app-sharp-button>
+      }
+      @if (isEdit() && isDraft() && canSubmit()) {
+        <app-sharp-button
+          buttonId="crm-quotation-drawer-btn-submit"
+          size="sm"
+          shape="sharp"
+          variant="outline"
+          [disabled]="busy()"
+          [loading]="busy()"
+          (clicked)="requestAction('submit')"
+        >
+          {{ 'crm.quotation.drawer.btn.submit' | translate }}
+        </app-sharp-button>
+      }
+      @if (canSubmit()) {
+        <app-sharp-button
+          buttonId="crm-quotation-drawer-save"
+          size="sm"
+          shape="sharp"
+          variant="primary"
+          [disabled]="busy()"
+          [loading]="busy()"
+          (clicked)="save()"
+        >
+          {{ 'crm.quotation.drawer.btn.save' | translate }}
+        </app-sharp-button>
+      }
+    </app-form-actions>
+  </div>
+</app-drawer>

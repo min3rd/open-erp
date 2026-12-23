@@ -1,0 +1,59 @@
+@if (canUseContext()) {
+  <section
+    [id]="hostId()"
+    class="crm-context-bar flex shrink-0 flex-wrap items-center gap-1 border-b border-default bg-surface px-2 py-1 text-xs"
+  >
+    <span
+      [id]="branchLabelId()"
+      class="shrink-0 text-[11px] font-medium text-muted"
+      [title]="'crm.context.branch_hint' | translate"
+    >{{ 'crm.context.branch' | translate }}</span>
+    <div class="min-w-[9rem] max-w-[16rem] flex-1">
+      <app-sharp-select
+        [inputId]="branchSelectId()"
+        [options]="branchOptions()"
+        [value]="branchId()"
+        [ariaLabel]="'crm.context.branch' | translate"
+        [reserveErrorSpace]="false"
+        (valueChange)="onBranchSelect($event)"
+      />
+    </div>
+    <span
+      [id]="branchValueId()"
+      class="min-w-0 max-w-full truncate text-[11px] text-muted"
+      [attr.title]="branchValue() || ('crm.context.all' | translate)"
+    >{{ branchValue() || ('crm.context.all' | translate) }}</span>
+
+    <span
+      [id]="pipelineLabelId()"
+      class="ms-2 shrink-0 text-[11px] font-medium text-muted"
+      [title]="'crm.context.pipeline_hint' | translate"
+    >{{ 'crm.context.pipeline' | translate }}</span>
+    <div class="min-w-[9rem] max-w-[16rem] flex-1">
+      <app-sharp-select
+        [inputId]="pipelineSelectId()"
+        [options]="pipelineOptions()"
+        [value]="pipelineId()"
+        [ariaLabel]="'crm.context.pipeline' | translate"
+        [reserveErrorSpace]="false"
+        (valueChange)="onPipelineSelect($event)"
+      />
+    </div>
+    <span
+      [id]="pipelineValueId()"
+      class="min-w-0 max-w-full truncate text-[11px] text-muted"
+      [attr.title]="pipelineValue() || ('crm.context.all' | translate)"
+    >{{ pipelineValue() || ('crm.context.all' | translate) }}</span>
+
+    <app-sharp-button
+      [buttonId]="forgetId()"
+      size="sm"
+      shape="sharp"
+      variant="outline"
+      [disabled]="!hasContext()"
+      [title]="'crm.context.btn.forget_hint' | translate"
+      [ariaLabel]="'crm.context.btn.forget' | translate"
+      (clicked)="onForget()"
+    >{{ 'crm.context.btn.forget' | translate }}</app-sharp-button>
+  </section>
+}

@@ -109,28 +109,31 @@ public class PlatformTenantModuleApiTest {
     }
 
     @Test
-    @DisplayName("BUG-713: platform GET tenant modules trả đủ 10 module và PUT bật/tắt có audit + persistence")
+    @DisplayName("BUG-713/TASK-804: platform GET tenant modules trả đủ 11 module và PUT bật/tắt CRM có audit + persistence")
     public void platformListAndToggleTenantModule() {
         withPlatform("GET", TENANTS_PATH + "/" + tenantId + "/modules", null)
             .then()
             .statusCode(200)
             .body("success", equalTo(true))
             .body("code", equalTo("PLATFORM_TENANT_MODULE_LIST_SUCCESS"))
-            .body("data.items.size()", equalTo(10))
+            .body("data.items.size()", equalTo(11))
             .body("data.items.module_key", hasItems("catalog", "org-structure", "employee", "form",
                 "workflow", "attendance", "document-template", "in-app-notification",
-                "office-webapp", "inventory"))
+                "office-webapp", "inventory", "crm"))
             .body("data.items.find { it.module_key == 'inventory' }.status", equalTo("ACTIVE"))
             .body("data.items.find { it.module_key == 'inventory' }.enabled", equalTo(true))
-            .body("data.items.find { it.module_key == 'inventory' }.row_version", equalTo(0));
+            .body("data.items.find { it.module_key == 'inventory' }.row_version", equalTo(0))
+            .body("data.items.find { it.module_key == 'crm' }.status", equalTo("ACTIVE"))
+            .body("data.items.find { it.module_key == 'crm' }.enabled", equalTo(true))
+            .body("data.items.find { it.module_key == 'crm' }.row_version", equalTo(0));
 
-        withPlatform("PUT", TENANTS_PATH + "/" + tenantId + "/modules/inventory",
+        withPlatform("PUT", TENANTS_PATH + "/" + tenantId + "/modules/crm",
                 Map.of("status", "INACTIVE", "expected_version", 0))
             .then()
             .statusCode(200)
             .body("success", equalTo(true))
             .body("code", equalTo("PLATFORM_MODULE_UPDATED_SUCCESS"))
-            .body("data.module_key", equalTo("inventory"))
+            .body("data.module_key", equalTo("crm"))
             .body("data.previous_status", equalTo("ACTIVE"))
             .body("data.status", equalTo("INACTIVE"))
             .body("data.row_version", equalTo(1));
@@ -140,19 +143,19 @@ public class PlatformTenantModuleApiTest {
         withPlatform("GET", TENANTS_PATH + "/" + tenantId + "/modules", null)
             .then()
             .statusCode(200)
-            .body("data.items.find { it.module_key == 'inventory' }.status", equalTo("INACTIVE"))
-            .body("data.items.find { it.module_key == 'inventory' }.enabled", equalTo(false))
-            .body("data.items.find { it.module_key == 'inventory' }.row_version", equalTo(1));
+            .body("data.items.find { it.module_key == 'crm' }.status", equalTo("INACTIVE"))
+            .body("data.items.find { it.module_key == 'crm' }.enabled", equalTo(false))
+            .body("data.items.find { it.module_key == 'crm' }.row_version", equalTo(1));
 
         Object[] persisted = QuarkusTransaction.requiringNew().call(() -> (Object[]) entityManager
             .createNativeQuery("SELECT status, source FROM tenant_modules "
-                + "WHERE tenant_id = :tenantId AND module_key = 'inventory'")
+                + "WHERE tenant_id = :tenantId AND module_key = 'crm'")
             .setParameter("tenantId", tenantId)
             .getSingleResult());
         assertEquals("INACTIVE", persisted[0].toString());
         assertEquals("PLATFORM", persisted[1].toString());
 
-        withPlatform("PUT", TENANTS_PATH + "/" + tenantId + "/modules/inventory",
+        withPlatform("PUT", TENANTS_PATH + "/" + tenantId + "/modules/crm",
                 Map.of("status", "ACTIVE", "expected_version", 1))
             .then()
             .statusCode(200)
@@ -165,7 +168,7 @@ public class PlatformTenantModuleApiTest {
     }
 
     @Test
-    @DisplayName("BUG-713: platform PUT kiểm dependency, expected_version, moduleKey và status hợp lệ")
+    @DisplayName("BUG-713/TASK-804: platform PUT kiểm dependency (gồm CRM), expected_version, moduleKey và status hợp lệ")
     public void platformToggleValidationAndConflicts() {
         withPlatform("PUT", TENANTS_PATH + "/" + tenantId + "/modules/catalog",
                 Map.of("status", "INACTIVE"))
@@ -174,7 +177,8 @@ public class PlatformTenantModuleApiTest {
             .body("success", equalTo(false))
             .body("code", equalTo("MODULE_DEPENDENCY_CONFLICT"))
             .body("params.module", equalTo("catalog"))
-            .body("params.dependents", hasItems("employee", "form", "attendance", "document-template"));
+            .body("params.dependents", hasItems("employee", "form", "attendance",
+                "document-template", "crm"));
 
         withPlatform("PUT", TENANTS_PATH + "/" + tenantId + "/modules/inventory",
                 Map.of("status", "INACTIVE", "expected_version", 99))
@@ -209,17 +213,54 @@ public class PlatformTenantModuleApiTest {
             .body("data.previous_status", equalTo("ACTIVE"))
             .body("data.status", equalTo("ACTIVE"))
             .body("data.row_version", equalTo(0));
+
+        // CRM depends on inventory: inventory cannot be disabled while CRM is ACTIVE.
+        withPlatform("PUT", TENANTS_PATH + "/" + tenantId + "/modules/inventory",
+                Map.of("status", "INACTIVE"))
+            .then()
+            .statusCode(409)
+            .body("code", equalTo("MODULE_DEPENDENCY_CONFLICT"))
+            .body("params.module", equalTo("inventory"))
+            .body("params.dependents", hasItems("crm"));
+
+        // Disable CRM first, then inventory; CRM cannot be re-enabled without inventory.
+        withPlatform("PUT", TENANTS_PATH + "/" + tenantId + "/modules/crm",
+                Map.of("status", "INACTIVE"))
+            .then()
+            .statusCode(200)
+            .body("data.status", equalTo("INACTIVE"));
+        withPlatform("PUT", TENANTS_PATH + "/" + tenantId + "/modules/inventory",
+                Map.of("status", "INACTIVE"))
+            .then()
+            .statusCode(200)
+            .body("data.status", equalTo("INACTIVE"));
+        withPlatform("PUT", TENANTS_PATH + "/" + tenantId + "/modules/crm",
+                Map.of("status", "ACTIVE"))
+            .then()
+            .statusCode(409)
+            .body("code", equalTo("MODULE_DEPENDENCY_NOT_ENABLED"))
+            .body("params.module", equalTo("crm"))
+            .body("params.missing", hasItem("inventory"));
+        withPlatform("PUT", TENANTS_PATH + "/" + tenantId + "/modules/inventory",
+                Map.of("status", "ACTIVE"))
+            .then()
+            .statusCode(200);
+        withPlatform("PUT", TENANTS_PATH + "/" + tenantId + "/modules/crm",
+                Map.of("status", "ACTIVE"))
+            .then()
+            .statusCode(200)
+            .body("data.status", equalTo("ACTIVE"));
     }
 
     @Test
-    @DisplayName("BUG-713: các API platform khác không hồi quy (/platform/modules, /platform/tenants, detail)")
+    @DisplayName("BUG-713/TASK-804: các API platform khác không hồi quy (/platform/modules 11 module, /platform/tenants, detail)")
     public void otherPlatformRoutesDoNotRegress() {
         withPlatform("GET", "/api/v1/platform/modules", null)
             .then()
             .statusCode(200)
             .body("code", equalTo("PLATFORM_MODULE_LIST_SUCCESS"))
-            .body("data.items.size()", equalTo(10))
-            .body("data.items.module_key", hasItem("inventory"));
+            .body("data.items.size()", equalTo(11))
+            .body("data.items.module_key", hasItems("inventory", "crm"));
 
         withPlatform("GET", TENANTS_PATH + "?keyword=" + tenantSlug, null)
             .then()

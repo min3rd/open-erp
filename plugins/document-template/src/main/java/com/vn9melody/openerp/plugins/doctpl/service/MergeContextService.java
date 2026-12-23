@@ -471,6 +471,19 @@ public class MergeContextService {
     public MergeContext buildContext(Map<String, Object> template, Map<String, Object> version,
                                      List<LoadedSource> sources, UUID recordId, UUID branchId,
                                      JsonNode runtimeParams, boolean sampleFallback) {
+        return buildContext(template, version, sources, recordId, branchId, runtimeParams,
+                sampleFallback, null);
+    }
+
+    /**
+     * Builds the merge context with optional caller-supplied merge data
+     * (ADR-S14-002 §3): when {@code mergeData} is non-empty the caller has
+     * already read its own data, so no cross-module source is fetched.
+     */
+    public MergeContext buildContext(Map<String, Object> template, Map<String, Object> version,
+                                     List<LoadedSource> sources, UUID recordId, UUID branchId,
+                                     JsonNode runtimeParams, boolean sampleFallback,
+                                     Map<String, Object> mergeData) {
         ObjectNode context = Json.MAPPER.createObjectNode();
         ArrayNode provenance = Json.MAPPER.createArrayNode();
         List<DocumentTemplateDtos.DiagnosticDto> diagnostics = new ArrayList<>();
@@ -586,7 +599,34 @@ public class MergeContextService {
             }
             context.set("form_answers", answers);
         }
+        applyMergeData(context, mergeData);
         return new MergeContext(context, provenance, diagnostics);
+    }
+
+    /**
+     * Merges caller-supplied merge data into the render context. Object roots
+     * already built by this service ({@code doc}, {@code org}) are merged
+     * field-by-field so template defaults stay available; other keys are set
+     * as-is. Values are never logged.
+     */
+    private void applyMergeData(ObjectNode context, Map<String, Object> mergeData) {
+        if (mergeData == null || mergeData.isEmpty()) {
+            return;
+        }
+        for (Map.Entry<String, Object> entry : mergeData.entrySet()) {
+            String key = entry.getKey();
+            if (key == null || key.isBlank() || entry.getValue() == null) {
+                continue;
+            }
+            JsonNode value = Json.MAPPER.valueToTree(entry.getValue());
+            JsonNode existing = context.get(key);
+            if (("doc".equals(key) || "org".equals(key))
+                    && existing != null && existing.isObject() && value.isObject()) {
+                ((ObjectNode) existing).setAll((ObjectNode) value);
+            } else {
+                context.set(key, value);
+            }
+        }
     }
 
     private void applyAliases(List<Map<String, Object>> rows, JsonNode aliases) {

@@ -21,12 +21,12 @@ class ModuleRegistryTest {
     private final ModuleRegistry registry = new ModuleRegistry();
 
     @Test
-    @DisplayName("Registry exposes exactly the 10 Sprint 22 modules with baseline versions, order and default-enabled")
-    void tenModulesWithBaselineMetadata() {
+    @DisplayName("Registry exposes exactly the 11 modules (10 Sprint 22 + CRM #11) with baseline versions, order and default-enabled")
+    void elevenModulesWithBaselineMetadata() {
         List<ModuleDescriptor> all = registry.all();
-        assertEquals(10, all.size());
+        assertEquals(11, all.size());
         assertEquals(Set.of("catalog", "org-structure", "employee", "form", "workflow", "attendance",
-                        "document-template", "in-app-notification", "office-webapp", "inventory"),
+                        "document-template", "in-app-notification", "office-webapp", "inventory", "crm"),
                 all.stream().map(d -> d.key().value()).collect(Collectors.toSet()));
         assertTrue(all.stream().allMatch(ModuleDescriptor::defaultEnabled));
         assertEquals("1.0.12", registry.find("catalog").orElseThrow().version());
@@ -39,11 +39,12 @@ class ModuleRegistryTest {
         assertEquals("1.0.10", registry.find("in-app-notification").orElseThrow().version());
         assertEquals("1.0.0", registry.find("office-webapp").orElseThrow().version());
         assertEquals("1.0.0", registry.find("inventory").orElseThrow().version());
-        assertEquals(94, all.stream().mapToInt(d -> d.permissions().size()).sum() + 0);
+        assertEquals("1.0.0", registry.find("crm").orElseThrow().version());
+        assertEquals(157, all.stream().mapToInt(d -> d.permissions().size()).sum());
     }
 
     @Test
-    @DisplayName("Permissions: 94 module + 2 Core module-admin = 96 unique codes")
+    @DisplayName("Permissions: 157 module (94 + 63 CRM) + 2 Core module-admin = 159 unique codes")
     void permissionsCountAndUniqueness() {
         Set<String> seen = new HashSet<>();
         int modulePermissions = 0;
@@ -54,14 +55,14 @@ class ModuleRegistryTest {
                 modulePermissions++;
             }
         }
-        assertEquals(94, modulePermissions);
-        assertEquals(96, registry.allPermissions().size());
+        assertEquals(157, modulePermissions);
+        assertEquals(159, registry.allPermissions().size());
         assertTrue(registry.allPermissions().containsAll(ModuleRegistry.CORE_PERMISSIONS));
         assertEquals(Set.of("core:module:read", "core:module:manage"), Set.copyOf(ModuleRegistry.CORE_PERMISSIONS));
     }
 
     @Test
-    @DisplayName("Dependencies match the baseline plugin.json manifests")
+    @DisplayName("Dependencies match the baseline plugin.json manifests plus the CRM DAG")
     void baselineDependencies() {
         Map<String, List<String>> expected = Map.ofEntries(
                 Map.entry("catalog", List.of()),
@@ -73,18 +74,25 @@ class ModuleRegistryTest {
                 Map.entry("document-template", List.of("org-structure", "catalog", "form", "workflow")),
                 Map.entry("in-app-notification", List.of()),
                 Map.entry("office-webapp", List.of()),
-                Map.entry("inventory", List.of()));
+                Map.entry("inventory", List.of()),
+                Map.entry("crm", List.of("catalog", "org-structure", "employee", "form", "workflow",
+                        "document-template", "in-app-notification", "inventory")));
         for (ModuleDescriptor descriptor : registry.all()) {
             assertEquals(expected.get(descriptor.key().value()),
                     descriptor.dependencies().stream().map(ModuleKey::value).toList(),
                     descriptor.key().value());
         }
-        assertEquals(Set.of(ModuleKey.EMPLOYEE, ModuleKey.ATTENDANCE, ModuleKey.DOCUMENT_TEMPLATE),
+        assertEquals(Set.of(ModuleKey.EMPLOYEE, ModuleKey.ATTENDANCE, ModuleKey.DOCUMENT_TEMPLATE,
+                        ModuleKey.CRM),
                 registry.dependentsOf(ModuleKey.WORKFLOW).stream().map(ModuleDescriptor::key)
                         .collect(Collectors.toSet()));
         assertTrue(registry.dependentsOf(ModuleKey.CATALOG).stream()
                 .map(d -> d.key()).toList().containsAll(List.of(ModuleKey.EMPLOYEE, ModuleKey.FORM,
-                        ModuleKey.ATTENDANCE, ModuleKey.DOCUMENT_TEMPLATE)));
+                        ModuleKey.ATTENDANCE, ModuleKey.DOCUMENT_TEMPLATE, ModuleKey.CRM)));
+        assertTrue(registry.dependentsOf(ModuleKey.ORG_STRUCTURE).stream()
+                .map(d -> d.key()).toList().contains(ModuleKey.CRM));
+        assertTrue(registry.dependentsOf(ModuleKey.INVENTORY).stream()
+                .map(d -> d.key()).toList().contains(ModuleKey.CRM));
         assertEquals(ModuleKey.CATALOG, registry.moduleForPackage(
                 "com.vn9melody.openerp.plugins.catalog.resource").orElseThrow());
         assertEquals(ModuleKey.ORG_STRUCTURE, registry.moduleForPackage(
@@ -93,6 +101,8 @@ class ModuleRegistryTest {
                 "com.vn9melody.openerp.plugins.doctpl.api").orElseThrow());
         assertEquals(ModuleKey.IN_APP_NOTIFICATION, registry.moduleForPackage(
                 "com.vn9melody.openerp.plugins.inappnotification.resource").orElseThrow());
+        assertEquals(ModuleKey.CRM, registry.moduleForPackage(
+                "com.vn9melody.openerp.plugins.crm.resource").orElseThrow());
         assertTrue(registry.moduleForPackage("com.vn9melody.openerp.core.module").isEmpty());
     }
 
@@ -120,6 +130,12 @@ class ModuleRegistryTest {
         assertEquals("/apps/office-webapp",
                 registry.find("office-webapp").orElseThrow().screens().get(0).route());
 
+        ModuleDescriptor crm = registry.find("crm").orElseThrow();
+        ModuleScreenDefinition crmScreen = crm.screens().get(0);
+        assertEquals("/apps/crm", crmScreen.route());
+        assertEquals("crm-menu-root", crmScreen.itemId());
+        assertEquals(11, crmScreen.children().size());
+
         Set<String> slotCodes = registry.all().stream()
                 .flatMap(d -> d.contributions().stream())
                 .map(ModuleContributionDefinition::slotCode)
@@ -132,7 +148,81 @@ class ModuleRegistryTest {
                 .collect(Collectors.toSet());
         assertTrue(contributionIds.containsAll(List.of("employee-menu-item", "workflow-my-tasks-item",
                 "attendance-my-status-item", "doctpl-output-drawer", "notification-bell",
-                "notification-settings")));
+                "notification-settings", "crm-my-tasks-item")));
+    }
+
+    @Test
+    @DisplayName("CRM descriptor matches ADR-S14-001 §3 (63 permissions, 8 dependencies, /apps/crm + 11 children, contribution, 7 events)")
+    void crmDescriptorMatchesAdr() {
+        ModuleDescriptor crm = registry.find(ModuleKey.CRM).orElseThrow();
+        assertEquals("MODULE_CRM_NAME", crm.nameKey());
+        assertEquals("MODULE_CRM_DESCRIPTION", crm.descriptionKey());
+        assertEquals("1.0.0", crm.version());
+        assertEquals(165, crm.order());
+        assertTrue(crm.defaultEnabled());
+        assertEquals(List.of(ModulePlatform.DESKTOP, ModulePlatform.MOBILE), crm.platforms());
+        assertEquals("/modules/crm/main.js", crm.entry());
+        assertEquals(63, crm.permissions().size());
+        assertTrue(crm.permissions().stream().allMatch(code -> code.startsWith("crm:")));
+        assertEquals(63, crm.permissions().stream().distinct().count());
+
+        ModuleScreenDefinition screen = crm.screens().get(0);
+        assertEquals("/apps/crm", screen.route());
+        assertEquals("CRM_SCREEN_TITLE", screen.titleKey());
+        assertEquals("crm:workspace:read", screen.permission());
+        assertEquals(165, screen.order());
+        assertEquals("WEB_COMPONENT", screen.renderMode());
+        assertEquals("op-crm-app", screen.tagName());
+        assertEquals(List.of(ModulePlatform.DESKTOP, ModulePlatform.MOBILE), screen.platforms());
+        assertFalse(screen.readOnly());
+        assertEquals("users", screen.icon());
+        assertEquals("crm-menu-root", screen.itemId());
+        assertFalse(screen.children().isEmpty());
+        assertEquals(List.of(
+                        "/apps/crm/leads", "/apps/crm/customers", "/apps/crm/opportunities",
+                        "/apps/crm/quotations", "/apps/crm/orders", "/apps/crm/contracts",
+                        "/apps/crm/receivables", "/apps/crm/returns", "/apps/crm/tickets",
+                        "/apps/crm/activities", "/apps/crm/reports"),
+                screen.children().stream().map(ModuleScreenDefinition.ModuleMenuChild::route).toList());
+        assertEquals(List.of(
+                        "crm-menu-leads", "crm-menu-customers", "crm-menu-opportunities",
+                        "crm-menu-quotations", "crm-menu-orders", "crm-menu-contracts",
+                        "crm-menu-receivables", "crm-menu-returns", "crm-menu-tickets",
+                        "crm-menu-activities", "crm-menu-reports"),
+                screen.children().stream().map(ModuleScreenDefinition.ModuleMenuChild::itemId).toList());
+        assertEquals(List.of(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11),
+                screen.children().stream().map(ModuleScreenDefinition.ModuleMenuChild::order).toList());
+
+        ModuleContributionDefinition contribution = crm.contributions().get(0);
+        assertEquals("core.layout.user-menu.items", contribution.slotCode());
+        assertEquals("crm-my-tasks-item", contribution.contributionId());
+        assertEquals("CRM_MENU_MY_TASKS", contribution.titleKey());
+        assertEquals("crm:task:read", contribution.permission());
+        assertEquals(30, contribution.order());
+        assertEquals(List.of(ModulePlatform.DESKTOP, ModulePlatform.MOBILE), contribution.platforms());
+        assertEquals("op-crm-menu-item", contribution.tagName());
+        assertEquals("check-square", contribution.icon());
+        assertEquals(null, contribution.isolation());
+
+        assertEquals(List.of(
+                        "inventory.voucher.posted",
+                        "inventory.voucher.reversed",
+                        "inventory.reservation.created",
+                        "inventory.reservation.released",
+                        "workflow.instance.completed",
+                        "doctpl.email.sent",
+                        "doctpl.output.issued"),
+                crm.eventSubscriptions());
+
+        // TASK-804: the CRM role seed matrix must stay 1-1 with the registry catalog.
+        assertEquals(63, com.vn9melody.openerp.plugins.crm.bootstrap.CrmRolePermissionMatrix
+                .PERMISSIONS.size());
+        assertEquals(Set.copyOf(crm.permissions()), Set.copyOf(
+                com.vn9melody.openerp.plugins.crm.bootstrap.CrmRolePermissionMatrix.PERMISSIONS));
+        assertEquals(9, com.vn9melody.openerp.plugins.crm.bootstrap.CrmRolePermissionMatrix
+                .ROLE_DEFAULTS.size());
+        assertEquals(3, com.vn9melody.openerp.plugins.crm.bootstrap.CrmRolePermissionMatrix
+                .NEW_SYSTEM_ROLES.size());
     }
 
     @Test

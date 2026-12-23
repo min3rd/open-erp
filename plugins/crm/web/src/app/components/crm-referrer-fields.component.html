@@ -1,0 +1,111 @@
+<app-form-section
+  [sectionId]="prefix() + '-referrer-section'"
+  titleKey="crm.referrer.section.title"
+  [titleId]="prefix() + '-referrer-section-title'"
+  infoTooltipKey="crm.referrer.tooltip"
+  [infoTooltipId]="prefix() + '-referrer-info'"
+>
+  <app-form-grid [gridId]="prefix() + '-referrer-grid'" columns="2">
+    <app-sharp-select
+      [inputId]="fieldId('referrer-type')"
+      [label]="'crm.referrer.field.type' | translate"
+      [options]="typeOptions()"
+      [value]="referrerType()"
+      [disabled]="disabled()"
+      [error]="error('referrer_type')"
+      [errorId]="fieldId('referrer-type') + '-error'"
+      (valueChange)="onTypeChange($event)"
+    />
+
+    @if (isEmployee()) {
+      <app-sharp-select
+        [inputId]="fieldId('referrer-employee')"
+        [label]="'crm.referrer.field.employee' | translate"
+        [options]="employeeOptions()"
+        [value]="employeeId()"
+        [required]="true"
+        [disabled]="disabled()"
+        [hint]="employeeHint()"
+        [error]="error('referrer_employee_id')"
+        [errorId]="fieldId('referrer-employee') + '-error'"
+        (valueChange)="onEmployeeChange($event)"
+      />
+    }
+
+    @if (isCustomer()) {
+      <app-entity-picker
+        [inputId]="fieldId('referrer-account')"
+        [panelId]="panelId('referrer-account')"
+        [label]="'crm.referrer.field.account' | translate"
+        placeholderKey="crm.referrer.field.account_placeholder"
+        [required]="true"
+        [loader]="accountLoader()"
+        [selected]="account()"
+        [disabled]="disabled()"
+        [inactiveLabelKey]="'crm.referrer.inactive'"
+        [emptyKey]="'crm.common.entity_picker_empty'"
+        [error]="error('referrer_account_id')"
+        [errorId]="fieldId('referrer-account') + '-error'"
+        (selectedChange)="onAccountChange($event)"
+      />
+    }
+
+    @if (isOther()) {
+      <app-sharp-input
+        [inputId]="fieldId('referrer-name')"
+        type="text"
+        [label]="'crm.referrer.field.name' | translate"
+        [placeholder]="'crm.referrer.field.name_placeholder' | translate"
+        [value]="name()"
+        [required]="true"
+        [maxlength]="255"
+        [disabled]="disabled()"
+        [error]="error('referrer_name')"
+        [errorId]="fieldId('referrer-name') + '-error'"
+        (valueChange)="onNameChange($event)"
+      />
+      <app-sharp-input
+        [inputId]="fieldId('referrer-phone')"
+        type="tel"
+        [label]="'crm.referrer.field.phone' | translate"
+        [placeholder]="'crm.referrer.field.phone_placeholder' | translate"
+        [value]="phone()"
+        [maxlength]="32"
+        [disabled]="disabled()"
+        [error]="error('referrer_phone')"
+        [errorId]="fieldId('referrer-phone') + '-error'"
+        (valueChange)="onPhoneChange($event)"
+      />
+      <app-sharp-textarea
+        class="sm:col-span-2"
+        [inputId]="fieldId('referrer-note')"
+        [label]="'crm.referrer.field.note' | translate"
+        [placeholder]="'crm.referrer.field.note_placeholder' | translate"
+        [rows]="2"
+        [maxlength]="500"
+        [value]="note()"
+        [disabled]="disabled()"
+        [error]="error('referrer_note')"
+        [errorId]="fieldId('referrer-note') + '-error'"
+        (valueChange)="onNoteChange($event)"
+      />
+    }
+  </app-form-grid>
+
+  @if (showSummary()) {
+    <div
+      [id]="summaryId()"
+      class="flex min-h-8 min-w-0 items-center gap-1.5 border border-default bg-surface-muted px-2 py-1 text-[11px] text-muted"
+    >
+      <span class="shrink-0">{{ 'crm.referrer.summary_label' | translate }}:</span>
+      <span class="min-w-0 flex-1 truncate font-medium text-ink" [title]="summaryText()">{{ summaryText() }}</span>
+      @if (summaryInactive()) {
+        <app-badge
+          [badgeId]="prefix() + '-referrer-summary-inactive'"
+          variant="warning"
+          shape="sharp"
+        >{{ 'crm.referrer.inactive' | translate }}</app-badge>
+      }
+    </div>
+  }
+</app-form-section>

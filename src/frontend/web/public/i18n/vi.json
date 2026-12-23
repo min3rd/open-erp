@@ -5011,5 +5011,20 @@
   "SETTINGS_MOBILE_NAV_PANEL": "Menu thiết lập",
   "PLATFORM_MOBILE_NAV_TOGGLE_ARIA": "Mở menu điều hướng platform",
   "PLATFORM_MOBILE_NAV_PANEL": "Điều hướng platform",
-  "COMMON_FILTERS": "Bộ lọc"
+  "COMMON_FILTERS": "Bộ lọc",
+  "MODULE_CRM_NAME": "Quản lý khách hàng",
+  "MODULE_CRM_DESCRIPTION": "Quản lý khách hàng, bán hàng, công nợ, bảo hành và chăm sóc khách hàng",
+  "CRM_SCREEN_TITLE": "Quản lý khách hàng",
+  "CRM_MENU_LEADS": "Tiềm năng",
+  "CRM_MENU_CUSTOMERS": "Khách hàng",
+  "CRM_MENU_OPPORTUNITIES": "Cơ hội",
+  "CRM_MENU_QUOTATIONS": "Báo giá",
+  "CRM_MENU_ORDERS": "Đơn hàng",
+  "CRM_MENU_CONTRACTS": "Hợp đồng",
+  "CRM_MENU_RECEIVABLES": "Công nợ",
+  "CRM_MENU_RETURNS": "Trả hàng",
+  "CRM_MENU_TICKETS": "Phiếu hỗ trợ",
+  "CRM_MENU_ACTIVITIES": "Hoạt động",
+  "CRM_MENU_REPORTS": "Báo cáo",
+  "CRM_MENU_MY_TASKS": "Công việc của tôi"
 }

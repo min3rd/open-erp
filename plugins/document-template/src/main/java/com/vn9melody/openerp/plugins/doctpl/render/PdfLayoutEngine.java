@@ -47,10 +47,10 @@ public class PdfLayoutEngine {
     @Inject
     FormatterService formatters;
 
-    @ConfigProperty(name = "doctpl.pdf.font-path", defaultValue = "/usr/share/fonts/dejavu/DejaVuSans.ttf")
+    @ConfigProperty(name = "doctpl.pdf.font-path", defaultValue = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf")
     String fontPath;
 
-    @ConfigProperty(name = "doctpl.pdf.fallback-font-path", defaultValue = "/usr/share/fonts/dejavu/DejaVuSans.ttf")
+    @ConfigProperty(name = "doctpl.pdf.fallback-font-path", defaultValue = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf")
     String fallbackFontPath;
 
     public record RenderResult(byte[] bytes, int pageCount) {}

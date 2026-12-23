@@ -1,6 +1,7 @@
 package com.vn9melody.openerp.plugins.inappnotification.service;
 
 import com.vn9melody.openerp.plugin.sdk.api.ApiException;
+import com.vn9melody.openerp.plugin.sdk.api.ErrorCode;
 import com.vn9melody.openerp.plugin.sdk.runtime.TenantContext;
 import io.quarkus.hibernate.orm.PersistenceUnit;
 import com.vn9melody.openerp.plugins.inappnotification.api.NotificationErrorCode;
@@ -84,6 +85,35 @@ public class NotificationService {
         String level = normalizeLevel(request.level());
         return NotificationDto.from(notifications.create(tenantId(), request.recipientId(), recipientText,
                 request.title(), request.body(), level, Instant.now()));
+    }
+
+    /**
+     * Idempotent create for event consumers (Sprint 14 / ADR-S14-002 §6).
+     * Returns true only when the notification was newly persisted; a retried
+     * event with the same deterministic id is a no-op.
+     */
+    public boolean createIfAbsent(UUID notificationId, UUID recipientId, String recipientText,
+                                  String title, String body, String level) {
+        if (notificationId == null || recipientId == null) {
+            throw new ApiException(400, NotificationErrorCode.NOTIFICATION_RECIPIENT_REQUIRED,
+                    "recipient_id is required");
+        }
+        if (title == null || title.isBlank()) {
+            throw new ApiException(400, NotificationErrorCode.NOTIFICATION_TITLE_REQUIRED,
+                    "title is required");
+        }
+        UUID tenantId = tenantId();
+        if (tenantId == null) {
+            throw new ApiException(401, ErrorCode.TENANT_CONTEXT_REQUIRED,
+                    "Tenant context is required");
+        }
+        if (notifications.exists(tenantId, notificationId)) {
+            return false;
+        }
+        notifications.create(notificationId, tenantId, recipientId,
+                recipientText == null ? "" : recipientText, title, body,
+                normalizeLevel(level), Instant.now());
+        return true;
     }
 
     public int markRead(UUID id) {

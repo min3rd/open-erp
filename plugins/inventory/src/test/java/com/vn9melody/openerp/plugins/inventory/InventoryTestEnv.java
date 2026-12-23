@@ -23,7 +23,23 @@ import org.flywaydb.core.Flyway;
  */
 public class InventoryTestEnv implements QuarkusTestResourceLifecycleManager {
 
-    public static final String TEST_DB = "openerp_test_s13_r4";
+    /** Dedicated inventory test database; overridable with {@code -Dinv.test.db=...}. */
+    public static final String TEST_DB = dbName();
+
+    /** Dedicated Redis DB index; overridable with {@code -Dinv.test.redis.index=...}. */
+    public static final String TEST_REDIS_DB_INDEX = redisIndex();
+
+    /** Resolves the inventory test database (default {@code openerp_test_s13_r4}). */
+    public static String dbName() {
+        String value = System.getProperty("inv.test.db");
+        return value == null || value.isBlank() ? "openerp_test_s13_r4" : value.trim();
+    }
+
+    /** Resolves the inventory test Redis DB index (default {@code /1}). */
+    public static String redisIndex() {
+        String value = System.getProperty("inv.test.redis.index");
+        return value == null || value.isBlank() ? "1" : value.trim();
+    }
 
     public static String dbUrl() {
         return "jdbc:postgresql://" + pgHost() + ":" + pgPort() + "/" + TEST_DB;
@@ -64,29 +80,31 @@ public class InventoryTestEnv implements QuarkusTestResourceLifecycleManager {
             fileEnv.get("OPENERP_REDIS_PASSWORD"),
             "openerp_redis_password");
 
+        String dbName = dbName();
+        String redisIndex = redisIndex();
         try {
-            recreateAndMigrate(pgHost, pgPort, pgUser, pgPassword);
+            recreateAndMigrate(pgHost, pgPort, pgUser, pgPassword, dbName);
         } catch (Exception e) {
-            throw new IllegalStateException("Cannot prepare dedicated test database " + TEST_DB, e);
+            throw new IllegalStateException("Cannot prepare dedicated test database " + dbName, e);
         }
 
         Map<String, String> overrides = new LinkedHashMap<>();
         overrides.put("quarkus.datasource.jdbc.url",
-            "jdbc:postgresql://" + pgHost + ":" + pgPort + "/" + TEST_DB);
+            "jdbc:postgresql://" + pgHost + ":" + pgPort + "/" + dbName);
         overrides.put("quarkus.datasource.username", pgUser);
         overrides.put("quarkus.datasource.password", pgPassword);
         overrides.put("quarkus.redis.hosts",
-            "redis://:" + redisPassword + "@" + redisHost + ":" + redisPort + "/1");
+            "redis://:" + redisPassword + "@" + redisHost + ":" + redisPort + "/" + redisIndex);
         return overrides;
     }
 
-    private static void recreateAndMigrate(String host, String port, String user, String password)
-            throws Exception {
+    private static void recreateAndMigrate(String host, String port, String user, String password,
+                                           String dbName) throws Exception {
         String adminUrl = "jdbc:postgresql://" + host + ":" + port + "/postgres";
         try (Connection connection = DriverManager.getConnection(adminUrl, user, password);
              Statement statement = connection.createStatement()) {
-            statement.execute("DROP DATABASE IF EXISTS \"" + TEST_DB + "\" WITH (FORCE)");
-            statement.execute("CREATE DATABASE \"" + TEST_DB + "\" OWNER \"" + user + "\"");
+            statement.execute("DROP DATABASE IF EXISTS \"" + dbName + "\" WITH (FORCE)");
+            statement.execute("CREATE DATABASE \"" + dbName + "\" OWNER \"" + user + "\"");
         }
         Path root = repoRoot();
         Path migrations = root.resolve("src/backend/src/main/resources/db/migration");
@@ -94,7 +112,7 @@ public class InventoryTestEnv implements QuarkusTestResourceLifecycleManager {
             throw new IllegalStateException("Existing migration directory not found: " + migrations);
         }
         Flyway.configure()
-            .dataSource("jdbc:postgresql://" + host + ":" + port + "/" + TEST_DB, user, password)
+            .dataSource("jdbc:postgresql://" + host + ":" + port + "/" + dbName, user, password)
             .locations("filesystem:" + migrations.toAbsolutePath().toString().replace('\\', '/'))
             .cleanDisabled(true)
             .load()

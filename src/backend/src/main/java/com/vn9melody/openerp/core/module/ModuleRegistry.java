@@ -12,10 +12,11 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
- * Static source of truth for the 10 business modules (Sprint 22 /
- * ADR-S22-005 D-040; DES-API-S22-001 §2–§4): keys, names, versions,
- * dependencies, permissions (94 module + 2 Core module-admin), static UI
- * screens/contributions and package ownership for {@code ModuleAccessFilter}.
+ * Static source of truth for the 11 business modules (Sprint 22 /
+ * ADR-S22-005 D-040; Sprint 14 / ADR-S14-001 1.1; DES-API-S22-001 §2–§4):
+ * keys, names, versions, dependencies, permissions (157 module + 2 Core
+ * module-admin), static UI screens/contributions and package ownership for
+ * {@code ModuleAccessFilter}.
  *
  * <p>Every module has {@code defaultEnabled=true} (CONF Q-S22-05 / D-046) and
  * keeps the exact baseline dependency list and permission codes from the
@@ -379,22 +380,143 @@ public class ModuleRegistry {
                             screen("/apps/inventory/m", "PLUGIN_INVENTORY_TITLE",
                                     "inventory:stock:read", 161, "op-inventory-app", MOBILE)),
                     List.of(),
-                    List.of()));
+                    List.of()),
+            new ModuleDescriptor(
+                    ModuleKey.CRM,
+                    "MODULE_CRM_NAME",
+                    "MODULE_CRM_DESCRIPTION",
+                    "1.0.0",
+                    List.of(ModuleKey.CATALOG, ModuleKey.ORG_STRUCTURE, ModuleKey.EMPLOYEE,
+                            ModuleKey.FORM, ModuleKey.WORKFLOW, ModuleKey.DOCUMENT_TEMPLATE,
+                            ModuleKey.IN_APP_NOTIFICATION, ModuleKey.INVENTORY),
+                    List.of(
+                            "crm:workspace:read",
+                            "crm:lead:read",
+                            "crm:lead:manage",
+                            "crm:lead:assign",
+                            "crm:lead:convert",
+                            "crm:lead:import",
+                            "crm:account:read",
+                            "crm:account:manage",
+                            "crm:account:merge",
+                            "crm:account:reassign",
+                            "crm:contact:read",
+                            "crm:contact:manage",
+                            "crm:opportunity:read",
+                            "crm:opportunity:manage",
+                            "crm:opportunity:stage-move",
+                            "crm:pipeline:read",
+                            "crm:pipeline:manage",
+                            "crm:price-list:read",
+                            "crm:price-list:manage",
+                            "crm:quotation:read",
+                            "crm:quotation:manage",
+                            "crm:quotation:revise",
+                            "crm:quotation:approve",
+                            "crm:sales-order:read",
+                            "crm:sales-order:manage",
+                            "crm:sales-order:confirm",
+                            "crm:sales-order:cancel",
+                            "crm:sales-order:close-remaining",
+                            "crm:contract:read",
+                            "crm:contract:manage",
+                            "crm:contract:approve",
+                            "crm:payment:read",
+                            "crm:payment:record",
+                            "crm:payment:allocate",
+                            "crm:payment:reverse",
+                            "crm:receivable:read",
+                            "crm:receivable:export",
+                            "crm:credit-limit:read",
+                            "crm:credit-limit:manage",
+                            "crm:credit-override:approve",
+                            "crm:rma:read",
+                            "crm:rma:manage",
+                            "crm:rma:approve",
+                            "crm:rma:settle",
+                            "crm:ticket:read",
+                            "crm:ticket:manage",
+                            "crm:ticket:assign",
+                            "crm:ticket:close",
+                            "crm:sla:read",
+                            "crm:sla:manage",
+                            "crm:csat:read",
+                            "crm:csat:manage",
+                            "crm:activity:read",
+                            "crm:activity:manage",
+                            "crm:task:read",
+                            "crm:task:manage",
+                            "crm:report:read",
+                            "crm:report:export",
+                            "crm:settings:read",
+                            "crm:settings:manage",
+                            "crm:audit:read",
+                            "crm:document:read",
+                            "crm:document:output"),
+                    BOTH,
+                    true,
+                    165,
+                    List.of(screen("/apps/crm", "CRM_SCREEN_TITLE", "crm:workspace:read", 165,
+                            "op-crm-app", BOTH, false, null, List.of(
+                                    child("/apps/crm/leads", "CRM_MENU_LEADS", "target",
+                                            "crm:lead:read", "crm-menu-leads", 1),
+                                    child("/apps/crm/customers", "CRM_MENU_CUSTOMERS", "users",
+                                            "crm:account:read", "crm-menu-customers", 2),
+                                    child("/apps/crm/opportunities", "CRM_MENU_OPPORTUNITIES",
+                                            "trending-up", "crm:opportunity:read",
+                                            "crm-menu-opportunities", 3),
+                                    child("/apps/crm/quotations", "CRM_MENU_QUOTATIONS", "file-text",
+                                            "crm:quotation:read", "crm-menu-quotations", 4),
+                                    child("/apps/crm/orders", "CRM_MENU_ORDERS", "clipboard-list",
+                                            "crm:sales-order:read", "crm-menu-orders", 5),
+                                    child("/apps/crm/contracts", "CRM_MENU_CONTRACTS",
+                                            "file-signature", "crm:contract:read",
+                                            "crm-menu-contracts", 6),
+                                    child("/apps/crm/receivables", "CRM_MENU_RECEIVABLES", "wallet",
+                                            "crm:receivable:read", "crm-menu-receivables", 7),
+                                    child("/apps/crm/returns", "CRM_MENU_RETURNS", "rotate-ccw",
+                                            "crm:rma:read", "crm-menu-returns", 8),
+                                    child("/apps/crm/tickets", "CRM_MENU_TICKETS", "life-buoy",
+                                            "crm:ticket:read", "crm-menu-tickets", 9),
+                                    child("/apps/crm/activities", "CRM_MENU_ACTIVITIES", "calendar",
+                                            "crm:activity:read", "crm-menu-activities", 10),
+                                    child("/apps/crm/reports", "CRM_MENU_REPORTS", "bar-chart",
+                                            "crm:report:read", "crm-menu-reports", 11)),
+                            "users", "crm-menu-root")),
+                    List.of(new ModuleContributionDefinition(
+                            "core.layout.user-menu.items",
+                            "crm-my-tasks-item",
+                            "CRM_MENU_MY_TASKS",
+                            "crm:task:read",
+                            30,
+                            BOTH,
+                            "op-crm-menu-item",
+                            "check-square",
+                            null)),
+                    List.of(
+                            "inventory.voucher.posted",
+                            "inventory.voucher.reversed",
+                            "inventory.reservation.created",
+                            "inventory.reservation.released",
+                            "workflow.instance.completed",
+                            "doctpl.email.sent",
+                            "doctpl.output.issued")));
 
     private static final Map<ModuleKey, ModuleDescriptor> BY_KEY = MODULES.stream()
             .collect(Collectors.toUnmodifiableMap(ModuleDescriptor::key, Function.identity()));
 
-    private static final Map<String, ModuleKey> BY_PACKAGE_PREFIX = Map.of(
-            "com.vn9melody.openerp.plugins.catalog.", ModuleKey.CATALOG,
-            "com.vn9melody.openerp.plugins.organization.", ModuleKey.ORG_STRUCTURE,
-            "com.vn9melody.openerp.plugins.employee.", ModuleKey.EMPLOYEE,
-            "com.vn9melody.openerp.plugins.form.", ModuleKey.FORM,
-            "com.vn9melody.openerp.plugins.workflow.", ModuleKey.WORKFLOW,
-            "com.vn9melody.openerp.plugins.attendance.", ModuleKey.ATTENDANCE,
-            "com.vn9melody.openerp.plugins.doctpl.", ModuleKey.DOCUMENT_TEMPLATE,
-            "com.vn9melody.openerp.plugins.inappnotification.", ModuleKey.IN_APP_NOTIFICATION,
-            "com.vn9melody.openerp.plugins.office.", ModuleKey.OFFICE_WEBAPP,
-            "com.vn9melody.openerp.plugins.inventory.", ModuleKey.INVENTORY);
+    private static final Map<String, ModuleKey> BY_PACKAGE_PREFIX = Map.ofEntries(
+            Map.entry("com.vn9melody.openerp.plugins.catalog.", ModuleKey.CATALOG),
+            Map.entry("com.vn9melody.openerp.plugins.organization.", ModuleKey.ORG_STRUCTURE),
+            Map.entry("com.vn9melody.openerp.plugins.employee.", ModuleKey.EMPLOYEE),
+            Map.entry("com.vn9melody.openerp.plugins.form.", ModuleKey.FORM),
+            Map.entry("com.vn9melody.openerp.plugins.workflow.", ModuleKey.WORKFLOW),
+            Map.entry("com.vn9melody.openerp.plugins.attendance.", ModuleKey.ATTENDANCE),
+            Map.entry("com.vn9melody.openerp.plugins.doctpl.", ModuleKey.DOCUMENT_TEMPLATE),
+            Map.entry("com.vn9melody.openerp.plugins.inappnotification.", ModuleKey.IN_APP_NOTIFICATION),
+            Map.entry("com.vn9melody.openerp.plugins.office.", ModuleKey.OFFICE_WEBAPP),
+            Map.entry("com.vn9melody.openerp.plugins.inventory.", ModuleKey.INVENTORY),
+            Map.entry("com.vn9melody.openerp.plugins.crm.", ModuleKey.CRM));
 
     private static final Set<String> ALL_PERMISSIONS;
 

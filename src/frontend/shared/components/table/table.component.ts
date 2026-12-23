@@ -22,8 +22,17 @@ import { IconComponent } from '../icon/icon.component';
 export class TableComponent {
   private contextMenu = inject(ContextMenuService);
 
-  /** Stable table id; header cells derive `<tableId>-col-<key>`. */
+  /** Stable table id; header cells derive `<columnIdPrefix|tableId>-col-<key>`. */
   tableId = input<string>('');
+  /**
+   * Optional prefix for header-cell ids (`<prefix>-col-<key>`). Defaults to
+   * `tableId`, so existing screens keep their ids unchanged.
+   */
+  columnIdPrefix = input<string>('');
+  /** Optional explicit loading-row id; defaults to `<tableId>-loading`. */
+  loadingId = input<string>('');
+  /** Optional explicit empty-row id; defaults to `<tableId>-empty`. */
+  emptyId = input<string>('');
   /** Stable id forwarded to the projected footer wrapper (never an input named `id`). */
   footerId = input<string>('');
   /** Extra class applied to the internal scroll region (e.g. `inventory-table-scroll`). */
@@ -62,7 +71,8 @@ export class TableComponent {
   }
 
   columnId(key: string): string | null {
-    return this.tableId() ? `${this.tableId()}-col-${key}` : null;
+    const base = this.columnIdPrefix() || this.tableId();
+    return base ? `${base}-col-${key}` : null;
   }
 
   sortColumn(column: TableColumn): void {

@@ -1,0 +1,476 @@
+<app-drawer
+  [isOpen]="true"
+  panelId="crm-ticket-drawer-panel"
+  closeButtonId="crm-ticket-drawer-close"
+  [title]="titleKey() | translate"
+  width="w-screen max-w-3xl"
+  [zIndex]="55"
+  (close)="closed.emit()"
+>
+  @if (loading()) {
+    <div id="crm-ticket-drawer-loading" class="space-y-2 p-2" aria-busy="true">
+      @for (slot of [1, 2, 3]; track slot) {
+        <app-skeleton variant="line" height="2rem" />
+      }
+    </div>
+  } @else if (loadErrorText()) {
+    <div id="crm-ticket-drawer-load-error" role="alert" class="flex flex-wrap items-center justify-between gap-2 border border-danger/40 bg-danger/10 px-2 py-1.5 text-xs text-danger">
+      <span class="min-w-0 flex-1">{{ loadErrorText() }}</span>
+      <app-sharp-button buttonId="crm-ticket-drawer-load-retry" size="sm" shape="sharp" variant="outline" (clicked)="retryLoad()">{{ 'COMMON_RETRY' | translate }}</app-sharp-button>
+    </div>
+  } @else {
+    <div id="crm-ticket-drawer-form" class="space-y-2 p-2">
+      @if (isEdit()) {
+        <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-muted">
+          @if (loaded()?.ticket_code) {
+            <span id="crm-ticket-drawer-code" class="font-mono text-ink">{{ loaded()!.ticket_code }}</span>
+          }
+          <app-badge badgeId="crm-ticket-drawer-status" [variant]="statusVariant()" shape="sharp">{{ statusLabel(status()) }}</app-badge>
+          @if (loaded()?.sla_state) {
+            <app-badge badgeId="crm-ticket-drawer-sla-state" [variant]="slaVariant(loaded()!.sla_state)" shape="sharp">{{ slaStateLabel(loaded()!.sla_state) }}</app-badge>
+          }
+        </div>
+        <div class="border-b border-default pb-1.5">
+          <app-tab-strip
+            hostId="crm-ticket-filter"
+            tabIdPrefix="crm-ticket-filter"
+            [tabs]="tabs()"
+            [activeId]="activeTab()"
+            (activeChange)="onTabChange($event)"
+          />
+        </div>
+      }
+
+      @if (!isEdit() || activeTab() === 'info') {
+        <app-form-grid gridId="crm-ticket-drawer-grid" columns="2">
+          <app-entity-picker
+            inputId="crm-ticket-drawer-field-account"
+            panelId="crm-ticket-drawer-account-panel"
+            [label]="'crm.ticket.drawer.field.account' | translate"
+            placeholderKey="crm.common.search_placeholder"
+            [required]="!isEdit()"
+            [loader]="accountLoader"
+            [selected]="account()"
+            [disabled]="formDisabled() || isEdit()"
+            inactiveLabelKey="crm.referrer.inactive"
+            emptyKey="crm.common.entity_picker_empty"
+            [error]="fieldError('account_id')"
+            errorId="crm-ticket-drawer-field-account-error"
+            (selectedChange)="onAccountChange($event)"
+          />
+          <app-sharp-select
+            inputId="crm-ticket-drawer-field-priority"
+            [label]="'crm.ticket.drawer.field.priority' | translate"
+            [options]="priorityOptions"
+            [value]="priority()"
+            [required]="true"
+            [disabled]="formDisabled()"
+            errorId="crm-ticket-drawer-field-priority-error"
+            (valueChange)="priority.set($event)"
+          />
+          <app-sharp-input
+            inputId="crm-ticket-drawer-field-subject"
+            type="text"
+            [label]="'crm.ticket.drawer.field.subject' | translate"
+            [value]="subject()"
+            [required]="true"
+            [maxlength]="255"
+            [disabled]="formDisabled()"
+            [error]="fieldError('subject')"
+            errorId="crm-ticket-drawer-field-subject-error"
+            (valueChange)="subject.set($event); clearError('subject')"
+          />
+          <app-sharp-input
+            inputId="crm-ticket-drawer-field-category"
+            type="text"
+            [label]="'crm.ticket.drawer.field.category' | translate"
+            [value]="categoryCode()"
+            [maxlength]="64"
+            [disabled]="formDisabled()"
+            errorId="crm-ticket-drawer-field-category-error"
+            (valueChange)="categoryCode.set($event)"
+          />
+          <app-sharp-input
+            inputId="crm-ticket-drawer-field-serial"
+            type="text"
+            [label]="'crm.ticket.drawer.field.serial_no' | translate"
+            [value]="serialNo()"
+            [maxlength]="128"
+            [disabled]="formDisabled()"
+            errorId="crm-ticket-drawer-field-serial-error"
+            (valueChange)="serialNo.set($event)"
+          />
+          @if (!isEdit()) {
+            <app-entity-picker
+              inputId="crm-ticket-drawer-field-assignee"
+              panelId="crm-ticket-drawer-assignee-panel"
+              [label]="'crm.ticket.drawer.field.assignee' | translate"
+              placeholderKey="crm.common.search_placeholder"
+              [loader]="employeeLoader"
+              [selected]="assignee()"
+              [disabled]="formDisabled()"
+              inactiveLabelKey="crm.referrer.inactive"
+              emptyKey="crm.common.entity_picker_empty"
+              errorId="crm-ticket-drawer-field-assignee-error"
+              (selectedChange)="onAssigneeChange($event)"
+            />
+          } @else {
+            <app-sharp-input
+              inputId="crm-ticket-drawer-field-assignee-display"
+              type="text"
+              [label]="'crm.ticket.drawer.field.assignee' | translate"
+              [value]="loaded()?.assignee_display ?? ''"
+              [disabled]="true"
+              [reserveErrorSpace]="false"
+            />
+            <app-sharp-input
+              inputId="crm-ticket-drawer-field-sla-policy"
+              type="text"
+              [label]="'crm.ticket.drawer.field.sla_policy' | translate"
+              [value]="loaded()?.sla_policy_id ?? ''"
+              [disabled]="true"
+              [reserveErrorSpace]="false"
+            />
+          }
+          <div class="col-span-2">
+            <app-sharp-textarea
+              inputId="crm-ticket-drawer-field-description"
+              [label]="'crm.ticket.drawer.field.description' | translate"
+              [rows]="3"
+              [maxlength]="2000"
+              [value]="description()"
+              [disabled]="formDisabled()"
+              errorId="crm-ticket-drawer-field-description-error"
+              (valueChange)="description.set($event)"
+            />
+          </div>
+        </app-form-grid>
+
+        @if (isEdit()) {
+          <section id="crm-ticket-drawer-info" class="space-y-1.5 border-t border-default pt-2">
+            <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
+              <div class="flex min-w-0 flex-col gap-0.5">
+                <dt class="text-[11px] text-muted">{{ 'crm.ticket.drawer.field.order' | translate }}</dt>
+                <dd id="crm-ticket-drawer-info-order" class="truncate text-ink">{{ loaded()?.order_no || '—' }}</dd>
+              </div>
+              <div class="flex min-w-0 flex-col gap-0.5">
+                <dt class="text-[11px] text-muted">{{ 'crm.ticket.drawer.field.created_at' | translate }}</dt>
+                <dd id="crm-ticket-drawer-info-created" class="text-ink">{{ dateTimeText(loaded()?.created_at) }}</dd>
+              </div>
+              <div class="flex min-w-0 flex-col gap-0.5">
+                <dt class="text-[11px] text-muted">{{ 'crm.ticket.drawer.field.closed_at' | translate }}</dt>
+                <dd id="crm-ticket-drawer-info-closed" class="text-ink">{{ dateTimeText(loaded()?.closed_at) }}</dd>
+              </div>
+              <div class="flex min-w-0 flex-col gap-0.5">
+                <dt class="text-[11px] text-muted">{{ 'crm.ticket.drawer.field.resolution_note' | translate }}</dt>
+                <dd id="crm-ticket-drawer-info-resolution" class="truncate text-ink">{{ loaded()?.resolution_note || '—' }}</dd>
+              </div>
+            </dl>
+            <app-crm-form-schema
+              entityType="TICKET"
+              prefix="crm-ticket-drawer"
+              [initialData]="loaded()?.custom_fields_data ?? null"
+              [formVersion]="loaded()?.form_version ?? ''"
+              [disabled]="formDisabled()"
+              (formChange)="onFormPayload($event)"
+            />
+          </section>
+        } @else {
+          <section id="crm-ticket-drawer-field-form-extra">
+            <app-crm-form-schema
+              entityType="TICKET"
+              prefix="crm-ticket-drawer"
+              [disabled]="formDisabled()"
+              (formChange)="onFormPayload($event)"
+            />
+          </section>
+        }
+      }
+
+      @if (isEdit() && activeTab() === 'sla') {
+        <section id="crm-ticket-sla-summary" class="grid grid-cols-2 gap-2 border border-default bg-surface-muted p-2 text-xs sm:grid-cols-4">
+          <div class="flex min-w-0 flex-col gap-0.5">
+            <span class="text-[11px] text-muted">{{ 'crm.ticket.sla.col.first_response_due' | translate }}</span>
+            <span id="crm-ticket-sla-first-response-due" class="truncate text-ink">{{ dateTimeText(loaded()?.first_response_due_at) }}</span>
+          </div>
+          <div class="flex min-w-0 flex-col gap-0.5">
+            <span class="text-[11px] text-muted">{{ 'crm.ticket.sla.col.resolution_due' | translate }}</span>
+            <span id="crm-ticket-sla-resolution-due" class="truncate text-ink">{{ dateTimeText(loaded()?.resolution_due_at) }}</span>
+          </div>
+          <div class="flex min-w-0 flex-col gap-0.5">
+            <span class="text-[11px] text-muted">{{ 'crm.ticket.sla.col.paused_minutes' | translate }}</span>
+            <span id="crm-ticket-sla-paused" class="font-mono tabular-nums text-ink">{{ pausedText(loaded()?.paused_total_seconds) }}</span>
+          </div>
+          <div class="flex min-w-0 flex-col gap-0.5">
+            <span class="text-[11px] text-muted">{{ 'crm.ticket.sla.col.state' | translate }}</span>
+            <span class="text-ink">{{ slaStateLabel(loaded()?.sla_state) }}</span>
+          </div>
+        </section>
+        @if (subError()) {
+          <p id="crm-ticket-sla-error" role="alert" class="border border-danger/40 bg-danger/10 px-2 py-1 text-[11px] text-danger">{{ subError() }}</p>
+        }
+        <div class="min-w-0 overflow-x-auto border border-default">
+          <table id="crm-ticket-sla-events-table" class="w-full min-w-[36rem] border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-default bg-surface-muted text-[11px] text-muted">
+                <th class="px-2 py-1 text-start font-medium">{{ 'crm.ticket.sla.event.col.type' | translate }}</th>
+                <th class="px-2 py-1 text-start font-medium">{{ 'crm.ticket.sla.event.col.occurred_at' | translate }}</th>
+                <th class="px-2 py-1 text-start font-medium">{{ 'crm.ticket.sla.event.col.due_at' | translate }}</th>
+                <th class="px-2 py-1 text-start font-medium">{{ 'crm.ticket.sla.event.col.note' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @if (subLoading()) {
+                <tr><td colspan="4" id="crm-ticket-sla-loading" class="px-2 py-3 text-center text-[11px] text-muted">{{ 'COMMON_LOADING' | translate }}</td></tr>
+              } @else if (slaEvents().length === 0) {
+                <tr><td colspan="4" id="crm-ticket-sla-empty" class="px-2 py-3 text-center text-[11px] text-muted">{{ 'crm.ticket.sla.events_empty' | translate }}</td></tr>
+              } @else {
+                @for (item of slaEvents(); track item.id || $index) {
+                  <tr [id]="'crm-ticket-sla-event-row-' + (item.id || $index + 1)" class="border-b border-default last:border-b-0">
+                    <td class="px-2 py-1">{{ slaEventLabel(item.event_type) }}</td>
+                    <td class="px-2 py-1">{{ dateTimeText(eventOccurredAt(item)) }}</td>
+                    <td class="px-2 py-1">{{ dateTimeText(item.due_at) }}</td>
+                    <td class="px-2 py-1">{{ eventNote(item) || '—' }}</td>
+                  </tr>
+                }
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+
+      @if (isEdit() && activeTab() === 'csat') {
+        @if (subError()) {
+          <p id="crm-ticket-csat-error" role="alert" class="border border-danger/40 bg-danger/10 px-2 py-1 text-[11px] text-danger">{{ subError() }}</p>
+        }
+        <div class="min-w-0 overflow-x-auto border border-default">
+          <table id="crm-ticket-csat-table" class="w-full min-w-[40rem] border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-default bg-surface-muted text-[11px] text-muted">
+                <th class="px-2 py-1 text-start font-medium">{{ 'crm.ticket.csat.col.status' | translate }}</th>
+                <th class="px-2 py-1 text-start font-medium">{{ 'crm.ticket.csat.col.channel' | translate }}</th>
+                <th class="px-2 py-1 text-end font-medium">{{ 'crm.ticket.csat.col.score' | translate }}</th>
+                <th class="px-2 py-1 text-start font-medium">{{ 'crm.ticket.csat.col.comment' | translate }}</th>
+                <th class="px-2 py-1 text-start font-medium">{{ 'crm.ticket.csat.col.responded_at' | translate }}</th>
+                <th class="px-2 py-1 text-end font-medium">{{ 'COMMON_ACTIONS' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @if (subLoading()) {
+                <tr><td colspan="6" id="crm-ticket-csat-loading" class="px-2 py-3 text-center text-[11px] text-muted">{{ 'COMMON_LOADING' | translate }}</td></tr>
+              } @else if (csatResponses().length === 0) {
+                <tr><td colspan="6" id="crm-ticket-csat-empty" class="px-2 py-3 text-center text-[11px] text-muted">{{ 'crm.ticket.csat.empty' | translate }}</td></tr>
+              } @else {
+                @for (item of csatResponses(); track item.id || $index) {
+                  <tr [id]="'crm-ticket-csat-row-' + (item.id || $index + 1)" class="border-b border-default last:border-b-0">
+                    <td class="px-2 py-1">{{ csatStatusLabel(item.status) }}</td>
+                    <td class="px-2 py-1">{{ csatChannelLabel(item.channel) }}</td>
+                    <td class="px-2 py-1 text-end font-mono tabular-nums">{{ item.score ?? '—' }}</td>
+                    <td class="px-2 py-1">{{ item.comment || '—' }}</td>
+                    <td class="px-2 py-1">{{ dateTimeText(item.responded_at) }}</td>
+                    <td class="px-1 py-1 text-end">
+                      @if (canCsat() && csatOpen(item) && item.id) {
+                        <app-sharp-button [buttonId]="'crm-ticket-csat-' + item.id + '-respond'" size="sm" shape="sharp" variant="outline" [disabled]="busy()" (clicked)="startCsatResponse(item)">{{ 'crm.ticket.drawer.btn.capture_csat' | translate }}</app-sharp-button>
+                      } @else {
+                        <span class="text-muted">—</span>
+                      }
+                    </td>
+                  </tr>
+                }
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+
+      @if (isEdit() && activeTab() === 'audit') {
+        <app-crm-audit-panel
+          entityType="TICKET"
+          [entityId]="ticketId()"
+          [activeTab]="activeAuditTab()"
+          panelPrefix="crm-ticket-audit"
+          contentPrefix="crm-ticket-audit"
+          [showTabs]="true"
+          (tabChange)="onAuditTabChange($event)"
+        />
+      }
+
+      @if (actionStep() === 'assign') {
+        <section id="crm-ticket-drawer-assign-dialog" role="dialog" [attr.aria-label]="'crm.ticket.drawer.assign_dialog.title' | translate" class="space-y-2 border border-accent/50 bg-surface-muted p-2">
+          <h3 class="text-[11px] font-semibold uppercase tracking-wider text-muted">{{ 'crm.ticket.drawer.assign_dialog.title' | translate }}</h3>
+          <app-entity-picker
+            inputId="crm-ticket-drawer-field-assign-assignee"
+            panelId="crm-ticket-drawer-assign-assignee-panel"
+            [label]="'crm.ticket.drawer.field.assignee' | translate"
+            placeholderKey="crm.common.search_placeholder"
+            [required]="true"
+            [loader]="employeeLoader"
+            [selected]="assignDialogAssignee()"
+            [disabled]="busy()"
+            inactiveLabelKey="crm.referrer.inactive"
+            emptyKey="crm.common.entity_picker_empty"
+            [error]="fieldError('assignee_employee_id')"
+            errorId="crm-ticket-drawer-field-assign-assignee-error"
+            (selectedChange)="onAssignDialogAssignee($event)"
+          />
+          <app-sharp-textarea
+            inputId="crm-ticket-drawer-field-assign-note"
+            [label]="'crm.ticket.drawer.field.assign_note' | translate"
+            [rows]="2"
+            [maxlength]="500"
+            [value]="assignNote()"
+            [disabled]="busy()"
+            errorId="crm-ticket-drawer-field-assign-note-error"
+            (valueChange)="assignNote.set($event)"
+          />
+          <div class="flex flex-wrap items-center gap-1.5">
+            <app-sharp-button buttonId="crm-ticket-drawer-btn-assign-cancel" size="sm" shape="sharp" variant="outline" [disabled]="busy()" (clicked)="cancelAction()">{{ 'COMMON_CANCEL' | translate }}</app-sharp-button>
+            <app-sharp-button buttonId="crm-ticket-drawer-btn-assign-confirm" size="sm" shape="sharp" variant="primary" [disabled]="busy()" [loading]="busy()" (clicked)="assignTicket()">{{ 'crm.ticket.drawer.btn.assign' | translate }}</app-sharp-button>
+          </div>
+        </section>
+      }
+
+      @if (actionStep() === 'status') {
+        <section id="crm-ticket-drawer-status-dialog" role="dialog" [attr.aria-label]="'crm.ticket.drawer.status_dialog.title' | translate" class="space-y-2 border border-accent/50 bg-surface-muted p-2">
+          <h3 class="text-[11px] font-semibold uppercase tracking-wider text-muted">{{ 'crm.ticket.drawer.status_dialog.title' | translate }}</h3>
+          <app-sharp-select
+            inputId="crm-ticket-drawer-field-status"
+            [label]="'crm.ticket.drawer.field.status' | translate"
+            [options]="statusOptions"
+            [value]="statusTarget()"
+            [required]="true"
+            [disabled]="busy()"
+            errorId="crm-ticket-drawer-field-status-error"
+            (valueChange)="statusTarget.set($event)"
+          />
+          <app-sharp-textarea
+            inputId="crm-ticket-drawer-field-status-note"
+            [label]="'crm.ticket.drawer.field.status_note' | translate"
+            [rows]="2"
+            [maxlength]="500"
+            [value]="statusNote()"
+            [disabled]="busy()"
+            errorId="crm-ticket-drawer-field-status-note-error"
+            (valueChange)="statusNote.set($event)"
+          />
+          <div class="flex flex-wrap items-center gap-1.5">
+            <app-sharp-button buttonId="crm-ticket-drawer-btn-status-cancel" size="sm" shape="sharp" variant="outline" [disabled]="busy()" (clicked)="cancelAction()">{{ 'COMMON_CANCEL' | translate }}</app-sharp-button>
+            <app-sharp-button buttonId="crm-ticket-drawer-btn-status-confirm" size="sm" shape="sharp" variant="primary" [disabled]="busy()" [loading]="busy()" (clicked)="changeStatus()">{{ 'crm.ticket.drawer.btn.status' | translate }}</app-sharp-button>
+          </div>
+        </section>
+      }
+
+      @if (actionStep() === 'close') {
+        <section id="crm-ticket-drawer-close-dialog" role="dialog" [attr.aria-label]="'crm.ticket.drawer.close_dialog.title' | translate" class="space-y-2 border border-accent/50 bg-surface-muted p-2">
+          <h3 class="text-[11px] font-semibold uppercase tracking-wider text-muted">{{ 'crm.ticket.drawer.close_dialog.title' | translate }}</h3>
+          <app-sharp-textarea
+            inputId="crm-ticket-drawer-field-resolution-note"
+            [label]="'crm.ticket.drawer.field.resolution_note' | translate"
+            [rows]="2"
+            [maxlength]="500"
+            [required]="true"
+            [value]="resolutionNote()"
+            [disabled]="busy()"
+            [error]="fieldError('resolution_note')"
+            errorId="crm-ticket-drawer-field-resolution-note-error"
+            (valueChange)="resolutionNote.set($event)"
+          />
+          <div class="flex flex-wrap items-center gap-1.5">
+            <app-sharp-button buttonId="crm-ticket-drawer-btn-close-cancel" size="sm" shape="sharp" variant="outline" [disabled]="busy()" (clicked)="cancelAction()">{{ 'COMMON_CANCEL' | translate }}</app-sharp-button>
+            <app-sharp-button buttonId="crm-ticket-drawer-btn-close-confirm" size="sm" shape="sharp" variant="primary" [disabled]="busy()" [loading]="busy()" (clicked)="closeTicket()">{{ 'crm.ticket.drawer.btn.close' | translate }}</app-sharp-button>
+          </div>
+        </section>
+      }
+
+      @if (actionStep() === 'send-csat') {
+        <section id="crm-ticket-drawer-send-csat-dialog" role="dialog" [attr.aria-label]="'crm.ticket.drawer.send_csat_dialog.title' | translate" class="space-y-2 border border-accent/50 bg-surface-muted p-2">
+          <h3 class="text-[11px] font-semibold uppercase tracking-wider text-muted">{{ 'crm.ticket.drawer.send_csat_dialog.title' | translate }}</h3>
+          <app-sharp-select
+            inputId="crm-ticket-drawer-field-csat-channel"
+            [label]="'crm.ticket.drawer.field.csat_channel' | translate"
+            [options]="channelOptions"
+            [value]="csatChannel()"
+            [required]="true"
+            [disabled]="busy()"
+            errorId="crm-ticket-drawer-field-csat-channel-error"
+            (valueChange)="csatChannel.set($event)"
+          />
+          <div class="flex flex-wrap items-center gap-1.5">
+            <app-sharp-button buttonId="crm-ticket-drawer-btn-send-csat-cancel" size="sm" shape="sharp" variant="outline" [disabled]="busy()" (clicked)="cancelAction()">{{ 'COMMON_CANCEL' | translate }}</app-sharp-button>
+            <app-sharp-button buttonId="crm-ticket-drawer-btn-send-csat-confirm" size="sm" shape="sharp" variant="primary" [disabled]="busy()" [loading]="busy()" (clicked)="sendCsat()">{{ 'crm.ticket.drawer.btn.send_csat' | translate }}</app-sharp-button>
+          </div>
+        </section>
+      }
+
+      @if (actionStep() === 'csat-response') {
+        <section id="crm-ticket-drawer-csat-response-dialog" role="dialog" [attr.aria-label]="'crm.ticket.drawer.csat_response_dialog.title' | translate" class="space-y-2 border border-accent/50 bg-surface-muted p-2">
+          <h3 class="text-[11px] font-semibold uppercase tracking-wider text-muted">{{ 'crm.ticket.drawer.csat_response_dialog.title' | translate }}</h3>
+          <app-form-grid gridId="crm-ticket-csat-response-grid" columns="2">
+            <app-sharp-select
+              inputId="crm-ticket-drawer-field-csat-score"
+              [label]="'crm.ticket.drawer.field.csat_score' | translate"
+              [options]="scoreOptions"
+              [value]="csatScore()"
+              [required]="true"
+              [disabled]="busy()"
+              errorId="crm-ticket-drawer-field-csat-score-error"
+              (valueChange)="csatScore.set($event)"
+            />
+            <app-sharp-select
+              inputId="crm-ticket-drawer-field-csat-response-channel"
+              [label]="'crm.ticket.drawer.field.csat_channel' | translate"
+              [options]="channelOptions"
+              [value]="csatChannel()"
+              [disabled]="busy()"
+              errorId="crm-ticket-drawer-field-csat-response-channel-error"
+              (valueChange)="csatChannel.set($event)"
+            />
+            <div class="col-span-2">
+              <app-sharp-textarea
+                inputId="crm-ticket-drawer-field-csat-comment"
+                [label]="'crm.ticket.drawer.field.csat_comment' | translate"
+                [rows]="2"
+                [maxlength]="500"
+                [value]="csatComment()"
+                [disabled]="busy()"
+                errorId="crm-ticket-drawer-field-csat-comment-error"
+                (valueChange)="csatComment.set($event)"
+              />
+            </div>
+          </app-form-grid>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <app-sharp-button buttonId="crm-ticket-drawer-btn-csat-response-cancel" size="sm" shape="sharp" variant="outline" [disabled]="busy()" (clicked)="cancelAction()">{{ 'COMMON_CANCEL' | translate }}</app-sharp-button>
+            <app-sharp-button buttonId="crm-ticket-drawer-btn-csat-response-confirm" size="sm" shape="sharp" variant="primary" [disabled]="busy()" [loading]="busy()" (clicked)="submitCsat()">{{ 'crm.ticket.drawer.btn.capture_csat' | translate }}</app-sharp-button>
+          </div>
+        </section>
+      }
+
+      <div id="crm-ticket-drawer-error" role="alert" class="min-h-9 text-xs text-danger">
+        @if (errorText()) {
+          <p class="border border-danger/40 bg-danger/10 px-2 py-1">{{ errorText() }}</p>
+        }
+      </div>
+    </div>
+  }
+
+  <div drawer-footer>
+    <app-form-actions actionsId="crm-ticket-drawer-actions">
+      @if (canAssignNow()) {
+        <app-sharp-button buttonId="crm-ticket-drawer-btn-assign" size="sm" shape="sharp" variant="outline" [disabled]="busy()" (clicked)="requestAction('assign')">{{ 'crm.ticket.drawer.btn.assign' | translate }}</app-sharp-button>
+      }
+      @if (canStatusNow()) {
+        <app-sharp-button buttonId="crm-ticket-drawer-btn-status" size="sm" shape="sharp" variant="outline" [disabled]="busy()" (clicked)="requestAction('status')">{{ 'crm.ticket.drawer.btn.status' | translate }}</app-sharp-button>
+      }
+      @if (canSendCsatNow()) {
+        <app-sharp-button buttonId="crm-ticket-drawer-btn-send-csat" size="sm" shape="sharp" variant="outline" [disabled]="busy()" (clicked)="requestAction('send-csat')">{{ 'crm.ticket.drawer.btn.send_csat' | translate }}</app-sharp-button>
+      }
+      @if (canCloseNow()) {
+        <app-sharp-button buttonId="crm-ticket-drawer-btn-close" size="sm" shape="sharp" variant="outline" [disabled]="busy()" (clicked)="requestAction('close')">{{ 'crm.ticket.drawer.btn.close' | translate }}</app-sharp-button>
+      }
+      <app-sharp-button buttonId="crm-ticket-drawer-btn-dismiss" size="sm" shape="sharp" variant="outline" [disabled]="busy()" (clicked)="closed.emit()">{{ 'COMMON_CLOSE' | translate }}</app-sharp-button>
+      @if (editable()) {
+        <app-sharp-button buttonId="crm-ticket-drawer-btn-save" size="sm" shape="sharp" variant="primary" [disabled]="busy()" [loading]="busy()" (clicked)="save()">{{ 'crm.ticket.drawer.btn.save' | translate }}</app-sharp-button>
+      }
+    </app-form-actions>
+  </div>
+</app-drawer>

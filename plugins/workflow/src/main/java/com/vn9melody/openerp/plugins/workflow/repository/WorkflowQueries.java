@@ -83,7 +83,7 @@ final class WorkflowQueries {
                     List.of("status", "published_at"), List.of("id"),
                     List.of("key", "version", "status", "published_at"), TypedStore.expected(params));
             case INSTANCE_INSERT -> insert(WorkflowInstanceEntity.class, tenantId, params,
-                    List.of("definition_id", "definition_version", "trigger_type", "source_ref",
+                    List.of("definition_id", "definition_version", "status", "trigger_type", "source_ref",
                             "context", "idempotency_key", "initiated_by"),
                     List.of("definition_id", "definition_version", "trigger_type", "idempotency_key"),
                     List.of("definition_id", "definition_version", "status", "created_at"));
@@ -91,8 +91,9 @@ final class WorkflowQueries {
                     List.of("status", "outcome", "completed_at"), List.of("id"),
                     List.of("status", "outcome", "completed_at"), Map.of());
             case TASK_INSERT -> insert(WorkflowTaskEntity.class, tenantId, params,
-                    List.of("instance_id", "node_id", "node_type", "approval_mode", "vote_ratio",
-                            "assignees", "candidates", "due_at", "remind_before_hours"),
+                    List.of("instance_id", "node_id", "node_type", "status", "approval_mode", "vote_ratio",
+                            "assignees", "candidates", "action_votes", "reminder_slots",
+                            "due_at", "remind_before_hours"),
                     List.of("instance_id", "node_id", "node_type", "assignees", "candidates"),
                     List.of("instance_id", "node_id", "status", "approval_mode", "due_at", "created_at"));
             case TASK_UPDATE -> update(WorkflowTaskEntity.class, tenantId, params,

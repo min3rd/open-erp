@@ -1,0 +1,142 @@
+<nav
+  id="crm-navbar"
+  class="crm-nav-scroll shrink-0 border-b border-default bg-surface"
+  [attr.aria-label]="'crm.nav.aria' | translate"
+>
+  @if (!isMobile()) {
+    <div
+      id="crm-navbar-groups"
+      role="tablist"
+      [attr.aria-label]="'crm.nav.group.aria' | translate"
+      class="flex flex-wrap items-center gap-1 px-2 pt-1"
+    >
+      @for (group of groups(); track group.key) {
+        <app-sharp-button
+          [buttonId]="'crm-nav-group-btn-' + group.key"
+          size="sm"
+          shape="sharp"
+          [variant]="activeGroupKey() === group.key ? 'primary' : 'ghost'"
+          [title]="group.labelKey | translate"
+          [ariaLabel]="group.labelKey | translate"
+          [ariaExpanded]="activeGroupKey() === group.key"
+          [ariaControls]="'crm-navbar-items'"
+          (clicked)="selectGroup(group)"
+        >
+          <app-icon [name]="group.icon" size="xs" [decorative]="true" class="me-1" />
+          <span>{{ group.labelKey | translate }}</span>
+        </app-sharp-button>
+      }
+    </div>
+    <div
+      id="crm-navbar-items"
+      role="tablist"
+      [attr.aria-label]="'crm.nav.items.aria' | translate"
+      class="flex flex-wrap items-center gap-1 border-t border-default/60 px-2 pb-1 pt-1"
+    >
+      @for (item of activeGroupItems(); track item.screenKey) {
+        <app-sharp-button
+          [buttonId]="'crm-navbar-tab-' + item.screenKey"
+          size="sm"
+          shape="sharp"
+          [variant]="activeScreen() === item.screenKey ? 'primary' : 'outline'"
+          [title]="item.labelKey | translate"
+          [ariaLabel]="item.labelKey | translate"
+          [ariaCurrent]="activeScreen() === item.screenKey ? 'page' : ''"
+          (clicked)="select(item.screenKey)"
+        >
+          <app-icon [name]="item.icon" size="xs" [decorative]="true" class="me-1" />
+          <span [class.underline]="activeScreen() === item.screenKey">{{ item.labelKey | translate }}</span>
+        </app-sharp-button>
+      }
+    </div>
+  } @else {
+    <div class="flex items-center gap-1 px-2 py-1">
+      <app-sharp-button
+        buttonId="crm-navbar-btn-mobile-menu"
+        size="sm"
+        shape="sharp"
+        variant="outline"
+        [ariaLabel]="'crm.nav.menu' | translate"
+        [title]="'crm.nav.menu' | translate"
+        [ariaExpanded]="navOpen()"
+        [ariaControls]="'crm-navbar-mobile-panel'"
+        (clicked)="openMobileNav()"
+      >
+        <app-icon name="menu" [decorative]="true" class="me-1" />
+        <span>{{ 'crm.nav.menu' | translate }}</span>
+      </app-sharp-button>
+    </div>
+  }
+</nav>
+
+@if (isMobile() && navOpen()) {
+  <div
+    id="crm-navbar-mobile-backdrop"
+    class="crm-nav-backdrop fixed inset-0 z-40 bg-black/50"
+    aria-hidden="true"
+    (click)="closeMobileNav(true)"
+  ></div>
+  <aside
+    id="crm-navbar-mobile-panel"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-label]="'crm.nav.menu' | translate"
+    class="crm-nav-mobile-panel fixed inset-y-0 start-0 z-50 flex w-[min(20rem,85vw)] flex-col border-e border-default bg-surface"
+  >
+    <div class="flex items-center justify-between gap-1 border-b border-default p-2">
+      <span class="text-xs font-semibold text-ink">{{ 'crm.nav.menu' | translate }}</span>
+      <app-sharp-button
+        buttonId="crm-navbar-mobile-close"
+        size="sm"
+        shape="sharp"
+        variant="outline"
+        [ariaLabel]="'COMMON_CLOSE' | translate"
+        [title]="'COMMON_CLOSE' | translate"
+        (clicked)="closeMobileNav(true)"
+      >
+        <app-icon name="x" [decorative]="true" />
+      </app-sharp-button>
+    </div>
+    <p id="crm-navbar-mobile-hint" class="border-b border-default px-2 py-1 text-[11px] text-muted">
+      {{ 'crm.nav.mobile_hint' | translate }}
+    </p>
+    <div class="min-h-0 flex-1 space-y-1.5 overflow-y-auto p-2">
+      @for (group of groups(); track group.key) {
+        <section [id]="'crm-navbar-mobile-group-' + group.key" class="border border-default">
+          <button
+            type="button"
+            [id]="'crm-navbar-mobile-group-toggle-' + group.key"
+            class="flex min-h-10 w-full items-center justify-between gap-1 bg-surface-muted px-2 py-1 text-start text-[11px] font-semibold uppercase tracking-wider text-muted"
+            [attr.aria-expanded]="!isCollapsed(group.key)"
+            [attr.aria-controls]="'crm-navbar-mobile-group-body-' + group.key"
+            [attr.aria-label]="'crm.nav.mobile_group_toggle_aria' | translate: { group: (group.labelKey | translate) }"
+            (click)="toggleGroup(group.key)"
+          >
+            <span>{{ group.labelKey | translate }}</span>
+            <app-icon [name]="isCollapsed(group.key) ? 'chevron-right' : 'chevron-down'" [decorative]="true" />
+          </button>
+          @if (!isCollapsed(group.key)) {
+            <div [id]="'crm-navbar-mobile-group-body-' + group.key" class="flex flex-col gap-0.5 p-1">
+              @for (item of group.items; track item.screenKey) {
+                <app-sharp-button
+                  [buttonId]="'crm-navbar-mobile-tab-' + item.screenKey"
+                  size="sm"
+                  shape="sharp"
+                  [variant]="activeScreen() === item.screenKey ? 'primary' : 'outline'"
+                  [fullWidth]="true"
+                  [title]="item.labelKey | translate"
+                  [ariaLabel]="item.labelKey | translate"
+                  [ariaCurrent]="activeScreen() === item.screenKey ? 'page' : ''"
+                  (clicked)="select(item.screenKey)"
+                >
+                  <app-icon [name]="item.icon" [decorative]="true" class="me-1" />
+                  <span [class.underline]="activeScreen() === item.screenKey">{{ item.labelKey | translate }}</span>
+                </app-sharp-button>
+              }
+            </div>
+          }
+        </section>
+      }
+    </div>
+  </aside>
+}

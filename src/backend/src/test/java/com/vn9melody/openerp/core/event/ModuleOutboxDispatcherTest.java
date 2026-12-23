@@ -21,6 +21,7 @@ import jakarta.persistence.EntityManager;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.OffsetDateTime;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -146,6 +147,77 @@ class ModuleOutboxDispatcherTest {
                 .anyMatch(item -> OutboxTestHandler.EVENT_FAIL.equals(item.eventId().toString())));
     }
 
+    @Test
+    @DisplayName("BUG-824: legacy doctpl.* events map to source_module document-template, deliver to CRM timeline and replay idempotently")
+    void doctplLegacyEventsMapToDocumentTemplateAndDeliverToCrmTimeline() {
+        UUID quotationId = UUID.randomUUID();
+        UUID snapshotId = UUID.randomUUID();
+        UUID emailLogId = UUID.randomUUID();
+        Map<String, Object> emailPayload = new LinkedHashMap<>();
+        emailPayload.put("email_log_id", emailLogId.toString());
+        emailPayload.put("snapshot_id", snapshotId.toString());
+        emailPayload.put("source_entity_type", "CRM_QUOTATION");
+        emailPayload.put("source_record_id", quotationId.toString());
+        emailPayload.put("status", "SENT");
+        emailPayload.put("sent_at", Instant.now().toString());
+        assertTrue(publisher.publish(tenantId, "doctpl.email.sent", "EmailLog",
+                emailLogId.toString(), emailPayload, "s22-doctpl-email-" + emailLogId));
+
+        Map<String, Object> outputPayload = new LinkedHashMap<>();
+        outputPayload.put("snapshot_id", snapshotId.toString());
+        outputPayload.put("document_code", "QUOTE-DOC-1");
+        outputPayload.put("source_entity_type", "CRM_QUOTATION");
+        outputPayload.put("source_record_id", quotationId.toString());
+        outputPayload.put("format", "PDF");
+        outputPayload.put("issued_at", Instant.now().toString());
+        assertTrue(publisher.publish(tenantId, "doctpl.output.issued", "OutputSnapshot",
+                snapshotId.toString(), outputPayload, "s22-doctpl-output-" + snapshotId));
+
+        // Events outside any module keep the core fallback.
+        assertTrue(publisher.publish(tenantId, OutboxTestHandler.EVENT_OK, "S22TestEntity",
+                UUID.randomUUID().toString(), Map.of("key", "value"), "s22-core-fallback"));
+
+        assertEquals("document-template", singleRow("doctpl.email.sent").sourceModule());
+        assertEquals("document-template", singleRow("doctpl.output.issued").sourceModule());
+        assertEquals("core", singleRow(OutboxTestHandler.EVENT_OK).sourceModule());
+
+        assertTrue(dispatcher.drainOnce() >= 3);
+        assertEquals("DELIVERED", singleRow("doctpl.email.sent").status());
+        assertEquals("DELIVERED", singleRow("doctpl.output.issued").status());
+        assertEquals("DELIVERED", singleRow(OutboxTestHandler.EVENT_OK).status());
+
+        assertEquals(1L, countInTenant("SELECT count(*) FROM crm_email_logs WHERE tenant_id = ?1 "
+                + "AND doctpl_email_log_id = ?2 AND status = 'SENT'", tenantId, emailLogId));
+        assertEquals(1L, countInTenant("SELECT count(*) FROM crm_activities WHERE tenant_id = ?1 "
+                + "AND entity_id = ?2 AND activity_type = 'EMAIL' AND subject = 'EMAIL_SENT'",
+                tenantId, quotationId));
+        assertEquals(1L, countInTenant("SELECT count(*) FROM crm_document_links WHERE tenant_id = ?1 "
+                + "AND doctpl_snapshot_id = ?2 AND document_code = 'QUOTE-DOC-1'", tenantId, snapshotId));
+        assertEquals("APPLIED", inTenant(() -> entityManager.createNativeQuery(
+                "SELECT result_code FROM crm_processed_events WHERE tenant_id = ?1 "
+                        + "AND event_type = 'doctpl.email.sent'")
+                .setParameter(1, tenantId).getSingleResult()));
+        assertEquals("CREATED", inTenant(() -> entityManager.createNativeQuery(
+                "SELECT result_code FROM crm_processed_events WHERE tenant_id = ?1 "
+                        + "AND event_type = 'doctpl.output.issued'")
+                .setParameter(1, tenantId).getSingleResult()));
+
+        // Replay the delivered email event: CRM inbox guard keeps log/activity unique.
+        inTenant(() -> entityManager.createNativeQuery(
+                "UPDATE module_outbox_events SET status = 'PENDING', processed_at = NULL, "
+                        + "attempts = 0, available_at = NOW() WHERE tenant_id = ?1 "
+                        + "AND event_type = 'doctpl.email.sent'")
+                .setParameter(1, tenantId).executeUpdate());
+        dispatcher.drainOnce();
+        assertEquals("DELIVERED", singleRow("doctpl.email.sent").status());
+        assertEquals(1L, countInTenant("SELECT count(*) FROM crm_email_logs WHERE tenant_id = ?1 "
+                + "AND doctpl_email_log_id = ?2", tenantId, emailLogId));
+        assertEquals(1L, countInTenant("SELECT count(*) FROM crm_activities WHERE tenant_id = ?1 "
+                + "AND entity_id = ?2 AND activity_type = 'EMAIL'", tenantId, quotationId));
+        assertEquals(1L, countInTenant("SELECT count(*) FROM crm_processed_events WHERE tenant_id = ?1 "
+                + "AND event_type = 'doctpl.email.sent'", tenantId));
+    }
+
     private OutboxRow singleRow(String eventType) {
         List<?> rows = inTenant(() -> entityManager.createNativeQuery(
                 "SELECT status, attempts, available_at, processed_at, last_error_code, source_module "
@@ -158,6 +230,16 @@ class ModuleOutboxDispatcherTest {
         Object[] cells = (Object[]) rows.get(0);
         return new OutboxRow((String) cells[0], ((Number) cells[1]).intValue(),
                 instant(cells[2]), instant(cells[3]), (String) cells[4], (String) cells[5]);
+    }
+
+    private long countInTenant(String sql, Object... params) {
+        return inTenant(() -> {
+            var query = entityManager.createNativeQuery(sql);
+            for (int i = 0; i < params.length; i++) {
+                query.setParameter(i + 1, params[i]);
+            }
+            return ((Number) query.getSingleResult()).longValue();
+        });
     }
 
     private <T> T inTenant(TenantGucTransaction.TenantAction<T> action) {

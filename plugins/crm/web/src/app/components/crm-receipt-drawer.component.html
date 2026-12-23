@@ -1,0 +1,237 @@
+<app-drawer
+  [isOpen]="true"
+  panelId="crm-receivable-drawer-panel"
+  closeButtonId="crm-receivable-drawer-close"
+  [title]="titleKey() | translate"
+  width="w-screen max-w-2xl"
+  [zIndex]="55"
+  (close)="closed.emit()"
+>
+  @if (loading()) {
+    <div id="crm-receipt-drawer-loading" class="space-y-2 p-2" aria-busy="true">
+      @for (slot of [1, 2, 3]; track slot) {
+        <app-skeleton variant="line" height="2rem" />
+      }
+    </div>
+  } @else if (loadErrorText()) {
+    <div id="crm-receipt-drawer-load-error" role="alert" class="flex flex-wrap items-center justify-between gap-2 border border-danger/40 bg-danger/10 px-2 py-1.5 text-xs text-danger">
+      <span class="min-w-0 flex-1">{{ loadErrorText() }}</span>
+      <app-sharp-button buttonId="crm-receipt-drawer-load-retry" size="sm" shape="sharp" variant="outline" (clicked)="retryLoad()">{{ 'COMMON_RETRY' | translate }}</app-sharp-button>
+    </div>
+  } @else {
+    <div id="crm-receipt-drawer-form" class="space-y-2 p-2">
+      @if (isEdit()) {
+        <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-muted">
+          <span>{{ 'crm.receipt.drawer.field.status' | translate }}:</span>
+          <app-badge badgeId="crm-receipt-drawer-status" [variant]="statusVariant()" shape="sharp">{{ statusLabel(loaded()?.status) }}</app-badge>
+          @if (loaded()?.receipt_no) {
+            <span id="crm-receipt-drawer-no" class="font-mono">{{ loaded()!.receipt_no }}</span>
+          }
+        </div>
+      }
+      <app-form-grid gridId="crm-receipt-drawer-grid" columns="2">
+        <app-entity-picker
+          inputId="crm-receipt-drawer-field-account"
+          panelId="crm-receipt-drawer-account-panel"
+          [label]="'crm.receipt.drawer.field.account' | translate"
+          placeholderKey="crm.common.search_placeholder"
+          [required]="!isEdit()"
+          [loader]="accountLoader"
+          [selected]="account()"
+          [disabled]="formDisabled() || isEdit()"
+          inactiveLabelKey="crm.referrer.inactive"
+          emptyKey="crm.common.entity_picker_empty"
+          [error]="fieldError('account_id')"
+          errorId="crm-receipt-drawer-field-account-error"
+          (selectedChange)="onAccountChange($event)"
+        />
+        <app-sharp-input
+          inputId="crm-receipt-drawer-field-date"
+          type="date"
+          [label]="'crm.receipt.drawer.field.date' | translate"
+          [value]="receiptDate()"
+          [required]="true"
+          [disabled]="formDisabled() || isEdit()"
+          [error]="fieldError('receipt_date')"
+          errorId="crm-receipt-drawer-field-date-error"
+          (valueChange)="receiptDate.set($event)"
+        />
+        <app-sharp-input
+          inputId="crm-receipt-drawer-field-amount"
+          type="number"
+          [label]="'crm.receipt.drawer.field.amount' | translate"
+          [value]="amount()"
+          [required]="true"
+          [min]="0"
+          [disabled]="formDisabled() || isEdit()"
+          [error]="fieldError('amount')"
+          errorId="crm-receipt-drawer-field-amount-error"
+          (valueChange)="amount.set($event)"
+        />
+        <app-sharp-select
+          inputId="crm-receipt-drawer-field-method"
+          [label]="'crm.receipt.drawer.field.method' | translate"
+          [options]="methodOptions"
+          [value]="paymentMethod()"
+          [disabled]="formDisabled() || isEdit()"
+          errorId="crm-receipt-drawer-field-method-error"
+          (valueChange)="paymentMethod.set($event)"
+        />
+        <app-sharp-input
+          inputId="crm-receipt-drawer-field-bank-reference"
+          type="text"
+          [label]="'crm.receipt.drawer.field.bank_reference' | translate"
+          [value]="bankReference()"
+          [maxlength]="128"
+          [disabled]="formDisabled() || isEdit()"
+          errorId="crm-receipt-drawer-field-bank-reference-error"
+          (valueChange)="bankReference.set($event)"
+        />
+        <app-sharp-textarea
+          inputId="crm-receipt-drawer-field-note"
+          [label]="'crm.receipt.drawer.field.note' | translate"
+          [rows]="2"
+          [maxlength]="500"
+          [value]="note()"
+          [disabled]="formDisabled() || isEdit()"
+          errorId="crm-receipt-drawer-field-note-error"
+          (valueChange)="note.set($event)"
+        />
+      </app-form-grid>
+
+      @if (!isEdit()) {
+        <section id="crm-receipt-drawer-field-allocations" class="space-y-1.5 border-t border-default pt-2">
+          <div class="flex items-center justify-between gap-1.5">
+            <h3 class="text-[11px] font-semibold uppercase tracking-wider text-muted">{{ 'crm.receipt.drawer.section.allocations' | translate }}</h3>
+            <app-sharp-button buttonId="crm-receipt-allocation-btn-add" size="sm" shape="sharp" variant="outline" [disabled]="formDisabled()" (clicked)="addAllocation()">{{ 'crm.receipt.drawer.btn.add_allocation' | translate }}</app-sharp-button>
+          </div>
+          @if (fieldError('allocations')) {
+            <p id="crm-receipt-drawer-allocations-error" role="alert" class="text-[11px] text-danger">{{ fieldError('allocations') }}</p>
+          }
+          @for (row of allocations(); track trackAllocation($index, row); let i = $index) {
+            <div [id]="allocationRowId(i)" class="flex flex-wrap items-end gap-1.5 border border-default bg-surface-muted p-1.5">
+              <div class="w-40">
+                <app-sharp-select
+                  [inputId]="allocationInputId(i, 'type')"
+                  [options]="allocationTypeOptions"
+                  [value]="row.allocationType"
+                  [ariaLabel]="'crm.receipt.drawer.field.allocation_type' | translate"
+                  [disabled]="formDisabled()"
+                  [reserveErrorSpace]="false"
+                  (valueChange)="updateAllocation(i, 'allocationType', $event)"
+                />
+              </div>
+              <div class="min-w-[10rem] flex-1">
+                <app-sharp-input
+                  [inputId]="allocationInputId(i, 'target')"
+                  type="text"
+                  [ariaLabel]="'crm.receipt.drawer.field.allocation_target' | translate"
+                  [placeholder]="'crm.receipt.drawer.field.allocation_target_placeholder' | translate"
+                  [value]="row.targetId"
+                  [disabled]="formDisabled() || row.allocationType === 'ON_ACCOUNT'"
+                  [reserveErrorSpace]="false"
+                  (valueChange)="updateAllocation(i, 'targetId', $event)"
+                />
+              </div>
+              <div class="w-32">
+                <app-sharp-input
+                  [inputId]="allocationInputId(i, 'amount')"
+                  type="number"
+                  [ariaLabel]="'crm.receipt.drawer.field.allocation_amount' | translate"
+                  [value]="row.amount"
+                  [min]="0"
+                  [disabled]="formDisabled()"
+                  [reserveErrorSpace]="false"
+                  (valueChange)="updateAllocation(i, 'amount', $event)"
+                />
+              </div>
+              <app-sharp-button
+                [buttonId]="allocationInputId(i, 'remove')"
+                size="sm"
+                shape="sharp"
+                variant="ghost"
+                [disabled]="formDisabled()"
+                [title]="'COMMON_REMOVE' | translate"
+                [ariaLabel]="'COMMON_REMOVE' | translate"
+                (clicked)="removeAllocation(i)"
+              >{{ 'COMMON_REMOVE' | translate }}</app-sharp-button>
+            </div>
+          }
+          @if (allocations().length === 0) {
+            <p id="crm-receipt-allocations-empty" class="text-[11px] text-muted">{{ 'crm.receipt.drawer.allocations_empty' | translate }}</p>
+          }
+        </section>
+      } @else {
+        <section id="crm-receipt-drawer-detail" class="space-y-1.5 border-t border-default pt-2">
+          <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
+            <div class="flex min-w-0 flex-col gap-0.5">
+              <dt class="text-[11px] text-muted">{{ 'crm.receipt.drawer.field.account' | translate }}</dt>
+              <dd id="crm-receipt-drawer-detail-account" class="truncate text-ink">{{ account()?.name || '—' }}</dd>
+            </div>
+            <div class="flex min-w-0 flex-col gap-0.5">
+              <dt class="text-[11px] text-muted">{{ 'crm.receipt.drawer.field.date' | translate }}</dt>
+              <dd id="crm-receipt-drawer-detail-date" class="text-ink">{{ dateOnlyText(loaded()?.receipt_date) }}</dd>
+            </div>
+            <div class="flex min-w-0 flex-col gap-0.5">
+              <dt class="text-[11px] text-muted">{{ 'crm.receipt.drawer.field.amount' | translate }}</dt>
+              <dd id="crm-receipt-drawer-detail-amount" class="font-mono tabular-nums text-ink">{{ moneyText(loaded()?.amount) }}</dd>
+            </div>
+            <div class="flex min-w-0 flex-col gap-0.5">
+              <dt class="text-[11px] text-muted">{{ 'crm.receipt.drawer.field.method' | translate }}</dt>
+              <dd id="crm-receipt-drawer-detail-method" class="text-ink">{{ methodLabel(loaded()?.payment_method) }}</dd>
+            </div>
+          </dl>
+          @if (loaded()?.allocations?.length) {
+            <ul class="divide-y divide-default border border-default">
+              @for (alloc of loaded()!.allocations!; track alloc.id || $index) {
+                <li [id]="'crm-receipt-allocation-item-' + (alloc.id || $index)" class="flex items-center justify-between gap-2 px-2 py-1 text-[11px]">
+                  <span>{{ alloc.allocation_type || '—' }}</span>
+                  <span class="font-mono tabular-nums text-ink">{{ moneyText(alloc.amount) }}</span>
+                </li>
+              }
+            </ul>
+          }
+          @if (canReverseNow()) {
+            @if (!reverseArmed()) {
+              <app-sharp-button buttonId="crm-receipt-drawer-btn-reverse" size="sm" shape="sharp" variant="outline" [disabled]="busy()" (clicked)="armReverse()">{{ 'crm.receipt.drawer.btn.reverse' | translate }}</app-sharp-button>
+            } @else {
+              <div id="crm-receipt-drawer-reverse-panel" class="space-y-1.5 border border-danger/40 bg-danger/5 p-2">
+                <app-sharp-textarea
+                  inputId="crm-receipt-drawer-field-reverse-reason"
+                  [label]="'crm.receipt.drawer.field.reverse_reason' | translate"
+                  [rows]="2"
+                  [maxlength]="500"
+                  [required]="true"
+                  [value]="reverseReason()"
+                  [disabled]="busy()"
+                  [error]="fieldError('reverse_reason')"
+                  errorId="crm-receipt-drawer-field-reverse-reason-error"
+                  (valueChange)="reverseReason.set($event)"
+                />
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <app-sharp-button buttonId="crm-receipt-drawer-btn-reverse-cancel" size="sm" shape="sharp" variant="outline" [disabled]="busy()" (clicked)="cancelReverse()">{{ 'COMMON_CANCEL' | translate }}</app-sharp-button>
+                  <app-sharp-button buttonId="crm-receipt-drawer-btn-reverse-confirm" size="sm" shape="sharp" variant="primary" [disabled]="busy()" [loading]="busy()" (clicked)="reverseReceipt()">{{ 'crm.receipt.drawer.btn.reverse' | translate }}</app-sharp-button>
+                </div>
+              </div>
+            }
+          }
+        </section>
+      }
+
+      <div id="crm-receipt-drawer-error" role="alert" class="min-h-9 text-xs text-danger">
+        @if (errorText()) {
+          <p class="border border-danger/40 bg-danger/10 px-2 py-1">{{ errorText() }}</p>
+        }
+      </div>
+    </div>
+  }
+
+  <div drawer-footer>
+    <app-form-actions actionsId="crm-receipt-drawer-actions">
+      <app-sharp-button buttonId="crm-receipt-drawer-cancel" size="sm" shape="sharp" variant="outline" [disabled]="busy()" (clicked)="closed.emit()">{{ 'COMMON_CLOSE' | translate }}</app-sharp-button>
+      @if (!isEdit() && canSubmit()) {
+        <app-sharp-button buttonId="crm-receipt-drawer-btn-save" size="sm" shape="sharp" variant="primary" [disabled]="busy()" [loading]="busy()" (clicked)="save()">{{ 'crm.receipt.drawer.btn.save' | translate }}</app-sharp-button>
+      }
+    </app-form-actions>
+  </div>
+</app-drawer>

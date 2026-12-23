@@ -1,0 +1,274 @@
+<app-drawer
+  [isOpen]="true"
+  panelId="crm-customer-drawer-panel"
+  closeButtonId="crm-customer-drawer-close"
+  [title]="titleKey() | translate"
+  width="w-screen max-w-lg"
+  [zIndex]="55"
+  (close)="closed.emit()"
+>
+  @if (loading()) {
+    <div id="crm-customer-drawer-loading" class="space-y-2 p-2" aria-busy="true">
+      @for (slot of [1, 2, 3, 4]; track slot) {
+        <app-skeleton variant="line" height="2rem" />
+      }
+    </div>
+  } @else if (loadErrorText()) {
+    <div
+      id="crm-customer-drawer-load-error"
+      role="alert"
+      class="flex flex-wrap items-center justify-between gap-2 border border-danger/40 bg-danger/10 px-2 py-1.5 text-xs text-danger"
+    >
+      <span class="min-w-0 flex-1">{{ loadErrorText() }}</span>
+      <app-sharp-button
+        buttonId="crm-customer-drawer-load-retry"
+        size="sm"
+        shape="sharp"
+        variant="outline"
+        (clicked)="retryLoad()"
+      >{{ 'COMMON_RETRY' | translate }}</app-sharp-button>
+    </div>
+  } @else {
+    <div class="space-y-2 p-2">
+      @if (isEdit() && loaded()?.account_code) {
+        <p id="crm-customer-drawer-code" class="font-mono text-[11px] text-muted">{{ loaded()!.account_code }}</p>
+      }
+      <app-form-grid gridId="crm-customer-drawer-form" columns="2">
+        <app-sharp-input
+          class="sm:col-span-2"
+          inputId="crm-customer-drawer-field-name"
+          type="text"
+          [label]="'crm.customer.drawer.field.name' | translate"
+          [placeholder]="'crm.customer.drawer.field.name_placeholder' | translate"
+          [value]="name()"
+          [required]="true"
+          [maxlength]="255"
+          [disabled]="formDisabled()"
+          [error]="fieldError('name')"
+          errorId="crm-customer-drawer-field-name-error"
+          (valueChange)="setText('name', name, $event)"
+        />
+        <app-sharp-select
+          inputId="crm-customer-drawer-field-customer-type"
+          [label]="'crm.customer.drawer.field.customer_type' | translate"
+          [options]="typeOptions()"
+          [value]="customerType()"
+          [required]="true"
+          [disabled]="formDisabled()"
+          [error]="fieldError('customer_type')"
+          errorId="crm-customer-drawer-field-customer-type-error"
+          (valueChange)="onCustomerTypeChange($event)"
+        />
+        <app-sharp-select
+          inputId="crm-customer-drawer-field-status"
+          [label]="'crm.customer.drawer.field.status' | translate"
+          [options]="statusOptions()"
+          [value]="status()"
+          [disabled]="formDisabled()"
+          [error]="fieldError('status')"
+          errorId="crm-customer-drawer-field-status-error"
+          (valueChange)="onStatusChange($event)"
+        />
+        <app-sharp-input
+          inputId="crm-customer-drawer-field-tax-code"
+          type="text"
+          [label]="'crm.customer.drawer.field.tax_code' | translate"
+          [placeholder]="'crm.customer.drawer.field.tax_code_placeholder' | translate"
+          [value]="taxCode()"
+          [maxlength]="64"
+          [disabled]="formDisabled()"
+          [error]="fieldError('tax_code')"
+          errorId="crm-customer-drawer-field-tax-code-error"
+          (valueChange)="setText('tax_code', taxCode, $event)"
+        />
+        <app-sharp-input
+          inputId="crm-customer-drawer-field-tier"
+          type="text"
+          [label]="'crm.customer.drawer.field.tier' | translate"
+          [placeholder]="'crm.customer.drawer.field.tier_placeholder' | translate"
+          [value]="tier()"
+          [maxlength]="32"
+          [disabled]="formDisabled()"
+          [error]="fieldError('tier')"
+          errorId="crm-customer-drawer-field-tier-error"
+          (valueChange)="setText('tier', tier, $event)"
+        />
+        <app-sharp-input
+          inputId="crm-customer-drawer-field-payment-term"
+          type="text"
+          [label]="'crm.customer.drawer.field.payment_term' | translate"
+          [placeholder]="'crm.customer.drawer.field.payment_term_placeholder' | translate"
+          [value]="paymentTerm()"
+          [maxlength]="32"
+          [disabled]="formDisabled()"
+          [error]="fieldError('payment_term_code')"
+          errorId="crm-customer-drawer-field-payment-term-error"
+          (valueChange)="setText('payment_term_code', paymentTerm, $event)"
+        />
+        <app-sharp-input
+          inputId="crm-customer-drawer-field-credit-limit"
+          type="number"
+          step="0.01"
+          [label]="'crm.customer.drawer.field.credit_limit' | translate"
+          [placeholder]="'crm.customer.drawer.field.credit_limit_placeholder' | translate"
+          [value]="creditLimit()"
+          [min]="0"
+          [disabled]="creditDisabled()"
+          [error]="fieldError('credit_limit')"
+          errorId="crm-customer-drawer-field-credit-limit-error"
+          (valueChange)="setText('credit_limit', creditLimit, $event)"
+        />
+        <div class="flex min-w-0 flex-col justify-end">
+          <app-sharp-toggle
+            buttonId="crm-customer-drawer-field-credit-unlimited"
+            [label]="'crm.customer.drawer.field.credit_unlimited' | translate"
+            [checked]="creditUnlimited()"
+            [disabled]="formDisabled() || !canManageCredit()"
+            (checkedChange)="onCreditUnlimitedChange($event)"
+          />
+        </div>
+        @if (status() === 'BLACKLISTED') {
+          <app-sharp-input
+            class="sm:col-span-2"
+            inputId="crm-customer-drawer-field-blacklist-reason"
+            type="text"
+            [label]="'crm.customer.drawer.field.blacklist_reason' | translate"
+            [placeholder]="'crm.customer.drawer.field.blacklist_reason_placeholder' | translate"
+            [value]="blacklistReason()"
+            [maxlength]="500"
+            [disabled]="formDisabled()"
+            [error]="fieldError('blacklist_reason')"
+            errorId="crm-customer-drawer-field-blacklist-reason-error"
+            (valueChange)="setText('blacklist_reason', blacklistReason, $event)"
+          />
+        }
+        <app-sharp-input
+          inputId="crm-customer-drawer-field-phone"
+          type="tel"
+          [label]="'crm.customer.drawer.field.phone' | translate"
+          [placeholder]="'crm.customer.drawer.field.phone_placeholder' | translate"
+          [value]="phone()"
+          [maxlength]="32"
+          [disabled]="formDisabled()"
+          [error]="fieldError('phone')"
+          errorId="crm-customer-drawer-field-phone-error"
+          (valueChange)="setText('phone', phone, $event)"
+        />
+        <app-sharp-input
+          inputId="crm-customer-drawer-field-email"
+          type="email"
+          [label]="'crm.customer.drawer.field.email' | translate"
+          [placeholder]="'crm.customer.drawer.field.email_placeholder' | translate"
+          [value]="email()"
+          [maxlength]="255"
+          [disabled]="formDisabled()"
+          [error]="fieldError('email')"
+          errorId="crm-customer-drawer-field-email-error"
+          (valueChange)="setText('email', email, $event)"
+        />
+        <app-entity-picker
+          class="sm:col-span-2"
+          inputId="crm-customer-drawer-field-parent"
+          panelId="crm-customer-drawer-parent-panel"
+          [label]="'crm.customer.drawer.field.parent' | translate"
+          placeholderKey="crm.customer.drawer.field.parent_placeholder"
+          [loader]="parentLoader"
+          [selected]="parentAccount()"
+          [disabled]="formDisabled()"
+          inactiveLabelKey="crm.referrer.inactive"
+          emptyKey="crm.common.entity_picker_empty"
+          [error]="fieldError('parent_account_id')"
+          errorId="crm-customer-drawer-field-parent-error"
+          (selectedChange)="onParentChange($event)"
+        />
+        <app-sharp-select
+          inputId="crm-customer-drawer-field-owner"
+          [label]="'crm.customer.drawer.field.owner' | translate"
+          [options]="ownerOptions()"
+          [value]="ownerId()"
+          [disabled]="formDisabled()"
+          [error]="fieldError('owner_employee_id')"
+          errorId="crm-customer-drawer-field-owner-error"
+          (valueChange)="onOwnerChange($event)"
+        />
+        <app-sharp-select
+          inputId="crm-customer-drawer-field-branch"
+          [label]="'crm.customer.drawer.field.branch' | translate"
+          [options]="branchOptions()"
+          [value]="branchId()"
+          [disabled]="formDisabled()"
+          [error]="fieldError('branch_id')"
+          errorId="crm-customer-drawer-field-branch-error"
+          (valueChange)="onBranchChange($event)"
+        />
+      </app-form-grid>
+
+      <app-crm-form-schema
+        entityType="ACCOUNT"
+        prefix="crm-customer-drawer"
+        [branchId]="branchId()"
+        [initialData]="loaded()?.custom_fields_data ?? null"
+        [formVersion]="loaded()?.form_version ?? ''"
+        [disabled]="formDisabled()"
+        (formChange)="onFormPayload($event)"
+      />
+
+      <app-crm-referrer-fields
+        prefix="crm-customer-drawer"
+        [referrerType]="referrer().referrerType"
+        [employeeId]="referrer().referrerEmployeeId"
+        [account]="referrerAccount()"
+        [name]="referrer().referrerName"
+        [phone]="referrer().referrerPhone"
+        [note]="referrer().referrerNote"
+        [employees]="employees()"
+        [employeeDisplay]="employeeReferrerDisplay()"
+        [employeeInactive]="employeeReferrerInactive()"
+        [accountInactive]="accountReferrerInactive()"
+        [accountLoader]="accountLoader"
+        [errors]="fieldErrors()"
+        [disabled]="formDisabled()"
+        (referrerTypeChange)="onReferrerTypeChange($event)"
+        (employeeIdChange)="onReferrerEmployeeChange($event)"
+        (accountChange)="onReferrerAccountChange($event)"
+        (nameChange)="onReferrerNameChange($event)"
+        (phoneChange)="onReferrerPhoneChange($event)"
+        (noteChange)="onReferrerNoteChange($event)"
+      />
+
+      <div id="crm-customer-drawer-error" role="alert" class="min-h-9 text-xs text-danger">
+        @if (errorText()) {
+          <p class="border border-danger/40 bg-danger/10 px-2 py-1">{{ errorText() }}</p>
+        }
+      </div>
+    </div>
+  }
+
+  <div drawer-footer>
+    <app-form-actions actionsId="crm-customer-drawer-actions">
+      <app-sharp-button
+        buttonId="crm-customer-drawer-cancel"
+        size="sm"
+        shape="sharp"
+        variant="outline"
+        [disabled]="busy()"
+        (clicked)="closed.emit()"
+      >
+        {{ 'COMMON_CANCEL' | translate }}
+      </app-sharp-button>
+      @if (canSubmit()) {
+        <app-sharp-button
+          buttonId="crm-customer-drawer-save"
+          size="sm"
+          shape="sharp"
+          variant="primary"
+          [disabled]="busy()"
+          [loading]="busy()"
+          (clicked)="save()"
+        >
+          {{ 'crm.customer.drawer.btn.save' | translate }}
+        </app-sharp-button>
+      }
+    </app-form-actions>
+  </div>
+</app-drawer>

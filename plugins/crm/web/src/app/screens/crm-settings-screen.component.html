@@ -1,0 +1,703 @@
+<div id="crm-settings-root" class="crm-embed flex min-h-0 min-w-0 flex-1 flex-col bg-surface text-ink">
+  <app-page-header
+    hostId="crm-settings-header"
+    titleId="crm-settings-header-title"
+    titleKey="crm.settings.title"
+    infoTooltipKey="crm.settings.info"
+    infoTooltipId="crm-settings-header-info"
+  />
+
+  @if (forbidden()) {
+    <div
+      id="crm-settings-forbidden"
+      role="alert"
+      class="m-2 flex flex-wrap items-center justify-between gap-2 border border-danger/40 bg-danger/10 px-2 py-1.5 text-xs text-danger"
+    >
+      <span class="min-w-0 flex-1">{{ 'crm.error.forbidden_screen' | translate }}</span>
+      <app-sharp-button
+        buttonId="crm-settings-forbidden-home"
+        size="sm"
+        shape="sharp"
+        variant="outline"
+        (clicked)="goHome()"
+      >{{ 'crm.common.go_home' | translate }}</app-sharp-button>
+    </div>
+  } @else {
+    <div class="flex shrink-0 flex-wrap items-end gap-2 border-b border-default px-2 py-1.5">
+      <div class="w-56 max-w-full">
+        <app-sharp-select
+          inputId="crm-settings-filter-section"
+          [label]="'crm.settings.filter.section' | translate"
+          [options]="sectionOptions"
+          [value]="section()"
+          [reserveErrorSpace]="false"
+          (valueChange)="onSectionChange($event)"
+        />
+      </div>
+      @if (section() === 'lead-routing' || section() === 'duplicate' || section() === 'sla') {
+        @if (canManageRules()) {
+          <app-sharp-button
+            buttonId="crm-settings-rule-btn-add"
+            size="sm"
+            shape="sharp"
+            variant="primary"
+            [disabled]="rulesLoading()"
+            (clicked)="openCreateRule()"
+          >{{ 'crm.settings.rule.btn_add' | translate }}</app-sharp-button>
+        }
+      }
+    </div>
+
+    @if (loading() && !settings()) {
+      <div id="crm-settings-loading" class="space-y-2 p-2" aria-busy="true">
+        @for (slot of [1, 2, 3, 4]; track slot) {
+          <app-skeleton variant="line" height="2rem" />
+        }
+      </div>
+    } @else if (loadError()) {
+      <div id="crm-settings-error" role="alert" class="m-2 flex flex-wrap items-center justify-between gap-2 border border-danger/40 bg-danger/10 px-2 py-1.5 text-xs text-danger">
+        <span class="min-w-0 flex-1">{{ loadError() }}</span>
+        <app-sharp-button buttonId="crm-settings-error-retry" size="sm" shape="sharp" variant="outline" (clicked)="onRetryLoad()">{{ 'COMMON_RETRY' | translate }}</app-sharp-button>
+      </div>
+    } @else {
+      <div class="min-h-0 flex-1 space-y-2 overflow-y-auto p-2">
+        @if (ruleToastMessage()) {
+          <div id="crm-settings-toast" role="status" class="border border-success/40 bg-success/10 px-2 py-1 text-[11px] text-success">{{ ruleToastMessage() }}</div>
+        }
+        @if (saveSuccess()) {
+          <div id="crm-settings-save-success" role="status" class="border border-success/40 bg-success/10 px-2 py-1 text-[11px] text-success">{{ saveSuccess() }}</div>
+        }
+        @if (saveError()) {
+          <div id="crm-settings-save-error" role="alert" class="border border-danger/40 bg-danger/10 px-2 py-1 text-[11px] text-danger">{{ saveError() }}</div>
+        }
+        @if (validationMessage()) {
+          <div id="crm-settings-validation-result" role="status" class="border border-default bg-surface-muted px-2 py-1 text-[11px] text-muted">{{ validationMessage() }}</div>
+        }
+
+        @switch (section()) {
+          @case ('general') {
+            <app-form-section sectionId="crm-settings-form-general" titleKey="crm.settings.section.general">
+              <app-form-grid gridId="crm-settings-general-grid" columns="2">
+                <app-sharp-toggle
+                  buttonId="crm-settings-field-lead-layer-enabled"
+                  [checked]="leadLayerEnabled()"
+                  [label]="'crm.settings.field.lead_layer_enabled' | translate"
+                  [labelId]="'crm-settings-field-lead-layer-enabled-label'"
+                  [disabled]="!canManageSettings() || saving()"
+                  [reserveErrorSpace]="false"
+                  [infoTooltipKey]="'crm.settings.info.lead_layer'"
+                  infoTooltipId="crm-settings-field-lead-layer-enabled-info"
+                  (checkedChange)="leadLayerEnabled.set($event); clearError('lead_layer_enabled')"
+                />
+                <app-sharp-toggle
+                  buttonId="crm-settings-field-preorder-backorder"
+                  [checked]="preorderBackorderEnabled()"
+                  [label]="'crm.settings.field.preorder_backorder' | translate"
+                  [labelId]="'crm-settings-field-preorder-backorder-label'"
+                  [disabled]="!canManageSettings() || saving()"
+                  [reserveErrorSpace]="false"
+                  [infoTooltipKey]="'crm.settings.info.preorder'"
+                  infoTooltipId="crm-settings-field-preorder-backorder-info"
+                  (checkedChange)="preorderBackorderEnabled.set($event); clearError('preorder_backorder_enabled')"
+                />
+                <app-sharp-toggle
+                  buttonId="crm-settings-field-csat-enabled"
+                  [checked]="csatEnabled()"
+                  [label]="'crm.settings.field.csat_enabled' | translate"
+                  [labelId]="'crm-settings-field-csat-enabled-label'"
+                  [disabled]="!canManageSettings() || saving()"
+                  [reserveErrorSpace]="false"
+                  [infoTooltipKey]="'crm.settings.info.csat'"
+                  infoTooltipId="crm-settings-field-csat-enabled-info"
+                  (checkedChange)="csatEnabled.set($event); clearError('csat_enabled')"
+                />
+                <app-sharp-toggle
+                  buttonId="crm-settings-field-credit-override"
+                  [checked]="creditOverrideEnabled()"
+                  [label]="'crm.settings.field.credit_override_enabled' | translate"
+                  [labelId]="'crm-settings-field-credit-override-label'"
+                  [disabled]="!canManageSettings() || saving()"
+                  [reserveErrorSpace]="false"
+                  [infoTooltipKey]="'crm.settings.info.credit_override'"
+                  infoTooltipId="crm-settings-field-credit-override-info"
+                  (checkedChange)="creditOverrideEnabled.set($event); clearError('credit_override_enabled')"
+                />
+                <app-sharp-input
+                  inputId="crm-settings-field-discount-threshold-pct"
+                  type="number"
+                  [label]="'crm.settings.field.discount_approval_threshold_pct' | translate"
+                  [value]="discountPct()"
+                  [min]="0"
+                  [max]="100"
+                  [disabled]="!canManageSettings() || saving()"
+                  [error]="fieldError('discount_approval_threshold_pct')"
+                  errorId="crm-settings-field-discount-threshold-pct-error"
+                  (valueChange)="discountPct.set($event); clearError('discount_approval_threshold_pct')"
+                />
+                <app-sharp-input
+                  inputId="crm-settings-field-discount-threshold-amount"
+                  type="number"
+                  [label]="'crm.settings.field.discount_approval_threshold_amount' | translate"
+                  [value]="discountAmount()"
+                  [min]="0"
+                  [disabled]="!canManageSettings() || saving()"
+                  [error]="fieldError('discount_approval_threshold_amount')"
+                  errorId="crm-settings-field-discount-threshold-amount-error"
+                  (valueChange)="discountAmount.set($event); clearError('discount_approval_threshold_amount')"
+                />
+                <app-sharp-input
+                  inputId="crm-settings-field-lead-sla-hours"
+                  type="number"
+                  [label]="'crm.settings.field.lead_sla_hours' | translate"
+                  [value]="leadSlaHours()"
+                  [min]="1"
+                  [disabled]="!canManageSettings() || saving()"
+                  [error]="fieldError('lead_sla_hours')"
+                  errorId="crm-settings-field-lead-sla-hours-error"
+                  (valueChange)="leadSlaHours.set($event); clearError('lead_sla_hours')"
+                />
+                <app-sharp-input
+                  inputId="crm-settings-field-currency"
+                  type="text"
+                  [label]="'crm.settings.field.currency_code' | translate"
+                  [value]="currencyCode()"
+                  [maxlength]="3"
+                  [disabled]="!canManageSettings() || saving()"
+                  [error]="fieldError('currency_code')"
+                  errorId="crm-settings-field-currency-error"
+                  (valueChange)="currencyCode.set($event); clearError('currency_code')"
+                />
+                <app-sharp-input
+                  inputId="crm-settings-field-timezone"
+                  type="text"
+                  [label]="'crm.settings.field.timezone' | translate"
+                  [value]="timezone()"
+                  [maxlength]="64"
+                  [disabled]="!canManageSettings() || saving()"
+                  [error]="fieldError('timezone')"
+                  errorId="crm-settings-field-timezone-error"
+                  (valueChange)="timezone.set($event); clearError('timezone')"
+                />
+              </app-form-grid>
+              <div class="flex flex-wrap items-center justify-end gap-1.5 border-t border-default pt-1.5">
+                <app-sharp-button buttonId="crm-settings-btn-validate" size="sm" shape="sharp" variant="outline" [disabled]="saving()" (clicked)="onValidate()">{{ 'crm.settings.btn.validate' | translate }}</app-sharp-button>
+                @if (canManageSettings()) {
+                  <app-sharp-button buttonId="crm-settings-btn-save" size="sm" shape="sharp" variant="primary" [disabled]="saving()" [loading]="saving()" (clicked)="saveSettings()">{{ 'crm.settings.btn.save' | translate }}</app-sharp-button>
+                }
+              </div>
+            </app-form-section>
+
+            <section id="crm-settings-audit" class="space-y-1.5 border-t border-default pt-2">
+              <div class="flex flex-wrap items-center gap-2 text-[11px] text-muted">
+                <span>{{ 'crm.settings.audit.version' | translate }}:</span>
+                <span id="crm-settings-version" class="font-mono text-ink">{{ settings()?.settings_version ?? 0 }}</span>
+                <span>{{ 'crm.settings.audit.updated_at' | translate }}:</span>
+                <span id="crm-settings-updated-at" class="text-ink">{{ dateTimeText(settings()?.updated_at) }}</span>
+              </div>
+              @if (canReadAudit()) {
+                @if (auditError()) {
+                  <p id="crm-settings-audit-error" role="alert" class="text-[11px] text-danger">{{ auditError() }}</p>
+                }
+                <div class="min-w-0 overflow-x-auto border border-default">
+                  <table id="crm-settings-audit-table" class="w-full min-w-[36rem] border-collapse text-xs">
+                    <thead>
+                      <tr class="border-b border-default bg-surface-muted text-[11px] text-muted">
+                        <th class="px-2 py-1 text-start font-medium">{{ 'crm.settings.audit.col.changed_at' | translate }}</th>
+                        <th class="px-2 py-1 text-start font-medium">{{ 'crm.settings.audit.col.field' | translate }}</th>
+                        <th class="px-2 py-1 text-start font-medium">{{ 'crm.settings.audit.col.old_value' | translate }}</th>
+                        <th class="px-2 py-1 text-start font-medium">{{ 'crm.settings.audit.col.new_value' | translate }}</th>
+                        <th class="px-2 py-1 text-start font-medium">{{ 'crm.settings.audit.col.reason' | translate }}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @if (auditLoading()) {
+                        <tr><td colspan="5" id="crm-settings-audit-loading" class="px-2 py-3 text-center text-[11px] text-muted">{{ 'COMMON_LOADING' | translate }}</td></tr>
+                      } @else if (auditDiffs().length === 0) {
+                        <tr><td colspan="5" id="crm-settings-audit-empty" class="px-2 py-3 text-center text-[11px] text-muted">{{ 'crm.settings.audit.empty' | translate }}</td></tr>
+                      } @else {
+                        @for (diff of auditDiffs(); track diff.id || $index) {
+                          <tr [id]="'crm-settings-audit-row-' + (diff.id || $index + 1)" class="border-b border-default last:border-b-0">
+                            <td class="px-2 py-1 whitespace-nowrap">{{ dateTimeText(diff.changed_at) }}</td>
+                            <td class="px-2 py-1 font-mono">{{ diff.field_name || '—' }}</td>
+                            <td class="px-2 py-1 max-w-[12rem] truncate" [title]="diffValueText(diff.old_value)">{{ diffValueText(diff.old_value) }}</td>
+                            <td class="px-2 py-1 max-w-[12rem] truncate" [title]="diffValueText(diff.new_value)">{{ diffValueText(diff.new_value) }}</td>
+                            <td class="px-2 py-1">{{ diffReasonLabel(diff.reason) }}</td>
+                          </tr>
+                        }
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              }
+            </section>
+          }
+
+          @case ('workflow') {
+            <app-form-section sectionId="crm-settings-form-workflow" titleKey="crm.settings.section.workflow">
+              <app-form-grid gridId="crm-settings-workflow-grid" columns="2">
+                <div class="col-span-2">
+                  <app-sharp-textarea
+                    inputId="crm-settings-field-workflow-map"
+                    [label]="'crm.settings.field.workflow_definition_map' | translate"
+                    [hint]="'crm.settings.field.workflow_definition_map_hint' | translate"
+                    [rows]="6"
+                    [value]="workflowMapJson()"
+                    [disabled]="!canManageSettings() || saving()"
+                    [error]="fieldError('workflow_definition_map')"
+                    errorId="crm-settings-field-workflow-map-error"
+                    (valueChange)="workflowMapJson.set($event); clearError('workflow_definition_map')"
+                  />
+                </div>
+                <div class="col-span-2">
+                  <app-sharp-textarea
+                    inputId="crm-settings-field-sla-work-hours"
+                    [label]="'crm.settings.field.sla_work_hours' | translate"
+                    [hint]="'crm.settings.field.sla_work_hours_hint' | translate"
+                    [rows]="5"
+                    [value]="slaWorkHoursJson()"
+                    [disabled]="!canManageSettings() || saving()"
+                    [error]="fieldError('sla_work_hours')"
+                    errorId="crm-settings-field-sla-work-hours-error"
+                    (valueChange)="slaWorkHoursJson.set($event); clearError('sla_work_hours')"
+                  />
+                </div>
+              </app-form-grid>
+              <div class="flex flex-wrap items-center justify-end gap-1.5 border-t border-default pt-1.5">
+                <app-sharp-button buttonId="crm-settings-btn-validate" size="sm" shape="sharp" variant="outline" [disabled]="saving()" (clicked)="onValidate()">{{ 'crm.settings.btn.validate' | translate }}</app-sharp-button>
+                @if (canManageSettings()) {
+                  <app-sharp-button buttonId="crm-settings-btn-save" size="sm" shape="sharp" variant="primary" [disabled]="saving()" [loading]="saving()" (clicked)="saveSettings()">{{ 'crm.settings.btn.save' | translate }}</app-sharp-button>
+                }
+              </div>
+            </app-form-section>
+          }
+
+          @case ('lead-routing') {
+            <app-form-section [sectionId]="'crm-settings-form-' + section()" [titleKey]="ruleSectionTitleKey()">
+              <ng-container [ngTemplateOutlet]="ruleTableTpl" />
+            </app-form-section>
+          }
+
+          @case ('duplicate') {
+            <app-form-section [sectionId]="'crm-settings-form-' + section()" [titleKey]="ruleSectionTitleKey()">
+              <ng-container [ngTemplateOutlet]="ruleTableTpl" />
+            </app-form-section>
+          }
+
+          @case ('sla') {
+            <app-form-section [sectionId]="'crm-settings-form-' + section()" [titleKey]="ruleSectionTitleKey()">
+              <ng-container [ngTemplateOutlet]="ruleTableTpl" />
+            </app-form-section>
+          }
+        }
+      </div>
+    }
+  }
+
+  <ng-template #ruleTableTpl>
+    @if (rulesError()) {
+      <p id="crm-settings-rules-error" role="alert" class="border border-danger/40 bg-danger/10 px-2 py-1 text-[11px] text-danger">{{ rulesError() }}</p>
+    }
+    @if (deleteTarget(); as target) {
+      <div id="crm-settings-delete-confirm" role="alertdialog" class="flex flex-wrap items-center justify-between gap-2 border border-danger/40 bg-danger/5 px-2 py-1.5 text-[11px]">
+        <span>{{ 'crm.settings.rule.delete_confirm' | translate }}</span>
+        <span class="flex items-center gap-1.5">
+          <app-sharp-button buttonId="crm-settings-delete-cancel-btn" size="sm" shape="sharp" variant="outline" [disabled]="ruleBusy()" (clicked)="cancelDelete()">{{ 'COMMON_CANCEL' | translate }}</app-sharp-button>
+          <app-sharp-button buttonId="crm-settings-delete-confirm-btn" size="sm" shape="sharp" variant="primary" [disabled]="ruleBusy()" [loading]="ruleBusy()" (clicked)="confirmDelete()">{{ 'COMMON_DELETE' | translate }}</app-sharp-button>
+        </span>
+      </div>
+    }
+    <div class="min-w-0 overflow-x-auto border border-default">
+      <table id="crm-settings-rule-table" class="w-full min-w-[36rem] border-collapse text-xs">
+        <thead>
+          @switch (section()) {
+            @case ('lead-routing') {
+              <tr class="border-b border-default bg-surface-muted text-[11px] text-muted">
+                <th class="px-2 py-1 text-end font-medium">{{ 'crm.settings.rule.col.priority' | translate }}</th>
+                <th class="px-2 py-1 text-start font-medium">{{ 'crm.settings.rule.col.strategy' | translate }}</th>
+                <th class="px-2 py-1 text-start font-medium">{{ 'crm.settings.rule.col.source' | translate }}</th>
+                <th class="px-2 py-1 text-start font-medium">{{ 'crm.settings.rule.col.branch' | translate }}</th>
+                <th class="px-2 py-1 text-start font-medium">{{ 'crm.settings.rule.col.team' | translate }}</th>
+                <th class="px-2 py-1 text-start font-medium">{{ 'crm.settings.rule.col.employees' | translate }}</th>
+                <th class="px-2 py-1 text-end font-medium">{{ 'crm.settings.rule.col.sla_hours' | translate }}</th>
+                <th class="px-2 py-1 text-start font-medium">{{ 'crm.settings.rule.col.auto_reclaim' | translate }}</th>
+                <th class="px-2 py-1 text-start font-medium">{{ 'crm.settings.rule.col.active' | translate }}</th>
+                <th class="px-2 py-1 text-end font-medium">{{ 'COMMON_ACTIONS' | translate }}</th>
+              </tr>
+            }
+            @case ('duplicate') {
+              <tr class="border-b border-default bg-surface-muted text-[11px] text-muted">
+                <th class="px-2 py-1 text-start font-medium">{{ 'crm.settings.rule.col.field' | translate }}</th>
+                <th class="px-2 py-1 text-start font-medium">{{ 'crm.settings.rule.col.mode' | translate }}</th>
+                <th class="px-2 py-1 text-start font-medium">{{ 'crm.settings.rule.col.applies_to' | translate }}</th>
+                <th class="px-2 py-1 text-start font-medium">{{ 'crm.settings.rule.col.active' | translate }}</th>
+                <th class="px-2 py-1 text-end font-medium">{{ 'COMMON_ACTIONS' | translate }}</th>
+              </tr>
+            }
+            @case ('sla') {
+              <tr class="border-b border-default bg-surface-muted text-[11px] text-muted">
+                <th class="px-2 py-1 text-start font-medium">{{ 'crm.settings.rule.col.code' | translate }}</th>
+                <th class="px-2 py-1 text-start font-medium">{{ 'crm.settings.rule.col.name' | translate }}</th>
+                <th class="px-2 py-1 text-start font-medium">{{ 'crm.settings.rule.col.priority' | translate }}</th>
+                <th class="px-2 py-1 text-end font-medium">{{ 'crm.settings.rule.col.first_response_hours' | translate }}</th>
+                <th class="px-2 py-1 text-end font-medium">{{ 'crm.settings.rule.col.resolution_hours' | translate }}</th>
+                <th class="px-2 py-1 text-end font-medium">{{ 'crm.settings.rule.col.warning_pct' | translate }}</th>
+                <th class="px-2 py-1 text-start font-medium">{{ 'crm.settings.rule.col.pause_waiting' | translate }}</th>
+                <th class="px-2 py-1 text-start font-medium">{{ 'crm.settings.rule.col.active' | translate }}</th>
+                <th class="px-2 py-1 text-end font-medium">{{ 'COMMON_ACTIONS' | translate }}</th>
+              </tr>
+            }
+          }
+        </thead>
+        <tbody>
+          @if (rulesLoading()) {
+            <tr><td [attr.colspan]="rulesColspan()" id="crm-settings-rules-loading" class="px-2 py-3 text-center text-[11px] text-muted">{{ 'COMMON_LOADING' | translate }}</td></tr>
+          } @else if (rulesEmpty()) {
+            <tr><td [attr.colspan]="rulesColspan()" id="crm-settings-empty" class="px-2 py-3 text-center text-[11px] text-muted">{{ 'crm.settings.rule.empty' | translate }}</td></tr>
+          } @else {
+            @switch (section()) {
+              @case ('lead-routing') {
+                @for (rule of assignmentRules(); track rule.id) {
+                  <tr [id]="'crm-settings-rule-row-' + rule.id" class="border-b border-default last:border-b-0">
+                    <td class="px-2 py-1 text-end font-mono tabular-nums">{{ rule.priority ?? 0 }}</td>
+                    <td class="px-2 py-1">{{ strategyLabel(rule.strategy) }}</td>
+                    <td class="px-2 py-1">{{ rule.source_code || '—' }}</td>
+                    <td class="px-2 py-1">{{ branchName(rule.branch_id) }}</td>
+                    <td class="px-2 py-1">{{ rule.team_display || rule.team_id || '—' }}</td>
+                    <td class="px-2 py-1 max-w-[14rem] truncate">{{ employeeNames(rule.target_employee_ids) }}</td>
+                    <td class="px-2 py-1 text-end font-mono tabular-nums">{{ rule.sla_first_contact_hours ?? '—' }}</td>
+                    <td class="px-2 py-1">{{ (rule.auto_reclaim ? 'COMMON_YES' : 'COMMON_NO') | translate }}</td>
+                    <td class="px-2 py-1"><app-badge [badgeId]="'crm-settings-rule-active-' + rule.id" [variant]="activeVariant(rule.is_active)" shape="sharp">{{ activeLabel(rule.is_active) }}</app-badge></td>
+                    <td class="px-1 py-1 text-end whitespace-nowrap">
+                      @if (canManageRules()) {
+                        <app-sharp-button [buttonId]="'crm-settings-rule-' + rule.id + '-edit'" size="sm" shape="sharp" variant="outline" [disabled]="ruleBusy()" (clicked)="openEditRule(rule.id)">{{ 'COMMON_EDIT' | translate }}</app-sharp-button>
+                        <app-sharp-button [buttonId]="'crm-settings-rule-' + rule.id + '-delete'" size="sm" shape="sharp" variant="ghost" [disabled]="ruleBusy()" (clicked)="requestDelete('lead-routing', rule.id)">{{ 'COMMON_DELETE' | translate }}</app-sharp-button>
+                      }
+                    </td>
+                  </tr>
+                }
+              }
+              @case ('duplicate') {
+                @for (rule of duplicateRules(); track rule.id) {
+                  <tr [id]="'crm-settings-rule-row-' + rule.id" class="border-b border-default last:border-b-0">
+                    <td class="px-2 py-1">{{ duplicateFieldLabel(rule.field_code) }}</td>
+                    <td class="px-2 py-1">{{ duplicateModeLabel(rule.mode) }}</td>
+                    <td class="px-2 py-1">{{ duplicateScopeLabel(rule.applies_to) }}</td>
+                    <td class="px-2 py-1"><app-badge [badgeId]="'crm-settings-rule-active-' + rule.id" [variant]="activeVariant(rule.is_active)" shape="sharp">{{ activeLabel(rule.is_active) }}</app-badge></td>
+                    <td class="px-1 py-1 text-end whitespace-nowrap">
+                      @if (canManageRules()) {
+                        <app-sharp-button [buttonId]="'crm-settings-rule-' + rule.id + '-edit'" size="sm" shape="sharp" variant="outline" [disabled]="ruleBusy()" (clicked)="openEditRule(rule.id)">{{ 'COMMON_EDIT' | translate }}</app-sharp-button>
+                      }
+                    </td>
+                  </tr>
+                }
+              }
+              @case ('sla') {
+                @for (policy of slaPolicies(); track policy.id) {
+                  <tr [id]="'crm-settings-rule-row-' + policy.id" class="border-b border-default last:border-b-0">
+                    <td class="px-2 py-1 font-mono">{{ policy.code || '—' }}</td>
+                    <td class="px-2 py-1">{{ policy.name || '—' }}</td>
+                    <td class="px-2 py-1">{{ ticketPriorityLabel(policy.priority) }}</td>
+                    <td class="px-2 py-1 text-end font-mono tabular-nums">{{ numberText(policy.first_response_hours) }}</td>
+                    <td class="px-2 py-1 text-end font-mono tabular-nums">{{ numberText(policy.resolution_hours) }}</td>
+                    <td class="px-2 py-1 text-end font-mono tabular-nums">{{ policy.warning_pct ?? '—' }}</td>
+                    <td class="px-2 py-1">{{ (policy.pause_on_waiting_customer !== false ? 'COMMON_YES' : 'COMMON_NO') | translate }}</td>
+                    <td class="px-2 py-1"><app-badge [badgeId]="'crm-settings-rule-active-' + policy.id" [variant]="activeVariant(policy.is_active)" shape="sharp">{{ activeLabel(policy.is_active) }}</app-badge></td>
+                    <td class="px-1 py-1 text-end whitespace-nowrap">
+                      @if (canManageRules()) {
+                        <app-sharp-button [buttonId]="'crm-settings-rule-' + policy.id + '-edit'" size="sm" shape="sharp" variant="outline" [disabled]="ruleBusy()" (clicked)="openEditRule(policy.id)">{{ 'COMMON_EDIT' | translate }}</app-sharp-button>
+                        <app-sharp-button [buttonId]="'crm-settings-rule-' + policy.id + '-delete'" size="sm" shape="sharp" variant="ghost" [disabled]="ruleBusy()" (clicked)="requestDelete('sla', policy.id)">{{ 'COMMON_DELETE' | translate }}</app-sharp-button>
+                      }
+                    </td>
+                  </tr>
+                }
+              }
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  </ng-template>
+
+  @if (drawerOpen()) {
+    <app-drawer
+      [isOpen]="true"
+      panelId="crm-settings-drawer-panel"
+      closeButtonId="crm-settings-drawer-close"
+      [title]="drawerTitleKey() | translate"
+      width="w-screen max-w-2xl"
+      [zIndex]="55"
+      (close)="closeDrawer()"
+    >
+      <div id="crm-settings-drawer-form" class="space-y-2 p-2">
+        @if (ruleError()) {
+          <p id="crm-settings-drawer-error" role="alert" class="border border-danger/40 bg-danger/10 px-2 py-1 text-[11px] text-danger">{{ ruleError() }}</p>
+        }
+        @switch (drawerType()) {
+          @case ('lead-routing') {
+            <app-form-grid gridId="crm-settings-drawer-grid-assignment" columns="2">
+              <app-sharp-select
+                inputId="crm-settings-field-rule-branch"
+                [label]="'crm.settings.rule.col.branch' | translate"
+                [options]="branchOptions()"
+                [value]="dRuleBranchId()"
+                [disabled]="ruleBusy()"
+                [reserveErrorSpace]="false"
+                (valueChange)="dRuleBranchId.set($event)"
+              />
+              <app-sharp-input
+                inputId="crm-settings-field-rule-team"
+                type="text"
+                [label]="'crm.settings.rule.col.team' | translate"
+                [value]="dRuleTeamId()"
+                [maxlength]="64"
+                [disabled]="ruleBusy()"
+                [reserveErrorSpace]="false"
+                (valueChange)="dRuleTeamId.set($event)"
+              />
+              <app-sharp-input
+                inputId="crm-settings-field-rule-source"
+                type="text"
+                [label]="'crm.settings.rule.col.source' | translate"
+                [value]="dRuleSourceCode()"
+                [maxlength]="64"
+                [disabled]="ruleBusy()"
+                [reserveErrorSpace]="false"
+                (valueChange)="dRuleSourceCode.set($event)"
+              />
+              <app-sharp-select
+                inputId="crm-settings-field-rule-strategy"
+                [label]="'crm.settings.rule.col.strategy' | translate"
+                [options]="strategyOptions"
+                [value]="dRuleStrategy()"
+                [required]="true"
+                [disabled]="ruleBusy()"
+                [error]="ruleFieldError('strategy')"
+                errorId="crm-settings-field-rule-strategy-error"
+                (valueChange)="dRuleStrategy.set($event); clearRuleError('strategy')"
+              />
+              <app-sharp-input
+                inputId="crm-settings-field-rule-priority"
+                type="number"
+                [label]="'crm.settings.rule.col.priority' | translate"
+                [value]="dRulePriority()"
+                [min]="0"
+                [disabled]="ruleBusy()"
+                [error]="ruleFieldError('priority')"
+                errorId="crm-settings-field-rule-priority-error"
+                (valueChange)="dRulePriority.set($event); clearRuleError('priority')"
+              />
+              <app-sharp-input
+                inputId="crm-settings-field-rule-sla-hours"
+                type="number"
+                [label]="'crm.settings.rule.col.sla_hours' | translate"
+                [value]="dRuleSlaHours()"
+                [min]="1"
+                [disabled]="ruleBusy()"
+                [error]="ruleFieldError('sla_first_contact_hours')"
+                errorId="crm-settings-field-rule-sla-hours-error"
+                (valueChange)="dRuleSlaHours.set($event); clearRuleError('sla_first_contact_hours')"
+              />
+              <div class="col-span-2 space-y-1">
+                <span class="text-[11px] text-muted">{{ 'crm.settings.rule.col.employees' | translate }}</span>
+                <div class="max-h-40 space-y-0.5 overflow-y-auto border border-default p-1.5">
+                  @if (workingContext.employees().length === 0) {
+                    <p id="crm-settings-rule-employees-empty" class="text-[11px] text-muted">{{ 'crm.common.entity_picker_empty' | translate }}</p>
+                  } @else {
+                    @for (employee of workingContext.employees(); track employee.id) {
+                      <label [for]="'crm-settings-field-rule-employee-' + employee.id" class="flex min-h-10 items-center gap-2 text-xs">
+                        <input
+                          type="checkbox"
+                          [id]="'crm-settings-field-rule-employee-' + employee.id"
+                          class="h-4 w-4"
+                          [checked]="isTargetEmployee(employee.id)"
+                          [disabled]="ruleBusy()"
+                          (change)="toggleTargetEmployee(employee.id, $any($event.target).checked)"
+                        />
+                        <span class="truncate">{{ employeeLabel(employee) }}</span>
+                      </label>
+                    }
+                  }
+                </div>
+              </div>
+              <app-sharp-toggle
+                buttonId="crm-settings-field-rule-auto-reclaim"
+                [checked]="dRuleAutoReclaim()"
+                [label]="'crm.settings.rule.col.auto_reclaim' | translate"
+                labelId="crm-settings-field-rule-auto-reclaim-label"
+                [disabled]="ruleBusy()"
+                [reserveErrorSpace]="false"
+                (checkedChange)="dRuleAutoReclaim.set($event)"
+              />
+              <app-sharp-toggle
+                buttonId="crm-settings-field-rule-active"
+                [checked]="dRuleActive()"
+                [label]="'crm.settings.rule.col.active' | translate"
+                labelId="crm-settings-field-rule-active-label"
+                [disabled]="ruleBusy()"
+                [reserveErrorSpace]="false"
+                (checkedChange)="dRuleActive.set($event)"
+              />
+            </app-form-grid>
+          }
+          @case ('duplicate') {
+            <app-form-grid gridId="crm-settings-drawer-grid-duplicate" columns="2">
+              <app-sharp-select
+                inputId="crm-settings-field-rule-field-code"
+                [label]="'crm.settings.rule.col.field' | translate"
+                [options]="duplicateFieldOptions"
+                [value]="dRuleFieldCode()"
+                [required]="true"
+                [disabled]="ruleBusy() || isDrawerEdit()"
+                [error]="ruleFieldError('field_code')"
+                errorId="crm-settings-field-rule-field-code-error"
+                (valueChange)="dRuleFieldCode.set($event); clearRuleError('field_code')"
+              />
+              <app-sharp-select
+                inputId="crm-settings-field-rule-mode"
+                [label]="'crm.settings.rule.col.mode' | translate"
+                [options]="duplicateModeOptions"
+                [value]="dRuleMode()"
+                [required]="true"
+                [disabled]="ruleBusy()"
+                [error]="ruleFieldError('mode')"
+                errorId="crm-settings-field-rule-mode-error"
+                (valueChange)="dRuleMode.set($event); clearRuleError('mode')"
+              />
+              <app-sharp-select
+                inputId="crm-settings-field-rule-applies-to"
+                [label]="'crm.settings.rule.col.applies_to' | translate"
+                [options]="duplicateScopeOptions"
+                [value]="dRuleAppliesTo()"
+                [required]="true"
+                [disabled]="ruleBusy()"
+                [error]="ruleFieldError('applies_to')"
+                errorId="crm-settings-field-rule-applies-to-error"
+                (valueChange)="dRuleAppliesTo.set($event); clearRuleError('applies_to')"
+              />
+              <app-sharp-toggle
+                buttonId="crm-settings-field-rule-active"
+                [checked]="dRuleActive()"
+                [label]="'crm.settings.rule.col.active' | translate"
+                labelId="crm-settings-field-rule-active-label"
+                [disabled]="ruleBusy()"
+                [reserveErrorSpace]="false"
+                (checkedChange)="dRuleActive.set($event)"
+              />
+            </app-form-grid>
+          }
+          @case ('sla') {
+            <app-form-grid gridId="crm-settings-drawer-grid-sla" columns="2">
+              <app-sharp-input
+                inputId="crm-settings-field-policy-code"
+                type="text"
+                [label]="'crm.settings.rule.col.code' | translate"
+                [value]="dPolicyCode()"
+                [maxlength]="64"
+                [required]="!isDrawerEdit()"
+                [disabled]="ruleBusy() || isDrawerEdit()"
+                [error]="ruleFieldError('code')"
+                errorId="crm-settings-field-policy-code-error"
+                (valueChange)="dPolicyCode.set($event); clearRuleError('code')"
+              />
+              <app-sharp-input
+                inputId="crm-settings-field-policy-name"
+                type="text"
+                [label]="'crm.settings.rule.col.name' | translate"
+                [value]="dPolicyName()"
+                [maxlength]="255"
+                [required]="true"
+                [disabled]="ruleBusy()"
+                [error]="ruleFieldError('name')"
+                errorId="crm-settings-field-policy-name-error"
+                (valueChange)="dPolicyName.set($event); clearRuleError('name')"
+              />
+              <app-sharp-select
+                inputId="crm-settings-field-policy-priority"
+                [label]="'crm.settings.rule.col.priority' | translate"
+                [options]="priorityOptions"
+                [value]="dPolicyPriority()"
+                [required]="true"
+                [disabled]="ruleBusy()"
+                [error]="ruleFieldError('priority')"
+                errorId="crm-settings-field-policy-priority-error"
+                (valueChange)="dPolicyPriority.set($event); clearRuleError('priority')"
+              />
+              <app-sharp-input
+                inputId="crm-settings-field-policy-first-response"
+                type="number"
+                [label]="'crm.settings.rule.col.first_response_hours' | translate"
+                [value]="dPolicyFirstResponse()"
+                [min]="0"
+                [required]="true"
+                [disabled]="ruleBusy()"
+                [error]="ruleFieldError('first_response_hours')"
+                errorId="crm-settings-field-policy-first-response-error"
+                (valueChange)="dPolicyFirstResponse.set($event); clearRuleError('first_response_hours')"
+              />
+              <app-sharp-input
+                inputId="crm-settings-field-policy-resolution"
+                type="number"
+                [label]="'crm.settings.rule.col.resolution_hours' | translate"
+                [value]="dPolicyResolution()"
+                [min]="0"
+                [required]="true"
+                [disabled]="ruleBusy()"
+                [error]="ruleFieldError('resolution_hours')"
+                errorId="crm-settings-field-policy-resolution-error"
+                (valueChange)="dPolicyResolution.set($event); clearRuleError('resolution_hours')"
+              />
+              <app-sharp-input
+                inputId="crm-settings-field-policy-warning-pct"
+                type="number"
+                [label]="'crm.settings.rule.col.warning_pct' | translate"
+                [value]="dPolicyWarningPct()"
+                [min]="0"
+                [max]="100"
+                [disabled]="ruleBusy()"
+                [error]="ruleFieldError('warning_pct')"
+                errorId="crm-settings-field-policy-warning-pct-error"
+                (valueChange)="dPolicyWarningPct.set($event); clearRuleError('warning_pct')"
+              />
+              <app-sharp-toggle
+                buttonId="crm-settings-field-policy-pause"
+                [checked]="dPolicyPause()"
+                [label]="'crm.settings.rule.col.pause_waiting' | translate"
+                labelId="crm-settings-field-policy-pause-label"
+                [disabled]="ruleBusy()"
+                [reserveErrorSpace]="false"
+                (checkedChange)="dPolicyPause.set($event)"
+              />
+              <app-sharp-toggle
+                buttonId="crm-settings-field-policy-active"
+                [checked]="dPolicyActive()"
+                [label]="'crm.settings.rule.col.active' | translate"
+                labelId="crm-settings-field-policy-active-label"
+                [disabled]="ruleBusy()"
+                [reserveErrorSpace]="false"
+                (checkedChange)="dPolicyActive.set($event)"
+              />
+              <div class="col-span-2">
+                <app-sharp-textarea
+                  inputId="crm-settings-field-policy-work-hours"
+                  [label]="'crm.settings.rule.col.work_hours' | translate"
+                  [rows]="3"
+                  [value]="dPolicyWorkHours()"
+                  [disabled]="ruleBusy()"
+                  [error]="ruleFieldError('work_hours')"
+                  errorId="crm-settings-field-policy-work-hours-error"
+                  (valueChange)="dPolicyWorkHours.set($event); clearRuleError('work_hours')"
+                />
+              </div>
+            </app-form-grid>
+          }
+        }
+      </div>
+      <div drawer-footer>
+        <app-form-actions actionsId="crm-settings-drawer-actions">
+          <app-sharp-button buttonId="crm-settings-drawer-btn-cancel" size="sm" shape="sharp" variant="outline" [disabled]="ruleBusy()" (clicked)="closeDrawer()">{{ 'COMMON_CANCEL' | translate }}</app-sharp-button>
+          <app-sharp-button buttonId="crm-settings-drawer-btn-save" size="sm" shape="sharp" variant="primary" [disabled]="ruleBusy() || !canManageRules()" [loading]="ruleBusy()" (clicked)="saveRule()">{{ 'crm.settings.btn.save' | translate }}</app-sharp-button>
+        </app-form-actions>
+      </div>
+    </app-drawer>
+  }
+</div>

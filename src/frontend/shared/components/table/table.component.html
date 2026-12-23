@@ -33,13 +33,13 @@
       >
         @if (loading()) {
           <tr>
-            <td [attr.id]="tableId() ? tableId() + '-loading' : null" [attr.colspan]="columns().length" class="px-2 py-6 text-center text-muted">
+            <td [attr.id]="loadingId() || (tableId() ? tableId() + '-loading' : null)" [attr.colspan]="columns().length" class="px-2 py-6 text-center text-muted">
               {{ 'COMMON_LOADING' | translate }}
             </td>
           </tr>
         } @else if (!rows().length) {
           <tr>
-            <td [attr.id]="tableId() ? tableId() + '-empty' : null" [attr.colspan]="columns().length" class="px-2 py-6 text-center text-muted">
+            <td [attr.id]="emptyId() || (tableId() ? tableId() + '-empty' : null)" [attr.colspan]="columns().length" class="px-2 py-6 text-center text-muted">
               {{ emptyKey() | translate }}
             </td>
           </tr>

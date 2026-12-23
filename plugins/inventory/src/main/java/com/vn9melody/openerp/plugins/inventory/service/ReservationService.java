@@ -1,32 +1,48 @@
 package com.vn9melody.openerp.plugins.inventory.service;
 
 import com.vn9melody.openerp.plugin.sdk.api.ApiException;
+import com.vn9melody.openerp.plugins.inventory.api.InventoryAuditEvent;
 import com.vn9melody.openerp.plugins.inventory.api.InventoryErrorCode;
+import com.vn9melody.openerp.plugins.inventory.api.InventoryReservationApi;
 import com.vn9melody.openerp.plugins.inventory.api.InventoryReservationStatus;
 import com.vn9melody.openerp.plugins.inventory.api.InventoryResponseKey;
 import com.vn9melody.openerp.plugins.inventory.api.InventorySupport;
 import com.vn9melody.openerp.plugins.inventory.api.InventoryTrackingMode;
+import com.vn9melody.openerp.plugins.inventory.api.InventoryVoucherType;
 import com.vn9melody.openerp.plugins.inventory.dto.InventoryRequestDtos.CancelRequest;
 import com.vn9melody.openerp.plugins.inventory.dto.InventoryRequestDtos.CreateReservationLine;
 import com.vn9melody.openerp.plugins.inventory.dto.InventoryRequestDtos.CreateReservationRequest;
 import com.vn9melody.openerp.plugins.inventory.dto.InventoryRequestDtos.ReleaseRequest;
 import com.vn9melody.openerp.plugins.inventory.dto.InventoryResponseDtos.ReservationDto;
+import com.vn9melody.openerp.plugins.inventory.entity.InventoryAuditLog;
 import com.vn9melody.openerp.plugins.inventory.entity.Sku;
 import com.vn9melody.openerp.plugins.inventory.entity.SkuUom;
 import com.vn9melody.openerp.plugins.inventory.entity.StockBalance;
 import com.vn9melody.openerp.plugins.inventory.entity.StockReservation;
+import com.vn9melody.openerp.plugins.inventory.repository.InventoryAuditLogRepository;
 import com.vn9melody.openerp.plugins.inventory.repository.SkuRepository;
 import com.vn9melody.openerp.plugins.inventory.repository.SkuUomRepository;
 import com.vn9melody.openerp.plugins.inventory.repository.StockReservationRepository;
 import io.quarkus.hibernate.orm.PersistenceUnit;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import jakarta.transaction.Status;
+import jakarta.transaction.Synchronization;
+import jakarta.transaction.TransactionSynchronizationRegistry;
+import jakarta.transaction.Transactional;
+import jakarta.transaction.Transactional.TxType;
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 /**
  * AC-06/AC-07 — reservation with ordered pessimistic locks, Redis fast lock and
@@ -40,6 +56,11 @@ public class ReservationService {
     @Inject InventoryPostingService posting;
     @Inject InventoryLockService locks;
     @Inject InventoryOutboxPublisher outbox;
+    @Inject InventoryInProcessSupport support;
+    @Inject TransactionSynchronizationRegistry txSync;
+    @Inject
+    @PersistenceUnit("pu-inventory")
+    InventoryAuditLogRepository auditLogs;
     @Inject
     @PersistenceUnit("pu-inventory")
     StockReservationRepository reservations;
@@ -244,6 +265,429 @@ public class ReservationService {
         res.status = consumed.compareTo(res.qtyRequested) >= 0
             ? InventoryReservationStatus.CONSUMED : InventoryReservationStatus.PARTIAL;
     }
+
+    // ------------------------------------------------------------------
+    // Sprint 14 / ADR-S14-002 §2.2 — in-process contract (caller JTA tx)
+    // ------------------------------------------------------------------
+
+    /**
+     * Reserves stock for each request line inside the caller's existing JTA
+     * transaction (MANDATORY — never opens a new transaction). One
+     * {@code stock_reservations} row is created per line so a later release can
+     * address each line precisely; insufficient stock fails with 422
+     * {@code ERR_INSUFFICIENT_AVAILABLE_STOCK} and rolls back the caller's
+     * transaction.
+     */
+    @Transactional(TxType.MANDATORY)
+    public InventoryReservationApi.ReservationResult reserveInCurrentTransaction(
+            UUID tenantId, UUID actorId, InventoryReservationApi.ReserveRequest request) {
+        if (request == null) {
+            throw InventorySupport.validation("request", InventoryErrorCode.INV_VALIDATION_REQUIRED, Map.of());
+        }
+        if (request.lines() == null || request.lines().isEmpty()) {
+            throw InventorySupport.validation("lines", InventoryErrorCode.INV_VALIDATION_REQUIRED, Map.of());
+        }
+        if (request.idempotencyKey() == null || request.idempotencyKey().isBlank()) {
+            throw InventorySupport.validation("idempotency_key",
+                InventoryErrorCode.INV_VALIDATION_REQUIRED, Map.of());
+        }
+        String idem = request.idempotencyKey().trim();
+        String referenceType = request.referenceType() == null || request.referenceType().isBlank()
+            ? "MANUAL" : request.referenceType().trim();
+        String prefix = reserveKeyPrefix(idem);
+
+        List<NormalizedReserveLine> normalized = new ArrayList<>();
+        int index = 0;
+        for (InventoryReservationApi.ReserveLine line : request.lines()) {
+            if (line == null) {
+                throw InventorySupport.validation("lines[" + index + "]",
+                    InventoryErrorCode.INV_VALIDATION_REQUIRED, Map.of());
+            }
+            UUID skuId = InventorySupport.requireUuid(line.skuId(), "lines[" + index + "].sku_id");
+            UUID warehouseId = InventorySupport.requireUuid(line.warehouseId(),
+                "lines[" + index + "].warehouse_id");
+            BigDecimal qty = InventorySupport.requirePositive(line.qty(), "lines[" + index + "].qty");
+            Sku sku = support.requireSku(tenantId, skuId);
+            if (sku.trackingMode == InventoryTrackingMode.SERIAL) {
+                throw InventorySupport.unprocessable(InventoryErrorCode.INV_SERIAL_RESERVE_BLOCKED,
+                    Map.of(InventoryResponseKey.SKU_ID.getKey(), skuId.toString()));
+            }
+            support.requireWarehouse(tenantId, warehouseId);
+            InventoryInProcessSupport.UomInfo uom = support.resolveUom(tenantId, sku,
+                line.uomCode(), "lines[" + index + "].uom_code");
+            if (line.lotId() != null) {
+                support.requireLot(tenantId, line.lotId(), sku.id);
+            }
+            BigDecimal baseQty = support.toBase(qty, uom.factor());
+            normalized.add(new NormalizedReserveLine(index, line, sku, warehouseId, uom, baseQty));
+            index++;
+        }
+
+        List<StockReservation> existing = reservations.find(
+                "tenantId = ?1 and (idempotencyKey = ?2 or idempotencyKey like ?3) order by idempotencyKey asc",
+                tenantId, idem, prefix + "%")
+            .list();
+        if (!existing.isEmpty()) {
+            return replayReserve(tenantId, idem, prefix, referenceType, request, normalized, existing);
+        }
+
+        List<InventoryLockService.LockHandle> handles = acquireOrderedLocks(tenantId,
+            normalized.stream().map(l -> new LockKey(l.warehouseId, l.sku.id)).toList());
+        List<NormalizedReserveLine> ordered = new ArrayList<>(normalized);
+        ordered.sort(Comparator
+            .comparing((NormalizedReserveLine l) -> l.sku.id.toString())
+            .thenComparing(l -> l.warehouseId.toString())
+            .thenComparing(l -> l.raw.lotId() == null ? "" : l.raw.lotId().toString()));
+        Map<BalanceKey, BigDecimal> requestedByBalance = new LinkedHashMap<>();
+        for (NormalizedReserveLine l : ordered) {
+            BalanceKey key = new BalanceKey(l.warehouseId, l.sku.id, l.raw.lotId());
+            StockBalance balance = posting.lockBalance(tenantId, l.warehouseId, null,
+                l.sku.id, l.raw.lotId());
+            BigDecimal cumulative = requestedByBalance.getOrDefault(key, BigDecimal.ZERO)
+                .add(l.baseQty);
+            requestedByBalance.put(key, cumulative);
+            BigDecimal available = balance.availableQty == null ? BigDecimal.ZERO : balance.availableQty;
+            if (available.compareTo(cumulative) < 0) {
+                Map<String, Object> params = new LinkedHashMap<>();
+                params.put(InventoryResponseKey.SKU_ID.getKey(), l.sku.id.toString());
+                params.put(InventoryResponseKey.WAREHOUSE_ID.getKey(), l.warehouseId.toString());
+                params.put(InventoryResponseKey.AVAILABLE.getKey(), available.toPlainString());
+                params.put(InventoryResponseKey.REQUESTED.getKey(), cumulative.toPlainString());
+                params.put(InventoryResponseKey.ALTERNATIVES.getKey(),
+                    support.alternatives(tenantId, l.sku.id, l.warehouseId, l.raw.lotId()));
+                throw new ApiException(422, InventoryErrorCode.ERR_INSUFFICIENT_AVAILABLE_STOCK,
+                    "Available stock is less than the requested quantity", params);
+            }
+        }
+
+        List<InventoryReservationApi.ReservedLine> resultLines = new ArrayList<>();
+        Instant now = Instant.now();
+        for (NormalizedReserveLine l : normalized) {
+            StockReservation reservation = new StockReservation();
+            reservation.id = UUID.randomUUID();
+            reservation.tenantId = tenantId;
+            reservation.reservationNo = "RES-"
+                + reservation.id.toString().substring(0, 8).toUpperCase(java.util.Locale.ROOT);
+            reservation.warehouseId = l.warehouseId;
+            reservation.skuId = l.sku.id;
+            reservation.lotId = l.raw.lotId();
+            reservation.qtyRequested = l.baseQty;
+            reservation.qtyReleased = BigDecimal.ZERO;
+            reservation.qtyConsumed = BigDecimal.ZERO;
+            reservation.referenceType = referenceType;
+            reservation.referenceCode = request.referenceCode();
+            reservation.referenceId = request.referenceId();
+            reservation.holdExpiresAt = request.holdExpiresAt();
+            reservation.status = InventoryReservationStatus.ACTIVE;
+            reservation.idempotencyKey = prefix + l.index;
+            reservation.createdBy = actorId;
+            reservation.createdAt = now;
+            reservations.persist(reservation);
+            posting.adjustReservedOnly(tenantId, l.warehouseId, l.sku.id, l.raw.lotId(), l.baseQty);
+            outbox.publish(tenantId, InventoryOutboxPublisher.RESERVATION_CREATED, "RESERVATION",
+                reservation.id, "reservation-created:" + reservation.id,
+                InventoryOutboxPublisher.payload(tenantId, l.warehouseId, l.sku.id));
+            resultLines.add(new InventoryReservationApi.ReservedLine(reservation.id, l.sku.id,
+                l.warehouseId, l.raw.qty(), l.uom.uomCode(), reservation.status.name()));
+        }
+        return new InventoryReservationApi.ReservationResult(
+            InventoryReservationStatus.ACTIVE.name(), List.copyOf(resultLines));
+    }
+
+    /**
+     * Releases remaining held quantity inside the caller's existing JTA
+     * transaction. Supports one reservation by id or every active reservation
+     * of a source reference; idempotent per {@code idempotencyKey} through the
+     * release audit trail.
+     */
+    @Transactional(TxType.MANDATORY)
+    public InventoryReservationApi.ReleaseResult releaseInCurrentTransaction(
+            UUID tenantId, UUID actorId, InventoryReservationApi.ReleaseRequest request) {
+        if (request == null) {
+            throw InventorySupport.validation("request", InventoryErrorCode.INV_VALIDATION_REQUIRED, Map.of());
+        }
+        if (request.idempotencyKey() == null || request.idempotencyKey().isBlank()) {
+            throw InventorySupport.validation("idempotency_key",
+                InventoryErrorCode.INV_VALIDATION_REQUIRED, Map.of());
+        }
+        String idem = request.idempotencyKey().trim();
+        String marker = "reservation-release:" + idem;
+        List<InventoryAuditLog> prior = auditLogs.find(
+                "tenantId = ?1 and entityType = ?2 and action = ?3 and reason = ?4",
+                tenantId, "RESERVATION", InventoryAuditEvent.RELEASE.name(), marker)
+            .list();
+
+        if (request.reservationId() != null) {
+            StockReservation res = require(tenantId, request.reservationId());
+            if (!prior.isEmpty()) {
+                InventoryAuditLog mine = prior.stream()
+                    .filter(a -> res.id.equals(a.entityId)).findFirst().orElse(null);
+                if (mine == null) {
+                    throw idempotencyConflict(idem);
+                }
+                if (request.referenceType() != null && res.referenceType != null
+                    && !request.referenceType().trim().equals(res.referenceType)) {
+                    throw idempotencyConflict(idem);
+                }
+                if (request.referenceId() != null && !request.referenceId().equals(res.referenceId)) {
+                    throw idempotencyConflict(idem);
+                }
+                BigDecimal released = releasedQtyFromAudit(prior.stream()
+                    .filter(a -> res.id.equals(a.entityId)).toList());
+                return new InventoryReservationApi.ReleaseResult(
+                    res.status == null ? InventoryReservationStatus.RELEASED.name() : res.status.name(),
+                    List.of(res.id), released);
+            }
+            if (res.status == InventoryReservationStatus.CONSUMED
+                || res.status == InventoryReservationStatus.RELEASED
+                || res.status == InventoryReservationStatus.EXPIRED) {
+                throw InventorySupport.unprocessable(InventoryErrorCode.INV_RESERVATION_ALREADY_CONSUMED,
+                    Map.of(InventoryResponseKey.RESERVATION_ID.getKey(), res.id.toString()));
+            }
+            BigDecimal remaining = remaining(res);
+            if (remaining.signum() <= 0) {
+                throw InventorySupport.unprocessable(InventoryErrorCode.INV_RESERVATION_ALREADY_CONSUMED,
+                    Map.of(InventoryResponseKey.RESERVATION_ID.getKey(), res.id.toString()));
+            }
+            acquireOrderedLocks(tenantId, List.of(new LockKey(res.warehouseId, res.skuId)));
+            releaseReservation(tenantId, actorId, res, remaining, idem, marker);
+            return new InventoryReservationApi.ReleaseResult(
+                InventoryReservationStatus.RELEASED.name(), List.of(res.id), remaining);
+        }
+
+        if (request.referenceType() == null || request.referenceType().isBlank()
+            || request.referenceId() == null) {
+            throw InventorySupport.validation("reservation_id",
+                InventoryErrorCode.INV_VALIDATION_REQUIRED, Map.of());
+        }
+        String referenceType = request.referenceType().trim();
+        List<StockReservation> all = reservations.find(
+                "tenantId = ?1 and referenceType = ?2 and referenceId = ?3 "
+                    + "order by skuId asc, warehouseId asc, id asc",
+                tenantId, referenceType, request.referenceId())
+            .list();
+        if (!prior.isEmpty()) {
+            Set<UUID> priorIds = prior.stream().map(a -> a.entityId).collect(Collectors.toSet());
+            Set<UUID> allIds = all.stream().map(r -> r.id).collect(Collectors.toSet());
+            if (all.isEmpty() || !allIds.containsAll(priorIds)) {
+                throw idempotencyConflict(idem);
+            }
+            boolean otherActive = all.stream().anyMatch(r -> !priorIds.contains(r.id)
+                && r.status != InventoryReservationStatus.CONSUMED
+                && r.status != InventoryReservationStatus.RELEASED
+                && r.status != InventoryReservationStatus.EXPIRED
+                && remaining(r).signum() > 0);
+            if (otherActive) {
+                throw idempotencyConflict(idem);
+            }
+            List<StockReservation> releasedRows = all.stream()
+                .filter(r -> priorIds.contains(r.id))
+                .sorted(reservationOrder())
+                .toList();
+            List<UUID> ids = releasedRows.stream().map(r -> r.id).toList();
+            return new InventoryReservationApi.ReleaseResult(
+                InventoryReservationStatus.RELEASED.name(), ids, releasedQtyFromAudit(prior));
+        }
+        if (all.isEmpty()) {
+            throw InventorySupport.notFound(InventoryErrorCode.INV_RESERVATION_NOT_FOUND,
+                Map.of(InventoryResponseKey.REFERENCE_ID.getKey(), request.referenceId().toString()));
+        }
+        List<StockReservation> releasable = all.stream()
+            .filter(r -> r.status != InventoryReservationStatus.CONSUMED
+                && r.status != InventoryReservationStatus.RELEASED
+                && r.status != InventoryReservationStatus.EXPIRED
+                && remaining(r).signum() > 0)
+            .sorted(reservationOrder())
+            .toList();
+        if (releasable.isEmpty()) {
+            throw InventorySupport.unprocessable(InventoryErrorCode.INV_RESERVATION_ALREADY_CONSUMED,
+                Map.of(InventoryResponseKey.RESERVATION_ID.getKey(), all.get(0).id.toString()));
+        }
+        acquireOrderedLocks(tenantId,
+            releasable.stream().map(r -> new LockKey(r.warehouseId, r.skuId)).toList());
+        BigDecimal total = BigDecimal.ZERO;
+        List<UUID> ids = new ArrayList<>();
+        for (StockReservation res : releasable) {
+            BigDecimal remaining = remaining(res);
+            releaseReservation(tenantId, actorId, res, remaining, idem, marker);
+            total = total.add(remaining);
+            ids.add(res.id);
+        }
+        return new InventoryReservationApi.ReleaseResult(
+            InventoryReservationStatus.RELEASED.name(), List.copyOf(ids), total);
+    }
+
+    private void releaseReservation(UUID tenantId, UUID actorId, StockReservation res,
+                                    BigDecimal remaining, String idem, String marker) {
+        posting.adjustReserved(tenantId, actorId, res.warehouseId, null, res.skuId, res.lotId,
+            remaining.negate(), res.id, InventoryVoucherType.OTHER_OUT, idem, marker);
+        res.qtyReleased = res.qtyReleased.add(remaining);
+        res.status = InventoryReservationStatus.RELEASED;
+        outbox.publish(tenantId, InventoryOutboxPublisher.RESERVATION_RELEASED, "RESERVATION", res.id,
+            "reservation-released:" + res.id + ":" + idem,
+            InventoryOutboxPublisher.payload(tenantId, res.warehouseId, res.skuId));
+    }
+
+    private InventoryReservationApi.ReservationResult replayReserve(
+            UUID tenantId, String idem, String prefix, String referenceType,
+            InventoryReservationApi.ReserveRequest request,
+            List<NormalizedReserveLine> normalized, List<StockReservation> existing) {
+        if (existing.size() != normalized.size()) {
+            throw idempotencyConflict(idem);
+        }
+        Map<Integer, StockReservation> byIndex = new HashMap<>();
+        for (StockReservation row : existing) {
+            if (row.idempotencyKey == null || !row.idempotencyKey.startsWith(prefix)) {
+                throw idempotencyConflict(idem);
+            }
+            int idx;
+            try {
+                idx = Integer.parseInt(row.idempotencyKey.substring(prefix.length()));
+            } catch (NumberFormatException e) {
+                throw idempotencyConflict(idem);
+            }
+            if (byIndex.put(idx, row) != null) {
+                throw idempotencyConflict(idem);
+            }
+        }
+        List<InventoryReservationApi.ReservedLine> lines = new ArrayList<>();
+        String overall = null;
+        for (NormalizedReserveLine l : normalized) {
+            StockReservation row = byIndex.get(l.index);
+            if (row == null
+                || !Objects.equals(row.skuId, l.sku.id)
+                || !Objects.equals(row.warehouseId, l.warehouseId)
+                || !Objects.equals(row.lotId, l.raw.lotId())
+                || row.qtyRequested == null || row.qtyRequested.compareTo(l.baseQty) != 0
+                || !Objects.equals(row.referenceType, referenceType)
+                || !Objects.equals(row.referenceId, request.referenceId())
+                || !Objects.equals(row.referenceCode, request.referenceCode())
+                || !sameInstant(row.holdExpiresAt, request.holdExpiresAt())) {
+                throw idempotencyConflict(idem);
+            }
+            String status = row.status == null
+                ? InventoryReservationStatus.ACTIVE.name() : row.status.name();
+            if (overall == null) {
+                overall = status;
+            }
+            lines.add(new InventoryReservationApi.ReservedLine(row.id, row.skuId, row.warehouseId,
+                l.raw.qty(), l.uom.uomCode(), status));
+        }
+        return new InventoryReservationApi.ReservationResult(
+            overall == null ? InventoryReservationStatus.ACTIVE.name() : overall,
+            List.copyOf(lines));
+    }
+
+    private BigDecimal releasedQtyFromAudit(List<InventoryAuditLog> logs) {
+        BigDecimal total = BigDecimal.ZERO;
+        for (InventoryAuditLog log : logs) {
+            if (log.afterData == null) {
+                continue;
+            }
+            String raw = log.afterData.path("delta").asText(null);
+            if (raw == null || raw.isBlank()) {
+                continue;
+            }
+            try {
+                total = total.add(new BigDecimal(raw).abs());
+            } catch (NumberFormatException ignored) {
+                // malformed legacy audit row — ignore its delta
+            }
+        }
+        return total;
+    }
+
+    private static String reserveKeyPrefix(String idempotencyKey) {
+        return "inv-res:" + InventorySupport.hash(idempotencyKey).substring(0, 32) + ":";
+    }
+
+    private static ApiException idempotencyConflict(String idempotencyKey) {
+        return InventorySupport.conflict(InventoryErrorCode.INV_IDEMPOTENCY_CONFLICT,
+            Map.of(InventoryResponseKey.IDEMPOTENCY_KEY.getKey(), idempotencyKey));
+    }
+
+    private static BigDecimal remaining(StockReservation res) {
+        BigDecimal requested = res.qtyRequested == null ? BigDecimal.ZERO : res.qtyRequested;
+        BigDecimal released = res.qtyReleased == null ? BigDecimal.ZERO : res.qtyReleased;
+        BigDecimal consumed = res.qtyConsumed == null ? BigDecimal.ZERO : res.qtyConsumed;
+        return requested.subtract(released).subtract(consumed);
+    }
+
+    private static boolean sameInstant(Instant a, Instant b) {
+        if (a == null && b == null) {
+            return true;
+        }
+        if (a == null || b == null) {
+            return false;
+        }
+        // PostgreSQL timestamptz rounds nanoseconds to microseconds; allow a 1 ms window.
+        return java.time.Duration.between(a, b).abs().toMillis() <= 1;
+    }
+
+    private static Comparator<StockReservation> reservationOrder() {
+        return Comparator
+            .comparing((StockReservation r) -> r.skuId == null ? "" : r.skuId.toString())
+            .thenComparing(r -> r.warehouseId == null ? "" : r.warehouseId.toString())
+            .thenComparing(r -> r.lotId == null ? "" : r.lotId.toString())
+            .thenComparing(r -> r.id == null ? "" : r.id.toString());
+    }
+
+    private List<InventoryLockService.LockHandle> acquireOrderedLocks(UUID tenantId, List<LockKey> keys) {
+        List<LockKey> distinct = keys.stream().distinct()
+            .sorted(Comparator
+                .comparing((LockKey k) -> k.skuId.toString())
+                .thenComparing(k -> k.warehouseId.toString()))
+            .toList();
+        List<InventoryLockService.LockHandle> handles = new ArrayList<>();
+        try {
+            for (LockKey key : distinct) {
+                handles.add(locks.acquire(tenantId, key.warehouseId, key.skuId));
+            }
+            registerLockRelease(handles);
+            return handles;
+        } catch (RuntimeException e) {
+            releaseHandles(handles);
+            throw e;
+        }
+    }
+
+    private void registerLockRelease(List<InventoryLockService.LockHandle> handles) {
+        if (handles.isEmpty()) {
+            return;
+        }
+        try {
+            if (txSync != null && txSync.getTransactionStatus() != Status.STATUS_NO_TRANSACTION) {
+                txSync.registerInterposedSynchronization(new Synchronization() {
+                    @Override
+                    public void beforeCompletion() {
+                    }
+
+                    @Override
+                    public void afterCompletion(int status) {
+                        releaseHandles(handles);
+                    }
+                });
+                return;
+            }
+        } catch (RuntimeException ignored) {
+            // fall through to release immediately when no synchronization is available
+        }
+        releaseHandles(handles);
+    }
+
+    private void releaseHandles(List<InventoryLockService.LockHandle> handles) {
+        for (int i = handles.size() - 1; i >= 0; i--) {
+            locks.release(handles.get(i));
+        }
+    }
+
+    private record NormalizedReserveLine(int index, InventoryReservationApi.ReserveLine raw, Sku sku,
+                                         UUID warehouseId, InventoryInProcessSupport.UomInfo uom,
+                                         BigDecimal baseQty) {}
+
+    private record LockKey(UUID warehouseId, UUID skuId) {}
+
+    private record BalanceKey(UUID warehouseId, UUID skuId, UUID lotId) {}
 
     private StockReservation require(UUID tenantId, UUID id) {
         StockReservation res = reservations.findById(id);

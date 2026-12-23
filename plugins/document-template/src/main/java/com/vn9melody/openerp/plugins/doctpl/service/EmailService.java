@@ -3,6 +3,7 @@ package com.vn9melody.openerp.plugins.doctpl.service;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.vn9melody.openerp.plugin.sdk.api.ApiException;
 import com.vn9melody.openerp.plugin.sdk.api.PagedData;
+import com.vn9melody.openerp.plugin.sdk.event.ModuleEventPublisher;
 import com.vn9melody.openerp.plugins.doctpl.data.PluginDataClient;
 import com.vn9melody.openerp.plugins.doctpl.data.PluginQueryResult;
 import com.vn9melody.openerp.plugin.sdk.runtime.TenantContext;
@@ -14,6 +15,7 @@ import io.quarkus.mailer.Mail;
 import io.quarkus.mailer.Mailer;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import jakarta.transaction.Transactional;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -53,6 +55,9 @@ public class EmailService {
     @Inject
     FormatterService formatters;
 
+    @Inject
+    ModuleEventPublisher eventPublisher;
+
     @ConfigProperty(name = "quarkus.mailer.from", defaultValue = "no-reply@openerp.9ms.io.vn")
     String defaultFrom;
 
@@ -75,6 +80,7 @@ public class EmailService {
                 List.of(DocumentOutputFormat.PDF.name()), List.of());
     }
 
+    @Transactional
     public DocumentTemplateDtos.EmailLogDto send(DocumentTemplateDtos.SendEmailRequest request) {
         if (request == null || request.to() == null || request.to().isEmpty()) {
             throw new ApiException(400, DocumentTemplateErrorCode.EMAIL_RECIPIENT_INVALID,
@@ -85,11 +91,9 @@ public class EmailService {
         List<String> bcc = normalize(request.bcc());
         String idempotency = request.idempotencyKey() == null || request.idempotencyKey().isBlank()
                 ? UUID.randomUUID().toString() : request.idempotencyKey();
-        var existing = query("doctpl.email.list", Map.of("size", 500)).rows().stream()
-                .filter(row -> idempotency.equals(Rows.str(row, "idempotency_key")))
-                .findFirst();
-        if (existing.isPresent()) {
-            return dto(existing.get());
+        var existing = findByIdempotencyKey(idempotency);
+        if (existing != null) {
+            return dto(existing);
         }
         UUID snapshotId = request.snapshotId();
         if (snapshotId == null) {
@@ -114,6 +118,7 @@ public class EmailService {
         params.put("extra_attachments", "[]");
         params.put("status", EmailDeliveryStatus.QUEUED.name());
         params.put("retry_count", 0);
+        params.put("provider_event_count", 0);
         params.put("idempotency_key", idempotency);
         params.put("sent_by", context.userId());
         var created = write("doctpl.email.insert", params).first();
@@ -122,6 +127,7 @@ public class EmailService {
         return get(emailLogId);
     }
 
+    @Transactional
     public DocumentTemplateDtos.EmailLogDto resend(UUID emailLogId, DocumentTemplateDtos.SendEmailRequest request) {
         Map<String, Object> original = load(emailLogId);
         String status = Rows.str(original, "status");
@@ -151,6 +157,7 @@ public class EmailService {
         params.put("extra_attachments", "[]");
         params.put("status", EmailDeliveryStatus.QUEUED.name());
         params.put("retry_count", Rows.integer(original, "retry_count", 0) + 1);
+        params.put("provider_event_count", 0);
         params.put("idempotency_key", "resend:" + emailLogId + ":" + UUID.randomUUID());
         params.put("sent_by", context.userId());
         var created = write("doctpl.email.insert", params).first();
@@ -198,12 +205,50 @@ public class EmailService {
             mailer.send(mail);
             updateStatus(emailLogId, EmailDeliveryStatus.SENT, null, null);
             insertLedger(emailLogId, "EMAIL_SENT");
+            publishDeliveryEvent(emailLogId, "doctpl.email.sent", "doctpl-email-sent:");
         } catch (Exception e) {
             LOG.warnf("Email delivery failed for %s: %s", emailLogId, e.getMessage());
             updateStatus(emailLogId, EmailDeliveryStatus.FAILED,
                     DocumentTemplateErrorCode.MAIL_SEND_FAILED, e.getMessage());
             insertLedger(emailLogId, "EMAIL_FAILED");
+            publishDeliveryEvent(emailLogId, "doctpl.email.failed", "doctpl-email-failed:");
         }
+    }
+
+    /**
+     * Publishes the email delivery outcome in the same transaction as the
+     * email log update (ADR-S14-002 §3.3). Payload keys are stable and never
+     * logged; a rolled-back transaction leaves no outbox row.
+     */
+    private void publishDeliveryEvent(UUID emailLogId, String eventType, String idempotencyPrefix) {
+        if (eventPublisher == null || emailLogId == null) {
+            return;
+        }
+        try {
+            Map<String, Object> row = load(emailLogId);
+            Map<String, Object> payload = new LinkedHashMap<>();
+            payload.put("email_log_id", emailLogId.toString());
+            payload.put("snapshot_id", Rows.str(row, "snapshot_id"));
+            payload.put("source_entity_type", Rows.str(row, "source_entity_type"));
+            payload.put("source_record_id", Rows.str(row, "source_record_id"));
+            payload.put("status", Rows.str(row, "status"));
+            OffsetDateTime sentAt = Rows.time(row, "sent_at");
+            payload.put("sent_at", sentAt == null ? OffsetDateTime.now().toString() : sentAt.toString());
+            eventPublisher.publish(eventType, "EmailLog", emailLogId.toString(), payload,
+                    idempotencyPrefix + emailLogId);
+        } catch (RuntimeException e) {
+            LOG.warnf("Email delivery event publish skipped email_log_id=%s type=%s reason=%s",
+                    emailLogId, eventType, e.getClass().getSimpleName());
+        }
+    }
+
+    private Map<String, Object> findByIdempotencyKey(String idempotencyKey) {
+        if (idempotencyKey == null || idempotencyKey.isBlank()) {
+            return null;
+        }
+        var rows = query("doctpl.email.by_idem",
+                Map.of("idempotency_key", idempotencyKey)).rows();
+        return rows.isEmpty() ? null : rows.get(0);
     }
 
     private void updateStatus(UUID emailLogId, EmailDeliveryStatus status, String errorCode, String errorDetail) {
@@ -221,6 +266,7 @@ public class EmailService {
             Map<String, Object> params = new LinkedHashMap<>();
             params.put("email_log_id", emailLogId);
             params.put("event_type", eventType);
+            params.put("metadata", "{}");
             write("doctpl.ledger.insert", params);
         } catch (Exception ignored) {
             // The email log remains the source of truth.
