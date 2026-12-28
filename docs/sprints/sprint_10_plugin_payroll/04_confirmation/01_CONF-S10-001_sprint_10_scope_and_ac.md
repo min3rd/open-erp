@@ -3,7 +3,9 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | CONF-S10-001 / Xác nhận / Sprint 10 |
-| Trạng thái / phiên bản / cập nhật | **✅ APPROVED 1.0 / 2026-11-02** — chủ dự án duyệt scope & AC qua hội thoại tương tác (nội dung 0.2 giữ nguyên) |
+| Trạng thái / phiên bản / cập nhật | **v1.0 APPROVED (2026-11-02) + 1.1 (2026-11-15) + Delta 1.2 Pending Owner Confirmation (2026-12-28)** |
+| Phiên bản | 1.2 |
+| Ngày cập nhật | 2026-12-28 |
 | Owner / reviewer | BA Agent / Chủ dự án (người duyệt) |
 | Đầu vào | [RAW-S10-001](../01_raw_notes/01_RAW-S10-001_payroll_plugin_requirements.md) 0.1, [ANL-S10-001](../02_analysis/01_ANL-S10-001_payroll_plugin.md) 0.1, [BENCH-S10-001](../03_benchmarks/01_BENCH-S10-001_payroll_benchmarks.md) 0.1 |
 | Đọc trước / đọc tiếp | [BENCH-S10-001](../03_benchmarks/01_BENCH-S10-001_payroll_benchmarks.md) / [00_READING_GUIDE](../00_READING_GUIDE.md) — bước 05 SOL mở sau khi APPROVED |
@@ -138,3 +140,32 @@ M\* — không áp dụng. Backend test: JUnit 5 + RestAssured trên PostgreSQL/
 | 0.2 | 2026-11-02 | Ghi nhận 16/16 câu trả lời; soạn scope §2, luồng §3, AC §4 (27 AC), rủi ro §5; chờ duyệt |
 | 1.0 | 2026-11-02 | **APPROVED** — chủ dự án duyệt toàn bộ scope (16/16 câu + 27 AC) qua hội thoại tương tác |
 | 1.1 | 2026-11-15 | Giữ nguyên Scope APPROVED 1.0; cập nhật triển khai kỹ thuật `AC-S04`, `AC-P01`, `AC-I01` ủy quyền kết xuất PDF/DOCX/XLSX & gửi Email hàng loạt sang **`plugins/document-template` (Sprint 16 — ưu tiên trước)** theo chỉ đạo chủ dự án |
+| 1.2 | 2026-12-28 | Giữ nguyên 100% v1.0/1.1; nối thêm §7 Phụ Lục Delta 1.2 (`ADR-S22-001` Module #15, `Q17`–`Q20`, `AC-D01`–`AC-D04`, Pending Owner Confirmation) |
+
+## 7. Phụ Lục Delta 1.2 (Owner-Directed 2026-12-28 — Pending Owner Confirmation)
+
+> [!IMPORTANT]
+> Toàn bộ nội dung **v1.0 (`Q1`–`Q16`, 28 tiêu chí AC `AC-S01..04`, `AC-T01..04`, `AC-R01..07`, `AC-P01..02`, `AC-A01..04`, `AC-I01..07`)** và **v1.1 (2026-11-15)** ở trên được **giữ nguyên 100% lịch sử đã phê duyệt**. Mục §7 này chỉ ghi nhận phần thay đổi (delta) để đồng bộ kiến trúc Modular Monolith SME (`ADR-S22-001` 1.0) và bổ sung Gói Khởi tạo DN nhỏ — **chờ Chủ dự án xác nhận cùng Điểm Review 1 (`ANL-S10-001` v1.0) và Điểm Review 2 (`DES-UI-S10-001` v0.1)**.
+
+### 7.1. Delta Kiến Trúc Nền Tảng (`ADR-S22-001` 1.0 — Áp dụng từ `2026-12-17`)
+- Chuyển đổi `payroll` sang **Module #15 in-process** (`ModuleKey.PAYROLL`, `@PersistenceUnit("pu-payroll")`) trong Modular Monolith SME: một schema `public` thống nhất, **34 bảng `pay_*`**, `tenant_id UUID NOT NULL` + RLS `ENABLE/FORCE` fail-closed dưới `openerp_app`, Flyway `V12.22.0__payroll_module_schema.sql` & `V12.23.0__payroll_module_seed.sql`.
+- Giao tiếp liên module chỉ in-process qua interface CDI trong package `api/` (DTO `record`) và outbox `module_outbox_events` (idempotent qua `pay_inbox_events`). Cấm REST nội bộ, gRPC và Kafka data plane.
+- API trực tiếp `/api/v1/payroll/**`, UI tĩnh same-origin `/modules/payroll/main.js`. Ghi nhận `attendance` (Sprint 09) đã có mặt trong monolith; khi triển khai Sprint 10 bổ sung contract `AttendanceTimesheetQueryApi` và outbox `attendance.timesheet.locked` (`PROPOSED`).
+
+### 7.2. Bảng Câu Hỏi Chốt Bổ Sung (`Q17`–`Q20`)
+
+| Mã | Chủ đề cần xác nhận | Đề xuất của BA | Phản hồi Chủ dự án |
+| :--- | :--- | :--- | :--- |
+| **`Q17`** | **Biểu mẫu mặc định (`form`) & Mẫu in/Email mặc định (`document-template`)** | Tự động seed **5 biểu mẫu nhập liệu mặc định** (khóa `system_locked` trường lõi lương + trường mở rộng SME) và **5 mẫu in/email mặc định** (`Payslip PDF`, `Quyết định lương`, `Bảng lương Excel payroll-ready`, `Bảng tổng hợp BHXH`, `Báo cáo phân tích lương`) ngay khi bật module; không ghi đè bản doanh nghiệp đã chỉnh. | **Pending Owner Confirmation** |
+| **`Q18`** | **Danh mục mặc định, 15 thành phần / 10+ phụ cấp, Thuế/BH 2026 & Chính sách SME** | Tự động seed **6 nhóm danh mục**, **15 thành phần lương** (gồm 10+ phụ cấp chuẩn), bộ **Thuế TNCN 7 bậc & Bảo hiểm 2026** (tenant tự chỉnh theo luật) và `pay_tenant_policies` mặc định SME (`max_advance_pct = 50%`, `carryover_negative_net = true`, `round_mode = VND_INTEGER`). | **Pending Owner Confirmation** |
+| **`Q19`** | **6 Quy trình duyệt cơ bản mặc định (`workflow`) cho DN nhỏ & `SoD` đội siêu nhỏ** | Tự động seed **6 quy trình `payroll.*`** trạng thái `PUBLISHED v1` cho DN nhỏ. Bổ sung cờ `sod_relaxed_small_team` (mặc định **tắt** — bắt buộc `Maker != Checker`; chỉ Admin đội siêu nhỏ `<2` người duyệt mới được bật kèm lý do `>= 20` ký tự và ghi diff Tầng 2 mức `CRITICAL`). | **Pending Owner Confirmation** |
+| **`Q20`** | **Tách biệt 2 lớp dữ liệu khởi tạo (`Production Seed` vs `SME Demo/QA Test Seed`)** | **Lớp A (`Production Default Seed`)**: chạy tự động khi bật module, idempotent, **0 giao dịch giả**. **Lớp B (`SME Demo/QA Test Dataset` — Công ty TNHH TM & SX Minh An)**: chỉ nạp opt-in khi Admin/QA bấm nút, gắn `is_demo_data = true` / mã `DEMO-*`, reset chỉ xóa bản ghi `DEMO` giữ nguyên 100% dữ liệu thật. | **Pending Owner Confirmation** |
+
+### 7.3. Bộ 4 Tiêu Chí Nghiệm Thu Bổ Sung (`AC-D01`–`AC-D04`)
+
+| Mã AC | Nhóm | Tiêu chí kiểm chứng bắt buộc đạt (`Pass Criteria`) |
+| :--- | :--- | :--- |
+| **`AC-D01`** | Biểu mẫu & Mẫu in mặc định | Khi bật module `payroll` cho tenant mới, có sẵn **5 biểu mẫu `form`** và **5 mẫu in/email `document-template`**; chạy lặp bootstrap không trùng và không ghi đè bản doanh nghiệp đã sửa. |
+| **`AC-D02`** | Danh mục, Thuế/BH 2026 & Chính sách SME | Khi bật module cho tenant mới, **6 nhóm danh mục**, **15 thành phần lương/10+ phụ cấp**, bộ **Thuế/BH 2026** và `pay_tenant_policies` sẵn sàng dùng ngay tại dropdown, đủ `vi`/`en`, kiểm tra được qua **SME Readiness Checklist**. |
+| **`AC-D03`** | Quy trình duyệt SME & `SoD` đội nhỏ | Khi bật module cho tenant mới, **6 quy trình `payroll.*`** trạng thái `PUBLISHED v1` chạy ngay theo ngưỡng SME; kiểm chứng `SoD` chặt mặc định và chế độ `sod_relaxed_small_team` bắt buộc lý do + ghi diff Tầng 2. |
+| **`AC-D04`** | Dữ liệu mẫu Công ty Minh An & Reset sạch | Nạp **Lớp B (`Công ty Minh An`)** tạo đầy đủ cấu trúc lương, `PayBand`, quyết định lương, 1 kỳ lương `DEMO-*` (cả `Gross->Net` & `Net->Gross`), tạm ứng và phiếu lương; tạo thêm 1 dữ liệu thật rồi bấm **"Xóa sạch dữ liệu mẫu"** -> xóa 100% `is_demo_data = true`, **giữ nguyên 100% dữ liệu thật**. |
