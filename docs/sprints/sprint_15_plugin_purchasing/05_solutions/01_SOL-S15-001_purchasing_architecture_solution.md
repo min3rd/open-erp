@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | `SOL-S15-001` / Giải pháp tổng thể / Sprint 15 (`sprint_15_plugin_purchasing`) |
-| Trạng thái / phiên bản / cập nhật | Draft / Self-reviewed — Pending Owner Review / `0.1` / `2026-12-28` |
+| Trạng thái / phiên bản / cập nhật | Draft / Self-reviewed — Pending Owner Review / `0.2` / `2026-12-28` |
 | Owner / reviewer | `sdlc-architect` (PM thực hiện tuần tự theo vai trò) / Self-reviewed; Pending Owner & Independent Review |
 | Đầu vào | [CONF-S15-001](../04_confirmation/01_CONF-S15-001_sprint_15_scope_and_ac.md) (v1.0 — APPROVED 2026-11-15), [ANL-S15-001](../02_analysis/01_ANL-S15-001_purchasing_supply_workflows.md) (v1.0 — Điểm Review 1), [ADR-S22-001](../../sprint_22_modular_monolith/05_solutions/02_ADR-S22-001_supersede_plugin_microservice_to_modular_monolith.md) (v1.0), [ADR-S14-001](../../sprint_14_plugin_crm/05_solutions/02_ADR-S14-001_crm_module_11_modular_monolith.md) (v1.1) |
 | Đọc trước / đọc tiếp | Đọc trước: [ANL-S15-001](../02_analysis/01_ANL-S15-001_purchasing_supply_workflows.md) / Đọc tiếp: [DES-ARCH-S15-001](../06_designs/architecture/01_DES-ARCH-S15-001_purchasing_module_architecture.md), [DES-DB-S15-001](../06_designs/db/01_DES-DB-S15-001_purchasing_database_design.md), [DES-API-S15-001](../06_designs/api/01_DES-API-S15-001_purchasing_api_design.md), [DES-UI-S15-001](../06_designs/ui/01_DES-UI-S15-001_purchasing_ui_ux.md) (Điểm Review 2) |
@@ -53,6 +53,19 @@ Kiểm chứng trực tiếp tại codebase `develop` (`71fb4c78`):
 | `DEC-S15-06` | `Hybrid Form Schema` (`plugins/form`) | Giữ cột cứng cho mọi trường lõi (`system_locked = true`), lưu trường động tại `custom_fields_data JSONB` + `form_id` + `form_version` | Mở lại chứng từ cũ luôn render đúng cấu trúc cũ (`AC-22`), vẫn lọc/index chuẩn trên cột lõi |
 | `DEC-S15-07` | Phân bổ `Landed Cost` | Chia tỷ trọng bằng `BigDecimal`, dồn phần dư làm tròn vào dòng có giá trị lớn nhất/cuối cùng để tổng phân bổ = 100% chi phí; ủy quyền `inventory` tách phần còn tồn vs giá vốn hàng đã xuất (`EC-05`) | Đảm bảo không lệch xu và giữ đúng ranh giới giá vốn với Kho |
 | `DEC-S15-08` | Đóng gói UI & Static Cache | Same-origin `/modules/purchasing/main.js`, `/modules/purchasing/styles.css?v=<build-token>`, `no-cache` cho `/modules/**` và `index.html`, `immutable` cho asset root có hash | Ngăn lỗi stale cache của Sprint 13 (`BUG-789`), đảm bảo `served == local` |
+| `DEC-S15-09` | **Kiến trúc Seed 2 Lớp (SME Starter Pack)** | Tách rạch ròi **Lớp A (`Production Default Seed`)** — idempotent, tự chạy khi bật module (7 biểu mẫu `form`, 6 mẫu in `document-template`, 7 nhóm `catalog`, 9 quy trình `workflow`, `pur_tenant_policies` SME, **0 giao dịch giả**) theo đúng pattern `WorkflowCrmDefinitionSeeder` của Sprint 14; và **Lớp B (`SME Demo/QA Test Dataset`)** — `PurchasingDemoDataSeeder` (Công ty Minh An), **không chạy trong Flyway production**, chỉ nạp opt-in, gắn `is_demo_data = true` / mã `DEMO-`, reset chỉ xóa bản ghi `DEMO` (`BR-P20`) | Doanh nghiệp nhỏ dùng ngay không phải cấu hình tay; môi trường thật không bao giờ bị lẫn dữ liệu giả |
+| `DEC-S15-10` | Phân bổ ngân sách đa phòng ban khi gộp `PR` | Lưu bảng ánh xạ `pur_po_pr_allocations` nối từng dòng `PO` về các dòng `PR` phòng ban nguồn kèm tỷ trọng tiền/SL | Đảm bảo `Committed` và `Actual` trừ đúng từng phòng ban (`BR-P22`, `EC-11`) |
+
+### 3.2. Danh Mục 6 Seeder / Bootstrap Chuẩn Hóa (`Lớp A` vs `Lớp B`)
+
+| Seeder Component | Lớp | Trigger | Dữ liệu khởi tạo (đối chiếu `ANL-S15-001` v1.1 Phụ lục A–D) | Idempotent |
+| :--- | :---: | :--- | :--- | :---: |
+| `CatalogPurchasingSeeder` | Lớp A | Bật module / `bootstrap-defaults` | 7 nhóm danh mục (`PUR_SUPPLIER_GROUP`, `PUR_EXPENSE_CATEGORY`, `PUR_PAYMENT_TERM`, `PUR_RETURN_REASON`, `PUR_AWARD_JUSTIFICATION`, `PUR_KYC_DOC_TYPE`, `PUR_TAX_UOM_DEFAULTS`) | `ON CONFLICT DO NOTHING` |
+| `PurchasingPolicySeeder` | Lớp A | Bật module / `bootstrap-defaults` | `pur_tenant_policies` mặc định SME (`rfq=20tr`, `tolerance=2%/500k`, `WARN_ESCALATE`, `40/40/20`) | `ON CONFLICT DO NOTHING` |
+| `FormPurchasingDefinitionSeeder` | Lớp A | Bật module / `bootstrap-defaults` | 7 biểu mẫu `form` (`PUR_SUPPLIER_KYC`, `PUR_PR_FORM`, `PUR_RFQ_FORM`, `PUR_PO_FORM`, `PUR_SES_FORM`, `PUR_VENDOR_BILL_FORM`, `PUR_RETURN_FORM`) | Không ghi đè bản đã sửa |
+| `DocumentTemplatePurchasingSeeder` | Lớp A | Bật module / `bootstrap-defaults` | 6 mẫu in/email `document-template` (`PUR_TPL_PR`, `PUR_TPL_RFQ`, `PUR_TPL_PO`, `PUR_TPL_BLANKET`, `PUR_TPL_SES`, `PUR_TPL_DEBIT_NOTE`) | Không ghi đè bản đã sửa |
+| `WorkflowPurchasingDefinitionSeeder` | Lớp A | Bật module / `bootstrap-defaults` | 9 quy trình `purchasing.*` (`PUBLISHED v1`, theo đúng pattern `WorkflowCrmDefinitionSeeder`) | Không ghi đè bản đã sửa |
+| `PurchasingDemoDataSeeder` | **Lớp B** | **Chỉ khi Admin/QA bấm nút `Nạp dữ liệu mẫu`** | Công ty Minh An (5 NCC, 3 ngân sách, chuỗi `DEMO-*` phủ `FL01`–`FL14`); mọi bản ghi gắn `is_demo_data = true` | Bỏ qua nếu đã nạp; Reset chỉ xóa `is_demo_data = true` |
 
 ---
 
@@ -84,3 +97,4 @@ Kiểm chứng trực tiếp tại codebase `develop` (`71fb4c78`):
 | Phiên bản | Ngày | Thay đổi | Người thực hiện / Trạng thái |
 | :--- | :--- | :--- | :--- |
 | 0.1 | 2026-12-28 | Khởi tạo giải pháp kiến trúc tổng thể Module #12 in-process theo `ADR-S22-001` 1.0 | `sdlc-architect` (PM tuần tự) / Draft — Self-reviewed |
+| 0.2 | 2026-12-28 | Bổ sung `DEC-S15-09/10` và §3.2 kiến trúc Seed 2 Lớp (6 seeders Lớp A/B cho SME Starter & Test Pack) đồng bộ `ANL-S15-001` v1.1 | `sdlc-architect` (PM tuần tự) / Draft — Self-reviewed |
