@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | `TASK-814` / Task sửa defect QA (Bước 07) / Sprint 14 — `sprint_14_plugin_crm` |
-| Severity / trạng thái | **High** / **QA verified — `TR-S14-001` 1.2 Pass (PM Gate DoD PASS 2026-12-23; closure Pending)** (Fix vòng 1 đã bàn giao + **PM verified 2026-12-22**; 10 bug `BUG-810..814`, `BUG-816..820` Verified qua QA retest 1.1/1.2; `BUG-815` Open-Deferred theo PM decision) |
+| Severity / trạng thái | **High** / **QA verified — `TR-S14-001` 1.2–1.6; closure Pending** (Fix vòng 1 đã bàn giao + **PM verified 2026-12-22**; 10 bug `BUG-810..814`, `BUG-816..820` Verified qua QA retest 1.1/1.2; `BUG-815` Open-Deferred theo PM decision; PM reconciled 2026-12-28) |
 | Owner/agent / reviewer | `sdlc-developer` / `sdlc-developer` / `sdlc-qa` retest cùng `TR-S14-001`; PM verify; independent reviewer **Pending** |
 | Ngày / input version | 2026-12-22 / `TR-S14-001` 1.0 (verdict Fail); `BUG-810..820` 1.0; `TASK-808..812` §4C; `CONF-S14-001` 3.0; `DES-API/UI-S14-001` 1.1; `REV-S14-002` 1.0; `00_HANDOFF-S14-DEV.md` 1.0; baseline `docs/sprint-14-crm-monolith-rework` HEAD `9bf01cbb` + working tree Phase 1/2A/2B/2C + QA (109 dòng, chưa commit/push) |
 | depends_on / blocks | depends_on: `TASK-808`/`TASK-809`/`TASK-810`/`TASK-811`/`TASK-812` (In Review, PM verified) + `TASK-813` (QA Fail, `TR-S14-001` 1.0) · blocks: QA retest `TASK-813` (cập nhật **cùng** `TR-S14-001`, tăng version) → PM Gate DoD · parent: [`FEAT-88`](./FEAT-88_crm_module_11_inprocess.md) |
