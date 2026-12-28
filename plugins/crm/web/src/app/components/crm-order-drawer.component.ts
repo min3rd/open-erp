@@ -49,7 +49,6 @@ import {
   CrmSalesOrderLine,
 } from '../core/crm.model';
 import { CrmPermissionService } from '../core/crm-permission.service';
-import { CrmRuntimeService } from '../core/crm-runtime.service';
 import {
   crmBadgeVariant,
   crmEnumLabel,
@@ -145,7 +144,6 @@ export class CrmOrderDrawerComponent implements OnInit {
   private i18n = inject(I18nService);
   private errors = inject(CrmErrorMapper);
   private permissions = inject(CrmPermissionService);
-  private runtime = inject(CrmRuntimeService);
 
   orderId = input<string>('');
   tab = input<string>('lines');
@@ -799,14 +797,11 @@ export class CrmOrderDrawerComponent implements OnInit {
    * Credit override approval (BUG-828 / Finding A): acts on the assigned
    * workflow task through the workflow API, then polls the order until the
    * outbox callback applies the final status (CONFIRMED / DRAFT or backorder).
+   * The workflow actor comes from the authenticated session; the payload never
+   * sends {@code actor_user_id} (DES-API-S08-001 0.3 §4.1.3).
    */
   private approvalAction(action: 'APPROVE' | 'REJECT', messageKey: string): void {
     if (this.busy() || !this.canApproveNow() || !this.approvalTaskId()) {
-      return;
-    }
-    const actorId = this.runtime.userId().trim();
-    if (!actorId) {
-      this.errorText.set(this.i18n.t('crm.order.drawer.error.approval_unavailable'));
       return;
     }
     if (action === 'REJECT' && !this.approvalComment().trim()) {
@@ -819,7 +814,6 @@ export class CrmOrderDrawerComponent implements OnInit {
     this.fieldErrors.set({});
     this.api
       .workflowTaskAction(this.approvalTaskId(), {
-        actor_user_id: actorId,
         action,
         comment: nullIfEmpty(this.approvalComment()),
       })

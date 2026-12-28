@@ -21,7 +21,8 @@ import java.util.stream.Stream;
  * definitions/callback mapping. Dedicated database
  * {@code openerp_test_s14_807_workflow} recreated from existing baseline
  * migrations (<= V12.13.0, excluding parallel TASK-805 CRM migrations) and
- * dedicated Redis DB index /11.
+ * dedicated Redis DB index /11. The defaults can be overridden for an isolated
+ * run via {@code -Dworkflow.test.db} / {@code -Dworkflow.test.redis.index}.
  */
 public class WorkflowTestEnv implements QuarkusTestResourceLifecycleManager {
 
@@ -30,6 +31,8 @@ public class WorkflowTestEnv implements QuarkusTestResourceLifecycleManager {
 
     @Override
     public Map<String, String> start() {
+        String dbName = System.getProperty("workflow.test.db", TEST_DB);
+        String redisIndex = System.getProperty("workflow.test.redis.index", TEST_REDIS_DB_INDEX);
         Map<String, String> fileEnv = readDotEnv();
         String pgHost = envOrDefault("OPENERP_TEST_PG_HOST", fileEnv, "localhost");
         String pgPort = envOrDefault("OPENERP_TEST_PG_PORT", fileEnv, "5432");
@@ -41,11 +44,11 @@ public class WorkflowTestEnv implements QuarkusTestResourceLifecycleManager {
         String redisPassword = firstNonBlank(System.getenv("OPENERP_TEST_REDIS_PASSWORD"),
                 fileEnv.get("OPENERP_REDIS_PASSWORD"), "openerp_redis_password");
         try {
-            recreateAndMigrate(pgHost, pgPort, pgUser, pgPassword);
+            recreateAndMigrate(pgHost, pgPort, pgUser, pgPassword, dbName);
         } catch (Exception e) {
-            throw new IllegalStateException("Cannot prepare dedicated test database " + TEST_DB, e);
+            throw new IllegalStateException("Cannot prepare dedicated test database " + dbName, e);
         }
-        String jdbcUrl = "jdbc:postgresql://" + pgHost + ":" + pgPort + "/" + TEST_DB;
+        String jdbcUrl = "jdbc:postgresql://" + pgHost + ":" + pgPort + "/" + dbName;
 
         Map<String, String> overrides = new LinkedHashMap<>();
         overrides.put("quarkus.datasource.db-kind", "postgresql");
@@ -73,7 +76,7 @@ public class WorkflowTestEnv implements QuarkusTestResourceLifecycleManager {
                 "org.hibernate.dialect.PostgreSQLDialect");
         overrides.put("quarkus.hibernate-orm.\"pu-workflow\".database.version", "16");
         overrides.put("quarkus.redis.hosts", "redis://:" + redisPassword + "@" + redisHost + ":"
-                + redisPort + "/" + TEST_REDIS_DB_INDEX);
+                + redisPort + "/" + redisIndex);
         overrides.put("quarkus.redis.devservices.enabled", "false");
         overrides.put("quarkus.http.test-port", "0");
         overrides.put("quarkus.log.level", "WARN");
@@ -85,13 +88,13 @@ public class WorkflowTestEnv implements QuarkusTestResourceLifecycleManager {
         // no local resources
     }
 
-    static void recreateAndMigrate(String host, String port, String user, String password)
-            throws Exception {
+    static void recreateAndMigrate(String host, String port, String user, String password,
+                                   String dbName) throws Exception {
         String adminUrl = "jdbc:postgresql://" + host + ":" + port + "/postgres";
         try (Connection connection = DriverManager.getConnection(adminUrl, user, password);
              Statement statement = connection.createStatement()) {
-            statement.execute("DROP DATABASE IF EXISTS \"" + TEST_DB + "\" WITH (FORCE)");
-            statement.execute("CREATE DATABASE \"" + TEST_DB + "\" OWNER \"" + user + "\"");
+            statement.execute("DROP DATABASE IF EXISTS \"" + dbName + "\" WITH (FORCE)");
+            statement.execute("CREATE DATABASE \"" + dbName + "\" OWNER \"" + user + "\"");
         }
         Path migrations = repoRoot().resolve("src/backend/src/main/resources/db/migration");
         if (!Files.isDirectory(migrations)) {
@@ -104,7 +107,7 @@ public class WorkflowTestEnv implements QuarkusTestResourceLifecycleManager {
                     .forEach(files::add);
         }
         files.sort(Comparator.comparing(path -> versionOf(path), WorkflowTestEnv::compareVersion));
-        String url = "jdbc:postgresql://" + host + ":" + port + "/" + TEST_DB;
+        String url = "jdbc:postgresql://" + host + ":" + port + "/" + dbName;
         try (Connection connection = DriverManager.getConnection(url, user, password);
              Statement statement = connection.createStatement()) {
             connection.setAutoCommit(true);

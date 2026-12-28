@@ -5,12 +5,16 @@ import com.vn9melody.openerp.plugins.workflow.repository.WorkflowRepository;
 import com.vn9melody.openerp.plugins.workflow.repository.TypedPage;
 
 import com.vn9melody.openerp.plugin.sdk.api.ApiException;
+import com.vn9melody.openerp.plugin.sdk.api.ApiFieldError;
 import com.vn9melody.openerp.plugin.sdk.api.ApiResponse;
+import com.vn9melody.openerp.plugin.sdk.api.EnumParser;
+import com.vn9melody.openerp.plugin.sdk.api.ErrorCode;
 import com.vn9melody.openerp.plugin.sdk.api.ListData;
-import com.vn9melody.openerp.plugins.workflow.repository.TypedPage;
+import com.vn9melody.openerp.plugin.sdk.api.ResponseKey;
 import com.vn9melody.openerp.plugin.sdk.runtime.RequirePermission;
 import com.vn9melody.openerp.plugin.sdk.runtime.TenantContext;
 import com.vn9melody.openerp.plugins.workflow.api.WorkflowErrorCode;
+import com.vn9melody.openerp.plugins.workflow.api.WorkflowInboxScope;
 import com.vn9melody.openerp.plugins.workflow.dto.WorkflowDefinitionDto;
 import com.vn9melody.openerp.plugins.workflow.model.WorkflowInstance;
 import com.vn9melody.openerp.plugins.workflow.model.WorkflowTask;
@@ -26,6 +30,7 @@ import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.MediaType;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -121,11 +126,19 @@ public class WorkflowResource {
                 Map.of("instance", rows.get(0), "tasks", tasks, "events", events));
     }
 
+    /**
+     * Task action request (DES-API-S08-001 0.3 §4.1.1).
+     * {@code actor_user_id} is a deprecated/optional backward-compatibility field:
+     * the actor is always {@link TenantContext#userId()}; a value that differs from
+     * the authenticated caller is rejected with 403 {@code WORKFLOW_ACTOR_MISMATCH}.
+     */
     public record TaskActionRequest(
             @com.fasterxml.jackson.annotation.JsonProperty("actor_user_id") UUID actorUserId,
             String action, String comment,
             @com.fasterxml.jackson.annotation.JsonProperty("target_step_node_id") String targetStepNodeId,
             @com.fasterxml.jackson.annotation.JsonProperty("target_user_id") UUID targetUserId) {}
+
+    private static final int INBOX_PAGE_SIZE = 100;
 
     @GET
     @Path("/tasks/inbox")
@@ -134,19 +147,30 @@ public class WorkflowResource {
             @QueryParam("scope") String scope) {
         UUID userId = context.userId();
         if (userId == null) {
-            throw new ApiException(401, "UNAUTHORIZED", "Authenticated user is required");
+            throw new ApiException(401, ErrorCode.UNAUTHORIZED, "Authenticated user is required");
         }
-        List<WorkflowTask> tasks = query(WorkflowOperation.TASK_INBOX,
-                Map.of("statuses", List.of("PENDING", "IN_PROGRESS"))).rows().stream()
-                .map(WorkflowTask::from)
-                .toList();
-        boolean mineOnly = scope == null || "MINE".equalsIgnoreCase(scope);
-        List<WorkflowTask> filtered = mineOnly
-                ? tasks.stream()
-                        .filter(task -> task.assignees().contains(userId.toString())
-                                || task.candidates().contains(userId.toString()))
-                        .toList()
-                : tasks;
+        WorkflowInboxScope inboxScope = parseInboxScope(scope);
+        if (inboxScope == WorkflowInboxScope.ALL && !canViewAllInbox()) {
+            Map<String, Object> params = Map.of(
+                    ResponseKey.SCOPE.getKey(), inboxScope.name(),
+                    ResponseKey.REQUIRED_PERMISSION.getKey(), "workflow:instance:read");
+            throw new ApiException(403, WorkflowErrorCode.WORKFLOW_SCOPE_FORBIDDEN,
+                    "Scope ALL requires workflow:instance:read.", params,
+                    List.of(new ApiFieldError("scope", WorkflowErrorCode.WORKFLOW_SCOPE_FORBIDDEN,
+                            params)));
+        }
+        List<WorkflowTask> tasks = inboxTasks();
+        String caller = userId.toString();
+        List<WorkflowTask> filtered = switch (inboxScope) {
+            case MINE -> tasks.stream()
+                    .filter(task -> task.assignees().contains(caller)
+                            || task.candidates().contains(caller))
+                    .toList();
+            case CANDIDATE -> tasks.stream()
+                    .filter(task -> task.candidates().contains(caller))
+                    .toList();
+            case ALL -> tasks;
+        };
         return ApiResponse.successList("WORKFLOW_INBOX_SUCCESS",
                 "Task inbox retrieved.", filtered);
     }
@@ -155,12 +179,81 @@ public class WorkflowResource {
     @Path("/tasks/{id}/actions")
     @RequirePermission("workflow:task:action")
     public ApiResponse<WorkflowTask> act(@PathParam("id") UUID id, TaskActionRequest request) {
-        if (request == null || request.actorUserId() == null) {
-            throw new ApiException(400, "TASK_ACTOR_REQUIRED", "actor_user_id is required");
+        UUID actor = context.userId();
+        if (actor == null) {
+            throw new ApiException(401, ErrorCode.UNAUTHORIZED, "Authenticated user is required");
         }
-        WorkflowTask task = engineService.act(id, request.actorUserId(), request.action(),
+        if (request == null) {
+            throw actionInvalid();
+        }
+        if (request.actorUserId() != null && !request.actorUserId().equals(actor)) {
+            throw new ApiException(403, WorkflowErrorCode.WORKFLOW_ACTOR_MISMATCH,
+                    "Actor does not match the authenticated user.", Map.of(),
+                    List.of(new ApiFieldError("actor_user_id",
+                            WorkflowErrorCode.WORKFLOW_ACTOR_MISMATCH, Map.of())));
+        }
+        WorkflowTask task = engineService.act(id, actor, request.action(),
                 request.comment(), request.targetStepNodeId(), request.targetUserId());
         return ApiResponse.success("WORKFLOW_TASK_ACTION_SUCCESS", "Action applied.", task);
+    }
+
+    private static WorkflowInboxScope parseInboxScope(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return WorkflowInboxScope.MINE;
+        }
+        WorkflowInboxScope parsed = EnumParser.parse(WorkflowInboxScope.class, raw, null);
+        if (parsed == null) {
+            Map<String, Object> params = Map.of(ResponseKey.SCOPE.getKey(), raw);
+            throw new ApiException(400, WorkflowErrorCode.WORKFLOW_SCOPE_INVALID,
+                    "Invalid inbox scope.", params,
+                    List.of(new ApiFieldError("scope", WorkflowErrorCode.WORKFLOW_SCOPE_INVALID,
+                            params)));
+        }
+        return parsed;
+    }
+
+    /**
+     * {@code scope=ALL} requires {@code workflow:instance:read}, a wildcard
+     * permission ({@code workflow:*} / {@code *}) or a platform context.
+     */
+    private boolean canViewAllInbox() {
+        if (context.platform()) {
+            return true;
+        }
+        var permissions = context.permissions();
+        return permissions.contains("workflow:instance:read")
+                || permissions.contains("workflow:*")
+                || permissions.contains("*");
+    }
+
+    /**
+     * Reads every page of PENDING/IN_PROGRESS tenant tasks ({@code pageThrough})
+     * so inbox filtering never truncates at a single page.
+     */
+    private List<WorkflowTask> inboxTasks() {
+        List<WorkflowTask> tasks = new ArrayList<>();
+        int page = 0;
+        while (true) {
+            TypedPage<Map<String, Object>> result = query(WorkflowOperation.TASK_INBOX,
+                    Map.of("statuses", List.of("PENDING", "IN_PROGRESS"),
+                            "page", page, "size", INBOX_PAGE_SIZE));
+            for (Map<String, Object> row : result.rows()) {
+                tasks.add(WorkflowTask.from(row));
+            }
+            page++;
+            if (result.rows().size() < INBOX_PAGE_SIZE
+                    || tasks.size() >= result.totalRows()) {
+                break;
+            }
+        }
+        return tasks;
+    }
+
+    private ApiException actionInvalid() {
+        return new ApiException(400, WorkflowErrorCode.TASK_ACTION_INVALID,
+                "action is required", Map.of(),
+                List.of(new ApiFieldError("action", WorkflowErrorCode.TASK_ACTION_INVALID,
+                        Map.of())));
     }
 
     public record SaveTriggerRequest(

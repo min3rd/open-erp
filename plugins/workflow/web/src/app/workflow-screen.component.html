@@ -139,15 +139,17 @@
               >
                 {{ 'PLUGIN_WORKFLOW_SCOPE_MINE' | translate }}
               </app-sharp-button>
-              <app-sharp-button
-                [buttonId]="'workflow-screen-btn-4'"
-                size="sm"
-                [variant]="inboxScope() === 'ALL' ? 'primary' : 'outline'"
-                [shape]="'sharp'"
-                (clicked)="setScope('ALL')"
-              >
-                {{ 'PLUGIN_WORKFLOW_SCOPE_ALL' | translate }}
-              </app-sharp-button>
+              @if (canViewAllInbox()) {
+                <app-sharp-button
+                  [buttonId]="'workflow-screen-btn-4'"
+                  size="sm"
+                  [variant]="inboxScope() === 'ALL' ? 'primary' : 'outline'"
+                  [shape]="'sharp'"
+                  (clicked)="setScope('ALL')"
+                >
+                  {{ 'PLUGIN_WORKFLOW_SCOPE_ALL' | translate }}
+                </app-sharp-button>
+              }
             </div>
             <span class="self-center font-mono text-[10px] uppercase tracking-wider text-muted">
               {{ filteredTasks().length }} / {{ tasks().length }}

@@ -5,7 +5,8 @@ import com.vn9melody.openerp.plugins.workflow.repository.WorkflowRepository;
 import com.vn9melody.openerp.plugins.workflow.repository.TypedPage;
 
 import com.vn9melody.openerp.plugin.sdk.api.ApiException;
-import com.vn9melody.openerp.plugins.workflow.repository.TypedPage;
+import com.vn9melody.openerp.plugin.sdk.api.ApiFieldError;
+import com.vn9melody.openerp.plugin.sdk.api.ErrorCode;
 import com.vn9melody.openerp.plugin.sdk.event.ModuleEventPublisher;
 import com.vn9melody.openerp.plugin.sdk.runtime.TenantContext;
 import com.vn9melody.openerp.plugins.workflow.api.WorkflowErrorCode;
@@ -143,18 +144,21 @@ public class WorkflowEngineService {
 
     public WorkflowTask act(UUID taskId, UUID actor, String action, String comment,
             String targetNodeId, UUID targetUser) {
+        if (actor == null) {
+            throw new ApiException(401, ErrorCode.UNAUTHORIZED, "Authenticated user is required");
+        }
         WorkflowTask task = loadTask(taskId);
         WorkflowInstance instance = loadInstance(task.instanceId());
         WorkflowDefinition definition = loadDefinition(instance.definitionId());
-        Map<String, Object> node = WorkflowGraph.nodesById(definition.document())
-                .get(task.nodeId());
+        Map<String, Map<String, Object>> nodesById = WorkflowGraph.nodesById(definition.document());
 
         if (!"PENDING".equals(task.status()) && !"IN_PROGRESS".equals(task.status())) {
             throw new ApiException(409, WorkflowErrorCode.WORKFLOW_TASK_NOT_CURRENT,
                     "Task is not actionable in status " + task.status());
         }
-        boolean allowed = task.assignees().contains(actor.toString())
-                || task.candidates().contains(actor.toString());
+        String actorId = actor.toString();
+        boolean allowed = task.assignees().contains(actorId)
+                || task.candidates().contains(actorId);
         if (!allowed) {
             throw new ApiException(403, WorkflowErrorCode.WORKFLOW_TASK_NOT_ASSIGNEE,
                     "Actor is not an assignee or candidate of this task");
@@ -179,8 +183,8 @@ public class WorkflowEngineService {
             }
             case "REJECT" -> {
                 if (comment == null || comment.isBlank()) {
-                    throw new ApiException(400, WorkflowErrorCode.WORKFLOW_REJECT_REASON_REQUIRED,
-                            "A rejection reason is required");
+                    throw fieldError(400, WorkflowErrorCode.WORKFLOW_REJECT_REASON_REQUIRED,
+                            "A rejection reason is required", "comment");
                 }
                 completeTask(task, actor);
                 logEvent(instance.id(), task.id(), "TASK_ACTION", actor,
@@ -189,12 +193,16 @@ public class WorkflowEngineService {
             }
             case "RETURN" -> {
                 if (targetNodeId == null || targetNodeId.isBlank()) {
-                    throw new ApiException(400, WorkflowErrorCode.WORKFLOW_RETURN_STEP_INVALID,
-                            "target_step_node_id is required");
+                    throw fieldError(400, WorkflowErrorCode.WORKFLOW_RETURN_STEP_INVALID,
+                            "target_step_node_id is required", "target_step_node_id");
                 }
-                if (!WorkflowGraph.nodesById(definition.document()).containsKey(targetNodeId)) {
-                    throw new ApiException(400, WorkflowErrorCode.WORKFLOW_RETURN_STEP_INVALID,
-                            "Unknown target step: " + targetNodeId);
+                Map<String, Object> targetNode = nodesById.get(targetNodeId);
+                if (targetNode == null
+                        || targetNodeId.equals(task.nodeId())
+                        || !WorkflowNodeTypes.requiresHuman(
+                                String.valueOf(targetNode.get("type")))) {
+                    throw fieldError(400, WorkflowErrorCode.WORKFLOW_RETURN_STEP_INVALID,
+                            "Invalid target step: " + targetNodeId, "target_step_node_id");
                 }
                 completeTask(task, actor);
                 logEvent(instance.id(), task.id(), "RETURNED", actor,
@@ -202,27 +210,40 @@ public class WorkflowEngineService {
                 activate(instance, definition, List.of(targetNodeId));
             }
             case "REASSIGN" -> {
+                if (!task.assignees().contains(actorId)) {
+                    throw new ApiException(403, WorkflowErrorCode.WORKFLOW_TASK_NOT_ASSIGNEE,
+                            "Only a current assignee can reassign this task");
+                }
                 if (targetUser == null) {
-                    throw new ApiException(400, "REASSIGN_TARGET_REQUIRED",
-                            "target_user_id is required");
+                    throw fieldError(400, WorkflowErrorCode.REASSIGN_TARGET_REQUIRED,
+                            "target_user_id is required", "target_user_id");
                 }
                 write(WorkflowOperation.TASK_UPDATE, Map.of(
                         "id", task.id(),
                         "status", "IN_PROGRESS",
                         "assignees", writeJson(List.of(targetUser.toString()))));
                 logEvent(instance.id(), task.id(), "REASSIGNED", actor,
-                        Map.of("from", actor.toString(), "to", targetUser.toString(),
+                        Map.of("from", actorId, "to", targetUser.toString(),
                                 "comment", comment == null ? "" : comment));
             }
             case "CLAIM" -> {
+                if (!task.candidates().contains(actorId)) {
+                    throw new ApiException(403, WorkflowErrorCode.WORKFLOW_TASK_NOT_ASSIGNEE,
+                            "Only a candidate can claim this task");
+                }
                 write(WorkflowOperation.TASK_UPDATE, Map.of("id", task.id(),
                         "status", "IN_PROGRESS", "claimed_by", actor));
                 logEvent(instance.id(), task.id(), "TASK_CLAIMED", actor, Map.of());
             }
-            default -> throw new ApiException(400, "TASK_ACTION_INVALID",
-                    "action must be APPROVE, REJECT, RETURN, REASSIGN or CLAIM");
+            default -> throw fieldError(400, WorkflowErrorCode.TASK_ACTION_INVALID,
+                    "action must be APPROVE, REJECT, RETURN, REASSIGN or CLAIM", "action");
         }
         return loadTask(taskId);
+    }
+
+    private static ApiException fieldError(int status, String code, String message, String field) {
+        return new ApiException(status, code, message, Map.of(),
+                List.of(new ApiFieldError(field, code, Map.of())));
     }
 
     // ------------------------------------------------------------------
@@ -551,7 +572,7 @@ public class WorkflowEngineService {
     private WorkflowTask loadTask(UUID taskId) {
         var rows = query(WorkflowOperation.TASK_GET, Map.of("id", taskId)).rows();
         if (rows.isEmpty()) {
-            throw new ApiException(404, "TASK_NOT_FOUND", "Task was not found");
+            throw new ApiException(404, WorkflowErrorCode.TASK_NOT_FOUND, "Task was not found");
         }
         return WorkflowTask.from(rows.get(0));
     }

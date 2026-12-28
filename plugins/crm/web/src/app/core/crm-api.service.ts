@@ -480,7 +480,9 @@ export class CrmApiService {
   /**
    * Executes an APPROVE/REJECT action on an assigned workflow task through the
    * existing workflow API (BUG-828: credit override approval path from the
-   * order drawer, permitted by {@code workflow:task:action}).
+   * order drawer, permitted by {@code workflow:task:action}). The actor is
+   * always derived from the authenticated caller on the server; the body must
+   * not send {@code actor_user_id} (DES-API-S08-001 0.3 §4.1.3).
    */
   workflowTaskAction(taskId: string, body: Record<string, unknown>): Observable<ApiResponse<Record<string, unknown>>> {
     return this.api.post<Record<string, unknown>>(
