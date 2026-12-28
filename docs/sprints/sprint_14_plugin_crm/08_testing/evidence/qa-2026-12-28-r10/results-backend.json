@@ -1,0 +1,571 @@
+{
+ "inventory": {
+  "classes": [
+   {
+    "name": "InventoryBinReservationIntegrationTest",
+    "tests": 6,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "time": 133.9
+   },
+   {
+    "name": "InventoryConfigExportAuditRework4Test",
+    "tests": 4,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "time": 8.536
+   },
+   {
+    "name": "InventoryDtoNameEnrichmentTest",
+    "tests": 2,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "time": 5.738
+   },
+   {
+    "name": "InventoryHarnessSmokeTest",
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "time": 0.123
+   },
+   {
+    "name": "InventoryInProcessApiIntegrationTest",
+    "tests": 5,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "time": 9.412
+   },
+   {
+    "name": "InventoryIssueRework4Test",
+    "tests": 3,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "time": 4.946
+   },
+   {
+    "name": "InventoryLocationBulkTest",
+    "tests": 3,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "time": 6.081
+   },
+   {
+    "name": "InventoryMasterDataRework4Test",
+    "tests": 3,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "time": 5.806
+   },
+   {
+    "name": "InventoryPageSizeContractTest",
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "time": 0.618
+   },
+   {
+    "name": "InventoryPermissionRework4Test",
+    "tests": 4,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "time": 1.742
+   },
+   {
+    "name": "InventoryReceiptRework4Test",
+    "tests": 6,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "time": 11.46
+   },
+   {
+    "name": "InventoryReversalPeriodRework4Test",
+    "tests": 4,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "time": 8.969
+   },
+   {
+    "name": "InventoryScanAndBranchesTest",
+    "tests": 3,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "time": 3.759
+   },
+   {
+    "name": "InventoryStocktakeRework4Test",
+    "tests": 3,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "time": 5.385
+   },
+   {
+    "name": "InventoryTransferRework4Test",
+    "tests": 2,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "time": 7.1
+   },
+   {
+    "name": "InventoryWarehouseLocationTest",
+    "tests": 3,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "time": 2.181
+   },
+   {
+    "name": "InventoryWorkspaceOverviewTest",
+    "tests": 2,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "time": 5.727
+   },
+   {
+    "name": "InventoryMapConfigOverrideTest",
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "time": 130.8
+   },
+   {
+    "name": "InventoryContractTest",
+    "tests": 4,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "time": 1.546
+   }
+  ],
+  "totalClasses": 19,
+  "sumTests": 60,
+  "sumFailures": 0,
+  "sumErrors": 0,
+  "sumSkipped": 0,
+  "results": {
+   "tests": 60,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0
+  },
+  "build": "SUCCESS",
+  "logBytes": 8332,
+  "sumClassTimeSec": 353.8
+ },
+ "crm": {
+  "classes": [
+   {
+    "name": "CrmAccountApiIntegrationTest",
+    "tests": 7,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "time": 163.1
+   },
+   {
+    "name": "CrmApiContractIntegrationTest",
+    "tests": 6,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "time": 187.2
+   },
+   {
+    "name": "CrmApprovalTaskBindingIntegrationTest",
+    "tests": 7,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "time": 234
+   },
+   {
+    "name": "CrmAuditApiIntegrationTest",
+    "tests": 5,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "time": 105.7
+   },
+   {
+    "name": "CrmContractArApiIntegrationTest",
+    "tests": 2,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "time": 114.5
+   },
+   {
+    "name": "CrmCreditConcurrencyIntegrationTest",
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "time": 106.6
+   },
+   {
+    "name": "CrmDocumentApiIntegrationTest",
+    "tests": 4,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "time": 112.1
+   },
+   {
+    "name": "CrmFormIntegrationTest",
+    "tests": 2,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "time": 80.98
+   },
+   {
+    "name": "CrmLeadApiIntegrationTest",
+    "tests": 8,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "time": 82.5
+   },
+   {
+    "name": "CrmOpportunityApiIntegrationTest",
+    "tests": 2,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "time": 71.93
+   },
+   {
+    "name": "CrmOutboxIdempotencyIntegrationTest",
+    "tests": 4,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "time": 134.5
+   },
+   {
+    "name": "CrmOwnDataScopeIntegrationTest",
+    "tests": 2,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "time": 118.4
+   },
+   {
+    "name": "CrmQaRetestRound3IntegrationTest",
+    "tests": 6,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "time": 118.7
+   },
+   {
+    "name": "CrmQuotationApiIntegrationTest",
+    "tests": 3,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "time": 114.6
+   },
+   {
+    "name": "CrmReceivablesAgingConcurrencyIntegrationTest",
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "time": 71.74
+   },
+   {
+    "name": "CrmReportApiIntegrationTest",
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "time": 115.4
+   },
+   {
+    "name": "CrmRmaApiIntegrationTest",
+    "tests": 2,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "time": 124.4
+   },
+   {
+    "name": "CrmRolePermissionIntegrationTest",
+    "tests": 5,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "time": 144.7
+   },
+   {
+    "name": "CrmSalesOrderApiIntegrationTest",
+    "tests": 3,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "time": 126.3
+   },
+   {
+    "name": "CrmSalesOrderBinModeIntegrationTest",
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "time": 87.13
+   },
+   {
+    "name": "CrmSettingsApiIntegrationTest",
+    "tests": 5,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "time": 84.04
+   },
+   {
+    "name": "CrmSodGuardIntegrationTest",
+    "tests": 5,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "time": 79.95
+   },
+   {
+    "name": "CrmTicketApiIntegrationTest",
+    "tests": 2,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "time": 77.58
+   },
+   {
+    "name": "CrmWorkflowActorScopeIntegrationTest",
+    "tests": 4,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "time": 80.99
+   },
+   {
+    "name": "CrmWorkflowRoleUsersIntegrationTest",
+    "tests": 3,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "time": 78.85
+   },
+   {
+    "name": "db.CrmAppendOnlyIntegrationTest",
+    "tests": 3,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "time": 66.7
+   },
+   {
+    "name": "db.CrmMigrationBackfillIntegrationTest",
+    "tests": 2,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "time": 112.5
+   },
+   {
+    "name": "db.CrmRlsIntegrationTest",
+    "tests": 6,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "time": 65.67
+   }
+  ],
+  "totalClasses": 28,
+  "sumTests": 102,
+  "sumFailures": 0,
+  "sumErrors": 0,
+  "sumSkipped": 0,
+  "results": {
+   "tests": 102,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0
+  },
+  "build": "SUCCESS",
+  "logBytes": 35469,
+  "sumClassTimeSec": 3060.8
+ },
+ "summaryLines": [
+  "HEAD=c6d55568280b05d2a075560797084096938c99d3",
+  "STATUS=0",
+  "qa10-redis/9 size before: 0",
+  "qa10-redis/10 size before: 0",
+  "=== 01-inventory-full-suite START 2026-12-28T19:53:42+07:00 ===",
+  "=== 01-inventory-full-suite EXIT=0 END 2026-12-28T19:59:52+07:00 ===",
+  "=== 02-crm-full-suite START 2026-12-28T19:59:53+07:00 ===",
+  "=== 02-crm-full-suite EXIT=0 END 2026-12-28T20:51:40+07:00 ===",
+  "qa10-redis/9 size after: 0",
+  "qa10-redis/10 size after: 3",
+  "=== DONE 2026-12-28T20:51:43+07:00 mode=all ==="
+ ],
+ "pg": {
+  "beforeCount": 65,
+  "afterCount": 67,
+  "before": [
+   "openerp|2026-12-17 20:41:04+00",
+   "openerp_read|2026-12-17 20:41:05+00",
+   "openerp_tenant_dedicated|2026-12-17 20:41:05+00",
+   "openerp_test|2026-12-17 20:41:04+00",
+   "openerp_test_s13_5b_catalog|2026-12-21 19:35:48+00",
+   "openerp_test_s13_r4|2026-12-22 06:03:58+00",
+   "openerp_test_s14_804|2026-12-22 05:20:20+00",
+   "openerp_test_s14_807_doctpl|2026-12-23 04:44:18+00",
+   "openerp_test_s14_807_form|2026-12-23 04:46:23+00",
+   "openerp_test_s14_807_notification|2026-12-23 04:52:21+00",
+   "openerp_test_s14_807_workflow|2026-12-23 04:49:46+00",
+   "openerp_test_s14_808|2026-12-22 10:25:08+00",
+   "openerp_test_s14_809|2026-12-22 16:07:50+00",
+   "openerp_test_s14_812_be|2026-12-22 12:21:26+00",
+   "openerp_test_s14_812_inv|2026-12-22 12:11:57+00",
+   "openerp_test_s14_812_pm_inv|2026-12-22 13:14:59+00",
+   "openerp_test_s14_814_crm|2026-12-22 16:06:28+00",
+   "openerp_test_s14_814_pm|2026-12-22 16:17:42+00",
+   "openerp_test_s14_815_crm|2026-12-22 16:56:09+00",
+   "openerp_test_s14_815_pm|2026-12-22 17:06:40+00",
+   "openerp_test_s14_816_core|2026-12-22 18:50:52+00",
+   "openerp_test_s14_816_crm|2026-12-22 19:32:53+00",
+   "openerp_test_s14_816_pm|2026-12-22 19:42:44+00",
+   "openerp_test_s14_816_pm_core|2026-12-22 19:45:23+00",
+   "openerp_test_s14_817_crm|2026-12-23 03:11:07+00",
+   "openerp_test_s14_817_pm|2026-12-23 03:18:24+00",
+   "openerp_test_s14_818_crm|2026-12-23 05:03:47+00",
+   "openerp_test_s14_818_pm|2026-12-23 05:04:37+00",
+   "openerp_test_s14_818_reg2|2026-12-23 04:56:59+00",
+   "openerp_test_s14_818_so|2026-12-23 05:00:11+00",
+   "openerp_test_s14_820_crm|2026-12-28 03:42:53+00",
+   "openerp_test_s14_820_workflow|2026-12-28 03:38:42+00",
+   "openerp_test_s14_821_iam|2026-12-28 05:10:17+00",
+   "openerp_test_s14_823_crm|2026-12-28 08:47:14+00",
+   "openerp_test_s14_qa2_be|2026-12-22 18:16:04+00",
+   "openerp_test_s14_qa2_crm|2026-12-22 18:12:37+00",
+   "openerp_test_s14_qa2_inv|2026-12-22 18:07:21+00",
+   "openerp_test_s14_qa3_be|2026-12-22 20:47:30+00",
+   "openerp_test_s14_qa3_core|2026-12-22 20:51:31+00",
+   "openerp_test_s14_qa3_crm|2026-12-22 20:35:38+00",
+   "openerp_test_s14_qa3_inv|2026-12-22 20:41:28+00",
+   "openerp_test_s14_qa4_be|2026-12-23 04:55:15+00",
+   "openerp_test_s14_qa4_core|2026-12-23 05:01:24+00",
+   "openerp_test_s14_qa4_crm|2026-12-23 04:27:39+00",
+   "openerp_test_s14_qa4_inv|2026-12-23 04:41:16+00",
+   "openerp_test_s14_qa5_crm|2026-12-23 05:58:43+00",
+   "openerp_test_s14_qa6_crm|2026-12-28 05:03:44+00",
+   "openerp_test_s14_qa6_wf|2026-12-28 04:23:41+00",
+   "openerp_test_s14_qa7_crm|2026-12-28 06:52:48+00",
+   "openerp_test_s14_qa7_iam|2026-12-28 06:05:32+00",
+   "openerp_test_s14_qa7_wf|2026-12-28 06:04:03+00",
+   "openerp_test_s14_qa8_crm_actor|2026-12-28 07:31:37+00",
+   "openerp_test_s14_qa8_iam|2026-12-28 07:27:23+00",
+   "openerp_test_s14_qa8_wf|2026-12-28 07:33:56+00",
+   "openerp_test_s14_qa9_crm|2026-12-28 10:00:06+00",
+   "openerp_test_s14_qa9_iam|2026-12-28 10:07:27+00",
+   "openerp_test_s14_qa9_wf|2026-12-28 10:06:43+00",
+   "openerp_test_s14_qa_be|2026-12-22 15:02:05+00",
+   "openerp_test_s14_qa_crm|2026-12-22 14:25:29+00",
+   "openerp_test_s14_qa_inv|2026-12-22 15:00:03+00",
+   "openerp_test_s15_815_inv|2026-12-28 12:44:52+00",
+   "openerp_test_s15_824_crm|2026-12-28 12:21:22+00",
+   "openerp_test_s15_825_crm|2026-12-28 12:23:39+00",
+   "openerp_test_s15_be_815|2026-12-28 12:35:22+00",
+   "openerp_test_s15_reg_crm|2026-12-28 12:38:01+00"
+  ],
+  "after": [
+   "openerp|2026-12-17 20:41:04+00",
+   "openerp_read|2026-12-17 20:41:05+00",
+   "openerp_tenant_dedicated|2026-12-17 20:41:05+00",
+   "openerp_test|2026-12-17 20:41:04+00",
+   "openerp_test_s13_5b_catalog|2026-12-21 19:35:48+00",
+   "openerp_test_s13_r4|2026-12-22 06:03:58+00",
+   "openerp_test_s14_804|2026-12-22 05:20:20+00",
+   "openerp_test_s14_807_doctpl|2026-12-23 04:44:18+00",
+   "openerp_test_s14_807_form|2026-12-23 04:46:23+00",
+   "openerp_test_s14_807_notification|2026-12-23 04:52:21+00",
+   "openerp_test_s14_807_workflow|2026-12-23 04:49:46+00",
+   "openerp_test_s14_808|2026-12-22 10:25:08+00",
+   "openerp_test_s14_809|2026-12-22 16:07:50+00",
+   "openerp_test_s14_812_be|2026-12-22 12:21:26+00",
+   "openerp_test_s14_812_inv|2026-12-22 12:11:57+00",
+   "openerp_test_s14_812_pm_inv|2026-12-22 13:14:59+00",
+   "openerp_test_s14_814_crm|2026-12-22 16:06:28+00",
+   "openerp_test_s14_814_pm|2026-12-22 16:17:42+00",
+   "openerp_test_s14_815_crm|2026-12-22 16:56:09+00",
+   "openerp_test_s14_815_pm|2026-12-22 17:06:40+00",
+   "openerp_test_s14_816_core|2026-12-22 18:50:52+00",
+   "openerp_test_s14_816_crm|2026-12-22 19:32:53+00",
+   "openerp_test_s14_816_pm|2026-12-22 19:42:44+00",
+   "openerp_test_s14_816_pm_core|2026-12-22 19:45:23+00",
+   "openerp_test_s14_817_crm|2026-12-23 03:11:07+00",
+   "openerp_test_s14_817_pm|2026-12-23 03:18:24+00",
+   "openerp_test_s14_818_crm|2026-12-23 05:03:47+00",
+   "openerp_test_s14_818_pm|2026-12-23 05:04:37+00",
+   "openerp_test_s14_818_reg2|2026-12-23 04:56:59+00",
+   "openerp_test_s14_818_so|2026-12-23 05:00:11+00",
+   "openerp_test_s14_820_crm|2026-12-28 03:42:53+00",
+   "openerp_test_s14_820_workflow|2026-12-28 03:38:42+00",
+   "openerp_test_s14_821_iam|2026-12-28 05:10:17+00",
+   "openerp_test_s14_823_crm|2026-12-28 08:47:14+00",
+   "openerp_test_s14_qa10_crm|2026-12-28 13:46:27+00",
+   "openerp_test_s14_qa10_inv|2026-12-28 12:58:03+00",
+   "openerp_test_s14_qa2_be|2026-12-22 18:16:04+00",
+   "openerp_test_s14_qa2_crm|2026-12-22 18:12:37+00",
+   "openerp_test_s14_qa2_inv|2026-12-22 18:07:21+00",
+   "openerp_test_s14_qa3_be|2026-12-22 20:47:30+00",
+   "openerp_test_s14_qa3_core|2026-12-22 20:51:31+00",
+   "openerp_test_s14_qa3_crm|2026-12-22 20:35:38+00",
+   "openerp_test_s14_qa3_inv|2026-12-22 20:41:28+00",
+   "openerp_test_s14_qa4_be|2026-12-23 04:55:15+00",
+   "openerp_test_s14_qa4_core|2026-12-23 05:01:24+00",
+   "openerp_test_s14_qa4_crm|2026-12-23 04:27:39+00",
+   "openerp_test_s14_qa4_inv|2026-12-23 04:41:16+00",
+   "openerp_test_s14_qa5_crm|2026-12-23 05:58:43+00",
+   "openerp_test_s14_qa6_crm|2026-12-28 05:03:44+00",
+   "openerp_test_s14_qa6_wf|2026-12-28 04:23:41+00",
+   "openerp_test_s14_qa7_crm|2026-12-28 06:52:48+00",
+   "openerp_test_s14_qa7_iam|2026-12-28 06:05:32+00",
+   "openerp_test_s14_qa7_wf|2026-12-28 06:04:03+00",
+   "openerp_test_s14_qa8_crm_actor|2026-12-28 07:31:37+00",
+   "openerp_test_s14_qa8_iam|2026-12-28 07:27:23+00",
+   "openerp_test_s14_qa8_wf|2026-12-28 07:33:56+00",
+   "openerp_test_s14_qa9_crm|2026-12-28 10:00:06+00",
+   "openerp_test_s14_qa9_iam|2026-12-28 10:07:27+00",
+   "openerp_test_s14_qa9_wf|2026-12-28 10:06:43+00",
+   "openerp_test_s14_qa_be|2026-12-22 15:02:05+00",
+   "openerp_test_s14_qa_crm|2026-12-22 14:25:29+00",
+   "openerp_test_s14_qa_inv|2026-12-22 15:00:03+00",
+   "openerp_test_s15_815_inv|2026-12-28 12:44:52+00",
+   "openerp_test_s15_824_crm|2026-12-28 12:21:22+00",
+   "openerp_test_s15_825_crm|2026-12-28 12:23:39+00",
+   "openerp_test_s15_be_815|2026-12-28 12:35:22+00",
+   "openerp_test_s15_reg_crm|2026-12-28 12:38:01+00"
+  ],
+  "newDbs": [
+   "openerp_test_s14_qa10_crm",
+   "openerp_test_s14_qa10_inv"
+  ]
+ }
+}

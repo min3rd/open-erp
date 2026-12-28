@@ -1,0 +1,43 @@
+# [BUG-842] Mobile CRM Receivables PageHeader `<h1>` collapses to width 0 — regression từ fix `BUG-835` (High)
+
+| Trường | Giá trị |
+| :--- | :--- |
+| ID / loại / sprint | `BUG-842` / Bug hồi quy UI shared component (`PageHeader`) / Theo dõi tại Sprint 15 `sprint_15_plugin_purchasing`; **nguồn Sprint 14** (`sprint_14_plugin_crm`, QA retest carry-over vòng 10) |
+| GitHub Issue | #219 (https://github.com/min3rd/open-erp/issues/219) |
+| Severity / trạng thái | **High** / **In Progress — PM cấp 2026-12-28, dispatched `sdlc-developer` (TASK-829, #220)**; QA retest vòng 10 phát hiện, chưa Verified |
+| Reporter / owner-agent / reviewer | `sdlc-qa` (retest vòng 10, 2026-12-28, baseline `c6d55568`) / `sdlc-developer` / `sdlc-qa` |
+| Ngày / baseline / môi trường | Phát hiện 2026-12-28 / baseline `c6d55568280b05d2a075560797084096938c99d3` (nhánh `fix/sprint-14-carryover-bugs`); image backend `434312fe9ab4`, web `498f3b72076d`; token `eaaea3ae5f4fdd25`; PostgreSQL 16 + Redis 7.2 thật, browser Playwright |
+| Input / dependency / blocks | `TR-S14-001` 1.11 §4.22 R-24/§5, evidence `qa-2026-12-28-r10/results-browser.json`, `results-new-finding.json`, ảnh `r10-01`–`r10-06`; hồi quy từ fix `BUG-835` (`TASK-826`, #200/#216); depends_on `BUG-835`; blocks đóng `BUG-835`/`TASK-826` và PR carry-over |
+| Write scope khi fix | `src/frontend/shared/components/page-header/page-header.component.html` (và CSS/shared component liên quan tối thiểu); browser verification; **không** sửa plugin screens trừ khi bất khả kháng, không AGENTS/rules/TR/QA evidence/`.spec.ts` |
+
+## 1. Hiện tượng và hệ quả
+
+Trên mobile `390×844`, màn CRM Receivables (`/settings/apps/crm/receivables`):
+- `<h1 id="crm-receivable-header-title">` (text "Công nợ phải thu") có `getBoundingClientRect().width = 0`, `height = 260px` — chữ xuống **13 dòng dọc**, không đọc được.
+- Header cao `273px`; footer `#crm-receivable-list-footer` ở `top=875, bottom=985` so với viewport `844` (`docScrollH=844`, trang không cuộn) → footer phân trang/tổng hợp **không hiển thị**.
+- QA `browser-r10` chỉ đạt **42/43** (`browser.390x844.crm-receivables` Fail); 0 `console.error`, overflow ngang 0.
+
+**Nguyên nhân:** fix `BUG-835` đổi `<h1>` từ `truncate` sang `whitespace-normal break-words` trong `page-header.component.html`; title container `flex min-w-0 flex-1` có `flex-basis: 0%` nên khi màn có nhiều action buttons (actions container `shrink-0` rộng), flex row cấp bề rộng 0 cho title container → text wrap từng ký tự thành cột dọc làm header phình 273px. Inject CSS `truncate` cũ runtime-only (không sửa source) khôi phục header `53px`/footer `725–835`, xác nhận hồi quy do fix `BUG-835` trên màn có action buttons.
+
+## 2. Tái hiện (QA r10)
+
+1. Mở `/settings/apps/crm/receivables` ở mobile `390×844` (Playwright/Edge emulation), chờ `#crm-receivable-list-root`.
+2. Đo `h1#crm-receivable-header-title`: width 0 / height 260, `Range.getClientRects()` = 13 dòng; header height 273; `#crm-receivable-list-footer` top 875 > innerHeight 844.
+3. So sánh runtime-only injection `#crm-receivable-header-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }`: footer về 725–835.
+
+## 3. Actual và expected
+
+- **Actual:** title width 0, wrap 13 dòng, header 273px, footer 875–985 > viewport 844, không cuộn; `browser.390x844.crm-receivables` Fail.
+- **Expected:** `<h1>` mobile hiển thị đầy đủ tiêu đề (width > 0, không cắt), header gọn, footer `#crm-receivable-list-footer` hiển thị trong viewport; `overflow=0`; 1 `<h1>`/màn; giữ stable `id` (`titleId`); Leads mobile vẫn đủ tiêu đề; desktop `>=1280px` không hồi quy; mọi màn CRM/inventory/core/employee mobile không hồi quy; 100% i18n/Zero-Emoji; 0 `console.error`; không `.spec.ts`.
+
+## 4. Sửa và retest
+
+| Lần / baseline / môi trường | Actual / expected | Kết quả | Evidence / QA / ngày |
+| :--- | :--- | :--- | :--- |
+| QA retest vòng 10 — baseline `c6d55568`, image `434312fe9ab4`/`498f3b72076d`, token `eaaea3ae5f4fdd25` | CRM Receivables mobile 390×844: h1 width 0/cao 260 (13 dòng), header 273, footer 875–985 > 844; Leads mobile vẫn đạt; inject CSS truncate cũ giúp header 53/footer 725–835 | **Open — High (phát hiện mới)** | `TR-S14-001` 1.11 §4.22 R-24/§5; evidence `qa-2026-12-28-r10/results-browser.json`, `results-new-finding.json`, ảnh `r10-01`–`r10-06`; `sdlc-qa` / 2026-12-28 |
+| PM cấp ID/cấp task — 2026-12-28 | `BUG-842` High, GitHub #219; `TASK-829` #220 | **In Progress — dispatched `sdlc-developer`** | `TASK-829`; PM decision 2026-12-28 |
+
+## 5. Bàn giao / liên kết
+
+- **Fix task:** [`TASK-829`](../../sprint_15_plugin_purchasing/07_items/TASK-829_fix_bug_842_page_header_mobile_action_buttons.md) — GitHub #220; GitHub BUG #219.
+- **Liên kết:** [`BUG-835`](./BUG-835_page_header_mobile_h1_truncated.md) / [`TASK-826`](../../sprint_15_plugin_purchasing/07_items/TASK-826_fix_bug_835_page_header_mobile_h1_truncate.md); [`TR-S14-001`](../08_testing/01_TR-S14-001_crm_module_acceptance.md) 1.11; [`TR-S14-001` 1.10 lịch sử](../08_testing/01_TR-S14-001_crm_module_acceptance.md); `sprint_15_plugin_purchasing/00_READING_GUIDE.md` §6.

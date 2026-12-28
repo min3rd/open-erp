@@ -1,0 +1,48 @@
+=== deploy check r10 2026-12-28T20:08:14+07:00 ===
+HEAD=c6d55568280b05d2a075560797084096938c99d3
+STATUS_LINES=0
+--- containers ---
+openerp-web	openerp/openerp-web:sme-local	Up 15 seconds (healthy)	0.0.0.0:8080->8080/tcp, [::]:8080->8080/tcp
+openerp-backend	openerp/openerp-backend:sme-local	Up About a minute (healthy)	0.0.0.0:8088->8080/tcp, [::]:8088->8080/tcp
+qa10-redis	redis:7.2-alpine	Up 15 minutes	0.0.0.0:16379->6379/tcp, [::]:16379->6379/tcp
+openerp-postgres-primary	postgres:16-alpine	Up 11 hours (healthy)	0.0.0.0:5432->5432/tcp, [::]:5432->5432/tcp
+openerp-redis	redis:7.2-alpine	Up 11 hours (healthy)	0.0.0.0:6379->6379/tcp, [::]:6379->6379/tcp
+--- images ---
+[openerp/openerp-backend:sme-local] id=sha256:434312fe9ab4c9e208a167bd2ffb889b3686dc8acd6dd34527505bf4acfce49f created=2026-12-28T13:04:40.460898076Z digest=openerp/openerp-backend@sha256:434312fe9ab4c9e208a167bd2ffb889b3686dc8acd6dd34527505bf4acfce49f
+[openerp/openerp-web:sme-local] id=sha256:498f3b72076d70d7f8263567c7aea94807ecdf977a1f8ea0e10c79b518c302a2 created=2026-12-28T13:06:22.172496204Z digest=openerp/openerp-web@sha256:498f3b72076d70d7f8263567c7aea94807ecdf977a1f8ea0e10c79b518c302a2
+--- container start/health ---
+/openerp-backend image=sha256:434312fe9ab4c9e208a167bd2ffb889b3686dc8acd6dd34527505bf4acfce49f started=2026-12-28T13:07:16.161861469Z health=healthy
+/openerp-web image=sha256:498f3b72076d70d7f8263567c7aea94807ecdf977a1f8ea0e10c79b518c302a2 started=2026-12-28T13:08:05.052239732Z health=healthy
+/openerp-postgres-primary image=sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d started=2026-12-28T02:19:57.079001424Z health=healthy
+/openerp-redis image=sha256:2f66de68111e64c3927859f158f8e666066dae2b97d9f82770a6f37a5aa1c335 started=2026-12-28T02:19:57.459623836Z health=healthy
+--- health endpoints ---
+backend /q/health/ready HTTP 200
+web /healthz HTTP 200
+--- flyway ---
+12.15.1|inventory reservation bin allocations|t
+12.15.0|crm module seed|t
+12.14.0|crm module schema|t
+12.13.0|inventory feedback columns|t
+12.12.0|tenant modules backfill|t
+12.11.0|module rls and grants|t
+--- migration V12.15.1 schema ---
+bin_allocations|jsonb|YES
+--- constraint chk_res_bin_allocations_array ---
+chk_res_bin_allocations_array|CHECK (((bin_allocations IS NULL) OR (jsonb_typeof(bin_allocations) = 'array'::text)))
+--- RLS flags (relrowsecurity|relforcerowsecurity) ---
+t|t
+--- RLS policy count ---
+1
+--- table grants openerp_app ---
+DELETE
+INSERT
+SELECT
+UPDATE
+--- column privileges openerp_app for bin_allocations ---
+INSERT
+SELECT
+UPDATE
+--- entity registry stock_reservations ---
+inventory|StockReservation|stock_reservations|t
+--- tenant modules qa-s14-crm ACTIVE ---
+11

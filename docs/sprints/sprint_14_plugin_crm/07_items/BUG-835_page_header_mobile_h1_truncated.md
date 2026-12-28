@@ -4,7 +4,7 @@
 | :--- | :--- |
 | ID / loại / sprint | `BUG-835` / Bug hiển thị UI shared component (`IR-04`) / Sprint 14 — `sprint_14_plugin_crm` (phát hiện `REV-S14-005` 1.0 ngày 2026-12-28; PM cấp ID 2026-12-28) |
 | GitHub Issue | #200 (https://github.com/min3rd/open-erp/issues/200) |
-| Severity / trạng thái | **Low** / **In Progress — carry-over fix Sprint 15 (`TASK-826`, #216); trước đó Open — Deferred theo PM decision 2026-12-28** (owner `sdlc-developer`; đích **Sprint 15 backlog**; không chặn QA Pass/closure Sprint 14 theo DoD vì Low có item/owner/đích; chỉ hiển thị, không lỗi chức năng/dữ liệu) |
+| Severity / trạng thái | **Low** / **Fail — QA retest vòng 10 (2026-12-28, baseline `c6d55568`, `TR-S14-001` 1.11): fix đạt Leads mobile (h1 85×60 3 dòng) nhưng gây hồi quy High mới trên CRM Receivables mobile `390×844` (h1 width 0/cao 260px, header 273px, footer 875–985 > viewport 844, không cuộn; `browser.390x844.crm-receivables` Fail); đề xuất PM cấp `BUG-842` High + `TASK-829`; `TASK-826` tiếp tục In Progress**; lịch sử: In Progress carry-over `TASK-826` (#216), trước đó Open — Deferred PM decision 2026-12-28 (owner `sdlc-developer`) |
 | Reporter / owner-agent / reviewer | Independent reviewer `REV-S14-005` 1.0 (`IR-04`) / `sdlc-developer` (khi fix ở Sprint 15) / `sdlc-qa` retest cập nhật TR sprint đích; PM decision 2026-12-28 |
 | Ngày / baseline / môi trường | Phát hiện 2026-12-28 / baseline `78c9d450` + nền `origin/develop` `71fb4c78`; evidence r5 `r5-34-mobile-leads-status-new-size20.png`; browser Playwright Desktop/mobile `390×844` |
 | Input / dependency / write scope | `REV-S14-005` 1.0 §3.4 `IR-04`; `TR-S14-001` 1.6 (gap ghi nhận); `ui_ux_standards` §8–§9 (1 `<h1>`/màn, mobile overflow=0); write scope khi fix (Sprint 15): `src/frontend/shared/components/page-header/page-header.component.html` (và CSS/shared component liên quan), test/browser QA; không sửa migration cũ/AGENTS/rules/`.spec.ts` |
@@ -29,6 +29,7 @@
 | :--- | :--- | :--- | :--- |
 | Phát hiện — `REV-S14-005` 1.0 trên baseline `78c9d450`/`71fb4c78` | `<h1>` mobile `390×844` bị `truncate`; ảnh r5-34 hiển thị `KHÁCH H...`; TR 1.6 không ghi nhận | **Open — Low (backlog)** | `REV-S14-005` §3.4; `page-header.component.html:10`; ảnh r5-34 / independent reviewer / 2026-12-28 |
 | PM decision 2026-12-28 — cấp `BUG-835`, severity **Low**; không sửa trong đợt fix `IR-07`/`IR-08` | Chỉ hiển thị, không lỗi chức năng; PM giữ **Open — Deferred**, owner `sdlc-developer`, đích **Sprint 15 backlog**; không chặn QA Pass/closure Sprint 14 theo DoD (Low còn lại có item/owner/đích) | **Open — Deferred (PM decision 2026-12-28)** | `REV-S14-005` §3.4; PM decision / `sdlc-pm` / 2026-12-28 |
+| QA retest vòng 10 2026-12-28 (`TR-S14-001` 1.11, baseline `c6d55568`; image backend `434312fe9ab4` / web `498f3b72076d`; token `eaaea3ae5f4fdd25`) | Leads mobile `390×844` **đạt** — `#crm-lead-header-title` "Khách hàng tiềm năng" đủ 3 dòng (85×60, fullyVisible), footer 725–835; desktop 1 dòng 186×20; rail 840×700 2 dòng 150×40; **nhưng CRM Receivables mobile `390×844` Fail** — `#crm-receivable-header-title` "Công nợ phải thu" width 0/cao 260px (13 dòng chữ dọc), header 273px, footer `#crm-receivable-list-footer` 875–985 > viewport 844, không cuộn; CSS truncate cũ runtime-only khôi phục header 53px/footer 725–835; `browser.390x844.crm-receivables` Fail (42/43) / Kỳ vọng title hiển thị đủ mọi màn mobile + footer visible; **installed regression High → đề xuất `BUG-842` + `TASK-829`** | **Fail** (regression mới) | Evidence `qa-2026-12-28-r10/results-browser.json`, `results-new-finding.json`, ảnh `r10-01`–`r10-06`; `TR-S14-001` 1.11 §4.22 R-24, §5 / `sdlc-qa` / 2026-12-28 |
 
 ## 5. Bàn giao / liên kết
 
@@ -46,4 +47,4 @@
 
 - **Sprint nguồn:** Sprint 14 (đã Closed 2026-12-28); **Sprint theo dõi hiện hành:** Sprint 15 `sprint_15_plugin_purchasing`.
 - **Fix task:** [`TASK-826`](../../sprint_15_plugin_purchasing/07_items/TASK-826_fix_bug_835_page_header_mobile_h1_truncate.md) — GitHub #216; GitHub BUG #200; nhánh `fix/sprint-14-carryover-bugs` từ `origin/develop` `a74c95c6`; baseline `a74c95c6`.
-- **Trạng thái:** In Progress — chờ fix/verification + QA xác nhận; chỉ Verified/Closed sau QA retest.
+- **Trạng thái (QA retest vòng 10):** **Fail — QA retest vòng 10 (`TR-S14-001` 1.11, baseline `c6d55568`, 2026-12-28): fix đạt Leads mobile nhưng gây hồi quy High mới trên CRM Receivables mobile `390×844`; `browser.390x844.crm-receivables` Fail; đề xuất PM cấp `BUG-842` High + `TASK-829`; `TASK-826` tiếp tục In Progress — cần fix bổ sung + QA retest; chưa Verified/Closed.**

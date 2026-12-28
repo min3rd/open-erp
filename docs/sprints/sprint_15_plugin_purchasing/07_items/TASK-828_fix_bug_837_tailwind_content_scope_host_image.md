@@ -4,7 +4,7 @@
 | :--- | :--- |
 | ID / loại / sprint | `TASK-828` / Task carry-over fix (Sprint 15 theo dõi hiện hành; **nguồn Sprint 14** `BUG-837`) / Sprint 15 — `sprint_15_plugin_purchasing` |
 | GitHub Issue | #218 (https://github.com/min3rd/open-erp/issues/218) |
-| Severity / trạng thái | **Low (deviation)** / **In Progress — dispatched `sdlc-architect` + `sdlc-developer` (2026-12-28)** |
+| Severity / trạng thái | **Low (deviation)** / **Done — QA retest vòng 10 Verified (2026-12-28, baseline `c6d55568`, `TR-S14-001` 1.11; chờ PM xác minh/đồng bộ GitHub)**; lịch sử: In Progress — dispatched `sdlc-architect` + `sdlc-developer` (2026-12-28) |
 | Owner/agent / reviewer | `sdlc-architect` (build/Tailwind scope design) + `sdlc-developer` (build script/CSS/config) / `sdlc-qa` (build lại host + image, kiểm token/selector/served==image) |
 | Cập nhật / baseline | 2026-12-28 / nhánh `fix/sprint-14-carryover-bugs` từ `origin/develop` `a74c95c6`; nguồn `BUG-837` Sprint 14 (#202) |
 | depends_on / blocks / parent | depends_on `BUG-837`; blocks đóng `BUG-837` (#202) / parent: carry-over Sprint 15 §6 `READ-S15-001` |
@@ -33,4 +33,8 @@
 ## 4. Bàn giao và lịch sử
 
 - **Dispatch 2026-12-28:** `sdlc-architect` + `sdlc-developer`; baseline `a74c95c6`.
-- **Trạng thái:** In Progress — chờ xác nhận nguyên nhân + fix + QA build verify.
+- **Trạng thái:** **Done — QA retest vòng 10 Verified (2026-12-28, baseline `c6d55568`, `TR-S14-001` 1.11; chờ PM xác minh/đồng bộ GitHub)**; lịch sử: In Progress — dispatched `sdlc-architect` + `sdlc-developer` (2026-12-28)
+
+## 5. QA retest vòng 10 (2026-12-28)
+
+- QA retest vòng 10 **Verified** (2026-12-28, `TR-S14-001` 1.11, baseline `c6d55568`): Tailwind content scope tường minh; host rebuild `node scripts/build-web-sme.mjs` exit 0 (531.0s, 11 module bundles); host == image == served **435/435**, token cả 3 `eaaea3ae5f4fdd25`, index md5 `800be146…`; root styles selectors **833/833** hostOnly=0/imageOnly=0/servedVsImage=0; 11/11 module main+styles + selector diff 0; đủ 4 utility shared; `static-check-r10` 36/36; browser computed CSSOM/grid/maxHeight đúng; cache 9/9 fresh/warm/old-token/persistent; headers no-cache/immutable; 404 module không SPA. Evidence `results-static-check.json`, `results-cache.json`, `r10-cache-01..03`; `TR-S14-001` 1.11 §4.22 R-26; chưa commit/push/đóng GitHub issue (PM xử lý).

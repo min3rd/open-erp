@@ -1,0 +1,152 @@
+{
+  "at": "2026-12-28T13:18:47.523Z",
+  "checks": [
+    {
+      "id": "bug832.browser.before-events",
+      "pass": true,
+      "expected": "0 processed/outbox before UI first load",
+      "actual": "{\"processed\":0,\"processedPer\":[],\"outbox\":0,\"dup\":0}"
+    },
+    {
+      "id": "bug832.browser.fresh.parallel-200",
+      "pass": true,
+      "expected": "both aging/summary + aging/customers 200 on fresh first open",
+      "actual": "aging=[{\"path\":\"/api/v1/crm/receivables/aging/customers\",\"status\":200,\"method\":\"GET\"},{\"path\":\"/api/v1/crm/receivables/aging/summary\",\"status\":200,\"method\":\"GET\"}]"
+    },
+    {
+      "id": "cache.fresh.receivables-render",
+      "pass": true,
+      "expected": "fresh receivables render; meta==served token; styles ?v=token; 0 app console.error; 0 overflow",
+      "actual": "meta=<build-token> links=[\"/modules/crm/styles.css?v=<build-token>\"] summaryErr=\"\" rows=43 h1=1 overflow=0 appConsoleErrors=0 pageErrors=0"
+    },
+    {
+      "id": "cache.warm.reload",
+      "pass": true,
+      "expected": "warm reload 200 both aging; render; footer visible; 0 app console.error",
+      "actual": "aging=[{\"path\":\"/api/v1/crm/receivables/aging/summary\",\"status\":200,\"method\":\"GET\"},{\"path\":\"/api/v1/crm/receivables/aging/customers\",\"status\":200,\"method\":\"GET\"}] meta=<build-token> rows=43 footerVisible=true appConsoleErrors=0"
+    },
+    {
+      "id": "cache.old-token.fetch",
+      "pass": true,
+      "expected": "old ?v= token serves current stylesheet no-cache with shared utility",
+      "actual": "{\"status\":200,\"len\":82778,\"cacheControl\":\"no-cache\",\"hasA11yUtility\":true}"
+    },
+    {
+      "id": "cache.old-cache.stale-etag-index",
+      "pass": true,
+      "expected": "stale If-None-Match returns fresh 200 current token with no-cache",
+      "actual": "{\"status\":200,\"cacheControl\":\"no-cache\",\"token\":\"<build-token>\"}"
+    },
+    {
+      "id": "bug832.browser.after-events",
+      "pass": true,
+      "expected": "exactly 1 processed + 1 outbox per browser fresh account; 0 duplicates",
+      "actual": "{\"processed\":2,\"processedPer\":[\"cfe6a4a0-316f-419e-bea2-fb85a642a34b|1\",\"e141d788-ac22-4e6b-ba15-ceb570cbaa6b|1\"],\"outbox\":2,\"dup\":0}"
+    },
+    {
+      "id": "bug832.browser.backend-logs",
+      "pass": true,
+      "expected": "0 duplicate key/uq_crm_processed_events/500 logs",
+      "actual": "{\"dupCount\":0,\"dupSample\":[],\"lineCount\":36}"
+    },
+    {
+      "id": "cache.persistent.reopen",
+      "pass": true,
+      "expected": "persistent profile reopen renders; token==served; styles ?v=; 0 app console.error",
+      "actual": "homeVisible=true meta=<build-token> links=[\"/modules/crm/styles.css?v=<build-token>\"] dcl=174ms load=178ms h1=1 overflow=0 appConsoleErrors=0 res=[{\"url\":\"/main-7YTUWRQ6.js\",\"transfer\":0},{\"url\":\"/styles-3RB5BEOW.css\",\"transfer\":0},{\"url\":\"/modules/crm/main.js\",\"transfer\":300},{\"url\":\"/modules/crm/chunk-CoF731Vd.js\",\"transfer\":300},{\"url\":\"/modules/crm/chunk-CHBpuLpB.js\",\"transfer\":300},{\"url\":\"/modules/crm/chunk-CcgcsQa8.js\",\"transfer\":300},{\"url\":\"/modules/crm/chunk-CzJUUAnu.js\",\"transfer\":300},{\"url\":\"/modules/crm/chunk-CnS8Zbo5.js\",\"transfer\":300}]"
+    }
+  ],
+  "shots": [
+    {
+      "file": "r10-cache-01-fresh-receivables.png",
+      "rel": "evidence/qa-2026-12-28-r10/r10-cache-01-fresh-receivables.png"
+    },
+    {
+      "file": "r10-cache-02-warm-receivables.png",
+      "rel": "evidence/qa-2026-12-28-r10/r10-cache-02-warm-receivables.png"
+    },
+    {
+      "file": "r10-cache-03-persistent-contracts.png",
+      "rel": "evidence/qa-2026-12-28-r10/r10-cache-03-persistent-contracts.png"
+    }
+  ],
+  "expectedToken": "<build-token>",
+  "consoleErrors": [],
+  "bug832": {
+    "browserAccounts": [
+      "cfe6a4a0-316f-419e-bea2-fb85a642a34b",
+      "e141d788-ac22-4e6b-ba15-ceb570cbaa6b"
+    ],
+    "beforeCounts": {
+      "processed": 0,
+      "processedPer": [],
+      "outbox": 0,
+      "dup": 0
+    },
+    "afterCounts": {
+      "processed": 2,
+      "processedPer": [
+        "cfe6a4a0-316f-419e-bea2-fb85a642a34b|1",
+        "e141d788-ac22-4e6b-ba15-ceb570cbaa6b|1"
+      ],
+      "outbox": 2,
+      "dup": 0
+    },
+    "logs": {
+      "dupCount": 0,
+      "dupSample": [],
+      "lineCount": 36
+    }
+  },
+  "persistent": {
+    "homeVisible": true,
+    "dcl": 174,
+    "load": 178,
+    "meta": "<build-token>",
+    "links": [
+      "/modules/crm/styles.css?v=<build-token>"
+    ],
+    "res": [
+      {
+        "url": "/main-7YTUWRQ6.js",
+        "transfer": 0
+      },
+      {
+        "url": "/styles-3RB5BEOW.css",
+        "transfer": 0
+      },
+      {
+        "url": "/modules/crm/main.js",
+        "transfer": 300
+      },
+      {
+        "url": "/modules/crm/chunk-CoF731Vd.js",
+        "transfer": 300
+      },
+      {
+        "url": "/modules/crm/chunk-CHBpuLpB.js",
+        "transfer": 300
+      },
+      {
+        "url": "/modules/crm/chunk-CcgcsQa8.js",
+        "transfer": 300
+      },
+      {
+        "url": "/modules/crm/chunk-CzJUUAnu.js",
+        "transfer": 300
+      },
+      {
+        "url": "/modules/crm/chunk-CnS8Zbo5.js",
+        "transfer": 300
+      }
+    ],
+    "h1": 1,
+    "ov": 0,
+    "consoleErrors": 0
+  },
+  "summary": {
+    "total": 9,
+    "pass": 9,
+    "fail": 0
+  }
+}

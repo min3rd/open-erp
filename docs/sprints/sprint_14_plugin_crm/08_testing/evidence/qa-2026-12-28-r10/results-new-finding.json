@@ -1,0 +1,176 @@
+{
+  "at": "2026-12-28T13:30:39.579Z",
+  "baseline": "c6d55568280b05d2a075560797084096938c99d3",
+  "finding": "Bug835 mobile PageHeader wrap regression on CRM Receivables 390x844",
+  "screens": {
+    "leads": {
+      "h1Id": "crm-lead-header-title",
+      "h1Text": "Khách hàng tiềm năng",
+      "h1W": 85,
+      "h1H": 60,
+      "overflowPx": 0,
+      "footerId": "crm-lead-list-footer",
+      "footerTop": 725,
+      "footerBottom": 835,
+      "footerVisible": true,
+      "docScrollH": 844,
+      "innerH": 844
+    },
+    "customers": {
+      "h1Id": "crm-customer-header-title",
+      "h1Text": "Khách hàng",
+      "h1W": 78,
+      "h1H": 40,
+      "overflowPx": 0,
+      "footerId": "crm-customer-list-footer",
+      "footerTop": 725,
+      "footerBottom": 835,
+      "footerVisible": true,
+      "docScrollH": 844,
+      "innerH": 844
+    },
+    "orders": {
+      "h1Id": "crm-order-header-title",
+      "h1Text": "Đơn hàng",
+      "h1W": 81,
+      "h1H": 20,
+      "overflowPx": 0,
+      "footerId": "crm-order-list-footer",
+      "footerTop": 725,
+      "footerBottom": 835,
+      "footerVisible": true,
+      "docScrollH": 844,
+      "innerH": 844
+    },
+    "quotations": {
+      "h1Id": "crm-quotation-header-title",
+      "h1Text": "Báo giá",
+      "h1W": 60,
+      "h1H": 20,
+      "overflowPx": 0,
+      "footerId": "crm-quotation-list-footer",
+      "footerTop": 725,
+      "footerBottom": 835,
+      "footerVisible": true,
+      "docScrollH": 844,
+      "innerH": 844
+    },
+    "contracts": {
+      "h1Id": "crm-contract-header-title",
+      "h1Text": "Hợp đồng",
+      "h1W": 80,
+      "h1H": 20,
+      "overflowPx": 0,
+      "footerId": "crm-contract-list-footer",
+      "footerTop": 725,
+      "footerBottom": 835,
+      "footerVisible": true,
+      "docScrollH": 844,
+      "innerH": 844
+    },
+    "returns": {
+      "h1Id": "crm-rma-header-title",
+      "h1Text": "Trả hàng",
+      "h1W": 75,
+      "h1H": 20,
+      "overflowPx": 0,
+      "footerId": "crm-rma-list-footer",
+      "footerTop": 725,
+      "footerBottom": 835,
+      "footerVisible": true,
+      "docScrollH": 844,
+      "innerH": 844
+    },
+    "tickets": {
+      "h1Id": "crm-ticket-header-title",
+      "h1Text": "Yêu cầu hỗ trợ",
+      "h1W": 111,
+      "h1H": 40,
+      "overflowPx": 0,
+      "footerId": "crm-ticket-list-footer",
+      "footerTop": 725,
+      "footerBottom": 835,
+      "footerVisible": true,
+      "docScrollH": 844,
+      "innerH": 844
+    },
+    "receivables": {
+      "h1Id": "crm-receivable-header-title",
+      "h1Text": "Công nợ phải thu",
+      "h1W": 0,
+      "h1H": 260,
+      "overflowPx": 0,
+      "footerId": "crm-receivable-list-footer",
+      "footerTop": 875,
+      "footerBottom": 985,
+      "footerVisible": false,
+      "docScrollH": 844,
+      "innerH": 844
+    },
+    "opportunities": {
+      "h1Id": "crm-opportunity-header-title",
+      "h1Text": "Cơ hội bán hàng",
+      "h1W": 135,
+      "h1H": 20,
+      "overflowPx": 0,
+      "footerId": "crm-opportunity-list-footer",
+      "footerTop": 725,
+      "footerBottom": 835,
+      "footerVisible": true,
+      "docScrollH": 844,
+      "innerH": 844
+    },
+    "reports": {
+      "h1Id": "crm-report-header-title",
+      "h1Text": "Báo cáo",
+      "h1W": 66,
+      "h1H": 20,
+      "overflowPx": 0,
+      "footerId": "crm-report-list-footer",
+      "footerTop": 725,
+      "footerBottom": 835,
+      "footerVisible": true,
+      "docScrollH": 844,
+      "innerH": 844
+    }
+  },
+  "oldCssComparison": {
+    "note": "Runtime-only style injection of previous truncate CSS (no source change) to prove the regression was introduced by BUG-835 fix",
+    "before": {
+      "titleRect": {
+        "x": 16,
+        "y": 257,
+        "w": 0,
+        "h": 260
+      },
+      "lineRects": 13,
+      "headerHeight": 273,
+      "footerTop": 875,
+      "footerBottom": 985,
+      "footerVisible": false,
+      "docScrollH": 844,
+      "innerH": 844,
+      "scrollable": false
+    },
+    "withOldTruncateCss": {
+      "titleRect": {
+        "x": 16,
+        "y": 257,
+        "w": 0,
+        "h": 20
+      },
+      "headerHeight": 53,
+      "footerTop": 725,
+      "footerBottom": 835,
+      "footerVisible": true
+    }
+  },
+  "checks": [
+    {
+      "id": "new.bug835.regression.mobile-receivables",
+      "pass": true,
+      "actual": "before={\"titleRect\":{\"x\":16,\"y\":257,\"w\":0,\"h\":260},\"lineRects\":13,\"headerHeight\":273,\"footerTop\":875,\"footerBottom\":985,\"footerVisible\":false,\"docScrollH\":844,\"innerH\":844,\"scrollable\":false} after={\"titleRect\":{\"x\":16,\"y\":257,\"w\":0,\"h\":20},\"headerHeight\":53,\"footerTop\":725,\"footerBottom\":835,\"footerVisible\":true}"
+    }
+  ],
+  "consoleErrors": 0
+}

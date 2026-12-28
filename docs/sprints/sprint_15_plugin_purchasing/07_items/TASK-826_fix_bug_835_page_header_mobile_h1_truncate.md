@@ -4,7 +4,7 @@
 | :--- | :--- |
 | ID / loại / sprint | `TASK-826` / Task carry-over fix (Sprint 15 theo dõi hiện hành; **nguồn Sprint 14** `BUG-835`) / Sprint 15 — `sprint_15_plugin_purchasing` |
 | GitHub Issue | #216 (https://github.com/min3rd/open-erp/issues/216) |
-| Severity / trạng thái | **Low** / **In Progress — dispatched `sdlc-developer` (2026-12-28)** |
+| Severity / trạng thái | **Low** / **In Progress — QA retest vòng 10 Fail (2026-12-28, baseline `c6d55568`, `TR-S14-001` 1.11): fix đạt Leads mobile nhưng gây hồi quy High mới trên CRM Receivables mobile `390×844`; đề xuất PM cấp `BUG-842` High + `TASK-829`; cần fix bổ sung + QA retest**; lịch sử: In Progress — dispatched `sdlc-developer` (2026-12-28) |
 | Owner/agent / reviewer | `sdlc-developer` (shared UI) / `sdlc-qa` (browser Desktop + mobile, regression shared) |
 | Cập nhật / baseline | 2026-12-28 / nhánh `fix/sprint-14-carryover-bugs` từ `origin/develop` `a74c95c6`; nguồn `BUG-835` Sprint 14 (#200) |
 | depends_on / blocks / parent | depends_on `BUG-835`; blocks đóng `BUG-835` (#200) / parent: carry-over Sprint 15 §6 `READ-S15-001` |
@@ -31,4 +31,8 @@
 ## 4. Bàn giao và lịch sử
 
 - **Dispatch 2026-12-28:** `sdlc-developer`; baseline `a74c95c6`.
-- **Trạng thái:** In Progress — chờ fix + QA.
+- **Trạng thái:** **In Progress — QA retest vòng 10 Fail (2026-12-28, baseline `c6d55568`, `TR-S14-001` 1.11): fix đạt Leads mobile nhưng gây hồi quy High mới trên CRM Receivables mobile `390×844`; đề xuất PM cấp `BUG-842` High + `TASK-829`; cần fix bổ sung + QA retest**; lịch sử: In Progress — dispatched `sdlc-developer` (2026-12-28)
+
+## 5. QA retest vòng 10 (2026-12-28)
+
+- QA retest vòng 10 **Fail** (2026-12-28, `TR-S14-001` 1.11, baseline `c6d55568`): Leads mobile `390×844` đạt (`#crm-lead-header-title` "Khách hàng tiềm năng" đủ 3 dòng 85×60, footer 725–835, overflow 0); desktop/rail không hồi quy; **nhưng** CRM Receivables mobile `390×844` Fail — `#crm-receivable-header-title` "Công nợ phải thu" width 0/cao 260px (13 dòng chữ dọc), header 273px, footer `#crm-receivable-list-footer` 875–985 > viewport 844, trang không cuộn (`browser.390x844.crm-receivables` Fail, 42/43); tiêm CSS truncate cũ runtime-only khôi phục header 53px/footer 725–835 → hồi quy do fix trên màn có action buttons. Đề xuất PM cấp `BUG-842` (High) + `TASK-829`; evidence `results-browser.json`, `results-new-finding.json`, `r10-01`–`r10-06`; `TR-S14-001` 1.11 §4.22 R-24; chưa Verified/Closed.
