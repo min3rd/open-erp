@@ -5,9 +5,10 @@
 | ID | RAW-S17-001 |
 | Sprint | Sprint 17 (`sprint_17_plugin_accounting`) |
 | Tác giả | AI Business Analyst (BA) |
-| Trạng thái | Draft / Chờ review |
-| Phiên bản | 0.2 |
+| Trạng thái | Updated (v0.2 Baseline Approved via `CONF-S17-001` 1.0 + Delta 2026-12-28 Pending) |
+| Phiên bản | 0.3 |
 | Ngày tạo | 2026-11-15 |
+| Ngày cập nhật | 2026-12-28 |
 
 ---
 
@@ -191,3 +192,23 @@ Một doanh nghiệp thương mại bán lẻ/phân phối vận hành dòng ti�
 6. **UI/UX & Kiểm thử Chuẩn ERP**:
    - Dùng 100% `@shared/*` UI: **Sticky Scroll Table** (cố định Header & Footer, chỉ cuộn vùng dữ liệu, ẩn/hiện/kéo thả thứ tự cột, đổi số dòng/trang, đồng bộ filter/sort/page lên URL), **Context Menu chuột phải** đầy đủ chức năng (+ Mobile fallback `>= 40px`), **Split-Screen** cho *Đối soát Ngân hàng* & *Hạch toán Kép*, **Stacked Drawers** (`?drawer=audit`, `?drawer=doc-output`), Zero-Emoji, 100% i18n (`vi.json/en.json`).
    - Backend JUnit 5 + RestAssured chạy trực tiếp trên **PostgreSQL + Redis thật** (tuyệt đối cấm H2); Frontend **0 `.spec.ts`**, QA test **Dual-Mode Browser** Desktop (`>= 1280px`) & Mobile (`390x844px`, `0 console.error`, `overflow = 0`).
+
+---
+
+## 5. Yêu Cầu Hoàn Thiện Bộ Tài Liệu & Gói Khởi Tạo DN Nhỏ (2026-12-28)
+
+> Nguyên văn chỉ thị từ Chủ dự án (`2026-12-28`): *"đã merge rồi nhé, chuyển sang hoàn thiện lại bộ tài liệu cho sprint 17 đi. xong thì tạo PR"* (áp dụng thống nhất chuẩn vừa hoàn thiện và merge tại Sprint 15).
+
+1. **Đồng bộ kiến trúc Modular Monolith SME (`ADR-S22-001` 1.0, áp dụng từ `2026-12-17`):**
+   - Module `accounting` là **Module nghiệp vụ #13 chạy in-process** (`ModuleKey.ACCOUNTING`, package legacy `com.vn9melody.openerp.plugins.accounting.*`, `@PersistenceUnit("pu-accounting")`).
+   - Một schema PostgreSQL thống nhất `public`, tiền tố bảng `acc_*`, `tenant_id UUID NOT NULL` + RLS `ENABLE/FORCE` fail-closed dưới role `openerp_app`; Flyway `V12.18.0__accounting_module_schema.sql` & `V12.19.0__accounting_module_seed.sql`.
+   - Giao tiếp liên module **chỉ in-process** qua interface CDI công bố trong package `api/` (DTO `record`) và outbox `module_outbox_events` (idempotent theo `event_id`). Cấm REST nội bộ, gRPC (`PluginDataServiceGrpc`) và Kafka data plane.
+   - API trực tiếp `/api/v1/accounting/**`, UI tĩnh same-origin `/modules/accounting/main.js`, routes `/apps/accounting/*` và `/settings/apps/accounting`.
+2. **Áp dụng Cổng Review 2 Điểm cho Chủ dự án:**
+   - **Điểm Review 1 — BA (`ANL-S17-001` v1.0):** viết chi tiết từng luồng nghiệp vụ theo từng thao tác cụ thể `FL01-S01`..`FL16-S04` (80 bước, bảng 8 cột chuẩn [BA_ANALYSIS_TEMPLATE.md](../../../system/templates/BA_ANALYSIS_TEMPLATE.md)).
+   - **Điểm Review 2 — SA (`DES-UI-S17-001` v0.1):** thiết kế từng màn hình (`SCR-S17-00`..`SCR-S17-19`) và từng nút bấm/menu ngữ cảnh/hành động (`ACT-S17-*`, `#accounting-*`) ánh xạ 1-1 đủ 80/80 thao tác BA theo [SA_UI_DESIGN_TEMPLATE.md](../../../system/templates/SA_UI_DESIGN_TEMPLATE.md).
+3. **Đào sâu công thức tính toán & ngưỡng nghiệp vụ:**
+   - Bổ sung đặc tả công thức chính xác cho: 5 chỉ số thanh khoản thời gian thực, quy đổi ngoại tệ & chênh lệch tỷ giá (`515/635/413`), khấu hao đường thẳng TSCĐ theo ngày ghi tăng (`TT45/2013/TT-BTC`), trích lập Dự phòng phải thu khó đòi `TK 2293` (`TT48/2019/TT-BTC`), Thuế TNDN hiện hành (`8211/3334`) & hoãn lại (`243/347/8212`), `Basic/Diluted EPS` (`VAS 30`), LCTT Gián tiếp `B03-DN` & kiểm tra cân bằng `B01-DN`, ngưỡng giải trình CBTT `TT96/2020/TT-BTC` (`|dLNST YoY| >= 10%`, `Lãi <-> Lỗ`, `|Sau KT - Tự lập| >= 5%`), và quy tắc kiểm soát Giao dịch Bên liên quan (`RPT — VAS 26`).
+4. **Bổ sung Gói Khởi tạo DN nhỏ (`SME Starter & Test Pack` — tách 2 lớp):**
+   - **Lớp A (`Production Default Seed`):** chạy tự động khi bật module, idempotent, **0 giao dịch giả** — gồm 8 biểu mẫu động mặc định (`form`), 10 mẫu in/email mặc định (`document-template`), 8 nhóm danh mục nền tảng (`catalog` & seed nội bộ) + Cây TK lõi `TT133`/`TT200` + 18 quy tắc `Auto-Posting Matrix` + chính sách SME mặc định (`acc_tenant_policies`), và 10 quy trình duyệt cơ bản (`workflow` `accounting.*`, `PUBLISHED v1`).
+   - **Lớp B (`SME Demo/QA Test Dataset` — Công ty TNHH TM & SX Minh An, đồng nhất với Sprint 15):** KHÔNG chạy trong Flyway production; chỉ nạp opt-in khi Admin/QA chủ động bấm nút, gắn `is_demo_data = true` / mã `DEMO-`, và hỗ trợ xóa sạch chỉ dữ liệu mẫu mà không chạm dữ liệu thật.
