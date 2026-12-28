@@ -1,0 +1,114 @@
+{
+  "at": "2026-12-28T07:16:58.488Z",
+  "checks": [
+    {
+      "id": "ui-fixture.cfoApproveDesktop",
+      "pass": true,
+      "expected": "pending workflow task + correct assignee",
+      "actual": "entity=6e5207e6-4e43-4aee-a14d-adfefd70666b task=1480ad67-dd55-405a-b7fd-3cc00cf36448 status=PENDING_APPROVAL assignees=[\"5e14c000-0000-4000-8000-000000000007\"]"
+    },
+    {
+      "id": "ui-fixture.cfoApproveMobile",
+      "pass": true,
+      "expected": "pending workflow task + correct assignee",
+      "actual": "entity=18f76e8c-12e2-4cc3-89d3-a79da067071e task=bdd14335-eb71-4c1c-97e0-abec1f468161 status=PENDING_APPROVAL assignees=[\"5e14c000-0000-4000-8000-000000000007\"]"
+    },
+    {
+      "id": "ui-fixture.mergeApprove",
+      "pass": true,
+      "expected": "pending workflow task + correct assignee",
+      "actual": "entity=e35b2c06-1a34-4962-b501-f1d0881fab21 task=65acb5fc-3492-4c3c-a76a-3502f4d60792 status=PENDING_APPROVAL assignees=[\"5e14c000-0000-4000-8000-000000000010\"]"
+    },
+    {
+      "id": "ui-fixture.orderApprove",
+      "pass": true,
+      "expected": "pending workflow task + correct assignee",
+      "actual": "entity=7139d6fb-58f0-461b-9930-75747abf9dc4 task=ebf75be7-fe3b-434c-935e-178aacc17e2e status=PENDING_APPROVAL assignees=[\"5e14c000-0000-4000-8000-000000000007\"]"
+    },
+    {
+      "id": "ui-fixture.orderReject",
+      "pass": true,
+      "expected": "pending workflow task + correct assignee",
+      "actual": "entity=95cd7ae5-93fb-4ed7-8e0b-151c3ac4caf9 task=0e5d840e-3875-4c63-8753-3109f9226bb1 status=PENDING_APPROVAL assignees=[\"5e14c000-0000-4000-8000-000000000007\"]"
+    },
+    {
+      "id": "ui-fixture.assignees.cfo",
+      "pass": true,
+      "expected": "includes CFO uid",
+      "actual": "CLD=[\"5e14c000-0000-4000-8000-000000000007\"] CLM=[\"5e14c000-0000-4000-8000-000000000007\"] ODA=[\"5e14c000-0000-4000-8000-000000000007\"]"
+    },
+    {
+      "id": "ui-fixture.assignees.crmadmin",
+      "pass": true,
+      "expected": "includes CRM_ADMIN uid",
+      "actual": "MGD=[\"5e14c000-0000-4000-8000-000000000010\"]"
+    },
+    {
+      "id": "ui-fixture.settings.restored",
+      "pass": true,
+      "expected": "false",
+      "actual": "credit_override_enabled=false"
+    }
+  ],
+  "fixtures": {
+    "cfoApproveDesktop": {
+      "accountId": "6e5207e6-4e43-4aee-a14d-adfefd70666b",
+      "reqStatus": "PENDING_APPROVAL",
+      "taskId": "1480ad67-dd55-405a-b7fd-3cc00cf36448",
+      "instance": "f8cc394c-4213-44fc-b5b7-6857538fbee3",
+      "assignees": [
+        "5e14c000-0000-4000-8000-000000000007"
+      ],
+      "accCreate": 200,
+      "newLimit": 5000000
+    },
+    "cfoApproveMobile": {
+      "accountId": "18f76e8c-12e2-4cc3-89d3-a79da067071e",
+      "reqStatus": "PENDING_APPROVAL",
+      "taskId": "bdd14335-eb71-4c1c-97e0-abec1f468161",
+      "instance": "0b12d503-a644-4698-9d3e-56ee81a7d875",
+      "assignees": [
+        "5e14c000-0000-4000-8000-000000000007"
+      ],
+      "accCreate": 200,
+      "newLimit": 3000000
+    },
+    "mergeApprove": {
+      "sourceId": "e35b2c06-1a34-4962-b501-f1d0881fab21",
+      "targetId": "4cbe2dda-0fb3-4083-beff-4ba097c37748",
+      "delivered": true,
+      "open": 500000,
+      "reqStatus": "PENDING_APPROVAL",
+      "taskId": "65acb5fc-3492-4c3c-a76a-3502f4d60792",
+      "instance": "c5701f02-cdf0-47a8-a242-be019f88aa7f",
+      "assignees": [
+        "5e14c000-0000-4000-8000-000000000010"
+      ]
+    },
+    "orderApprove": {
+      "id": "7139d6fb-58f0-461b-9930-75747abf9dc4",
+      "accountId": "ec93db76-6d52-4f21-8b9e-f76ae364fc96",
+      "taskId": "ebf75be7-fe3b-434c-935e-178aacc17e2e",
+      "instance": "ce23274e-9577-4658-88d6-9b533b04b3cc",
+      "assignees": [
+        "5e14c000-0000-4000-8000-000000000007"
+      ],
+      "confirmStatus": "PENDING_APPROVAL"
+    },
+    "orderReject": {
+      "id": "95cd7ae5-93fb-4ed7-8e0b-151c3ac4caf9",
+      "accountId": "1593edb9-fa3c-4ee3-87d6-af9bc1d20ada",
+      "taskId": "0e5d840e-3875-4c63-8753-3109f9226bb1",
+      "instance": "05a45de6-84c1-4862-a47d-aadeaa745c94",
+      "assignees": [
+        "5e14c000-0000-4000-8000-000000000007"
+      ],
+      "confirmStatus": "PENDING_APPROVAL"
+    }
+  },
+  "summary": {
+    "total": 8,
+    "pass": 8,
+    "fail": 0
+  }
+}

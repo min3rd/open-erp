@@ -1,0 +1,59 @@
+{
+  "at": "2026-12-28T07:26:45.785Z",
+  "checks": [
+    {
+      "id": "recapture.fixture.pending-merge",
+      "pass": true,
+      "actual": "{\"sourceId\":\"3bcdb47e-b858-4710-a2b7-bd79f0717bc8\",\"targetId\":\"2e9ac208-9dba-45ca-9906-3c29afcd3468\",\"delivered\":true,\"open\":500000,\"reqStatus\":200,\"reqCode\":\"CRM_ACCOUNT_MERGED\",\"instance\":\"df7d6d57-70f9-4a18-a7a5-21cfec26e2ac\",\"taskId\":\"86ddb413-d3a3-4dde-80ef-51f60fc297a4\"}"
+    },
+    {
+      "id": "recapture.crmadmin-mobile.tabs+no-all",
+      "pass": true,
+      "actual": "{\"tabs\":[\"workflow-screen-tab-inbox\"],\"btn4\":false,\"taskVisible\":1,\"searchValue\":\"df7d6d57\",\"roleBadge\":\"Quản trị CRM\"}"
+    },
+    {
+      "id": "recapture.crmadmin-mobile.task-visible-filtered",
+      "pass": true,
+      "actual": "taskVisible=1 search=df7d6d57"
+    },
+    {
+      "id": "recapture.crmadmin-mobile.layout",
+      "pass": true,
+      "actual": "overflow=0 h1=1 touch=24/bad=0 rawKey=[] emoji=[]"
+    },
+    {
+      "id": "recapture.no-console-error",
+      "pass": true,
+      "actual": "consoleErrors=0 pageErrors=0"
+    },
+    {
+      "id": "recapture.shot-md5-differs-from-r7",
+      "pass": true,
+      "actual": "md5=8c88563c5e7faab438ac2694c93d1fca r7=043bb40311310e7578fdd77d1965ab28"
+    },
+    {
+      "id": "recapture.cleanup-approve",
+      "pass": true,
+      "actual": "status=200/WORKFLOW_TASK_ACTION_SUCCESS"
+    }
+  ],
+  "fixture": {
+    "sourceId": "3bcdb47e-b858-4710-a2b7-bd79f0717bc8",
+    "targetId": "2e9ac208-9dba-45ca-9906-3c29afcd3468",
+    "delivered": true,
+    "open": 500000,
+    "reqStatus": 200,
+    "reqCode": "CRM_ACCOUNT_MERGED",
+    "instance": "df7d6d57-70f9-4a18-a7a5-21cfec26e2ac",
+    "taskId": "86ddb413-d3a3-4dde-80ef-51f60fc297a4"
+  },
+  "shot": {
+    "file": "r8-03-crmadmin-workflow-inbox-mobile.png",
+    "rel": "evidence/qa-2026-12-28-r8/r8-03-crmadmin-workflow-inbox-mobile.png"
+  },
+  "summary": {
+    "total": 7,
+    "pass": 7,
+    "fail": 0
+  }
+}
