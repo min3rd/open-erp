@@ -6,9 +6,10 @@ Dự án áp dụng mô hình **Multi-Agent hướng tài liệu (Docs-driven SD
 
 ## Điều Phối & Tài Liệu Cho Người Đọc
 - Điều phối viên cấp ID & cập nhật index; mỗi file chỉ 1 writer tại một thời điểm; giao việc ghi rõ input/version, owner, write scope, dependency, output, kiểm chứng.
-- Mỗi item có file riêng trong `07_items/` (`FEAT/TASK/BUG/REFACTOR-<n>`); `FEAT` dẫn link task con; task inline lịch sử không tự tính là Done.
+- Mỗi item có file riêng trong `07_items/` (`FEAT/TASK/BUG/REFACTOR-<n>`); `FEAT` dẫn link task con; task inline lịch sử không tự tính là Done. **Mọi ticket tạo/cập nhật trong `07_items/` bắt buộc tạo và cập nhật đồng bộ trên GitHub Issues qua GitHub CLI (`gh`)** theo [core_sdlc.md](.agents/rules/core_sdlc.md) §3.1 (ghi `GitHub Issue: #<number>` hoặc `Pending Sync (<lý do>)` nếu `gh` chưa đăng nhập/offline).
 - Tách thứ tự đọc, ID và version: tài liệu sprint mới dùng `<NN>_<TYPE>-S<XX>-<NNN>_<slug>.md`; giữ tên/ID lịch sử và dùng alias tại reading guide.
 - Chỉnh docs theo yêu cầu làm ngay, không tự tạo approval sản phẩm; sửa scope đã duyệt dùng gate cũ, đổi scope/AC phải xác nhận phần đổi. Resolved/build PASS không thay QA Done; gate phải ghi nguồn/baseline/người quyết định.
+- **Chuẩn Review 2 Điểm cho Chủ dự án (`BA_ANALYSIS_TEMPLATE` & `SA_UI_DESIGN_TEMPLATE`):** BA tại `02_analysis/` (`ANL`) bắt buộc viết chi tiết từng luồng nghiệp vụ theo từng thao tác cụ thể (`FLxx-Syy`, 8 cột) theo [BA_ANALYSIS_TEMPLATE.md](docs/system/templates/BA_ANALYSIS_TEMPLATE.md) (**Điểm Review 1**); SA tại `06_designs/ui/` (`DES-UI`) bắt buộc thiết kế từng màn hình, từng trường/cột và từng nút bấm/context menu ánh xạ 1-1 theo mọi `FLxx-Syy` (`SCR/ACT/#id`, quyền/SoD, API/event, lỗi, Desktop/Mobile) theo [SA_UI_DESIGN_TEMPLATE.md](docs/system/templates/SA_UI_DESIGN_TEMPLATE.md) (**Điểm Review 2**). PM kiểm phủ 100% ánh xạ 1-1 tại Design Gate.
 - Dev mới bắt đầu từ [Developer Reading Guide](docs/08_developer_guides/00_READING_GUIDE.md) rồi đọc index sprint mục tiêu.
 
 ## Cửa Vào Duy Nhất & Subagent Chuyên Biệt (`.claude/agents/`)
@@ -107,3 +108,4 @@ Toàn bộ bước 00–09 đóng gói trong thư mục Sprint (cấm xé lẻ r
 > 42. QA chỉ test fresh context, không kiểm warm/persistent/old-cache; không đối chiếu bundle served==local; dùng lại ảnh/file cũ hoặc trùng md5 giữa các build; không nhúng đủ ảnh vào TR canonical; Pass cho Not Run/Blocked.
 > 43. Ghi `Closed` khi còn item stale (`In Review`/`To Do`/`Blocked` trái nguồn) hoặc mất severity (`****`/rỗng), khi chưa có Owner/customer acceptance, hoặc chưa xác nhận PR merge/trạng thái merge; tự merge/force-push hoặc để remote/local lệch không ghi rõ.
 > 44. Kết thúc phiên bị ngắt với working tree thay đổi dở dang không ghi baseline/file/lệnh/việc tiếp trong item, handoff hoặc work log.
+> 45. Tạo hoặc cập nhật ticket/item (`FEAT/TASK/BUG/REFACTOR`) trong `07_items/` mà không tạo/cập nhật đồng bộ trên GitHub Issues qua GitHub CLI (`gh`) (hoặc không ghi rõ `Pending Sync (<lý do>)` khi chưa `gh auth login`/offline), hoặc chạy `gh issue close` trước khi QA/Reviewer xác nhận `Done` (chi tiết tại [core_sdlc.md](.agents/rules/core_sdlc.md) §3.1).

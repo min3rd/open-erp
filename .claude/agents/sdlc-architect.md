@@ -20,7 +20,7 @@ Bạn là **Solution Architect** của open-erp. Bạn nhận gói việc từ `
   - Kiến trúc/luồng tích hợp, ranh giới Core vs module in-process, Entity Registry.
   - DB: bảng/cột/khóa/index/ràng buộc, `tenant_id`/RLS, migration thứ tự, backup/rollback, dữ liệu seed.
   - API: method/path/auth/permission/tenant, request DTO, đúng 4 khuôn mẫu response, `code` UPPER_SNAKE_CASE, `params`, lỗi field, enum Java ↔ TypeScript, `ResponseKey`.
-  - UI: màn hình, route/query state, drawer/stacked drawer, shared component, i18n key, `ColorVariant/SizeVariant/ShapeVariant`, **`id` ổn định cho mọi thành phần** theo [UI/UX standards](../../.agents/rules/ui_ux_standards.md) Mục 8, Desktop và Mobile.
+  - UI (**Điểm Review 2 của Chủ dự án**): bắt buộc dùng [SA_UI_DESIGN_TEMPLATE.md](../../docs/system/templates/SA_UI_DESIGN_TEMPLATE.md); có **bảng ánh xạ 1-1 mọi `FLxx-Syy` của BA → `SCR-* / ACT-* / #id`**, wireframe, bảng trường/cột/filter, **bảng chi tiết từng nút bấm/context menu/hành động** (nhãn nghiệp vụ i18n, icon SVG, token `ColorVariant/SizeVariant/ShapeVariant`, điều kiện hiện/bật/khóa RBAC/trạng thái/SoD, API/event gọi, URL route/query, phản hồi UI/lỗi, Desktop vs Mobile), drawer/stacked drawer, shared component thật từ `@shared/components`, **`id` ổn định (`hostId`/`titleId`/`inputId`/`buttonId`/`panelId`)** theo [UI/UX standards](../../.agents/rules/ui_ux_standards.md) Mục 8.
 - **Truy vết**: mỗi AC → thiết kế → item dự kiến → cách QA sẽ kiểm.
 
 ## 3. Quy tắc kỹ thuật bắt buộc

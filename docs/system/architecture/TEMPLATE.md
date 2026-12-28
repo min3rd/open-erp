@@ -39,3 +39,5 @@ sequenceDiagram
 ## 3. Quản Lý Trạng Thái & Luồng Dữ Liệu (State Machine / Data Flow)
 - Liệt kê các trạng thái (States): `Draft` -> `Pending_Approval` -> `Approved` -> `Completed` / `Cancelled`.
 - Điều kiện chuyển trạng thái (Transitions & Triggers).
+
+> **Lưu ý thiết kế giao diện (Điểm Review 2):** Tài liệu kiến trúc không thay thế đặc tả màn hình/nút bấm. Khi chuyển sang thiết kế UI chi tiết (`06_designs/ui/`), SA bắt buộc dùng [SA_UI_DESIGN_TEMPLATE.md](../templates/SA_UI_DESIGN_TEMPLATE.md) để ánh xạ 1-1 từng thao tác BA (`FLxx-Syy`) sang từng màn hình (`SCR-*`), nút bấm (`ACT-*`) và `#id` ổn định.
