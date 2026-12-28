@@ -1,7 +1,12 @@
 package com.vn9melody.openerp.plugins.inventory.service;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.JsonNodeFactory;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.vn9melody.openerp.plugin.sdk.api.ApiException;
 import com.vn9melody.openerp.plugins.inventory.api.InventoryAuditEvent;
+import com.vn9melody.openerp.plugins.inventory.api.InventoryBinMode;
 import com.vn9melody.openerp.plugins.inventory.api.InventoryErrorCode;
 import com.vn9melody.openerp.plugins.inventory.api.InventoryReservationApi;
 import com.vn9melody.openerp.plugins.inventory.api.InventoryReservationStatus;
@@ -19,6 +24,7 @@ import com.vn9melody.openerp.plugins.inventory.entity.Sku;
 import com.vn9melody.openerp.plugins.inventory.entity.SkuUom;
 import com.vn9melody.openerp.plugins.inventory.entity.StockBalance;
 import com.vn9melody.openerp.plugins.inventory.entity.StockReservation;
+import com.vn9melody.openerp.plugins.inventory.entity.Warehouse;
 import com.vn9melody.openerp.plugins.inventory.repository.InventoryAuditLogRepository;
 import com.vn9melody.openerp.plugins.inventory.repository.SkuRepository;
 import com.vn9melody.openerp.plugins.inventory.repository.SkuUomRepository;
@@ -168,9 +174,9 @@ public class ReservationService {
                 throw InventorySupport.unprocessable(InventoryErrorCode.ERR_INSUFFICIENT_AVAILABLE_STOCK,
                     Map.of(InventoryResponseKey.RESERVATION_ID.getKey(), id.toString()));
             }
-            posting.adjustReserved(tenantId, actorId, res.warehouseId, null, res.skuId, res.lotId,
-                qty.negate(), res.id, com.vn9melody.openerp.plugins.inventory.api.InventoryVoucherType.OTHER_OUT,
-                "reservation-release:" + res.id + ":" + req.qty());
+            releaseAllocatedQty(tenantId, actorId, res, qty, res.id,
+                com.vn9melody.openerp.plugins.inventory.api.InventoryVoucherType.OTHER_OUT,
+                "reservation-release:" + res.id + ":" + req.qty(), "reservation-release", true);
             res.qtyReleased = res.qtyReleased.add(qty);
             res.status = res.qtyReleased.add(res.qtyConsumed).compareTo(res.qtyRequested) >= 0
                 ? InventoryReservationStatus.RELEASED : InventoryReservationStatus.PARTIAL;
@@ -190,10 +196,9 @@ public class ReservationService {
             }
             BigDecimal remaining = res.qtyRequested.subtract(res.qtyReleased).subtract(res.qtyConsumed);
             if (remaining.signum() > 0) {
-                posting.adjustReserved(tenantId, actorId, res.warehouseId, null, res.skuId, res.lotId,
-                    remaining.negate(), res.id,
+                releaseAllocatedQty(tenantId, actorId, res, remaining, res.id,
                     com.vn9melody.openerp.plugins.inventory.api.InventoryVoucherType.OTHER_OUT,
-                    "reservation-cancel:" + res.id);
+                    "reservation-cancel:" + res.id, "reservation-release", true);
                 res.qtyReleased = res.qtyReleased.add(remaining);
             }
             res.status = InventoryReservationStatus.RELEASED;
@@ -237,7 +242,8 @@ public class ReservationService {
             for (StockReservation res : due) {
                 BigDecimal remaining = res.qtyRequested.subtract(res.qtyReleased).subtract(res.qtyConsumed);
                 if (remaining.signum() > 0) {
-                    posting.adjustReservedOnly(tenantId, res.warehouseId, res.skuId, res.lotId, remaining.negate());
+                    releaseAllocatedQty(tenantId, null, res, remaining, res.id,
+                        InventoryVoucherType.OTHER_OUT, null, null, false);
                 }
                 res.qtyReleased = res.qtyReleased.add(remaining);
                 res.status = InventoryReservationStatus.EXPIRED;
@@ -260,6 +266,9 @@ public class ReservationService {
         if (consumed.compareTo(res.qtyRequested) > 0) {
             throw InventorySupport.conflict(InventoryErrorCode.INV_RESERVATION_ALREADY_CONSUMED,
                 Map.of(InventoryResponseKey.RESERVATION_ID.getKey(), reservationId.toString()));
+        }
+        if (baseQty != null && baseQty.signum() > 0 && parseAllocations(res) != null) {
+            consumeAllocations(tenantId, res, baseQty);
         }
         res.qtyConsumed = consumed;
         res.status = consumed.compareTo(res.qtyRequested) >= 0
@@ -312,14 +321,15 @@ public class ReservationService {
                 throw InventorySupport.unprocessable(InventoryErrorCode.INV_SERIAL_RESERVE_BLOCKED,
                     Map.of(InventoryResponseKey.SKU_ID.getKey(), skuId.toString()));
             }
-            support.requireWarehouse(tenantId, warehouseId);
+            Warehouse warehouse = support.requireWarehouse(tenantId, warehouseId);
             InventoryInProcessSupport.UomInfo uom = support.resolveUom(tenantId, sku,
                 line.uomCode(), "lines[" + index + "].uom_code");
             if (line.lotId() != null) {
                 support.requireLot(tenantId, line.lotId(), sku.id);
             }
             BigDecimal baseQty = support.toBase(qty, uom.factor());
-            normalized.add(new NormalizedReserveLine(index, line, sku, warehouseId, uom, baseQty));
+            normalized.add(new NormalizedReserveLine(index, line, sku, warehouse, warehouseId, uom,
+                baseQty));
             index++;
         }
 
@@ -333,28 +343,35 @@ public class ReservationService {
 
         List<InventoryLockService.LockHandle> handles = acquireOrderedLocks(tenantId,
             normalized.stream().map(l -> new LockKey(l.warehouseId, l.sku.id)).toList());
+        // ADR-S14-002 1.4 §2.2.1 — lock every balance bucket per (warehouse, sku,
+        // lot) group in deterministic order (sku, warehouse, lot, bucket order)
+        // and accumulate demand per group before checking availability.
         List<NormalizedReserveLine> ordered = new ArrayList<>(normalized);
         ordered.sort(Comparator
             .comparing((NormalizedReserveLine l) -> l.sku.id.toString())
             .thenComparing(l -> l.warehouseId.toString())
             .thenComparing(l -> l.raw.lotId() == null ? "" : l.raw.lotId().toString()));
-        Map<BalanceKey, BigDecimal> requestedByBalance = new LinkedHashMap<>();
+        Map<BalanceKey, GroupState> groups = new LinkedHashMap<>();
         for (NormalizedReserveLine l : ordered) {
             BalanceKey key = new BalanceKey(l.warehouseId, l.sku.id, l.raw.lotId());
-            StockBalance balance = posting.lockBalance(tenantId, l.warehouseId, null,
-                l.sku.id, l.raw.lotId());
-            BigDecimal cumulative = requestedByBalance.getOrDefault(key, BigDecimal.ZERO)
-                .add(l.baseQty);
-            requestedByBalance.put(key, cumulative);
-            BigDecimal available = balance.availableQty == null ? BigDecimal.ZERO : balance.availableQty;
-            if (available.compareTo(cumulative) < 0) {
+            GroupState group = groups.get(key);
+            if (group == null) {
+                group = lockGroup(tenantId, l.warehouse, l.warehouseId, l.sku.id, l.raw.lotId());
+                groups.put(key, group);
+            }
+            group.requested = group.requested.add(l.baseQty);
+        }
+        for (GroupState group : groups.values()) {
+            if (group.totalAvailable.compareTo(group.requested) < 0) {
                 Map<String, Object> params = new LinkedHashMap<>();
-                params.put(InventoryResponseKey.SKU_ID.getKey(), l.sku.id.toString());
-                params.put(InventoryResponseKey.WAREHOUSE_ID.getKey(), l.warehouseId.toString());
-                params.put(InventoryResponseKey.AVAILABLE.getKey(), available.toPlainString());
-                params.put(InventoryResponseKey.REQUESTED.getKey(), cumulative.toPlainString());
+                params.put(InventoryResponseKey.SKU_ID.getKey(), group.skuId.toString());
+                params.put(InventoryResponseKey.WAREHOUSE_ID.getKey(), group.warehouseId.toString());
+                params.put(InventoryResponseKey.AVAILABLE.getKey(),
+                    group.totalAvailable.toPlainString());
+                params.put(InventoryResponseKey.REQUESTED.getKey(),
+                    group.requested.toPlainString());
                 params.put(InventoryResponseKey.ALTERNATIVES.getKey(),
-                    support.alternatives(tenantId, l.sku.id, l.warehouseId, l.raw.lotId()));
+                    support.alternatives(tenantId, group.skuId, group.warehouseId, group.lotId));
                 throw new ApiException(422, InventoryErrorCode.ERR_INSUFFICIENT_AVAILABLE_STOCK,
                     "Available stock is less than the requested quantity", params);
             }
@@ -363,6 +380,8 @@ public class ReservationService {
         List<InventoryReservationApi.ReservedLine> resultLines = new ArrayList<>();
         Instant now = Instant.now();
         for (NormalizedReserveLine l : normalized) {
+            GroupState group = groups.get(new BalanceKey(l.warehouseId, l.sku.id, l.raw.lotId()));
+            List<BinAllocation> allocations = allocate(group, l.baseQty);
             StockReservation reservation = new StockReservation();
             reservation.id = UUID.randomUUID();
             reservation.tenantId = tenantId;
@@ -382,8 +401,12 @@ public class ReservationService {
             reservation.idempotencyKey = prefix + l.index;
             reservation.createdBy = actorId;
             reservation.createdAt = now;
+            reservation.binAllocations = group.binAware ? allocationNode(allocations) : null;
             reservations.persist(reservation);
-            posting.adjustReservedOnly(tenantId, l.warehouseId, l.sku.id, l.raw.lotId(), l.baseQty);
+            for (BinAllocation allocation : allocations) {
+                posting.adjustReservedOnly(tenantId, l.warehouseId, allocation.binId(), l.sku.id,
+                    l.raw.lotId(), allocation.qty());
+            }
             outbox.publish(tenantId, InventoryOutboxPublisher.RESERVATION_CREATED, "RESERVATION",
                 reservation.id, "reservation-created:" + reservation.id,
                 InventoryOutboxPublisher.payload(tenantId, l.warehouseId, l.sku.id));
@@ -519,8 +542,8 @@ public class ReservationService {
 
     private void releaseReservation(UUID tenantId, UUID actorId, StockReservation res,
                                     BigDecimal remaining, String idem, String marker) {
-        posting.adjustReserved(tenantId, actorId, res.warehouseId, null, res.skuId, res.lotId,
-            remaining.negate(), res.id, InventoryVoucherType.OTHER_OUT, idem, marker);
+        releaseAllocatedQty(tenantId, actorId, res, remaining, res.id,
+            InventoryVoucherType.OTHER_OUT, idem, marker, true);
         res.qtyReleased = res.qtyReleased.add(remaining);
         res.status = InventoryReservationStatus.RELEASED;
         outbox.publish(tenantId, InventoryOutboxPublisher.RESERVATION_RELEASED, "RESERVATION", res.id,
@@ -682,12 +705,237 @@ public class ReservationService {
     }
 
     private record NormalizedReserveLine(int index, InventoryReservationApi.ReserveLine raw, Sku sku,
-                                         UUID warehouseId, InventoryInProcessSupport.UomInfo uom,
+                                         Warehouse warehouse, UUID warehouseId,
+                                         InventoryInProcessSupport.UomInfo uom,
                                          BigDecimal baseQty) {}
 
     private record LockKey(UUID warehouseId, UUID skuId) {}
 
     private record BalanceKey(UUID warehouseId, UUID skuId, UUID lotId) {}
+
+    private record BinAllocation(UUID binId, UUID skuId, UUID lotId, BigDecimal qty) {}
+
+    private static final class BucketState {
+        final UUID binId;
+        BigDecimal remaining;
+
+        BucketState(UUID binId, BigDecimal remaining) {
+            this.binId = binId;
+            this.remaining = remaining;
+        }
+    }
+
+    private static final class GroupState {
+        final UUID warehouseId;
+        final UUID skuId;
+        final UUID lotId;
+        final boolean binAware;
+        final List<BucketState> buckets;
+        final BigDecimal totalAvailable;
+        BigDecimal requested = BigDecimal.ZERO;
+
+        GroupState(UUID warehouseId, UUID skuId, UUID lotId, boolean binAware,
+                   List<BucketState> buckets, BigDecimal totalAvailable) {
+            this.warehouseId = warehouseId;
+            this.skuId = skuId;
+            this.lotId = lotId;
+            this.binAware = binAware;
+            this.buckets = buckets;
+            this.totalAvailable = totalAvailable;
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // ADR-S14-002 1.4 §2.2.1 (BUG-815) — bin-aware allocation helpers
+    // ------------------------------------------------------------------
+
+    private GroupState lockGroup(UUID tenantId, Warehouse warehouse, UUID warehouseId, UUID skuId,
+                                 UUID lotId) {
+        boolean binAware = warehouse != null && warehouse.binMode != null
+            && warehouse.binMode != InventoryBinMode.NONE;
+        List<BucketState> buckets = new ArrayList<>();
+        BigDecimal total = BigDecimal.ZERO;
+        if (binAware) {
+            // Only existing buckets are locked; no phantom row is created.
+            for (StockBalance balance : posting.lockBalanceBuckets(tenantId, warehouseId, skuId,
+                lotId)) {
+                BigDecimal available = balance.availableQty == null ? BigDecimal.ZERO
+                    : balance.availableQty;
+                buckets.add(new BucketState(balance.binId, available));
+                total = total.add(available);
+            }
+        } else {
+            // bin_mode=NONE keeps the legacy single bin_id NULL bucket (created on demand).
+            StockBalance balance = posting.lockBalance(tenantId, warehouseId, null, skuId, lotId);
+            BigDecimal available = balance.availableQty == null ? BigDecimal.ZERO
+                : balance.availableQty;
+            buckets.add(new BucketState(null, available));
+            total = total.add(available);
+        }
+        return new GroupState(warehouseId, skuId, lotId, binAware, buckets, total);
+    }
+
+    private static List<BinAllocation> allocate(GroupState group, BigDecimal qty) {
+        List<BinAllocation> allocations = new ArrayList<>();
+        BigDecimal remaining = qty;
+        for (BucketState bucket : group.buckets) {
+            if (remaining.signum() <= 0) {
+                break;
+            }
+            if (bucket.remaining.signum() <= 0) {
+                continue;
+            }
+            BigDecimal take = bucket.remaining.min(remaining);
+            if (take.signum() <= 0) {
+                continue;
+            }
+            bucket.remaining = bucket.remaining.subtract(take);
+            remaining = remaining.subtract(take);
+            allocations.add(new BinAllocation(bucket.binId, group.skuId, group.lotId, take));
+        }
+        if (remaining.signum() > 0) {
+            // Group availability was validated above; this is a defensive guard.
+            throw new ApiException(422, InventoryErrorCode.ERR_INSUFFICIENT_AVAILABLE_STOCK,
+                "Available stock is less than the requested quantity", Map.of(
+                    InventoryResponseKey.SKU_ID.getKey(), group.skuId.toString(),
+                    InventoryResponseKey.WAREHOUSE_ID.getKey(), group.warehouseId.toString()));
+        }
+        return allocations;
+    }
+
+    private static JsonNode allocationNode(List<BinAllocation> allocations) {
+        ArrayNode array = JsonNodeFactory.instance.arrayNode();
+        for (BinAllocation allocation : allocations) {
+            ObjectNode node = array.addObject();
+            if (allocation.binId() == null) {
+                node.putNull(InventoryResponseKey.BIN_ID.getKey());
+            } else {
+                node.put(InventoryResponseKey.BIN_ID.getKey(), allocation.binId().toString());
+            }
+            node.put(InventoryResponseKey.SKU_ID.getKey(), allocation.skuId().toString());
+            if (allocation.lotId() == null) {
+                node.putNull(InventoryResponseKey.LOT_ID.getKey());
+            } else {
+                node.put(InventoryResponseKey.LOT_ID.getKey(), allocation.lotId().toString());
+            }
+            node.put(InventoryResponseKey.QTY.getKey(), allocation.qty().toPlainString());
+        }
+        return array;
+    }
+
+    private static List<BinAllocation> parseAllocations(StockReservation res) {
+        JsonNode node = res.binAllocations;
+        if (node == null || node.isNull() || !node.isArray()) {
+            return null;
+        }
+        List<BinAllocation> out = new ArrayList<>();
+        for (JsonNode entry : node) {
+            UUID binId = uuidOrNull(entry.path(InventoryResponseKey.BIN_ID.getKey()));
+            UUID skuId = uuidOrNull(entry.path(InventoryResponseKey.SKU_ID.getKey()));
+            UUID lotId = uuidOrNull(entry.path(InventoryResponseKey.LOT_ID.getKey()));
+            String qtyText = entry.path(InventoryResponseKey.QTY.getKey()).asText(null);
+            BigDecimal qty = qtyText == null || qtyText.isBlank() ? BigDecimal.ZERO
+                : new BigDecimal(qtyText);
+            if (qty.signum() > 0) {
+                out.add(new BinAllocation(binId, skuId == null ? res.skuId : skuId, lotId, qty));
+            }
+        }
+        return out;
+    }
+
+    private static UUID uuidOrNull(JsonNode node) {
+        if (node == null || node.isMissingNode() || node.isNull()) {
+            return null;
+        }
+        String text = node.asText(null);
+        if (text == null || text.isBlank()) {
+            return null;
+        }
+        return UUID.fromString(text);
+    }
+
+    /**
+     * Releases {@code qty} from the reservation's bin allocations in allocation
+     * order (or the legacy bin_id NULL bucket when {@code bin_allocations} is
+     * null), updating the stored remaining allocation array.
+     */
+    private void releaseAllocatedQty(UUID tenantId, UUID actorId, StockReservation res, BigDecimal qty,
+                                     UUID voucherId, InventoryVoucherType voucherType,
+                                     String idempotencyKey, String auditReason, boolean withAudit) {
+        if (qty == null || qty.signum() <= 0) {
+            return;
+        }
+        List<BinAllocation> allocations = parseAllocations(res);
+        if (allocations == null) {
+            applyReservedDelta(tenantId, actorId, res, null, qty.negate(), voucherId, voucherType,
+                idempotencyKey, auditReason, withAudit);
+            return;
+        }
+        BigDecimal toRelease = qty;
+        List<BinAllocation> kept = new ArrayList<>();
+        for (BinAllocation allocation : allocations) {
+            if (toRelease.signum() <= 0) {
+                kept.add(allocation);
+                continue;
+            }
+            BigDecimal take = allocation.qty().min(toRelease);
+            if (take.signum() > 0) {
+                applyReservedDelta(tenantId, actorId, res, allocation.binId(), take.negate(),
+                    voucherId, voucherType, idempotencyKey, auditReason, withAudit);
+                toRelease = toRelease.subtract(take);
+                BigDecimal left = allocation.qty().subtract(take);
+                if (left.signum() > 0) {
+                    kept.add(new BinAllocation(allocation.binId(), allocation.skuId(),
+                        allocation.lotId(), left));
+                }
+            }
+        }
+        if (toRelease.signum() > 0) {
+            // Defensive fallback for an allocation array shorter than the held qty.
+            applyReservedDelta(tenantId, actorId, res, null, toRelease.negate(), voucherId,
+                voucherType, idempotencyKey, auditReason, withAudit);
+        }
+        res.binAllocations = allocationNode(kept);
+    }
+
+    private void applyReservedDelta(UUID tenantId, UUID actorId, StockReservation res, UUID binId,
+                                    BigDecimal delta, UUID voucherId, InventoryVoucherType voucherType,
+                                    String idempotencyKey, String auditReason, boolean withAudit) {
+        if (withAudit) {
+            posting.adjustReserved(tenantId, actorId, res.warehouseId, binId, res.skuId, res.lotId,
+                delta, voucherId, voucherType, idempotencyKey, auditReason);
+        } else {
+            posting.adjustReservedOnly(tenantId, res.warehouseId, binId, res.skuId, res.lotId,
+                delta);
+        }
+    }
+
+    private void consumeAllocations(UUID tenantId, StockReservation res, BigDecimal baseQty) {
+        List<BinAllocation> allocations = parseAllocations(res);
+        if (allocations == null) {
+            return;
+        }
+        BigDecimal toConsume = baseQty;
+        List<BinAllocation> kept = new ArrayList<>();
+        for (BinAllocation allocation : allocations) {
+            if (toConsume.signum() <= 0) {
+                kept.add(allocation);
+                continue;
+            }
+            BigDecimal take = allocation.qty().min(toConsume);
+            if (take.signum() > 0) {
+                posting.adjustReservedOnly(tenantId, res.warehouseId, allocation.binId(),
+                    res.skuId, res.lotId, take.negate());
+                toConsume = toConsume.subtract(take);
+                BigDecimal left = allocation.qty().subtract(take);
+                if (left.signum() > 0) {
+                    kept.add(new BinAllocation(allocation.binId(), allocation.skuId(),
+                        allocation.lotId(), left));
+                }
+            }
+        }
+        res.binAllocations = allocationNode(kept);
+    }
 
     private StockReservation require(UUID tenantId, UUID id) {
         StockReservation res = reservations.findById(id);

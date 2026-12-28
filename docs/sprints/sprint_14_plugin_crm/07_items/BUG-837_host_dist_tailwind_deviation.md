@@ -4,7 +4,7 @@
 | :--- | :--- |
 | ID / loại / sprint | `BUG-837` / Bug deviation build/pipeline — host dist vs image/served (`IR-06`) / Sprint 14 — `sprint_14_plugin_crm` (phát hiện `REV-S14-005` 1.0 ngày 2026-12-28; PM cấp ID 2026-12-28) |
 | GitHub Issue | #202 (https://github.com/min3rd/open-erp/issues/202) |
-| Severity / trạng thái | **Low (deviation đã ghi)** / **Open — Deferred theo PM decision 2026-12-28** (owner `sdlc-developer` + `sdlc-architect`; đích **Sprint 15 backlog**; không chặn QA Pass/closure Sprint 14 theo DoD vì Low có item/owner/đích; production served==image 100%) |
+| Severity / trạng thái | **Low (deviation đã ghi)** / **In Progress — carry-over fix Sprint 15 (`TASK-828`, #218); trước đó Open — Deferred theo PM decision 2026-12-28** (owner `sdlc-developer` + `sdlc-architect`; đích **Sprint 15 backlog**; không chặn QA Pass/closure Sprint 14 theo DoD vì Low có item/owner/đích; production served==image 100%) |
 | Reporter / owner-agent / reviewer | Independent reviewer `REV-S14-005` 1.0 (`IR-06`) / `sdlc-developer` + `sdlc-architect` (khi xử lý ở Sprint 15) / `sdlc-qa` kiểm chứng lại; PM decision 2026-12-28 |
 | Ngày / baseline / môi trường | Phát hiện 2026-12-28 / baseline `78c9d450` + nền `origin/develop` `71fb4c78`; `TR-S14-001` 1.6 §1/§6.3/§8 (evidence r5) |
 | Input / dependency / write scope | `REV-S14-005` 1.0 §3.4 `IR-06`; `TR-S14-001` 1.6 §1/§6.3/§8; build scripts `scripts/build-web-sme.mjs`/Tailwind web config; write scope khi xử lý (Sprint 15): build script/Tailwind config/docs deviation; không sửa migration cũ/AGENTS/rules/`.spec.ts` |
@@ -41,3 +41,10 @@ Trên baseline `78c9d450`, host dist local (`src/frontend/web/dist` build trên 
 
 - Sprint 14 **CLOSED (2026-12-28)** — `REV-S14-003` 3.0 Closed; `FEAT-88` Done; PR #194 merged `57e8a46a`; QA sign-off `TR-S14-001` 1.10; `REV-S14-007` 1.0 PASS.
 - Item này giữ nguyên **Open — Deferred** theo PM decision 2026-12-28 (Low, owner + đích Sprint 15 backlog, đã rollover `docs/sprints/sprint_15_plugin_purchasing/00_READING_GUIDE.md` §6); GitHub Issue giữ mở; không chặn closure Sprint 14 theo DoD (Low có item/owner/đích).
+
+
+## Theo dõi carry-over (Sprint 15 — 2026-12-28)
+
+- **Sprint nguồn:** Sprint 14 (đã Closed 2026-12-28); **Sprint theo dõi hiện hành:** Sprint 15 `sprint_15_plugin_purchasing`.
+- **Fix task:** [`TASK-828`](../../sprint_15_plugin_purchasing/07_items/TASK-828_fix_bug_837_tailwind_content_scope_host_image.md) — GitHub #218; GitHub BUG #202; nhánh `fix/sprint-14-carryover-bugs` từ `origin/develop` `a74c95c6`; baseline `a74c95c6`.
+- **Trạng thái:** In Progress — chờ fix/verification + QA xác nhận; chỉ Verified/Closed sau QA retest.

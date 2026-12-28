@@ -16,7 +16,6 @@ import com.vn9melody.openerp.plugins.crm.enums.LeadStatus;
 import com.vn9melody.openerp.plugins.crm.enums.SlaEventType;
 import com.vn9melody.openerp.plugins.crm.enums.SlaState;
 import com.vn9melody.openerp.plugins.crm.enums.TicketStatus;
-import com.vn9melody.openerp.plugins.crm.repository.CrmAccountRepository;
 import com.vn9melody.openerp.plugins.crm.repository.CrmContractRepository;
 import com.vn9melody.openerp.plugins.crm.repository.CrmLeadRepository;
 import com.vn9melody.openerp.plugins.crm.repository.CrmProcessedEventRepository;
@@ -27,6 +26,8 @@ import com.vn9melody.openerp.plugins.crm.repository.CrmTicketSlaEventRepository;
 import io.quarkus.hibernate.orm.PersistenceUnit;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Duration;
@@ -64,7 +65,7 @@ public class CrmSlaService {
     CrmContractRepository contracts;
     @Inject
     @PersistenceUnit("pu-crm")
-    CrmAccountRepository accounts;
+    EntityManager em;
     @Inject
     @PersistenceUnit("pu-crm")
     CrmReceivableLedgerRepository ledger;
@@ -215,6 +216,7 @@ public class CrmSlaService {
                 }
                 byAccount.computeIfAbsent(entry.accountId, k -> new ArrayList<>()).add(entry);
             }
+            List<OverdueAccount> overdueAccounts = new ArrayList<>();
             for (Map.Entry<UUID, List<CrmReceivableLedger>> group : byAccount.entrySet()) {
                 BigDecimal totalCredit = BigDecimal.ZERO;
                 List<CrmReceivableLedger> debits = new ArrayList<>();
@@ -248,9 +250,17 @@ public class CrmSlaService {
                 if (overdue.signum() <= 0) {
                     continue;
                 }
-                CrmAccount account = accounts.find("tenantId = ?1 and id = ?2", tenantId,
-                    group.getKey()).firstResult();
-                if (account == null) {
+                overdueAccounts.add(new OverdueAccount(group.getKey(), overdue, worst));
+            }
+            // ADR-S14-002 1.4 §13.9 (BUG-832/TASK-825) — serialize per account in
+            // UUID order: lock the crm_accounts row FOR UPDATE before checking or
+            // writing crm_processed_events/outbox so concurrent aging requests
+            // cannot both insert the same processed event (uq_crm_processed_events).
+            overdueAccounts.sort(Comparator.comparing(a -> a.accountId().toString()));
+            for (OverdueAccount item : overdueAccounts) {
+                CrmAccount account = em.find(CrmAccount.class, item.accountId(),
+                    LockModeType.PESSIMISTIC_WRITE);
+                if (account == null || !tenantId.equals(account.tenantId)) {
                     continue;
                 }
                 if (!firstTime(tenantId, "crm-receivable-overdue", account.id.toString(),
@@ -266,9 +276,9 @@ public class CrmSlaService {
                     account.branchId == null ? null : account.branchId.toString());
                 payload.put("notification_type", "CRM_RECEIVABLE_OVERDUE");
                 payload.put("severity", "WARNING");
-                payload.put(CrmResponseKey.Json.OVERDUE_AMOUNT, overdue);
+                payload.put(CrmResponseKey.Json.OVERDUE_AMOUNT, item.overdue());
                 payload.put(CrmResponseKey.Json.AGING_BUCKET,
-                    worst == null ? null : worst.name());
+                    item.worst() == null ? null : item.worst().name());
                 payload.put(CrmResponseKey.Json.CURRENCY_CODE, account.currencyCode);
                 events.publish(tenantId, "crm.receivable.overdue", "account", account.id.toString(),
                     payload, "crm-receivable-overdue:" + account.id);
@@ -276,6 +286,8 @@ public class CrmSlaService {
             return null;
         });
     }
+
+    private record OverdueAccount(UUID accountId, BigDecimal overdue, AgingBucket worst) {}
 
     // ------------------------------------------------------------------
     // Ticket SLA warning (75%) / breach (100%)

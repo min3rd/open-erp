@@ -4,7 +4,7 @@
 | :--- | :--- |
 | ID / loại / sprint | `BUG-835` / Bug hiển thị UI shared component (`IR-04`) / Sprint 14 — `sprint_14_plugin_crm` (phát hiện `REV-S14-005` 1.0 ngày 2026-12-28; PM cấp ID 2026-12-28) |
 | GitHub Issue | #200 (https://github.com/min3rd/open-erp/issues/200) |
-| Severity / trạng thái | **Low** / **Open — Deferred theo PM decision 2026-12-28** (owner `sdlc-developer`; đích **Sprint 15 backlog**; không chặn QA Pass/closure Sprint 14 theo DoD vì Low có item/owner/đích; chỉ hiển thị, không lỗi chức năng/dữ liệu) |
+| Severity / trạng thái | **Low** / **In Progress — carry-over fix Sprint 15 (`TASK-826`, #216); trước đó Open — Deferred theo PM decision 2026-12-28** (owner `sdlc-developer`; đích **Sprint 15 backlog**; không chặn QA Pass/closure Sprint 14 theo DoD vì Low có item/owner/đích; chỉ hiển thị, không lỗi chức năng/dữ liệu) |
 | Reporter / owner-agent / reviewer | Independent reviewer `REV-S14-005` 1.0 (`IR-04`) / `sdlc-developer` (khi fix ở Sprint 15) / `sdlc-qa` retest cập nhật TR sprint đích; PM decision 2026-12-28 |
 | Ngày / baseline / môi trường | Phát hiện 2026-12-28 / baseline `78c9d450` + nền `origin/develop` `71fb4c78`; evidence r5 `r5-34-mobile-leads-status-new-size20.png`; browser Playwright Desktop/mobile `390×844` |
 | Input / dependency / write scope | `REV-S14-005` 1.0 §3.4 `IR-04`; `TR-S14-001` 1.6 (gap ghi nhận); `ui_ux_standards` §8–§9 (1 `<h1>`/màn, mobile overflow=0); write scope khi fix (Sprint 15): `src/frontend/shared/components/page-header/page-header.component.html` (và CSS/shared component liên quan), test/browser QA; không sửa migration cũ/AGENTS/rules/`.spec.ts` |
@@ -40,3 +40,10 @@
 
 - Sprint 14 **CLOSED (2026-12-28)** — `REV-S14-003` 3.0 Closed; `FEAT-88` Done; PR #194 merged `57e8a46a`; QA sign-off `TR-S14-001` 1.10; `REV-S14-007` 1.0 PASS.
 - Item này giữ nguyên **Open — Deferred** theo PM decision 2026-12-28 (Low, owner + đích Sprint 15 backlog, đã rollover `docs/sprints/sprint_15_plugin_purchasing/00_READING_GUIDE.md` §6); GitHub Issue giữ mở; không chặn closure Sprint 14 theo DoD (Low có item/owner/đích).
+
+
+## Theo dõi carry-over (Sprint 15 — 2026-12-28)
+
+- **Sprint nguồn:** Sprint 14 (đã Closed 2026-12-28); **Sprint theo dõi hiện hành:** Sprint 15 `sprint_15_plugin_purchasing`.
+- **Fix task:** [`TASK-826`](../../sprint_15_plugin_purchasing/07_items/TASK-826_fix_bug_835_page_header_mobile_h1_truncate.md) — GitHub #216; GitHub BUG #200; nhánh `fix/sprint-14-carryover-bugs` từ `origin/develop` `a74c95c6`; baseline `a74c95c6`.
+- **Trạng thái:** In Progress — chờ fix/verification + QA xác nhận; chỉ Verified/Closed sau QA retest.

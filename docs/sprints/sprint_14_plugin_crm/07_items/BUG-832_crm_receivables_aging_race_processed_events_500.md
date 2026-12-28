@@ -3,10 +3,11 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | `BUG-832` / Bug đồng thời–idempotency SLA/Receivables (`OBS-03`) / Sprint 14 — `sprint_14_plugin_crm` (2026-12-23 phát hiện; PM cấp ID 2026-12-28) |
-| Severity / trạng thái | **Medium** / **Open — Deferred theo PM decision 2026-12-28** (owner `sdlc-developer`; đích **Sprint 15 backlog + Architect**; workaround **reload** lần 2 trả 200; **không chặn QA Pass/closure theo DoD** vì Medium có workaround; backend code không đổi từ `a275a6cd`; QA phát hiện trong QA retest vòng 5 `TR-S14-001` 1.5) |
+| Severity / trạng thái | **Medium** / **In Progress — carry-over fix Sprint 15 (`TASK-825`, #215); trước đó Open — Deferred theo PM decision 2026-12-28** (owner `sdlc-architect` + `sdlc-developer`; đích **Sprint 15 backlog + Architect**; workaround **reload** lần 2 trả 200; backend code không đổi từ `a275a6cd`; QA phát hiện trong QA retest vòng 5 `TR-S14-001` 1.5) |
 | Reporter / owner-agent / reviewer | `sdlc-qa` (QA retest vòng 5, `OBS-03`) / `sdlc-developer` (khi fix ở Sprint 15) / `sdlc-qa` retest cùng `TR-S14-001`; PM decision 2026-12-28 |
 | Cập nhật / baseline / môi trường | 2026-12-23 (phát hiện) / 2026-12-28 (PM cấp ID/quyết định) / `origin/develop` `71fb4c78` (local `82a09249`, tree trùng `fcd2ad9b`); web image `a11a8a7c188c`, backend image `552c856d2e11` (không đổi từ `a275a6cd`); PostgreSQL 16 + Redis 7 thật, stack QA local; token `c7c511cb9cb9192e` |
 | Input / dependency / write scope | `TR-S14-001` 1.5 §1/§5/§8 `OBS-03`; `CONF-S14-001` 3.0 `AC-13`, `AC-20`, `AC-33`; `DES-DB-S14-001` 1.2 (`crm_processed_events` append-only/unique `(tenant_id, event_id)`); write scope khi fix (Sprint 15): `plugins/crm/src/main/java/com/vn9melody/openerp/plugins/crm/service/CrmSlaService.java`, `CrmReceivableService.java`/outbox handler liên quan, test PostgreSQL/Redis thật; không sửa migration cũ/AGENTS/rules/`.spec.ts` |
+| GitHub Issue | #213 (https://github.com/min3rd/open-erp/issues/213) — tạo bổ sung 2026-12-28 theo `core_sdlc.md` §3.1 |
 
 ## 1. Hiện tượng và hệ quả
 
@@ -41,3 +42,10 @@ Tái hiện có kiểm soát (r5): tạo 2 account/đơn quá hạn mới `SO-00
 
 - **Đích Sprint 15 backlog + Architect:** thiết kế idempotency cho `evaluateReceivables`/`crm_processed_events` (insert `ON CONFLICT DO NOTHING` hoặc khóa theo tenant/event), bổ sung test đồng thời trên PostgreSQL/Redis thật (2 request song song `aging/summary` + `aging/customers` với khoản quá hạn, cả hai 200, 0 duplicate key/console.error), QA retest cập nhật TR của sprint đích; giữ lịch sử `BUG-832` trong Sprint 14.
 - **Liên kết:** [`TR-S14-001`](../08_testing/01_TR-S14-001_crm_module_acceptance.md) 1.5/1.6 (`OBS-03`); [`TASK-819`](./TASK-819_crm_qa_retest_round4_fixes.md); liên quan `BUG-824` (outbox/idempotency `crm_processed_events`), `TASK-816`.
+
+
+## 6. Theo dõi carry-over (Sprint 15 — 2026-12-28)
+
+- **Sprint nguồn:** Sprint 14 (đã Closed 2026-12-28); **Sprint theo dõi hiện hành:** Sprint 15 `sprint_15_plugin_purchasing`.
+- **Fix task:** [`TASK-825`](../../sprint_15_plugin_purchasing/07_items/TASK-825_fix_bug_832_receivables_aging_processed_events_race.md) — GitHub #215; nhánh `fix/sprint-14-carryover-bugs` từ `origin/develop` `a74c95c6`; baseline `a74c95c6`.
+- **Trạng thái:** In Progress — dispatch `sdlc-architect` chốt idempotency + `sdlc-developer` fix/test đồng thời; chỉ Verified/Closed sau QA retest.

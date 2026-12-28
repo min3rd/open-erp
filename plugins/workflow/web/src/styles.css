@@ -2,7 +2,7 @@
 
 /* Plugin-owned Tailwind entry: scan this plugin's sources only. Shared UI is
    scanned by the imported core entry; the core never scans plugin paths. */
-@source './';
+@source './**/*.{html,ts}';
 
 /* Workflow run timeline connector */
 .op-wf-timeline {

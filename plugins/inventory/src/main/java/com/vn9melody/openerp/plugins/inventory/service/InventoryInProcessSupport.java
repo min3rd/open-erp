@@ -224,7 +224,7 @@ public class InventoryInProcessSupport {
         }
         List<Object[]> rows = em.createQuery(
                 "select b.warehouseId, sum(b.availableQty) from StockBalance b "
-                    + "where b.tenantId = :t and b.binId is null and b.skuId = :s "
+                    + "where b.tenantId = :t and b.skuId = :s "
                     + "and ((:lot is null and b.lotId is null) or b.lotId = :lot) "
                     + "group by b.warehouseId",
                 Object[].class)

@@ -1,0 +1,34 @@
+# [TASK-826] Fix BUG-835 — PageHeader `<h1>` mobile `390×844` không bị truncate
+
+| Trường | Giá trị |
+| :--- | :--- |
+| ID / loại / sprint | `TASK-826` / Task carry-over fix (Sprint 15 theo dõi hiện hành; **nguồn Sprint 14** `BUG-835`) / Sprint 15 — `sprint_15_plugin_purchasing` |
+| GitHub Issue | #216 (https://github.com/min3rd/open-erp/issues/216) |
+| Severity / trạng thái | **Low** / **In Progress — dispatched `sdlc-developer` (2026-12-28)** |
+| Owner/agent / reviewer | `sdlc-developer` (shared UI) / `sdlc-qa` (browser Desktop + mobile, regression shared) |
+| Cập nhật / baseline | 2026-12-28 / nhánh `fix/sprint-14-carryover-bugs` từ `origin/develop` `a74c95c6`; nguồn `BUG-835` Sprint 14 (#200) |
+| depends_on / blocks / parent | depends_on `BUG-835`; blocks đóng `BUG-835` (#200) / parent: carry-over Sprint 15 §6 `READ-S15-001` |
+| Input / liaison | [`BUG-835`](../../sprint_14_plugin_crm/07_items/BUG-835_page_header_mobile_h1_truncated.md); `REV-S14-005` 1.0 §3.4 `IR-04`; `ui_ux_standards` §8–§9; ảnh r5-34 |
+| Write scope | `src/frontend/shared/components/page-header/page-header.component.html` (và component/CSS shared liên quan tối thiểu), docs item; **không** sửa plugin khác, AGENTS/rules/`.spec.ts`/TR/QA evidence |
+
+## 1. Mục tiêu và scope
+
+- `<h1>` trong PageHeader mobile `390×844` hiển thị đầy đủ tiêu đề (không còn `KHÁCH H...`), không tràn ngang (`overflow=0`), vẫn đúng 1 `<h1>`/màn, giữ stable `id` (`titleId`), desktop `>=1280px` không hồi quy.
+- 100% i18n/Zero-Emoji giữ nguyên; không viết `.spec.ts`; touch target >=40px mobile nếu có thay đổi liên quan.
+
+## 2. Các thao tác
+
+- [ ] Developer sửa class/layout `<h1>` trong `page-header.component.html` (bỏ `truncate`, cho phép wrap/auto-shrink phù hợp, kiểm flex/min-w-0 không đẩy tràn ngang).
+- [ ] Build web/module liên quan; QA browser kiểm tiêu đề dài ở mobile `390×844` + desktop `1440×1000`/`>=1280`, 1 `<h1>`, stable `id`, overflow 0, 0 `console.error`; regression shared components/module screens theo matrix phù hợp.
+- [ ] Cập nhật lịch sử `BUG-835`/`TASK-826`; bàn giao QA; chỉ đóng Issue #200/#216 sau QA Verified.
+
+## 3. Tiêu chí và kiểm chứng
+
+- [ ] Tiêu đề dài (Leads/trạng thái `KHÁCH H...`) hiển thị đủ trên mobile `390×844`, không cắt; `document.documentElement.scrollWidth <= innerWidth`; `overflow=0`.
+- [ ] Desktop `>=1280px` không hồi quy layout; 1 `<h1>`/màn; `titleId` giữ nguyên; 0 `console.error`.
+- [ ] Browser QA evidence mới, desktop + mobile; regression shared/route liên quan.
+
+## 4. Bàn giao và lịch sử
+
+- **Dispatch 2026-12-28:** `sdlc-developer`; baseline `a74c95c6`.
+- **Trạng thái:** In Progress — chờ fix + QA.

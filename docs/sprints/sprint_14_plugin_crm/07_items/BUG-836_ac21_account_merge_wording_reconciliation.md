@@ -4,7 +4,7 @@
 | :--- | :--- |
 | ID / loại / sprint | `BUG-836` / Bug tài liệu — lệch diễn đạt AC/design (`IR-05`) / Sprint 14 — `sprint_14_plugin_crm` (phát hiện `REV-S14-005` 1.0 ngày 2026-12-28; PM cấp ID 2026-12-28) |
 | GitHub Issue | #201 (https://github.com/min3rd/open-erp/issues/201) |
-| Severity / trạng thái | **Low** / **Open — Deferred theo PM decision 2026-12-28** (owner `sdlc-ba` + `sdlc-architect`; đích **Sprint 15 backlog**; không chặn QA Pass/closure Sprint 14 theo DoD vì Low có item/owner/đích; không lỗi code/hành vi nghiệp vụ) |
+| Severity / trạng thái | **Low** / **In Progress — carry-over fix Sprint 15 (`TASK-827`, #217); trước đó Open — Deferred theo PM decision 2026-12-28** (owner `sdlc-ba` + `sdlc-architect`; đích **Sprint 15 backlog**; không chặn QA Pass/closure Sprint 14 theo DoD vì Low có item/owner/đích; không lỗi code/hành vi nghiệp vụ) |
 | Reporter / owner-agent / reviewer | Independent reviewer `REV-S14-005` 1.0 (`IR-05`) / `sdlc-ba` (AC-21) + `sdlc-architect` (DES-API/TRACE) / PM decision 2026-12-28 |
 | Ngày / baseline / môi trường | Phát hiện 2026-12-28 / baseline `78c9d450` + nền `origin/develop` `71fb4c78`; văn bản: `CONF-S14-001` AC-21 dòng 124; `DES-API-S14-001` dòng 288 |
 | Input / dependency / write scope | `REV-S14-005` 1.0 §3.4 `IR-05`; [`CONF-S14-001`](../04_confirmation/01_CONF-S14-001_sprint_14_scope_and_ac.md) AC-21; [`DES-API-S14-001`](../06_designs/api/01_DES-API-S14-001_crm_api_design.md); `TRACE-S14-001`; code tham chiếu `plugins/crm/src/main/java/com/vn9melody/openerp/plugins/crm/service/CrmAccountService.java:705-729`; write scope khi xử lý (Sprint 15): tài liệu CONF/DES-API/TRACE (không sửa code nếu chỉ đồng bộ văn bản) |
@@ -40,3 +40,10 @@
 
 - Sprint 14 **CLOSED (2026-12-28)** — `REV-S14-003` 3.0 Closed; `FEAT-88` Done; PR #194 merged `57e8a46a`; QA sign-off `TR-S14-001` 1.10; `REV-S14-007` 1.0 PASS.
 - Item này giữ nguyên **Open — Deferred** theo PM decision 2026-12-28 (Low, owner + đích Sprint 15 backlog, đã rollover `docs/sprints/sprint_15_plugin_purchasing/00_READING_GUIDE.md` §6); GitHub Issue giữ mở; không chặn closure Sprint 14 theo DoD (Low có item/owner/đích).
+
+
+## Theo dõi carry-over (Sprint 15 — 2026-12-28)
+
+- **Sprint nguồn:** Sprint 14 (đã Closed 2026-12-28); **Sprint theo dõi hiện hành:** Sprint 15 `sprint_15_plugin_purchasing`.
+- **Fix task:** [`TASK-827`](../../sprint_15_plugin_purchasing/07_items/TASK-827_reconcile_bug_836_ac21_des_api_trace_wording.md) — GitHub #217; GitHub BUG #201; nhánh `fix/sprint-14-carryover-bugs` từ `origin/develop` `a74c95c6`; baseline `a74c95c6`.
+- **Trạng thái:** In Progress — chờ fix/verification + QA xác nhận; chỉ Verified/Closed sau QA retest.

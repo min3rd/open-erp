@@ -3,10 +3,11 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | BUG-815 / Bug tích hợp in-process Inventory ↔ CRM (tồn kho theo bin) / Sprint 14 (2026-12-22) |
-| Severity / trạng thái | **Medium** / **Open — Deferred theo PM decision 2026-12-23** (Sprint 15 backlog + Architect; workaround `bin_mode=NONE` — mặc định khi tạo kho qua API; owner `sdlc-developer`; **không chặn QA Pass**; QA phát hiện khi seed luồng SO confirm; ảnh hưởng kho bật bin) |
+| Severity / trạng thái | **Medium** / **In Progress — carry-over fix Sprint 15 (`TASK-824`, #214); trước đó Open — Deferred theo PM decision 2026-12-23** (Sprint 15 backlog + Architect; workaround `bin_mode=NONE` — mặc định khi tạo kho qua API; owner `sdlc-architect` + `sdlc-developer`; QA phát hiện khi seed luồng SO confirm; ảnh hưởng kho bật bin) |
 | Reporter / owner-agent / reviewer | `sdlc-qa` / `sdlc-developer` / QA |
 | Cập nhật / baseline / môi trường | 2026-12-22 / branch `docs/sprint-14-crm-monolith-rework`, HEAD `9bf01cbb6ab0f1c474667f99cd3f981122a8c735` + working tree (96 file) / stack QA local (`openerp-backend` :8088 image rebuild, PostgreSQL 16 + Redis 7), tenant `qa-s14-crm` |
 | Input / dependency / write scope | `CONF-S14-001` 3.0 AC-09/AC-10/AC-25 (SO confirm giữ hàng thật qua in-process API), `DES-API-S14-001` §6 (`InventoryReservationApi`/`InventoryAvailabilityApi`), `TASK-806`; write scope gợi ý: `plugins/inventory/src/main/java/com/vn9melody/openerp/plugins/inventory/service/InventoryAvailabilityApiImpl.java` / `ReservationService.java` / `InventoryInProcessSupport.java` |
+| GitHub Issue | #212 (https://github.com/min3rd/open-erp/issues/212) — tạo bổ sung 2026-12-28 theo `core_sdlc.md` §3.1 |
 
 ## 1. Hiện tượng và hệ quả
 
@@ -43,3 +44,10 @@ Kết quả: đơn CRM không xác nhận được dù tồn kho thực tế cò
 
 - Chuyển `sdlc-developer` thống nhất cơ chế tồn theo bin giữa availability và reservation (hoặc tài liệu hóa/validate ràng buộc kho bin không hỗ trợ giữ hàng và chặn ở availability).
 - QA re-test bằng `bin-mode-repro.mjs` sau khi sửa; xác nhận kho `bin_mode=NONE` (mặc định) không hồi quy; cập nhật cùng `TR-S14-001`.
+
+
+## 6. Theo dõi carry-over (Sprint 15 — 2026-12-28)
+
+- **Sprint nguồn:** Sprint 14 (đã Closed 2026-12-28); **Sprint theo dõi hiện hành:** Sprint 15 `sprint_15_plugin_purchasing`.
+- **Fix task:** [`TASK-824`](../../sprint_15_plugin_purchasing/07_items/TASK-824_fix_bug_815_inventory_bin_aware_availability_reservation.md) — GitHub #214; nhánh `fix/sprint-14-carryover-bugs` từ `origin/develop` `a74c95c6`; baseline `a74c95c6`.
+- **Trạng thái:** In Progress — dispatch `sdlc-architect` chốt contract bin-aware + `sdlc-developer` fix/test; chỉ Verified/Closed sau QA retest.
