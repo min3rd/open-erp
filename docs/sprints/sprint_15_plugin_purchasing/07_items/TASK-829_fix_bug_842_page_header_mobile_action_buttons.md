@@ -4,7 +4,7 @@
 | :--- | :--- |
 | ID / loại / sprint | `TASK-829` / Task carry-over fix (Sprint 15 theo dõi hiện hành; **nguồn Sprint 14** `BUG-842`, hồi quy từ `BUG-835`) / Sprint 15 — `sprint_15_plugin_purchasing` |
 | GitHub Issue | #220 (https://github.com/min3rd/open-erp/issues/220) |
-| Severity / trạng thái | **High** / **In Progress — dispatched `sdlc-developer` (2026-12-28)**; QA retest vòng 10 phát hiện |
+| Severity / trạng thái | **High** / **Fixed — chờ QA retest vòng 11 (2026-12-28)**: Developer sửa shared PageHeader (title `min-w-24`, actions `max-w-full`) + rebuild web/host (token `d4c0b063f94a0b0e`); QA retest vòng 10 phát hiện, chưa Verified |
 | Owner/agent / reviewer | `sdlc-developer` (shared UI) / `sdlc-qa` (browser Desktop + mobile, regression shared) |
 | Cập nhật / baseline | 2026-12-28 / nhánh `fix/sprint-14-carryover-bugs`; fix baseline `c6d55568280b05d2a075560797084096938c99d3`; nguồn `BUG-842` (#219) |
 | depends_on / blocks / parent | depends_on `BUG-835` (`TASK-826`); blocks đóng `BUG-842` (#219), `BUG-835` (#200), `TASK-826` (#216) / parent: carry-over Sprint 15 §6 `READ-S15-001` |
@@ -34,4 +34,5 @@
 ## 4. Bàn giao và lịch sử
 
 - **Dispatch 2026-12-28:** `sdlc-developer`; baseline `c6d55568280b05d2a075560797084096938c99d3`; evidence r10 QA.
-- **Trạng thái:** In Progress — chờ fix PageHeader + rebuild/browser dev verification + QA retest vòng 11.
+- **Developer handoff 2026-12-28 (baseline `3259917d` + 2 dòng shared PageHeader; host token `d4c0b063f94a0b0e`; web image `08bcf9bb2763`):** CRM Receivables mobile `390×844` h1 **144×20/1 dòng** "Công nợ phải thu", header **81px**, footer **725–835 visible**, overflow 0, 1 visible h1, stable `titleId`, touch 0 bad, 0 console.error; Leads mobile `85×60/3 dòng` giữ nguyên; 66/66 verify pass; served==host==container 74/74; không chạm backend/migration; không tạo evidence (QA r11 tạo mới).
+- **Trạng thái:** Fixed — chờ QA retest vòng 11 (chưa commit/push tại thời điểm handoff developer).

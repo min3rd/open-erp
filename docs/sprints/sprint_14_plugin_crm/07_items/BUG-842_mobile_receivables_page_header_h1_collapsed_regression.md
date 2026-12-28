@@ -4,7 +4,7 @@
 | :--- | :--- |
 | ID / loại / sprint | `BUG-842` / Bug hồi quy UI shared component (`PageHeader`) / Theo dõi tại Sprint 15 `sprint_15_plugin_purchasing`; **nguồn Sprint 14** (`sprint_14_plugin_crm`, QA retest carry-over vòng 10) |
 | GitHub Issue | #219 (https://github.com/min3rd/open-erp/issues/219) |
-| Severity / trạng thái | **High** / **In Progress — PM cấp 2026-12-28, dispatched `sdlc-developer` (TASK-829, #220)**; QA retest vòng 10 phát hiện, chưa Verified |
+| Severity / trạng thái | **High** / **Fixed — chờ QA retest vòng 11 (2026-12-28)**: PM cấp + dispatched `sdlc-developer` (`TASK-829`, #220); Developer fix shared `PageHeader` (baseline `3259917d` + 2 dòng: title `min-w-24`, actions `max-w-full`; 66/66 browser check, Receivables mobile `390×844` h1 144×20/header 81px/footer 725–835, token `d4c0b063f94a0b0e`, web image `08bcf9bb2763`); QA retest vòng 10 phát hiện, chưa Verified |
 | Reporter / owner-agent / reviewer | `sdlc-qa` (retest vòng 10, 2026-12-28, baseline `c6d55568`) / `sdlc-developer` / `sdlc-qa` |
 | Ngày / baseline / môi trường | Phát hiện 2026-12-28 / baseline `c6d55568280b05d2a075560797084096938c99d3` (nhánh `fix/sprint-14-carryover-bugs`); image backend `434312fe9ab4`, web `498f3b72076d`; token `eaaea3ae5f4fdd25`; PostgreSQL 16 + Redis 7.2 thật, browser Playwright |
 | Input / dependency / blocks | `TR-S14-001` 1.11 §4.22 R-24/§5, evidence `qa-2026-12-28-r10/results-browser.json`, `results-new-finding.json`, ảnh `r10-01`–`r10-06`; hồi quy từ fix `BUG-835` (`TASK-826`, #200/#216); depends_on `BUG-835`; blocks đóng `BUG-835`/`TASK-826` và PR carry-over |
@@ -36,6 +36,7 @@ Trên mobile `390×844`, màn CRM Receivables (`/settings/apps/crm/receivables`)
 | :--- | :--- | :--- | :--- |
 | QA retest vòng 10 — baseline `c6d55568`, image `434312fe9ab4`/`498f3b72076d`, token `eaaea3ae5f4fdd25` | CRM Receivables mobile 390×844: h1 width 0/cao 260 (13 dòng), header 273, footer 875–985 > 844; Leads mobile vẫn đạt; inject CSS truncate cũ giúp header 53/footer 725–835 | **Open — High (phát hiện mới)** | `TR-S14-001` 1.11 §4.22 R-24/§5; evidence `qa-2026-12-28-r10/results-browser.json`, `results-new-finding.json`, ảnh `r10-01`–`r10-06`; `sdlc-qa` / 2026-12-28 |
 | PM cấp ID/cấp task — 2026-12-28 | `BUG-842` High, GitHub #219; `TASK-829` #220 | **In Progress — dispatched `sdlc-developer`** | `TASK-829`; PM decision 2026-12-28 |
+| Developer fix — 2026-12-28 (baseline `3259917d` + shared `page-header.component.html` 2 dòng; host build token `d4c0b063f94a0b0e`; web image `08bcf9bb276339e12a57790195e44baf51dc466efe5669e93cd461bb6aa6ec3b`) | CRM Receivables mobile `390×844`: h1 **144×20, 1 dòng** "Công nợ phải thu", header **81px**, footer **725–835 visible**, overflow 0, 1 visible h1, stable `titleId`, touch 0 bad, 0 console.error; Leads mobile/desktop/840×700 giữ nguyên; 66/66 verify pass; served==host==container 74/74 | **Fixed — chờ QA retest vòng 11** | `.tmp/dev-842/verify-after.json`, `served-check.json`, `logs/05-verify-after.log`; `sdlc-developer` / 2026-12-28 |
 
 ## 5. Bàn giao / liên kết
 
