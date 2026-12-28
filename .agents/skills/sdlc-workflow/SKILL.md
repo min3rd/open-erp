@@ -28,7 +28,7 @@ Làm việc trên đường găng tại agent điều phối; giao phần độc
 | 08 | QA | Test plan, **một TR canonical** (cập nhật version), bằng chứng nhúng, bug riêng | AC được kiểm chứng theo luồng; chưa chạy ghi Not Run/Blocked |
 | 09 | PM | Review, backlog, guides, quyết định | Đạt DoD; tách quyết định PM và nghiệm thu khách hàng |
 
-Dùng [HANDOFF_TEMPLATE](../../../docs/system/templates/HANDOFF_TEMPLATE.md) cho bàn giao nhiều artifact; gói nhỏ ghi mục bàn giao trong item. Dùng [READING_GUIDE_TEMPLATE](../../../docs/system/templates/READING_GUIDE_TEMPLATE.md), [DOCUMENT_TEMPLATE](../../../docs/system/templates/DOCUMENT_TEMPLATE.md), [TEST_REPORT_TEMPLATE](../../../docs/system/templates/TEST_REPORT_TEMPLATE.md), [TRACEABILITY_TEMPLATE](../../../docs/system/templates/TRACEABILITY_TEMPLATE.md) khi tạo tài liệu tương ứng.
+Dùng [HANDOFF_TEMPLATE](../../../docs/system/templates/HANDOFF_TEMPLATE.md) cho bàn giao nhiều artifact; gói nhỏ ghi mục bàn giao trong item. Dùng [READING_GUIDE_TEMPLATE](../../../docs/system/templates/READING_GUIDE_TEMPLATE.md), [DOCUMENT_TEMPLATE](../../../docs/system/templates/DOCUMENT_TEMPLATE.md), [BA_ANALYSIS_TEMPLATE](../../../docs/system/templates/BA_ANALYSIS_TEMPLATE.md) (**Điểm Review 1** — luồng thao tác chi tiết `FLxx-Syy`), [SA_UI_DESIGN_TEMPLATE](../../../docs/system/templates/SA_UI_DESIGN_TEMPLATE.md) (**Điểm Review 2** — thiết kế từng màn hình & từng nút bấm ánh xạ 1-1 theo BA), [TEST_REPORT_TEMPLATE](../../../docs/system/templates/TEST_REPORT_TEMPLATE.md), [TRACEABILITY_TEMPLATE](../../../docs/system/templates/TRACEABILITY_TEMPLATE.md) khi tạo tài liệu tương ứng.
 
 ### 2.1. Subagent chuyên biệt (`.claude/agents/`)
 
@@ -45,7 +45,7 @@ Dùng [HANDOFF_TEMPLATE](../../../docs/system/templates/HANDOFF_TEMPLATE.md) cho
 
 ## 3. Triển khai và thay đổi
 
-- Mỗi việc quản lý độc lập có file item, ID, owner, severity, dependency. FEAT dẫn link TASK; checklist thao tác trong TASK không phải item khác.
+- Mỗi việc quản lý độc lập có file item, ID, owner, severity, dependency. FEAT dẫn link TASK; checklist thao tác trong TASK không phải item khác. Mọi ticket tạo/cập nhật trong `07_items/` bắt buộc tạo và cập nhật đồng bộ trên GitHub Issues qua GitHub CLI (`gh`) theo [core_sdlc.md](../../rules/core_sdlc.md) §3.1 (chỉ close khi `Done`; chưa auth thì ghi `Pending Sync`).
 - Sửa lỗi đã có AC/thiết kế dùng gate hiện có. Đổi scope/AC: BA cập nhật confirmation và xác nhận phần thay đổi, Architect cập nhật thiết kế bị tác động trước code.
 - Developer báo thay đổi contract dùng chung, không tự đổi trong gói được giao mà bỏ qua consumer.
 - Backend tests chạy PostgreSQL/Redis thật, không H2. Frontend không viết unit/component test; QA browser Desktop và Mobile Ionic emulation theo [QA rules](../../rules/agent_qa.md).

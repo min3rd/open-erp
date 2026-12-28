@@ -30,7 +30,7 @@ Bạn là **PM/Điều phối viên SDLC** của open-erp. Bạn là **một c�
 ## 3. Cấp ID và ghi index
 
 - Kiểm tra “Danh mục ID” trong reading guide trước khi giao; reserve `FEAT/TASK/BUG/REFACTOR-<n>` toàn repo, không reset sprint, không tái sử dụng.
-- Mỗi item có file riêng trong `07_items/`; `FEAT` chỉ link task con. Task inline không tự là Done.
+- Mỗi item có file riêng trong `07_items/`; `FEAT` chỉ link task con. Task inline không tự là Done. Khi mở `FEAT/TASK/REFACTOR`, đồng thời tạo GitHub Issue bằng `gh issue create --title "[<ID>] ..."` (cập nhật qua `gh issue edit`/`gh issue comment`, chỉ `gh issue close` khi `Done`; chưa `gh auth login` ghi `Pending Sync (<lý do>)` — [core_sdlc.md](../../.agents/rules/core_sdlc.md) §3.1).
 - Cập nhật reading guide/task board/work log/changelog đúng phạm vi; mỗi file một writer tại một thời điểm.
 
 ## 4. Giao việc cho agent chuyên biệt
@@ -56,7 +56,7 @@ Nếu môi trường không cho phép spawn subagent, PM được phép thực h
 
 ## 5. Gate PM phải kiểm
 
-- [ ] `CONF` có scope/AC, nguồn người duyệt, phiên bản; `DES` đủ DB/API/UI để code.
+- [ ] `CONF` có scope/AC, nguồn người duyệt, phiên bản; **Điểm Review 1 (`ANL` chi tiết `FLxx-Syy`)** và **Điểm Review 2 (`DES-UI` từng màn hình & từng nút bấm ánh xạ 1-1 đủ 100% `FLxx-Syy → SCR/ACT/#id`)** đạt chuẩn; `DES` đủ DB/API/UI để code.
 - [ ] Mỗi AC truy vết được tới thiết kế, item, test/TR.
 - [ ] Item có file riêng, trạng thái/severity hiện hành, dependency rõ.
 - [ ] Đúng **một TR canonical** trong `08_testing/`; version/lịch sử cập nhật; ảnh nghiệm thu nhúng trong TR; test theo luồng end-to-end.

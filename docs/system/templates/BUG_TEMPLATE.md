@@ -7,6 +7,7 @@
 | Reporter / owner-agent / reviewer | <cụ thể> / <cụ thể> / <QA> |
 | Cập nhật / baseline / môi trường | YYYY-MM-DD / <commit/working tree> / <môi trường> |
 | Input / dependency / write scope | <AC/DES link/version> / <ID> / <paths> |
+| GitHub Issue | `#<number> (<URL>)` — bắt buộc tạo/cập nhật qua `gh` CLI ([core_sdlc.md](../../../.agents/rules/core_sdlc.md) §3.1); nếu chưa auth ghi `Pending Sync (<lý do>)` |
 
 ## 1. Hiện tượng và hệ quả
 

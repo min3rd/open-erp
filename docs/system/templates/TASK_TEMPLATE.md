@@ -8,6 +8,7 @@
 | Cập nhật / input version | YYYY-MM-DD / <CONF/DES hoặc yêu cầu docs-only> |
 | depends_on / blocks / parent | <ID hoặc không có> / <ID> / <FEAT link> |
 | Write scope / baseline | <file paths> / <commit hoặc working tree + files> |
+| GitHub Issue | `#<number> (<URL>)` — bắt buộc tạo/cập nhật qua `gh` CLI ([core_sdlc.md](../../../.agents/rules/core_sdlc.md) §3.1); nếu chưa auth ghi `Pending Sync (<lý do>)` |
 
 ## 1. Mục tiêu và scope
 

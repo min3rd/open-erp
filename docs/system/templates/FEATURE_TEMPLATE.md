@@ -5,6 +5,7 @@
 | ID / sprint / severity / trạng thái | FEAT-n / Sprint XX / <mức> / To Do |
 | Owner / reviewer / cập nhật | <cụ thể> / Chưa phân công / YYYY-MM-DD |
 | Input / dependency | <ANL/CONF + version> / <ID> |
+| GitHub Issue | `#<number> (<URL>)` — bắt buộc tạo/cập nhật qua `gh` CLI ([core_sdlc.md](../../../.agents/rules/core_sdlc.md) §3.1); nếu chưa auth ghi `Pending Sync (<lý do>)` |
 
 ## 1. Nhu cầu và phạm vi
 

@@ -64,9 +64,10 @@ Trình tự: bối cảnh → scope/ngoại lệ → nghiệp vụ/flow → quy�
 
 Phân biệt **Quy định**, **Đã triển khai**, **Đã kiểm chứng**, **Đề xuất**, **Chưa kiểm chứng**. Blueprint là kiến trúc mục tiêu, không tự là hệ thống chạy thật. Dẫn code/config/evidence cạnh nhận định; người mới không phải đọc toàn bộ log để tìm quyết định hiện hành.
 
+- ANL (Điểm Review 1): dùng [BA_ANALYSIS_TEMPLATE.md](../../docs/system/templates/BA_ANALYSIS_TEMPLATE.md); đặc tả từng luồng nghiệp vụ chi tiết theo từng thao tác cụ thể (`FLxx-Syy`) đủ 8 cột (actor, điểm vào, thao tác, input/ràng buộc, xử lý/tích hợp, kết quả UI/trạng thái, nhánh lỗi/ngoại lệ) để SA ánh xạ 1-1.
 - DB: bảng/cột/ràng buộc, tenant/RLS, index, migration/backup/rollback/registry.
 - API: method/path/auth/permission/tenant, request, 4 response chuẩn, code/params, side effects, ví dụ.
-- UI: hành trình/loading/empty/error, shared/i18n/enums, Drawer/routes, Web/Mobile, tiêu chí browser và inventory ID ổn định cho màn hình/phần tử AC (root, interactive, data/assert) theo [ui_ux_standards](ui_ux_standards.md) Mục 8, kèm prefix `module-*` (màn hình quản trị module `module-admin-*`, `platform-modules-*`, `platform-tenant-modules-*`).
+- UI (Điểm Review 2): dùng [SA_UI_DESIGN_TEMPLATE.md](../../docs/system/templates/SA_UI_DESIGN_TEMPLATE.md); ánh xạ 1-1 mọi `FLxx-Syy` của BA sang từng màn hình (`SCR-*`), wireframe, bảng trường/cột/filter, **bảng từng nút bấm/context menu/hành động** (`ACT-*`, điều kiện quyền/SoD, API/event, lỗi, Desktop/Mobile), hành trình/loading/empty/error, shared/i18n/enums, Drawer/routes, tiêu chí browser và inventory ID ổn định (`hostId`/`titleId`/`inputId`/`buttonId`/`panelId`) theo [ui_ux_standards](ui_ux_standards.md) Mục 8, kèm prefix `module-*` (màn hình quản trị module `module-admin-*`, `platform-modules-*`, `platform-tenant-modules-*`).
 - Dev guide: repo map, một request qua code, môi trường/lệnh thật/kết quả kỳ vọng, nhận item/bàn giao.
 - Report: một TR canonical, baseline/môi trường/thời điểm/lệnh, test theo luồng nghiệp vụ với actual/expected, Pass/Fail/Blocked/Not Run; toàn bộ ảnh nghiệm thu nhúng trong TR, không ảnh chức năng rời rạc. Smoke check không chứng minh sprint Pass.
 

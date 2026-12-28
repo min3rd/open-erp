@@ -35,11 +35,17 @@ Chưa có artifact ghi “Chưa tạo” với owner, không tạo link giả. L
 
 Mỗi sprint chỉ có **một TR canonical**. Nếu sprint legacy có nhiều report, chỉ định một file canonical hiện hành và ghi alias cho các file lịch sử; không liệt kê report mới thay thế.
 
-## 3. Gate riêng biệt
+## 3. Gate riêng biệt & Cổng Review 2 Điểm (2-Point Owner Review Gate)
+
+> Chủ dự án / Khách hàng chỉ cần tập trung review **2 tài liệu trọng tâm** trước khi tách item lập trình:
+> 1. **Điểm Review 1 (BA — `ANL`):** Luồng nghiệp vụ chi tiết theo từng thao tác (`FLxx-Syy`) theo [BA_ANALYSIS_TEMPLATE.md](./BA_ANALYSIS_TEMPLATE.md).
+> 2. **Điểm Review 2 (SA — `DES-UI`):** Thiết kế từng màn hình và từng nút bấm ánh xạ 1-1 theo BA (`FLxx-Syy -> SCR/ACT/#id`) theo [SA_UI_DESIGN_TEMPLATE.md](./SA_UI_DESIGN_TEMPLATE.md).
 
 | Gate | Trạng thái | Người quyết định | Nguồn/phiên bản/ngày |
 | :--- | :--- | :--- | :--- |
 | Scope approval | Pending | Khách hàng | Chưa có |
+| Điểm Review 1 — BA Operational Flows (`ANL`) | Pending | Chủ dự án / Khách hàng | Chưa có |
+| Điểm Review 2 — SA Screen & Button Design (`DES-UI`) | Pending | Chủ dự án / Khách hàng | Chưa có |
 | Design ready | Pending | Architect/reviewer | Chưa có |
 | QA sign-off | Pending | QA | Chưa có |
 | PM đánh giá DoD | Pending | PM | Chưa có |

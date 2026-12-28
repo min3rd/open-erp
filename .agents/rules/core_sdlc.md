@@ -47,6 +47,21 @@ Resolved/Fixed/In Review/Testing trong tài liệu cũ không tự quy đổi th
 
 Trước review/closure phải quét toàn bộ item file: mỗi file có severity và trạng thái hiện hành, không có giá trị rỗng/`****`/mất severity; trạng thái cũ (`In Review`, `Testing`, `To Do`, `Blocked`) phải đối soát theo nguồn TR/REV/code và ghi chú reconciliation có nguồn, giữ lịch sử (không xoá/viết lại). Item lịch sử đã có kết luận không được để mất severity khi chuẩn hóa.
 
+### 3.1. Đồng bộ Ticket hai chiều với GitHub Issues qua GitHub CLI (`gh`)
+
+Mọi ticket/item (`FEAT-<n>`, `TASK-<n>`, `BUG-<n>`, `REFACTOR-<n>`) trong `07_items/` bắt buộc phải được **tạo và cập nhật đồng bộ trên GitHub Issues thông qua GitHub CLI (`gh`)**:
+
+- **Tạo song song khi mở ticket:** ngay khi tạo file `07_items/<ID>_<slug>.md`, agent phụ trách tạo GitHub Issue tương ứng bằng `gh issue create --title "[<ID>] <tiêu đề ngắn>" --body-file <file_utf8> --label "<type>,<severity>,<sprint>"` (bỏ label chưa tồn tại hoặc tạo trước nếu có quyền) và ghi trường `GitHub Issue: #<number> (<URL>)` vào bảng metadata của file item.
+- **Cập nhật đồng bộ theo vòng đời:**
+  - Khi chuyển trạng thái (`In Progress`, `In Review / Testing`, `Blocked`, `Deferred`), đổi severity, cập nhật baseline/PR link hoặc kết quả QA retest: cập nhật `gh issue edit <number>` (label/title/body) và thêm nhận xét tiến độ bằng `gh issue comment <number> --body-file <file_utf8>`.
+  - Chỉ chạy `gh issue close <number> --comment "..."` khi ticket thực sự đạt **`Done`** (đã có xác nhận bằng chứng của QA/Reviewer — cấm Developer tự close khi mới `Fixed`/`Resolved`/`In Review`).
+  - Khi QA retest `Fail` hoặc phát sinh hồi quy: chạy `gh issue reopen <number> --comment "..."`.
+- **Quy ước kỹ thuật & bảo mật:**
+  - Tiêu đề Issue bắt buộc mở đầu bằng `[<ID>] ` (ví dụ `[TASK-820] ...`, `[BUG-832] ...`).
+  - Trên Windows PowerShell, ưu tiên `--body-file` mã hóa UTF-8 để giữ nguyên dấu tiếng Việt; nếu `gh` chưa nằm trong `PATH`, kiểm tra đường dẫn chuẩn `C:\Program Files\GitHub CLI\gh.exe`.
+  - Cấm đưa JWT/token/mật khẩu/bí mật/PII vào tiêu đề, nội dung hoặc comment Issue. Trong PR body dùng `Refs #<number>`; chỉ dùng `Closes #<number>` khi PR đáp ứng DoD hoàn chỉnh.
+- **Xử lý khi chưa xác thực `gh` hoặc mất mạng (`Fail-Visible`):** chạy `gh auth status` trước khi đồng bộ; nếu chưa đăng nhập (`gh auth login`) hoặc bị chặn mạng, **cấm bỏ qua im lặng hay bịa số Issue** — ghi rõ `Pending Sync (<lý do>)` tại trường `GitHub Issue` của file item và báo người dùng đồng bộ sau.
+
 ## 4. DoD và closure
 
 PM chỉ ghi Closed sau khi có bằng chứng cho mọi điều kiện:

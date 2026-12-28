@@ -33,12 +33,12 @@ Dev mới đọc [Developer Reading Guide](../../docs/08_developer_guides/00_REA
 Mỗi Sprint được đóng gói trọn gói trong `docs/sprints/sprint_XX_<tên_sprint>/`:
 - **00. Bản đồ đọc & Xác nhận** (`00_READING_GUIDE.md`) - Cổng giao tiếp bắt đầu duy nhất cho Khách hàng & Reviewer
 - **01. Nhận yêu cầu truyền miệng** (`01_raw_notes/`) - Phụ trách: BA Agent
-- **02. Phân tích yêu cầu** (`02_analysis/`) - Phụ trách: BA Agent
+- **02. Phân tích yêu cầu** (`02_analysis/`) - Phụ trách: BA Agent (**Điểm Review 1**: chi tiết từng luồng nghiệp vụ theo từng thao tác `FLxx-Syy` theo [BA_ANALYSIS_TEMPLATE.md](../../docs/system/templates/BA_ANALYSIS_TEMPLATE.md))
 - **03. Tham khảo phần mềm tương tự** (`03_benchmarks/`) - Phụ trách: BA Agent
 - **04. Xác nhận với khách hàng** (`04_confirmation/`) - Phụ trách: BA Agent & Khách hàng ký duyệt (Confirmation Gate)
 - **05. Nghiên cứu giải pháp** (`05_solutions/`) - Phụ trách: Solution Architect
-- **06. Thiết kế giải pháp chi tiết** (`06_designs/`) - Phụ trách: Solution Architect (DB, API, UI)
-- **07. Phân rã nhiệm vụ & Lập trình** (`07_items/` & `src/`) - Phụ trách: Developer Agent
+- **06. Thiết kế giải pháp chi tiết** (`06_designs/`) - Phụ trách: Solution Architect (DB, API, UI — **Điểm Review 2**: từng màn hình & từng nút bấm ánh xạ 1-1 theo `FLxx-Syy` tại [SA_UI_DESIGN_TEMPLATE.md](../../docs/system/templates/SA_UI_DESIGN_TEMPLATE.md))
+- **07. Phân rã nhiệm vụ & Lập trình** (`07_items/` & `src/`) - Phụ trách: Developer Agent (tạo & cập nhật đồng bộ ticket trên GitHub Issues qua GitHub CLI `gh` theo [core_sdlc.md](core_sdlc.md) §3.1)
 - **08. Kiểm thử** (`08_testing/`) - Phụ trách: QA/QC Agent; một TR canonical duy nhất, cập nhật version, test theo luồng sử dụng và nhúng đủ ảnh nghiệm thu
 - **09. Nghiệm thu & Đóng Sprint** (`09_review/`) - Phụ trách: PM Agent
 
