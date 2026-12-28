@@ -77,21 +77,31 @@
   <!-- Main Content Body -->
   <main class="op-wf-main flex min-h-0 flex-1 flex-col gap-3 overflow-hidden p-3 sm:p-5">
     @if (error(); as code) {
-      <div class="flex items-start justify-between gap-2 border border-red-300 bg-red-50 p-2.5 text-[11px] text-red-800 dark:border-red-800 dark:bg-red-950/40 dark:text-red-200" role="alert">
-        <div class="flex items-center gap-2">
+      <div id="workflow-screen-banner-error" class="flex items-center justify-between gap-2 border border-red-300 bg-red-50 p-2.5 text-[11px] text-red-800 dark:border-red-800 dark:bg-red-950/40 dark:text-red-200" role="alert">
+        <div class="flex min-w-0 items-center gap-2">
           <app-icon [hostId]="'workflow-screen-icon-10'" name="alert-triangle" size="sm" [decorative]="true" />
           <span>{{ code | translate }}</span>
         </div>
-        <button type="button" class="underline" (click)="error.set('')">{{ 'COMMON_CLOSE' | translate }}</button>
+        <button
+          id="workflow-screen-btn-close-error"
+          type="button"
+          class="inline-flex min-h-10 min-w-10 shrink-0 items-center justify-center px-2 underline sm:min-h-8 sm:min-w-8"
+          (click)="error.set('')"
+        >{{ 'COMMON_CLOSE' | translate }}</button>
       </div>
     }
     @if (success(); as msg) {
-      <div class="flex items-start justify-between gap-2 border border-emerald-300 bg-emerald-50 p-2.5 text-[11px] text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200" role="status">
-        <div class="flex items-center gap-2">
+      <div id="workflow-screen-banner-success" class="flex items-center justify-between gap-2 border border-emerald-300 bg-emerald-50 p-2.5 text-[11px] text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200" role="status">
+        <div class="flex min-w-0 items-center gap-2">
           <app-icon [hostId]="'workflow-screen-icon-11'" name="check" size="sm" [decorative]="true" />
           <span>{{ msg | translate }}</span>
         </div>
-        <button type="button" class="underline" (click)="success.set('')">{{ 'COMMON_CLOSE' | translate }}</button>
+        <button
+          id="workflow-screen-btn-close-success"
+          type="button"
+          class="inline-flex min-h-10 min-w-10 shrink-0 items-center justify-center px-2 underline sm:min-h-8 sm:min-w-8"
+          (click)="success.set('')"
+        >{{ 'COMMON_CLOSE' | translate }}</button>
       </div>
     }
 

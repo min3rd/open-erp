@@ -1,0 +1,468 @@
+{
+  "at": "2026-12-28T06:01:33.605Z",
+  "checks": [
+    {
+      "id": "cache.fresh.render",
+      "pass": true,
+      "expected": "fresh load; meta == served token; styles.css?v=<meta token>",
+      "actual": "meta=c7c511cb9cb9192e expected=c7c511cb9cb9192e links=[\"/modules/crm/styles.css?v=c7c511cb9cb9192e\"] dcl=59ms load=102ms"
+    },
+    {
+      "id": "cache.warm.render",
+      "pass": true,
+      "expected": "warm reload renders",
+      "actual": "reload ok dcl=96ms load=100ms net=[{\"url\":\"/main-VPIJLCFV.js\",\"status\":200,\"cacheControl\":\"public, max-age=31536000, immutable\"},{\"url\":\"/styles-7HG2JV2N.css\",\"status\":200,\"cacheControl\":\"public, max-age=31536000, immutable\"},{\"url\":\"/modules/crm/main.js\",\"status\":200,\"cacheControl\":\"no-cache\"},{\"url\":\"/modules/crm/chunk-CcgcsQa8.js\",\"status\":200,\"cacheControl\":\"no-cache\"},{\"url\":\"/modules/crm/chunk-CzJUUAnu.js\",\"status\":200,\"cacheControl\":\"no-cache\"},{\"url\":\"/modules/crm/chunk-CoF731Vd.js\",\"status\":200,\"cacheControl\":\"no-cache\"}]"
+    },
+    {
+      "id": "cache.warm.workflow-bundle",
+      "pass": true,
+      "expected": "workflow bundle loads from current token; admin sees inbox tab + Tất cả button",
+      "actual": "{\"meta\":\"c7c511cb9cb9192e\",\"inboxTab\":true,\"btn4\":true}"
+    },
+    {
+      "id": "cache.old-token.fetch",
+      "pass": true,
+      "expected": "old ?v= token serves current workflow stylesheet no-cache; host i18n has new workflow error keys",
+      "actual": "{\"status\":200,\"len\":121959,\"cacheControl\":\"no-cache\",\"i18nStatus\":200,\"hasNewKeys\":true}"
+    },
+    {
+      "id": "cache.fresh-warm.console-zero",
+      "pass": true,
+      "expected": "0 console.error",
+      "actual": "consoleErrors=0"
+    },
+    {
+      "id": "cache.persistent.reopen",
+      "pass": true,
+      "expected": "reopen persistent profile: workflow renders, token matches, 0 console.error",
+      "actual": "workflowVisible=true meta=c7c511cb9cb9192e dcl=165ms load=167ms consoleErrors=0 res=[{\"url\":\"/modules/workflow/main.js\",\"transfer\":300},{\"url\":\"/modules/workflow/chunk-CoF731Vd.js\",\"transfer\":300},{\"url\":\"/modules/workflow/chunk-CHBpuLpB.js\",\"transfer\":300},{\"url\":\"/modules/workflow/chunk-CcgcsQa8.js\",\"transfer\":300}]"
+    }
+  ],
+  "shots": [
+    {
+      "file": "r7-20-cache-fresh-customers.png",
+      "rel": "evidence/qa-2026-12-28-r7/r7-20-cache-fresh-customers.png"
+    },
+    {
+      "file": "r7-21-cache-warm-workflow.png",
+      "rel": "evidence/qa-2026-12-28-r7/r7-21-cache-warm-workflow.png"
+    },
+    {
+      "file": "r7-22-cache-persistent-workflow-all.png",
+      "rel": "evidence/qa-2026-12-28-r7/r7-22-cache-persistent-workflow-all.png"
+    }
+  ],
+  "expectedToken": "c7c511cb9cb9192e",
+  "consoleErrors": [],
+  "fresh": {
+    "domContentLoaded": 59,
+    "load": 102,
+    "meta": "c7c511cb9cb9192e",
+    "links": [
+      "/modules/crm/styles.css?v=c7c511cb9cb9192e"
+    ],
+    "res": [
+      {
+        "url": "/api/v1/modules/ui-manifest?platform=desktop",
+        "transfer": 13036,
+        "duration": 18
+      },
+      {
+        "url": "/api/v1/modules/ui-manifest?platform=desktop",
+        "transfer": 13036,
+        "duration": 10
+      },
+      {
+        "url": "/api/v1/modules/ui-manifest?platform=desktop",
+        "transfer": 13036,
+        "duration": 15
+      },
+      {
+        "url": "/modules/in-app-notification/main.js",
+        "transfer": 300,
+        "duration": 2
+      },
+      {
+        "url": "/modules/in-app-notification/chunk-CoF731Vd.js",
+        "transfer": 300,
+        "duration": 2
+      },
+      {
+        "url": "/modules/in-app-notification/chunk-CcgcsQa8.js",
+        "transfer": 300,
+        "duration": 3
+      },
+      {
+        "url": "/modules/in-app-notification/chunk-CHBpuLpB.js",
+        "transfer": 300,
+        "duration": 3
+      },
+      {
+        "url": "/modules/in-app-notification/chunk-JFi8SQfC.js",
+        "transfer": 300,
+        "duration": 2
+      },
+      {
+        "url": "/modules/in-app-notification/chunk-BDYBpuHN.js",
+        "transfer": 300,
+        "duration": 4
+      },
+      {
+        "url": "/modules/crm/main.js",
+        "transfer": 263385,
+        "duration": 3
+      },
+      {
+        "url": "/modules/in-app-notification/styles.css?v=c7c511cb9cb9192e",
+        "transfer": 300,
+        "duration": 2
+      },
+      {
+        "url": "/modules/crm/chunk-CoF731Vd.js",
+        "transfer": 41766,
+        "duration": 7
+      },
+      {
+        "url": "/modules/crm/chunk-CHBpuLpB.js",
+        "transfer": 308160,
+        "duration": 8
+      },
+      {
+        "url": "/modules/crm/chunk-CcgcsQa8.js",
+        "transfer": 2529,
+        "duration": 7
+      },
+      {
+        "url": "/modules/crm/chunk-CzJUUAnu.js",
+        "transfer": 8291,
+        "duration": 9
+      },
+      {
+        "url": "/modules/crm/chunk-CnS8Zbo5.js",
+        "transfer": 63497,
+        "duration": 10
+      },
+      {
+        "url": "/modules/crm/chunk-JFi8SQfC.js",
+        "transfer": 59825,
+        "duration": 9
+      },
+      {
+        "url": "/modules/crm/chunk-BDYBpuHN.js",
+        "transfer": 35937,
+        "duration": 9
+      },
+      {
+        "url": "/modules/crm/chunk-CxAk_Cup.js",
+        "transfer": 19562,
+        "duration": 13
+      },
+      {
+        "url": "/modules/crm/chunk-CVSti5-r.js",
+        "transfer": 99535,
+        "duration": 13
+      },
+      {
+        "url": "/modules/crm/chunk-NN-2r3x2.js",
+        "transfer": 152747,
+        "duration": 13
+      },
+      {
+        "url": "/modules/crm/styles.css?v=c7c511cb9cb9192e",
+        "transfer": 127167,
+        "duration": 8
+      },
+      {
+        "url": "/modules/crm/chunk-OPvK0bPR.js",
+        "transfer": 159458,
+        "duration": 3
+      },
+      {
+        "url": "/modules/crm/chunk-CNZkFO-o.js",
+        "transfer": 43754,
+        "duration": 4
+      },
+      {
+        "url": "/modules/crm/chunk-BST0zeA5.js",
+        "transfer": 2822,
+        "duration": 4
+      },
+      {
+        "url": "/modules/crm/chunk-DMf17hKC.js",
+        "transfer": 1667,
+        "duration": 4
+      },
+      {
+        "url": "/modules/crm/chunk-CAi03Z6o.js",
+        "transfer": 9999,
+        "duration": 7
+      },
+      {
+        "url": "/modules/crm/chunk-CSFmCHpH.js",
+        "transfer": 62434,
+        "duration": 7
+      }
+    ],
+    "net": [
+      {
+        "url": "/styles-7HG2JV2N.css",
+        "status": 200,
+        "cacheControl": "public, max-age=31536000, immutable"
+      },
+      {
+        "url": "/main-VPIJLCFV.js",
+        "status": 200,
+        "cacheControl": "public, max-age=31536000, immutable"
+      },
+      {
+        "url": "/main-VPIJLCFV.js",
+        "status": 200,
+        "cacheControl": "public, max-age=31536000, immutable"
+      },
+      {
+        "url": "/styles-7HG2JV2N.css",
+        "status": 200,
+        "cacheControl": "public, max-age=31536000, immutable"
+      },
+      {
+        "url": "/modules/crm/main.js",
+        "status": 200,
+        "cacheControl": "no-cache"
+      },
+      {
+        "url": "/modules/crm/chunk-CcgcsQa8.js",
+        "status": 200,
+        "cacheControl": "no-cache"
+      },
+      {
+        "url": "/modules/crm/chunk-CzJUUAnu.js",
+        "status": 200,
+        "cacheControl": "no-cache"
+      },
+      {
+        "url": "/modules/crm/chunk-CoF731Vd.js",
+        "status": 200,
+        "cacheControl": "no-cache"
+      },
+      {
+        "url": "/modules/crm/chunk-BDYBpuHN.js",
+        "status": 200,
+        "cacheControl": "no-cache"
+      },
+      {
+        "url": "/modules/crm/chunk-JFi8SQfC.js",
+        "status": 200,
+        "cacheControl": "no-cache"
+      },
+      {
+        "url": "/modules/crm/chunk-CxAk_Cup.js",
+        "status": 200,
+        "cacheControl": "no-cache"
+      },
+      {
+        "url": "/modules/crm/chunk-CnS8Zbo5.js",
+        "status": 200,
+        "cacheControl": "no-cache"
+      },
+      {
+        "url": "/modules/crm/chunk-CVSti5-r.js",
+        "status": 200,
+        "cacheControl": "no-cache"
+      },
+      {
+        "url": "/modules/crm/chunk-NN-2r3x2.js",
+        "status": 200,
+        "cacheControl": "no-cache"
+      },
+      {
+        "url": "/modules/crm/chunk-CHBpuLpB.js",
+        "status": 200,
+        "cacheControl": "no-cache"
+      },
+      {
+        "url": "/modules/crm/styles.css?v=c7c511cb9cb9192e",
+        "status": 200,
+        "cacheControl": "no-cache"
+      },
+      {
+        "url": "/modules/crm/chunk-OPvK0bPR.js",
+        "status": 200,
+        "cacheControl": "no-cache"
+      },
+      {
+        "url": "/modules/crm/chunk-DMf17hKC.js",
+        "status": 200,
+        "cacheControl": "no-cache"
+      },
+      {
+        "url": "/modules/crm/chunk-BST0zeA5.js",
+        "status": 200,
+        "cacheControl": "no-cache"
+      },
+      {
+        "url": "/modules/crm/chunk-CAi03Z6o.js",
+        "status": 200,
+        "cacheControl": "no-cache"
+      },
+      {
+        "url": "/modules/crm/chunk-CNZkFO-o.js",
+        "status": 200,
+        "cacheControl": "no-cache"
+      },
+      {
+        "url": "/modules/crm/chunk-CSFmCHpH.js",
+        "status": 200,
+        "cacheControl": "no-cache"
+      }
+    ]
+  },
+  "warm": {
+    "domContentLoaded": 96,
+    "load": 100,
+    "transfer": 300,
+    "net": [
+      {
+        "url": "/main-VPIJLCFV.js",
+        "status": 200,
+        "cacheControl": "public, max-age=31536000, immutable"
+      },
+      {
+        "url": "/styles-7HG2JV2N.css",
+        "status": 200,
+        "cacheControl": "public, max-age=31536000, immutable"
+      },
+      {
+        "url": "/modules/crm/main.js",
+        "status": 200,
+        "cacheControl": "no-cache"
+      },
+      {
+        "url": "/modules/crm/chunk-CcgcsQa8.js",
+        "status": 200,
+        "cacheControl": "no-cache"
+      },
+      {
+        "url": "/modules/crm/chunk-CzJUUAnu.js",
+        "status": 200,
+        "cacheControl": "no-cache"
+      },
+      {
+        "url": "/modules/crm/chunk-CoF731Vd.js",
+        "status": 200,
+        "cacheControl": "no-cache"
+      },
+      {
+        "url": "/modules/crm/chunk-CxAk_Cup.js",
+        "status": 200,
+        "cacheControl": "no-cache"
+      },
+      {
+        "url": "/modules/crm/chunk-BDYBpuHN.js",
+        "status": 200,
+        "cacheControl": "no-cache"
+      },
+      {
+        "url": "/modules/crm/chunk-CnS8Zbo5.js",
+        "status": 200,
+        "cacheControl": "no-cache"
+      },
+      {
+        "url": "/modules/crm/chunk-CVSti5-r.js",
+        "status": 200,
+        "cacheControl": "no-cache"
+      },
+      {
+        "url": "/modules/crm/chunk-JFi8SQfC.js",
+        "status": 200,
+        "cacheControl": "no-cache"
+      },
+      {
+        "url": "/modules/crm/chunk-NN-2r3x2.js",
+        "status": 200,
+        "cacheControl": "no-cache"
+      },
+      {
+        "url": "/modules/crm/chunk-CHBpuLpB.js",
+        "status": 200,
+        "cacheControl": "no-cache"
+      },
+      {
+        "url": "/modules/crm/styles.css?v=c7c511cb9cb9192e",
+        "status": 200,
+        "cacheControl": "no-cache"
+      },
+      {
+        "url": "/modules/crm/chunk-OPvK0bPR.js",
+        "status": 200,
+        "cacheControl": "no-cache"
+      },
+      {
+        "url": "/modules/crm/chunk-BST0zeA5.js",
+        "status": 200,
+        "cacheControl": "no-cache"
+      },
+      {
+        "url": "/modules/crm/chunk-DMf17hKC.js",
+        "status": 200,
+        "cacheControl": "no-cache"
+      },
+      {
+        "url": "/modules/crm/chunk-CAi03Z6o.js",
+        "status": 200,
+        "cacheControl": "no-cache"
+      },
+      {
+        "url": "/modules/crm/chunk-CNZkFO-o.js",
+        "status": 200,
+        "cacheControl": "no-cache"
+      },
+      {
+        "url": "/modules/crm/chunk-CSFmCHpH.js",
+        "status": 200,
+        "cacheControl": "no-cache"
+      }
+    ]
+  },
+  "persistent": {
+    "workflowVisible": true,
+    "domContentLoaded": 165,
+    "load": 167,
+    "meta": "c7c511cb9cb9192e",
+    "res": [
+      {
+        "url": "/modules/workflow/main.js",
+        "transfer": 300
+      },
+      {
+        "url": "/modules/workflow/chunk-CoF731Vd.js",
+        "transfer": 300
+      },
+      {
+        "url": "/modules/workflow/chunk-CHBpuLpB.js",
+        "transfer": 300
+      },
+      {
+        "url": "/modules/workflow/chunk-CcgcsQa8.js",
+        "transfer": 300
+      },
+      {
+        "url": "/modules/workflow/chunk-BDYBpuHN.js",
+        "transfer": 300
+      },
+      {
+        "url": "/modules/workflow/chunk-JFi8SQfC.js",
+        "transfer": 300
+      },
+      {
+        "url": "/modules/workflow/styles.css?v=c7c511cb9cb9192e",
+        "transfer": 300
+      }
+    ],
+    "consoleErrors": []
+  },
+  "summary": {
+    "total": 6,
+    "pass": 6,
+    "fail": 0
+  }
+}
