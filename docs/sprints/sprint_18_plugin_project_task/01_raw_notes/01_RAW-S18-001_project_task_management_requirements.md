@@ -5,8 +5,9 @@
 | ID | RAW-S18-001 |
 | Sprint | Sprint 18 (`sprint_18_plugin_project_task`) |
 | Tác giả | AI Business Analyst (BA) |
-| Trạng thái | DRAFT — Chờ Khách hàng xác nhận tại Gate `CONF-S18-001` |
-| Phiên bản | 0.2 |
+| Trạng thái | Updated (v0.2 Baseline Approved via `CONF-S18-001` 1.0 + Delta 2026-12-28 Pending) |
+| Phiên bản | 0.3 |
+| Ngày cập nhật | 2026-12-28 |
 | Tài liệu liên quan | [00_READING_GUIDE.md](../00_READING_GUIDE.md) · [BENCH-S18-001](../03_benchmarks/01_BENCH-S18-001_project_task_jira_redmine_benchmarks.md) · [ANL-S18-001](../02_analysis/01_ANL-S18-001_project_task_kpi_workflows.md) |
 
 ---
@@ -96,3 +97,23 @@ Trên 3 không gian đó, hệ thống vận hành mượt mà **4 Mô hình Th�
 11. **Cơ chế Chống Gian lận & Nghiệm thu 3 Cấp (`7-Layer Anti-Gaming, Auto-Expire & Weekly Batch Spot-Check`)**: Khóa Baseline, `SoD (Assignee != Reviewer)`, Kiểm soát `Blocked`, Đối soát chấm công, Chống xé nhỏ task ảo, Đóng phiên quá hạn chống bấm bù (`Auto-Expire`), và Nghiệm thu gộp tuần kèm Hậu kiểm ngẫu nhiên `10–20%` (`Spot-Check Penalty`).
 12. **Lưu Vết Lịch Sử Bất Biến 4 Tầng & Tự động hóa Quy tắc (`4-Layer Audit Trail & Rule Automation`)**: Ghi nhận mọi thay đổi trường (`Field Diff History`), thay đổi trạng thái (`Workflow Transition Log`), liên kết phả hệ (`Lineage Graph`), và động cơ Automation Rule (`Trigger -> Condition -> Action`).
 13. **Kết xuất Hồ sơ Dự án/Nghiệm thu/Bảng kiểm Ca (`plugins/document-template` S16) & Đa Góc nhìn (`My Day, List, Kanban, Gantt, Runbook, Workload`)**: Kết xuất `Project Charter`, `Biên bản Nghiệm thu`, `Báo cáo Tiến độ`, `Sổ Giao Ca / Runbook`, `Bảng KPI Công việc` qua Sprint 16; giao diện Web/Mobile `@shared/*`, Sticky Scroll Table, Context Menu chuột phải, URL-synced State, 100% i18n, Zero-Emoji.
+
+---
+
+## 4. Yêu Cầu Hoàn Thiện Bộ Tài Liệu & Gói Khởi Tạo DN Nhỏ (2026-12-28)
+
+> Nguyên văn chỉ thị từ Chủ dự án (`2026-12-28`): *"đã merge, tiếp tục hoàn thiện tài liệu cho sprint 18"* (áp dụng đồng nhất chuẩn Modular Monolith SME, Cổng Review 2 Điểm và Gói Khởi tạo DN nhỏ 2 lớp vừa hoàn thiện tại Sprint 15 và Sprint 17).
+
+1. **Đồng bộ kiến trúc Modular Monolith SME (`ADR-S22-001` 1.0, áp dụng từ `2026-12-17`):**
+   - Module `project-task` là **Module nghiệp vụ #14 chạy in-process** (`ModuleKey.PROJECT_TASK`, đường dẫn legacy `plugins/project-task/`, package `com.vn9melody.openerp.plugins.projecttask.*`, `@PersistenceUnit("pu-project-task")`).
+   - Một schema PostgreSQL thống nhất `public`, **48 bảng `pt_*`**, `tenant_id UUID NOT NULL` + RLS `ENABLE/FORCE` fail-closed dưới `openerp_app`; Flyway `V12.20.0__project_task_module_schema.sql` & `V12.21.0__project_task_module_seed.sql`.
+   - Giao tiếp liên module **chỉ in-process** qua interface CDI công bố trong package `api/` (DTO `record`) và outbox `module_outbox_events` (idempotent qua `pt_inbox_events`). Cấm REST nội bộ, gRPC (`PluginDataServiceGrpc`) và Kafka data plane.
+   - API trực tiếp `/api/v1/project-task/**`, UI tĩnh same-origin `/modules/project-task/main.js`, routes `/apps/project-task/*` và `/settings/apps/project-task`.
+2. **Áp dụng Cổng Review 2 Điểm cho Chủ dự án:**
+   - **Điểm Review 1 — BA (`ANL-S18-001` v1.0):** chi tiết hóa 16 luồng `FL01`–`FL16` / **77 thao tác `FL01-S01`..`FL16-S04`** dạng bảng 8 cột theo [BA_ANALYSIS_TEMPLATE.md](../../../system/templates/BA_ANALYSIS_TEMPLATE.md).
+   - **Điểm Review 2 — SA (`DES-UI-S18-001` v0.1):** thiết kế 20 màn hình `SCR-S18-00`..`SCR-S18-19` và **77 nút bấm/hành động `ACT-S18-001`..`ACT-S18-077`** ánh xạ 1-1 đủ 77/77 thao tác BA theo [SA_UI_DESIGN_TEMPLATE.md](../../../system/templates/SA_UI_DESIGN_TEMPLATE.md).
+3. **Đào sâu công thức tính toán & ngưỡng nghiệp vụ:**
+   - Đặc tả chi tiết 5 chỉ số điều hành `PM-01..05`, trọn bộ **7 công thức `Task-to-KPI` (`KPI-WRK-01..07`)**, `Tỷ trọng Hỗn hợp`, trần `Cap = 120%`, `Spot-Check 10–20%` (phạt `-3x`, nâng mẫu `50%` trong 4 tuần), `Weighted Rollup % Done`, `SLA Clock Pause` và `Gantt DFS Cycle Guard`.
+4. **Bổ sung Gói Khởi tạo DN nhỏ (`SME Starter & Test Pack` — tách 2 lớp):**
+   - **Lớp A (`Production Default Seed`):** chạy tự động khi bật module, idempotent, **0 giao dịch giả** — gồm 7 biểu mẫu mặc định (`form`), 6 mẫu in/email mặc định (`document-template`), 8 nhóm danh mục + 4 `Project Templates` + 3 `KPI Mix Profiles` + `pt_tenant_policies` mặc định SME, và 8 quy trình duyệt cơ bản (`workflow` `project_task.*`, `PUBLISHED v1`).
+   - **Lớp B (`SME Demo/QA Test Dataset` — Công ty TNHH TM & SX Minh An, đồng nhất Sprint 15 & 17):** KHÔNG chạy trong Flyway production; chỉ nạp opt-in khi Admin/QA bấm nút, gắn `is_demo_data = true` / mã `DEMO-*`, reset chỉ xóa bản ghi mẫu giữ nguyên 100% dữ liệu thật.

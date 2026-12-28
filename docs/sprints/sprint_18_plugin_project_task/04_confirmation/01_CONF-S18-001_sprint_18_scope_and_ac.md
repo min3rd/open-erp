@@ -5,8 +5,9 @@
 | ID | CONF-S18-001 |
 | Sprint | Sprint 18 (`sprint_18_plugin_project_task`) |
 | Tác giả | AI Business Analyst (BA) |
-| Trạng thái | APPROVED 1.0 — Đã chốt 19/19 quyết định (`Q1`–`Q19`) & ký duyệt `AC-01`..`AC-32` ngày 2026-11-15 |
-| Phiên bản | 1.0 |
+| Trạng thái | v1.0 APPROVED (2026-11-15) + Delta 1.1 Pending Owner Confirmation (2026-12-28) |
+| Phiên bản | 1.1 |
+| Ngày cập nhật | 2026-12-28 |
 | Tài liệu đầu vào | [00_READING_GUIDE.md](../00_READING_GUIDE.md) · [RAW-S18-001](../01_raw_notes/01_RAW-S18-001_project_task_management_requirements.md) · [BENCH-S18-001](../03_benchmarks/01_BENCH-S18-001_project_task_jira_redmine_benchmarks.md) · [ANL-S18-001](../02_analysis/01_ANL-S18-001_project_task_kpi_workflows.md) |
 
 > [!NOTE]
@@ -109,3 +110,33 @@
 | :--- | :--- | :--- |
 | **Backend Integration** | JUnit 5 + RestAssured + **PostgreSQL & Redis thật** (Cấm H2/in-memory mock DB) | 100% các luồng State Machine, Field Matrix, Gantt Reschedule, Worklog vs Attendance Guard, 4 mô hình lặp lại, Auto-Substitution, Auto-Expire, Weekly Spot-Check, 7 công thức Task-to-KPI, Snapshot Idempotency & Cross-Tenant Isolation pass trên dữ liệu seeded. |
 | **Frontend Dual-Mode QA** | Chrome DevTools Desktop (`>= 1280px`) & Mobile (`390x844 px`) — Tuyệt đối không viết `.spec.ts` | Không có `console.error`, `overflow = 0`, touch target `>= 40px`, kiểm chứng `My Day`, `Daily Shift Runbook`, `Weekly Spot-Check Batch`, Sticky Scroll Table, Context Menu chuột phải, Gantt, Kanban WIP, URL Query Sync, Evidence Drill-down Drawer và đầy đủ screenshot lưu tại `08_testing/`. |
+
+---
+
+## 5. Phụ Lục Delta 1.1 (Owner-Directed 2026-12-28 — Pending Owner Confirmation)
+
+> [!IMPORTANT]
+> Toàn bộ nội dung **v1.0 (`Q1`–`Q19`, `AC-01`–`AC-32`)** ở trên được **giữ nguyên 100% lịch sử đã phê duyệt ngày `2026-11-15`**. Mục §5 này chỉ ghi nhận **phần thay đổi (delta)** để đồng bộ kiến trúc Modular Monolith SME (`ADR-S22-001` 1.0) và bổ sung Gói Khởi tạo DN nhỏ — **chờ Chủ dự án xác nhận cùng Điểm Review 1 (`ANL-S18-001` v1.0) và Điểm Review 2 (`DES-UI-S18-001` v0.1)**.
+
+### 5.1. Delta Kiến Trúc Nền Tảng (`ADR-S22-001` 1.0 — Áp dụng từ `2026-12-17`)
+- Chuyển đổi `project-task` từ mô hình plugin container rời (`PluginDataServiceGrpc` / Kafka / schema riêng) sang **Module #14 in-process** (`ModuleKey.PROJECT_TASK`, `@PersistenceUnit("pu-project-task")`) trong Modular Monolith SME: một schema `public` thống nhất, **48 bảng `pt_*`**, `tenant_id UUID NOT NULL` + RLS `ENABLE/FORCE` fail-closed dưới `openerp_app`, Flyway `V12.20.0__project_task_module_schema.sql` & `V12.21.0__project_task_module_seed.sql`.
+- Giao tiếp liên module chỉ in-process qua interface CDI trong package `api/` (DTO `record`) và outbox `module_outbox_events` (idempotent qua `pt_inbox_events`). Cấm REST nội bộ, gRPC và Kafka data plane.
+- API trực tiếp `/api/v1/project-task/**`, UI tĩnh same-origin `/modules/project-task/main.js`. Không làm thay đổi phạm vi nghiệp vụ của `AC-01`–`AC-32`.
+
+### 5.2. Bảng Câu Hỏi Chốt Bổ Sung (`Q20`–`Q23`)
+
+| Mã | Chủ đề cần xác nhận | Đề xuất của BA | Phản hồi Chủ dự án |
+| :--- | :--- | :--- | :--- |
+| **`Q20`** | **Biểu mẫu mặc định (`form`) & Mẫu in/Email mặc định (`document-template`)** | Tự động seed **7 biểu mẫu nhập liệu mặc định** (khóa `system_locked` trường lõi KPI + trường mở rộng SME sẵn dùng) và **6 mẫu in/email mặc định** (`Project Charter`, `Biên bản Nghiệm thu Milestone`, `Báo cáo Tiến độ Tuần`, `Sổ Giao Ca / Runbook`, `Bảng Tổng hợp Timesheet`, `Phiếu Đối soát KPI Cá nhân`) ngay khi bật module; không ghi đè bản doanh nghiệp đã chỉnh. | **Pending Owner Confirmation** |
+| **`Q21`** | **Danh mục mặc định, 4 `Project Templates`, 3 `KPI Mix Profiles` & Chính sách SME** | Tự động seed **8 nhóm danh mục nền tảng**, **4 mẫu dự án** (`AGILE_SCRUM`, `KANBAN`, `WATERFALL_GANTT`, `OPERATIONS_DESK`), **3 hồ sơ Tỷ trọng Hỗn hợp KPI** (`Dự án 80/20`, `Back-office 30/70`, `Ca/Cửa hàng 10/90`) và `pt_tenant_policies` mặc định SME (`Cap=120%`, `Spot-Check=15%`, `Penalty=3x`, `Automation Max Depth=5`). | **Pending Owner Confirmation** |
+| **`Q22`** | **8 Quy trình duyệt cơ bản mặc định (`workflow`) cho DN nhỏ & `SoD` đội siêu nhỏ** | Tự động seed **8 quy trình `project_task.*`** trạng thái `PUBLISHED v1` cho DN nhỏ. Bổ sung cờ `sod_relaxed_small_team` (mặc định luôn **tắt** — bắt buộc `Assignee != Reviewer`; chỉ Admin đội siêu nhỏ `<2` người duyệt mới được bật kèm lý do bắt buộc và ghi vết kiểm toán Tầng 2 mức `CRITICAL`). | **Pending Owner Confirmation** |
+| **`Q23`** | **Tách biệt 2 lớp dữ liệu khởi tạo (`Production Seed` vs `SME Demo/QA Test Seed`)** | **Lớp A (`Production Default Seed`)**: chạy tự động khi bật module, idempotent, **0 giao dịch giả**. **Lớp B (`SME Demo/QA Test Dataset` — Công ty TNHH TM & SX Minh An, đồng nhất Sprint 15 & 17)**: chỉ nạp opt-in khi Admin/QA bấm nút, gắn `is_demo_data = true` / mã `DEMO-*`, reset chỉ xóa bản ghi `DEMO` giữ nguyên 100% dữ liệu thật. | **Pending Owner Confirmation** |
+
+### 5.3. Bộ 4 Tiêu Chí Nghiệm Thu Bổ Sung (`AC-33`–`AC-36`)
+
+| Mã AC | Nhóm | Tiêu chí Nghiệm thu Cụ thể (`Measurable Criteria`) |
+| :--- | :--- | :--- |
+| **`AC-33`** | Biểu mẫu & Mẫu in mặc định | Khi bật module `project-task` cho tenant mới, có sẵn **7 biểu mẫu `form`** (khóa Core KPI Fields) và **6 mẫu in/email `document-template`**; chạy lặp bootstrap không tạo bản trùng và không ghi đè bản doanh nghiệp đã sửa. |
+| **`AC-34`** | Danh mục, Templates & Chính sách SME | Khi bật module cho tenant mới, **8 nhóm danh mục**, **4 `Project Templates`**, **3 `KPI Mix Profiles`** và `pt_tenant_policies` mặc định sẵn sàng dùng ngay tại dropdown, đủ cặp `vi`/`en`, kiểm tra được tại **SME Readiness Checklist** và đồng bộ phần thiếu. |
+| **`AC-35`** | Quy trình duyệt SME mặc định & `SoD` đội nhỏ | Khi bật module cho tenant mới, **8 quy trình `project_task.*`** trạng thái `PUBLISHED v1` chạy ngay theo cấu hình SME; kiểm chứng `SoD` chặt mặc định và chế độ nới lỏng `sod_relaxed_small_team` bắt buộc lý do + ghi diff kiểm toán Tầng 2. |
+| **`AC-36`** | Dữ liệu mẫu test DN nhỏ & Reset sạch | Nạp **Lớp B (`Công ty Minh An`)** tạo đầy đủ 2 Dự án (`Waterfall`/`Scrum`), 2 `Department Routine Streams` (Kho & Kế toán), `Daily Shift Runbook`, Ticket `SLA`, `Weekly Spot-Check` và `KPI Snapshot` đủ 7 công thức; tạo thêm 1 task thật rồi bấm **"Xóa sạch dữ liệu mẫu"** -> xóa 100% `is_demo_data = true`, **giữ nguyên 100% dữ liệu thật**. |
