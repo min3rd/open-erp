@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | `DES-ARCH-S15-001` / Thiết kế kiến trúc module / Sprint 15 (`sprint_15_plugin_purchasing`) |
-| Trạng thái / phiên bản / cập nhật | Draft / Self-reviewed — Pending Owner Review / `0.1` / `2026-12-28` |
+| Trạng thái / phiên bản / cập nhật | Draft / Self-reviewed — Pending Owner Review / `0.2` / `2026-12-28` |
 | Owner / reviewer | `sdlc-architect` (PM thực hiện tuần tự) / Self-reviewed; Pending Owner & Independent Review |
 | Đầu vào | [SOL-S15-001](../../05_solutions/01_SOL-S15-001_purchasing_architecture_solution.md) (v0.1), [ANL-S15-001](../../02_analysis/01_ANL-S15-001_purchasing_supply_workflows.md) (v1.0), [CONF-S15-001](../../04_confirmation/01_CONF-S15-001_sprint_15_scope_and_ac.md) (v1.0) |
 | Đọc trước / đọc tiếp | Đọc trước: [SOL-S15-001](../../05_solutions/01_SOL-S15-001_purchasing_architecture_solution.md) / Đọc tiếp: [DES-DB-S15-001](../db/01_DES-DB-S15-001_purchasing_database_design.md) → [DES-API-S15-001](../api/01_DES-API-S15-001_purchasing_api_design.md) → [DES-UI-S15-001](../ui/01_DES-UI-S15-001_purchasing_ui_ux.md) |
@@ -43,7 +43,7 @@ com.vn9melody.openerp.plugins.purchasing
 ├── service/             # Nghiệp vụ, PurSodGuard, ThreeWayMatchEngine, LandedCostCalculator, AuditWriter
 ├── resource/            # JAX-RS /api/v1/purchasing/** (chỉ trả 4 khuôn mẫu api_standards.md)
 ├── event/               # ModuleEventHandler (nghe inventory.voucher.posted, workflow.task.decided, doctpl.email.sent)
-└── bootstrap/           # PurchasingModuleRegistrar, PurchasingRolePermissionSeeder
+└── bootstrap/           # PurchasingModuleRegistrar, PurchasingRolePermissionSeeder, 6 seeders Lớp A/B (Catalog/Policy/Form/DocTpl/Workflow/DemoData)
 ```
 - **Cấm tuyệt đối:** import `entity/`, `repository/`, `service/`, `resource/` của module khác; cấm gọi REST nội bộ, gRPC, Kafka, `/api/v1/internal/*`.
 
@@ -56,7 +56,8 @@ com.vn9melody.openerp.plugins.purchasing
 | `purchasing.approval.requested` | Publish | `purchasing` → `in-app-notification` | `{ tenantId, docType, docId, docCode, approverUserIds, amount }` | `pur-apr-req:<docType>:<docId>:<step>` |
 | `purchasing.po.overdue` | Publish | `purchasing` (job định kỳ) → `in-app-notification` | `{ tenantId, poId, poCode, supplierId, expectedDate, daysOverdue }` | `pur-po-overdue:<poId>:<date>` |
 | `purchasing.blanket.threshold` | Publish | `purchasing` → `in-app-notification` | `{ tenantId, blanketId, blanketCode, usedPercent, validTo }` | `pur-bpa-thr:<blanketId>:<tier>` |
-| `purchasing.bill.due_soon` | Publish | `purchasing` (job định kỳ) → `in-app-notification` | `{ tenantId, billId, billNo, supplierId, dueDate, remainingAmount }` | `pur-bill-due:<billId>:<date>` |
+| `purchasing.bill.due_soon` | Publish | `purchasing` (job định kỳ) → `in-app-notification` | `{ tenantId, billId, billNo, supplierId, dueDate, remainingAmount, earlyDiscountUntil }` | `pur-bill-due:<billId>:<date>` |
+| `purchasing.kyc.expiring_soon` | Publish | `purchasing` (job định kỳ) → `in-app-notification` | `{ tenantId, supplierId, supplierCode, docType, docNumber, expiryDate, daysLeft }` | `pur-kyc-exp:<docId>:<date>` |
 | `inventory.voucher.posted` | Subscribe | `inventory` → `purchasing` | `{ eventId, tenantId, voucherType, voucherId, referenceType, referenceId, lines[] }` (`PURCHASE_IN` + `SUPPLIER_RETURN`) | `eventId` (bảng inbox/unique) |
 | `workflow.instance.decided` | Subscribe | `workflow` → `purchasing` | `{ eventId, tenantId, definitionKey, businessKey, decision, actorUserId, comment }` | `eventId` |
 | `doctpl.email.sent` | Subscribe | `document-template` → `purchasing` | `{ eventId, tenantId, entityType, recordId, emailLogId, recipientCount, sentAt }` | `eventId` |
@@ -127,7 +128,7 @@ sequenceDiagram
 
 ## 5. Bảo Mật, Quan Sát & Danh Mục Entity Registry
 
-- **Đăng ký Entity Registry:** toàn bộ 38 bảng `pur_*` (xem [DES-DB-S15-001](../db/01_DES-DB-S15-001_purchasing_database_design.md)) gắn `@RegisterEntity(moduleKey = "purchasing", schema = "public", table = "pur_*")`.
+- **Đăng ký Entity Registry:** toàn bộ **41 bảng `pur_*`** (xem [DES-DB-S15-001](../db/01_DES-DB-S15-001_purchasing_database_design.md)) gắn `@RegisterEntity(moduleKey = "purchasing", schema = "public", table = "pur_*")`.
 - **Không lộ dữ liệu chéo:** không nhận `tenant_id` từ client payload/query; mọi truy vấn đi qua `TenantGucTransaction` dưới role `openerp_app`.
 - **Chống PII trong log/outbox:** không ghi số tài khoản ngân hàng đầy đủ hoặc nội dung đính kèm vào outbox/application log; `pur_supplier_bank_accounts` che số tài khoản trên danh sách nếu thiếu quyền xem chi tiết.
 
@@ -138,3 +139,4 @@ sequenceDiagram
 | Phiên bản | Ngày | Thay đổi | Người thực hiện / Trạng thái |
 | :--- | :--- | :--- | :--- |
 | 0.1 | 2026-12-28 | Khởi tạo kiến trúc module #12 in-process, outbox, cache và sequence diagrams | `sdlc-architect` (PM tuần tự) / Draft — Self-reviewed |
+| 0.2 | 2026-12-28 | Đồng bộ `ANL-S15-001` v1.1: bổ sung 6 bootstrap seeders Lớp A/B, event `purchasing.kyc.expiring_soon`, cập nhật 41 bảng `pur_*` | `sdlc-architect` (PM tuần tự) / Draft — Self-reviewed |

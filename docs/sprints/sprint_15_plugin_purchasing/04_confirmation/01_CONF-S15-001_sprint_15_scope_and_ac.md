@@ -5,8 +5,8 @@
 | ID | CONF-S15-001 |
 | Sprint | Sprint 15 (`sprint_15_plugin_purchasing`) |
 | Tác giả | AI Business Analyst (BA) |
-| Trạng thái | APPROVED 1.0 — Đã chốt 13/13 câu hỏi (`Q1`–`Q13`) & `AC-01`..`AC-23` bởi Chủ dự án (2026-11-15) |
-| Phiên bản | 1.0 |
+| Trạng thái | v1.0 APPROVED (2026-11-15 — giữ nguyên lịch sử) · **Delta v1.1 PENDING OWNER CONFIRMATION (2026-12-28: `Q14`–`Q17`, `AC-24`–`AC-27`, delta kiến trúc `ADR-S22-001`)** |
+| Phiên bản | 1.1 |
 | Tài liệu đầu vào | [00_READING_GUIDE.md](../00_READING_GUIDE.md) · [RAW-S15-001](../01_raw_notes/01_RAW-S15-001_purchasing_supply_requirements.md) · [BENCH-S15-001](../03_benchmarks/01_BENCH-S15-001_purchasing_supply_benchmarks.md) · [ANL-S15-001](../02_analysis/01_ANL-S15-001_purchasing_supply_workflows.md) |
 
 > [!NOTE]
@@ -110,3 +110,31 @@
 | Phê duyệt (`DOA/SoD`) & Drawer `Audit & Lineage` | Đầy đủ (Timeline + Diff + Cây Lineage) | Duyệt qua `Workflow` & Xem Timeline duyệt gần nhất | `?drawer=audit&auditTab=approval|diff|lineage` |
 | Tùy biến Biểu mẫu Động (`plugins/form` Tenant/Chi nhánh) | Thiết kế & Publish Form Studio + Render Form động | Điền Form động đã Publish khi tạo `PR` / `SES` (`>= 40px`) | `?entity=...&branchId=...&formVersion=...` |
 | Mẫu in `PR/PO/Blanket`, `RFQ` Bulk Mail & `SES` (`plugins/document-template` S16) | Template Studio + Preview PDF/DOCX + Bulk Mail `RFQ` + Email `PO/Debit Note` | Xem/Tải PDF `PO` hoặc Biên bản `SES` & Chia sẻ nhanh (`>= 40px`) | `?drawer=doc-output&templateId=...&format=...` |
+
+---
+
+## 5. Phụ Lục Delta 1.1 (Owner-Directed 2026-12-28 — Pending Owner Confirmation)
+
+> [!IMPORTANT]
+> Nội dung **v1.0 (`Q1`–`Q13`, `AC-01`–`AC-23`)** ở trên được **giữ nguyên toàn bộ lịch sử đã phê duyệt ngày `2026-11-15`**. Mục §5 này chỉ ghi nhận **phần thay đổi (delta)** do yêu cầu ngày `2026-12-28` của Chủ dự án và đồng bộ kiến trúc Modular Monolith SME (`ADR-S22-001` 1.0) — **chờ Chủ dự án xác nhận cùng Điểm Review 1 & Điểm Review 2**.
+
+### 5.1. Delta Kiến Trúc Nền Tảng (`ADR-S22-001` 1.0 — Áp dụng từ 2026-12-17)
+- Chuyển đổi `purchasing` từ mô hình plugin container rời (`PluginDataServiceGrpc` / Kafka / schema riêng) sang **Module #12 in-process** trong Modular Monolith SME: một schema `public` + `tenant_id` + RLS fail-closed (`openerp_app`), giao tiếp liên module qua interface CDI trong `api/` + outbox `module_outbox_events`, API trực tiếp `/api/v1/purchasing/**`, UI tĩnh same-origin `/modules/purchasing/main.js`. Không đổi phạm vi nghiệp vụ `AC-01`–`AC-23`.
+
+### 5.2. Bảng Câu Hỏi Chốt Bổ Sung (`Q14`–`Q17`)
+
+| Mã | Chủ đề cần xác nhận | Các phương án / Đề xuất của BA | Phản hồi Chủ dự án |
+| :--- | :--- | :--- | :--- |
+| **`Q14`** | **Biểu mẫu mặc định (`form`) & Mẫu in/Email mặc định (`document-template`)** | Tự động seed **7 biểu mẫu nhập liệu mặc định** (khóa `system_locked` trường lõi + trường mở rộng SME sẵn dùng) và **6 mẫu in/email mặc định** (`PR`, `RFQ`, `PO`, `Blanket`, `SES`, `Debit Note`) ngay khi bật module cho tenant mới; không ghi đè bản doanh nghiệp đã tùy biến. | **Pending Owner Confirmation** |
+| **`Q15`** | **Danh mục mặc định (`catalog`) & Chính sách mặc định cho DN nhỏ** | Tự động seed **7 nhóm danh mục nền tảng** (Nhóm NCC, Loại chi phí, Điều khoản TT, Lý do trả hàng, Lý do chọn thầu ngoại lệ, Loại giấy tờ KYC, Tiền tệ/Thuế/UoM chuẩn VN) và **bộ chính sách mặc định SME** (`<5tr` mua thẳng, `5–20tr` 1 cấp duyệt, `>=20tr` bắt buộc `RFQ >= 2–3` NCC; `Tolerance 2% / 500k`; `WARN_ESCALATE`; `Scorecard 40/40/20`). | **Pending Owner Confirmation** |
+| **`Q16`** | **Quy trình phê duyệt cơ bản mặc định (`workflow`) cho 1 DN nhỏ** | Tự động seed **9 quy trình `purchasing.*`** trạng thái `PUBLISHED` gọn theo 4 vai trò SME (không cần tự vẽ tay khi bắt đầu). Bổ sung tùy chọn chế độ `SoD` linh hoạt (`sod_relaxed_small_team`) cho DN siêu nhỏ `< 2` người duyệt (mặc định luôn bật `SoD` chặt; bật nới lỏng phải có lý do và ghi log kiểm toán Tầng 2). | **Pending Owner Confirmation** |
+| **`Q17`** | **Tách biệt 2 lớp dữ liệu khởi tạo (`Production Seed` vs `SME Demo/QA Test Seed`)** | **Lớp A (`Production Default Seed`)**: chạy tự động khi bật module, idempotent, **0 giao dịch giả**. **Lớp B (`SME Demo/QA Test Dataset` — Công ty TNHH TM & SX Minh An, 45 nhân sự)**: chỉ nạp khi Admin/QA chủ động bấm "Nạp dữ liệu mẫu dùng thử", mọi bản ghi gắn `is_demo_data = true` / tiền tố `DEMO-`, và hỗ trợ "Xóa sạch dữ liệu mẫu" chỉ xóa bản ghi `DEMO` mà không chạm dữ liệu thật. | **Pending Owner Confirmation** |
+
+### 5.3. Bộ 4 Tiêu Chí Nghiệm Thu Bổ Sung (`AC-24` – `AC-27`)
+
+| Mã AC | Nhóm | Mô tả tiêu chí nghiệm thu cụ thể & đo lường được |
+| :--- | :--- | :--- |
+| **`AC-24`** | Biểu mẫu & Mẫu in mặc định | Khi bật module `purchasing` cho tenant mới, hệ thống có sẵn **7 biểu mẫu `form`** (đầy đủ `system_locked_fields` + trường mở rộng SME) và **6 mẫu in/email `document-template`**; chạy lặp lại bootstrap không tạo bản trùng và không ghi đè bản doanh nghiệp đã sửa. |
+| **`AC-25`** | Danh mục & Chính sách DN nhỏ mặc định | Khi bật module cho tenant mới, **7 nhóm danh mục `catalog`** và bộ `pur_tenant_policies` mặc định SME sẵn sàng dùng ngay ở toàn bộ dropdown (`PR/RFQ/PO/Return/KYC`), hiển thị đủ cặp `vi`/`en`, có thể kiểm tra tại màn **SME Readiness Checklist** và đồng bộ lại phần còn thiếu. |
+| **`AC-26`** | Quy trình phê duyệt SME mặc định | Khi bật module cho tenant mới, **9 quy trình `purchasing.*`** trạng thái `PUBLISHED` sẵn sàng chạy ngay trên `workflow` theo ngưỡng tiền SME & SLA; kiểm chứng chế độ `SoD` chặt mặc định và chế độ nới lỏng DN siêu nhỏ `< 2` người duyệt có ghi diff kiểm toán Tầng 2. |
+| **`AC-27`** | Dữ liệu mẫu test DN nhỏ & Reset sạch | Nạp **Lớp B (`Công ty Minh An`)** tạo đầy đủ 5 NCC (đủ 4 trạng thái + 1 chờ duyệt đổi STK), 3 ngân sách, chuỗi `PR/RFQ/Blanket/PO/GR-QC/SES/LandedCost/Bill/Payment/Return/DebitNote` phủ `FL01`–`FL14`; tạo thêm 1 bản ghi thật rồi bấm **"Xóa sạch dữ liệu mẫu"** → xóa 100% bản ghi `is_demo_data = true`, **giữ nguyên 100% bản ghi thật**. |

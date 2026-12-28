@@ -6,8 +6,9 @@
 | Sprint | Sprint 15 (`sprint_15_plugin_purchasing`) |
 | Tác giả | AI Business Analyst (BA) |
 | Trạng thái | Draft / Chờ review |
-| Phiên bản | 0.4 |
+| Phiên bản | 0.5 |
 | Ngày tạo | 2026-11-15 |
+| Cập nhật | 2026-12-28 (bổ sung §5 — yêu cầu chiều sâu nghiệp vụ & Gói Khởi tạo DN nhỏ) |
 
 ---
 
@@ -87,3 +88,21 @@ Một plugin mua hàng thực tế tại Việt Nam không thể chỉ làm mộ
 | **Zero-Emoji, 100% i18n & Test Thực Dụng** | Cấm emoji trên UI; 100% `vi.json`/`en.json`; Backend test JUnit 5 + RestAssured trên **PostgreSQL & Redis thật** (gồm concurrency check Ngân sách/Hạn mức Blanket Order & 3-Way Match); Frontend **0 file `.spec.ts`**. | Đưa vào `BR-P*` và `AC-20`. |
 | **Dynamic Form Builder (`plugins/form` — Sprint 08)** | Toàn bộ form nhập liệu (`Supplier/AVL`, `PR`, `RFQ`, `PO`, `SES`, `Vendor Bill`, `Return`) kết xuất qua `plugins/form` (`32` loại trường, `GRID` Excel công thức, `SIGNATURE`) hỗ trợ kế thừa 3 tầng (`System -> Tenant -> Branch`) + `System Locked Core Fields` + lưu `JSONB` kèm `form_version`. | Cho phép từng Tenant/Chi nhánh thêm trường/section đặc thù không cần sửa code, đồng bộ cột bảng & điều kiện rẽ nhánh `workflow`. |
 | **Tận dụng `document-template` (S16)** | Toàn bộ xuất PDF/DOCX/XLSX, in trình ký (`QR Verify`, `Watermark`), **Bulk Mail-Merge `RFQ` tới đa NCC**, xuất `PO / Blanket / SES (GRID + ảnh + chữ ký) / Debit Note` gọi qua `plugins/document-template` thay vì tự xây engine riêng. | Đưa vào `ANL-S15-001` (`Luồng 9.3`, `BR-P19`, `US-S15-27`) & `CONF-S15-001` (`Q13`, `AC-23`). |
+
+---
+
+## 5. Yêu Cầu Bổ Sung Từ Chủ Dự Án (2026-12-28)
+
+### 5.1. Nguyên văn yêu cầu khách hàng
+> "phân tích chi tiết và kỹ nghiệp vụ hơn, cần yêu cầu tạo các biểu mẫu mặc định và tạo seed các danh mục, dữ liệu mẫu test, quy trình cơ bản cho 1 doanh nghiệp nhỏ"
+
+### 5.2. Diễn giải nghiệp vụ của BA (tách khỏi lời khách hàng)
+Yêu cầu bổ sung gồm **2 trọng tâm lớn**:
+1. **Đào sâu nghiệp vụ thực tế (`ANL-S15-001` v1.1):**
+   - Cụ thể hóa công thức tính toán: quy đổi `Multi-UoM` & làm tròn `MOQ / Pack Size`, đơn giá hạ cánh ước tính khi so sánh báo giá (`Effective Landed Unit Price`), công thức chấm điểm `Supplier Scorecard` & phân hạng `A/B/C/D`, vòng đời 4 chỉ số ngân sách & phân bổ tỷ trọng khi gộp nhiều `PR` phòng ban, phân bổ `Landed Cost` kèm dồn phần dư làm tròn, ma trận 5 kết quả `3-Way Matching` & chạy đối chiếu lại (`Re-run Match`).
+   - Bổ sung các nghiệp vụ thực chiến hay bị thiếu: quản lý hạn giấy tờ KYC NCC (`FL01-S08`), thương lượng vòng 2 `BAFO / Re-quote` (`FL05-S07`), lịch giao hàng nhiều đợt & tạm ứng % gắn `PO` (`FL07-S06`), chạy lại `3-Way Match` (`FL09-S05`), đảo phiếu chi `Payment Reversal` có duyệt `CFO` (`FL10-S05`), và phân biệt trả hàng lỗi QC cách ly vs sau nhập kèm phiếu thu hoàn tiền NCC (`FL11-S04`).
+2. **Gói Khởi tạo sẵn cho 1 Doanh nghiệp nhỏ (`SME Starter & Test Pack` — `FL15`):**
+   - **Gói 1 — Biểu mẫu mặc định (`form` + `document-template`):** 7 biểu mẫu nhập liệu mặc định (khóa trường lõi `system_locked`, kèm trường mở rộng SME sẵn dùng) và 6 mẫu in/email mặc định có sẵn khi bật module.
+   - **Gói 2 — Danh mục & Chính sách mặc định (`catalog` + `pur_tenant_policies`):** 7 nhóm danh mục nền tảng và bộ chính sách mặc định phù hợp DN nhỏ (ngưỡng `< 5tr / 5–20tr / >= 20tr`, `Tolerance 2% / 500k`, `WARN_ESCALATE`, trọng số `Scorecard 40/40/20`).
+   - **Gói 3 — Quy trình phê duyệt cơ bản mặc định (`workflow`):** 9 quy trình `purchasing.*` gọn nhẹ theo 4 vai trò SME, sẵn sàng chạy ngay không cần vẽ tay; có chế độ `SoD` linh hoạt có kiểm toán cho DN siêu nhỏ (`< 2` người duyệt).
+   - **Gói 4 — Tách rạch ròi 2 lớp seed dữ liệu:** **Lớp A (`Production Default Seed`)** tự động & idempotent khi bật module (0 giao dịch giả) và **Lớp B (`SME Demo / QA Test Dataset` — Công ty TNHH TM & SX Minh An, 45 nhân sự)** có thể nạp và xóa sạch an toàn theo cờ `is_demo_data = true` mà không chạm dữ liệu thật.
