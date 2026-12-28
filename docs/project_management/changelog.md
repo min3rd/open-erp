@@ -6,6 +6,14 @@ Tất cả các thay đổi quan trọng trong dự án sẽ được ghi nhận
 
 ## [Unreleased]
 
+### Sprint 14 — CLOSED: `REV-S14-007` PASS + PR #194 merged `57e8a46a` + QA TR 1.10 (`FEAT-88` Done) — 2026-12-28
+
+- **Closure:** Sprint 14 (Module CRM #11 in-process) **CLOSED ngày 2026-12-28** — `REV-S14-003` 3.0 **Closed**; `FEAT-88` **Done**.
+- **QA:** `TR-S14-001` **1.10 QA sign-off PASS phạm vi Sprint 14** (2026-12-28, baseline `dbc7256b`; 34/34 AC; 0 Critical/High mở; full CRM 26 class/100 test; workflow 8/8; IAM 3/3; API 170/170; browser 156/156; static 71/71; cache 7/7; fixtures 8/8; evidence r9 28 ảnh mới unique/cross-dir 0 nhúng TR Hình 243–270); `BUG-833`/`834`/`838`/`839`/`840`/`841` Verified; `TASK-820`–`823` QA verified; Medium `BUG-815`/`BUG-832` + Low `BUG-835`–`BUG-837` Open-Deferred (Sprint 15 backlog).
+- **Independent reviewer:** `REV-S14-005` FAIL (`IR-07`/`IR-08`) → fix `aaeca824`; `BUG-838`/`839` fix `1a831c67`; `BUG-840` fix `a4a98b5f`; `REV-S14-006` FAIL (`IR-09` High) → fix `dbc7256b`; **`REV-S14-007` 1.0 PASS** (2026-12-28, baseline `40da5cf1`; 0 Critical/High/Medium/Low mới).
+- **Owner acceptance:** ACCEPTED 2026-12-28 ("ok đóng được sprint 14 rồi").
+- **Git/PR:** PR #194 merged vào `develop` lúc 2026-12-28T10:48:53Z bởi `min3rd` — merge commit `57e8a46a2f3cc556d9e9488e5cda4c599644eed0`; closure docs ở PR nhánh `docs/sprint-14-closure-final`; guides CRM UG 1.5/DEP 1.6/DEV 1.6; `READ-S14-001` 5.1; GitHub Issues verified đã đóng #197–#199, #203–#209; Deferred #200–#202 giữ mở.
+
 ### Sprint 14 — Owner confirmation delta + PM Gate DES PASS có điều kiện + mở 07_items/TP (2026-12-22; TASK-802; docs-only)
 
 - **Nguồn:** Chủ dự án trả lời interactive (AskUserQuestion phiên chính 2026-12-22) xác nhận toàn bộ delta `CONF-S14-001`: chọn TẤT CẢ gap Q1/Q5 (A+B)/RMA/CSAT; Referral **"Chỉ lưu người giới thiệu"** (không công thức/phiếu/ledger hoa hồng — payout vẫn out-of-scope); chọn CẢ HAI 3 vai trò `CFO/Kế toán trưởng`, `Quản lý Chi nhánh`, `Kiểm toán` + Tenant config US-24; "Xác nhận toàn bộ delta" AC/NFR.

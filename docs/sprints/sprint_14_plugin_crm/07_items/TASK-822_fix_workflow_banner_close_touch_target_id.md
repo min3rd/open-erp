@@ -4,7 +4,7 @@
 | :--- | :--- |
 | ID / loại / sprint | `TASK-822` / Task sửa lỗi UI QA retest vòng 7 (1 Medium) / Sprint 14 — `sprint_14_plugin_crm` |
 | GitHub Issue | #207 (https://github.com/min3rd/open-erp/issues/207) |
-| Trạng thái / độ ưu tiên | **QA verified — QA retest vòng 8** (2026-12-28, baseline HEAD `a4a98b5fc724e5617b8312fbc15ac5ded48fb88e`, image backend `15de0cfab7e3` / web `100523df1343`, token `c7c511cb9cb9192e`; fix trong baseline `a4a98b5f`, `TASK-813`/`TR-S14-001` 1.9 PASS; trước đó **Fixed — chờ QA retest** — Dev fix 2026-12-28) / **Medium** |
+| Trạng thái / độ ưu tiên | **QA verified — QA retest vòng 8** (2026-12-28, baseline HEAD `a4a98b5fc724e5617b8312fbc15ac5ded48fb88e`, image backend `15de0cfab7e3` / web `100523df1343`, token `c7c511cb9cb9192e`; fix trong baseline `a4a98b5f`, `TASK-813`/`TR-S14-001` 1.9 PASS; trước đó **Fixed — chờ QA retest** — Dev fix 2026-12-28); **Done — Sprint 14 Closed** (2026-12-28; `REV-S14-007` 1.0 PASS; PR #194 merged `57e8a46a`) / **Medium** |
 | Owner / reviewer | `sdlc-developer` (UI `plugins/workflow/web`) / `sdlc-qa` retest cùng `TR-S14-001` 1.9 — **QA verified r8** / `sdlc-pm` Gate DoD |
 | Ngày / baseline / môi trường | Dispatch 2026-12-28 / baseline HEAD `1a831c67e7db6ae6f899603d99ca634c3085ad36` (nhánh `docs/sprint-14-tr-1-6-closure`); working tree có docs/evidence QA r7 chưa commit — **không sửa/xóa**; QA đang chạy full suite backend r7 trên baseline `1a831c67` — **không rebuild/stop/restart container dùng chung**, không sửa file backend/CRM/QA |
 | Input / dependency / write scope | `BUG-840` (GitHub #206), `TR-S14-001` 1.9 (retest vòng 8 — QA verified), `TR-S14-001` 1.8 (retest vòng 7, lịch sử), `BUG-839`/`TASK-821`; write scope Dev: `plugins/workflow/web/src/app/workflow-screen.component.html` (và CSS/component workflow tối thiểu nếu cần), local harness/Playwright verify; **không** sửa backend/CRM/`src/frontend/shared` (trừ khi bắt buộc — báo PM trước), không sửa `TR-S14-001`/`TP-S14-001`/docs PM-QA-REV/evidence/AGENTS/rules/migration/`.spec.ts` |
@@ -59,3 +59,8 @@
 ## 5. Liên kết
 
 - [`BUG-840`](./BUG-840_workflow_banner_close_button_mobile_touch_target_missing_id.md) · [`TASK-821`](./TASK-821_fix_qa_retest_round5_iam_role_and_inbox_403.md) · [`BUG-839`](./BUG-839_workflow_inbox_403_generic_message_no_mine_fallback.md) · [`TR-S14-001`](../08_testing/01_TR-S14-001_crm_module_acceptance.md) 1.9.
+
+## Closure (2026-12-28)
+
+- **Trạng thái cuối (TASK-822):** **Done — Sprint 14 Closed** — QA sign-off `TR-S14-001` 1.10 PASS phạm vi Sprint 14 (34/34 AC, 0 Critical/High mở); independent reviewer post-fix cuối `REV-S14-007` 1.0 **PASS** (2026-12-28, baseline `40da5cf1`; 0 Critical/High/Medium/Low mới); Owner acceptance ACCEPTED 2026-12-28 ("ok đóng được sprint 14 rồi"); PM Gate DoD `REV-S14-003` 3.0 **Closed**; PR #194 merged `57e8a46a2f3cc556d9e9488e5cda4c599644eed0` (2026-12-28T10:48:53Z, `min3rd`); `FEAT-88` **Done**.
+- **GitHub Issue:** đã đóng kèm comment dẫn `TR-S14-001` 1.10 / `REV-S14-007` PASS / merge `57e8a46a` (không ghi mật khẩu/token/PII).

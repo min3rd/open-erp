@@ -35,3 +35,9 @@ Trên baseline `78c9d450`, host dist local (`src/frontend/web/dist` build trên 
 
 - **Đích Sprint 15 backlog:** cố định content scope Tailwind/build-web-sme để host dist == image dist (hoặc chốt deviation văn bản + quy trình QA served==image); QA kiểm chứng lại bằng token/selector/diff; cập nhật TR sprint đích; không chặn Sprint 14.
 - **Liên kết:** [`REV-S14-005`](../09_review/05_REV-S14-005_independent_review_rereview.md) §3.4; [`TR-S14-001`](../08_testing/01_TR-S14-001_crm_module_acceptance.md) 1.6 §1/§6.3/§8.
+
+
+## Closure Sprint 14 (2026-12-28)
+
+- Sprint 14 **CLOSED (2026-12-28)** — `REV-S14-003` 3.0 Closed; `FEAT-88` Done; PR #194 merged `57e8a46a`; QA sign-off `TR-S14-001` 1.10; `REV-S14-007` 1.0 PASS.
+- Item này giữ nguyên **Open — Deferred** theo PM decision 2026-12-28 (Low, owner + đích Sprint 15 backlog, đã rollover `docs/sprints/sprint_15_plugin_purchasing/00_READING_GUIDE.md` §6); GitHub Issue giữ mở; không chặn closure Sprint 14 theo DoD (Low có item/owner/đích).
