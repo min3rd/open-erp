@@ -4,7 +4,7 @@
 | :--- | :--- |
 | ID / loại / sprint | `BUG-833` / Bug bảo mật phân quyền — workflow task action actor binding (`IR-07`) / Sprint 14 — `sprint_14_plugin_crm` (phát hiện `REV-S14-005` 1.0 ngày 2026-12-28) |
 | GitHub Issue | #197 (https://github.com/min3rd/open-erp/issues/197) |
-| Severity / trạng thái | **High** / **Verified — QA retest vòng 6 Pass (2026-12-28, `TR-S14-001` 1.7, baseline `aaeca824`, evidence r6)** — owner `sdlc-developer` + `sdlc-architect` (contract actor workflow); GitHub #197 giữ mở chờ independent reviewer xác nhận lại + PM/QA đóng sau closure; QA không tự đóng |
+| Severity / trạng thái | **High** / **Verified — QA retest vòng 6 Pass (2026-12-28, `TR-S14-001` 1.7, baseline `aaeca824`, evidence r6)** — owner `sdlc-developer` + `sdlc-architect` (contract actor workflow); `REV-S14-007` 1.0 PASS xác nhận đã đóng; **GitHub #197 Closed 2026-12-28** sau PR #194 merged `57e8a46a`; Sprint 14 Closed |
 | Reporter / owner-agent / reviewer | Reviewer độc lập `REV-S14-005` 1.0 (`IR-07`) / `sdlc-developer` (fix), `sdlc-architect` (contract `DES-API-S08-001` 0.3), `sdlc-qa` (retest `TR-S14-001` 1.7), independent reviewer mới xác nhận lại |
 | Ngày / baseline / môi trường | Phát hiện 2026-12-28 / baseline `78c9d450` + nền `origin/develop` `71fb4c78`; fix baseline `7ad6f469`; QA retest vòng 6 baseline HEAD `aaeca82475bee8c435f787d2b87918aeaee9ceef` (branch `docs/sprint-14-tr-1-6-closure`), image backend `32e393e3c814` / web `e478fb3fdb43`, token served `c7c511cb9cb9192e`; PostgreSQL 16 + Redis 7 thật, DB/Redis test riêng `openerp_test_s14_qa6_crm` (`/10`) và `openerp_test_s14_qa6_wf` (`/9`); volume giữ nguyên |
 | Input / dependency / write scope | `REV-S14-005` 1.0 §4.2; `TR-S14-001` 1.6 (QA sign-off phạm vi Sprint 14 chưa phủ đường này); `AC-01`, `AC-21`, các AC duyệt workflow; `DES-API-S08-001` 0.3 (contract actor/scope); `TASK-820`; write scope Dev: `plugins/workflow/src/main/java/**`, `plugins/workflow/web/src/app/**`, `plugins/crm/web/src/app/**` (UI bỏ `actor_user_id`), test workflow/CRM liên quan; không sửa migration cũ/AGENTS/rules/`.spec.ts`/`TR-S14-001`/docs PM-QA-REV |
@@ -43,3 +43,8 @@
 - **Owner:** `sdlc-developer`; **Architect:** `sdlc-architect` (contract actor/scope); **QA:** `sdlc-qa` retest cùng `TR-S14-001` > 1.6 (giữ lịch sử 1.0–1.6, evidence mới unique); **independent reviewer:** xác nhận lại sau QA.
 - **Liên kết:** [`REV-S14-005`](../09_review/05_REV-S14-005_independent_review_rereview.md) §4.2/§7.2; [`TASK-820`](./TASK-820_workflow_actor_binding_inbox_scope_fix.md); [`BUG-834`](./BUG-834_workflow_inbox_scope_all_role_holder.md); [`TR-S14-001`](../08_testing/01_TR-S14-001_crm_module_acceptance.md) 1.7; `BUG-838` (High phát sinh retest r6, chặn QA sign-off — không thuộc phạm vi fix `BUG-833`), `BUG-839` (Medium UI 403).
 - **Không chặn QA Pass cũ:** QA sign-off `TR-S14-001` 1.6 vẫn là lịch sử (phạm vi QA đã kiểm); lỗi mới này chặn closure theo tiêu chí 0 Critical/High mở cho đến khi fix + retest + reviewer PASS.
+
+
+## Closure (2026-12-28)
+
+- **Trạng thái cuối:** **Verified — Closed**; QA sign-off `TR-S14-001` 1.10 PASS phạm vi Sprint 14 (0 Critical/High mở); independent reviewer post-fix cuối `REV-S14-007` 1.0 **PASS** (2026-12-28, baseline `40da5cf1`); Owner acceptance ACCEPTED 2026-12-28; PM Gate DoD `REV-S14-003` 3.0 **Closed**; PR #194 merged `57e8a46a2f3cc556d9e9488e5cda4c599644eed0` (2026-12-28T10:48:53Z, `min3rd`); GitHub Issue đã đóng kèm comment dẫn nguồn; Sprint 14 **CLOSED**; `FEAT-88` **Done**.

@@ -2,6 +2,14 @@
 
 Tài liệu này ghi nhận lại toàn bộ tiến độ thực hiện từng công đoạn của các Agent theo thời gian thực. Phụ trách: **PM Agent**.
 
+## 2026-12-28 — CHỐT CLOSURE Sprint 14 (Module CRM) — `REV-S14-007` PASS + PR #194 merged `57e8a46a` → **CLOSED**, `FEAT-88` Done
+
+- **Chỉ thị nguồn:** người dùng *"thế thì fix hết blocked đi rồi merge vào develop"* (chuyển tiếp phiên chính 2026-12-28); Owner acceptance trước đó: *"ok đóng được sprint 14 rồi"* (2026-12-28).
+- **Hoàn tất blocker/fix/QA/reviewer:** `IR-07`/`IR-08` (`BUG-833`/`834`, `aaeca824`); `BUG-838`/`839` (`1a831c67`); `BUG-840` (`a4a98b5f`); `IR-09`/`BUG-841` (`dbc7256b`, `requireOpenLinkTask`); QA retest r6–r9 -> `TR-S14-001` **1.10 QA sign-off PASS phạm vi Sprint 14** (34/34 AC, 0 Critical/High mở; full CRM 26 class/100 test; workflow 8/8; IAM 3/3; API 170/170; browser 156/156; static 71/71; cache 7/7; fixtures 8/8; evidence r9 28 ảnh mới unique/cross-dir 0 nhúng TR §4.21 Hình 243–270); independent reviewer `REV-S14-007` 1.0 **PASS** (2026-12-28, baseline `40da5cf1`; 0 Critical/High/Medium/Low mới); `REV-S14-006` FAIL `IR-09` đã đóng; `REV-S14-005` FAIL `IR-07`/`IR-08` đã đóng.
+- **Git/PR:** commit `4a242f98` (REV-007 + gate 2.2) pushed lên PR #194; PR #194 title/body cập nhật đầy đủ; **PR #194 merged vào `develop` lúc 2026-12-28T10:48:53Z bởi `min3rd` — merge commit `57e8a46a2f3cc556d9e9488e5cda4c599644eed0`** (head `4a242f98`, base `963d4c08`); `origin/develop` = `57e8a46a`; không force-push/rewrite history.
+- **Closure (nhánh `docs/sprint-14-closure-final`, PR kế tiếp):** `REV-S14-003` 3.0 **Closed**; `FEAT-88` **Done**; `READ-S14-001` 5.1 **Closed**; guides CRM UG 1.5/DEP 1.6/DEV 1.6 đồng bộ; `TASK-804..820` closure history row, `TASK-821..823` closure note; bug Verified `BUG-833`/`834`/`838`/`839`/`840`/`841` Closed/GitHub Issues đóng (#197–#199, #203–#209); Medium `BUG-815`/`BUG-832` + Low `BUG-835`–`BUG-837` giữ Open-Deferred, rollover Sprint 15 backlog; GitHub #200–#202 giữ mở; `check-docs.mjs` 0 lỗi; `git diff --check` 0.
+- **Kết quả:** **Sprint 14 CLOSED (2026-12-28); `FEAT-88` Done.**
+
 ## 2026-12-22 — Sprint 14 Owner confirmation delta + PM Gate DES (`REV-S14-002`) + mở `07_items`/`TP-S14-001` (docs-only) — TASK-802
 
 - **Nguồn:** Chủ dự án trả lời interactive (AskUserQuestion phiên chính 2026-12-22) xác nhận toàn bộ delta `CONF-S14-001`: (1) chọn TẤT CẢ gap Q1/Q5 (A+B)/RMA/CSAT; (2) Referral **"Chỉ lưu người giới thiệu"** — không công thức/phiếu/ledger hoa hồng (payout out-of-scope); (3) chọn CẢ HAI 3 vai trò `CFO/Kế toán trưởng`, `Quản lý Chi nhánh`, `Kiểm toán` + Tenant config US-24; (4) "Xác nhận toàn bộ delta" AC/NFR. Ghi nhận là **Owner acceptance cho delta**, không phải reviewer độc lập/khách hàng thay thế.
