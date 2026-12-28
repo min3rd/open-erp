@@ -632,3 +632,10 @@ Trạng thái thực tế các sprint gần: **Sprint 14 đã có 00–06** (00�
 - **Fix:** `aaeca824`, `1a831c67`, `a4a98b5f` trên nhánh `docs/sprint-14-tr-1-6-closure` (PR #194 open; đã push `25ad7c4e` trước closure docs).
 - **QA:** r6 `TR 1.7` FAIL; r7 `TR 1.8` FAIL (chỉ `BUG-840`; full CRM 25 class/93 test Pass; API 124/124; evidence r7 25 ảnh); r8 `TR 1.9` **PASS** (baseline `a4a98b5f`; backend smoke 15/15; API 124/124; browser 156/156; static 71/71; cache 6/6; fixtures 8/8; evidence r8 28 ảnh unique/cross-dir 0); `BUG-840`/`838`/`839`/`833`/`834` Verified; `TASK-820`/`821`/`822` QA verified; `TASK-813` QA sign-off r8.
 - **Trạng thái:** `FEAT-88` QA Pass — **chưa Done**; `REV-S14-003` 2.0 **BLOCKED** (chờ independent reviewer post-fix `REV-S14-006` PASS + PR #194 merge vào `develop` + PM closure); Medium `BUG-815`/`BUG-832`, Low `BUG-835`–`837` Open-Deferred có owner/đích; guides CRM UG 1.3/DEP 1.4/DEV 1.4; `READ-S14-001` 4.8; `TP-S14-001` 1.4.
+
+## Sprint 14 — `REV-S14-006` FAIL (`IR-09`) → FIX `dbc7256b` + QA r9 `TR-S14-001` 1.10 PASS — CHỜ `REV-S14-007` + PR MERGE (2026-12-28)
+
+- **Independent reviewer `REV-S14-006` 1.0:** FAIL — `IR-09` High mới (`BUG-841` #208 / `TASK-823` #209), xác nhận `IR-07`/`IR-08`/`BUG-838`–`840` đã fix.
+- **Fix `dbc7256b`:** `CrmWorkflowSupport.requireOpenLinkTask(link, taskId)` + 4 service; contracts `DES-API-S14-001` 1.3/`ADR-S14-002` 1.3/`ADR-S14-003` 1.1; test `CrmApprovalTaskBindingIntegrationTest` 7/7 + regression 29/29.
+- **QA r9 (`TR-S14-001` 1.10, baseline `dbc7256b`): PASS phạm vi Sprint 14** — full CRM 26 class/100 test, workflow 8/8, IAM 3/3, API 170/170, browser 156/156, static 71/71, cache 7/7, fixtures 8/8, evidence r9 28 ảnh unique/cross-dir 0; `BUG-841` Verified, `TASK-823` QA verified; Medium/Low Deferred giữ nguyên.
+- **Trạng thái:** `REV-S14-003` 2.1 **BLOCKED** — chờ independent reviewer `REV-S14-007` PASS + PR #194 merge vào `develop` + PM closure; `FEAT-88` chưa Done; guides CRM 1.4/1.5/1.5; `READ-S14-001` 4.9; `TP-S14-001` 1.5.
