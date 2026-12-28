@@ -1,13 +1,13 @@
 # [ANL-S15-001] Phân Tích Nghiệp Vụ Chi Tiết Theo Từng Thao Tác — Mua Hàng & Cung Ứng (`purchasing`)
 
-> **Điểm Review 1 của Chủ dự án / Khách hàng:** Tài liệu này được chuẩn hóa theo [BA_ANALYSIS_TEMPLATE.md](../../../system/templates/BA_ANALYSIS_TEMPLATE.md). Mọi luồng nghiệp vụ được phân rã tới từng bước thao tác cụ thể (`FL01-S01` ... `FL14-S05`) để SA ánh xạ **1-1** sang từng màn hình và từng nút bấm tại [DES-UI-S15-001](../06_designs/ui/01_DES-UI-S15-001_purchasing_ui_ux.md) (**Điểm Review 2**). Chủ dự án chỉ cần review 2 tài liệu này trước khi tách item lập trình.
+> **Điểm Review 1 của Chủ dự án / Khách hàng:** Tài liệu này được chuẩn hóa theo [BA_ANALYSIS_TEMPLATE.md](../../../system/templates/BA_ANALYSIS_TEMPLATE.md). Mọi luồng nghiệp vụ được phân rã tới từng bước thao tác cụ thể (`FL01-S01` ... `FL15-S04` — **71 bước**) kèm **Bộ Công thức nghiệp vụ (§1.5)** và **4 Phụ lục Gói Khởi tạo sẵn cho 1 doanh nghiệp nhỏ (Biểu mẫu mặc định, Danh mục mặc định, Quy trình SME mặc định & Dữ liệu mẫu test)** để SA ánh xạ **1-1** sang từng màn hình và từng nút bấm tại [DES-UI-S15-001](../06_designs/ui/01_DES-UI-S15-001_purchasing_ui_ux.md) (**Điểm Review 2**). Chủ dự án chỉ cần review 2 tài liệu này trước khi tách item lập trình.
 
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | `ANL-S15-001` / Phân tích nghiệp vụ (BA — Điểm Review 1) / Sprint 15 (`sprint_15_plugin_purchasing`) |
-| Trạng thái / phiên bản / cập nhật | In Review — Chờ Chủ dự án review Điểm 1 (Luồng thao tác chi tiết); Self-reviewed / `1.0` / `2026-12-28` |
+| Trạng thái / phiên bản / cập nhật | In Review — Chờ Chủ dự án review Điểm 1 (Luồng thao tác chi tiết + Gói Khởi tạo SME); Self-reviewed / `1.1` / `2026-12-28` |
 | Owner / reviewer | `sdlc-ba` (PM thực hiện tuần tự theo vai trò) / Self-reviewed; Pending Owner Review |
-| Đầu vào | [RAW-S15-001](../01_raw_notes/01_RAW-S15-001_purchasing_supply_requirements.md) (v0.4), [BENCH-S15-001](../03_benchmarks/01_BENCH-S15-001_purchasing_supply_benchmarks.md) (v0.1), [CONF-S15-001](../04_confirmation/01_CONF-S15-001_sprint_15_scope_and_ac.md) (v1.0 — APPROVED 2026-11-15), [ADR-S22-001](../../sprint_22_modular_monolith/05_solutions/02_ADR-S22-001_supersede_plugin_microservice_to_modular_monolith.md) (v1.0) |
+| Đầu vào | [RAW-S15-001](../01_raw_notes/01_RAW-S15-001_purchasing_supply_requirements.md) (v0.5), [BENCH-S15-001](../03_benchmarks/01_BENCH-S15-001_purchasing_supply_benchmarks.md) (v0.1), [CONF-S15-001](../04_confirmation/01_CONF-S15-001_sprint_15_scope_and_ac.md) (v1.0 APPROVED + Delta v1.1 Pending), [ADR-S22-001](../../sprint_22_modular_monolith/05_solutions/02_ADR-S22-001_supersede_plugin_microservice_to_modular_monolith.md) (v1.0) |
 | Đọc trước / đọc tiếp | Đọc trước: [00_READING_GUIDE.md](../00_READING_GUIDE.md) → [CONF-S15-001](../04_confirmation/01_CONF-S15-001_sprint_15_scope_and_ac.md) / Đọc tiếp: [DES-UI-S15-001](../06_designs/ui/01_DES-UI-S15-001_purchasing_ui_ux.md) (Điểm Review 2) |
 
 ---
@@ -86,6 +86,69 @@ Sprint 15 xây dựng phân hệ **Mua Hàng & Cung Ứng (`purchasing`)** theo 
 | Phiếu trả hàng NCC (`Purchase Return`) | `DRAFT` (Nháp), `PENDING_APPROVAL` (Chờ duyệt), `WAITING_WAREHOUSE` (Chờ kho xuất trả), `RETURNED` (Đã xuất trả), `REJECTED` (Từ chối), `CANCELLED` (Đã hủy) | `DRAFT -> PENDING_APPROVAL -> WAITING_WAREHOUSE -> RETURNED` | SL trả không vượt SL đã nhận chưa trả; chỉ sinh `Debit Note` khi trạng thái đạt `RETURNED` | Không sửa sau khi gửi kho xuất trả |
 | Chứng từ giảm trừ công nợ (`Debit Note`) | `DRAFT` (Nháp), `POSTED` (Đã ghi sổ), `APPLIED` (Đã cấn trừ hết) | `DRAFT -> POSTED -> APPLIED` | Tự sinh từ `Purchase Return` đã `RETURNED` hoặc lập điều chỉnh sau đối chiếu lệch giá | Cấm sửa/xóa sau khi ghi sổ |
 
+### 1.5. Bộ Công Thức Tính Toán, Ngưỡng SME & Quy Tắc Chuẩn Hóa Nghiệp Vụ
+
+Để loại bỏ mọi mơ hồ khi lập trình và kiểm thử, các công thức dưới đây là chuẩn bắt buộc (dùng số thập phân chính xác `BigDecimal`, tiền làm tròn `0` chữ số với `VND` hoặc `2` chữ số với ngoại tệ `HALF_UP`, đơn giá `4` chữ số, số lượng `6` chữ số):
+
+1. **Ngưỡng chọn kênh mua mặc định cho Doanh nghiệp nhỏ (`SME Procurement Tiers`):**
+   - **Dưới `5.000.000 VND`** *(mua lặt vặt / khẩn cấp)*: cho phép lập thẳng `PO` (hoặc `PR -> PO` 1 bước), không bắt buộc `RFQ`, 1 cấp duyệt (`PUR_MANAGER` hoặc `DEPT_MANAGER`).
+   - **Từ `5.000.000` đến `< 20.000.000 VND`**: bắt buộc lập `PR` kiểm ngân sách → 1 cấp duyệt → cho phép lấy giá từ `AVL` / Hợp đồng khung hoặc hỏi `>= 1` báo giá.
+   - **Từ `20.000.000 VND` trở lên**: bắt buộc qua `RFQ` mời tối thiểu `2` NCC (`3` NCC với `>= 50.000.000 VND`), lập Ma trận So sánh Báo giá; nếu `< 2` báo giá (chỉ định thầu) hoặc không chọn giá thấp nhất phải nhập lý do giải trình và duyệt cấp `CFO`.
+   - *(Doanh nghiệp lớn có thể sửa toàn bộ ngưỡng tại `FL12-S02`.)*
+
+2. **Quy đổi `Multi-UoM` & Gợi ý đặt bù tồn kho (`MOQ / Pack Size`):**
+   - `Base Qty = Qty × uom_factor` *(VD: `2 Thùng × 24 Lon/Thùng = 48 Lon`)*.
+   - `Base Unit Price = Quoted Unit Price ÷ uom_factor`.
+   - `Raw Reorder Need = max(0, Target Max Qty - (Available Qty + Incoming Qty))`.
+   - `Suggested Reorder Qty = roundUpToPackSize(max(MOQ, Raw Reorder Need), pack_size)`. *(Nếu `Raw Reorder Need = 0` → không gợi ý mua thêm.)*
+
+3. **Đơn giá hạ cánh ước tính khi so sánh báo giá (`Effective Landed Unit Price`):**
+   - `Net Line Total (VND) = Base Qty × Base Unit Price × (1 - Discount% / 100) × exchange_rate`.
+   - `Allocated Shipping = Shipping Fee (VND) × (Net Line Total ÷ Sum(Net Line Total của báo giá))`.
+   - `Effective Landed Unit Price = (Net Line Total + Allocated Shipping) ÷ Base Qty`.
+   - **Lưu ý thuế VAT:** so sánh giá mua giữa các NCC luôn so theo **giá trước VAT** (tách riêng dòng VAT vì hóa đơn khấu trừ VAT 8% vs 10% khác nhau; tổng thanh toán vẫn hiển thị cả `Trước VAT` và `Sau VAT`).
+
+4. **Công thức `Supplier Scorecard` (0–100) & Phân hạng NCC (`A/B/C/D`):**
+   - `OTD %` *(Giao đúng hạn)* = `Số đợt nhận (GR/SES) có actual_date <= expected_date + grace_days (mặc định 0) ÷ Tổng số đợt đã nhận × 100`.
+   - `Quality %` *(Đạt chất lượng)* = `Sum(accepted_qty) ÷ Sum(received_qty) × 100` *(với `SES`: `100%` nếu duyệt lần đầu, trừ `10%` mỗi lần bị từ chối làm lại)*.
+   - `Match Compliance %` *(Tuân thủ hóa đơn)* = `Số hóa đơn MATCHED ngay lần đầu ÷ Tổng số hóa đơn đã đối chiếu × 100`.
+   - `Overall Score = OTD% × w_otd + Quality% × w_quality + Match% × w_match` *(trọng số mặc định SME: `40% / 40% / 20%`, tổng luôn = `100%`)*.
+   - **Phân hạng tự động:**
+     - **Hạng A (`>= 85`):** NCC ưu tiên (tô xanh, ưu tiên gợi ý khi lập `RFQ/PO`).
+     - **Hạng B (`70 – 84.99`):** NCC đạt chuẩn (`ACTIVE`).
+     - **Hạng C (`50 – 69.99`):** NCC cần theo dõi (tự chuyển `WATCH`, cảnh báo khi Buyer chọn vào `PO`).
+     - **Hạng D (`< 50`, tối thiểu `>= 3` đơn hoàn tất):** Cảnh báo nghiêm trọng, đề xuất `BLACKLISTED` (cần Quản lý / CFO xác nhận).
+
+5. **Vòng đời 4 chỉ số Ngân sách & Phân bổ tỷ trọng khi gộp nhiều `PR` (`BR-P22`):**
+   - `Remaining Budget = Budget Limit - (Committed Amount + Actual Spent)`.
+   - Khi `PO` chuyển `CONFIRMED`: `Committed += PO Line Total` *(cộng theo từng phòng ban nguồn nếu là `PO` gộp từ nhiều `PR` theo tỷ lệ `pr_line_allocations`)*.
+   - Khi `Vendor Bill` ghi sổ `POSTED`: `Committed -= min(Committed của dòng PO, giá trị PO tương ứng với SL hóa đơn)` và `Actual Spent += Bill Net Amount`.
+   - Khi `PO Close Short` hoặc hủy phần dư: `Committed -= Giá trị phần chưa nhận/chưa hóa đơn`.
+   - Khi `Debit Note` ghi sổ giảm trừ chi phí đã `POSTED`: `Actual Spent -= Debit Note Net Amount`.
+
+6. **Phân bổ `Landed Cost` & Làm tròn tuyệt đối (`BigDecimal`):**
+   - `BY_VALUE`: `cost_i = Total Cost × (line_value_i ÷ Sum(line_value))`.
+   - `BY_QUANTITY`: `cost_i = Total Cost × (base_qty_i ÷ Sum(base_qty))`.
+   - `BY_WEIGHT_VOLUME`: `cost_i = Total Cost × (weight_i ÷ Sum(weight))` *(chặn nếu bất kỳ dòng nào thiếu trọng lượng)*.
+   - **Dồn phần dư làm tròn:** `cost_last = Total Cost - Sum(cost_1 .. cost_{n-1})` để đảm bảo tổng phân bổ **khớp chính xác 100%**.
+   - **Tách tồn kho vs giá vốn đã xuất (`EC-05`):** `stock_portion = cost_i × (qty_still_in_stock ÷ gr_qty)`, `cogs_portion = cost_i - stock_portion`.
+
+7. **Ma trận 5 kết quả `3-Way Matching`:**
+
+| Mã kết quả | Điều kiện số lượng (`base_qty`) | Điều kiện đơn giá (`base_unit_price`) | Trạng thái hóa đơn & Hành động |
+| :--- | :--- | :--- | :--- |
+| `MATCHED_EXACT` | `Billed <= Accepted` | `|Bill - PO| = 0` | `MATCHED` — mở nút Ghi sổ công nợ |
+| `MATCHED_WITHIN_TOLERANCE` | `Billed <= Accepted × (1 + qty_tol%)` | `|Bill - PO| <= min_or_max(price_tol%, price_tol_amt)` *(mặc định `<= 2%` và `<= 500.000đ`)* | `MATCHED` — ghi rõ chênh lệch trong sai số cho phép |
+| `BLOCKED_QTY_MISMATCH` | `Billed > Accepted + Tolerance` | Đạt | `BLOCKED_MISMATCH` — khóa chi, gợi ý chờ nhập bổ sung / trả hàng lỗi QC / `Debit Note` |
+| `BLOCKED_PRICE_MISMATCH` | Đạt | Vượt `Price Tolerance` | `BLOCKED_MISMATCH` — khóa chi, gợi ý yêu cầu NCC xuất lại hoặc `Variance Override` |
+| `BLOCKED_BOTH` | Vượt ngưỡng SL | Vượt ngưỡng giá | `BLOCKED_MISMATCH` — khóa chi, hiển thị chi tiết cả 2 loại lệch |
+
+8. **3 kịch bản xử lý tài chính cho `Debit Note` & Chiết khấu thanh toán sớm:**
+   - **(a) Hóa đơn chưa thanh toán (`READY_FOR_PAYMENT`):** cấn trừ thẳng làm giảm dư nợ hóa đơn đó.
+   - **(b) Hóa đơn đã thanh toán 100% (`PAID`):** chuyển sang số dư phải thu lại / tạm ứng NCC (`Vendor Advance Balance`) để cấn trừ kỳ sau **hoặc** lập **Phiếu thu hoàn tiền từ NCC** (`FL11-S04`).
+   - **(c) Chưa nhận hóa đơn cho lô đó:** treo `Debit Note` trạng thái `POSTED` chờ cấn trừ khi hóa đơn NCC về.
+   - **Chiết khấu thanh toán sớm (`Early Payment Discount`, VD `2/10 Net 30`):** hiển thị nhắc hạn hưởng chiết khấu trên `AP Aging` và gợi ý số tiền chiết khấu nếu thanh toán trong 10 ngày đầu.
+
 ---
 
 ## 2. Danh Mục Luồng Nghiệp Vụ (`Business Flow Index`)
@@ -106,6 +169,7 @@ Sprint 15 xây dựng phân hệ **Mua Hàng & Cung Ứng (`purchasing`)** theo 
 | `FL12` | Lưu vết Kiểm toán 4 Tầng (`Audit & Lineage`) & Cấu hình Chính sách Mua hàng | Kiểm toán, CFO, Tenant Admin | Cần truy vết duyệt/thay đổi dữ liệu hoặc thiết lập chính sách doanh nghiệp | Xem trọn vẹn timeline duyệt, diff trước/sau, cây liên thông chứng từ; áp dụng chính sách mới | Desktop | `US-S15-24`, `US-S15-25`, `BR-P15`, `BR-P16`, `AC-21` |
 | `FL13` | Tùy biến Biểu mẫu Động (`form`) & Kết xuất/In trình ký/Gửi Email (`document-template`) | Tenant Admin, Buyer, Người nghiệm thu, Kế toán | Cần thêm trường riêng theo chi nhánh hoặc in/xuất/gửi email chứng từ cho NCC | Biểu mẫu kế thừa 3 tầng bảo toàn `form_version`; tài liệu in/email có `Watermark`/`QR Verify`/hash | Desktop & Mobile | `US-S15-26`, `US-S15-27`, `BR-P17`, `BR-P18`, `BR-P19`, `AC-22`, `AC-23` |
 | `FL14` | Tác nghiệp Tối giản trên Mobile Ionic (`390×844`) | Nhân viên PB, Quản lý, Người nghiệm thu | Thao tác nhanh khi di chuyển hoặc tại hiện trường | Tạo `PR` nhanh, duyệt `PR/PO/Chọn thầu`, nghiệm thu `SES` kèm ảnh/chữ ký, tra cứu NCC & PDF | Mobile | `US-S15-23`, `BR-P01`, `BR-P15`, `AC-18`, `AC-19`, `AC-20` |
+| `FL15` | Khởi tạo nhanh DN nhỏ (`SME Starter Pack`): Biểu mẫu, Danh mục, Quy trình & Dữ liệu mẫu test | Quản trị DN, QA / Tư vấn triển khai | Bật module cho doanh nghiệp mới hoặc cần môi trường dùng thử/kiểm thử | Có sẵn 7 biểu mẫu `form`, 6 mẫu in `document-template`, 7 nhóm danh mục `catalog`, 9 quy trình duyệt `workflow` SME & bộ dữ liệu mẫu `DEMO` có thể nạp/xóa sạch an toàn | Desktop | `US-S15-28`..`US-S15-31`, `BR-P20`, `BR-P21`, `EC-14`, `AC-24`..`AC-27` |
 
 ---
 
@@ -140,6 +204,7 @@ flowchart LR
 | `FL01-S05` | CFO / Kế toán trưởng · Desktop | Hồ sơ 360 → thẻ Tài khoản ngân hàng hoặc Hộp thư duyệt → nút "Duyệt thay đổi" / "Từ chối" | Đối chiếu giá trị cũ và mới cạnh nhau, kiểm tra tệp xác nhận, nhập ghi chú duyệt hoặc lý do từ chối, bấm "Phê duyệt" hoặc "Từ chối" | Người duyệt bắt buộc khác người đề xuất (`Maker != Checker`); bắt buộc nhập lý do khi từ chối | Áp dụng STK/MST mới vào hồ sơ chính khi duyệt; mở khóa tạo lệnh chi; ghi lịch sử duyệt và snapshot trước/sau bất biến; thông báo lại cho người đề xuất | Huy hiệu "Đang chờ duyệt" biến mất, STK mới chuyển trạng thái hiệu lực; thẻ lịch sử kiểm toán cập nhật ngay | Người đề xuất tự bấm duyệt -> chặn `403` vi phạm bất kiêm nhiệm; phiếu đã được xử lý trước đó -> báo xung đột trạng thái |
 | `FL01-S06` | Quản lý mua hàng / CFO · Desktop | Hồ sơ 360 hoặc menu chuột phải dòng NCC → "Đưa vào danh sách cấm" / "Đề nghị mở lại" | Chọn hành động chuyển trạng thái `BLACKLISTED` (nhập lý do bắt buộc) hoặc nếu đang `BLACKLISTED` thì bấm "Đề nghị mở lại" để gửi CFO duyệt 2 mắt | Bắt buộc lý do; chuyển từ `BLACKLISTED` sang `ACTIVE/WATCH` bắt buộc qua `Maker-Checker` | Cập nhật trạng thái NCC hoặc tạo phiếu chờ duyệt mở lại; ghi nhật ký kiểm toán cấp trường; từ thời điểm `BLACKLISTED`, mọi màn hình `RFQ/PO` chặn chọn NCC này | Huy hiệu trạng thái đổi sang `Tạm cấm giao dịch` (hoặc `Chờ duyệt mở lại`); hiển thị cảnh báo nếu còn `PO` đang mở | Người đề nghị tự mở lại -> chặn `403`; thiếu lý do -> báo lỗi inline |
 | `FL01-S07` | Buyer · Desktop | Hồ sơ 360 → thẻ Liên hệ → nút "Thêm liên hệ" / "Đặt liên hệ chính" / "Ngừng sử dụng" | Nhập họ tên, chức vụ, email (dùng gửi mời thầu `RFQ`/đơn hàng `PO`), số điện thoại, đánh dấu liên hệ chính và bấm "Lưu liên hệ" | Họ tên, email đúng định dạng (nếu nhập); mỗi NCC có tối đa một liên hệ chính đang hoạt động | Lưu liên hệ, tự bỏ cờ chính của liên hệ cũ nếu chọn mới; ghi nhật ký cập nhật | Danh sách liên hệ cập nhật tức thì; email này tự động được điền sẵn khi gửi `RFQ` hoặc `PO` | Email sai định dạng -> báo lỗi inline |
+| `FL01-S08` | Buyer / Quản lý · Desktop | Hồ sơ 360 → thẻ Hồ sơ pháp lý (`KYC`) → nút "Thêm giấy tờ pháp lý" | Chọn loại giấy tờ từ danh mục (GPKD, VSATTP, ISO, Hợp đồng khung...), nhập số giấy tờ, ngày cấp, ngày hết hạn, đính kèm bản quét; bấm "Lưu giấy tờ" | Loại giấy tờ, số, ngày hết hạn `>=` ngày cấp; tệp hợp lệ | Lưu hồ sơ KYC kèm nhắc hạn tự động trước `30` ngày qua `in-app-notification` (`BR-P23`); hiển thị huy hiệu `Còn hạn / Sắp hết hạn / Đã hết hạn` | Thẻ KYC cập nhật danh sách; cảnh báo rõ trên header NCC nếu giấy tờ bắt buộc đã hết hạn | Ngày hết hạn `<` ngày cấp -> báo lỗi inline; trùng số giấy tờ đang hiệu lực -> cảnh báo |
 
 ---
 
@@ -225,6 +290,7 @@ flowchart LR
 | `FL05-S04` | Buyer / Quản lý · Desktop | Chi tiết `RFQ` hoặc menu chuột phải → nút "Mở ma trận so sánh báo giá" | Mở giao diện chia cột (`Split-View`): hàng là từng mặt hàng, cột là từng NCC; bật/tắt so sánh theo *Đơn giá quy đổi*, *Tổng sau thuế & phí*, *Giao nhanh nhất*, *Điểm Scorecard*; tích chọn NCC thắng cho toàn bộ (`Chọn trọn gói`) hoặc tích riêng từng ô (`Tách chọn từng dòng — Split Award`) | Phải có `>= 1` báo giá hợp lệ; nếu chọn NCC **không phải giá thấp nhất** hoặc `< 3` báo giá khi vượt ngưỡng -> **bắt buộc nhập lý do giải trình** (`BR-P05`) | Hệ thống tự tô nổi: Giá thấp nhất, Giao nhanh nhất, Điểm NCC cao nhất; kiểm tra quy tắc giải trình ngoại lệ | Hiển thị khung tóm tắt phương án chọn (tổng tiền từng NCC được chọn, chênh lệch so với giá thấp nhất) | Thiếu lý do giải trình khi chọn giá cao -> khóa nút gửi duyệt / chốt thầu và hiện lỗi inline |
 | `FL05-S05` | Buyer · Desktop | Ma trận so sánh báo giá → nút "Trình duyệt chọn thầu" (hoặc "Chốt thầu & Tạo PO" nếu trong hạn mức) | Kiểm tra lại phân bổ từng NCC và lý do giải trình (nếu có), bấm "Trình duyệt chọn thầu" | Không tự duyệt phương án do mình đề xuất (`SoD`) | Nếu có giải trình ngoại lệ hoặc vượt hạn mức -> gửi `workflow` duyệt và chuyển `PENDING_AWARD_APPROVAL`; nếu đủ quyền & chọn giá thấp nhất -> chuyển `AWARDED` và sinh `PO` nháp cho từng NCC thắng | Thông báo thành công kèm liên kết tới từng `PO` nháp vừa sinh ra; giữ nguyên liên kết `PR -> RFQ -> PO` | Thiếu quyền hoặc chưa chọn đủ dòng -> cảnh báo cụ thể từng dòng thiếu |
 | `FL05-S06` | Quản lý mua hàng / Ban GĐ · Desktop | Ma trận so sánh báo giá (trạng thái `PENDING_AWARD_APPROVAL`) → nút "Duyệt chọn thầu" / "Từ chối" | Xem rõ giá thấp nhất vs giá được chọn, lý do giải trình của Buyer và điểm `Scorecard`; bấm "Phê duyệt" hoặc "Từ chối" | Người duyệt khác người lập đề xuất (`SoD`); từ chối bắt buộc lý do | Khi duyệt -> chuyển `AWARDED`, sinh `PO` nháp cho từng NCC trúng thầu, ghi nhật ký duyệt bất biến và gửi thông báo | Nút mở từng `PO` mới hiển thị ngay trên màn hình | Tự duyệt -> `403` vi phạm bất kiêm nhiệm |
+| `FL05-S07` | Buyer · Desktop | Ma trận so sánh báo giá (`EVALUATING`) → nút "Mời chào giá lại (`BAFO`)" | Khi báo giá vòng 1 vượt dự toán hoặc chênh lệch sát nhau: chọn 2–3 NCC lọt vòng 2, đặt hạn chót mới (`quote_deadline`), nhập ghi chú thương lượng (không lộ giá đối thủ), bấm "Phát hành vòng 2" | Phải chọn `>= 1` NCC đã báo giá vòng 1; hạn mới `>=` hôm nay; cấm gửi kèm giá của NCC khác | Tăng `quote_round` (`v1 -> v2`), giữ nguyên lịch sử chào giá vòng 1 để kiểm toán so sánh mức giảm đàm phán, gửi email mời `BAFO` tách biệt qua `document-template` | Hiển thị nhãn "Vòng 2 (`BAFO`)" trên ma trận; cho phép so sánh giá vòng 1 vs vòng 2 của từng NCC | Đã chốt thầu `AWARDED` -> ẩn nút; chọn NCC chưa nộp vòng 1 -> cảnh báo rõ |
 
 ---
 
@@ -261,6 +327,7 @@ flowchart LR
 | `FL07-S03` | Buyer · Desktop | Chi tiết `PO` (`CONFIRMED` / `PARTIALLY_RECEIVED`) → nút "Điều chỉnh đơn hàng (`Change Order`)" | Nhập số lượng/đơn giá/ngày giao mới, nhập lý do thay đổi bắt buộc; bấm "Lưu phiên bản điều chỉnh" | Ràng buộc toàn vẹn: **số lượng mới `>= max(SL đã nhận, SL đã xuất hóa đơn)`** (`BR-P07`); bắt buộc lý do | Tăng số phiên bản (`Revision v2, v3...`), lưu diff trước/sau; nếu tổng tiền tăng vượt ngưỡng % cấu hình -> **bắt buộc gửi duyệt lại `workflow`**; sau khi áp dụng mới cập nhật chênh lệch `Committed` ngân sách và `Incoming Qty` sang `inventory` | Hiển thị huy hiệu `v2` kèm bảng so sánh cũ/mới; xuất tài liệu `PO Change Order` làm nổi bật phần thay đổi | Giảm SL dưới đã nhận/đã hóa đơn -> `400` chặn ngay và chỉ rõ con số tối thiểu |
 | `FL07-S04` | Buyer / Quản lý · Desktop | Chi tiết `PO` (`PARTIALLY_RECEIVED`) → nút "Đóng phần dư (`Close Short`)" | Kiểm tra SL đã đặt vs SL đã nhận/nghiệm thu, nhập lý do ngừng giao phần còn lại, bấm "Xác nhận đóng phần dư" | Chỉ áp dụng cho `PO` đã nhận một phần và không còn nhu cầu giao tiếp (`EC-06`) | Đóng các dòng dư, **giải phóng ngay phần `Committed Amount` chưa sử dụng** trả lại ngân sách phòng ban; gửi lệnh hủy phần `Incoming Qty` còn chờ sang `inventory` | Trạng thái `PO = Đóng phần dư`; cột `Committed` giảm ngay | Đã nhận đủ 100% -> không hiển thị nút đóng phần dư |
 | `FL07-S05` | Buyer / Quản lý · Desktop | Chi tiết `PO` → nút "In / Xuất / Gửi NCC" | Mở ngăn `?drawer=doc-output`, xem trước bản PDF/DOCX (`Watermark` nếu chưa duyệt, mã QR xác thực nếu đã duyệt), chọn gửi email trực tiếp tới liên hệ chính của NCC | Chỉ cho phép gửi bản chính thức không watermark khi `PO` đã `CONFIRMED` | Gọi `document-template` kết xuất và gửi email kèm lưu vết mã đối chiếu tệp (`BR-P19`) | Cập nhật thời điểm gửi `PO` lần gần nhất ngay trên header chi tiết đơn | Module `document-template` tắt -> thông báo tạm ngưng |
+| `FL07-S06` | Buyer · Desktop | Chi tiết `PO` → thẻ Lịch giao & Tạm ứng → nút "Thiết lập lịch giao nhiều đợt" | Chia tổng số lượng từng dòng `PO` thành nhiều đợt giao (`Ngày dự kiến`, `Số lượng đợt`, `Ghi chú`), và cấu hình `% tạm ứng` (`0..100%`) kèm hạn tạm ứng nếu hợp đồng yêu cầu; bấm "Lưu lịch giao" | Tổng số lượng các đợt phải bằng đúng `ordered_qty` của dòng `PO`; `% tạm ứng` trong `[0..100]` | Lưu bảng `pur_po_delivery_schedules` làm căn cứ nhắc hàng sắp trễ từng đợt và cho phép Kế toán lập phiếu tạm ứng đúng số tiền thỏa thuận | Hiển thị thanh tiến độ nhận theo từng đợt (`Đợt 1: Xong`, `Đợt 2: Chờ giao`, `Đợt 3: Quá hạn`) | Tổng SL các đợt lệch `ordered_qty` -> báo lỗi inline ngay dưới tổng |
 
 ---
 
@@ -307,6 +374,7 @@ flowchart LR
 | `FL09-S02` | Kế toán AP · Desktop | Màn Đối chiếu 3 chiều (`3-Column Split-View`) | Rà soát từng dòng được tô nổi màu cảnh báo (lệch SL vượt `Qty Tolerance` hoặc lệch đơn giá vượt `Price Tolerance`) và xem chi tiết phần trăm/số tiền chênh lệch | Ngưỡng sai số `Tolerance %` hoặc số tiền cố định đọc từ chính sách doanh nghiệp (`EC-07`) | Đánh giá từng dòng và toàn hóa đơn: nếu tất cả đạt -> `MATCHED`; nếu bất kỳ dòng nào vượt ngưỡng -> `BLOCKED_MISMATCH` | Hóa đơn `BLOCKED_MISMATCH` bị khóa nút lập phiếu chi; hiển thị rõ 2 hướng xử lý: "Yêu cầu giảm trừ / trả hàng" hoặc "Đề nghị duyệt ngoại lệ" | Hàng lỗi QC chưa loại trừ (`EC-04`) -> tô đỏ rõ đúng SL lỗi cần xử lý |
 | `FL09-S03` | Kế toán AP · Desktop | Hóa đơn trạng thái `MATCHED` → nút "Ghi sổ công nợ" | Kiểm tra lại tài khoản công nợ, ngày đến hạn và tổng tiền; bấm "Ghi sổ công nợ" | Chỉ khả dụng khi `MATCHED` (không bị khóa lệch) | Ghi Có (+) vào **Sổ Công nợ Phải trả Bất biến (`AP Ledger`)** (`BR-P13`); giải phóng `Committed Amount` tương ứng sang `Actual Spent` trên ngân sách; cập nhật điểm `Match Compliance %` | Trạng thái chuyển `READY_FOR_PAYMENT`; mở nút "Lập phiếu chi" | Cố tình ghi sổ hóa đơn đang `BLOCKED_MISMATCH` -> chặn `409` |
 | `FL09-S04` | Kế toán AP → CFO · Desktop | Hóa đơn `BLOCKED_MISMATCH` → nút "Đề nghị duyệt ngoại lệ (`Variance Override`)" → CFO bấm "Duyệt ngoại lệ" / "Từ chối" | Kế toán nhập lý do giải trình sai số + đính kèm xác nhận của NCC và bấm "Gửi duyệt ngoại lệ"; CFO kiểm tra chênh lệch, bấm "Phê duyệt ngoại lệ" hoặc "Từ chối" | Người duyệt ngoại lệ **khác người lập `PO` và khác Kế toán nhập hóa đơn** (`SoD`, `BR-P15`); bắt buộc lý do | Khi CFO duyệt -> ghi nhận chênh lệch vào tài khoản chênh lệch giá mua, chuyển hóa đơn sang `MATCHED` / `READY_FOR_PAYMENT`, ghi nhật ký duyệt và diff bất biến | Khóa thanh toán được mở; trên chi tiết hóa đơn lưu huy hiệu "Đã duyệt ngoại lệ" kèm người duyệt và lý do | Vi phạm `SoD` -> `403`; thiếu lý do -> báo lỗi inline |
+| `FL09-S05` | Kế toán AP · Desktop | Màn Đối chiếu 3 chiều (`BLOCKED_MISMATCH`) → nút "Chạy đối chiếu lại" | Sau khi Kho nhập bổ sung phần thiếu, hoàn tất QC đạt, hoặc sau khi `Debit Note` giảm trừ đã được ghi sổ: bấm "Chạy đối chiếu lại" | Hóa đơn chưa ghi sổ `AP Ledger` và chưa hủy | Chạy lại động cơ `3-Way Matching` (cộng dồn `GR/SES` và trừ `Debit Note` mới nhất theo ma trận 5 kết quả §1.5); cập nhật `match_status` và lưu vết lần chạy | Nếu hết lệch -> tự chuyển `MATCHED` và mở khóa nút "Ghi sổ công nợ" (không cần xin `Variance Override`); nếu vẫn lệch -> chỉ rõ dòng còn lệch | Hóa đơn đã `POSTED` -> ẩn nút |
 
 ---
 
@@ -324,7 +392,8 @@ flowchart LR
 | `FL10-S01` | Kế toán AP · Desktop | Menu Mua hàng → mục Công nợ & Thanh toán → thẻ Thanh toán → nút "Lập phiếu chi / Tạm ứng" | Chọn NCC, chọn loại (`Thanh toán hóa đơn` hoặc `Tạm ứng theo PO`), chọn tài khoản ngân hàng thụ hưởng (lấy từ STK đã duyệt), nhập ngày chi, phương thức, số tiền và phân bổ số tiền vào 1 hoặc nhiều hóa đơn (hoặc chọn `PO` tạm ứng); bấm "Xác nhận ghi sổ chi" | Số tiền phân bổ `<=` dư nợ còn lại của từng hóa đơn; **chặn nếu NCC đang có yêu cầu đổi STK chờ duyệt** (`FL01-S04`) | Ghi Nợ (-) vào `AP Ledger` bất biến (`BR-P13`); cập nhật trạng thái hóa đơn (`PARTIALLY_PAID` / `PAID`); nếu là tạm ứng thì tăng `Vendor Advance Balance` | Số dư nợ của NCC giảm ngay; danh sách hóa đơn cập nhật còn nợ | NCC đang bị khóa chi do chờ duyệt đổi STK -> `409` thông báo rõ lý do; phân bổ vượt dư nợ -> `400` |
 | `FL10-S02` | Kế toán AP / CFO · Desktop | Hóa đơn `READY_FOR_PAYMENT` hoặc phiếu chi mới → nút "Cấn trừ tạm ứng / Debit Note" | Chọn các khoản tạm ứng `Prepayment` hoặc `Debit Note` còn dư của cùng NCC để cấn trừ vào hóa đơn đích; bấm "Áp dụng cấn trừ" | Tổng cấn trừ `<= min(dư tạm ứng/debit note, dư nợ hóa đơn)` | Ghi bút toán cấn trừ bất biến liên kết 2 chiều chứng từ nguồn và hóa đơn | Dư nợ hóa đơn và số dư tạm ứng giảm chính xác cùng lúc | Khác NCC -> không hiển thị và chặn API `400` |
 | `FL10-S03` | Kế toán AP / CFO / Kiểm toán · Desktop | Mục Công nợ & Thanh toán → thẻ Sổ công nợ (`AP Ledger`) & thẻ Tuổi nợ (`AP Aging`) | Chọn ngày chốt báo cáo (`asOf`), lọc theo NCC/nhóm NCC/chi nhánh; bấm xem từng rổ tuổi nợ (`Trong hạn`, `1–30`, `31–60`, `61–90`, `>90 ngày`) để mở danh sách hóa đơn chi tiết | Chỉ đọc; phân loại tuổi nợ tính theo `asOf - due_date` | Tổng hợp trực tiếp từ `AP Ledger` bất biến + số dư hóa đơn; hỗ trợ xuất tệp báo cáo | Bảng tuổi nợ hiển thị tổng từng rổ và tổng phải trả; dòng quá hạn nổi bật rõ | Chọn khoảng ngày sai -> báo lỗi lọc |
-| `FL10-S04` | Quản lý mua hàng / CFO · Desktop | Menu Mua hàng → mục Báo cáo chi tiêu (`Spend Analytics`) & Đơn trễ giao (`PO Overdue`) | Chuyển thẻ `Chi tiêu theo phòng ban`, `Chi tiêu theo NCC`, `Chi tiêu theo nhóm hàng`, `Biến động giá mua`, `Đơn trễ giao`; lọc khoảng thời gian, chi nhánh, phòng ban; bấm vào dòng để xem chứng từ gốc | Dữ liệu thực từ `PO`, `Vendor Bill`, `GR/SES` | Tổng hợp theo bộ lọc URL; gửi cảnh báo `in-app-notification` chủ động khi có `PO` quá hạn giao hoặc nợ sắp đến hạn chi | Hiển thị bảng phân tích cố định header/footer và biểu đồ xu hướng gọn gàng | Chưa có giao dịch kỳ chọn -> trạng thái rỗng rõ ràng |
+| `FL10-S04` | Quản lý mua hàng / CFO · Desktop | Menu Mua hàng → mục Báo cáo chi tiêu (`Spend Analytics`) & Đơn trễ giao (`PO Overdue`) | Chuyển thẻ `Chi tiêu theo phòng ban`, `Chi tiêu theo NCC`, `Chi tiêu theo nhóm hàng`, `Biến động giá mua`, `Đơn trễ giao`; lọc khoảng thời gian, chi nhánh, phòng ban; bấm vào dòng để xem chứng từ gốc | Dữ liệu thực từ `PO`, `Vendor Bill`, `GR/SES` | Tổng hợp theo bộ lọc URL; gửi cảnh báo `in-app-notification` chủ động khi có `PO` quá hạn giao hoặc nợ sắp đến hạn chi / sắp hết hạn chiết khấu thanh toán sớm | Hiển thị bảng phân tích cố định header/footer và biểu đồ xu hướng gọn gàng | Chưa có giao dịch kỳ chọn -> trạng thái rỗng rõ ràng |
+| `FL10-S05` | Kế toán AP → CFO · Desktop | Thẻ Thanh toán → dòng phiếu chi `POSTED` → menu chuột phải "Đề nghị đảo phiếu chi" → CFO duyệt | Khi nhập nhầm số tiền/NCC hoặc ngân hàng hoàn trả giao dịch: nhập lý do đảo bắt buộc và bấm "Gửi duyệt đảo"; CFO kiểm tra và bấm "Duyệt đảo phiếu chi" | Chỉ áp dụng cho phiếu chi `POSTED` chưa từng đảo; người duyệt khác người lập phiếu chi (`SoD`, `BR-P24`) | Không xóa phiếu gốc: sinh bút toán đảo bất biến trên `AP Ledger` (+ Có trả lại công nợ), mở lại đúng phần dư nợ các hóa đơn đã cấn trừ trước đó (`EC-12`) | Phiếu gốc đổi nhãn `Đã đảo`, hiển thị liên kết tới bút toán đảo; tuổi nợ và số dư hóa đơn cập nhật ngay | Tự duyệt đảo -> `403`; đã đảo trước đó -> `409` |
 
 ---
 
@@ -342,6 +411,7 @@ flowchart LR
 | `FL11-S01` | Buyer / Thủ kho · Desktop | Menu Mua hàng → mục Trả hàng NCC → nút "Tạo phiếu trả hàng" (hoặc từ chi tiết `PO`) | Chọn `PO` và phiếu nhập `GR` gốc, nhập số lượng trả từng dòng (gợi ý sẵn số lượng lỗi QC nếu có), chọn lý do trả, đính kèm biên bản/ảnh lỗi; bấm "Lưu nháp" → "Gửi duyệt / Gửi kho" | Số lượng trả `<=` SL đã nhận (đạt + lỗi QC) chưa từng trả trên `PO/GR` gốc (`BR-P11`) | Lưu phiếu trả trạng thái `DRAFT` / `PENDING_APPROVAL`; sau khi duyệt (nếu bật `workflow`) gửi lệnh xuất trả `SUPPLIER_RETURN` nội bộ sang `inventory` và chuyển `WAITING_WAREHOUSE` | Phiếu hiển thị trạng thái `Chờ kho xuất trả` kèm mã lệnh kho; **chưa tạo `Debit Note`** ở bước này | SL trả vượt số lượng còn được phép trả -> `400` báo rõ số tối đa; module `inventory` tắt -> chặn gửi kho (`403`) |
 | `FL11-S02` | Hệ thống · Tự động | Sau khi Kho xác nhận xuất trả rời kho (`OUTBOUND_POSTED`) | Nhận sự kiện hoàn tất xuất trả từ `inventory` (idempotent theo `event_id`) | Mã `PURCHASE_RETURN`, số lượng thực xuất trả | Chuyển phiếu trả sang `RETURNED`; **tự động sinh chứng từ giảm trừ công nợ (`Debit Note`)** theo đơn giá của `PO/GR` gốc; ghi Nợ (-) vào `AP Ledger` (nếu hóa đơn đã thanh toán 100% -> ghi vào `Vendor Advance Balance` theo `EC-10`) | Trên phiếu trả hàng hiện liên kết mở `Debit Note` vừa sinh; số dư công nợ NCC tự cập nhật | Nếu chưa có hóa đơn nào ghi nợ cho đơn đó -> ghi giảm trừ chờ cấn trừ hóa đơn về sau |
 | `FL11-S03` | Kế toán AP · Desktop | Mục Trả hàng NCC → thẻ Chứng từ giảm trừ (`Debit Note`) → nút "In / Gửi NCC" | Rà soát chứng từ `Debit Note`, bấm "In / Gửi NCC" để xuất PDF và gửi email cho NCC qua `?drawer=doc-output` | `Debit Note` ở trạng thái `POSTED` / `APPLIED` | Gọi `document-template` kết xuất PDF và lưu vết hash đối chiếu tệp gửi email (`BR-P19`) | Cập nhật nhật ký gửi email trên chi tiết `Debit Note` | Module `document-template` tắt -> thông báo tạm ngưng |
+| `FL11-S04` | Kế toán AP · Desktop | Thẻ `Debit Note` (khoản phải thu do đã trả trước 100%) → nút "Ghi nhận NCC hoàn tiền" | Chọn nhánh hoàn tiền mặt/chuyển khoản từ NCC (thay vì cấn trừ hóa đơn sau), nhập ngày nhận tiền, số tiền hoàn, số chứng từ ngân hàng; bấm "Xác nhận hoàn tiền" | Số tiền hoàn `<=` số dư chưa cấn trừ của `Debit Note` (`EC-10`) | Giảm số dư phải thu NCC (`Vendor Advance Balance`), chuyển `Debit Note` sang `APPLIED` khi về 0, ghi bút toán bất biến trên `AP Ledger` | Thẻ công nợ NCC hiển thị đúng trạng thái đã thu hồi đủ tiền | Số tiền hoàn vượt số dư -> `400` báo lỗi inline |
 
 ---
 
@@ -395,6 +465,30 @@ flowchart LR
 | `FL14-S04` | Buyer / Quản lý · Mobile | Thanh tab dưới → "Nhà cung cấp" | Tìm kiếm nhanh tên/MST, xem thông tin liên hệ (chạm gọi/email nhanh) và điểm `Scorecard` | Chỉ đọc trên Mobile | Truy vấn NCC theo quyền | Hiển thị thẻ liên hệ gọn, không tràn ngang | Không tìm thấy -> trạng thái rỗng rõ ràng |
 | `FL14-S05` | Quản lý / Buyer / Người nghiệm thu · Mobile | Chi tiết `PO` hoặc `SES` → nút "..." (Action Sheet `>= 40px`) → "Xem / Chia sẻ PDF" | Mở xem trước PDF, chạm "Tải về" hoặc "Chia sẻ" | Chức năng thay thế menu chuột phải trên di động | Lấy tệp PDF từ `document-template` (có watermark nếu chưa duyệt) | Mở trình xem PDF / hộp thoại chia sẻ của thiết bị | Không thực hiện `3-Way Match` hoặc thiết kế biểu mẫu trên Mobile (chỉ hiển thị thông báo dùng Web máy tính) |
 
+### 3.15. `FL15` — Khởi Tạo Nhanh Doanh Nghiệp Nhỏ (`SME Starter Pack`: Biểu Mẫu, Danh Mục, Quy Trình & Dữ Liệu Mẫu Test)
+
+- **Mục tiêu:** Giúp một doanh nghiệp nhỏ bật module `purchasing` lên là **chạy được ngay** (đủ biểu mẫu, mẫu in, danh mục, quy trình duyệt cơ bản) và cung cấp bộ dữ liệu mẫu test tách biệt để dùng thử/kiểm thử rồi xóa sạch an toàn.
+- **Điều kiện tiên quyết:** Module `purchasing` (cùng `form`, `workflow`, `catalog`, `document-template`) đang `ACTIVE`.
+- **Kết quả sau luồng:** Lớp A có mặt tự động (0 giao dịch giả); Lớp B nạp/xóa sạch idempotent chỉ tác động bản ghi `is_demo_data = true`.
+- **Liên kết:** `US-S15-28`..`US-S15-31`, `BR-P20`, `BR-P21`, `EC-14`, `AC-24`..`AC-27`.
+
+```mermaid
+flowchart LR
+    En["FL15-S01: Bật module -> Auto Seed Lớp A"] --> Chk["FL15-S02: Kiểm tra SME Readiness & Đồng bộ"]
+    Chk --> Demo["FL15-S03: Nạp dữ liệu mẫu Lớp B (tùy chọn)"]
+    Demo --> Use["Chạy thử toàn bộ chu trình P2P"]
+    Use --> Reset["FL15-S04: Xóa sạch dữ liệu mẫu (giữ dữ liệu thật)"]
+```
+
+**Bảng Thao Tác Chi Tiết (`FL15`):**
+
+| Mã thao tác (OP ID) | Vai trò & Nền tảng | Điểm vào / Ngữ cảnh màn hình | Thao tác cụ thể của người dùng | Dữ liệu đầu vào & Ràng buộc nghiệp vụ | Xử lý hệ thống & Tích hợp | Kết quả hiển thị & Trạng thái sau thao tác | Nhánh lỗi & Ngoại lệ |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `FL15-S01` | Hệ thống · Tự động | Khi bật module `purchasing` cho một doanh nghiệp mới | Không cần thao tác tay — hệ thống tự khởi chạy bộ khởi tạo mặc định **Lớp A (`Production Default Seed`)** | Idempotent; **tuyệt đối không tạo giao dịch giả** (`BR-P20`); không ghi đè mục doanh nghiệp đã tự sửa | Nạp lần lượt: **(1)** 7 nhóm danh mục `catalog` (Phụ lục B), **(2)** `pur_tenant_policies` mặc định SME, **(3)** 7 biểu mẫu `form` (Phụ lục A), **(4)** 6 mẫu in/email `document-template` (Phụ lục A), **(5)** 9 quy trình duyệt `workflow` SME (Phụ lục C) | Toàn bộ danh sách lựa chọn, biểu mẫu, mẫu in và quy trình duyệt sẵn sàng ngay lần mở đầu tiên | Một module phụ thuộc đang tắt -> bỏ qua phần đó, ghi trạng thái `Thiếu` tại bảng kiểm tra sẵn sàng (`FL15-S02`) |
+| `FL15-S02` | Quản trị DN (`TENANT_ADMIN`) · Desktop | Cài đặt → Mua hàng (`/settings/apps/purchasing?section=starter`) | Xem bảng **Kiểm tra sẵn sàng cho DN nhỏ** (hiển thị số lượng đã có / tổng chuẩn của: 7 biểu mẫu, 6 mẫu in, 7 nhóm danh mục, 9 quy trình, chính sách SME), bấm **"Đồng bộ cấu hình mặc định còn thiếu"** | Quyền `purchasing:settings:manage`; chỉ bổ sung phần còn thiếu, cấm ghi đè cấu hình đã chỉnh sửa | Gọi lại bootstrap **Lớp A** idempotent theo từng thành phần còn thiếu; ghi nhật ký đồng bộ | Tất cả dòng trạng thái chuyển `Sẵn sàng` kèm số lượng đầy đủ | Thiếu quyền -> ẩn nút/403; module đích (`form`/`workflow`/`document-template`) tắt -> báo rõ cần bật lại |
+| `FL15-S03` | Quản trị DN / QA · Desktop | Cài đặt Mua hàng → thẻ Khởi tạo DN nhỏ → khối Dữ liệu mẫu dùng thử → nút **"Nạp dữ liệu mẫu dùng thử"** | Đọc thông báo phạm vi (chỉ tạo dữ liệu minh họa **Công ty TNHH TM & SX Minh An** gắn nhãn `DEMO`), xác nhận trong ngăn trượt và bấm **"Bắt đầu nạp dữ liệu mẫu"** | Chỉ khả dụng cho `TENANT_ADMIN` / môi trường cho phép dùng thử; mọi bản ghi đều mang cờ **`is_demo_data = true`** và mã tiền tố `DEMO-` (`BR-P20`) | Gọi `PurchasingDemoDataSeeder` tạo idempotent trọn bộ dữ liệu tại **Phụ lục D** (5 NCC, 3 ngân sách, `AVL`, bảng giá, `PR`, `RFQ`, `Blanket`, `PO`, `GR/QC`, `SES`, `Landed Cost`, `Vendor Bill`, `Payment`, `Purchase Return`, `Debit Note`) | Hiện thanh huy hiệu nhỏ báo đang có dữ liệu mẫu dùng thử; mở các màn danh sách thấy ngay kịch bản đầy đủ để trải nghiệm/QA | Đã nạp trước đó -> không tạo bản trùng, trả thông báo "Dữ liệu mẫu đã sẵn sàng" |
+| `FL15-S04` | Quản trị DN / QA · Desktop | Cài đặt Mua hàng → thẻ Khởi tạo DN nhỏ → nút **"Xóa sạch dữ liệu mẫu"** | Bấm "Xóa sạch dữ liệu mẫu", mở ngăn xác nhận hiển thị số lượng bản ghi `DEMO` sẽ xóa, nhập đúng chuỗi xác nhận `XOA DEMO`, bấm **"Xác nhận xóa dữ liệu mẫu"** | **Chỉ xóa bản ghi có `is_demo_data = true`**; cấm đụng tới bất kỳ bản ghi thật nào (`EC-14`) | Xóa theo đúng thứ tự phụ thuộc khóa ngoại chỉ trên phạm vi `is_demo_data = true` (kể cả dòng sổ mẫu, giữ nguyên cấu hình Lớp A và toàn bộ dữ liệu thật); ghi nhật ký kiểm toán hành động xóa | Số lượng bản ghi `DEMO` về `0`, dữ liệu thật còn nguyên vẹn 100%, hiển thị báo cáo tóm tắt số bản ghi đã dọn | Nhập sai mã xác nhận -> khóa nút xác nhận; thiếu quyền -> `403` |
+
 ---
 
 ## 4. Bộ Quy Tắc Nghiệp Vụ (`BR-P01` – `BR-P19`), Tình Huống Biên (`EC-01` – `EC-10`) & User Stories (`US-S15-01` – `US-S15-27`)
@@ -422,6 +516,11 @@ flowchart LR
 | `BR-P17` | Mọi biểu mẫu dựng qua `form`; cấm xóa/đổi kiểu trường lõi hệ thống; lưu dữ liệu mở rộng kèm `form_version`. | `FL04-S01`, `FL08-S02`, `FL13-S01`, `FL13-S02` |
 | `BR-P18` | Kế thừa biểu mẫu 3 tầng (`Chi nhánh -> Doanh nghiệp -> Mặc định`); trường động dùng được trong `workflow` và lọc bảng. | `FL04-S01`, `FL13-S01` |
 | `BR-P19` | Kết xuất `PR/RFQ/PO/Blanket/SES/Debit Note` và gửi email hàng loạt qua `document-template`; bản nháp gắn `Watermark`, bản chính thức có mã QR; gửi `RFQ` tách biệt từng NCC. | `FL05-S02`, `FL07-S05`, `FL11-S03`, `FL13-S03`, `FL14-S05` |
+| `BR-P20` | Tách biệt tuyệt đối Seed **Lớp A (`Production Default Seed`)** (tự động, idempotent, 0 giao dịch giả) và **Lớp B (`SME Demo/QA Test Dataset`)** (chỉ nạp khi Admin/QA kích hoạt, gắn cờ `is_demo_data = true` / tiền tố `DEMO-`, xóa sạch chỉ tác động bản ghi `DEMO`). | `FL15-S01`, `FL15-S02`, `FL15-S03`, `FL15-S04` |
+| `BR-P21` | Chế độ `SoD` linh hoạt cho DN siêu nhỏ (`< 2` người duyệt): mặc định luôn bật `SoD` chặt; chỉ `TENANT_ADMIN`/`CFO` mới được bật `sod_relaxed_small_team` kèm lý do và ghi cảnh báo kiểm toán vào Tầng 2 (`Field Diff`). | `FL12-S02`, `FL15-S01` |
+| `BR-P22` | Khi gộp nhiều `PR` của nhiều phòng ban vào 1 `PO`, giữ phân bổ tỷ trọng số lượng và ngân sách `Committed/Actual` theo đúng từng phòng ban nguồn (`pr_line_allocations`). | `FL04-S06`, `FL07-S02`, `FL09-S03` |
+| `BR-P23` | Cảnh báo hết hạn giấy tờ pháp lý KYC của NCC trước `30` ngày qua `in-app-notification` và tự động phân hạng `Supplier Scorecard` (`A/B/C/D`). | `FL01-S08`, `FL02-S03` |
+| `BR-P24` | Đảo phiếu chi (`Payment Reversal`) không xóa phiếu gốc: bắt buộc tạo bút toán đảo bất biến trên `AP Ledger`, mở lại dư nợ hóa đơn đã cấn trừ và được `CFO` (khác người lập) phê duyệt. | `FL10-S05` |
 
 ### 4.2. Tình huống biên (`EC-01` – `EC-10`)
 
@@ -436,7 +535,11 @@ flowchart LR
 | `EC-07` | NCC tăng giá 1% do biến động chi phí | Nếu trong ngưỡng `Tolerance` thì thông qua và ghi chênh lệch giá mua; vượt ngưỡng thì khóa chờ duyệt ngoại lệ | `FL09-S02`, `FL09-S04` |
 | `EC-08` | Đặt theo Thùng, kho đếm Lon, hóa đơn ghi Hộp | Tự động quy đổi tất cả về đơn vị gốc (`Base UoM`) trước khi so sánh báo giá và `3-Way Match` | `FL05-S03`, `FL09-S01` |
 | `EC-09` | 2 Buyer tạo `Release PO` đồng thời làm vượt trần Hợp đồng khung | Khóa dòng Hợp đồng khung; đơn thứ 2 bị chặn chính xác khi phần trần còn lại không đủ | `FL06-S02` |
-| `EC-10` | Trả hàng NCC cho đơn đã thanh toán trước 100% | `Debit Note` ghi nhận số dư tạm ứng/phải thu lại từ NCC để cấn trừ hóa đơn kỳ sau hoặc theo dõi hoàn tiền | `FL11-S02`, `FL10-S02` |
+| `EC-10` | Trả hàng NCC cho đơn đã thanh toán trước 100% | `Debit Note` ghi nhận số dư tạm ứng/phải thu lại từ NCC để cấn trừ hóa đơn kỳ sau hoặc theo dõi phiếu thu hoàn tiền NCC (`FL11-S04`) | `FL11-S02`, `FL10-S02`, `FL11-S04` |
+| `EC-11` | Gộp 2 `PR` của Phòng Sản xuất (60%) và Phòng Hành chính (40%) vào 1 `PO` | Cộng `Committed` và chuyển `Actual` ngân sách theo đúng tỷ lệ `60% / 40%` qua bảng phân bổ `pr_line_allocations` | `FL04-S06`, `FL07-S02` |
+| `EC-12` | Đảo phiếu chi đã cấn trừ vào 2 hóa đơn cùng lúc | Bút toán đảo bất biến trên `AP Ledger`, đồng thời hoàn lại đúng số tiền dư nợ cho cả 2 hóa đơn đích | `FL10-S05` |
+| `EC-13` | Hóa đơn bị `BLOCKED_QTY_MISMATCH` do lô QC cách ly, sau đó Kho duyệt `QC Pass` bổ sung | Kế toán bấm "Chạy đối chiếu lại" (`FL09-S05`) → tự chuyển `MATCHED` mà không cần xin `Variance Override` | `FL09-S05` |
+| `EC-14` | Admin bấm "Xóa sạch dữ liệu mẫu" khi trên hệ thống đang có cả dữ liệu thật lẫn dữ liệu `DEMO` | Chỉ xóa đúng bản ghi `is_demo_data = true` (kể cả dòng sổ mẫu); giữ nguyên 100% dữ liệu thật và cấu hình Lớp A | `FL15-S04` |
 
 ### 4.3. Danh sách User Stories (`US-S15-01` – `US-S15-27`)
 
@@ -445,6 +548,7 @@ flowchart LR
 - **Nhóm C — `PO` & Hợp đồng khung:** `US-S15-09` (`Blanket Order` & `Release PO` — `FL06`), `US-S15-10` (`Standard PO` tách luồng — `FL07`), `US-S15-11` (`PO Change Order` — `FL07`).
 - **Nhóm D — Nhận hàng, `SES`, `Landed Cost` & `3-Way Match`:** `US-S15-12` (Đồng bộ `GR/QC` — `FL08`), `US-S15-13` (Nghiệm thu `SES` — `FL08`), `US-S15-14` (`Landed Cost` — `FL08`), `US-S15-15` (Hóa đơn & `3-Way Match` — `FL09`), `US-S15-16` (Xử lý `BLOCKED_MISMATCH` & `Override` — `FL09`).
 - **Nhóm E — Thanh toán, Trả hàng, Báo cáo & Nền tảng:** `US-S15-17` (Thanh toán, `AP Ledger`, `AP Aging` — `FL10`), `US-S15-18` (Trả hàng & `Debit Note` — `FL11`), `US-S15-19` (`Spend Analytics` — `FL10`), `US-S15-20` (Thông báo chủ động — `FL06`, `FL10`), `US-S15-21` (Data View tùy chỉnh bảng — mọi danh sách), `US-S15-22` (Context Menu chuột phải — mọi danh sách), `US-S15-23` (Mobile Ionic — `FL14`), `US-S15-24` (Cấu hình chính sách — `FL12`), `US-S15-25` (Drawer `Audit & Lineage` 4 tầng — `FL12`), `US-S15-26` (Biểu mẫu động `form` — `FL13`), `US-S15-27` (In/xuất/gửi email `document-template` — `FL13`).
+- **Nhóm F — Gói Khởi tạo sẵn cho Doanh nghiệp nhỏ (`SME Starter & Test Pack`):** `US-S15-28` (7 biểu mẫu nhập liệu mặc định & 6 mẫu in/email mặc định — `FL15-S01`, Phụ lục A), `US-S15-29` (7 nhóm danh mục mặc định & chính sách SME — `FL15-S01`, `FL15-S02`, Phụ lục B), `US-S15-30` (9 quy trình phê duyệt cơ bản mặc định cho DN nhỏ — `FL15-S01`, Phụ lục C), `US-S15-31` (Bộ dữ liệu mẫu test DN nhỏ Minh An & Reset sạch an toàn — `FL15-S03`, `FL15-S04`, Phụ lục D).
 
 ---
 
@@ -479,11 +583,138 @@ Tuân thủ [agent_ba.md](../../../../.agents/rules/agent_ba.md) §4–§5 và [
 
 ## 6. Checklist Cổng Review Điểm 1 (BA Operational Flow Gate)
 
-- [x] Đủ danh mục 14 luồng nghiệp vụ `FL01`–`FL14` (Phần 2) và bảng thao tác 8 cột chi tiết (Phần 3).
-- [x] Mọi bước thao tác có `OP ID` duy nhất (`FL01-S01` ... `FL14-S05`), ghi rõ ai làm, ở đâu, nhập gì, bấm nút nào, hệ thống xử lý gì, UI đổi ra sao và nhánh lỗi/ngoại lệ.
-- [x] Đủ `BR-P01..P19`, `EC-01..EC-10`, `US-S15-01..27`, kiểm soát `DOA/SoD`, lưu vết 4 tầng và ma trận Desktop vs Mobile.
-- [x] Đủ tiêu chí NFR upfront (copy thuần nghiệp vụ, 1 `<h1>`, alignment, Context Continuity, URL state, static cache, viewport matrix).
+- [x] Đủ danh mục 15 luồng nghiệp vụ `FL01`–`FL15` (Phần 2) và bảng thao tác 8 cột chi tiết (**71 bước `FL01-S01`..`FL15-S04`**).
+- [x] Đủ bộ công thức tính toán chuẩn hóa (§1.5): ngưỡng SME, `Multi-UoM/MOQ`, đơn giá hạ cánh, `Scorecard A/B/C/D`, vòng đời ngân sách, `Landed Cost`, ma trận 5 kết quả `3-Way Match`, `Debit Note` & chiết khấu thanh toán sớm.
+- [x] Đủ **4 Phụ lục Gói Khởi tạo sẵn cho 1 DN nhỏ** (A: 7 biểu mẫu + 6 mẫu in; B: 7 nhóm danh mục + chính sách SME; C: 9 quy trình duyệt cơ bản; D: bộ dữ liệu mẫu test Công ty Minh An).
+- [x] Đủ `BR-P01..P24`, `EC-01..EC-14`, `US-S15-01..31`, kiểm soát `DOA/SoD`, lưu vết 4 tầng và ma trận Desktop vs Mobile.
 - [x] 0 emoji Unicode; 0 thuật ngữ kỹ thuật trong copy nghiệp vụ người dùng cuối; sẵn sàng bàn giao 1-1 cho SA (`DES-UI-S15-001`).
+
+---
+
+## Phụ Lục A — 7 Biểu Mẫu Mặc Định (`form`) & 6 Mẫu In/Email Mặc Định (`document-template`)
+
+### A.1. Bảy biểu mẫu nhập liệu mặc định (Tự động khởi tạo Lớp A — Kế thừa `System -> Tenant -> Branch`)
+
+| Mã biểu mẫu (`form_code`) | Tên hiển thị (`vi`) | Trường lõi bị khóa (`system_locked = true`) | Trường mở rộng SME mặc định (có thể tùy biến thêm/bớt) | Quy tắc hiển thị (`Skip Logic`) |
+| :--- | :--- | :--- | :--- | :--- |
+| `PUR_SUPPLIER_KYC` | Hồ sơ Nhà cung cấp & KYC | `name`, `tax_code`, `group_code`, `currency_code`, `payment_term_code`, `bank_account` | Ngành hàng chính (`MULTI_SELECT`), Quy mô NCC (`DROPDOWN`), Số GPKD & Ngày cấp (`TEXT/DATE`), Giấy phép VSATTP/ISO (`FILE_UPLOAD`), Bảng đánh giá năng lực ban đầu (`GRID`), Cam kết chất lượng (`SIGNATURE`) | Nếu `group_code` là nhóm thực phẩm/bao bì → hiện bắt buộc `VSATTP` |
+| `PUR_PR_FORM` | Đề nghị mua hàng (`PR`) | `branch_id`, `department_id`, `required_date`, `lines[].item_type`, `lines[].qty`, `lines[].unit_price` | Mức độ khẩn (`NORMAL / URGENT / CRITICAL`), Lý do mua khẩn (`TEXTAREA`), Dự án / Mã công trình (`DROPDOWN`), Bản vẽ / Thông số kỹ thuật (`FILE_UPLOAD`), Ghi chú giao hàng (`TEXTAREA`) | Nếu `urgency = CRITICAL` → bắt buộc nhập `Lý do mua khẩn` |
+| `PUR_RFQ_FORM` | Yêu cầu báo giá (`RFQ`) | `title`, `quote_deadline`, `lines[].qty`, `suppliers[]` | Điều kiện giao hàng `Incoterms` (`EXW/FOB/CIF/DDP`), Địa điểm giao (`TEXT`), Thời gian bảo hành tối thiểu (`NUMBER`), Yêu cầu chứng từ `C/O - C/Q` (`CHECKBOX`), Bảng yêu cầu kỹ thuật đính kèm (`FILE_UPLOAD`) | Nếu chọn `CIF/FOB` → hiện trường `Cảng / Điểm nhận` |
+| `PUR_PO_FORM` | Đơn đặt hàng / Hợp đồng khung (`PO`) | `supplier_id`, `warehouse_id`, `department_id`, `expected_date`, `lines[].qty`, `lines[].unit_price`, `tax_rate` | Điều khoản phạt chậm giao `% / ngày` (`DECIMAL`), Checklist an toàn khi vào kho (`CHECKBOX`), Chi phí bốc xếp bao gồm chưa (`BOOLEAN`), Phụ lục thỏa thuận (`FILE_UPLOAD`), Người nhận hàng tại chỗ (`TEXT`) | Nếu `po_type = RELEASE` → ẩn sửa đơn giá hợp đồng |
+| `PUR_SES_FORM` | Biên bản nghiệm thu dịch vụ (`SES`) | `po_id`, `acceptance_date`, `lines[].accepted_qty`, `acceptor_user_id` | Bảng kê khối lượng nghiệm thu chi tiết (`GRID` công thức `SL × Đơn giá`), Kết luận chất lượng (`Đạt / Đạt có điều kiện / Không đạt`), Ảnh hiện trường trước & sau (`IMAGE_UPLOAD`), Chữ ký đại diện NCC & Người nghiệm thu (`SIGNATURE`) | Nếu `Đạt có điều kiện` → bắt buộc nhập `Ghi chú khắc phục` |
+| `PUR_VENDOR_BILL_FORM` | Hóa đơn nhà cung cấp | `supplier_id`, `invoice_series`, `invoice_number`, `invoice_date`, `due_date`, `subtotal`, `tax_total`, `grand_total` | Số tờ khai hải quan (`TEXT`), Số chứng nhận `C/O - C/Q` (`TEXT`), File PDF hóa đơn điện tử gốc (`FILE_UPLOAD`), Ghi chú đối chiếu (`TEXTAREA`) | Nếu tiền tệ khác `VND` → bắt buộc nhập `Tỷ giá` |
+| `PUR_RETURN_FORM` | Phiếu trả hàng nhà cung cấp | `po_id`, `gr_voucher_id`, `return_source_type`, `lines[].return_qty`, `return_reason` | Mô tả lỗi chi tiết (`TEXTAREA`), Ảnh bằng chứng lỗi (`IMAGE_UPLOAD`), Biên bản xác nhận lỗi với tài xế/NCC (`FILE_UPLOAD`), Chữ ký bàn giao (`SIGNATURE`) | Nếu `return_source_type = QC_QUARANTINE` → tự đánh dấu `Nguồn lỗi kiểm định` |
+
+### A.2. Sáu mẫu in / xuất tệp / email mặc định (`document-template`)
+
+| Mã mẫu (`template_code`) | Tên mẫu hiển thị | Định dạng | Chế độ & Dữ liệu đặc thù (`Merge Fields`) | Quy tắc an ninh bản in |
+| :--- | :--- | :--- | :--- | :--- |
+| `PUR_TPL_PR` | Phiếu Đề nghị Mua hàng | `PDF` | Bảng dòng hàng + Hộp đối chiếu ngân sách (`Hạn mức / Đã cam kết / Còn lại`) + chữ ký duyệt | Chưa duyệt → `Watermark: CHỜ DUYỆT` |
+| `PUR_TPL_RFQ` | Thư mời chào giá & Bảng kê `RFQ` | `PDF` / `XLSX` | **Bulk Mail-Merge tách riêng từng NCC** (NCC A không thấy danh sách NCC B/C) | Kèm hạn nộp báo giá & địa chỉ email phản hồi |
+| `PUR_TPL_PO` | Đơn đặt hàng mua (`PO` / `Change Order`) | `PDF` | Thông tin pháp nhân, lịch giao nhiều đợt, `% tạm ứng`, điều khoản phạt; bản `Change Order` tô nổi thay đổi cũ/mới | Nháp → `Watermark: BẢN NHÁP`; `CONFIRMED` → gắn `QR Verify` |
+| `PUR_TPL_BLANKET` | Hợp đồng nguyên tắc / Khung | `DOCX` / `PDF` | Thông tin 2 bên, bảng đơn giá chốt, tổng trần số lượng/giá trị, hiệu lực hợp đồng | `ACTIVE` → gắn `QR Verify` |
+| `PUR_TPL_SES` | Biên bản Nghiệm thu Dịch vụ (`SES`) | `PDF` | Trộn tự động bảng tính khối lượng `GRID`, ảnh hiện trường `IMAGE_UPLOAD` và 2 chữ ký `SIGNATURE` từ đúng `form_version` | Gắn `QR Verify` sau khi duyệt `APPROVED` |
+| `PUR_TPL_DEBIT_NOTE` | Thông báo / Biên bản Giảm trừ Công nợ | `PDF` | Tham chiếu `PO`, `GR`, phiếu trả hàng, bảng chênh lệch tiền & phương thức xử lý (`Cấn trừ / Hoàn tiền`) | Gửi email NCC kèm mã đối chiếu tệp (`SHA-256`) |
+
+---
+
+## Phụ Lục B — 7 Nhóm Danh Mục Mặc Định (`catalog`) & Chính Sách SME Mặc Định
+
+### B.1. Bảy nhóm danh mục mặc định (Tự động khởi tạo Lớp A — đủ `vi` / `en`)
+
+| Nhóm danh mục (`catalog_group`) | Các mục seed mặc định (`mã` — `Nhãn vi` / `Label en`) |
+| :--- | :--- |
+| **`PUR_SUPPLIER_GROUP`** *(Nhóm NCC)* | `RAW_MATERIAL` (Nguyên vật liệu / Raw Materials) · `TRADING_GOODS` (Hàng hóa thương mại / Trading Goods) · `PACKAGING` (Bao bì / Packaging) · `MRO_OFFICE` (Vật tư & Văn phòng phẩm / MRO & Office Supplies) · `SERVICE_VENDOR` (Dịch vụ thuê ngoài / Services) · `LOGISTICS` (Vận tải & Hải quan / Logistics) |
+| **`PUR_EXPENSE_CATEGORY`** *(Hạng mục chi phí)* | `DIRECT_MATERIAL` (Nguyên vật liệu trực tiếp / Direct Material) · `MERCHANDISE` (Hàng hóa mua vào / Merchandise) · `MAINTENANCE` (Bảo trì sửa chữa / Maintenance) · `MARKETING` (Quảng cáo & Truyền thông / Marketing) · `IT_SOFTWARE` (Phần mềm & Hạ tầng CNTT / IT & Software) · `ADMIN_OFFICE` (Chi phí văn phòng / Office Admin) · `FREIGHT_IMPORT` (Cước vận chuyển & Nhập khẩu / Freight & Import) |
+| **`PUR_PAYMENT_TERM`** *(Điều khoản thanh toán)* | `COD` (Thanh toán khi giao hàng / Cash on Delivery) · `PREPAY_30` (Tạm ứng 30%, 70% sau giao / 30% Advance) · `PREPAY_100` (Thanh toán trước 100% / 100% Prepayment) · `NET_15` (Công nợ 15 ngày / Net 15 Days) · `NET_30` (Công nợ 30 ngày / Net 30 Days) · `NET_45` (Công nợ 45 ngày / Net 45 Days) · `NET_60` (Công nợ 60 ngày / Net 60 Days) · `EARLY_2_10_NET_30` (Chiết khấu 2% nếu trả trong 10 ngày, hạn 30 ngày / 2/10 Net 30) |
+| **`PUR_RETURN_REASON`** *(Lý do trả hàng NCC)* | `QC_FAIL` (Không đạt kiểm định chất lượng / QC Failed) · `DAMAGED_TRANSIT` (Hư hỏng vận chuyển / Damaged in Transit) · `WRONG_SPEC` (Sai quy cách / Wrong Specification) · `EXPIRED_NEAR` (Hết hạn / Cận hạn / Expired or Near Expiry) · `OVER_DELIVERED` (Giao dư so với đơn / Over Delivered) |
+| **`PUR_AWARD_JUSTIFICATION`** *(Lý do chọn thầu ngoại lệ)* | `QUALITY_HIGHER` (Chất lượng ổn định hơn / Higher Quality) · `FASTER_LEAD_TIME` (Đáp ứng tiến độ gấp / Faster Lead Time) · `WARRANTY_TERM` (Bảo hành & hậu mãi tốt hơn / Better Warranty) · `SINGLE_SOURCE` (Nguồn cung độc quyền / Single Source) · `EXISTING_CONTRACT` (Theo thỏa thuận dài hạn / Existing Agreement) |
+| **`PUR_KYC_DOC_TYPE`** *(Loại giấy tờ KYC NCC)* | `BUSINESS_LICENSE` (Giấy phép đăng ký kinh doanh / Business License) · `FOOD_SAFETY` (Giấy chứng nhận VSATTP / Food Safety Cert) · `ISO_CERT` (Chứng nhận ISO / ISO Certificate) · `TAX_CERT` (Giấy xác nhận mã số thuế / Tax Certificate) · `DISTRIBUTOR_AUTH` (Thư ủy quyền phân phối / Authorization Letter) · `MASTER_CONTRACT` (Hợp đồng nguyên tắc / Master Contract) |
+| **`PUR_TAX_UOM_DEFAULTS`** *(Thuế suất & Đơn vị mua cơ bản VN)* | **Thuế GTGT:** `VAT_0` (0%) · `VAT_5` (5%) · `VAT_8` (8%) · `VAT_10` (10%) · `VAT_EXEMPT` (Không chịu thuế). **Đơn vị tính mẫu:** `PCS` (Cái), `BOX` (Hộp), `CARTON` (Thùng), `KG` (Kilogram), `LITER` (Lít), `SET` (Bộ), `HOUR` (Giờ), `DAY` (Ngày), `MONTH` (Tháng), `PACKAGE` (Gói dịch vụ). |
+
+### B.2. Bộ chính sách mặc định cho 1 Doanh nghiệp nhỏ (`pur_tenant_policies`)
+
+| Tham số | Giá trị mặc định SME | Lý do nghiệp vụ |
+| :--- | :--- | :--- |
+| `strict_avl_required` | `false` | Linh hoạt cho DN nhỏ mới vận hành (có thể bật chặt cho mảng sản xuất) |
+| `rfq_required_threshold` | `20.000.000 VND` | Đơn nhỏ mua nhanh, đơn `>= 20tr` bắt buộc hỏi giá cạnh tranh |
+| `min_rfq_suppliers` | `2` (`3` nếu `>= 50tr`) | Đủ cạnh tranh giá mà không quá nặng cho đội mua hàng nhỏ |
+| `default_over_budget_policy` | `WARN_ESCALATE` | Cảnh báo và đẩy CFO duyệt ngoại lệ thay vì chặn cứng vận hành |
+| `match_qty_tolerance_pct` | `0%` | Cấm thanh toán vượt số lượng thực nhận |
+| `match_price_tolerance_pct` / `amt` | `2%` và `500.000 VND` | Cho phép sai số nhỏ do làm tròn/tỷ giá/phụ phí lẻ |
+| `po_change_reapprove_pct` | `5%` | Chỉnh sửa nhỏ `< 5%` không gây ách tắc; `>= 5%` bắt buộc duyệt lại |
+| `score_weight_otd / quality / match` | `40% / 40% / 20%` | Cân bằng tiến độ giao hàng và chất lượng |
+| `sod_enforced` / `sod_relaxed_small_team` | `true` / `false` | Mặc định an toàn tối đa; DN siêu nhỏ `< 2` người duyệt tự bật kèm kiểm toán |
+
+---
+
+## Phụ Lục C — 9 Quy Trình Phê Duyệt Cơ Bản Mặc Định Cho 1 Doanh Nghiệp Nhỏ (`workflow`: `purchasing.*`)
+
+> Toàn bộ 9 quy trình được seed tự động ở trạng thái `PUBLISHED` (`version = 1`) khi bật module `purchasing` (theo đúng pattern `WorkflowCrmDefinitionSeeder` của Sprint 14). Doanh nghiệp có thể chỉnh sửa lại trên trình thiết kế `workflow` bất cứ lúc nào.
+
+| Mã quy trình (`definition_key`) | Nghiệp vụ áp dụng | Luồng duyệt mặc định cho DN nhỏ | SLA / Nhắc trước | Quy tắc `SoD` |
+| :--- | :--- | :--- | :--- | :--- |
+| `purchasing.pr_approval` | Duyệt Đề nghị mua (`PR`) | `< 5tr`: `DEPT_MANAGER` (tự chuyển nếu có `PUR_MANAGER`) · `>= 5tr`: `DEPT_MANAGER` → `PUR_MANAGER` | `24h` / nhắc `6h` | `Approver != Requester` |
+| `purchasing.budget_override` | Duyệt ngoại lệ vượt ngân sách | `CFO` (1 cấp duyệt cuối, bắt buộc nhập ghi chú) | `24h` / nhắc `4h` | `Approver != Requester` |
+| `purchasing.rfq_award` | Duyệt chọn thầu / giải trình không chọn giá thấp nhất | `PUR_MANAGER` (với `< 50tr` hoặc giá thấp nhất) · `CFO` (với `>= 50tr` hoặc giải trình ngoại lệ) | `48h` / nhắc `12h` | `Approver != Buyer` lập đề xuất |
+| `purchasing.po_approval` | Duyệt Đơn đặt hàng / Hợp đồng khung (`PO` / `Blanket`) | `< 20tr`: `PUR_MANAGER` · `>= 20tr`: `PUR_MANAGER` → `CFO` | `24h` / nhắc `6h` | `Approver != PO Creator` & `!= PR Requester` |
+| `purchasing.po_change_order` | Duyệt điều chỉnh `PO` tăng `>= 5%` | `PUR_MANAGER` (tăng `< 20tr`) · `CFO` (tăng `>= 20tr`) | `24h` / nhắc `6h` | `Approver != người sửa PO` |
+| `purchasing.ses_approval` | Duyệt biên bản nghiệm thu dịch vụ (`SES`) | `DEPT_MANAGER` của phòng ban thụ hưởng | `24h` / nhắc `6h` | `Acceptor & Approver != PO Buyer` |
+| `purchasing.vendor_bank_change` | Duyệt đổi STK ngân hàng / MST / gỡ `Blacklist` NCC | `CFO` (bắt buộc 2 mắt `Maker-Checker`) | `12h` / nhắc `3h` | `Checker != Maker` |
+| `purchasing.variance_override` | Duyệt ngoại lệ lệch `3-Way Match` | `CFO` | `24h` / nhắc `6h` | `Approver != Bill Maker` & `!= PO Creator` |
+| `purchasing.return_approval` | Duyệt trả hàng NCC & Đảo phiếu chi | Trả hàng `>= 5tr`: `PUR_MANAGER` · Đảo phiếu chi: `CFO` | `24h` / nhắc `6h` | `Approver != người lập` |
+
+---
+
+## Phụ Lục D — Bộ Dữ Liệu Mẫu Test Hoàn Chỉnh Cho 1 Doanh Nghiệp Nhỏ (`Lớp B — DEMO`)
+
+> Doanh nghiệp minh họa: **Công ty TNHH Thương Mại & Sản Xuất Minh An** (45 nhân sự, 1 trụ sở + 1 kho chính, ngành phân phối & đóng gói hàng tiêu dùng). Mọi bản ghi sinh bởi Lớp B mang cờ **`is_demo_data = true`** và tiền tố mã **`DEMO-`** để QA/Admin dùng thử trọn vẹn chu trình và xóa sạch an toàn (`FL15-S04`). **Mật khẩu tài khoản test local được quản lý qua biến môi trường seed dev/QA — không ghi cứng mật khẩu thật vào tài liệu.**
+
+### D.1. Tám tài khoản test phân vai (`SoD` đầy đủ)
+| STT | Tài khoản mẫu | Vai trò | Mục đích test chính |
+| :--- | :--- | :--- | :--- |
+| 1 | `admin@minhan.demo` | `TENANT_ADMIN` | Cấu hình chính sách, Readiness Checklist, Nạp/Xóa dữ liệu mẫu |
+| 2 | `requester@minhan.demo` | `PUR_REQUESTER` | Tạo `PR` phòng ban (Web & Mobile) |
+| 3 | `deptmgr@minhan.demo` | `DEPT_MANAGER` | Duyệt `PR` phòng ban, nghiệm thu `SES` |
+| 4 | `buyer@minhan.demo` | `PUR_BUYER` | Quản lý NCC, `AVL`, gộp `PR`, `RFQ`, `PO`, `Blanket`, trả hàng |
+| 5 | `purmgr@minhan.demo` | `PUR_MANAGER` | Duyệt chọn thầu, duyệt `PO < 20tr`, `Change Order`, đóng phần dư |
+| 6 | `warehouse@minhan.demo` | `WAREHOUSE_STAFF` | Tạo `PR` dưới `Min`, phối hợp trả hàng `QC Fail` |
+| 7 | `ap@minhan.demo` | `AP_ACCOUNTANT` | Nhập `Vendor Bill`, `3-Way Match`, `Landed Cost`, phiếu chi/cấn trừ, đề xuất đổi STK |
+| 8 | `cfo@minhan.demo` | `CFO` | Thiết lập ngân sách, duyệt `Maker-Checker` STK, duyệt vượt ngân sách, `Variance Override`, đảo phiếu chi |
+
+### D.2. Năm Nhà cung cấp mẫu (phủ đủ 4 trạng thái + 1 chờ duyệt đổi STK + 1 KYC sắp hết hạn)
+| Mã NCC | Tên công ty mẫu | Nhóm | Trạng thái | Điểm / Hạng | Kịch bản kiểm thử kèm theo |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `DEMO-NCC-01` | Công ty CP Bao Bì An Phát | `PACKAGING` | `ACTIVE` | `92` (Hạng A) | Có `AVL` + bảng giá 3 bậc (`1-99`, `100-499`, `>=500`), Hợp đồng khung đang dùng `87%` (test cảnh báo `>=85%`) |
+| `DEMO-NCC-02` | Công ty TNHH Nguyên Liệu Nam Việt | `RAW_MATERIAL` | `ACTIVE` | `78` (Hạng B) | **Đang có 1 phiếu chờ duyệt đổi STK (`PENDING_APPROVAL`)** → test tạm khóa lập lệnh chi + `Maker-Checker` |
+| `DEMO-NCC-03` | Công ty TNHH Dịch Vụ Vận Tải & Bảo Trì Hưng Thịnh | `SERVICE_VENDOR` | `ACTIVE` | `86` (Hạng A) | NCC dịch vụ cho `PO` dịch vụ & `SES` nhiều đợt + `Landed Cost` |
+| `DEMO-NCC-04` | Công ty TNHH Thương Mại Sao Mai | `TRADING_GOODS` | `WATCH` | `61` (Hạng C) | **Có 1 giấy phép VSATTP sắp hết hạn trong 15 ngày** (`FL01-S08`) + lịch sử giao trễ / lỗi QC |
+| `DEMO-NCC-05` | Cơ Sở In Ấn Hoàng Gia | `PACKAGING` | `BLACKLISTED` | `42` (Hạng D) | Test chặn tuyệt đối khi chọn vào `RFQ`/`PO` + test đề nghị mở lại 2 mắt |
+
+### D.3. Ba Ngân sách phòng ban mẫu (Kỳ tháng hiện tại)
+| Mã / Phòng ban | Hạn mức (`Budget Limit`) | Đã cam kết (`Committed`) | Thực chi (`Actual`) | Còn lại (`Remaining`) | Chính sách |
+| :--- | ---: | ---: | ---: | ---: | :--- |
+| `DEMO-BG-PROD` — Sản xuất | `150.000.000` | `80.000.000` | `35.000.000` | `35.000.000` | `WARN_ESCALATE` |
+| `DEMO-BG-ADMIN` — Hành chính | `30.000.000` | `12.000.000` | `10.000.000` | `8.000.000` | `STRICT_BLOCK` (test chặn cứng vượt trần!) |
+| `DEMO-BG-MKT` — Kinh doanh & MKT | `50.000.000` | `20.000.000` | `10.000.000` | `20.000.000` | `WARN_ESCALATE` |
+
+### D.4. Chuỗi chứng từ mẫu test phủ trọn 100% luồng `FL01`–`FL14`
+| Loại | Mã chứng từ mẫu | Trạng thái / Kịch bản nghiệp vụ để test ngay |
+| :--- | :--- | :--- |
+| `PR` | `DEMO-PR-001` | `APPROVED` (Sản xuất, NVL 100 thùng) — sẵn sàng gộp cùng `DEMO-PR-002` |
+| `PR` | `DEMO-PR-002` | `APPROVED` (Hành chính, cùng mã bao bì — test gộp `PR` khác phòng ban `EC-11`) |
+| `PR` | `DEMO-PR-003` | `PENDING_APPROVAL` (Mobile/Web — test `DEPT_MANAGER` duyệt & chặn `SoD` tự duyệt) |
+| `RFQ` | `DEMO-RFQ-001` | `EVALUATING` có 3 báo giá (`DEMO-NCC-01/02/04`) với `UoM` khác nhau (`Thùng`/`Hộp`/`Lon`) — mở ngay Ma trận so sánh `Split Award` & test `BAFO` vòng 2 |
+| `Blanket` | `DEMO-BPA-001` | `ACTIVE`, trần `100.000.000`, đã dùng `87.000.000` (`87%` — test cảnh báo & khóa trần `Release PO` đồng thời `EC-09`) |
+| `PO` | `DEMO-PO-001` | `PARTIALLY_RECEIVED` (`STOCKABLE`, lịch giao 2 đợt: đợt 1 đã nhận 95 đạt + 5 lỗi QC, đợt 2 chờ giao — test `Close Short`, `Change Order`, `Purchase Return`) |
+| `PO` | `DEMO-PO-002` | `CONFIRMED` (`SERVICE_OR_EXPENSE`, gói bảo trì 12 tháng `36.000.000` — test nghiệm thu `SES` đợt 2 & chặn `Buyer` tự nghiệm thu) |
+| `SES` | `DEMO-SES-001` | `APPROVED` (Đợt 1 — 3 triệu/tháng, có sẵn `GRID`, ảnh & chữ ký mẫu để test in PDF `PUR_TPL_SES`) |
+| `Landed Cost` | `DEMO-LCV-001` | `DRAFT` (Cước vận chuyển `4.500.000` gắn `GR` của `DEMO-PO-001` — test Preview & Post `BY_VALUE/BY_QUANTITY`) |
+| `Vendor Bill` | `DEMO-BILL-001` | `MATCHED` → `READY_FOR_PAYMENT` (`22.000.000`, hạn `NET_30` — test lập phiếu chi & `AP Aging` trong hạn) |
+| `Vendor Bill` | `DEMO-BILL-002` | `BLOCKED_MISMATCH` (Tính tiền 100 cái trong khi chỉ 95 đạt QC — test `Re-run Match`, `Debit Note`, `Variance Override`) |
+| `Vendor Bill` | `DEMO-BILL-003` | `PARTIALLY_PAID` (Quá hạn `35` ngày — test rổ `AP Aging 31–60 ngày`) |
+| `Payment` | `DEMO-PAY-001` | `POSTED` (`PREPAYMENT` tạm ứng `10.000.000` — test cấn trừ `FL10-S02` và đảo phiếu chi `FL10-S05`) |
+| `Return` & `DN` | `DEMO-RET-001` / `DEMO-DN-001` | `WAITING_WAREHOUSE` (trả 5 cái lỗi QC `DEMO-PO-001`) + `POSTED` (`DEMO-DN-001` mẫu in & hoàn tiền/cấn trừ) |
 
 ---
 
@@ -491,5 +722,6 @@ Tuân thủ [agent_ba.md](../../../../.agents/rules/agent_ba.md) §4–§5 và [
 
 | Phiên bản | Ngày | Thay đổi | Người thực hiện / Trạng thái review |
 | :--- | :--- | :--- | :--- |
-| 0.4 | 2026-11-15 | Bản baseline cũ: 9 luồng tóm tắt, `BR-P01..P19`, `27 US` (trước khi chuẩn hóa 2 Điểm Review & Modular Monolith) | AI BA / Đã chốt baseline 2026-11-15 |
-| 1.0 | 2026-12-28 | Nâng cấp toàn diện theo `BA_ANALYSIS_TEMPLATE.md` (**Điểm Review 1**): phân rã 14 luồng `FL01`–`FL14` với bảng thao tác chi tiết 8 cột (`FL01-S01`..`FL14-S05`), ma trận vai trò/SoD, state machines, NFR upfront (Sprint 13/14 lessons) và đồng bộ ranh giới in-process Modular Monolith (`ADR-S22-001` 1.0) | `sdlc-ba` (PM tuần tự) / In Review — Pending Owner Review (Self-reviewed) |
+| 0.4 | 2026-11-15 | Bản baseline cũ: 9 luồng tóm tắt, `BR-P01..P19`, `27 US` | AI BA / Đã chốt baseline 2026-11-15 |
+| 1.0 | 2026-12-28 | Nâng cấp theo `BA_ANALYSIS_TEMPLATE.md` (**Điểm Review 1**): 14 luồng `FL01`–`FL14`, 61 bước 8 cột, NFR upfront & đồng bộ Modular Monolith (`ADR-S22-001` 1.0) | `sdlc-ba` (PM tuần tự) / In Review (Self-reviewed) |
+| 1.1 | 2026-12-28 | **Đào sâu nghiệp vụ & bổ sung Gói Khởi tạo DN nhỏ:** thêm §1.5 công thức tính toán (ngưỡng SME, `Multi-UoM/MOQ`, đơn giá hạ cánh, `Scorecard A/B/C/D`, phân bổ ngân sách, `Landed Cost`, ma trận 5 kết quả `3-Way Match`, `Debit Note`), 6 bước chuyên sâu (`FL01-S08`, `FL05-S07`, `FL07-S06`, `FL09-S05`, `FL10-S05`, `FL11-S04`), luồng `FL15` (4 bước `SME Starter Pack`), **4 Phụ lục A/B/C/D** (7 biểu mẫu, 6 mẫu in, 7 nhóm danh mục, 9 quy trình duyệt SME, bộ dữ liệu mẫu test Công ty Minh An), `BR-P20..P24`, `EC-11..14`, `US-S15-28..31` (tổng **71 bước `FLxx-Syy`**) | `sdlc-ba` (PM tuần tự) / In Review — Pending Owner Review (Self-reviewed) |

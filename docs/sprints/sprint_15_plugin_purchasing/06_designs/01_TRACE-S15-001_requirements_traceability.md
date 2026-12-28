@@ -3,14 +3,14 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | `TRACE-S15-001` / Ma trận truy vết / Sprint 15 (`sprint_15_plugin_purchasing`) |
-| Trạng thái / phiên bản / cập nhật | Draft / Self-reviewed — Pending Owner Review / `0.1` / `2026-12-28` |
+| Trạng thái / phiên bản / cập nhật | Draft / Self-reviewed — Pending Owner Review / `0.2` / `2026-12-28` |
 | Owner / reviewer | `sdlc-pm` / `sdlc-architect` / Self-reviewed; Pending Owner Review |
-| Đầu vào | [RAW-S15-001](../01_raw_notes/01_RAW-S15-001_purchasing_supply_requirements.md), [ANL-S15-001](../02_analysis/01_ANL-S15-001_purchasing_supply_workflows.md) (v1.0), [CONF-S15-001](../04_confirmation/01_CONF-S15-001_sprint_15_scope_and_ac.md) (v1.0), [SOL-S15-001](../05_solutions/01_SOL-S15-001_purchasing_architecture_solution.md) (v0.1), [DES-UI-S15-001](./ui/01_DES-UI-S15-001_purchasing_ui_ux.md) (v0.1) |
+| Đầu vào | [RAW-S15-001](../01_raw_notes/01_RAW-S15-001_purchasing_supply_requirements.md) (v0.5), [ANL-S15-001](../02_analysis/01_ANL-S15-001_purchasing_supply_workflows.md) (v1.1), [CONF-S15-001](../04_confirmation/01_CONF-S15-001_sprint_15_scope_and_ac.md) (v1.1), [SOL-S15-001](../05_solutions/01_SOL-S15-001_purchasing_architecture_solution.md) (v0.2), [DES-UI-S15-001](./ui/01_DES-UI-S15-001_purchasing_ui_ux.md) (v0.2) |
 | Đọc trước / đọc tiếp | Đọc trước: [DES-UI-S15-001](./ui/01_DES-UI-S15-001_purchasing_ui_ux.md) / Đọc tiếp: `07_items/` (chỉ mở sau khi Owner duyệt Điểm 1 & 2) |
 
 ---
 
-## 1. Ma Trận Truy Vết Đầu-Cuối (`AC-01` – `AC-23`)
+## 1. Ma Trận Truy Vết Đầu-Cuối (`AC-01` – `AC-27`, `BR-P01` – `BR-P24`)
 
 | Nguồn `US / BR` | Mã thao tác BA (`OP ID`) | `CONF-S15-001` AC | Thiết kế Kiến trúc / DB / API | Màn hình / Nút bấm SA (`SCR / ACT / #id`) | Item (`07_items/`) | Test Case / Kết quả |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -37,6 +37,10 @@
 | `US-S15-25`, `BR-P15`, `BR-P16` | `FL01-S04`..`FL01-S06`, `FL03-S02`, `FL04-S05`, `FL05-S06`, `FL07-S02`, `FL08-S02`, `FL08-S03`, `FL09-S04`, `FL12-S01`, `FL12-S02`, `FL14-S02` | `AC-21` | `SOL-S15-001` `DEC-S15-04/05` (`PurSodGuard` + 4 tầng bất biến) | `SCR-S15-15` / `ACT-S15-150`, `151` / `#purchasing-audit-btn-open` | Pending Owner 2-Point Review | Not Run |
 | `US-S15-26`, `BR-P17`, `BR-P18` | `FL04-S01`, `FL08-S02`, `FL13-S01`, `FL13-S02` | `AC-22` | `SOL-S15-001` `DEC-S15-06` (`JSONB` + `form_version`) | `SCR-S15-15` / `ACT-S15-152`, `153` / `#purchasing-form-dynamic-host` | Pending Owner 2-Point Review | Not Run |
 | `US-S15-27`, `BR-P19` | `FL05-S02`, `FL07-S05`, `FL11-S03`, `FL13-S03`, `FL14-S05` | `AC-23` | `SOL-S15-001` §2 (`DocumentOutputApi` / `DocumentEmailApi`) | `SCR-S15-06`, `09`, `14`, `15`, `16` / `ACT-S15-061`, `094`, `142`, `154`, `164` | Pending Owner 2-Point Review | Not Run |
+| `US-S15-28`, `BR-P20`, `BR-P23` | `FL01-S08`, `FL15-S01`, `FL15-S02` | `AC-24` | `SOL-S15-001` §3.2 (`FormPurchasingDefinitionSeeder`, `DocumentTemplatePurchasingSeeder`) | `SCR-S15-02`, `15` / `ACT-S15-025`, `155`, `156` / `#purchasing-settings-btn-sync-defaults` | Pending Owner Delta 1.1 | Not Run |
+| `US-S15-29`, `BR-P20`, `BR-P22`, `EC-11` | `FL05-S07`, `FL07-S06`, `FL09-S05`, `FL15-S01`, `FL15-S02` | `AC-25` | `SOL-S15-001` §3.2 (`CatalogPurchasingSeeder`, `PurchasingPolicySeeder`), `DES-DB-S15-001` (`pur_po_pr_allocations`) | `SCR-S15-07`, `09`, `12`, `15` / `ACT-S15-074`, `096`, `124`, `155`, `156` | Pending Owner Delta 1.1 | Not Run |
+| `US-S15-30`, `BR-P21`, `BR-P24`, `EC-12`, `EC-13` | `FL10-S05`, `FL11-S04`, `FL15-S01`, `FL15-S02` | `AC-26` | `SOL-S15-001` §3.2 (`WorkflowPurchasingDefinitionSeeder`, `sod_relaxed_small_team`) | `SCR-S15-13`, `14`, `15` / `ACT-S15-134`, `143`, `155`, `156` | Pending Owner Delta 1.1 | Not Run |
+| `US-S15-31`, `BR-P20`, `EC-14` | `FL15-S03`, `FL15-S04` | `AC-27` | `SOL-S15-001` `DEC-S15-09` (`PurchasingDemoDataSeeder`, `is_demo_data`) | `SCR-S15-15` / `ACT-S15-157`, `158` / `#purchasing-settings-btn-seed-demo`, `#purchasing-settings-btn-reset-demo` | Pending Owner Delta 1.1 | Not Run |
 
 ---
 
@@ -45,3 +49,4 @@
 | Phiên bản | Ngày | Thay đổi | Người thực hiện / Trạng thái |
 | :--- | :--- | :--- | :--- |
 | 0.1 | 2026-12-28 | Khởi tạo ma trận truy vết đầy đủ `US/BR -> FLxx-Syy -> AC-01..23 -> SOL/DES -> SCR/ACT/#id` | `sdlc-pm` / Draft — Self-reviewed |
+| 0.2 | 2026-12-28 | Mở rộng phủ `AC-01..27`, `BR-P01..24`, `EC-01..14`, `US-S15-01..31` và 71 bước thao tác `FL01-S01..FL15-S04` | `sdlc-pm` / Draft — Self-reviewed |

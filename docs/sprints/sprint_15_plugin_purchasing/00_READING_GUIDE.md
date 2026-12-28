@@ -4,16 +4,16 @@
 | :--- | :--- |
 | ID | `READ-S15-001` |
 | Sprint | Sprint 15 — `sprint_15_plugin_purchasing` |
-| Trạng thái | **CONF 1.0 APPROVED (2026-11-15)** · **Đã hoàn thiện Điểm Review 1 (`ANL-S15-001` 1.0) & Điểm Review 2 (`DES-UI-S15-001` 0.1) + trọn bộ `SOL/DES` — Chờ Chủ dự án review 2 điểm (Self-reviewed)** |
-| Phiên bản | `1.2` |
+| Trạng thái | **CONF 1.0 APPROVED (2026-11-15) + Delta 1.1 PENDING (2026-12-28)** · **Đã hoàn thiện Điểm Review 1 (`ANL-S15-001` 1.1 — 71 bước + 4 Phụ lục SME) & Điểm Review 2 (`DES-UI-S15-001` 0.2 — ánh xạ 1-1 đủ 71/71) + trọn bộ `SOL/DES` 0.2 — Chờ Chủ dự án review (Self-reviewed)** |
+| Phiên bản | `1.3` |
 | Ngày cập nhật | `2026-12-28` |
 | Điều phối / Cập nhật | `sdlc-pm` (thực hiện tuần tự BA/SA theo chỉ thị người dùng; Self-reviewed) |
 | Tài liệu nền tảng | [AGENTS.md](../../../AGENTS.md) · [core_sdlc.md](../../../.agents/rules/core_sdlc.md) · [ui_ux_standards.md](../../../.agents/rules/ui_ux_standards.md) · [api_standards.md](../../../.agents/rules/api_standards.md) · [ADR-S22-001](../sprint_22_modular_monolith/05_solutions/02_ADR-S22-001_supersede_plugin_microservice_to_modular_monolith.md) |
 
 > [!IMPORTANT]
 > **Cổng Review 2 Điểm Cho Chủ Dự Án (Chỉ cần review đúng 2 tài liệu này trước khi tách item lập trình):**
-> 1. **Điểm Review 1 — BA (Luồng nghiệp vụ chi tiết theo từng thao tác `FL01-S01`..`FL14-S05`):** [01_ANL-S15-001_purchasing_supply_workflows.md](./02_analysis/01_ANL-S15-001_purchasing_supply_workflows.md) (`v1.0`, theo [BA_ANALYSIS_TEMPLATE.md](../../system/templates/BA_ANALYSIS_TEMPLATE.md))
-> 2. **Điểm Review 2 — SA (Thiết kế từng màn hình `SCR-S15-00..16` & từng nút bấm `ACT-S15-*` ánh xạ 1-1 đủ 61/61 thao tác BA):** [01_DES-UI-S15-001_purchasing_ui_ux.md](./06_designs/ui/01_DES-UI-S15-001_purchasing_ui_ux.md) (`v0.1`, theo [SA_UI_DESIGN_TEMPLATE.md](../../system/templates/SA_UI_DESIGN_TEMPLATE.md))
+> 1. **Điểm Review 1 — BA (Luồng nghiệp vụ chi tiết theo từng thao tác `FL01-S01`..`FL15-S04` — 71 bước + Công thức + 4 Phụ lục Biểu mẫu/Danh mục/Quy trình/Dữ liệu mẫu SME):** [01_ANL-S15-001_purchasing_supply_workflows.md](./02_analysis/01_ANL-S15-001_purchasing_supply_workflows.md) (`v1.1`, theo [BA_ANALYSIS_TEMPLATE.md](../../system/templates/BA_ANALYSIS_TEMPLATE.md))
+> 2. **Điểm Review 2 — SA (Thiết kế từng màn hình `SCR-S15-00..16` & từng nút bấm `ACT-S15-*` ánh xạ 1-1 đủ 71/71 thao tác BA):** [01_DES-UI-S15-001_purchasing_ui_ux.md](./06_designs/ui/01_DES-UI-S15-001_purchasing_ui_ux.md) (`v0.2`, theo [SA_UI_DESIGN_TEMPLATE.md](../../system/templates/SA_UI_DESIGN_TEMPLATE.md))
 
 ---
 
@@ -26,7 +26,7 @@ Xây dựng **Module Quản Lý Mua Hàng & Cung Ứng (`purchasing`, module th�
 
 **Lưu ý kiến trúc hiện hành (`ADR-S22-001` 1.0, áp dụng từ `2026-12-17`):**
 - Backend: một Fast-JAR Quarkus duy nhất chứa Core + module `purchasing` (`plugins/purchasing` legacy path, package `com.vn9melody.openerp.plugins.purchasing.*`, `ModuleKey.PURCHASING`, `@PersistenceUnit("pu-purchasing")`).
-- Database: một schema PostgreSQL `public`, **38 bảng `pur_*`**, `tenant_id UUID NOT NULL` + RLS `ENABLE/FORCE` fail-closed dưới `openerp_app`, Flyway `V12.16.0` & `V12.17.0`.
+- Database: một schema PostgreSQL `public`, **41 bảng `pur_*`**, `tenant_id UUID NOT NULL` + RLS `ENABLE/FORCE` fail-closed dưới `openerp_app`, Flyway `V12.16.0` & `V12.17.0`.
 - Tích hợp liên module: **chỉ in-process** qua interface CDI trong `api/` (DTO `record`) và outbox `module_outbox_events` (idempotent theo `event_id`). Cấm REST/gRPC/Kafka nội bộ.
 - Frontend: một web dist same-origin `/modules/purchasing/main.js`, API trực tiếp `/api/v1/purchasing/**`, tuân thủ `ui_ux_standards.md` §1–§13.
 
@@ -39,16 +39,16 @@ Xây dựng **Module Quản Lý Mua Hàng & Cung Ứng (`purchasing`, module th�
 | Thứ tự | Bước | Mã tài liệu | Tệp | Nội dung chính | Phiên bản | Trạng thái |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | `00.01` | `00` | `READ-S15-001` | [00_READING_GUIDE.md](./00_READING_GUIDE.md) | Định hướng đọc, Cổng Review 2 Điểm, danh mục ID & cổng kiểm soát | `1.1` | Active |
-| `01.01` | `01` | `RAW-S15-001` | [01_RAW-S15-001_purchasing_supply_requirements.md](./01_raw_notes/01_RAW-S15-001_purchasing_supply_requirements.md) | Yêu cầu gốc 3 mô hình DN, `DOA/SoD`, Lưu vết 4 tầng, Form Builder & Document Template | `0.4` | Approved (Baseline) |
-| `02.01` | `02` | `ANL-S15-001` | [01_ANL-S15-001_purchasing_supply_workflows.md](./02_analysis/01_ANL-S15-001_purchasing_supply_workflows.md) | **Điểm Review 1 (BA):** 14 luồng `FL01`–`FL14`, 61 bước thao tác chi tiết 8 cột, state machines, `BR-P01..P19`, `EC-01..10`, `27 US`, NFR upfront | `1.0` | In Review — Pending Owner Review |
+| `01.01` | `01` | `RAW-S15-001` | [01_RAW-S15-001_purchasing_supply_requirements.md](./01_raw_notes/01_RAW-S15-001_purchasing_supply_requirements.md) | Yêu cầu gốc 3 mô hình DN + yêu cầu bổ sung Gói Khởi tạo DN nhỏ (2026-12-28) | `0.5` | Updated (Delta Pending) |
+| `02.01` | `02` | `ANL-S15-001` | [01_ANL-S15-001_purchasing_supply_workflows.md](./02_analysis/01_ANL-S15-001_purchasing_supply_workflows.md) | **Điểm Review 1 (BA):** 15 luồng `FL01`–`FL15`, 71 bước 8 cột, công thức §1.5, **4 Phụ lục A–D** (7 biểu mẫu, 6 mẫu in, 7 danh mục, 9 quy trình SME, bộ dữ liệu mẫu Minh An), `BR-P01..P24`, `EC-01..14`, `31 US` | `1.1` | In Review — Pending Owner Review |
 | `03.01` | `03` | `BENCH-S15-001` | [01_BENCH-S15-001_purchasing_supply_benchmarks.md](./03_benchmarks/01_BENCH-S15-001_purchasing_supply_benchmarks.md) | Đối sánh 10 hệ thống Mua hàng/SCM/ERP + 12 bài học | `0.1` | Approved (Baseline) |
-| `04.01` | `04` | `CONF-S15-001` | [01_CONF-S15-001_sprint_15_scope_and_ac.md](./04_confirmation/01_CONF-S15-001_sprint_15_scope_and_ac.md) | 13 câu hỏi chốt nghiệp vụ (`Q1`–`Q13`), Scope In/Out & 23 AC (`AC-01`..`AC-23`) | `1.0` | APPROVED 1.0 (2026-11-15) |
-| `05.01` | `05` | `SOL-S15-001` | [01_SOL-S15-001_purchasing_architecture_solution.md](./05_solutions/01_SOL-S15-001_purchasing_architecture_solution.md) | Giải pháp kiến trúc Module #12 in-process, delta `ADR-S22-001`, hợp đồng CDI `PROPOSED`, 8 quyết định kỹ thuật & rủi ro | `0.1` | Draft (Self-reviewed) |
-| `06.01` | `06` | `DES-ARCH-S15-001` | [01_DES-ARCH-S15-001_purchasing_module_architecture.md](./06_designs/architecture/01_DES-ARCH-S15-001_purchasing_module_architecture.md) | Đăng ký `ModuleRegistry`, cấu trúc gói, outbox events, Redis cache, sequence diagrams | `0.1` | Draft (Self-reviewed) |
-| `06.02` | `06` | `DES-DB-S15-001` | [01_DES-DB-S15-001_purchasing_database_design.md](./06_designs/db/01_DES-DB-S15-001_purchasing_database_design.md) | ERD & đặc tả 38 bảng `pur_*`, RLS fail-closed, trigger bất biến, Flyway `V12.16.0`/`V12.17.0` | `0.1` | Draft (Self-reviewed) |
-| `06.03` | `06` | `DES-API-S15-001` | [01_DES-API-S15-001_purchasing_api_design.md](./06_designs/api/01_DES-API-S15-001_purchasing_api_design.md) | Contract `/api/v1/purchasing/**`, 4 khuôn mẫu, enums 1-1, error codes, test matrix PG/Redis thật | `0.1` | Draft (Self-reviewed) |
-| `06.04` | `06` | `DES-UI-S15-001` | [01_DES-UI-S15-001_purchasing_ui_ux.md](./06_designs/ui/01_DES-UI-S15-001_purchasing_ui_ux.md) | **Điểm Review 2 (SA):** 17 màn hình `SCR-S15-00..16`, ánh xạ 1-1 đủ 61/61 `FLxx-Syy` sang nút bấm `ACT-S15-*` & `#purchasing-*` | `0.1` | Draft — Pending Owner Review |
-| `06.05` | `06` | `TRACE-S15-001` | [01_TRACE-S15-001_requirements_traceability.md](./06_designs/01_TRACE-S15-001_requirements_traceability.md) | Ma trận truy vết `US/BR -> FLxx-Syy -> AC-01..23 -> SOL/DES -> SCR/ACT/#id` | `0.1` | Draft (Self-reviewed) |
+| `04.01` | `04` | `CONF-S15-001` | [01_CONF-S15-001_sprint_15_scope_and_ac.md](./04_confirmation/01_CONF-S15-001_sprint_15_scope_and_ac.md) | `Q1`–`Q13` & `AC-01..23` (v1.0 APPROVED) + **Delta v1.1** (`Q14`–`Q17`, `AC-24..27`, `ADR-S22-001`) | `1.1` | v1.0 APPROVED; Delta 1.1 Pending |
+| `05.01` | `05` | `SOL-S15-001` | [01_SOL-S15-001_purchasing_architecture_solution.md](./05_solutions/01_SOL-S15-001_purchasing_architecture_solution.md) | Giải pháp Module #12 in-process, delta `ADR-S22-001`, 6 seeders Lớp A/B (`DEC-S15-09/10`), hợp đồng CDI | `0.2` | Draft (Self-reviewed) |
+| `06.01` | `06` | `DES-ARCH-S15-001` | [01_DES-ARCH-S15-001_purchasing_module_architecture.md](./06_designs/architecture/01_DES-ARCH-S15-001_purchasing_module_architecture.md) | Đăng ký `ModuleRegistry`, cấu trúc gói, 6 seeders, outbox (`kyc.expiring_soon`), cache, sequence diagrams | `0.2` | Draft (Self-reviewed) |
+| `06.02` | `06` | `DES-DB-S15-001` | [01_DES-DB-S15-001_purchasing_database_design.md](./06_designs/db/01_DES-DB-S15-001_purchasing_database_design.md) | ERD & **41 bảng `pur_*`**, cột `is_demo_data`, RLS fail-closed, trigger bất biến, Flyway `V12.16.0`/`V12.17.0` | `0.2` | Draft (Self-reviewed) |
+| `06.03` | `06` | `DES-API-S15-001` | [01_DES-API-S15-001_purchasing_api_design.md](./06_designs/api/01_DES-API-S15-001_purchasing_api_design.md) | Contract `/api/v1/purchasing/**` (gồm `kyc-documents`, `requote`, `delivery-schedules`, `rerun-match`, `reverse`, `refund-receipt`, `readiness`, `bootstrap-defaults`, `demo-data`) | `0.2` | Draft (Self-reviewed) |
+| `06.04` | `06` | `DES-UI-S15-001` | [01_DES-UI-S15-001_purchasing_ui_ux.md](./06_designs/ui/01_DES-UI-S15-001_purchasing_ui_ux.md) | **Điểm Review 2 (SA):** 17 màn hình `SCR-S15-00..16`, ánh xạ 1-1 đủ **71/71 `FLxx-Syy`** sang nút bấm `ACT-S15-*` & `#purchasing-*` | `0.2` | Draft — Pending Owner Review |
+| `06.05` | `06` | `TRACE-S15-001` | [01_TRACE-S15-001_requirements_traceability.md](./06_designs/01_TRACE-S15-001_requirements_traceability.md) | Ma trận truy vết `US/BR -> FLxx-Syy -> AC-01..27 -> SOL/DES -> SCR/ACT/#id` | `0.2` | Draft (Self-reviewed) |
 | `07` | `07` | `FEAT/TASK-*` | Chưa tạo (`07_items/`) | Chỉ tách item lập trình sau khi Chủ dự án duyệt Điểm 1 & Điểm 2 | — | Locked (Pending 2-Point Review) |
 | `08` | `08` | `TP/TR-S15-001` | Chưa tạo (`08_testing/`) | Một TR canonical duy nhất `TR-S15-001` + Dual-Mode QA | — | Locked |
 | `09` | `09` | `REV-S15-*` | Chưa tạo (`09_review/`) | Nghiệm thu Sprint DoD Gate | — | Locked |

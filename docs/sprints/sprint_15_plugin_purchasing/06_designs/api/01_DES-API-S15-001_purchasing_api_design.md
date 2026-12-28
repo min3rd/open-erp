@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | `DES-API-S15-001` / Thiết kế API Contract / Sprint 15 (`sprint_15_plugin_purchasing`) |
-| Trạng thái / phiên bản / cập nhật | Draft / Self-reviewed — Pending Owner Review / `0.1` / `2026-12-28` |
+| Trạng thái / phiên bản / cập nhật | Draft / Self-reviewed — Pending Owner Review / `0.2` / `2026-12-28` |
 | Owner / reviewer | `sdlc-architect` (PM thực hiện tuần tự) / Self-reviewed; Pending Owner & Independent Review |
 | Đầu vào | [DES-DB-S15-001](../db/01_DES-DB-S15-001_purchasing_database_design.md) (v0.1), [ANL-S15-001](../../02_analysis/01_ANL-S15-001_purchasing_supply_workflows.md) (v1.0), [api_standards.md](../../../../../.agents/rules/api_standards.md) §1–§6 |
 | Đọc trước / đọc tiếp | Đọc trước: [DES-DB-S15-001](../db/01_DES-DB-S15-001_purchasing_database_design.md) / Đọc tiếp: [DES-UI-S15-001](../ui/01_DES-UI-S15-001_purchasing_ui_ux.md) |
@@ -37,7 +37,10 @@
 - `SesStatus`: `DRAFT | PENDING_APPROVAL | APPROVED | REJECTED`
 - `LandedCostMethod`: `BY_VALUE | BY_QUANTITY | BY_WEIGHT_VOLUME`
 - `BillMatchStatus`: `PENDING | MATCHED | BLOCKED_MISMATCH | OVERRIDE_APPROVED`
-- `PaymentType`: `BILL_PAYMENT | PREPAYMENT`
+- `SupplierScoreGrade`: `A | B | C | D`
+- `ReturnSourceType`: `QC_QUARANTINE | POST_RECEIPT`
+- `MatchResultCode`: `MATCHED_EXACT | MATCHED_WITHIN_TOLERANCE | BLOCKED_QTY_MISMATCH | BLOCKED_PRICE_MISMATCH | BLOCKED_BOTH`
+- `PaymentType`: `BILL_PAYMENT | PREPAYMENT | REVERSAL`
 - `PurchaseReturnStatus`: `DRAFT | PENDING_APPROVAL | WAITING_WAREHOUSE | RETURNED | REJECTED | CANCELLED`
 - `AgingBucket`: `CURRENT | DAYS_1_30 | DAYS_31_60 | DAYS_61_90 | OVER_90`
 - `AuditTabType`: `APPROVAL | DIFF | LINEAGE | LEDGER`
@@ -58,6 +61,7 @@
 | `POST /suppliers/{id}/change-requests/{reqId}/decide` | `purchasing:supplier:approve` | Single `SupplierChangeRequestDto` / `PURCHASING_CHANGE_REQUEST_DECIDED` | `403 PURCHASING_SOD_VIOLATION` |
 | `POST /suppliers/{id}/blacklist` | `purchasing:supplier:blacklist` | Single `SupplierDetailDto` / `PURCHASING_SUPPLIER_BLACKLISTED` | `400` thiếu lý do |
 | `POST /suppliers/{id}/contacts` · `PUT /suppliers/{id}/contacts/{contactId}` | `purchasing:supplier:manage` | Single `SupplierContactDto` / `PURCHASING_CONTACT_SAVED` | `400` email sai |
+| `GET /suppliers/{id}/kyc-documents` · `POST /suppliers/{id}/kyc-documents` · `PUT /suppliers/{id}/kyc-documents/{docId}` | `purchasing:supplier:read/manage` | List / Single `KycDocumentDto` / `PURCHASING_KYC_SAVED` | `400` ngày hết hạn `<` ngày cấp |
 | `GET /avl` · `POST /avl` · `PUT /avl/{id}` | `purchasing:avl:read/manage` | Paginated / Single `AvlItemDto` / `PURCHASING_AVL_*` | `409 PURCHASING_AVL_DUPLICATE`, `400 PURCHASING_SUPPLIER_BLACKLISTED` |
 | `GET /pricelists` · `POST /pricelists` · `PUT /pricelists/{id}` | `purchasing:avl:read/manage` | Paginated / Single `VendorPricelistDto` / `PURCHASING_PRICELIST_*` | `400 PURCHASING_PRICE_TIER_OVERLAP` |
 | `GET /suppliers/{id}/scorecards` | `purchasing:supplier:read` | List `SupplierScorecardDto` / `PURCHASING_SCORECARD_LIST_SUCCESS` | — |
@@ -89,6 +93,7 @@
 | `GET /rfqs/{id}/comparison` | `purchasing:rfq:read` | Single `BidComparisonMatrixDto` / `PURCHASING_BID_MATRIX_SUCCESS` | — |
 | `POST /rfqs/{id}/award` | `purchasing:rfq:manage` | Single `AwardResultDto` / `PURCHASING_RFQ_AWARD_SUBMITTED` | `400 PURCHASING_AWARD_JUSTIFICATION_REQUIRED` |
 | `POST /rfqs/{id}/award/decide` | `purchasing:rfq:approve` | Single `AwardResultDto` / `PURCHASING_RFQ_AWARD_DECIDED` | `403 PURCHASING_SOD_VIOLATION` |
+| `POST /rfqs/{id}/requote` | `purchasing:rfq:manage` | Single `RfqDto` / `PURCHASING_RFQ_BAFO_ISSUED` | `400` chưa có báo giá vòng 1 |
 
 ### 3.4. Hợp đồng Khung, Đơn Đặt Hàng, `SES` & `Landed Cost` (`FL06`, `FL07`, `FL08`)
 
@@ -101,6 +106,7 @@
 | `POST /orders/{id}/change-order` | `purchasing:po:manage` | Single `PoDetailDto` / `PURCHASING_PO_CHANGE_ORDER_CREATED` | `400 PURCHASING_PO_QTY_BELOW_RECEIVED_OR_BILLED` |
 | `POST /orders/{id}/close-short` | `purchasing:po:approve` | Single `PoDetailDto` / `PURCHASING_PO_CLOSED_SHORT` | `409` đã nhận đủ |
 | `GET /orders/{id}/revisions` | `purchasing:po:read` | List `PoRevisionDto` / `PURCHASING_PO_REVISIONS_SUCCESS` | — |
+| `GET /orders/{id}/delivery-schedules` · `PUT /orders/{id}/delivery-schedules` | `purchasing:po:read/manage` | List `DeliveryScheduleDto` / `PURCHASING_PO_SCHEDULE_SAVED` | `400 PURCHASING_SCHEDULE_QTY_MISMATCH` |
 | `GET /ses` · `POST /ses` · `POST /ses/{id}/submit` · `POST /ses/{id}/decide` | `purchasing:ses:read/create/approve` | Paginated / Single `SesDto` / `PURCHASING_SES_*` | `403 PURCHASING_SOD_VIOLATION` (`Buyer == Acceptor`), `400 PURCHASING_SES_QTY_EXCEEDED` |
 | `GET /landed-costs` · `POST /landed-costs` · `POST /landed-costs/preview` · `POST /landed-costs/{id}/post` | `purchasing:cost:read/manage` | Paginated / Single `LandedCostDto` / `PURCHASING_LANDED_COST_*` | `400 PURCHASING_LANDED_COST_WEIGHT_MISSING` |
 
@@ -112,6 +118,9 @@
 | `GET /bills/{id}/three-way-match` | `purchasing:bill:read` | Single `ThreeWayMatchViewDto` / `PURCHASING_THREE_WAY_MATCH_SUCCESS` | — |
 | `POST /bills/{id}/post` | `purchasing:bill:manage` | Single `VendorBillDto` / `PURCHASING_BILL_POSTED` | `409 PURCHASING_THREE_WAY_MISMATCH` |
 | `POST /bills/{id}/variance-override` · `POST /bills/{id}/variance-override/decide` | `purchasing:bill:manage/override` | Single `VendorBillDto` / `PURCHASING_VARIANCE_OVERRIDE_*` | `403 PURCHASING_SOD_VIOLATION` |
+| `POST /bills/{id}/rerun-match` | `purchasing:bill:manage` | Single `ThreeWayMatchViewDto` / `PURCHASING_MATCH_RERUN_SUCCESS` | `409` hóa đơn đã ghi sổ |
+| `POST /payments/{id}/reverse` · `POST /payments/{id}/reverse/decide` | `purchasing:payment:manage` / `purchasing:ap:approve` | Single `VendorPaymentDto` / `PURCHASING_PAYMENT_REVERSED` | `403 PURCHASING_SOD_VIOLATION`, `409` đã đảo |
+| `POST /debit-notes/{id}/refund-receipt` | `purchasing:payment:manage` | Single `DebitNoteDto` / `PURCHASING_DEBIT_NOTE_REFUNDED` | `400` vượt số dư hoàn |
 | `GET /payments` · `POST /payments` · `POST /payments/{id}/offset` | `purchasing:payment:read/manage` | Paginated / Single `VendorPaymentDto` / `PURCHASING_PAYMENT_*` | `409 PURCHASING_BANK_CHANGE_PENDING_APPROVAL` |
 | `GET /ap/ledger` · `GET /ap/aging` | `purchasing:ap:read` | Paginated `ApLedgerEntryDto` / Single `ApAgingReportDto` | `400` khoảng ngày sai |
 | `GET /reports/spend` · `GET /reports/price-variance` · `GET /reports/overdue-orders` | `purchasing:report:read` | Paginated / List DTO tương ứng | — |
@@ -119,6 +128,10 @@
 | `GET /debit-notes` · `GET /debit-notes/{id}` | `purchasing:ap:read` | Paginated / Single `DebitNoteDto` / `PURCHASING_DEBIT_NOTE_*` | — |
 | `GET /audit/{entityType}/{entityId}` | `purchasing:audit:read` | Single `AuditFourLayerDto` / `PURCHASING_AUDIT_SUCCESS` | `403` ngoài scope |
 | `GET /settings/policy` · `PUT /settings/policy` | `purchasing:settings:manage` | Single `TenantPolicyDto` / `PURCHASING_POLICY_*` | `400 PURCHASING_SCORECARD_WEIGHT_INVALID` |
+| `GET /settings/readiness` | `purchasing:settings:manage` | Single `SmeReadinessDto` / `PURCHASING_READINESS_SUCCESS` | — |
+| `POST /settings/bootstrap-defaults` | `purchasing:settings:manage` | Single `BootstrapResultDto` / `PURCHASING_DEFAULTS_BOOTSTRAPPED` | `403 MODULE_DISABLED_FOR_TENANT` (module phụ thuộc) |
+| `POST /settings/demo-data/seed` | `purchasing:settings:manage` | Single `DemoDataResultDto` / `PURCHASING_DEMO_DATA_SEEDED` | `403` môi trường tắt demo |
+| `POST /settings/demo-data/reset` | `purchasing:settings:manage` | Single `DemoDataResultDto` / `PURCHASING_DEMO_DATA_RESET` | `400` sai mã xác nhận `XOA DEMO` |
 | `POST /documents/{entityType}/{entityId}/render` · `POST /documents/{entityType}/{entityId}/email` | `purchasing:doc:output` | Single `DocOutputResultDto` (ủy quyền `DocumentOutputApi`/`DocumentEmailApi`) | `403 MODULE_DISABLED_FOR_TENANT` |
 
 ---
@@ -138,3 +151,4 @@
 | Phiên bản | Ngày | Thay đổi | Người thực hiện / Trạng thái |
 | :--- | :--- | :--- | :--- |
 | 0.1 | 2026-12-28 | Thiết kế đầy đủ API `/api/v1/purchasing/**`, enums, error codes và test matrix PostgreSQL/Redis thật | `sdlc-architect` (PM tuần tự) / Draft — Self-reviewed |
+| 0.2 | 2026-12-28 | Bổ sung 10 endpoint chuyên sâu & SME Starter Pack (`kyc-documents`, `requote`, `delivery-schedules`, `rerun-match`, `payments/reverse`, `refund-receipt`, `readiness`, `bootstrap-defaults`, `demo-data/seed|reset`) đồng bộ `ANL-S15-001` v1.1 | `sdlc-architect` (PM tuần tự) / Draft — Self-reviewed |
