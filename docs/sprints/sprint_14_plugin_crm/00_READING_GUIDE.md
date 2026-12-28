@@ -307,7 +307,7 @@ Xây dựng **Module Quản Lý Khách Hàng & Nghiệp Vụ Với Khách Hàng 
 
 ## 6. Lịch Sử Phiên Bản
 
-| Phiên bản | `4.6` |
+| Phiên bản | Ngày | Owner | Nội dung | Trạng thái |
 | :--- | :--- | :--- | :--- | :--- |
 | `1.0` | `2026-11-15` | AI BA & Coordinator; Chủ dự án phê duyệt baseline cũ | Bộ 00–04 baseline: kiến trúc plugin cũ, RAW 0.4, ANL 0.4, BENCH 0.1, CONF 1.0 (23 AC), tuyên bố mở bước 05 | **Lịch sử — đã thay thế** bởi Rework 2.0; không còn là baseline hiện hành |
 | `2.0` | `2026-12-22` | Owner decision A 2026-12-22; PM tổng hợp theo review 2026-12-22 | Rewrite 00–04 theo Modular Monolith module #11 in-process + rule follow-up 4/5/PR #177 đã merge; tạo 05–06 (SOL/ADR/DES/TRACE); ghi nhận delta AC/NFR Pending Owner; thêm review record `REV-S14-001`; giữ lịch sử 1.0 trong từng tài liệu | **REWORKED — Analysis Pending Owner review; Design Draft Pending Gate DES; delta AC/NFR Pending Owner confirmation** |

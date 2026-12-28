@@ -1018,7 +1018,7 @@ export class WorkflowScreenComponent implements OnInit {
       },
       error: (err) => {
         this.inboxLoading.set(false);
-        const code = err?.error?.code ?? 'PLUGIN_WORKFLOW_ERROR_INBOX';
+        const code = err?.code ?? err?.error?.code ?? 'PLUGIN_WORKFLOW_ERROR_INBOX';
         if (scope === 'ALL' && code === 'WORKFLOW_SCOPE_FORBIDDEN') {
           this.inboxScope.set('MINE');
           this.error.set(code);
@@ -1093,7 +1093,7 @@ export class WorkflowScreenComponent implements OnInit {
     if (this.canActTasks() && this.canViewAllInbox()) {
       this.api.inbox('ALL').subscribe({
         next: (result) => this.tasksAll.set(result.data?.items ?? []),
-        error: (err) => this.error.set(err?.error?.code ?? 'PLUGIN_WORKFLOW_ERROR_REPORTS'),
+        error: (err) => this.error.set(err?.code ?? err?.error?.code ?? 'PLUGIN_WORKFLOW_ERROR_REPORTS'),
       });
     }
   }

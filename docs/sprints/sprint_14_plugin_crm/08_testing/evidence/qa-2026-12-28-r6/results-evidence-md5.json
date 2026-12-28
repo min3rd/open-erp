@@ -1,0 +1,121 @@
+{
+  "at": "2026-12-28T04:50:56.687Z",
+  "dir": "docs/sprints/sprint_14_plugin_crm/08_testing/evidence/qa-2026-12-28-r6",
+  "count": 22,
+  "uniqueMd5": 22,
+  "dupWithin": [],
+  "otherPngCount": 5168,
+  "crossDirOverlap": [],
+  "files": [
+    {
+      "file": "r6-01-admin-workflow-inbox-all-desktop.png",
+      "bytes": 155086,
+      "md5": "5a380ae987ce993f685dc6486cde4955"
+    },
+    {
+      "file": "r6-02-admin-workflow-inbox-all-mobile.png",
+      "bytes": 124228,
+      "md5": "f39838aed0ff2de4943817efc6f6f4bc"
+    },
+    {
+      "file": "r6-03-crmadmin-workflow-inbox-mobile.png",
+      "bytes": 112779,
+      "md5": "b473e8d6e7f3db14a7a97bcb37c1b3db"
+    },
+    {
+      "file": "r6-04-crmadmin-workflow-inbox-desktop.png",
+      "bytes": 110764,
+      "md5": "6d35410af2e67ddb47e107f3866635a5"
+    },
+    {
+      "file": "r6-05-crmadmin-workflow-task-drawer-desktop.png",
+      "bytes": 118805,
+      "md5": "303bc177a5ab131bc1c59a3259bb46e3"
+    },
+    {
+      "file": "r6-06-crmadmin-workflow-inbox-after-approve-desktop.png",
+      "bytes": 104666,
+      "md5": "b2b0f30df8ecec2f158ac954dfb4bd1f"
+    },
+    {
+      "file": "r6-07-cfo-workflow-inbox-desktop.png",
+      "bytes": 140526,
+      "md5": "13b3dcc8f3c1b96d8ce51b44926648ac"
+    },
+    {
+      "file": "r6-08-cfo-workflow-task-drawer-desktop.png",
+      "bytes": 148287,
+      "md5": "a7c381f324ffa1729b4446684f3584c8"
+    },
+    {
+      "file": "r6-09-cfo-workflow-inbox-after-approve-desktop.png",
+      "bytes": 133402,
+      "md5": "18b3f96a40a63df24dba1eaebd956525"
+    },
+    {
+      "file": "r6-10-cfo-workflow-inbox-mobile.png",
+      "bytes": 117678,
+      "md5": "464d14375bfb8c316b2e6876ae893512"
+    },
+    {
+      "file": "r6-11-cfo-workflow-task-drawer-mobile.png",
+      "bytes": 115284,
+      "md5": "b8f87079c087c4c8a6d5781fd0d6e965"
+    },
+    {
+      "file": "r6-12-cfo-workflow-inbox-after-approve-mobile.png",
+      "bytes": 108403,
+      "md5": "40b7d743b5717da328be460564e0a1b4"
+    },
+    {
+      "file": "r6-13-cfo-order-approval-pending-desktop.png",
+      "bytes": 127337,
+      "md5": "35275850588e1aeb4cfaccb71724f6f4"
+    },
+    {
+      "file": "r6-14-cfo-order-approved-desktop.png",
+      "bytes": 127740,
+      "md5": "d4a49b03288fca390ea35c8d720dd01a"
+    },
+    {
+      "file": "r6-15-cfo-order-rejected-desktop.png",
+      "bytes": 127232,
+      "md5": "817310ab8599adab3385f5f0deba50fc"
+    },
+    {
+      "file": "r6-16-regression-admin-orders-desktop.png",
+      "bytes": 140140,
+      "md5": "f5881e23475392c4b68bd231d4919df4"
+    },
+    {
+      "file": "r6-17-i18n-vi-scope-forbidden-mock.png",
+      "bytes": 37767,
+      "md5": "0a6d8ca0e2e3b66754b01705ba646cce"
+    },
+    {
+      "file": "r6-18-i18n-en-actor-mismatch-mock.png",
+      "bytes": 136197,
+      "md5": "39f8f15c26ed6391c84d52171cef6c34"
+    },
+    {
+      "file": "r6-19-i18n-scope-forbidden-fallback-mock.png",
+      "bytes": 83732,
+      "md5": "47a895b052786fdaaf754a6baa4ea134"
+    },
+    {
+      "file": "r6-20-cache-fresh-customers.png",
+      "bytes": 130860,
+      "md5": "b844806747c8ea62f19d692195f5206c"
+    },
+    {
+      "file": "r6-21-cache-warm-workflow.png",
+      "bytes": 81573,
+      "md5": "270189ed303a0a19c80fe2fae09c4a93"
+    },
+    {
+      "file": "r6-22-cache-persistent-workflow-all.png",
+      "bytes": 154752,
+      "md5": "57bcb3352e2a82aec664213129ef2ebb"
+    }
+  ]
+}

@@ -1,0 +1,784 @@
+{
+  "at": "2026-12-28T04:12:51.179Z",
+  "checks": [
+    {
+      "id": "login.admin",
+      "pass": true,
+      "expected": "200",
+      "actual": "200 perms=183 crm=63"
+    },
+    {
+      "id": "login.telesales",
+      "pass": true,
+      "expected": "200",
+      "actual": "200 perms=10 crm=10"
+    },
+    {
+      "id": "login.salesrep",
+      "pass": true,
+      "expected": "200",
+      "actual": "200 perms=35 crm=35"
+    },
+    {
+      "id": "login.salesmgr",
+      "pass": true,
+      "expected": "200",
+      "actual": "200 perms=43 crm=42"
+    },
+    {
+      "id": "login.branchmgr",
+      "pass": true,
+      "expected": "200",
+      "actual": "200 perms=49 crm=48"
+    },
+    {
+      "id": "login.ar",
+      "pass": true,
+      "expected": "200",
+      "actual": "200 perms=30 crm=26"
+    },
+    {
+      "id": "login.cfo",
+      "pass": true,
+      "expected": "200",
+      "actual": "200 perms=34 crm=33"
+    },
+    {
+      "id": "login.cs",
+      "pass": true,
+      "expected": "200",
+      "actual": "200 perms=19 crm=19"
+    },
+    {
+      "id": "login.auditor",
+      "pass": true,
+      "expected": "200",
+      "actual": "200 perms=25 crm=25"
+    },
+    {
+      "id": "login.crmadmin",
+      "pass": true,
+      "expected": "200",
+      "actual": "200 perms=64 crm=63"
+    },
+    {
+      "id": "login.admin2",
+      "pass": true,
+      "expected": "200",
+      "actual": "200 perms=183 crm=63"
+    },
+    {
+      "id": "perm.roles.workflow-task-action-matrix",
+      "pass": true,
+      "expected": "true for admin/admin2 + 5 approver roles; false for telesales/salesrep/cs/auditor",
+      "actual": "{\"admin\":true,\"telesales\":false,\"salesrep\":false,\"salesmgr\":true,\"branchmgr\":true,\"ar\":true,\"cfo\":true,\"cs\":false,\"auditor\":false,\"crmadmin\":true,\"admin2\":true}"
+    },
+    {
+      "id": "perm.roles.workflow-instance-read-matrix",
+      "pass": false,
+      "expected": "admin/admin2 can view ALL inbox; 5 CRM role holders cannot (no workflow:instance:read / wildcard)",
+      "actual": "{\"admin\":{\"instanceRead\":true,\"wildcard\":false},\"telesales\":{\"instanceRead\":false,\"wildcard\":false},\"salesrep\":{\"instanceRead\":false,\"wildcard\":false},\"salesmgr\":{\"instanceRead\":false,\"wildcard\":false},\"branchmgr\":{\"instanceRead\":false,\"wildcard\":false},\"ar\":{\"instanceRead\":true,\"wildcard\":false},\"cfo\":{\"instanceRead\":false,\"wildcard\":false},\"cs\":{\"instanceRead\":false,\"wildcard\":false},\"auditor\":{\"instanceRead\":false,\"wildcard\":false},\"crmadmin\":{\"instanceRead\":false,\"wildcard\":false},\"admin2\":{\"instanceRead\":true,\"wildcard\":false}}"
+    },
+    {
+      "id": "perm.roles.no-crm-permission-widening",
+      "pass": true,
+      "expected": "permission counts unchanged vs r5 (admin 183/63, cfo 34/33, crmadmin 64/63)",
+      "actual": "admin=183/63 cfo=34/33 crmadmin=64/63"
+    },
+    {
+      "id": "ir08.inbox.all-forbidden.cfo",
+      "pass": true,
+      "expected": "403 WORKFLOW_SCOPE_FORBIDDEN params.scope=ALL required_permission=workflow:instance:read errors[0].field=scope",
+      "actual": "403/WORKFLOW_SCOPE_FORBIDDEN params={\"required_permission\":\"workflow:instance:read\",\"scope\":\"ALL\"} errors=[{\"field\":\"scope\",\"code\":\"WORKFLOW_SCOPE_FORBIDDEN\",\"params\":{\"required_permission\":\"workflow:instance:read\",\"scope\":\"ALL\"}}]"
+    },
+    {
+      "id": "ir08.inbox.all-forbidden.crmadmin",
+      "pass": true,
+      "expected": "403 WORKFLOW_SCOPE_FORBIDDEN params.scope=ALL required_permission=workflow:instance:read errors[0].field=scope",
+      "actual": "403/WORKFLOW_SCOPE_FORBIDDEN params={\"required_permission\":\"workflow:instance:read\",\"scope\":\"ALL\"} errors=[{\"field\":\"scope\",\"code\":\"WORKFLOW_SCOPE_FORBIDDEN\",\"params\":{\"required_permission\":\"workflow:instance:read\",\"scope\":\"ALL\"}}]"
+    },
+    {
+      "id": "ir08.inbox.all-forbidden.salesmgr",
+      "pass": true,
+      "expected": "403 WORKFLOW_SCOPE_FORBIDDEN params.scope=ALL required_permission=workflow:instance:read errors[0].field=scope",
+      "actual": "403/WORKFLOW_SCOPE_FORBIDDEN params={\"required_permission\":\"workflow:instance:read\",\"scope\":\"ALL\"} errors=[{\"field\":\"scope\",\"code\":\"WORKFLOW_SCOPE_FORBIDDEN\",\"params\":{\"required_permission\":\"workflow:instance:read\",\"scope\":\"ALL\"}}]"
+    },
+    {
+      "id": "ir08.inbox.all-forbidden.branchmgr",
+      "pass": true,
+      "expected": "403 WORKFLOW_SCOPE_FORBIDDEN params.scope=ALL required_permission=workflow:instance:read errors[0].field=scope",
+      "actual": "403/WORKFLOW_SCOPE_FORBIDDEN params={\"required_permission\":\"workflow:instance:read\",\"scope\":\"ALL\"} errors=[{\"field\":\"scope\",\"code\":\"WORKFLOW_SCOPE_FORBIDDEN\",\"params\":{\"required_permission\":\"workflow:instance:read\",\"scope\":\"ALL\"}}]"
+    },
+    {
+      "id": "ir08.inbox.all-forbidden.ar",
+      "pass": false,
+      "expected": "403 WORKFLOW_SCOPE_FORBIDDEN params.scope=ALL required_permission=workflow:instance:read errors[0].field=scope",
+      "actual": "200/WORKFLOW_INBOX_SUCCESS params={} errors=null"
+    },
+    {
+      "id": "ir08.inbox.all-forbidden.lowercase-scope",
+      "pass": true,
+      "expected": "case-insensitive enum -> 403 for role holder",
+      "actual": "cfo scope=all -> 403"
+    },
+    {
+      "id": "ir08.inbox.all-admin-200",
+      "pass": true,
+      "expected": "200 WORKFLOW_INBOX_SUCCESS items == SQL pending count (31)",
+      "actual": "status=200 code=WORKFLOW_INBOX_SUCCESS items=31 sqlPending=31"
+    },
+    {
+      "id": "ir08.inbox.all-admin-200.cross-role-tasks-visible",
+      "pass": true,
+      "expected": "ALL view includes tasks assigned to CFO and CRM_ADMIN",
+      "actual": "cfoTask=true crmadminTask=true"
+    },
+    {
+      "id": "ir08.inbox.all-admin2-200",
+      "pass": true,
+      "expected": "200; admin2 has workflow:instance:read (TENANT_ADMIN) -> ALL allowed",
+      "actual": "status=200 code=WORKFLOW_INBOX_SUCCESS items=31 sqlPending=31 admin2Perms(instanceRead=true,wildcard=false)"
+    },
+    {
+      "id": "ir08.inbox.invalid-scope.admin",
+      "pass": true,
+      "expected": "400 WORKFLOW_SCOPE_INVALID params.scope=NOT_A_SCOPE",
+      "actual": "400/WORKFLOW_SCOPE_INVALID params={\"scope\":\"NOT_A_SCOPE\"}"
+    },
+    {
+      "id": "ir08.inbox.invalid-scope.cfo",
+      "pass": true,
+      "expected": "400 WORKFLOW_SCOPE_INVALID params.scope=NOT_A_SCOPE",
+      "actual": "400/WORKFLOW_SCOPE_INVALID params={\"scope\":\"NOT_A_SCOPE\"}"
+    },
+    {
+      "id": "ir08.inbox.invalid-scope.crmadmin",
+      "pass": true,
+      "expected": "400 WORKFLOW_SCOPE_INVALID params.scope=NOT_A_SCOPE",
+      "actual": "400/WORKFLOW_SCOPE_INVALID params={\"scope\":\"NOT_A_SCOPE\"}"
+    },
+    {
+      "id": "ir08.inbox.invalid-scope.salesmgr",
+      "pass": true,
+      "expected": "400 WORKFLOW_SCOPE_INVALID params.scope=NOT_A_SCOPE",
+      "actual": "400/WORKFLOW_SCOPE_INVALID params={\"scope\":\"NOT_A_SCOPE\"}"
+    },
+    {
+      "id": "ir08.inbox.mine.cfo",
+      "pass": true,
+      "expected": "200; items == SQL (assignees or candidates contains caller); no other task leaked",
+      "actual": "status=200 items=17 sql=17 noLeak=true"
+    },
+    {
+      "id": "ir08.inbox.candidate.cfo",
+      "pass": true,
+      "expected": "200; items == SQL (candidates contains caller); no other task leaked",
+      "actual": "status=200 items=17 sql=17 noLeak=true"
+    },
+    {
+      "id": "ir08.inbox.default-mine.cfo",
+      "pass": true,
+      "expected": "default scope = MINE filtered",
+      "actual": "status=200 items=17 mine=17"
+    },
+    {
+      "id": "ir08.inbox.blank-mine.cfo",
+      "pass": true,
+      "expected": "blank scope -> MINE",
+      "actual": "status=200 items=17"
+    },
+    {
+      "id": "ir08.inbox.mine.cfo.no-other-task",
+      "pass": true,
+      "expected": "other-assignee task not in MINE",
+      "actual": "otherTask=54c14851-a9df-48a3-9434-c390459fe0d4 inMine=false"
+    },
+    {
+      "id": "ir08.inbox.mine.crmadmin",
+      "pass": true,
+      "expected": "200; items == SQL (assignees or candidates contains caller); no other task leaked",
+      "actual": "status=200 items=7 sql=7 noLeak=true"
+    },
+    {
+      "id": "ir08.inbox.candidate.crmadmin",
+      "pass": true,
+      "expected": "200; items == SQL (candidates contains caller); no other task leaked",
+      "actual": "status=200 items=7 sql=7 noLeak=true"
+    },
+    {
+      "id": "ir08.inbox.default-mine.crmadmin",
+      "pass": true,
+      "expected": "default scope = MINE filtered",
+      "actual": "status=200 items=7 mine=7"
+    },
+    {
+      "id": "ir08.inbox.blank-mine.crmadmin",
+      "pass": true,
+      "expected": "blank scope -> MINE",
+      "actual": "status=200 items=7"
+    },
+    {
+      "id": "ir08.inbox.mine.crmadmin.no-other-task",
+      "pass": true,
+      "expected": "other-assignee task not in MINE",
+      "actual": "otherTask=54c14851-a9df-48a3-9434-c390459fe0d4 inMine=false"
+    },
+    {
+      "id": "ir08.inbox.mine.admin",
+      "pass": true,
+      "expected": "admin MINE filtered to caller only",
+      "actual": "items=4 sql=4"
+    },
+    {
+      "id": "ir08.inbox.candidate.admin",
+      "pass": true,
+      "expected": "admin CANDIDATE filtered to candidates contains caller",
+      "actual": "items=4 sql=4"
+    },
+    {
+      "id": "ir08.inbox.salesrep-403",
+      "pass": true,
+      "expected": "403 IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "actual": "salesrep=403/IAM_PERMISSION_DENIED_FUNCTIONAL"
+    },
+    {
+      "id": "ir08.inbox.no-auth-401",
+      "pass": true,
+      "expected": "401",
+      "actual": "401/UNAUTHORIZED"
+    },
+    {
+      "id": "fixture.T1.pending-cfo",
+      "pass": true,
+      "expected": "task PENDING assigned to CFO",
+      "actual": "acc=b4c85a15-b618-421a-8220-11d06530f61e req=200/PENDING_APPROVAL task=b4dca9ad-06f9-477e-af02-bb0f2632fbce assignees=[\"5e14c000-0000-4000-8000-000000000007\"]"
+    },
+    {
+      "id": "ir07.spoof.cfo-actor-admin",
+      "pass": true,
+      "expected": "403 WORKFLOW_ACTOR_MISMATCH errors[0].field=actor_user_id",
+      "actual": "403/WORKFLOW_ACTOR_MISMATCH errors=[{\"field\":\"actor_user_id\",\"code\":\"WORKFLOW_ACTOR_MISMATCH\",\"params\":{}}]"
+    },
+    {
+      "id": "ir07.spoof.cfo-actor-crmadmin",
+      "pass": true,
+      "expected": "403 WORKFLOW_ACTOR_MISMATCH",
+      "actual": "403/WORKFLOW_ACTOR_MISMATCH"
+    },
+    {
+      "id": "ir07.spoof.crmadmin-actor-cfo",
+      "pass": true,
+      "expected": "403 WORKFLOW_ACTOR_MISMATCH",
+      "actual": "403/WORKFLOW_ACTOR_MISMATCH"
+    },
+    {
+      "id": "ir07.spoof.admin-actor-cfo",
+      "pass": true,
+      "expected": "403 WORKFLOW_ACTOR_MISMATCH",
+      "actual": "403/WORKFLOW_ACTOR_MISMATCH"
+    },
+    {
+      "id": "ir07.spoof.admin2-actor-cfo-reassign",
+      "pass": true,
+      "expected": "403 WORKFLOW_ACTOR_MISMATCH (no reassign)",
+      "actual": "403/WORKFLOW_ACTOR_MISMATCH"
+    },
+    {
+      "id": "ir07.non-assignee.crmadmin-approve",
+      "pass": true,
+      "expected": "403 WORKFLOW_TASK_NOT_ASSIGNEE",
+      "actual": "403/WORKFLOW_TASK_NOT_ASSIGNEE"
+    },
+    {
+      "id": "ir07.non-assignee.admin-approve",
+      "pass": true,
+      "expected": "403 WORKFLOW_TASK_NOT_ASSIGNEE",
+      "actual": "403/WORKFLOW_TASK_NOT_ASSIGNEE"
+    },
+    {
+      "id": "ir07.non-assignee.admin2-approve",
+      "pass": true,
+      "expected": "403 WORKFLOW_TASK_NOT_ASSIGNEE",
+      "actual": "403/WORKFLOW_TASK_NOT_ASSIGNEE"
+    },
+    {
+      "id": "ir07.non-assignee.crmadmin-approve-self-actor",
+      "pass": true,
+      "expected": "403 WORKFLOW_TASK_NOT_ASSIGNEE",
+      "actual": "403/WORKFLOW_TASK_NOT_ASSIGNEE"
+    },
+    {
+      "id": "ir07.non-assignee.crmadmin-reassign",
+      "pass": true,
+      "expected": "403 WORKFLOW_TASK_NOT_ASSIGNEE",
+      "actual": "403/WORKFLOW_TASK_NOT_ASSIGNEE"
+    },
+    {
+      "id": "ir07.non-assignee.admin2-reassign",
+      "pass": true,
+      "expected": "403 WORKFLOW_TASK_NOT_ASSIGNEE",
+      "actual": "403/WORKFLOW_TASK_NOT_ASSIGNEE"
+    },
+    {
+      "id": "ir07.non-assignee.admin-reject",
+      "pass": true,
+      "expected": "403 WORKFLOW_TASK_NOT_ASSIGNEE",
+      "actual": "403/WORKFLOW_TASK_NOT_ASSIGNEE"
+    },
+    {
+      "id": "ir07.task-unchanged-after-negative-attempts",
+      "pass": true,
+      "expected": "task status/assignees/candidates/action_votes/completed_at/claimed_by and events count unchanged",
+      "actual": "before=PENDING|[\"5e14c000-0000-4000-8000-000000000007\"]|[\"5e14c000-0000-4000-8000-000000000007\"]|[]|||f7c787e5-cb39-4cbd-aa24-8d19567d12b0 events=1 after=PENDING|[\"5e14c000-0000-4000-8000-000000000007\"]|[\"5e14c000-0000-4000-8000-000000000007\"]|[]|||f7c787e5-cb39-4cbd-aa24-8d19567d12b0 events=1 taskCount=125/125"
+    },
+    {
+      "id": "ir07.assignee.approve-no-actor-200",
+      "pass": true,
+      "expected": "200 WORKFLOW_TASK_ACTION_SUCCESS; callback credit_limit=4000000 link APPROVED",
+      "actual": "status=200 code=WORKFLOW_TASK_ACTION_SUCCESS respStatus=COMPLETED credit_limit=4000000 pending=null link=APPROVED"
+    },
+    {
+      "id": "fixture.T2.pending-cfo",
+      "pass": true,
+      "expected": "task PENDING assigned to CFO",
+      "actual": "acc=d36f9709-35dc-4431-b0d6-9f235b95281f task=02ccaa20-53f8-459d-96ce-f90c504cc0f1 assignees=[\"5e14c000-0000-4000-8000-000000000007\"]"
+    },
+    {
+      "id": "ir07.spoof.cfo-actor-admin2",
+      "pass": true,
+      "expected": "403 WORKFLOW_ACTOR_MISMATCH",
+      "actual": "403/WORKFLOW_ACTOR_MISMATCH"
+    },
+    {
+      "id": "ir07.validation.bad-action-400",
+      "pass": true,
+      "expected": "400 TASK_ACTION_INVALID",
+      "actual": "400/TASK_ACTION_INVALID"
+    },
+    {
+      "id": "ir07.validation.reject-empty-comment-400",
+      "pass": true,
+      "expected": "400 WORKFLOW_REJECT_REASON_REQUIRED",
+      "actual": "400/WORKFLOW_REJECT_REASON_REQUIRED"
+    },
+    {
+      "id": "ir07.validation.reassign-no-target-400",
+      "pass": true,
+      "expected": "400 REASSIGN_TARGET_REQUIRED",
+      "actual": "400/REASSIGN_TARGET_REQUIRED"
+    },
+    {
+      "id": "ir07.task-unchanged-after-validation-errors",
+      "pass": true,
+      "expected": "validation 4xx do not mutate",
+      "actual": "before=PENDING|[\"5e14c000-0000-4000-8000-000000000007\"]|[\"5e14c000-0000-4000-8000-000000000007\"]|[]|||8868e50c-8020-4d9d-9a21-e69c084574e6 events=1 after=PENDING|[\"5e14c000-0000-4000-8000-000000000007\"]|[\"5e14c000-0000-4000-8000-000000000007\"]|[]|||8868e50c-8020-4d9d-9a21-e69c084574e6 events=1"
+    },
+    {
+      "id": "ir07.assignee.approve-legacy-self-actor-200",
+      "pass": true,
+      "expected": "200 legacy actor_user_id=caller accepted; callback credit_limit=4500000",
+      "actual": "status=200 code=WORKFLOW_TASK_ACTION_SUCCESS credit_limit=4500000 link=APPROVED"
+    },
+    {
+      "id": "fixture.T3.merge-pending-crmadmin",
+      "pass": true,
+      "expected": "merge task PENDING assigned to CRM_ADMIN",
+      "actual": "src=da26f77a-a1c5-41c9-a527-6d9587775595 tgt=2929302d-9dfe-43d1-848b-80848c9a4e55 delivered=true open=500000 req=200/PENDING_APPROVAL task=6b9223ce-df96-4b7b-a6eb-e3372adfc6c2 assignees=[\"5e14c000-0000-4000-8000-000000000010\"]"
+    },
+    {
+      "id": "ir07.spoof.crmadmin-actor-admin",
+      "pass": true,
+      "expected": "403 WORKFLOW_ACTOR_MISMATCH",
+      "actual": "403/WORKFLOW_ACTOR_MISMATCH"
+    },
+    {
+      "id": "ir07.spoof.admin-actor-crmadmin",
+      "pass": true,
+      "expected": "403 WORKFLOW_ACTOR_MISMATCH",
+      "actual": "403/WORKFLOW_ACTOR_MISMATCH"
+    },
+    {
+      "id": "ir07.non-assignee.cfo-approve-merge",
+      "pass": true,
+      "expected": "403 WORKFLOW_TASK_NOT_ASSIGNEE",
+      "actual": "403/WORKFLOW_TASK_NOT_ASSIGNEE"
+    },
+    {
+      "id": "ir07.non-assignee.admin-approve-merge",
+      "pass": true,
+      "expected": "403 WORKFLOW_TASK_NOT_ASSIGNEE",
+      "actual": "403/WORKFLOW_TASK_NOT_ASSIGNEE"
+    },
+    {
+      "id": "ir07.non-assignee.admin2-approve-merge",
+      "pass": true,
+      "expected": "403 WORKFLOW_TASK_NOT_ASSIGNEE",
+      "actual": "403/WORKFLOW_TASK_NOT_ASSIGNEE"
+    },
+    {
+      "id": "ir07.task-unchanged-merge-role",
+      "pass": true,
+      "expected": "merge task unchanged after negative attempts",
+      "actual": "before=PENDING|[\"5e14c000-0000-4000-8000-000000000010\"]|[\"5e14c000-0000-4000-8000-000000000010\"]|[]|||b8504944-b629-40ad-a159-b49d58274284 events=1 after=PENDING|[\"5e14c000-0000-4000-8000-000000000010\"]|[\"5e14c000-0000-4000-8000-000000000010\"]|[]|||b8504944-b629-40ad-a159-b49d58274284 events=1"
+    },
+    {
+      "id": "ir07.assignee.crmadmin-approve-merge-200",
+      "pass": true,
+      "expected": "200 WORKFLOW_TASK_ACTION_SUCCESS; source merged INACTIVE, target ACTIVE, link APPROVED",
+      "actual": "status=200 code=WORKFLOW_TASK_ACTION_SUCCESS source=INACTIVE/2929302d-9dfe-43d1-848b-80848c9a4e55 archived=true target=ACTIVE link=APPROVED"
+    },
+    {
+      "id": "fixture.T4.pending-cfo",
+      "pass": true,
+      "expected": "task assigned to CFO",
+      "actual": "acc=a5d8e264-5575-4990-9f70-122766130669 task=36261f92-c156-4c27-9f83-5a3a9d27bae4 assignees=[\"5e14c000-0000-4000-8000-000000000007\"] candidates=[\"5e14c000-0000-4000-8000-000000000007\"]"
+    },
+    {
+      "id": "ir07.reassign.assignee-valid-200",
+      "pass": true,
+      "expected": "200; assignees=[admin2]; candidates retained (CFO)",
+      "actual": "status=200 code=WORKFLOW_TASK_ACTION_SUCCESS row=IN_PROGRESS|[\"5e14c000-0000-4000-8000-000000000011\"]|[\"5e14c000-0000-4000-8000-000000000007\"]|[]|||945f4d1f-ab31-4ce8-a130-6e7028803fc5 respAssignees=[\"5e14c000-0000-4000-8000-000000000011\"]"
+    },
+    {
+      "id": "ir07.reassign.candidate-only-403",
+      "pass": true,
+      "expected": "403 WORKFLOW_TASK_NOT_ASSIGNEE",
+      "actual": "403/WORKFLOW_TASK_NOT_ASSIGNEE"
+    },
+    {
+      "id": "ir07.claim.assignee-only-403",
+      "pass": true,
+      "expected": "403 WORKFLOW_TASK_NOT_ASSIGNEE",
+      "actual": "403/WORKFLOW_TASK_NOT_ASSIGNEE"
+    },
+    {
+      "id": "ir08.inbox.after-reassign.assignee-in-mine-not-candidate",
+      "pass": true,
+      "expected": "target (assignee-only) in MINE, not in CANDIDATE",
+      "actual": "admin2Mine=true admin2Cand=false"
+    },
+    {
+      "id": "ir08.inbox.after-reassign.candidate-retained",
+      "pass": true,
+      "expected": "original CFO candidate retained in CANDIDATE/MINE; CRM_ADMIN does not see it",
+      "actual": "cfoCand=true cfoMine=true crmMine=false"
+    },
+    {
+      "id": "ir07.claim.candidate-valid-200",
+      "pass": true,
+      "expected": "200; claimed_by=CFO; assignees still [admin2]; IN_PROGRESS",
+      "actual": "status=200 code=WORKFLOW_TASK_ACTION_SUCCESS row=IN_PROGRESS|[\"5e14c000-0000-4000-8000-000000000011\"]|[\"5e14c000-0000-4000-8000-000000000007\"]|[]||5e14c000-0000-4000-8000-000000000007|945f4d1f-ab31-4ce8-a130-6e7028803fc5"
+    },
+    {
+      "id": "ir07.reassign.target-approve-200",
+      "pass": true,
+      "expected": "200; callback credit_limit=3500000",
+      "actual": "status=200 code=WORKFLOW_TASK_ACTION_SUCCESS credit_limit=3500000 link=APPROVED"
+    },
+    {
+      "id": "ir07.no-auth-401",
+      "pass": true,
+      "expected": "401",
+      "actual": "401/UNAUTHORIZED"
+    },
+    {
+      "id": "ir07.cross-tenant-task-404",
+      "pass": true,
+      "expected": "404 TASK_NOT_FOUND",
+      "actual": "404/TASK_NOT_FOUND"
+    },
+    {
+      "id": "regression.crm.sales-orders-list",
+      "pass": true,
+      "expected": "200 items>0",
+      "actual": "200/CRM_SALES_ORDER_LIST_SUCCESS items=20"
+    },
+    {
+      "id": "regression.crm.accounts-list",
+      "pass": true,
+      "expected": "200 items>0",
+      "actual": "200/CRM_ACCOUNT_LIST_SUCCESS items=20"
+    },
+    {
+      "id": "regression.crm.leads-list",
+      "pass": true,
+      "expected": "200 items>0",
+      "actual": "200/CRM_LEAD_LIST_SUCCESS items=20"
+    },
+    {
+      "id": "regression.workflow.instances.admin-200",
+      "pass": true,
+      "expected": "200 items>0",
+      "actual": "200/WORKFLOW_INSTANCE_LIST_SUCCESS items=100"
+    },
+    {
+      "id": "regression.workflow.instance-detail.admin-200",
+      "pass": true,
+      "expected": "200 with tasks array",
+      "actual": "200/WORKFLOW_INSTANCE_PROGRESS"
+    },
+    {
+      "id": "regression.boundary.cfo..workflow.instances",
+      "pass": true,
+      "expected": "403 IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "actual": "403/IAM_PERMISSION_DENIED_FUNCTIONAL"
+    },
+    {
+      "id": "regression.boundary.cfo..workflow.definitions",
+      "pass": true,
+      "expected": "403 IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "actual": "403/IAM_PERMISSION_DENIED_FUNCTIONAL"
+    },
+    {
+      "id": "regression.boundary.cfo..form.forms",
+      "pass": true,
+      "expected": "403 IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "actual": "403/IAM_PERMISSION_DENIED_FUNCTIONAL"
+    },
+    {
+      "id": "regression.boundary.cfo..iam.users",
+      "pass": true,
+      "expected": "403 IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "actual": "403/IAM_PERMISSION_DENIED_FUNCTIONAL"
+    },
+    {
+      "id": "regression.boundary.cfo..iam.roles",
+      "pass": true,
+      "expected": "403 IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "actual": "403/IAM_PERMISSION_DENIED_FUNCTIONAL"
+    },
+    {
+      "id": "regression.boundary.crmadmin..workflow.instances",
+      "pass": true,
+      "expected": "403 IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "actual": "403/IAM_PERMISSION_DENIED_FUNCTIONAL"
+    },
+    {
+      "id": "regression.boundary.crmadmin..workflow.definitions",
+      "pass": true,
+      "expected": "403 IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "actual": "403/IAM_PERMISSION_DENIED_FUNCTIONAL"
+    },
+    {
+      "id": "regression.boundary.crmadmin..form.forms",
+      "pass": true,
+      "expected": "403 IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "actual": "403/IAM_PERMISSION_DENIED_FUNCTIONAL"
+    },
+    {
+      "id": "regression.boundary.crmadmin..iam.users",
+      "pass": true,
+      "expected": "403 IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "actual": "403/IAM_PERMISSION_DENIED_FUNCTIONAL"
+    },
+    {
+      "id": "regression.boundary.crmadmin..iam.roles",
+      "pass": true,
+      "expected": "403 IAM_PERMISSION_DENIED_FUNCTIONAL",
+      "actual": "403/IAM_PERMISSION_DENIED_FUNCTIONAL"
+    },
+    {
+      "id": "regression.boundary.admin..workflow.instances",
+      "pass": true,
+      "expected": "200",
+      "actual": "200/WORKFLOW_INSTANCE_LIST_SUCCESS"
+    },
+    {
+      "id": "regression.boundary.admin..workflow.definitions",
+      "pass": true,
+      "expected": "200",
+      "actual": "200/WORKFLOW_DEFINITION_LIST_SUCCESS"
+    },
+    {
+      "id": "regression.boundary.admin..form.forms",
+      "pass": true,
+      "expected": "200",
+      "actual": "200/FORM_LIST_SUCCESS"
+    },
+    {
+      "id": "regression.boundary.admin..iam.users",
+      "pass": true,
+      "expected": "200",
+      "actual": "200/IAM_USER_LIST_SUCCESS"
+    },
+    {
+      "id": "regression.boundary.admin..iam.roles",
+      "pass": true,
+      "expected": "200",
+      "actual": "200/IAM_ROLE_LIST_SUCCESS"
+    },
+    {
+      "id": "fixture.settings.restored",
+      "pass": true,
+      "expected": "200",
+      "actual": "200/CRM_SETTINGS_UPDATED"
+    }
+  ],
+  "sections": {
+    "permissions": {
+      "admin": {
+        "taskAction": true,
+        "instanceRead": true,
+        "wildcard": false,
+        "canAllInbox": true
+      },
+      "telesales": {
+        "taskAction": false,
+        "instanceRead": false,
+        "wildcard": false,
+        "canAllInbox": false
+      },
+      "salesrep": {
+        "taskAction": false,
+        "instanceRead": false,
+        "wildcard": false,
+        "canAllInbox": false
+      },
+      "salesmgr": {
+        "taskAction": true,
+        "instanceRead": false,
+        "wildcard": false,
+        "canAllInbox": false
+      },
+      "branchmgr": {
+        "taskAction": true,
+        "instanceRead": false,
+        "wildcard": false,
+        "canAllInbox": false
+      },
+      "ar": {
+        "taskAction": true,
+        "instanceRead": true,
+        "wildcard": false,
+        "canAllInbox": true
+      },
+      "cfo": {
+        "taskAction": true,
+        "instanceRead": false,
+        "wildcard": false,
+        "canAllInbox": false
+      },
+      "cs": {
+        "taskAction": false,
+        "instanceRead": false,
+        "wildcard": false,
+        "canAllInbox": false
+      },
+      "auditor": {
+        "taskAction": false,
+        "instanceRead": false,
+        "wildcard": false,
+        "canAllInbox": false
+      },
+      "crmadmin": {
+        "taskAction": true,
+        "instanceRead": false,
+        "wildcard": false,
+        "canAllInbox": false
+      },
+      "admin2": {
+        "taskAction": true,
+        "instanceRead": true,
+        "wildcard": false,
+        "canAllInbox": true
+      }
+    },
+    "inbox": {
+      "totalPending": 31,
+      "adminAllCount": 31
+    }
+  },
+  "fixtures": {
+    "settingsBefore": {
+      "credit_override_enabled": false
+    },
+    "T1": {
+      "accId": "b4c85a15-b618-421a-8220-11d06530f61e",
+      "taskId": "b4dca9ad-06f9-477e-af02-bb0f2632fbce",
+      "assignees": [
+        "5e14c000-0000-4000-8000-000000000007"
+      ],
+      "candidates": [
+        "5e14c000-0000-4000-8000-000000000007"
+      ],
+      "reqStatus": "PENDING_APPROVAL",
+      "beforeNeg": {
+        "row": "PENDING|[\"5e14c000-0000-4000-8000-000000000007\"]|[\"5e14c000-0000-4000-8000-000000000007\"]|[]|||f7c787e5-cb39-4cbd-aa24-8d19567d12b0",
+        "events": 1,
+        "taskCount": 125
+      },
+      "afterNeg": {
+        "row": "PENDING|[\"5e14c000-0000-4000-8000-000000000007\"]|[\"5e14c000-0000-4000-8000-000000000007\"]|[]|||f7c787e5-cb39-4cbd-aa24-8d19567d12b0",
+        "events": 1,
+        "taskCount": 125
+      },
+      "approve": {
+        "status": 200,
+        "code": "WORKFLOW_TASK_ACTION_SUCCESS",
+        "respStatus": "COMPLETED",
+        "credit_limit": 4000000,
+        "link": "APPROVED"
+      }
+    },
+    "T2": {
+      "accId": "d36f9709-35dc-4431-b0d6-9f235b95281f",
+      "taskId": "02ccaa20-53f8-459d-96ce-f90c504cc0f1",
+      "assignees": [
+        "5e14c000-0000-4000-8000-000000000007"
+      ],
+      "approve": {
+        "status": 200,
+        "code": "WORKFLOW_TASK_ACTION_SUCCESS",
+        "credit_limit": 4500000,
+        "link": "APPROVED"
+      }
+    },
+    "T3": {
+      "srcId": "da26f77a-a1c5-41c9-a527-6d9587775595",
+      "tgtId": "2929302d-9dfe-43d1-848b-80848c9a4e55",
+      "delivered": true,
+      "open": 500000,
+      "taskId": "6b9223ce-df96-4b7b-a6eb-e3372adfc6c2",
+      "assignees": [
+        "5e14c000-0000-4000-8000-000000000010"
+      ],
+      "approve": {
+        "status": 200,
+        "code": "WORKFLOW_TASK_ACTION_SUCCESS",
+        "sourceStatus": "INACTIVE",
+        "link": "APPROVED"
+      }
+    },
+    "T4": {
+      "accId": "a5d8e264-5575-4990-9f70-122766130669",
+      "taskId": "36261f92-c156-4c27-9f83-5a3a9d27bae4",
+      "assignees": [
+        "5e14c000-0000-4000-8000-000000000007"
+      ],
+      "candidates": [
+        "5e14c000-0000-4000-8000-000000000007"
+      ],
+      "reassign": {
+        "status": 200,
+        "code": "WORKFLOW_TASK_ACTION_SUCCESS",
+        "row": "IN_PROGRESS|[\"5e14c000-0000-4000-8000-000000000011\"]|[\"5e14c000-0000-4000-8000-000000000007\"]|[]|||945f4d1f-ab31-4ce8-a130-6e7028803fc5"
+      },
+      "claim": {
+        "status": 200,
+        "code": "WORKFLOW_TASK_ACTION_SUCCESS",
+        "row": "IN_PROGRESS|[\"5e14c000-0000-4000-8000-000000000011\"]|[\"5e14c000-0000-4000-8000-000000000007\"]|[]||5e14c000-0000-4000-8000-000000000007|945f4d1f-ab31-4ce8-a130-6e7028803fc5"
+      },
+      "approve": {
+        "status": 200,
+        "code": "WORKFLOW_TASK_ACTION_SUCCESS",
+        "credit_limit": 3500000,
+        "link": "APPROVED"
+      }
+    }
+  },
+  "summary": {
+    "total": 102,
+    "pass": 100,
+    "fail": 2
+  }
+}

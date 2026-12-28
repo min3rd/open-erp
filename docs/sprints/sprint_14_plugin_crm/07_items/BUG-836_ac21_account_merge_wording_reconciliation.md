@@ -1,0 +1,36 @@
+# [BUG-836] AC-21 / DES-API wording account merge — SoD/workflow chỉ khi có công nợ mở (`IR-05`, Low)
+
+| Trường | Giá trị |
+| :--- | :--- |
+| ID / loại / sprint | `BUG-836` / Bug tài liệu — lệch diễn đạt AC/design (`IR-05`) / Sprint 14 — `sprint_14_plugin_crm` (phát hiện `REV-S14-005` 1.0 ngày 2026-12-28; PM cấp ID 2026-12-28) |
+| GitHub Issue | #201 (https://github.com/min3rd/open-erp/issues/201) |
+| Severity / trạng thái | **Low** / **Open — Deferred theo PM decision 2026-12-28** (owner `sdlc-ba` + `sdlc-architect`; đích **Sprint 15 backlog**; không chặn QA Pass/closure Sprint 14 theo DoD vì Low có item/owner/đích; không lỗi code/hành vi nghiệp vụ) |
+| Reporter / owner-agent / reviewer | Independent reviewer `REV-S14-005` 1.0 (`IR-05`) / `sdlc-ba` (AC-21) + `sdlc-architect` (DES-API/TRACE) / PM decision 2026-12-28 |
+| Ngày / baseline / môi trường | Phát hiện 2026-12-28 / baseline `78c9d450` + nền `origin/develop` `71fb4c78`; văn bản: `CONF-S14-001` AC-21 dòng 124; `DES-API-S14-001` dòng 288 |
+| Input / dependency / write scope | `REV-S14-005` 1.0 §3.4 `IR-05`; [`CONF-S14-001`](../04_confirmation/01_CONF-S14-001_sprint_14_scope_and_ac.md) AC-21; [`DES-API-S14-001`](../06_designs/api/01_DES-API-S14-001_crm_api_design.md); `TRACE-S14-001`; code tham chiếu `plugins/crm/src/main/java/com/vn9melody/openerp/plugins/crm/service/CrmAccountService.java:705-729`; write scope khi xử lý (Sprint 15): tài liệu CONF/DES-API/TRACE (không sửa code nếu chỉ đồng bộ văn bản) |
+
+## 1. Hiện tượng và hệ quả
+
+`CrmAccountService.java:705-729` chỉ đưa luồng merge account vào SoD/workflow khi `sourceOpen.signum() > 0 && approvedLink == null` (có công nợ mở). Trong khi đó `CONF-S14-001` AC-21 (dòng 124) diễn đạt rộng hơn, chưa có điều kiện "có công nợ mở khi chưa duyệt"; `DES-API-S14-001` dòng 288 mới ghi điều kiện hẹp. Hệ quả: lệch diễn đạt tài liệu giữa AC và design/code; hành vi hiện tại không sai theo code/design nhưng AC chưa khớp; chưa có quyết định văn bản bổ sung trong baseline.
+
+## 2. Tái hiện (theo `REV-S14-005` §3.4)
+
+1. Đối chiếu `CONF-S14-001` AC-21 (dòng 124) với `DES-API-S14-001` dòng 288 và `CrmAccountService.java:705-729`.
+2. Quan sát: code/design giới hạn SoD/workflow ở trường hợp có công nợ mở; AC-21 không nêu điều kiện này.
+
+## 3. Actual và expected
+
+- **Actual:** AC-21 rộng hơn DES-API/code; chưa có bản cập nhật văn bản/TRACE thống nhất.
+- **Expected:** chốt quyết định tài liệu — bổ sung điều kiện "có công nợ mở khi chưa duyệt" vào AC-21 (hoặc chỉnh DES-API/code nếu nghiệp vụ muốn rộng hơn), cập nhật version và TRACE-S14-001; ghi rõ trong TR sprint đích; không có thay đổi hành vi ngoài quyết định.
+
+## 4. Sửa và re-test
+
+| Lần / baseline / môi trường | Actual / expected | Kết quả | Evidence / QA / ngày |
+| :--- | :--- | :--- | :--- |
+| Phát hiện — `REV-S14-005` 1.0 trên baseline `78c9d450`/`71fb4c78` | AC-21 chưa có điều kiện "có công nợ mở"; DES-API/code hẹp hơn; chưa có văn bản cập nhật | **Open — Low (backlog)** | `REV-S14-005` §3.4; `CrmAccountService.java:705-729`; `CONF-S14-001` AC-21 dòng 124; `DES-API-S14-001` dòng 288 / independent reviewer / 2026-12-28 |
+| PM decision 2026-12-28 — cấp `BUG-836`, severity **Low** | Quan sát văn bản, không lỗi code; PM giữ **Open — Deferred**, owner `sdlc-ba` + `sdlc-architect`, đích **Sprint 15 backlog**; không chặn QA Pass/closure Sprint 14 theo DoD | **Open — Deferred (PM decision 2026-12-28)** | `REV-S14-005` §3.4; PM decision / `sdlc-pm` / 2026-12-28 |
+
+## 5. Bàn giao / liên kết
+
+- **Đích Sprint 15 backlog:** BA/Architect chốt AC-21 và DES-API/TRACE-S14-001 (điều kiện công nợ mở khi chưa duyệt); nếu đổi hành vi thì mở task riêng + test thật + QA; không chặn Sprint 14.
+- **Liên kết:** [`REV-S14-005`](../09_review/05_REV-S14-005_independent_review_rereview.md) §3.4; [`CONF-S14-001`](../04_confirmation/01_CONF-S14-001_sprint_14_scope_and_ac.md) AC-21; [`DES-API-S14-001`](../06_designs/api/01_DES-API-S14-001_crm_api_design.md); [`TR-S14-001`](../08_testing/01_TR-S14-001_crm_module_acceptance.md) 1.6.

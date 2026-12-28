@@ -173,7 +173,10 @@ public class IamRoleService {
     @Transactional
     public RolePermissionsUpdateResponse updateRolePermissions(UUID tenantId, UUID roleId,
                                                                List<String> permissionEntries) {
-        requireRole(tenantId, roleId);
+        // Global system roles are shared by every tenant: a tenant-scoped caller must never
+        // rewrite their permission set (BUG-838). Tenants that need different permissions
+        // create their own tenant-owned role.
+        requireTenantRole(tenantId, roleId);
         List<Permission> resolved = new ArrayList<>();
         List<String> unknown = new ArrayList<>();
         Set<UUID> seen = new HashSet<>();
