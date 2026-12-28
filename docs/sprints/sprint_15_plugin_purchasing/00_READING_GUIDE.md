@@ -67,3 +67,17 @@ Plugin `purchasing` giữ ranh giới sạch với **`plugins/inventory` (Sprint
 | `BENCH-S15-001` | Phân tích 10 đối thủ P2P/SCM Quốc tế & VN + 12 bài học kiến trúc | Approved (1.0) | Đã chốt ngày 2026-11-15 |
 | `ANL-S15-001` | Hoàn thiện 9 luồng nghiệp vụ Mua hàng, 3-Way Match, `DOA/SoD`, Lưu vết 4 tầng, Form Builder & In/Email NCC qua `document-template` & `BR-P01..P19` | Approved (1.0) | Đã chốt ngày 2026-11-15 |
 | `CONF-S15-001` | Khách hàng review & chốt `Q1`–`Q13` và ký duyệt `AC-01`..`AC-23` | APPROVED 1.0 | Đã ký chốt 13/13 câu hỏi bởi Chủ dự án (2026-11-15) — Mở Bước 05 (`SOL`) |
+
+---
+
+## 5. Backlog Rollover từ Sprint 14 (ghi nhận 2026-12-28)
+
+> **Phạm vi ghi nhận:** Đây là **rollover backlog** theo PM Gate DoD Sprint 14 (`REV-S14-003` 1.7 / `TR-S14-001` 1.6), **không phải scope/AC mới** của Sprint 15 và không tạo approval mới. Chưa tạo file `07_items/` cho đến khi Sprint 15 mở bước 07 theo quy trình hiện hành (`SOL` → `DES`).
+
+| Nguồn | ID | Severity | Mô tả | Owner | Đích / Workaround | Trạng thái |
+| :--- | :--- | :---: | :--- | :--- | :--- | :--- |
+| Sprint 14 (`docs/sprints/sprint_14_plugin_crm/07_items/`) | [`BUG-815`](../sprint_14_plugin_crm/07_items/BUG-815_inventory_bin_mode_availability_reservation_mismatch.md) | Medium | Kho `bin_mode=SIMPLE`: `InventoryAvailabilityApi` báo còn hàng nhưng `InventoryReservationApi` chỉ khóa dòng `bin_id IS NULL` → CRM confirm 422 `CRM_ORDER_INSUFFICIENT_STOCK`; cần thống nhất bin-aware availability/reservation (hoặc validate chặn ở availability). | `sdlc-developer` + Architect | Sprint 15 backlog + Architect; workaround `bin_mode=NONE`; không chặn QA Pass Sprint 14 (PM decision 2026-12-23). | **Open — Deferred** |
+| Sprint 14 (`docs/sprints/sprint_14_plugin_crm/07_items/`) | [`BUG-832`](../sprint_14_plugin_crm/07_items/BUG-832_crm_receivables_aging_race_processed_events_500.md) | Medium | Race `CrmSlaService.evaluateReceivables` ghi trùng `uq_crm_processed_events` khi UI Receivables gọi song song `aging/summary` + `aging/customers` lần đầu có khoản quá hạn → HTTP 500 `aging/customers` + 1 `console.error`; cần idempotency/khóa theo tenant-event + test đồng thời PostgreSQL/Redis thật. | `sdlc-developer` + Architect | Sprint 15 backlog + Architect; workaround reload; không chặn QA Pass Sprint 14 (PM decision 2026-12-28). | **Open — Deferred** |
+
+- **Nguồn bằng chứng:** `docs/sprints/sprint_14_plugin_crm/08_testing/01_TR-S14-001_crm_module_acceptance.md` (1.6, QA sign-off 2026-12-28); `BUG-815`/`BUG-832` giữ nguyên trong Sprint 14 `07_items/` và liên kết chéo tại đây; khi Sprint 15 mở item/design cần lập file item riêng/đối chiếu ID reservation toàn repo (không tái sử dụng ID).
+- **Không thay đổi:** `CONF-S15-001` 1.0 (`AC-01..AC-23`), phạm vi Sprint 15 và các bước `05`–`09` giữ nguyên.

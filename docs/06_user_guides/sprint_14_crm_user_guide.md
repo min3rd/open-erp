@@ -3,12 +3,12 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / phạm vi / template | `UG-S14-CRM-001` / Sprint 14 — `sprint_14_plugin_crm` (module #11 in-process) / theo [TEMPLATE](TEMPLATE.md) 1.3 |
-| Trạng thái / phiên bản / cập nhật | **Final (QA Pass)** — **1.1** / 2026-12-23 — đồng bộ `TR-S14-001` **1.2** (QA Pass, 34/34 AC Pass, 0 Critical/High mở, 10/10 luồng); ảnh nghiệm thu thật từ `evidence/qa-2026-12-23-r2/` đã copy sang `assets/sprint_14_crm/`; independent reviewer / Owner acceptance / PR merge **Pending**; không phải Sprint Closed/Approved |
-| Owner / reviewer | `sdlc-developer` (soạn khung 1.0) / `sdlc-qa` (chụp ảnh + đối soát TR 1.2) / `sdlc-pm` (đồng bộ guide 1.1); independent reviewer **Pending** |
-| Đầu vào | [CONF-S14-001 3.0](../sprints/sprint_14_plugin_crm/04_confirmation/01_CONF-S14-001_sprint_14_scope_and_ac.md) · [ANL-S14-001](../sprints/sprint_14_plugin_crm/02_analysis/01_ANL-S14-001_crm_customer_workflows.md) 1.1 (10 luồng, US-S14-01..32) · [DES-API-S14-001](../sprints/sprint_14_plugin_crm/06_designs/api/01_DES-API-S14-001_crm_api_design.md) §1.5 · [DES-UI-S14-001](../sprints/sprint_14_plugin_crm/06_designs/ui/01_DES-UI-S14-001_crm_ui_design.md) 1.1 · [TP-S14-001](../sprints/sprint_14_plugin_crm/08_testing/01_TP-S14-001_crm_module_test_plan.md) 1.0 · [TR-S14-001 canonical](../sprints/sprint_14_plugin_crm/08_testing/01_TR-S14-001_crm_module_acceptance.md) **1.2** · [TASK-812](../sprints/sprint_14_plugin_crm/07_items/TASK-812_crm_build_docs_i18n_handoff.md) · [TASK-813](../sprints/sprint_14_plugin_crm/07_items/TASK-813_crm_qa_dual_mode_tr_canonical.md) |
-| Đọc trước / đọc tiếp | [TEMPLATE.md](TEMPLATE.md) · [Sprint 14 Reading Guide](../sprints/sprint_14_plugin_crm/00_READING_GUIDE.md) · [Developer Guide CRM](../08_developer_guides/crm_developer_guide.md) · [Deployment Guide CRM](../07_deployment_guides/crm_deployment_guide.md) · [TR-S14-001 canonical](../sprints/sprint_14_plugin_crm/08_testing/01_TR-S14-001_crm_module_acceptance.md) **1.2** |
+| Trạng thái / phiên bản / cập nhật | **Final (QA Pass phạm vi Sprint 14)** — **1.2** / 2026-12-28 — đồng bộ `TR-S14-001` **1.6** (QA sign-off PASS phạm vi Sprint 14 ngày 2026-12-28: 0 Critical/High mở, AC 34/34 Pass, `BUG-830` Medium + `BUG-831` Low Verified, `BUG-815` + `BUG-832` Medium Open-Deferred; lịch sử retest 1.3–1.6); ảnh minh họa trong guide giữ nguồn `evidence/qa-2026-12-23-r2/` (TR 1.2) và liên kết evidence r5 37 ảnh của TR 1.6; Owner acceptance đã ghi nhận từ Chủ dự án ngày 2026-12-28 ("ok đóng được sprint 14 rồi"); closure **BLOCKED**: independent reviewer `REV-S14-005` 1.0 FAIL (2026-12-28) — 1 High mới `IR-07` + 1 Medium mới `IR-08`; PM Gate DoD `REV-S14-003` 1.8 CHƯA ĐỦ ĐIỀU KIỆN ĐÓNG; PR #192 open chưa merge — **không tự ghi Sprint Closed** |
+| Owner / reviewer | `sdlc-developer` (soạn khung 1.0) / `sdlc-qa` (chụp ảnh + đối soát TR 1.2–1.6) / `sdlc-pm` (đồng bộ guide 1.2); independent reviewer REV-S14-005 **FAIL** (2026-12-28: IR-07 High/IR-08 Medium chặn closure) |
+| Đầu vào | [CONF-S14-001 3.0](../sprints/sprint_14_plugin_crm/04_confirmation/01_CONF-S14-001_sprint_14_scope_and_ac.md) · [ANL-S14-001](../sprints/sprint_14_plugin_crm/02_analysis/01_ANL-S14-001_crm_customer_workflows.md) 1.1 (10 luồng, US-S14-01..32) · [DES-API-S14-001](../sprints/sprint_14_plugin_crm/06_designs/api/01_DES-API-S14-001_crm_api_design.md) 1.2 §1.5 · [DES-UI-S14-001](../sprints/sprint_14_plugin_crm/06_designs/ui/01_DES-UI-S14-001_crm_ui_design.md) 1.2 · [TP-S14-001](../sprints/sprint_14_plugin_crm/08_testing/01_TP-S14-001_crm_module_test_plan.md) 1.1 · [TR-S14-001 canonical](../sprints/sprint_14_plugin_crm/08_testing/01_TR-S14-001_crm_module_acceptance.md) **1.6** · [TASK-812](../sprints/sprint_14_plugin_crm/07_items/TASK-812_crm_build_docs_i18n_handoff.md) · [TASK-813](../sprints/sprint_14_plugin_crm/07_items/TASK-813_crm_qa_dual_mode_tr_canonical.md) · [TASK-819](../sprints/sprint_14_plugin_crm/07_items/TASK-819_crm_qa_retest_round4_fixes.md) |
+| Đọc trước / đọc tiếp | [TEMPLATE.md](TEMPLATE.md) · [Sprint 14 Reading Guide](../sprints/sprint_14_plugin_crm/00_READING_GUIDE.md) · [Developer Guide CRM](../08_developer_guides/crm_developer_guide.md) · [Deployment Guide CRM](../07_deployment_guides/crm_deployment_guide.md) · [TR-S14-001 canonical](../sprints/sprint_14_plugin_crm/08_testing/01_TR-S14-001_crm_module_acceptance.md) **1.6** |
 
-> **Nguồn ảnh nghiệm thu:** toàn bộ ảnh trong guide này được copy nguyên bản từ **một** `TR-S14-001` canonical bản **1.2** (QA Retest vòng 2, 2026-12-23), thư mục gốc `docs/sprints/sprint_14_plugin_crm/08_testing/evidence/qa-2026-12-23-r2/` (83 ảnh mới 100%, 83/83 md5 duy nhất, cross-dir md5 overlap 0). Ảnh trong `assets/sprint_14_crm/` chỉ đổi tên theo quy ước `<flow>-step-<NN>-<slug>-<mode>.png`; **không sửa, không vẽ lại, không dùng ảnh cũ**. Ảnh là ảnh chụp QA thực tế (không có khung đỏ chú thích — xem §7). Các bước dùng ảnh minh họa trạng thái gần nhất mà QA chụp được đều ghi rõ trong caption.
+> **Nguồn ảnh nghiệm thu (guide 1.2 — đồng bộ `TR-S14-001` 1.6 ngày 2026-12-28):** ảnh minh họa trong §3/§5 của guide này được copy nguyên bản từ **một** `TR-S14-001` canonical bản **1.2** (QA Retest vòng 2, 2026-12-23), thư mục gốc `docs/sprints/sprint_14_plugin_crm/08_testing/evidence/qa-2026-12-23-r2/` (83 ảnh mới 100%, 83/83 md5 duy nhất, cross-dir md5 overlap 0) và **giữ làm minh họa lịch sử**; ảnh trong `assets/sprint_14_crm/` chỉ đổi tên theo quy ước `<flow>-step-<NN>-<slug>-<mode>.png`; **không sửa, không vẽ lại, không dùng ảnh cũ**. Canonical hiện hành là `TR-S14-001` **1.6** (QA sign-off phạm vi Sprint 14, 2026-12-28), evidence mới **37 ảnh r5** trong `docs/sprints/sprint_14_plugin_crm/08_testing/evidence/qa-2026-12-23-r5/` (37/37 md5 duy nhất, cross-dir overlap 0, nhúng đủ trong TR 1.6 §4.17); guide **không bịa/copy thêm ảnh r5** vào `assets/sprint_14_crm/` — các thay đổi `BUG-830`/`BUG-831`/`BUG-832` được liên kết tới `TR-S14-001` 1.6 và evidence r5 tại §7. Ảnh là ảnh chụp QA thực tế (không có khung đỏ chú thích — xem §7). Các bước dùng ảnh minh họa trạng thái gần nhất mà QA chụp được đều ghi rõ trong caption.
 
 ---
 
@@ -16,14 +16,14 @@
 
 | Trường | Nội dung |
 | :--- | :--- |
-| Phiên bản guide | `1.1` — 2026-12-23 — Final (QA Pass; đồng bộ `TR-S14-001` 1.2, ảnh thật từ evidence vòng 2) |
+| Phiên bản guide | `1.2` — 2026-12-28 — Final (QA Pass phạm vi Sprint 14; đồng bộ `TR-S14-001` 1.6; ảnh minh họa giữ nguồn evidence vòng 2, liên kết evidence r5 37 ảnh) |
 | Đối tượng sử dụng | Nhân viên kinh doanh, Telesales, Trưởng nhóm/Quản lý Kinh doanh, Quản lý Chi nhánh, Kế toán Công nợ, CFO/Kế toán trưởng, Nhân viên CSKH/Bảo hành, Kiểm toán, Quản trị Hệ thống CRM |
 | Vai trò người thực hiện | Ghi rõ từng luồng tại §2/§3; ảnh QA chụp bằng user thật theo role (11 user QA: `TENANT_ADMIN` ×2, `TELESALES`, `SALES_REP`, `SALES_MANAGER`, `BRANCH_MANAGER`, `AR_ACCOUNTANT`, `CFO`, `CS_STAFF`, `AUDITOR`, `CRM_ADMIN`; SoD: người tạo khác người duyệt) |
 | Prerequisite | Đăng nhập tenant; module `crm` đang `ACTIVE` cho tenant (`/settings/modules`); có permission `crm:*` tương ứng vai; module phụ thuộc bật (`inventory`, `document-template`, `workflow`, `form`, `in-app-notification`, `employee`, `org-structure`, `catalog`) |
 | Tenant / CSDL | Tenant QA riêng trên PostgreSQL 16 + Redis 7 thật (không dùng DB dùng chung); không ghi token/mật khẩu/dữ liệu cá nhân thật vào ảnh/tài liệu |
 | Tài khoản mẫu | Chỉ ghi định danh/role (ví dụ `sales.rep@…` — `SALES_REP`); **không** ghi mật khẩu |
 | Nền tảng | Desktop `>= 1280px` (chụp `1440×1000`, `1366×768`); compact `840×700`, `840×560`, `911×433`; Mobile Ionic `390×844` (luồng hỗ trợ ghi ở §5) |
-| Nguồn ảnh | Một TR canonical duy nhất [TR-S14-001](../sprints/sprint_14_plugin_crm/08_testing/01_TR-S14-001_crm_module_acceptance.md) **1.2** + thư mục `08_testing/evidence/qa-2026-12-23-r2/`; ảnh copy vào `assets/sprint_14_crm/`, không di chuyển/xóa bản gốc |
+| Nguồn ảnh | Một TR canonical duy nhất [TR-S14-001](../sprints/sprint_14_plugin_crm/08_testing/01_TR-S14-001_crm_module_acceptance.md) **1.6** + thư mục `08_testing/evidence/qa-2026-12-23-r2/` (ảnh minh họa lịch sử trong guide) và `08_testing/evidence/qa-2026-12-23-r5/` (37 ảnh mới nhúng trong TR 1.6 §4.17); ảnh copy vào `assets/sprint_14_crm/`, không di chuyển/xóa bản gốc |
 | Route vào module | `/apps/crm` (Core `legacyModuleRedirectGuard` rewrite `/apps/crm*` → `/settings/apps/crm*`); root `/apps/crm`, `/apps/crm/`, `/settings/apps/crm`, `/settings/apps/crm/` hydrate `/home` bằng `replaceUrl`; Settings: **`/settings/apps/crm/settings`** (alias `/apps/crm/settings`). Deviation `DEV-S14-ROUTE-01` — xem §7 |
 | Manifest / bundle | `GET /api/v1/modules/ui-manifest` trả screen `/apps/crm` + 11 child; bundle `/modules/crm/main.js` |
 
@@ -73,35 +73,35 @@ flowchart LR
 
 | STT | Luồng nghiệp vụ | Vai người thực hiện | Mục đích ngắn | Điều kiện trước | Bằng chứng | Mục chi tiết |
 | :-- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | Tiếp nhận Lead, chống trùng, phân bổ & chuyển đổi 3-trong-1 (hoặc Direct Sales Q1) | Telesales / Sales Rep; duyệt phân bổ: Sales Manager | Đưa Lead vào phễu và tạo Customer/Contact/Opportunity | Module CRM bật; quyền `crm:lead:manage` | `TR-S14-001` 1.2 — AC-03/04/05/34; ảnh `f01`–`f06`, `f24` | §3.1 |
-| 2 | Quản trị Cơ hội, Pipeline Kanban/Table & Dự báo doanh thu | Sales Rep / Sales Manager | Theo dõi cơ hội theo giai đoạn, guardrail, forecast trọng số | Có Pipeline/stage; `crm:opportunity:manage` | `TR-S14-001` 1.2 — AC-06/25; ảnh `f07`–`f10` | §3.2 |
-| 3 | Bảng giá, lập Báo giá đa phiên bản, kiểm tồn & duyệt chiết khấu | Sales Rep; duyệt: Sales Manager/CFO | Tạo báo giá đúng giá/tồn, gửi duyệt vượt ngưỡng chiết khấu | Có Price List; `crm:quotation:manage` | `TR-S14-001` 1.2 — AC-07/08/21; ảnh `f11`, `f12`, `f12b` | §3.3 |
-| 4 | Xác nhận Đơn hàng, hạn mức công nợ, giữ hàng & Pre-order/Backorder | Sales Rep; duyệt: CFO/AR Accountant | Xác nhận SO an toàn với credit + tồn kho thật | Khách hàng có hạn mức; module `inventory` bật | `TR-S14-001` 1.2 — AC-09/10/11/25; ảnh `f13`, `f14`; `BUG-815` Open-Deferred | §3.4 |
-| 5 | Hợp đồng, đợt thanh toán, phiếu thu, sổ công nợ & tuổi nợ | AR Accountant / CFO | Quản trị AR từ hợp đồng đến thu tiền và tuổi nợ | Có Hợp đồng/Đơn; quyền `crm:payment:record` | `TR-S14-001` 1.2 — AC-12/13/16; ảnh `f15`, `f16`, `f27`, `f29` | §3.5 |
-| 6 | Đổi/Trả hàng (RMA 3 hình thức) khép kín với Kho & Công nợ | Sales Rep / CS Staff; duyệt: Branch Manager/CFO | Xử lý trả hàng, nhận kho `RETURN_IN`, settle công nợ/hoàn tiền/đổi hàng | Đơn đã giao; module `inventory` bật | `TR-S14-001` 1.2 — AC-14/26; ảnh `f17`, `f18` | §3.6 |
-| 7 | Hoạt động, Công việc, Ticket SLA & khảo sát CSAT | CS Staff / Sales Rep; đóng ticket: CS Staff/Branch Manager | Chăm sóc khách hàng, theo dõi SLA, thu CSAT sau đóng ticket | Có khách hàng; cấu hình SLA/CSAT tenant | `TR-S14-001` 1.2 — AC-15/27; ảnh `f19`, `f20`, `f20b`, `f34` | §3.7 |
-| 8 | Cấu hình tenant (US-24), DOA/SoD & Audit 4 tầng | CRM Admin / CFO / Branch Manager / Auditor | Cấu hình linh hoạt theo tenant, kiểm soát duyệt và truy vết bất biến | Quyền `crm:settings:manage` (cấu hình), `crm:audit:read` (audit) | `TR-S14-001` 1.2 — AC-21/28/01/30; ảnh `f21`–`f26`, `f23` | §3.8 |
-| 9 | Biểu mẫu động CRM qua module `form` (3 tầng, trường khóa hệ thống) | CRM Admin / Sales Rep | Nhập/sửa dữ liệu theo form version, lưu `custom_fields_data` | Module `form` bật; form PUBLISHED theo entity type | `TR-S14-001` 1.2 — AC-22; ảnh `f12b` + form schema ở `f04` | §3.9 |
-| 10 | Kết xuất Báo giá/Hợp đồng/RMA/Đối chiếu nợ, Watermark, QR Verify, Email & Tải chứng từ | Sales Rep / CS Staff / CFO | Xuất chứng từ qua `document-template`, gửi email, ghi timeline, tải bản ký | Module `document-template` bật; có mẫu ACTIVE | `TR-S14-001` 1.2 — AC-23/19; ảnh `f28`, `f33`, `f34`, `f35`, `pdf-*` | §3.10 |
+| 1 | Tiếp nhận Lead, chống trùng, phân bổ & chuyển đổi 3-trong-1 (hoặc Direct Sales Q1) | Telesales / Sales Rep; duyệt phân bổ: Sales Manager | Đưa Lead vào phễu và tạo Customer/Contact/Opportunity | Module CRM bật; quyền `crm:lead:manage` | `TR-S14-001` 1.6 — AC-03/04/05/34; ảnh `f01`–`f06`, `f24` | §3.1 |
+| 2 | Quản trị Cơ hội, Pipeline Kanban/Table & Dự báo doanh thu | Sales Rep / Sales Manager | Theo dõi cơ hội theo giai đoạn, guardrail, forecast trọng số | Có Pipeline/stage; `crm:opportunity:manage` | `TR-S14-001` 1.6 — AC-06/25; ảnh `f07`–`f10` | §3.2 |
+| 3 | Bảng giá, lập Báo giá đa phiên bản, kiểm tồn & duyệt chiết khấu | Sales Rep; duyệt: Sales Manager/CFO | Tạo báo giá đúng giá/tồn, gửi duyệt vượt ngưỡng chiết khấu | Có Price List; `crm:quotation:manage` | `TR-S14-001` 1.6 — AC-07/08/21; ảnh `f11`, `f12`, `f12b` | §3.3 |
+| 4 | Xác nhận Đơn hàng, hạn mức công nợ, giữ hàng & Pre-order/Backorder | Sales Rep; duyệt: CFO/AR Accountant | Xác nhận SO an toàn với credit + tồn kho thật | Khách hàng có hạn mức; module `inventory` bật | `TR-S14-001` 1.6 — AC-09/10/11/25; ảnh `f13`, `f14`; `BUG-815` Open-Deferred | §3.4 |
+| 5 | Hợp đồng, đợt thanh toán, phiếu thu, sổ công nợ & tuổi nợ | AR Accountant / CFO | Quản trị AR từ hợp đồng đến thu tiền và tuổi nợ | Có Hợp đồng/Đơn; quyền `crm:payment:record` | `TR-S14-001` 1.6 — AC-12/13/16; ảnh `f15`, `f16`, `f27`, `f29`; `BUG-832` Open-Deferred (aging race, workaround reload) | §3.5 |
+| 6 | Đổi/Trả hàng (RMA 3 hình thức) khép kín với Kho & Công nợ | Sales Rep / CS Staff; duyệt: Branch Manager/CFO | Xử lý trả hàng, nhận kho `RETURN_IN`, settle công nợ/hoàn tiền/đổi hàng | Đơn đã giao; module `inventory` bật | `TR-S14-001` 1.6 — AC-14/26; ảnh `f17`, `f18` | §3.6 |
+| 7 | Hoạt động, Công việc, Ticket SLA & khảo sát CSAT | CS Staff / Sales Rep; đóng ticket: CS Staff/Branch Manager | Chăm sóc khách hàng, theo dõi SLA, thu CSAT sau đóng ticket | Có khách hàng; cấu hình SLA/CSAT tenant | `TR-S14-001` 1.6 — AC-15/27; ảnh `f19`, `f20`, `f20b`, `f34` | §3.7 |
+| 8 | Cấu hình tenant (US-24), DOA/SoD & Audit 4 tầng | CRM Admin / CFO / Branch Manager / Auditor | Cấu hình linh hoạt theo tenant, kiểm soát duyệt và truy vết bất biến | Quyền `crm:settings:manage` (cấu hình), `crm:audit:read` (audit) | `TR-S14-001` 1.6 — AC-21/28/01/30; ảnh `f21`–`f26`, `f23`; `BUG-830`/`BUG-831` Verified r5 | §3.8 |
+| 9 | Biểu mẫu động CRM qua module `form` (3 tầng, trường khóa hệ thống) | CRM Admin / Sales Rep | Nhập/sửa dữ liệu theo form version, lưu `custom_fields_data` | Module `form` bật; form PUBLISHED theo entity type | `TR-S14-001` 1.6 — AC-22; ảnh `f12b` + form schema ở `f04` | §3.9 |
+| 10 | Kết xuất Báo giá/Hợp đồng/RMA/Đối chiếu nợ, Watermark, QR Verify, Email & Tải chứng từ | Sales Rep / CS Staff / CFO | Xuất chứng từ qua `document-template`, gửi email, ghi timeline, tải bản ký | Module `document-template` bật; có mẫu ACTIVE | `TR-S14-001` 1.6 — AC-23/19; ảnh `f28`, `f33`, `f34`, `f35`, `pdf-*` | §3.10 |
 
 ---
 
 ## 3. Chi tiết từng luồng
 
-> Các bước dưới đây dựa trên route/ID ổn định trong source và **ảnh nghiệm thu thật** từ `TR-S14-001` canonical bản **1.2** (QA Retest vòng 2, 2026-12-23; 83 ảnh mới 100%, nhúng đủ trong TR). Ảnh được copy nguyên bản sang `assets/sprint_14_crm/` và ghi caption theo quy ước `<luồng>/<bước>/<mode>/<viewport>`; một số bước dùng ảnh chụp trạng thái gần nhất QA có được (ghi rõ trong caption), không bịa ảnh. QA đã chạy 10/10 luồng end-to-end (Desktop `1440×1000` + Mobile `390×844` + compact `840×700`/`840×560`/`911×433`), 0 `console.error`, 34/34 AC Pass.
+> Các bước dưới đây dựa trên route/ID ổn định trong source và **ảnh nghiệm thu thật** từ `TR-S14-001` canonical bản **1.2** (QA Retest vòng 2, 2026-12-23; 83 ảnh mới 100%, nhúng đủ trong TR 1.2, copy sang `assets/sprint_14_crm/` và giữ làm minh họa lịch sử) — canonical hiện hành là `TR-S14-001` **1.6** (QA sign-off phạm vi Sprint 14 ngày 2026-12-28; lịch sử retest vòng 3–5: 1.3 Fail → 1.4/1.5 CONDITIONAL → 1.6 PASS; evidence r5 **37 ảnh mới** trong `evidence/qa-2026-12-23-r5/` nhúng đủ trong TR 1.6 §4.17). Ảnh được ghi caption theo quy ước `<luồng>/<bước>/<mode>/<viewport>`; một số bước dùng ảnh chụp trạng thái gần nhất QA có được (ghi rõ trong caption), không bịa ảnh. QA đã chạy 10/10 luồng end-to-end trong TR 1.2 (Desktop `1440×1000` + Mobile `390×844` + compact `840×700`/`840×560`/`911×433`; 34/34 AC Pass); r5 chạy 3 flow R-07…R-09 Pass + regression (API 123/123, browser 117/117, static 67/67, cache 5/5, 0 `console.error` trên luồng đã kiểm; `BUG-832` Medium Open-Deferred ghi riêng §7).
 
 ### 3.1. Luồng 1 — Tiếp nhận Lead, chống trùng, phân bổ & chuyển đổi 3-trong-1 (hoặc Direct Sales Q1)
 
 - **Vai người thực hiện:** Telesales/Sales Rep — `crm:lead:read`, `crm:lead:manage`, `crm:lead:convert`; phân bổ: Sales Manager — `crm:lead:assign`.
 - **Mục đích:** Ghi nhận Lead mới (kèm người giới thiệu nếu có), kiểm tra trùng, phân bổ/ theo dõi SLA, chuyển đổi thành Khách hàng + Liên hệ + Cơ hội; hoặc tạo trực tiếp cho khách hàng hiện hữu (Q1 Direct Sales Path).
 - **Điều kiện trước:** Module `crm` ACTIVE; đã đăng nhập; danh mục nguồn/chi nhánh/nhân sự sẵn sàng.
-- **Bằng chứng:** `TR-S14-001` 1.2 — AC-03/04/05/34 Pass; ảnh `f01`–`f06`, `f24`; `BUG-810` Verified.
+- **Bằng chứng:** `TR-S14-001` 1.6 — AC-03/04/05/34 Pass; ảnh `f01`–`f06`, `f24`; `BUG-810` Verified.
 
 1. **Mở danh sách Khách hàng tiềm năng tại menu CRM.** Vào `/apps/crm/leads` (hoặc bấm `#crm-navbar-tab-leads`), màn `#crm-lead-list-root` hiển thị bảng mặc định 100 dòng/trang.
 
    ![Luồng 1 / Bước 1 / Desktop 1440×1000 — Danh sách Lead admin 58 dòng, 1 h1, footer trong viewport, 0 raw key](assets/sprint_14_crm/flow-01-step-01-leads-list-desktop.png)
 
-   *Luồng 1 / Bước 1 / Desktop 1440×1000 — Danh sách Lead (nguồn: TR-S14-001 1.2, `f01-leads-list-admin.png`).*
+   *Luồng 1 / Bước 1 / Desktop 1440×1000 — Danh sách Lead (nguồn ảnh minh họa: `evidence/qa-2026-12-23-r2/`, `TR-S14-001` 1.2, `f01-leads-list-admin.png`).*
    - Kết quả: bảng Lead hiển thị theo data scope; filter/sort/page/cột đồng bộ URL.
    - ID: `#crm-lead-list-root`, `#crm-navbar-tab-leads`.
 2. **Tạo Lead mới tại drawer Lead.** Bấm nút tạo mới trên màn Lead, nhập các trường bắt buộc (tên, điện thoại/email, nguồn, chi nhánh, nhân viên phụ trách) và trường Referral nếu có (`referrer_type`, tham chiếu/tên/SĐT/ghi chú).
@@ -124,7 +124,7 @@ flowchart LR
 - **Vai người thực hiện:** Sales Rep (`crm:opportunity:manage`, `crm:opportunity:stage-move`) / Sales Manager (`crm:report:read`, `crm:report:export`).
 - **Mục đích:** Theo dõi cơ hội theo Pipeline/Stage, kiểm guardrail khi chuyển giai đoạn, xem dự báo trọng số.
 - **Điều kiện trước:** Có Pipeline + Stage (cấu hình mặc định hoặc Settings); có Khách hàng/Cơ hội.
-- **Bằng chứng:** `TR-S14-001` 1.2 — AC-06/25 Pass; ảnh `f07`–`f10`.
+- **Bằng chứng:** `TR-S14-001` 1.6 — AC-06/25 Pass; ảnh `f07`–`f10`.
 
 1. **Mở danh sách Cơ hội tại menu CRM.** Vào `/apps/crm/opportunities` (`#crm-navbar-tab-opportunities`), màn `#crm-opportunity-list-root` hiển thị Table/Kanban.
 
@@ -148,7 +148,7 @@ flowchart LR
 - **Vai người thực hiện:** Sales Rep (`crm:quotation:manage`, `crm:quotation:revise`); duyệt chiết khấu: Sales Manager/CFO (`crm:quotation:approve`).
 - **Mục đích:** Tạo Báo giá có phiên bản, kiểm tồn khả dụng thời gian thực qua `inventory`, gửi duyệt khi chiết khấu vượt ngưỡng tenant.
 - **Điều kiện trước:** Có Price List ACTIVE; có Customer/Opportunity; module `inventory` bật.
-- **Bằng chứng:** `TR-S14-001` 1.2 — AC-07/08/21 Pass; ảnh `f11`, `f12`, `f12b`; `BUG-821` Verified.
+- **Bằng chứng:** `TR-S14-001` 1.6 — AC-07/08/21 Pass; ảnh `f11`, `f12`, `f12b`; `BUG-821` Verified.
 
 1. **Tạo Báo giá nháp tại màn Báo giá.** Vào `/apps/crm/quotations` (`#crm-quotation-list-root`), bấm tạo mới, chọn khách hàng, thêm dòng hàng (SKU/qty/giá/chiết khấu/thuế).
 
@@ -170,7 +170,7 @@ flowchart LR
 - **Vai người thực hiện:** Sales Rep (`crm:sales-order:manage`, `crm:sales-order:confirm`); duyệt `Credit Override`: CFO/AR Accountant (`crm:credit-override:approve`).
 - **Mục đích:** Xác nhận SO đồng thời kiểm hạn mức công nợ + giữ hàng kho thật; xử lý thiếu hàng theo Q5 (chặn mặc định hoặc Pre-order/Backorder nếu tenant bật).
 - **Điều kiện trước:** Có Customer + hạn mức; module `inventory` bật; tồn kho khả dụng.
-- **Bằng chứng:** `TR-S14-001` 1.2 — AC-09/10/11/25 Pass; ảnh `f13`, `f14`; lưu ý `BUG-815` Open-Deferred (kho `bin_mode=SIMPLE`).
+- **Bằng chứng:** `TR-S14-001` 1.6 — AC-09/10/11/25 Pass; ảnh `f13`, `f14`; lưu ý `BUG-815` Open-Deferred (kho `bin_mode=SIMPLE`).
 
 1. **Tạo Đơn hàng nháp tại màn Đơn hàng.** Vào `/apps/crm/orders` (`#crm-order-list-root`), tạo đơn (hoặc chuyển từ Báo giá), thêm dòng hàng.
 
@@ -192,7 +192,7 @@ flowchart LR
 - **Vai người thực hiện:** AR Accountant (`crm:payment:record`, `crm:receivable:read`); duyệt hợp đồng/hoàn tiền: CFO/Branch Manager.
 - **Mục đích:** Quản lý hợp đồng + milestones, ghi phiếu thu/phân bổ, theo dõi sổ công nợ append-only và báo cáo tuổi nợ 5 rổ.
 - **Điều kiện trước:** Có Customer/Đơn; quyền tương ứng; cấu hình workflow duyệt.
-- **Bằng chứng:** `TR-S14-001` 1.2 — AC-12/13/16 Pass; ảnh `f15`, `f16`, `f27`, `f29`.
+- **Bằng chứng:** `TR-S14-001` 1.6 — AC-12/13/16 Pass; ảnh `f15`, `f16`, `f27`, `f29`.
 
 1. **Tạo/gửi duyệt Hợp đồng tại màn Hợp đồng.** Vào `/apps/crm/contracts` (`#crm-contract-list-root`), tạo hợp đồng, thêm milestones, gửi duyệt `crm.contract_approval`.
 
@@ -215,13 +215,14 @@ flowchart LR
    *Luồng 5 / Bước 3 / Desktop 1440×1000 — Tuổi nợ 5 rổ, tổng dư nợ 2.500.000 (nguồn: `f16-receivables-aging.png`).*
    - Kết quả: báo cáo tuổi nợ 5 rổ + tải CSV qua `HttpClient` blob có xác thực; **XLSX Not Run/Deviation** (xem §7).
    - ID: `#crm-receivable-tab-aging`, `#crm-receivable-btn-export`.
+   - Lưu ý đã biết (`BUG-832`, Medium Open-Deferred theo PM decision 2026-12-28): lần đầu mở Tuổi nợ trên tenant có khoản quá hạn, request `aging/customers` có thể trả HTTP 500 kèm 1 lỗi console (race `CrmSlaService.evaluateReceivables` ghi trùng `crm_processed_events`); tải lại trang (reload) trả 200 bình thường, không mất dữ liệu — owner `sdlc-developer`, đích Sprint 15 backlog + Architect (xem §7).
 
 ### 3.6. Luồng 6 — Đổi/Trả hàng (RMA 3 hình thức) khép kín với Kho & Công nợ
 
 - **Vai người thực hiện:** Sales Rep/CS Staff (`crm:rma:manage`); duyệt: Branch Manager/CFO (`crm:rma:approve`); settle: AR Accountant/CFO (`crm:rma:settle`).
 - **Mục đích:** Tạo RMA từ đơn đã giao, duyệt để kho tạo phiếu nhập trả `RETURN_IN`, chỉ giảm nợ/hoàn tiền/đổi hàng sau khi kho xác nhận nhận hàng (`inventory.voucher.posted`).
 - **Điều kiện trước:** Đơn hàng đã giao (`delivered_qty > 0`); module `inventory` bật.
-- **Bằng chứng:** `TR-S14-001` 1.2 — AC-14/26 Pass; ảnh `f17`, `f18`.
+- **Bằng chứng:** `TR-S14-001` 1.6 — AC-14/26 Pass; ảnh `f17`, `f18`.
 
 1. **Tạo RMA tại màn Trả hàng.** Vào `/apps/crm/returns` (`#crm-rma-list-root`), chọn đơn đã giao, chọn hình thức `CREDIT_NOTE`/`REFUND`/`EXCHANGE`, nhập dòng trả + phí nhập lại (`restocking_fee`).
 
@@ -250,7 +251,7 @@ flowchart LR
 - **Vai người thực hiện:** CS Staff/Sales Rep (`crm:ticket:manage`, `crm:activity:manage`, `crm:task:manage`); đóng ticket/assign: CS Staff/Branch Manager.
 - **Mục đích:** Ghi nhật ký tương tác, quản lý công việc, xử lý ticket theo SLA (tạm dừng `WAITING_CUSTOMER`), gửi/ghi nhận CSAT sau đóng ticket.
 - **Điều kiện trước:** Có Khách hàng; tenant cấu hình SLA policy và bật/tắt CSAT.
-- **Bằng chứng:** `TR-S14-001` 1.2 — AC-15/27 Pass; ảnh `f19`, `f20`, `f20b`, `f34`; `BUG-824` Verified (email tự ghi timeline).
+- **Bằng chứng:** `TR-S14-001` 1.6 — AC-15/27 Pass; ảnh `f19`, `f20`, `f20b`, `f34`; `BUG-824` Verified (email tự ghi timeline).
 
 1. **Ghi hoạt động/công việc tại màn Hoạt động & Công việc.** Vào `/apps/crm/activities` (`#crm-activity-list-root`), tạo Call/Meeting/Note/Task gắn khách hàng.
 
@@ -279,7 +280,7 @@ flowchart LR
 - **Vai người thực hiện:** CRM Admin (`crm:settings:manage`); duyệt theo DOA: CFO/Branch Manager; kiểm toán: Auditor (`crm:audit:read`, chỉ đọc/export).
 - **Mục đích:** Cấu hình linh hoạt theo tenant (Lead layer, duplicate rule, ngưỡng chiết khấu, Credit Override, SLA, workflow map, Pre-order/Backorder, CSAT), kiểm soát SoD và xem lịch sử duyệt/diff/lineage.
 - **Điều kiện trước:** Quyền `crm:settings:manage` hoặc `crm:audit:read`; module `crm` ACTIVE.
-- **Bằng chứng:** `TR-S14-001` 1.2 — AC-21/28/01/30 Pass; ảnh `f21`–`f26`; `BUG-821` Verified.
+- **Bằng chứng:** `TR-S14-001` 1.6 — AC-21/28/01/30 Pass; ảnh `f21`–`f26`; `BUG-821` Verified.
 
 1. **Cập nhật cấu hình tenant tại màn Cấu hình khách hàng.** Vào `/settings/apps/crm/settings` (alias `/apps/crm/settings`), chọn section `general`/`lead-routing`/`duplicate`/`sla`/`workflow`, sửa giá trị và bấm kiểm tra/lưu.
 
@@ -295,6 +296,7 @@ flowchart LR
    *Luồng 8 / Bước 2 / Desktop 1440×1000 — Vai phủ định `AUDITOR` chỉ đọc (nguồn: `f25-role-auditor-readonly.png`; SoD tự duyệt bị chặn 403 `SOD_VIOLATION` qua API test 5/5 `CrmSodGuardIntegrationTest` + `CrmRolePermissionIntegrationTest`).*
    - Kết quả: tự duyệt bị chặn (`SOD_VIOLATION`); Audit `AUDITOR` không có quyền ghi/duyệt.
    - ID: `#crm-quotation-drawer-btn-approve`, `#crm-contract-drawer-btn-approve`, `#crm-rma-drawer-btn-approve`.
+   - Ghi chú r5 (`TR-S14-001` 1.6): role holder `CFO`/`CRM_ADMIN` mở Workflow inbox chỉ gọi `GET /api/v1/workflow/tasks/inbox?scope=MINE` (+ `POST /api/v1/workflow/tasks/{id}/actions` khi duyệt/từ chối), 0 HTTP 403/console.error/banner, chỉ tab inbox, duyệt được task `CREDIT_LIMIT_CHANGE`/`CUSTOMER_MERGE`; admin giữ đủ 5 tab (`BUG-830` Medium Verified r5). TopBar desktop (`#core-topbar-role-badge`) + mobile nav drawer (`#core-mobile-nav-role-badge`) hiển thị nhãn role i18n `vi/en` cho 5 role có dấu `_`, 17 key `ROLE_*`, đổi ngôn ngữ cập nhật ngay (`BUG-831` Low Verified r5) — bằng chứng ảnh r5 `r5-01`–`r5-24` trong `evidence/qa-2026-12-23-r5/` / `TR-S14-001` 1.6 §4.17.
 3. **Xem Audit & Lineage tại drawer Audit.** Mở `?drawer=audit&entity=<type>&id=<id>` trên màn hiện tại, chuyển 3 tab Approval/Diff/Lineage, xuất CSV.
 
    ![Luồng 8 / Bước 3 / Desktop 1440×1000 — Drawer kiểm toán tab Thay đổi (Before/After Diff)](assets/sprint_14_crm/flow-08-step-03-audit-diff-desktop.png)
@@ -310,7 +312,7 @@ flowchart LR
 - **Vai người thực hiện:** CRM Admin (cấu hình form tenant/branch) / Sales Rep (nhập liệu theo form).
 - **Mục đích:** Hiển thị form động theo `form_version` (Branch Override → Tenant Override → System Default), giữ trường khóa hệ thống và lưu `custom_fields_data`.
 - **Điều kiện trước:** Module `form` bật; form PUBLISHED cho entity type (`CRM_LEAD`, `CRM_ACCOUNT`, `CRM_CONTACT`, `CRM_OPPORTUNITY`, `CRM_QUOTATION`, `CRM_SALES_ORDER`, `CRM_CONTRACT`, `CRM_RMA`, `CRM_TICKET`, `CRM_CSAT`).
-- **Bằng chứng:** `TR-S14-001` 1.2 — AC-22 Pass; ảnh `f12b`, `f04`.
+- **Bằng chứng:** `TR-S14-001` 1.6 — AC-22 Pass; ảnh `f12b`, `f04`.
 
 1. **Mở form động khi tạo/sửa bản ghi CRM.** Mở drawer Lead/Account/Opportunity/…; khối form động hiển thị theo schema đã resolve và khóa các trường hệ thống.
 
@@ -325,7 +327,7 @@ flowchart LR
 - **Vai người thực hiện:** Sales Rep/CS Staff/CFO (`crm:document:output`, `crm:document:read`).
 - **Mục đích:** Kết xuất chứng từ qua module `document-template` (Watermark bản nháp/chờ duyệt, QR Verify), gửi email tự ghi timeline `Customer 360`, tải bản ký có xác thực.
 - **Điều kiện trước:** Module `document-template` bật; có mẫu ACTIVE cho entity type (hoặc chọn `template_code`).
-- **Bằng chứng:** `TR-S14-001` 1.2 — AC-23/19 Pass; ảnh `f28`, `f33`, `f34`, `f35`, `pdf-*`; `BUG-824`/`BUG-825` Verified.
+- **Bằng chứng:** `TR-S14-001` 1.6 — AC-23/19 Pass; ảnh `f28`, `f33`, `f34`, `f35`, `pdf-*`; `BUG-824`/`BUG-825` Verified.
 
 1. **Mở drawer Xuất chứng từ & gửi email.** Trên màn Báo giá/Đơn hàng/Hợp đồng/Trả hàng/Khách hàng, mở `?drawer=doc-output`, chọn mẫu/định dạng (`PDF`/`DOCX`/`XLSX`/`HTML`), bấm xem trước.
 
@@ -355,7 +357,7 @@ flowchart LR
 
 ## 4. Quy tắc ảnh và chú thích đỏ
 
-- Ảnh **thật chụp từ phần mềm** trong `TR-S14-001` canonical (bản 1.2, QA Retest vòng 2 ngày 2026-12-23) — 83 ảnh mới 100%, 83/83 md5 duy nhất, cross-dir md5 overlap 0; **không tự vẽ/dựng màn hình, không tái sử dụng ảnh Sprint khác/ảnh cũ**.
+- Ảnh **thật chụp từ phần mềm** trong `TR-S14-001` canonical bản **1.2** (QA Retest vòng 2 ngày 2026-12-23) — 83 ảnh mới 100%, 83/83 md5 duy nhất, cross-dir md5 overlap 0; guide giữ 35 ảnh tiêu biểu trong `assets/sprint_14_crm/` làm minh họa lịch sử. Canonical hiện hành `TR-S14-001` **1.6** (QA sign-off 2026-12-28) dùng evidence r5 `evidence/qa-2026-12-23-r5/` — **37 ảnh mới 100%**, 37/37 md5 duy nhất, cross-dir overlap 0, nhúng đủ trong TR 1.6 §4.17 (liên kết tại §7; không copy ảnh r5 vào assets để tránh trùng/bịa ảnh). **Không tự vẽ/dựng màn hình, không tái sử dụng ảnh Sprint khác/ảnh cũ.**
 - Mỗi bước: caption `<luồng>/bước <n>/<mode>/<viewport>`; ảnh đủ phân giải đọc nhãn; không crop mất header/footer bảng. **Deviation:** ảnh QA là ảnh chụp thực tế **không có khung đỏ chú thích** (5–6 px) — không vẽ thêm để giữ nguyên bằng chứng; caption ghi rõ vùng thao tác/ID.
 - Copy ảnh gốc sang `assets/sprint_14_crm/`, đặt tên `<flow>-step-<NN>-<slug>-<mode>.png`; không di chuyển/xóa bản gốc, không sửa TR canonical.
 - Không nhúng token/mật khẩu/PII thật; không hiển thị UUID thô thay tên/mã nghiệp vụ (QA scan 22 màn/9076 ID: 0 ID trùng, 0 raw key; còn quan sát snake_case cột/UUID cell — xem §7); ngày giờ `dd/MM/yyyy HH:mm`; nhãn khớp i18n `vi/en`, không raw key, không emoji.
@@ -412,7 +414,7 @@ flowchart LR
 
 ### 5.3. Ảnh phải là luồng end-to-end
 
-- Mỗi luồng là chuỗi bước liên tiếp trên cùng dữ liệu thật (mở màn → thao tác → xác nhận kết quả), không ghép ảnh nhiều phiên/chức năng rời rạc; không dùng ảnh lịch sử làm ảnh hướng dẫn. QA đã chạy **10/10 luồng end-to-end** (browser flows 84/84, routes 38/38, API 136/136) trong `TR-S14-001` 1.2.
+- Mỗi luồng là chuỗi bước liên tiếp trên cùng dữ liệu thật (mở màn → thao tác → xác nhận kết quả), không ghép ảnh nhiều phiên/chức năng rời rạc; không dùng ảnh lịch sử làm ảnh hướng dẫn. QA đã chạy **10/10 luồng end-to-end** (browser flows 84/84, routes 38/38, API 136/136) trong `TR-S14-001` 1.2; các vòng retest 1.3–1.6 chạy tiếp R-01…R-09 (r5: 3 flow R-07…R-09 Pass, API 123/123, browser 117/117, static 67/67, cache 5/5, 0 `console.error` trên luồng đã kiểm; `BUG-832` Medium Open-Deferred ghi riêng §7).
 
 ---
 
@@ -425,8 +427,8 @@ flowchart LR
 | 3 | Mỗi bước có ảnh màn hình thật, không có bước nào chỉ có chữ | [x] (ảnh QA thật, 10/10 luồng; bước 3.5.2/3.6.3/3.7.1 dùng ảnh trạng thái gần nhất, ghi rõ caption) | [ ] |
 | 4 | Ảnh có khung đỏ đậm đúng vùng cần thao tác | [ ] | [x] (deviation: ảnh QA thực tế không có khung đỏ; không vẽ thêm) |
 | 5 | Ảnh đủ phân giải, caption ghi luồng/bước/mode | [x] | [ ] |
-| 6 | Ảnh là luồng end-to-end | [x] (TR 1.2 — 10/10 luồng, 83 ảnh mới 100%) | [ ] |
-| 7 | Nhãn khớp i18n vi/en, không raw key, không emoji | [x] (QA scan 22 màn: 0 raw key, 0 emoji) | [ ] |
+| 6 | Ảnh là luồng end-to-end | [x] (TR 1.6 — 10/10 luồng lịch sử 1.2 + retest R-01…R-09; ảnh minh họa r2 giữ làm lịch sử) | [ ] |
+| 7 | Nhãn khớp i18n vi/en, không raw key, không emoji | [x] (QA scan 22 màn: 0 raw key, 0 emoji; r5 `BUG-831` Verified — 17 key `ROLE_*` vi/en cho role badge) | [ ] |
 | 8 | Có mục Dual-Mode desktop/mobile hoặc `N/A` có lý do | [x] (6 viewport 169/169 Pass) | [ ] |
 | 9 | ID phần tử ghi đúng source (`#id` ổn định), không bịa | [x] (QA scan 9076 ID, 0 trùng) | [ ] |
 | 10 | Không wall-of-text, không lặp TR, có mục luồng chưa QA/giới hạn | [x] | [ ] |
@@ -442,18 +444,31 @@ flowchart LR
 | 20 | Bảng điều phối việc cần làm/landing theo permission | [x] (Home/landing theo permission — `vp-1440x1000-home.png`, `f24`–`f27`) | [ ] |
 | 21 | Kiểm lỗi form: ảnh lỗi inline + focus trường lỗi đầu, 0 request | [x] (API/UI validation chuẩn hóa; QA không chụp riêng ảnh lỗi inline) | [ ] |
 | 22 | Bảng dữ liệu trùng nội dung: mọi dòng có `#id` duy nhất + context menu đúng dòng | [x] (`f02` context menu 9 mục; scan 0 ID trùng) | [ ] |
-| 23 | Mọi ảnh lấy từ TR canonical bản mới nhất | [x] (`TR-S14-001` 1.2 / `evidence/qa-2026-12-23-r2/`) | [ ] |
+| 23 | Mọi ảnh lấy từ TR canonical bản mới nhất | [x] (ảnh minh họa lịch sử từ `TR-S14-001` 1.2 / `evidence/qa-2026-12-23-r2/`; canonical hiện hành `TR-S14-001` 1.6 + evidence r5 37 ảnh nhúng đủ trong TR 1.6 §4.17) | [ ] |
 
 ---
 
 ## 7. Giới hạn, deviation & Not Run
 
-- **Ảnh/evidence:** đồng bộ `TR-S14-001` **1.2** (QA Pass 2026-12-23; 83 ảnh mới trong `evidence/qa-2026-12-23-r2/`, 83/83 md5 duy nhất, cross-dir overlap 0; 35 ảnh tiêu biểu copy sang `assets/sprint_14_crm/`). Ảnh QA không có khung đỏ chú thích; một số bước dùng ảnh trạng thái gần nhất QA chụp được (ghi rõ caption).
+- **Ảnh/evidence:** đồng bộ [TR-S14-001 1.6](../sprints/sprint_14_plugin_crm/08_testing/01_TR-S14-001_crm_module_acceptance.md) (QA sign-off phạm vi Sprint 14 ngày 2026-12-28). Canonical 1.6 dùng [evidence r5](../sprints/sprint_14_plugin_crm/08_testing/evidence/qa-2026-12-23-r5/) — 37 ảnh mới 100%, 37/37 md5 duy nhất, cross-dir overlap 0, nhúng đủ trong TR 1.6 §4.17 (r5 `r5-01`–`r5-16` cho `BUG-830` workflow inbox role holder desktop/mobile, `r5-17`–`r5-19` + `r5-10`/`r5-14` cho `BUG-831` role badge TopBar/mobile nav, `r5-20`–`r5-24` cho admin 5 tab, `r5-25`–`r5-34` regression, `r5-35`–`r5-37` cache). Ảnh minh họa trong guide vẫn giữ 35 ảnh tiêu biểu copy từ evidence r2 của TR 1.2 (`08_testing/evidence/qa-2026-12-23-r2/`, 83 ảnh mới, 83/83 md5 duy nhất) — chỉ là minh họa lịch sử, không thay/bịa ảnh mới. Ảnh QA không có khung đỏ chú thích; một số bước dùng ảnh trạng thái gần nhất QA chụp được (ghi rõ caption).
 - **Route deviation `DEV-S14-ROUTE-01`:** Core `legacyModuleRedirectGuard` rewrite `/apps/crm*` → `/settings/apps/crm*`; root `/apps/crm`, `/apps/crm/`, `/settings/apps/crm`, `/settings/apps/crm/` hydrate `/home` bằng `replaceUrl`; Settings tại `/settings/apps/crm/settings` (alias `/apps/crm/settings`). Khác DES-UI §2.2 (`/settings/apps/crm` = Settings); không sửa Core; owner Architect/Core guard (backlog). QA đã kiểm AC-31: 4 root/alias hydrate `replace`, `overview=1`, push=0, không loop; `/apps/crm/settings` → `/settings/apps/crm/settings` replace=1.
 - **Export CSV-only:** UI chỉ xuất `CSV` (đáp ứng `AC-16`); `XLSX` → 400 `CRM_INVALID_ENUM` (DES-API §5.13 ghi `XLSX/CSV` → deviation/backlog Architect/BA). QA test CSV (Pass); **XLSX `Not Run/Deviation`**.
 - **PDF tiếng Việt (`B-809-4`):** đã kiểm trên backend container rebuild — 4 loại chứng từ (Báo giá/Đơn hàng/Hợp đồng/RMA) glyph dấu **11/11**, font DejaVuSans Type0; signed URL 200/401/403/404/**410 expired** Pass.
 - **B3/B4/B5 Pending Owner/Architect:** (B3) form `SYSTEM` tier chưa có global cross-tenant row; (B4) `POST /api/v1/crm/settings/duplicate-rules` additive ngoài DES-API §5.14; (B5) Core `ModuleAccessFilter`/`tenant_modules` thật + RLS seeder global role (production cần owner/BYPASSRLS hoặc phương án migration/DBA). **Đã đóng:** Core `source_module` `doctpl.*` → `document-template` đã sửa trong `TASK-816` (`BUG-824` Verified) — không còn là mục Pending.
 - **`BUG-815` (Medium) Open — Deferred:** kho `bin_mode=SIMPLE` không trừ bin khi reserve; workaround `bin_mode=NONE`; owner `sdlc-developer`, đích Sprint 15 backlog + Architect; không chặn QA Pass.
+- **`BUG-830` (Medium) Verified r5:** [`BUG-830`](../sprints/sprint_14_plugin_crm/07_items/BUG-830_workflow_inbox_403_console_errors_for_role_holders.md) — role holder `CFO`/`CRM_ADMIN` (chỉ `workflow:task:action`) mở `/apps/workflow`: chỉ gọi `GET /api/v1/workflow/tasks/inbox?scope=MINE` (+ `POST /api/v1/workflow/tasks/{id}/actions` khi duyệt/từ chối), 0 request admin-only, 0 HTTP 403, 0 `console.error`/pageerror, 0 banner lỗi; chỉ tab `inbox` (không có flows/builder/runs/reports), 1 `<h1>`, overflow 0, touch ≥40, 0 raw key/emoji; duyệt/từ chối `CREDIT_LIMIT_CHANGE`/`CUSTOMER_MERGE` desktop + mobile Pass; admin `TENANT_ADMIN` giữ đủ 5 tab + flows/builder/runs/reports. Bằng chứng: `TR-S14-001` 1.6 §1/§4.17, `r5-01`–`r5-16`, `r5-20`–`r5-24`.
+- **`BUG-831` (Low) Verified r5:** [`BUG-831`](../sprints/sprint_14_plugin_crm/07_items/BUG-831_topbar_role_badge_raw_code.md) — TopBar desktop (`#core-topbar-role-badge`) + mobile nav drawer (`#core-mobile-nav-role-badge`) hiển thị nhãn i18n `vi/en` cho 5 role có dấu `_` (`CRM_ADMIN` "Quản trị CRM"/"CRM Administrator", `BRANCH_MANAGER` "Giám đốc chi nhánh"/"Branch Manager", `SALES_MANAGER` "Trưởng nhóm kinh doanh"/"Sales Manager", `AR_ACCOUNTANT` "Kế toán công nợ"/"AR Accountant", `TENANT_ADMIN` "Quản trị viên khách thuê"/"Tenant Administrator"); 17 key `ROLE_*` vi/en parity web/mobile, đổi ngôn ngữ cập nhật ngay, 0 raw key/emoji/console; bằng chứng `r5-17`–`r5-19`, `r5-10`, `r5-14` + `TR-S14-001` 1.6 §4.17.
+- **`BUG-832` (Medium) Open — Deferred theo PM decision 2026-12-28:** [`BUG-832`](../sprints/sprint_14_plugin_crm/07_items/BUG-832_crm_receivables_aging_race_processed_events_500.md) — race `CrmSlaService.evaluateReceivables` khi UI mở `/settings/apps/crm/receivables` lần đầu gọi song song `aging/summary` + `aging/customers` trên tenant có khoản quá hạn ghi trùng `crm_processed_events` (`uq_crm_processed_events`) → `aging/customers` HTTP 500 + 1 `console.error`; **workaround reload** (lần 2 trả 200); không mất dữ liệu, không rò rỉ tenant/scope; owner `sdlc-developer`, đích Sprint 15 backlog + Architect; không chặn QA Pass/closure theo DoD. Lưu ý cho người dùng: nếu màn Công nợ báo lỗi tải lần đầu, tải lại trang để tiếp tục bình thường.
 - **Contract notes:** `GET /price-lists` chưa có `q`; `/reports/receivables-aging` bỏ qua `aging_bucket`; `note` chỉ có ở submit/accept/convert quotation; `UpdateLeadRequest` không đổi `status` (chuyển trạng thái qua assign/convert/disqualify); `referrer_display` fallback snapshot khi người giới thiệu ngừng hoạt động; QA AC-32 còn quan sát snake_case cột/UUID cell (ghi nhận, không chặn Pass).
-- **QA Pass & Not Run (`TR-S14-001` 1.2):** 34/34 AC Pass, 0 Critical/High mở, 143/143 backend, 58/58 static, 10/10 luồng, 6 viewport 169/169, API 136/136. **Not Run:** XLSX export (PM CSV-only), DOCX/HTML & VietQR visual, deep browser regression 10 module cũ, cross-tenant UI browser, real Ionic device, real SMTP (mail mock). **Blocked:** 0.
-- **Trạng thái closure:** Guide đồng bộ QA Pass nhưng Sprint 14 **chưa Closed** — Owner acceptance, PR merge, independent reviewer **Pending**; giữ điều kiện Gate DES `C-01..C-06`. PM không ký thay Owner.
+- **QA sign-off & Not Run (`TR-S14-001` 1.6 — 2026-12-28):** QA sign-off **PASS phạm vi Sprint 14** — 34/34 AC Pass, 0 Critical/High mở, `BUG-830`/`BUG-831` Verified, `BUG-815` + `BUG-832` Medium Open-Deferred; r5: API 123/123 (PostgreSQL/Redis thật), static 67/67, browser 117/117, cache 5/5, 37 ảnh r5 mới (37/37 md5 duy nhất, cross-dir overlap 0), backend suite không chạy lại (Java/image `552c856d2e11` không đổi; lịch sử r4 89/89, r2 143/143 backend, 58/58 static, 10/10 luồng, 6 viewport 169/169, API 136/136, 83 ảnh r2; lịch sử kiểm thử: 1.0 Fail → 1.1 Fail → 1.2 Pass → 1.3 Fail → 1.4 CONDITIONAL → 1.5 CONDITIONAL → 1.6 PASS). **Not Run:** XLSX export (PM CSV-only), DOCX/HTML & VietQR visual, deep browser regression 10 module cũ, cross-tenant UI browser, real Ionic device, real SMTP (mail mock). **Blocked:** 0.
+- **Trạng thái closure:** Guide đồng bộ QA sign-off `TR-S14-001` 1.6; **Owner acceptance đã ghi nhận từ Chủ dự án ngày 2026-12-28 ("ok đóng được sprint 14 rồi")**; closure **BLOCKED**: independent reviewer `REV-S14-005` 1.0 FAIL (2026-12-28) — 1 High mới `IR-07` + 1 Medium mới `IR-08` (PM Gate DoD `REV-S14-003` 1.8 CHƯA ĐỦ ĐIỀU KIỆN ĐÓNG; PR #192 open chưa merge) — guide **không tự ghi Sprint Closed**; giữ điều kiện Gate DES `C-01..C-06`. PM không ký thay Owner/reviewer.
+
+---
+
+## 8. Lịch sử phiên bản
+
+| Phiên bản | Ngày | Người thực hiện | Nội dung |
+| :--- | :--- | :--- | :--- |
+| 1.0 | 2026-12-22 | `sdlc-developer` | Khung guide Dev handoff (`TASK-812`), sơ đồ luồng, placeholder ảnh QA (không bịa ảnh) |
+| 1.1 | 2026-12-23 | `sdlc-pm` / `sdlc-qa` | Đồng bộ `TR-S14-001` 1.2 (QA Retest vòng 2 Pass); 35 ảnh thật copy từ `evidence/qa-2026-12-23-r2/`; Checklist/giới hạn/Not Run |
+| 1.2 | 2026-12-28 | `sdlc-developer` | Đồng bộ `TR-S14-001` 1.6 (QA sign-off phạm vi Sprint 14, 2026-12-28), `TP-S14-001` 1.1, lịch sử retest 1.3–1.6, evidence r5 37 ảnh, `BUG-830`/`BUG-831` Verified + `BUG-832` Open-Deferred; Owner acceptance ghi nhận 2026-12-28; closure **BLOCKED** do `REV-S14-005` 1.0 FAIL (2026-12-28: `IR-07` High/`IR-08` Medium) — PM Gate DoD `REV-S14-003` 1.8 CHƯA ĐỦ ĐIỀU KIỆN ĐÓNG (không ghi Sprint Closed) |
