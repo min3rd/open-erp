@@ -4,7 +4,7 @@
 | :--- | :--- |
 | ID / loại / sprint | `TASK-826` / Task carry-over fix (Sprint 15 theo dõi hiện hành; **nguồn Sprint 14** `BUG-835`) / Sprint 15 — `sprint_15_plugin_purchasing` |
 | GitHub Issue | #216 (https://github.com/min3rd/open-erp/issues/216) |
-| Severity / trạng thái | **Low** / **Done — QA verified vòng 11 (2026-12-28, baseline `0f9a9ed0`, `TR-S14-001` 1.12; chờ PM xác minh/đồng bộ GitHub `#216`)**; lịch sử: **Fail** QA retest vòng 10 (2026-12-28, baseline `c6d55568`, `TR-S14-001` 1.11 — fix đạt Leads mobile nhưng gây hồi quy High mới trên CRM Receivables mobile; đề xuất `BUG-842`/`TASK-829`), Fixed chờ QA retest vòng 11 sau fix bổ sung, In Progress — dispatched `sdlc-developer` (2026-12-28) |
+| Severity / trạng thái | **Low** / **Done — QA verified vòng 11 (2026-12-28, baseline `0f9a9ed0`, `TR-S14-001` 1.12; PM verified 2026-12-28; GitHub #216 Closed; PR #221 open)**; lịch sử: **Fail** QA retest vòng 10 (2026-12-28, baseline `c6d55568`, `TR-S14-001` 1.11 — fix đạt Leads mobile nhưng gây hồi quy High mới trên CRM Receivables mobile; đề xuất `BUG-842`/`TASK-829`), Fixed chờ QA retest vòng 11 sau fix bổ sung, In Progress — dispatched `sdlc-developer` (2026-12-28) |
 | Owner/agent / reviewer | `sdlc-developer` (shared UI) / `sdlc-qa` (browser Desktop + mobile, regression shared) |
 | Cập nhật / baseline | 2026-12-28 / nhánh `fix/sprint-14-carryover-bugs` từ `origin/develop` `a74c95c6`; nguồn `BUG-835` Sprint 14 (#200) |
 | depends_on / blocks / parent | depends_on `BUG-835`; blocks đóng `BUG-835` (#200) / parent: carry-over Sprint 15 §6 `READ-S15-001` |
@@ -32,7 +32,7 @@
 
 - **Dispatch 2026-12-28:** `sdlc-developer`; baseline `a74c95c6`.
 - **Trạng thái:** **In Progress — QA retest vòng 10 Fail (2026-12-28, baseline `c6d55568`, `TR-S14-001` 1.11): fix đạt Leads mobile nhưng gây hồi quy High mới trên CRM Receivables mobile `390×844`; đề xuất PM cấp `BUG-842` High + `TASK-829`; cần fix bổ sung + QA retest**; lịch sử: In Progress — dispatched `sdlc-developer` (2026-12-28)
-- **Trạng thái (QA retest vòng 11 — 2026-12-28):** **Done — QA verified vòng 11** (`TR-S14-001` 1.12, baseline `0f9a9ed0`): Leads mobile 390×844 `#crm-lead-header-title` "Khách hàng tiềm năng" đủ **85×60/3 dòng**, desktop 186×20/1 dòng, rail 840×700 150×40/2 dòng; Receivables mobile fixed (`BUG-842` Verified: h1 144×20/1 dòng, header 81px, footer 725–835); `browser-r11` 95/95 (0 app console.error, overflow 0, touch 0 bad); chờ PM xác minh/đồng bộ GitHub; lịch sử Fail r10 + handoff `TASK-829` giữ nguyên.
+- **Trạng thái (QA retest vòng 11 — 2026-12-28):** **Done — QA verified vòng 11** (`TR-S14-001` 1.12, baseline `0f9a9ed0`): Leads mobile 390×844 `#crm-lead-header-title` "Khách hàng tiềm năng" đủ **85×60/3 dòng**, desktop 186×20/1 dòng, rail 840×700 150×40/2 dòng; Receivables mobile fixed (`BUG-842` Verified: h1 144×20/1 dòng, header 81px, footer 725–835); `browser-r11` 95/95 (0 app console.error, overflow 0, touch 0 bad); PM verified 2026-12-28; GitHub Closed; PR #221 open; lịch sử Fail r10 + handoff `TASK-829` giữ nguyên.
 
 ## 5. QA retest vòng 10 (2026-12-28)
 

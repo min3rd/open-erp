@@ -49,5 +49,5 @@
 
 - **Sprint nguồn:** Sprint 14 (đã Closed 2026-12-28); **Sprint theo dõi hiện hành:** Sprint 15 `sprint_15_plugin_purchasing`.
 - **Fix task:** [`TASK-827`](../../sprint_15_plugin_purchasing/07_items/TASK-827_reconcile_bug_836_ac21_des_api_trace_wording.md) — GitHub #217; GitHub BUG #201; nhánh `fix/sprint-14-carryover-bugs` từ `origin/develop` `a74c95c6`; baseline `a74c95c6`.
-- **Trạng thái (QA retest vòng 10):** **Verified — QA retest vòng 10 (`TR-S14-001` 1.11, baseline `c6d55568`, 2026-12-28; chờ PM xác minh/đồng bộ GitHub); chỉ Verified/Closed chính thức sau PM xác minh; lịch sử: In Progress — dispatch `sdlc-architect`/`sdlc-developer`.**
-- **Trạng thái (QA retest vòng 11):** **Verified — QA retest vòng 11 (`TR-S14-001` 1.12, baseline `0f9a9ed0`, 2026-12-28, docs-only; chờ PM xác minh/đồng bộ GitHub #201/#217)**; cross-check 6/6, code diff 0; lịch sử QA retest r10 Verified giữ nguyên.
+- **Trạng thái (QA retest vòng 10):** **Verified — QA retest vòng 10 (`TR-S14-001` 1.11, baseline `c6d55568`, 2026-12-28; PM verified 2026-12-28; GitHub Closed; PR #221 open); chỉ Verified/Closed chính thức sau PM xác minh; lịch sử: In Progress — dispatch `sdlc-architect`/`sdlc-developer`.**
+- **Trạng thái (QA retest vòng 11):** **Verified — QA retest vòng 11 (`TR-S14-001` 1.12, baseline `0f9a9ed0`, 2026-12-28, docs-only; PM verified 2026-12-28; GitHub #201/#217 Closed; PR #221 open)**; cross-check 6/6, code diff 0; lịch sử QA retest r10 Verified giữ nguyên.

@@ -4,7 +4,7 @@
 | :--- | :--- |
 | ID / loại / sprint | `TASK-827` / Task carry-over docs-only (Sprint 15 theo dõi hiện hành; **nguồn Sprint 14** `BUG-836`) / Sprint 15 — `sprint_15_plugin_purchasing` |
 | GitHub Issue | #217 (https://github.com/min3rd/open-erp/issues/217) |
-| Severity / trạng thái | **Low** / **Done — QA verified vòng 11 (2026-12-28, baseline `0f9a9ed0`, `TR-S14-001` 1.12, docs-only; chờ PM xác minh/đồng bộ GitHub `#217`)**; lịch sử: Done — QA retest vòng 10 Verified, In Progress — dispatched `sdlc-ba` + `sdlc-architect` (2026-12-28) |
+| Severity / trạng thái | **Low** / **Done — QA verified vòng 11 (2026-12-28, baseline `0f9a9ed0`, `TR-S14-001` 1.12, docs-only; PM verified 2026-12-28; GitHub #217 Closed; PR #221 open)**; lịch sử: Done — QA retest vòng 10 Verified, In Progress — dispatched `sdlc-ba` + `sdlc-architect` (2026-12-28) |
 | Owner/agent / reviewer | `sdlc-ba` (AC-21) + `sdlc-architect` (DES-API/TRACE) / `sdlc-qa` (đối chiếu văn bản/TR) |
 | Cập nhật / baseline | 2026-12-28 / nhánh `fix/sprint-14-carryover-bugs` từ `origin/develop` `a74c95c6`; nguồn `BUG-836` Sprint 14 (#201) |
 | depends_on / blocks / parent | depends_on `BUG-836`; blocks đóng `BUG-836` (#201) / parent: carry-over Sprint 15 §6 `READ-S15-001` |
@@ -33,7 +33,7 @@
 ## 4. Bàn giao và lịch sử
 
 - **Dispatch 2026-12-28:** `sdlc-ba` + `sdlc-architect`; baseline `a74c95c6`.
-- **Trạng thái:** **Done — QA retest vòng 10 Verified (2026-12-28, baseline `c6d55568`, `TR-S14-001` 1.11, docs-only; chờ PM xác minh/đồng bộ GitHub)**; lịch sử: In Progress — dispatched `sdlc-ba` + `sdlc-architect` (2026-12-28)
+- **Trạng thái:** **Done — QA retest vòng 10 Verified (2026-12-28, baseline `c6d55568`, `TR-S14-001` 1.11, docs-only; PM verified 2026-12-28; GitHub Closed; PR #221 open)**; lịch sử: In Progress — dispatched `sdlc-ba` + `sdlc-architect` (2026-12-28)
 
 ## 5. QA retest vòng 10 (2026-12-28)
 
