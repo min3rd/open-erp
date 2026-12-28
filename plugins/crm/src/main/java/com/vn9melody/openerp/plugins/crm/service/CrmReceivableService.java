@@ -464,6 +464,7 @@ public class CrmReceivableService {
                 throw CrmSupport.conflict(CrmErrorCode.CRM_WORKFLOW_LINK_NOT_FOUND,
                     Map.of(CrmResponseKey.Json.RECEIPT_ID, receipt.id.toString()));
             }
+            workflows.requireOpenLinkTask(link, req.taskId());
             sod.requireActorNotMaker(actorId, receipt.createdBy, "PAYMENT_REVERSE_APPROVE");
             sod.requireActorNotMaker(actorId, receipt.postedBy, "PAYMENT_REVERSE_APPROVE");
             sod.requireActorNotMaker(actorId, link.requestedBy, "PAYMENT_REVERSE_APPROVE");

@@ -5043,5 +5043,20 @@
   "ROLE_CRM_ADMIN": "Quản trị CRM",
   "ROLE_MEMBER": "Thành viên",
   "ROLE_SUPER_ADMIN": "Quản trị tối cao",
-  "ROLE_SUPPORT_ENGINEER": "Kỹ sư hỗ trợ"
+  "ROLE_SUPPORT_ENGINEER": "Kỹ sư hỗ trợ",
+  "WORKFLOW_ACTOR_MISMATCH": "Không thể thực hiện thao tác thay cho người dùng khác.",
+  "WORKFLOW_SCOPE_FORBIDDEN": "Bạn không có quyền xem toàn bộ công việc.",
+  "WORKFLOW_SCOPE_INVALID": "Phạm vi hiển thị không hợp lệ.",
+  "WORKFLOW_TASK_NOT_ASSIGNEE": "Bạn không phải người được phân công xử lý việc này.",
+  "WORKFLOW_SELF_APPROVAL_FORBIDDEN": "Người khởi tạo không thể tự duyệt yêu cầu của mình.",
+  "WORKFLOW_TASK_NOT_CURRENT": "Việc này không còn ở trạng thái có thể xử lý.",
+  "WORKFLOW_REJECT_REASON_REQUIRED": "Từ chối phải có lý do.",
+  "WORKFLOW_RETURN_STEP_INVALID": "Bước trả về không hợp lệ.",
+  "TASK_ACTION_INVALID": "Thao tác không hợp lệ.",
+  "REASSIGN_TARGET_REQUIRED": "Vui lòng chọn người nhận mới.",
+  "TASK_NOT_FOUND": "Không tìm thấy việc.",
+  "WORKFLOW_DEFINITION_INVALID": "Định nghĩa luồng không hợp lệ.",
+  "WORKFLOW_DEFINITION_INVALID_CYCLE": "Định nghĩa luồng có vòng lặp.",
+  "WORKFLOW_NOT_PUBLISHED": "Luồng chưa được phát hành.",
+  "WORKFLOW_DEFINITION_NOT_FOUND": "Không tìm thấy luồng."
 }

@@ -5,7 +5,7 @@
 | ID | `READ-S15-001` |
 | Sprint | Sprint 15 — `sprint_15_plugin_purchasing` |
 | Trạng thái | **CONF 1.0 APPROVED (2026-11-15) + Delta 1.1 PENDING (2026-12-28)** · **Đã hoàn thiện Điểm Review 1 (`ANL-S15-001` 1.1 — 71 bước + 4 Phụ lục SME) & Điểm Review 2 (`DES-UI-S15-001` 0.2 — ánh xạ 1-1 đủ 71/71) + trọn bộ `SOL/DES` 0.2 — Chờ Chủ dự án review (Self-reviewed)** |
-| Phiên bản | `1.2` |
+| Phiên bản | `1.3` |
 | Ngày cập nhật | `2026-12-28` |
 | Điều phối / Cập nhật | `sdlc-pm` (thực hiện tuần tự BA/SA theo chỉ thị người dùng; Self-reviewed) |
 | Tài liệu nền tảng | [AGENTS.md](../../../AGENTS.md) · [core_sdlc.md](../../../.agents/rules/core_sdlc.md) · [ui_ux_standards.md](../../../.agents/rules/ui_ux_standards.md) · [api_standards.md](../../../.agents/rules/api_standards.md) · [ADR-S22-001](../sprint_22_modular_monolith/05_solutions/02_ADR-S22-001_supersede_plugin_microservice_to_modular_monolith.md) |
@@ -101,3 +101,22 @@ Xây dựng **Module Quản Lý Mua Hàng & Cung Ứng (`purchasing`, module th�
 | `DES-UI-S15-001` | `06_designs/ui/01_DES-UI-S15-001_purchasing_ui_ux.md` | `sdlc-architect` | Used (v0.1) |
 | `TRACE-S15-001` | `06_designs/01_TRACE-S15-001_requirements_traceability.md` | `sdlc-pm` | Used (v0.1) |
 | `TR-S15-001` | `08_testing/01_TR-S15-001_purchasing_acceptance.md` (một TR canonical) | `sdlc-qa` | Reserved |
+
+
+---
+
+## 6. Backlog Rollover từ Sprint 14 (ghi nhận 2026-12-28)
+
+> **Phạm vi ghi nhận:** Đây là **rollover backlog** theo PM Gate DoD Sprint 14 (`REV-S14-003` / `TR-S14-001`), **không phải scope/AC mới** của Sprint 15 và không tạo approval mới. Chưa tạo file `07_items/` cho đến khi Sprint 15 mở bước 07 theo quy trình hiện hành (`SOL` → `DES`); giữ nguyên ID `BUG-815`/`BUG-832`/`BUG-835`/`BUG-836`/`BUG-837` để không tái sử dụng ID toàn repo (các item này vẫn nằm trong Sprint 14 `07_items/`, có GitHub Issue tương ứng theo `core_sdlc.md` §3.1).
+
+| Nguồn | ID | Severity | Mô tả | Owner | Đích / Workaround | Trạng thái |
+| :--- | :--- | :---: | :--- | :--- | :--- | :--- |
+| Sprint 14 (`docs/sprints/sprint_14_plugin_crm/07_items/`) | [`BUG-815`](../sprint_14_plugin_crm/07_items/BUG-815_inventory_bin_mode_availability_reservation_mismatch.md) | Medium | Kho `bin_mode=SIMPLE`: `InventoryAvailabilityApi` báo còn hàng nhưng `InventoryReservationApi` chỉ khóa dòng `bin_id IS NULL` → CRM confirm 422 `CRM_ORDER_INSUFFICIENT_STOCK`; cần thống nhất bin-aware availability/reservation (hoặc validate chặn ở availability). | `sdlc-developer` + Architect | Sprint 15 backlog + Architect; workaround `bin_mode=NONE`; không chặn QA Pass Sprint 14 (PM decision 2026-12-23). | **Open — Deferred** |
+| Sprint 14 (`docs/sprints/sprint_14_plugin_crm/07_items/`) | [`BUG-832`](../sprint_14_plugin_crm/07_items/BUG-832_crm_receivables_aging_race_processed_events_500.md) | Medium | Race `CrmSlaService.evaluateReceivables` ghi trùng `uq_crm_processed_events` khi UI Receivables gọi song song `aging/summary` + `aging/customers` lần đầu có khoản quá hạn → HTTP 500 `aging/customers` + 1 `console.error`; cần idempotency/khóa theo tenant-event + test đồng thời PostgreSQL/Redis thật. | `sdlc-developer` + Architect | Sprint 15 backlog + Architect; workaround reload; không chặn QA Pass Sprint 14 (PM decision 2026-12-28). | **Open — Deferred** |
+| Sprint 14 (`docs/sprints/sprint_14_plugin_crm/07_items/`) | [`BUG-835`](../sprint_14_plugin_crm/07_items/BUG-835_page_header_mobile_h1_truncated.md) | Low | `<h1>` mobile `390×844` trong `PageHeader` bị `truncate` (`KHÁCH H...`) — `REV-S14-005` `IR-04`; ảnh r5-34; chưa có item/owner trước đây. | `sdlc-developer` | Sprint 15 backlog; fix `page-header.component.html` (bỏ truncate/wrap/auto-shrink, vẫn 1 `<h1>`/màn, overflow 0) + QA; không chặn closure Sprint 14 (PM decision 2026-12-28, Low). | **Open — Deferred** |
+| Sprint 14 (`docs/sprints/sprint_14_plugin_crm/07_items/`) | [`BUG-836`](../sprint_14_plugin_crm/07_items/BUG-836_ac21_account_merge_wording_reconciliation.md) | Low | AC-21 / `DES-API-S14-001` wording account merge: code `CrmAccountService` chỉ vào SoD/workflow khi có công nợ mở; AC-21 chưa có điều kiện này — `REV-S14-005` `IR-05`; đồng bộ văn bản AC/DES-API/TRACE. | `sdlc-ba` + `sdlc-architect` | Sprint 15 backlog; chốt AC-21/DES-API/TRACE (không sửa code nếu chỉ đồng bộ văn bản); không chặn closure Sprint 14 (PM decision 2026-12-28, Low). | **Open — Deferred** |
+| Sprint 14 (`docs/sprints/sprint_14_plugin_crm/07_items/`) | [`BUG-837`](../sprint_14_plugin_crm/07_items/BUG-837_host_dist_tailwind_deviation.md) | Low (deviation) | Host dist `index.html`/`styles.css` khác image/served (Tailwind `hostOnlySelectors=80`, `imageOnlySelectors=0`; served==image 100%) — `REV-S14-005` `IR-06`; cố định phạm vi quét Tailwind hoặc chốt deviation văn bản. | `sdlc-developer` + `sdlc-architect` | Sprint 15 backlog; cố định content scope Tailwind/build-web-sme hoặc chốt deviation + quy trình QA served==image; không chặn closure Sprint 14 (PM decision 2026-12-28, Low). | **Open — Deferred** |
+
+- **Nguồn bằng chứng:** `docs/sprints/sprint_14_plugin_crm/08_testing/01_TR-S14-001_crm_module_acceptance.md` (bản hiện hành); `REV-S14-003`; `REV-S14-005` 1.0 (`IR-04`–`IR-06`); `BUG-815`/`BUG-832`/`BUG-835`/`BUG-836`/`BUG-837` giữ nguyên trong Sprint 14 `07_items/` và liên kết chéo tại đây; khi Sprint 15 mở item/design cần lập file item riêng/đối chiếu ID reservation toàn repo (không tái sử dụng ID).
+- **Không thay đổi:** `CONF-S15-001` 1.0 (`AC-01..AC-23`), phạm vi Sprint 15 và các bước `05`–`09` giữ nguyên.
+- **Ghi chú áp dụng rule mới:** `core_sdlc.md` §3.1 (GitHub Issues sync qua `gh`) được bổ sung trên `origin/develop` ngày 2026-12-28. `BUG-815`/`BUG-832` được tạo trước rule nên chưa có GitHub Issue; các item mở sau rule (`BUG-835` #200, `BUG-836` #201, `BUG-837` #202) đã có GitHub Issue tương ứng và giữ mở theo trạng thái `Open — Deferred`.

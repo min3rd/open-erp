@@ -42,6 +42,7 @@ import {
   TenantUserOption,
   WorkflowDefinition,
   WorkflowEvent,
+  WorkflowInboxScope,
   WorkflowInstance,
   WorkflowService,
   WorkflowTask,
@@ -227,7 +228,7 @@ export class WorkflowScreenComponent implements OnInit {
   // Inbox
   readonly tasks = signal<WorkflowTask[]>([]);
   readonly inboxLoading = signal(false);
-  readonly inboxScope = signal<'MINE' | 'ALL'>('MINE');
+  readonly inboxScope = signal<WorkflowInboxScope>('MINE');
   readonly selectedTask = signal<WorkflowTask | null>(null);
   readonly taskDrawerOpen = signal(false);
   readonly taskRun = signal<InstanceProgress | null>(null);
@@ -386,13 +387,15 @@ export class WorkflowScreenComponent implements OnInit {
   }
 
   can(permission: string): boolean {
-    if (!this.permissions.length) {
-      return true;
+    const permissions = this.permissions;
+    if (!permissions.length) {
+      // Fail-closed when the module context has not provided a permission list.
+      return false;
     }
     return (
-      this.permissions.includes('*') ||
-      this.permissions.includes('workflow:*') ||
-      this.permissions.includes(permission)
+      permissions.includes('*') ||
+      permissions.includes('workflow:*') ||
+      permissions.includes(permission)
     );
   }
 
@@ -400,8 +403,17 @@ export class WorkflowScreenComponent implements OnInit {
     return this.can('workflow:task:action');
   }
 
-  canReadInstances(): boolean {
+  /**
+   * Human-readable inbox-wide access predicate (DES-API-S08-001 0.3 §4.1.3):
+   * fail-closed, requires {@code workflow:instance:read} or the
+   * {@code workflow:*} / {@code *} wildcards.
+   */
+  canViewAllInbox(): boolean {
     return this.can('workflow:instance:read');
+  }
+
+  canReadInstances(): boolean {
+    return this.canViewAllInbox();
   }
 
   private canAccessTab(key: WorkflowTab): boolean {
@@ -993,21 +1005,36 @@ export class WorkflowScreenComponent implements OnInit {
     if (!this.canActTasks()) {
       return;
     }
+    let scope = this.inboxScope();
+    if (scope === 'ALL' && !this.canViewAllInbox()) {
+      scope = 'MINE';
+      this.inboxScope.set('MINE');
+    }
     this.inboxLoading.set(true);
-    this.api.inbox(this.inboxScope()).subscribe({
+    this.api.inbox(scope).subscribe({
       next: (result) => {
         this.inboxLoading.set(false);
         this.tasks.set(result.data?.items ?? []);
       },
       error: (err) => {
         this.inboxLoading.set(false);
-        this.error.set(err?.error?.code ?? 'PLUGIN_WORKFLOW_ERROR_INBOX');
+        const code = err?.code ?? err?.error?.code ?? 'PLUGIN_WORKFLOW_ERROR_INBOX';
+        if (scope === 'ALL' && code === 'WORKFLOW_SCOPE_FORBIDDEN') {
+          this.inboxScope.set('MINE');
+          this.error.set(code);
+          this.loadInbox();
+          return;
+        }
+        this.error.set(code);
       },
     });
   }
 
-  setScope(scope: 'MINE' | 'ALL'): void {
+  setScope(scope: WorkflowInboxScope): void {
     if (!this.canActTasks() || this.inboxScope() === scope) {
+      return;
+    }
+    if (scope === 'ALL' && !this.canViewAllInbox()) {
       return;
     }
     this.inboxScope.set(scope);
@@ -1063,10 +1090,10 @@ export class WorkflowScreenComponent implements OnInit {
         this.error.set(err?.error?.code ?? 'PLUGIN_WORKFLOW_ERROR_REPORTS');
       },
     });
-    if (this.canActTasks()) {
+    if (this.canActTasks() && this.canViewAllInbox()) {
       this.api.inbox('ALL').subscribe({
         next: (result) => this.tasksAll.set(result.data?.items ?? []),
-        error: (err) => this.error.set(err?.error?.code ?? 'PLUGIN_WORKFLOW_ERROR_REPORTS'),
+        error: (err) => this.error.set(err?.code ?? err?.error?.code ?? 'PLUGIN_WORKFLOW_ERROR_REPORTS'),
       });
     }
   }
@@ -1120,9 +1147,7 @@ export class WorkflowScreenComponent implements OnInit {
 
   act(action: 'APPROVE' | 'REJECT' | 'RETURN' | 'REASSIGN' | 'CLAIM'): void {
     const task = this.selectedTask();
-    const userId = this.actorId();
-    if (!task || !userId) {
-      this.error.set('PLUGIN_WORKFLOW_ERROR_NO_USER');
+    if (!task) {
       return;
     }
     if (action === 'REJECT' && !this.comment().trim()) {
@@ -1142,7 +1167,6 @@ export class WorkflowScreenComponent implements OnInit {
     this.api
       .act(
         task.id,
-        userId,
         action,
         this.comment().trim(),
         action === 'RETURN' ? this.returnTarget() : undefined,

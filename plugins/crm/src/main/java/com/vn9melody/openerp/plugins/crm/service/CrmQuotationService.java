@@ -750,6 +750,7 @@ public class CrmQuotationService {
                 throw CrmSupport.conflict(CrmErrorCode.CRM_WORKFLOW_LINK_NOT_FOUND,
                     Map.of(CrmResponseKey.Json.QUOTATION_ID, quotation.id.toString()));
             }
+            workflows.requireOpenLinkTask(link, req.taskId());
             // SoD: the approver must differ from owner/maker/requester
             sod.requireActorNotOwner(actorId, quotation.ownerEmployeeId, quotation.createdBy,
                 "QUOTATION_APPROVE");

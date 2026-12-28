@@ -1,0 +1,37 @@
+# [BUG-837] Host dist `index.html`/`styles.css` khác image/served dist do phạm vi Tailwind (`IR-06`, Low deviation)
+
+| Trường | Giá trị |
+| :--- | :--- |
+| ID / loại / sprint | `BUG-837` / Bug deviation build/pipeline — host dist vs image/served (`IR-06`) / Sprint 14 — `sprint_14_plugin_crm` (phát hiện `REV-S14-005` 1.0 ngày 2026-12-28; PM cấp ID 2026-12-28) |
+| GitHub Issue | #202 (https://github.com/min3rd/open-erp/issues/202) |
+| Severity / trạng thái | **Low (deviation đã ghi)** / **Open — Deferred theo PM decision 2026-12-28** (owner `sdlc-developer` + `sdlc-architect`; đích **Sprint 15 backlog**; không chặn QA Pass/closure Sprint 14 theo DoD vì Low có item/owner/đích; production served==image 100%) |
+| Reporter / owner-agent / reviewer | Independent reviewer `REV-S14-005` 1.0 (`IR-06`) / `sdlc-developer` + `sdlc-architect` (khi xử lý ở Sprint 15) / `sdlc-qa` kiểm chứng lại; PM decision 2026-12-28 |
+| Ngày / baseline / môi trường | Phát hiện 2026-12-28 / baseline `78c9d450` + nền `origin/develop` `71fb4c78`; `TR-S14-001` 1.6 §1/§6.3/§8 (evidence r5) |
+| Input / dependency / write scope | `REV-S14-005` 1.0 §3.4 `IR-06`; `TR-S14-001` 1.6 §1/§6.3/§8; build scripts `scripts/build-web-sme.mjs`/Tailwind web config; write scope khi xử lý (Sprint 15): build script/Tailwind config/docs deviation; không sửa migration cũ/AGENTS/rules/`.spec.ts` |
+
+## 1. Hiện tượng và hệ quả
+
+Trên baseline `78c9d450`, host dist local (`src/frontend/web/dist` build trên host) có `index.html`/`styles.css` khác với image/served dist: host token `87d8c2df8df42cf7`, served/image token `c7c511cb9cb9192e`; `hostOnlySelectors=80`, `imageOnlySelectors=0` (Tailwind base scan phạm vi khác giữa host và container image). Đã chứng minh **served == image 100%** (67/67) nên production không lệch; deviation được ghi giải trình trong `TR-S14-001` 1.6 §1/§6.3/§8, nhưng chưa cố định phạm vi quét Tailwind trong build script. Hệ quả: kiểm chứng served==local trên host có nhiễu token/selector phụ (không ảnh hưởng bundle served), cần quy trình rõ ràng.
+
+## 2. Tái hiện (theo `REV-S14-005` §3.4)
+
+1. Build web dist trên host và build image/served tương ứng cùng baseline.
+2. So sánh token `meta[name=openerp-build-token]` + `styles.css`: host `87d8c2df8df42cf7` vs served/image `c7c511cb9cb9192e`; khác 80 selector chỉ có ở host, 0 selector chỉ có ở image.
+3. Đối chiếu served==image: 67/67 file khớp.
+
+## 3. Actual và expected
+
+- **Actual:** host dist khác image/served (80 selector Tailwind-only host, 0 ngược lại); served==image 100%; deviation đã ghi trong TR nhưng build script chưa cố định phạm vi quét.
+- **Expected:** xác nhận/cố định content scope Tailwind để host dist trùng image/served (token/selector), hoặc chốt deviation văn bản trong Architect/Deployment Guide và quy trình QA kiểm served==image là tiêu chuẩn; QA kiểm chứng lại và cập nhật TR sprint đích.
+
+## 4. Sửa và re-test
+
+| Lần / baseline / môi trường | Actual / expected | Kết quả | Evidence / QA / ngày |
+| :--- | :--- | :--- | :--- |
+| Phát hiện — `REV-S14-005` 1.0 trên baseline `78c9d450`/`71fb4c78` | Host token `87d8c2df8df42cf7` khác served/image `c7c511cb9cb9192e`; `hostOnlySelectors=80`/`imageOnlySelectors=0`; served==image 100% (67/67); deviation đã ghi TR 1.6 §1/§6.3/§8 | **Open — Low deviation (đã ghi giải trình)** | `REV-S14-005` §3.4; `TR-S14-001` 1.6 §1/§6.3/§8 / independent reviewer / 2026-12-28 |
+| PM decision 2026-12-28 — cấp `BUG-837`, severity **Low (deviation)** | Production served==image 100%, không lỗi chức năng; PM giữ **Open — Deferred**, owner `sdlc-developer` + `sdlc-architect`, đích **Sprint 15 backlog**; không chặn QA Pass/closure Sprint 14 theo DoD | **Open — Deferred (PM decision 2026-12-28)** | `REV-S14-005` §3.4; PM decision / `sdlc-pm` / 2026-12-28 |
+
+## 5. Bàn giao / liên kết
+
+- **Đích Sprint 15 backlog:** cố định content scope Tailwind/build-web-sme để host dist == image dist (hoặc chốt deviation văn bản + quy trình QA served==image); QA kiểm chứng lại bằng token/selector/diff; cập nhật TR sprint đích; không chặn Sprint 14.
+- **Liên kết:** [`REV-S14-005`](../09_review/05_REV-S14-005_independent_review_rereview.md) §3.4; [`TR-S14-001`](../08_testing/01_TR-S14-001_crm_module_acceptance.md) 1.6 §1/§6.3/§8.

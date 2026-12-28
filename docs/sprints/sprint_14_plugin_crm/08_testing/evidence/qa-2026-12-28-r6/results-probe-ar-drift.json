@@ -1,0 +1,86 @@
+{
+  "at": "2026-12-28T04:26:54.795Z",
+  "checks": [
+    {
+      "id": "drift.live.ar.login",
+      "pass": true,
+      "expected": "200",
+      "actual": "200 perms=30 crm=26 workflow=[\"workflow:definition:manage\",\"workflow:instance:read\",\"workflow:report:read\",\"workflow:task:action\"]"
+    },
+    {
+      "id": "drift.live.ar.workflow-perms-equal-seed",
+      "pass": false,
+      "expected": "[\"workflow:task:action\"]",
+      "actual": "workflow=[\"workflow:definition:manage\",\"workflow:instance:read\",\"workflow:report:read\",\"workflow:task:action\"]"
+    },
+    {
+      "id": "drift.live.ar.inbox-scope-all-blocked",
+      "pass": false,
+      "expected": "403 WORKFLOW_SCOPE_FORBIDDEN for role with only workflow:task:action",
+      "actual": "status=200 code=WORKFLOW_INBOX_SUCCESS items=31 sqlPending=31"
+    },
+    {
+      "id": "drift.live.ar.instances-admin-endpoint",
+      "pass": false,
+      "expected": "403 IAM_PERMISSION_DENIED_FUNCTIONAL expected for AR",
+      "actual": "status=200 code=WORKFLOW_INSTANCE_LIST_SUCCESS items=100"
+    },
+    {
+      "id": "drift.live.ar.definitions-admin-endpoint",
+      "pass": false,
+      "expected": "403 IAM_PERMISSION_DENIED_FUNCTIONAL expected for AR",
+      "actual": "status=200 code=WORKFLOW_DEFINITION_LIST_SUCCESS items=9"
+    },
+    {
+      "id": "drift.fresh-db.ar.workflow-perms-seed",
+      "pass": true,
+      "expected": "total=27 workflow=[\"workflow:task:action\"]",
+      "actual": "total=27 workflow=[\"workflow:task:action\"]"
+    }
+  ],
+  "live": {
+    "login": 200,
+    "totalPerms": 30,
+    "crmPerms": 26,
+    "workflowPerms": [
+      "workflow:definition:manage",
+      "workflow:instance:read",
+      "workflow:report:read",
+      "workflow:task:action"
+    ],
+    "inboxAll": {
+      "status": 200,
+      "code": "WORKFLOW_INBOX_SUCCESS",
+      "items": 31,
+      "sqlPending": 31
+    },
+    "instances": {
+      "status": 200,
+      "code": "WORKFLOW_INSTANCE_LIST_SUCCESS",
+      "items": 100
+    },
+    "definitions": {
+      "status": 200,
+      "code": "WORKFLOW_DEFINITION_LIST_SUCCESS",
+      "items": 9
+    },
+    "rolePermissionsSql": [
+      "workflow:definition:manage|2026-12-28T03:50:59Z",
+      "workflow:instance:read|2026-12-28T03:50:59Z",
+      "workflow:report:read|2026-12-28T03:50:59Z",
+      "workflow:task:action|2026-12-28T03:50:59Z"
+    ]
+  },
+  "freshTestDb": {
+    "db": "openerp_test_s14_qa6_crm",
+    "totalPerms": 27,
+    "workflowPerms": [
+      "workflow:task:action"
+    ]
+  },
+  "summary": {
+    "total": 6,
+    "pass": 2,
+    "fail": 4
+  }
+}

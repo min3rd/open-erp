@@ -194,5 +194,20 @@
   "COMMON_SELECT": "Select",
   "PLUGIN_WORKFLOW_UNDO": "실행 취소",
   "PLUGIN_WORKFLOW_REDO": "다시 실행",
-  "AUTH_SESSION_EXPIRED": "세션이 만료되었습니다. 다시 로그인해 주세요."
+  "AUTH_SESSION_EXPIRED": "세션이 만료되었습니다. 다시 로그인해 주세요.",
+  "WORKFLOW_ACTOR_MISMATCH": "You cannot act on behalf of another user.",
+  "WORKFLOW_SCOPE_FORBIDDEN": "You do not have permission to view all tasks.",
+  "WORKFLOW_SCOPE_INVALID": "Invalid inbox scope.",
+  "WORKFLOW_TASK_NOT_ASSIGNEE": "You are not an assignee or candidate for this task.",
+  "WORKFLOW_SELF_APPROVAL_FORBIDDEN": "The initiator cannot act on their own request.",
+  "WORKFLOW_TASK_NOT_CURRENT": "This task is not actionable in its current status.",
+  "WORKFLOW_REJECT_REASON_REQUIRED": "A rejection reason is required.",
+  "WORKFLOW_RETURN_STEP_INVALID": "Invalid return step.",
+  "TASK_ACTION_INVALID": "Invalid task action.",
+  "REASSIGN_TARGET_REQUIRED": "A target user is required.",
+  "TASK_NOT_FOUND": "Task was not found.",
+  "WORKFLOW_DEFINITION_INVALID": "Invalid workflow definition.",
+  "WORKFLOW_DEFINITION_INVALID_CYCLE": "Workflow definition contains a cycle.",
+  "WORKFLOW_NOT_PUBLISHED": "No published version for this workflow.",
+  "WORKFLOW_DEFINITION_NOT_FOUND": "Workflow definition was not found."
 }

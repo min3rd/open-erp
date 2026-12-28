@@ -426,6 +426,7 @@ public class CrmContractService {
                 throw CrmSupport.conflict(CrmErrorCode.CRM_WORKFLOW_LINK_NOT_FOUND,
                     Map.of(CrmResponseKey.Json.CONTRACT_ID, contract.id.toString()));
             }
+            workflows.requireOpenLinkTask(link, req.taskId());
             sod.requireActorNotOwner(actorId, contract.ownerEmployeeId, contract.createdBy,
                 "CONTRACT_APPROVE");
             sod.requireActorNotMaker(actorId, link.requestedBy, "CONTRACT_APPROVE");

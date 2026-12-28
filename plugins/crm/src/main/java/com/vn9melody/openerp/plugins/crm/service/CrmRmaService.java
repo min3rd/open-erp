@@ -444,6 +444,7 @@ public class CrmRmaService {
                 throw CrmSupport.conflict(CrmErrorCode.CRM_WORKFLOW_LINK_NOT_FOUND,
                     Map.of(CrmResponseKey.Json.RMA_ID, rma.id.toString()));
             }
+            workflows.requireOpenLinkTask(link, req.taskId());
             sod.requireActorNotMaker(actorId, rma.requestedBy, "RMA_APPROVE");
             sod.requireActorNotMaker(actorId, rma.createdBy, "RMA_APPROVE");
             sod.requireActorNotMaker(actorId, link.requestedBy, "RMA_APPROVE");

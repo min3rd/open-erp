@@ -38,6 +38,9 @@ export interface WorkflowTask {
   overdue_at?: string;
 }
 
+/** Inbox scope enum mirrored 1-1 with the Java WorkflowInboxScope (DES-API-S08-001 0.3 §4.1.2). */
+export type WorkflowInboxScope = 'MINE' | 'CANDIDATE' | 'ALL';
+
 export interface InstanceProgress {
   instance: WorkflowInstance;
   tasks: WorkflowTask[];
@@ -134,7 +137,7 @@ export class WorkflowService {
     return this.api.get<ListData<WorkflowInstance>>(this.url('/api/v1/workflow/instances'));
   }
 
-  inbox(scope: 'MINE' | 'ALL' = 'MINE'): Observable<ApiResponse<ListData<WorkflowTask>>> {
+  inbox(scope: WorkflowInboxScope = 'MINE'): Observable<ApiResponse<ListData<WorkflowTask>>> {
     return this.api.get<ListData<WorkflowTask>>(
       this.url(`/api/v1/workflow/tasks/inbox?scope=${scope}`),
     );
@@ -146,23 +149,28 @@ export class WorkflowService {
     );
   }
 
+  /**
+   * Applies a task action. The backend derives the actor from the authenticated
+   * token ({@code TenantContext.userId()}); the payload never sends
+   * {@code actor_user_id} (DES-API-S08-001 0.3 §4.1.3).
+   */
   act(
     taskId: string,
-    actorUserId: string,
     action: string,
     comment: string,
     targetStepNodeId?: string,
     targetUserId?: string,
   ): Observable<ApiResponse<WorkflowTask>> {
+    const payload: Record<string, unknown> = { action, comment };
+    if (targetStepNodeId) {
+      payload['target_step_node_id'] = targetStepNodeId;
+    }
+    if (targetUserId) {
+      payload['target_user_id'] = targetUserId;
+    }
     return this.api.post<WorkflowTask>(
       this.url(`/api/v1/workflow/tasks/${taskId}/actions`),
-      {
-        actor_user_id: actorUserId,
-        action,
-        comment,
-        target_step_node_id: targetStepNodeId ?? '',
-        target_user_id: targetUserId ?? '',
-      },
+      payload,
     );
   }
 

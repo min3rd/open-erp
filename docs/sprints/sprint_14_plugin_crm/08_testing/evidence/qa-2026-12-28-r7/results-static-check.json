@@ -1,0 +1,758 @@
+{
+  "at": "2026-12-28T05:48:29.194Z",
+  "checks": [
+    {
+      "id": "artifact.image-dist.extracted",
+      "pass": true,
+      "detail": {
+        "dir": "D:\\Projects\\open-erp\\.tmp\\qa-s14-r7\\image-dist"
+      }
+    },
+    {
+      "id": "served.index == build-artifact.index",
+      "pass": true,
+      "detail": {
+        "served": "394ed13d97d929b11b5bc646ec35cf36",
+        "artifact": "394ed13d97d929b11b5bc646ec35cf36"
+      }
+    },
+    {
+      "id": "served.module.catalog.main.js",
+      "pass": true,
+      "detail": {
+        "served": "5e2c0c058d19ac2e6e434eb4ec15441e",
+        "artifact": "5e2c0c058d19ac2e6e434eb4ec15441e",
+        "host": "5e2c0c058d19ac2e6e434eb4ec15441e",
+        "hostMatch": true
+      }
+    },
+    {
+      "id": "served.module.catalog.styles.css",
+      "pass": true,
+      "detail": {
+        "served": "7b2c9a7e2d8bf270ad92781677fab7ed",
+        "artifact": "7b2c9a7e2d8bf270ad92781677fab7ed"
+      }
+    },
+    {
+      "id": "served.module.org-structure.main.js",
+      "pass": true,
+      "detail": {
+        "served": "3f30096f41c30d695ef1d0683cee5ee7",
+        "artifact": "3f30096f41c30d695ef1d0683cee5ee7",
+        "host": "3f30096f41c30d695ef1d0683cee5ee7",
+        "hostMatch": true
+      }
+    },
+    {
+      "id": "served.module.org-structure.styles.css",
+      "pass": true,
+      "detail": {
+        "served": "67130718eea78e794cabace2c8b988bb",
+        "artifact": "67130718eea78e794cabace2c8b988bb"
+      }
+    },
+    {
+      "id": "served.module.employee.main.js",
+      "pass": true,
+      "detail": {
+        "served": "ac5d3360b9a1e32a86221c5e239b9504",
+        "artifact": "ac5d3360b9a1e32a86221c5e239b9504",
+        "host": "ac5d3360b9a1e32a86221c5e239b9504",
+        "hostMatch": true
+      }
+    },
+    {
+      "id": "served.module.employee.styles.css",
+      "pass": true,
+      "detail": {
+        "served": "67130718eea78e794cabace2c8b988bb",
+        "artifact": "67130718eea78e794cabace2c8b988bb"
+      }
+    },
+    {
+      "id": "served.module.form.main.js",
+      "pass": true,
+      "detail": {
+        "served": "69494fcd21fb8fae3fae54d2ea63232b",
+        "artifact": "69494fcd21fb8fae3fae54d2ea63232b",
+        "host": "69494fcd21fb8fae3fae54d2ea63232b",
+        "hostMatch": true
+      }
+    },
+    {
+      "id": "served.module.form.styles.css",
+      "pass": true,
+      "detail": {
+        "served": "a8ae63cd586d9cdbd1f52472a095ad41",
+        "artifact": "a8ae63cd586d9cdbd1f52472a095ad41"
+      }
+    },
+    {
+      "id": "served.module.workflow.main.js",
+      "pass": true,
+      "detail": {
+        "served": "09ab4196dc3e623157bd90b33028fb5c",
+        "artifact": "09ab4196dc3e623157bd90b33028fb5c",
+        "host": "6ae46a3e716306906a219acdb2403131",
+        "hostMatch": false
+      }
+    },
+    {
+      "id": "served.module.workflow.styles.css",
+      "pass": true,
+      "detail": {
+        "served": "d4aa74c6ddf93047d1807a110822fcc9",
+        "artifact": "d4aa74c6ddf93047d1807a110822fcc9"
+      }
+    },
+    {
+      "id": "served.module.attendance.main.js",
+      "pass": true,
+      "detail": {
+        "served": "b42b853ea8007a1444c32d1fd3f8f3e5",
+        "artifact": "b42b853ea8007a1444c32d1fd3f8f3e5",
+        "host": "b42b853ea8007a1444c32d1fd3f8f3e5",
+        "hostMatch": true
+      }
+    },
+    {
+      "id": "served.module.attendance.styles.css",
+      "pass": true,
+      "detail": {
+        "served": "9b7fafa8aec678c1eb85f919d3bc8163",
+        "artifact": "9b7fafa8aec678c1eb85f919d3bc8163"
+      }
+    },
+    {
+      "id": "served.module.document-template.main.js",
+      "pass": true,
+      "detail": {
+        "served": "0b00f7f0803385ca2466c818f0e48202",
+        "artifact": "0b00f7f0803385ca2466c818f0e48202",
+        "host": "0b00f7f0803385ca2466c818f0e48202",
+        "hostMatch": true
+      }
+    },
+    {
+      "id": "served.module.document-template.styles.css",
+      "pass": true,
+      "detail": {
+        "served": "b7dc19b0ffe2a8bbef198440561be9d9",
+        "artifact": "b7dc19b0ffe2a8bbef198440561be9d9"
+      }
+    },
+    {
+      "id": "served.module.in-app-notification.main.js",
+      "pass": true,
+      "detail": {
+        "served": "daa2bacfed25a367dcb3a7ea7c0ff381",
+        "artifact": "daa2bacfed25a367dcb3a7ea7c0ff381",
+        "host": "daa2bacfed25a367dcb3a7ea7c0ff381",
+        "hostMatch": true
+      }
+    },
+    {
+      "id": "served.module.in-app-notification.styles.css",
+      "pass": true,
+      "detail": {
+        "served": "67130718eea78e794cabace2c8b988bb",
+        "artifact": "67130718eea78e794cabace2c8b988bb"
+      }
+    },
+    {
+      "id": "served.module.office-webapp.main.js",
+      "pass": true,
+      "detail": {
+        "served": "3d3fa1e44e7e8de081007dcf3c788724",
+        "artifact": "3d3fa1e44e7e8de081007dcf3c788724",
+        "host": "3d3fa1e44e7e8de081007dcf3c788724",
+        "hostMatch": true
+      }
+    },
+    {
+      "id": "served.module.office-webapp.styles.css",
+      "pass": true,
+      "detail": {
+        "served": "059ec546ef693c2db1fb8d92996bb449",
+        "artifact": "059ec546ef693c2db1fb8d92996bb449"
+      }
+    },
+    {
+      "id": "served.module.inventory.main.js",
+      "pass": true,
+      "detail": {
+        "served": "df2c65bd4c3477a1c2c7aaa82115e5b7",
+        "artifact": "df2c65bd4c3477a1c2c7aaa82115e5b7",
+        "host": "df2c65bd4c3477a1c2c7aaa82115e5b7",
+        "hostMatch": true
+      }
+    },
+    {
+      "id": "served.module.inventory.styles.css",
+      "pass": true,
+      "detail": {
+        "served": "187b5be8e04fe70030344586ba58e715",
+        "artifact": "187b5be8e04fe70030344586ba58e715"
+      }
+    },
+    {
+      "id": "served.module.crm.main.js",
+      "pass": true,
+      "detail": {
+        "served": "759465b1e8358d94e46bee895f8376a0",
+        "artifact": "759465b1e8358d94e46bee895f8376a0",
+        "host": "759465b1e8358d94e46bee895f8376a0",
+        "hostMatch": true
+      }
+    },
+    {
+      "id": "served.module.crm.styles.css",
+      "pass": true,
+      "detail": {
+        "served": "9f1e7df1d11a3b664b0d6ecb69e0444c",
+        "artifact": "9f1e7df1d11a3b664b0d6ecb69e0444c"
+      }
+    },
+    {
+      "id": "served.modules/crm/i18n/vi.json",
+      "pass": true,
+      "detail": {
+        "served": "423ae264df295b72abf901dbcc303919",
+        "artifact": "423ae264df295b72abf901dbcc303919",
+        "host": "423ae264df295b72abf901dbcc303919"
+      }
+    },
+    {
+      "id": "served.modules/crm/i18n/en.json",
+      "pass": true,
+      "detail": {
+        "served": "d82bd98264e68388a8b66400a81e9628",
+        "artifact": "d82bd98264e68388a8b66400a81e9628",
+        "host": "d82bd98264e68388a8b66400a81e9628"
+      }
+    },
+    {
+      "id": "served.modules/workflow/i18n/vi.json",
+      "pass": true,
+      "detail": {
+        "served": "7c346305cd4960b21b58674093ad3b78",
+        "artifact": "7c346305cd4960b21b58674093ad3b78",
+        "host": "7c346305cd4960b21b58674093ad3b78"
+      }
+    },
+    {
+      "id": "served.modules/workflow/i18n/en.json",
+      "pass": true,
+      "detail": {
+        "served": "30e68f08648ea0b9110821052cb98522",
+        "artifact": "30e68f08648ea0b9110821052cb98522",
+        "host": "30e68f08648ea0b9110821052cb98522"
+      }
+    },
+    {
+      "id": "served.root.styles-7HG2JV2N.css",
+      "pass": true,
+      "detail": {
+        "served": "b1e4387c84195afd69af048da560aa9a",
+        "artifactExists": true
+      }
+    },
+    {
+      "id": "served.root.styles-7HG2JV2N.css",
+      "pass": true,
+      "detail": {
+        "served": "b1e4387c84195afd69af048da560aa9a",
+        "artifactExists": true
+      }
+    },
+    {
+      "id": "served.root.main-VPIJLCFV.js",
+      "pass": true,
+      "detail": {
+        "served": "6c0c8faa5558eabcceb081fd0a87c3d2",
+        "artifactExists": true
+      }
+    },
+    {
+      "id": "host-vs-image.crm-styles",
+      "pass": true,
+      "detail": {
+        "hostBytes": 132997,
+        "imageBytes": 126867,
+        "hostOnlySelectors": 80,
+        "imageOnlySelectors": 0
+      }
+    },
+    {
+      "id": "token.served == sha256(served module styles)",
+      "pass": true,
+      "detail": {
+        "computedToken": "c7c511cb9cb9192e",
+        "servedToken": "c7c511cb9cb9192e"
+      }
+    },
+    {
+      "id": "hdr.root",
+      "pass": true,
+      "detail": {
+        "path": "/",
+        "status": 200,
+        "cacheControl": [
+          "no-cache"
+        ]
+      }
+    },
+    {
+      "id": "hdr.index",
+      "pass": true,
+      "detail": {
+        "path": "/index.html",
+        "status": 200,
+        "cacheControl": [
+          "no-cache"
+        ]
+      }
+    },
+    {
+      "id": "hdr.deep.crm.home",
+      "pass": true,
+      "detail": {
+        "path": "/apps/crm/home",
+        "status": 200,
+        "cacheControl": [
+          "no-cache"
+        ]
+      }
+    },
+    {
+      "id": "hdr.deep.crm.leads",
+      "pass": true,
+      "detail": {
+        "path": "/settings/apps/crm/leads?status=NEW",
+        "status": 200,
+        "cacheControl": [
+          "no-cache"
+        ]
+      }
+    },
+    {
+      "id": "hdr.deep.workflow",
+      "pass": true,
+      "detail": {
+        "path": "/apps/workflow",
+        "status": 200,
+        "cacheControl": [
+          "no-cache"
+        ]
+      }
+    },
+    {
+      "id": "hdr.deep.settings",
+      "pass": true,
+      "detail": {
+        "path": "/settings/apps/crm",
+        "status": 200,
+        "cacheControl": [
+          "no-cache"
+        ]
+      }
+    },
+    {
+      "id": "hdr.modules.crm.main",
+      "pass": true,
+      "detail": {
+        "path": "/modules/crm/main.js",
+        "status": 200,
+        "cacheControl": [
+          "no-cache"
+        ]
+      }
+    },
+    {
+      "id": "hdr.modules.crm.styles",
+      "pass": true,
+      "detail": {
+        "path": "/modules/crm/styles.css?v=c7c511cb9cb9192e",
+        "status": 200,
+        "cacheControl": [
+          "no-cache"
+        ]
+      }
+    },
+    {
+      "id": "hdr.modules.crm.styles.old-token",
+      "pass": true,
+      "detail": {
+        "path": "/modules/crm/styles.css?v=0000000000000000",
+        "status": 200,
+        "cacheControl": [
+          "no-cache"
+        ]
+      }
+    },
+    {
+      "id": "hdr.modules.workflow.main",
+      "pass": true,
+      "detail": {
+        "path": "/modules/workflow/main.js",
+        "status": 200,
+        "cacheControl": [
+          "no-cache"
+        ]
+      }
+    },
+    {
+      "id": "hdr.modules.workflow.styles",
+      "pass": true,
+      "detail": {
+        "path": "/modules/workflow/styles.css?v=c7c511cb9cb9192e",
+        "status": 200,
+        "cacheControl": [
+          "no-cache"
+        ]
+      }
+    },
+    {
+      "id": "hdr.modules.crm.i18n.vi",
+      "pass": true,
+      "detail": {
+        "path": "/modules/crm/i18n/vi.json",
+        "status": 200,
+        "cacheControl": [
+          "no-cache"
+        ]
+      }
+    },
+    {
+      "id": "hdr.modules.crm.i18n.en",
+      "pass": true,
+      "detail": {
+        "path": "/modules/crm/i18n/en.json",
+        "status": 200,
+        "cacheControl": [
+          "no-cache"
+        ]
+      }
+    },
+    {
+      "id": "hdr.modules.workflow.i18n.vi",
+      "pass": true,
+      "detail": {
+        "path": "/modules/workflow/i18n/vi.json",
+        "status": 200,
+        "cacheControl": [
+          "no-cache"
+        ]
+      }
+    },
+    {
+      "id": "hdr.modules.workflow.i18n.en",
+      "pass": true,
+      "detail": {
+        "path": "/modules/workflow/i18n/en.json",
+        "status": 200,
+        "cacheControl": [
+          "no-cache"
+        ]
+      }
+    },
+    {
+      "id": "hdr.root.i18n",
+      "pass": true,
+      "detail": {
+        "path": "/i18n/vi.json",
+        "status": 200,
+        "cacheControl": [
+          "no-cache"
+        ]
+      }
+    },
+    {
+      "id": "hdr.favicon",
+      "pass": true,
+      "detail": {
+        "path": "/favicon.ico",
+        "status": 200,
+        "cacheControl": [
+          "no-cache"
+        ]
+      }
+    },
+    {
+      "id": "hdr.root.hashed.asset",
+      "pass": true,
+      "detail": {
+        "asset": "main-VPIJLCFV.js",
+        "status": 200,
+        "cacheControl": [
+          "public, max-age=31536000, immutable"
+        ]
+      }
+    },
+    {
+      "id": "old-cache.index.stale-etag",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "md5": "394ed13d97d929b11b5bc646ec35cf36",
+        "cc": [
+          "no-cache"
+        ]
+      }
+    },
+    {
+      "id": "old-cache.module.styles.old-token",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "md5": "9f1e7df1d11a3b664b0d6ecb69e0444c",
+        "cc": [
+          "no-cache"
+        ]
+      }
+    },
+    {
+      "id": "revalidate.index.current-etag",
+      "pass": true,
+      "detail": {
+        "status": 304,
+        "cc": [
+          "no-cache"
+        ]
+      }
+    },
+    {
+      "id": "404.module.no-spa-fallback",
+      "pass": true,
+      "detail": {
+        "status": 404,
+        "contentType": "text/html",
+        "len": 153
+      }
+    },
+    {
+      "id": "spa.fallback.deep-link",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "md5": "394ed13d97d929b11b5bc646ec35cf36"
+      }
+    },
+    {
+      "id": "spa.fallback.workflow-deep",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "md5": "394ed13d97d929b11b5bc646ec35cf36"
+      }
+    },
+    {
+      "id": "css.crm.border-accent-40",
+      "pass": true,
+      "detail": {
+        "hasAccent40": true
+      }
+    },
+    {
+      "id": "css.crm.no-border-info",
+      "pass": true,
+      "detail": {
+        "hasBorderInfo": false
+      }
+    },
+    {
+      "id": "bundle.workflow.permission-gating",
+      "pass": true,
+      "detail": {
+        "taskAction": true,
+        "defManage": true,
+        "instRead": true
+      }
+    },
+    {
+      "id": "bundle.workflow.scope-gating-ids",
+      "pass": true,
+      "detail": {
+        "btn4": true,
+        "btn3": true,
+        "scopeForbidden": true,
+        "note": "server codes WORKFLOW_ACTOR_MISMATCH/WORKFLOW_SCOPE_INVALID are translated via i18n dictionaries (checked separately + browser mock); only WORKFLOW_SCOPE_FORBIDDEN is referenced as UI literal for the dead fallback branch (BUG-839)"
+      }
+    },
+    {
+      "id": "bundle.workflow.no-actor-user-id-payload",
+      "pass": true,
+      "detail": {
+        "containsLiteral": true,
+        "assignmentPattern": false
+      }
+    },
+    {
+      "id": "bundle.crm.no-actor-user-id",
+      "pass": true,
+      "detail": {
+        "containsLiteral": false
+      }
+    },
+    {
+      "id": "i18n.host.vi.workflow-error-keys",
+      "pass": true,
+      "detail": {
+        "missingHost": [],
+        "values": {
+          "WORKFLOW_ACTOR_MISMATCH": "Không thể thực hiện thao tác thay cho người dùng khác.",
+          "WORKFLOW_SCOPE_FORBIDDEN": "Bạn không có quyền xem toàn bộ công việc.",
+          "WORKFLOW_SCOPE_INVALID": "Phạm vi hiển thị không hợp lệ."
+        }
+      }
+    },
+    {
+      "id": "i18n.workflow.vi.error-keys",
+      "pass": true,
+      "detail": {
+        "missingWf": []
+      }
+    },
+    {
+      "id": "i18n.host.vi-en.parity",
+      "pass": true,
+      "detail": {
+        "viKeys": 5060,
+        "enKeys": 5060,
+        "onlyVi": [],
+        "onlyEn": []
+      }
+    },
+    {
+      "id": "i18n.host.en.workflow-error-keys",
+      "pass": true,
+      "detail": {
+        "missingHost": [],
+        "values": {
+          "WORKFLOW_ACTOR_MISMATCH": "You cannot act on behalf of another user.",
+          "WORKFLOW_SCOPE_FORBIDDEN": "You do not have permission to view all tasks.",
+          "WORKFLOW_SCOPE_INVALID": "Invalid inbox scope."
+        }
+      }
+    },
+    {
+      "id": "i18n.workflow.en.error-keys",
+      "pass": true,
+      "detail": {
+        "missingWf": []
+      }
+    },
+    {
+      "id": "i18n.workflow.vi-en.parity",
+      "pass": true,
+      "detail": {
+        "viKeys": 5060,
+        "enKeys": 5060,
+        "onlyVi": [],
+        "onlyEn": []
+      }
+    },
+    {
+      "id": "i18n.crm.vi-en.parity",
+      "pass": true,
+      "detail": {
+        "viKeys": 6657,
+        "enKeys": 6657,
+        "onlyVi": [],
+        "onlyEn": []
+      }
+    },
+    {
+      "id": "i18n.crm.aging-bucket-labels",
+      "pass": true,
+      "detail": {
+        "labels": {
+          "enum.crm.aging_bucket.current": "Trong hạn",
+          "enum.crm.aging_bucket.days_1_30": "Quá hạn 1 đến 30 ngày",
+          "enum.crm.aging_bucket.days_31_60": "Quá hạn 31 đến 60 ngày",
+          "enum.crm.aging_bucket.days_61_90": "Quá hạn 61 đến 90 ngày",
+          "enum.crm.aging_bucket.over_90": "Quá hạn trên 90 ngày"
+        }
+      }
+    }
+  ],
+  "tokens": {
+    "image": "c7c511cb9cb9192e",
+    "host": "87d8c2df8df42cf7",
+    "served": "c7c511cb9cb9192e"
+  },
+  "moduleDigests": {
+    "catalog": {
+      "mainJs": "5e2c0c058d19ac2e6e434eb4ec15441e",
+      "mainJsBytes": 484765,
+      "stylesCss": "7b2c9a7e2d8bf270ad92781677fab7ed",
+      "stylesCssBytes": 121758
+    },
+    "org-structure": {
+      "mainJs": "3f30096f41c30d695ef1d0683cee5ee7",
+      "mainJsBytes": 369146,
+      "stylesCss": "67130718eea78e794cabace2c8b988bb",
+      "stylesCssBytes": 121566
+    },
+    "employee": {
+      "mainJs": "ac5d3360b9a1e32a86221c5e239b9504",
+      "mainJsBytes": 416673,
+      "stylesCss": "67130718eea78e794cabace2c8b988bb",
+      "stylesCssBytes": 121566
+    },
+    "form": {
+      "mainJs": "69494fcd21fb8fae3fae54d2ea63232b",
+      "mainJsBytes": 556638,
+      "stylesCss": "a8ae63cd586d9cdbd1f52472a095ad41",
+      "stylesCssBytes": 121911
+    },
+    "workflow": {
+      "mainJs": "09ab4196dc3e623157bd90b33028fb5c",
+      "mainJsBytes": 386978,
+      "stylesCss": "d4aa74c6ddf93047d1807a110822fcc9",
+      "stylesCssBytes": 121959
+    },
+    "attendance": {
+      "mainJs": "b42b853ea8007a1444c32d1fd3f8f3e5",
+      "mainJsBytes": 668381,
+      "stylesCss": "9b7fafa8aec678c1eb85f919d3bc8163",
+      "stylesCssBytes": 123777
+    },
+    "document-template": {
+      "mainJs": "0b00f7f0803385ca2466c818f0e48202",
+      "mainJsBytes": 696712,
+      "stylesCss": "b7dc19b0ffe2a8bbef198440561be9d9",
+      "stylesCssBytes": 123467
+    },
+    "in-app-notification": {
+      "mainJs": "daa2bacfed25a367dcb3a7ea7c0ff381",
+      "mainJsBytes": 293363,
+      "stylesCss": "67130718eea78e794cabace2c8b988bb",
+      "stylesCssBytes": 121566
+    },
+    "office-webapp": {
+      "mainJs": "3d3fa1e44e7e8de081007dcf3c788724",
+      "mainJsBytes": 2912864,
+      "stylesCss": "059ec546ef693c2db1fb8d92996bb449",
+      "stylesCssBytes": 334639
+    },
+    "inventory": {
+      "mainJs": "df2c65bd4c3477a1c2c7aaa82115e5b7",
+      "mainJsBytes": 1236525,
+      "stylesCss": "187b5be8e04fe70030344586ba58e715",
+      "stylesCssBytes": 140336
+    },
+    "crm": {
+      "mainJs": "759465b1e8358d94e46bee895f8376a0",
+      "mainJsBytes": 263085,
+      "stylesCss": "9f1e7df1d11a3b664b0d6ecb69e0444c",
+      "stylesCssBytes": 126867
+    }
+  },
+  "summary": {
+    "total": 71,
+    "pass": 71,
+    "fail": 0
+  }
+}

@@ -133,6 +133,49 @@ public class CrmWorkflowSupport {
         workflow.get().act(taskId, actorId, action, comment, null, null);
     }
 
+    /**
+     * Binds the client-supplied {@code task_id} to the open workflow link of the
+     * entity being approved (BUG-841 / IR-09). The workflow engine only validates
+     * tenant task status and actor assignment, not which CRM entity/link the task
+     * belongs to, so every CRM approval-action endpoint must call this after
+     * resolving the entity's OPEN link and before {@link #act}. Fail-closed:
+     * missing workflow module, link or progress → 409
+     * {@code CRM_WORKFLOW_LINK_NOT_FOUND} (same as {@link #act} when the
+     * workflow module is unavailable); a task id that is not an open
+     * ({@code PENDING}/{@code IN_PROGRESS}) task of that link → 400
+     * {@code CRM_VALIDATION_FAILED} with {@code errors[0].field=task_id} and
+     * {@code errors[0].code=VALIDATION_INVALID}. Never mutates any state.
+     */
+    public void requireOpenLinkTask(CrmWorkflowLink link, UUID taskId) {
+        if (taskId == null) {
+            throw CrmSupport.validation("task_id", "VALIDATION_REQUIRED", Map.of());
+        }
+        if (link == null || link.workflowInstanceId == null) {
+            throw CrmSupport.conflict(CrmErrorCode.CRM_WORKFLOW_LINK_NOT_FOUND, Map.of());
+        }
+        WorkflowCommandPort.WorkflowProgressView view = progress(link.workflowInstanceId);
+        if (view == null || view.tasks() == null) {
+            throw CrmSupport.conflict(CrmErrorCode.CRM_WORKFLOW_LINK_NOT_FOUND, Map.of());
+        }
+        for (WorkflowCommandPort.WorkflowTaskView task : view.tasks()) {
+            if (task == null || task.taskId() == null) {
+                continue;
+            }
+            UUID candidate;
+            try {
+                candidate = UUID.fromString(task.taskId().trim());
+            } catch (IllegalArgumentException ignored) {
+                continue;
+            }
+            if (taskId.equals(candidate)
+                    && ("PENDING".equalsIgnoreCase(task.status())
+                        || "IN_PROGRESS".equalsIgnoreCase(task.status()))) {
+                return;
+            }
+        }
+        throw CrmSupport.validation("task_id", "VALIDATION_INVALID", Map.of());
+    }
+
     public CrmWorkflowLink findOpenLink(UUID tenantId, String entityType, UUID entityId) {
         return links.find(
                 "tenantId = ?1 and entityType = ?2 and entityId = ?3 and status = ?4 "
