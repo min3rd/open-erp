@@ -1,0 +1,185 @@
+{
+  "at": "2026-12-28T15:02:04.907Z",
+  "dir": "docs/sprints/sprint_14_plugin_crm/08_testing/evidence/qa-2026-12-28-r11",
+  "manifestExcludesItself": "results-evidence-md5.json",
+  "count": 34,
+  "pngCount": 26,
+  "nonPngCount": 8,
+  "uniqueMd5": 34,
+  "dupWithin": [],
+  "otherFileCount": 5783,
+  "otherPngCount": 5287,
+  "crossDirOverlap": [],
+  "files": [
+    {
+      "file": "r11-01-bug842-receivables-mobile.png",
+      "bytes": 122467,
+      "md5": "26d362274956664bc5faba6d59048300"
+    },
+    {
+      "file": "r11-02-bug835-leads-mobile.png",
+      "bytes": 127803,
+      "md5": "38610dfb766849718d628cf5d9799334"
+    },
+    {
+      "file": "r11-03-bug835-leads-desktop.png",
+      "bytes": 137961,
+      "md5": "95b87e416db20509b50ec60c691d4727"
+    },
+    {
+      "file": "r11-04-bug835-leads-840x700.png",
+      "bytes": 73413,
+      "md5": "21ece4c4cecb8f21cb82d493a293509f"
+    },
+    {
+      "file": "r11-05-reg-crm-receivables-desktop.png",
+      "bytes": 119353,
+      "md5": "91fd62c657118d36191b6728eb43955b"
+    },
+    {
+      "file": "r11-06-reg-crm-customers-mobile.png",
+      "bytes": 172395,
+      "md5": "ac15a8cb6044f8107609734b95f0c3bb"
+    },
+    {
+      "file": "r11-07-reg-crm-orders-desktop.png",
+      "bytes": 135426,
+      "md5": "3507703082dcbb0e41c874037c83a49b"
+    },
+    {
+      "file": "r11-08-reg-crm-opportunities-desktop.png",
+      "bytes": 76803,
+      "md5": "bccc4791fbe3665e86b702fd02dbfcae"
+    },
+    {
+      "file": "r11-09-reg-crm-quotations-desktop.png",
+      "bytes": 154685,
+      "md5": "310185ae1b93acb7f0b3a78a3d336089"
+    },
+    {
+      "file": "r11-10-reg-crm-contracts-mobile.png",
+      "bytes": 178339,
+      "md5": "e6e56e90303f14ca91d17aefa235e99d"
+    },
+    {
+      "file": "r11-11-reg-crm-returns-mobile.png",
+      "bytes": 156452,
+      "md5": "ddea65f433a1105bd2474f91c10bd521"
+    },
+    {
+      "file": "r11-12-reg-crm-tickets-desktop.png",
+      "bytes": 104314,
+      "md5": "2953eea5347ea4e36f10a74507626ec3"
+    },
+    {
+      "file": "r11-13-reg-crm-reports-mobile.png",
+      "bytes": 103164,
+      "md5": "ae9ea713f7f1eb0c08545b9be54e99bd"
+    },
+    {
+      "file": "r11-14-reg-crm-home-mobile.png",
+      "bytes": 103321,
+      "md5": "d483f518cbeb83a940a188dd1cee8c8e"
+    },
+    {
+      "file": "r11-15-reg-crm-settings-desktop.png",
+      "bytes": 79412,
+      "md5": "655389a16cd66395cbc26def704e177e"
+    },
+    {
+      "file": "r11-16-reg-inventory-stock-desktop.png",
+      "bytes": 130653,
+      "md5": "7abfdc9f216b9b6f5b7871b15bff66f5"
+    },
+    {
+      "file": "r11-17-reg-inventory-home-mobile.png",
+      "bytes": 124853,
+      "md5": "8ef6950a63cba972a4f05b1a4d3e411c"
+    },
+    {
+      "file": "r11-18-reg-core-modules-desktop.png",
+      "bytes": 48187,
+      "md5": "80f9b9af276d61de8905b8e0bc57330b"
+    },
+    {
+      "file": "r11-19-reg-core-modules-mobile.png",
+      "bytes": 60331,
+      "md5": "ce4821eddb8793d194e1ea19c22d5d0e"
+    },
+    {
+      "file": "r11-20-reg-core-roles-utilities-desktop.png",
+      "bytes": 95332,
+      "md5": "73427eff123f255a015a33d5e4364efb"
+    },
+    {
+      "file": "r11-21-reg-employee-desktop.png",
+      "bytes": 27629,
+      "md5": "45b3ad4a7126318a3cb6fa36cd753c4d"
+    },
+    {
+      "file": "r11-22-reg-employee-mobile.png",
+      "bytes": 57052,
+      "md5": "5aa6c6d6e7255e3bb25499cf4ae38821"
+    },
+    {
+      "file": "r11-23-low-840x560-receivables.png",
+      "bytes": 51326,
+      "md5": "ea2dcccc18d91b7933e6d6b7ae342b98"
+    },
+    {
+      "file": "r11-cache-01-fresh-receivables.png",
+      "bytes": 118385,
+      "md5": "25404ffffa0fd9238e33d3c5a38af23d"
+    },
+    {
+      "file": "r11-cache-02-warm-receivables.png",
+      "bytes": 119636,
+      "md5": "78f91df0392baa52e97429ad7cb9d181"
+    },
+    {
+      "file": "r11-cache-03-persistent-orders.png",
+      "bytes": 133365,
+      "md5": "d38c01324e4cddfdae110f4da1389640"
+    },
+    {
+      "file": "results-api.json",
+      "bytes": 34021,
+      "md5": "2064a68d0bf11a77f3a6eea9b45ca5f8"
+    },
+    {
+      "file": "results-backend-carryforward.json",
+      "bytes": 2767,
+      "md5": "432f685aff8afd3fba6c52c8b66a178d"
+    },
+    {
+      "file": "results-browser.json",
+      "bytes": 170464,
+      "md5": "b2a7714836292e82d5819a417048cf9c"
+    },
+    {
+      "file": "results-bug836-crosscheck.json",
+      "bytes": 8907,
+      "md5": "a112edf15973b9660bbde7b9fec846c1"
+    },
+    {
+      "file": "results-cache.json",
+      "bytes": 7131,
+      "md5": "9681d1eecba005f783d1cdc465ad72db"
+    },
+    {
+      "file": "results-deploy-check.txt",
+      "bytes": 2679,
+      "md5": "3538eb9a8d82e9096bc2d4343f15163f"
+    },
+    {
+      "file": "results-static-check.json",
+      "bytes": 18554,
+      "md5": "316e62ea90e4ba48de2f5091850e69d0"
+    },
+    {
+      "file": "results-ui-fixtures.json",
+      "bytes": 3564,
+      "md5": "b0751e2d42030d7a3c875b5ac99635f4"
+    }
+  ]
+}

@@ -4,7 +4,7 @@
 | :--- | :--- |
 | ID / loại / sprint | `TASK-829` / Task carry-over fix (Sprint 15 theo dõi hiện hành; **nguồn Sprint 14** `BUG-842`, hồi quy từ `BUG-835`) / Sprint 15 — `sprint_15_plugin_purchasing` |
 | GitHub Issue | #220 (https://github.com/min3rd/open-erp/issues/220) |
-| Severity / trạng thái | **High** / **Fixed — chờ QA retest vòng 11 (2026-12-28)**: Developer sửa shared PageHeader (title `min-w-24`, actions `max-w-full`) + rebuild web/host (token `d4c0b063f94a0b0e`); QA retest vòng 10 phát hiện, chưa Verified |
+| Severity / trạng thái | **High** / **Done — QA verified vòng 11 (2026-12-28, baseline `0f9a9ed0`, `TR-S14-001` 1.12; chờ PM xác minh/đồng bộ GitHub `#220`)**; lịch sử: Fixed — chờ QA retest vòng 11 (2026-12-28, Developer handoff) |
 | Owner/agent / reviewer | `sdlc-developer` (shared UI) / `sdlc-qa` (browser Desktop + mobile, regression shared) |
 | Cập nhật / baseline | 2026-12-28 / nhánh `fix/sprint-14-carryover-bugs`; fix baseline `c6d55568280b05d2a075560797084096938c99d3`; nguồn `BUG-842` (#219) |
 | depends_on / blocks / parent | depends_on `BUG-835` (`TASK-826`); blocks đóng `BUG-842` (#219), `BUG-835` (#200), `TASK-826` (#216) / parent: carry-over Sprint 15 §6 `READ-S15-001` |
@@ -35,4 +35,8 @@
 
 - **Dispatch 2026-12-28:** `sdlc-developer`; baseline `c6d55568280b05d2a075560797084096938c99d3`; evidence r10 QA.
 - **Developer handoff 2026-12-28 (baseline `3259917d` + 2 dòng shared PageHeader; host token `d4c0b063f94a0b0e`; web image `08bcf9bb2763`):** CRM Receivables mobile `390×844` h1 **144×20/1 dòng** "Công nợ phải thu", header **81px**, footer **725–835 visible**, overflow 0, 1 visible h1, stable `titleId`, touch 0 bad, 0 console.error; Leads mobile `85×60/3 dòng` giữ nguyên; 66/66 verify pass; served==host==container 74/74; không chạm backend/migration; không tạo evidence (QA r11 tạo mới).
-- **Trạng thái:** Fixed — chờ QA retest vòng 11 (chưa commit/push tại thời điểm handoff developer).
+- **Trạng thái:** **Done — QA verified vòng 11 (2026-12-28, baseline `0f9a9ed0`, `TR-S14-001` 1.12; chờ PM xác minh/đồng bộ GitHub `#220`)**; lịch sử: Fixed — chờ QA retest vòng 11 (2026-12-28, Developer handoff)
+
+## 5. QA retest vòng 11 (2026-12-28)
+
+- QA retest vòng 11 **Verified** (2026-12-28, `TR-S14-001` 1.12, baseline `0f9a9ed0`, branch `fix/sprint-14-carryover-bugs`; image backend `434312fe9ab4` / web `6f131b91b6d6`; token `d4c0b063f94a0b0e`): CRM Receivables mobile `390×844` **đạt** — `#crm-receivable-header-title` "Công nợ phải thu" **144×20/1 dòng** (`lineCount=1`, `clientWidth=scrollWidth=144`, `fullyVisible`), header `#crm-receivable-header` **81px**, footer `#crm-receivable-list-footer` **725–835** visible, `overflow=0`, 1 visible h1, stable `titleId`, touch 81/0 bad, 0 console.error; desktop `1440×1000` h1 144×20/1 dòng, header 45px, footer visible; Leads mobile 85×60/3 dòng, desktop 186×20, rail 840×700 150×40; toàn bộ 18 màn × 4 viewport (14 CRM + inventory 2 + core modules/roles) + 840×560 + employee shadow DOM desktop/mobile: `browser-r11` **95/95** (0 app console.error/pageerror, overflow 0, touch 0 bad, 0 raw key/emoji); host rebuild `node scripts/build-web-sme.mjs` exit 0 (191.3s, 11 module bundles) token `d4c0b063f94a0b0e`; web image rebuild `6f131b91b6d6`; host==image==served **435/435**, index md5 `48f7d108ccc702268eda711a7a8605e9`; root `styles-75Q3FL5R.css` 74,638B selectors **834/834/834** 0 diff; `min-w-24`/`max-w-full` có ở root + 11 module; static **37/37**; cache **9/9**; evidence r11 **26 ảnh mới** + 8 JSON/TXT + manifest (md5 unique/cross-dir overlap 0), ảnh `r11-01` (Hình 287), `r11-02`–`r11-05`, `r11-23`; `TR-S14-001` 1.12 §4.23 R-27/§5; chưa commit/push/đóng GitHub issue (#219/#220/#200/#216 — PM xử lý sau xác minh).

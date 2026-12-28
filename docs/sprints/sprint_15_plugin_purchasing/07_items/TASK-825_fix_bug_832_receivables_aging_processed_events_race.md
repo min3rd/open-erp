@@ -4,7 +4,7 @@
 | :--- | :--- |
 | ID / loại / sprint | `TASK-825` / Task carry-over fix (Sprint 15 theo dõi hiện hành; **nguồn Sprint 14** `BUG-832`) / Sprint 15 — `sprint_15_plugin_purchasing` |
 | GitHub Issue | #215 (https://github.com/min3rd/open-erp/issues/215) |
-| Severity / trạng thái | **Medium** / **Done — QA retest vòng 10 Verified (2026-12-28, baseline `c6d55568`, `TR-S14-001` 1.11; chờ PM xác minh/đồng bộ GitHub)**; lịch sử: In Progress — dispatched `sdlc-architect` + `sdlc-developer` (2026-12-28) |
+| Severity / trạng thái | **Medium** / **Done — QA verified vòng 11 (2026-12-28, baseline `0f9a9ed0`, `TR-S14-001` 1.12; chờ PM xác minh/đồng bộ GitHub `#215`)**; lịch sử: Done — QA retest vòng 10 Verified, In Progress — dispatched `sdlc-architect` + `sdlc-developer` (2026-12-28) |
 | Owner/agent / reviewer | `sdlc-architect` (design idempotency) + `sdlc-developer` (code/test) / `sdlc-qa` (retest đồng thời + regression) |
 | Cập nhật / baseline | 2026-12-28 / nhánh `fix/sprint-14-carryover-bugs` từ `origin/develop` `a74c95c6`; nguồn `BUG-832` Sprint 14 |
 | depends_on / blocks / parent | depends_on `BUG-832`; blocks đóng `BUG-832` (#213) / parent: carry-over Sprint 15 §6 `READ-S15-001` |
@@ -38,3 +38,7 @@
 ## 5. QA retest vòng 10 (2026-12-28)
 
 - QA retest vòng 10 **Verified** (2026-12-28, `TR-S14-001` 1.11, baseline `c6d55568`): `CrmSlaService.evaluateReceivables` khóa `CrmAccount` pessimistic; `CrmReceivablesAgingConcurrencyIntegrationTest` 1/1 trong CRM full suite; API live **11/11** — 5 vòng song song + burst 12 request đều 200, processed 2 (1/account), outbox 2 (1/account), dup 0, sequential reload ổn định, 0 duplicate key/ERROR/500 log; browser fresh/warm C/D 200/200, rows 43, 0 app console, 0 duplicate log; cache 9/9 Pass. Evidence `results-api.json`, `results-cache.json`, `results-backend.json`; `TR-S14-001` 1.11 §4.22 R-23; chưa commit/push/đóng GitHub issue (PM xử lý).
+
+## 6. QA retest vòng 11 (2026-12-28)
+
+- QA retest vòng 11 **Verified** (2026-12-28, `TR-S14-001` 1.12, baseline `0f9a9ed0`): CRM source diff 0 từ r10 (`results-backend-carryforward.json`; CRM full 28 class / 102 test kế thừa gồm `CrmReceivablesAgingConcurrencyIntegrationTest` 1/1); API live r11 **11/11** — fixture mới A/B (`SO-00103`/`SO-00104`), **5 vòng song song** (burst vòng 5; 12 request) đều 200, ~305ms trung bình, `processed=2` (1/account), outbox=2 (1/account), dup=0, sequential reload 4×200 ổn định, backend log 57 dòng `duplicateKey=0 errors=0`; browser cache fresh/warm G/H (`SO-00111`/`SO-00112`): parallel aging 200/200 rows 51, h1=1, overflow 0, 0 app console, processed 2/outbox 2/dup 0, log 36 dòng dup 0; warm reload 200/200 footer visible; persistent orders DCL 110ms; cache **9/9**. Evidence `results-api.json`, `results-cache.json`, `results-backend-carryforward.json`; `TR-S14-001` 1.12 §4.23 R-30; chưa commit/push/đóng GitHub issue (PM xử lý).

@@ -1,0 +1,43 @@
+{
+  "at": "2026-12-28T14:39:29.142Z",
+  "baseline": "0f9a9ed0bb36699044e64106f86f0ea6a4b043b1",
+  "r10Baseline": "c6d55568280b05d2a075560797084096938c99d3",
+  "gitStatusLines": 0,
+  "changedFilesTotal": 42,
+  "productChangedFiles": [
+    "src/frontend/shared/components/page-header/page-header.component.html"
+  ],
+  "backendSourceChangedFiles": [],
+  "backendSourceIdentical": true,
+  "pageHeaderDiffText": "diff --git a/src/frontend/shared/components/page-header/page-header.component.html b/src/frontend/shared/components/page-header/page-header.component.html\nindex 5aff8075..deb250ac 100644\n--- a/src/frontend/shared/components/page-header/page-header.component.html\n+++ b/src/frontend/shared/components/page-header/page-header.component.html\n@@ -2,7 +2,7 @@\n   [attr.id]=\"hostId() || null\"\n   class=\"flex min-w-0 shrink-0 flex-wrap items-start justify-between gap-2 border-b border-default bg-surface px-2 py-1.5 sm:px-3\"\n >\n-  <div class=\"flex min-w-0 flex-1 flex-col gap-0.5\">\n+  <div class=\"flex min-w-24 flex-1 flex-col gap-0.5\">\n     <div class=\"flex min-w-0 items-center gap-1\">\n       <h1\n         [attr.id]=\"titleId()\"\n@@ -29,7 +29,7 @@\n       </p>\n     }\n   </div>\n-  <div class=\"flex shrink-0 flex-wrap items-center gap-1 [&_button]:min-h-10 sm:[&_button]:min-h-0 sm:[&_button]:h-8\">\n+  <div class=\"flex max-w-full shrink-0 flex-wrap items-center gap-1 [&_button]:min-h-10 sm:[&_button]:min-h-0 sm:[&_button]:h-8\">\n     <ng-content select=\"[page-header-actions]\"></ng-content>\n   </div>\n </header>",
+  "gitTreeObjectHash": {
+    "plugins/inventory/src/main/java": "916eecd4177aea69235cd2c775ed8777",
+    "plugins/crm/src/main/java": "c3911ed8d1c3950f7858c48514957173",
+    "plugins/crm/src/test/java": "6d7f37bc9582cd5795f361af0fb9c1b2",
+    "plugins/inventory/src/test/java": "c8049d7319f96324e0232498d7919a8f",
+    "src/backend": "c96bc6b6b9575f6cf262810bb8896342"
+  },
+  "inheritedFromR10": {
+    "reference": "evidence/qa-2026-12-28-r10/results-backend.json + TR-S14-001 1.11 §6.1",
+    "inventorySuite": {
+      "classes": 19,
+      "tests": 60,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "build": "SUCCESS"
+    },
+    "crmSuite": {
+      "classes": 28,
+      "tests": 102,
+      "fail": 0,
+      "error": 0,
+      "skipped": 0,
+      "build": "SUCCESS"
+    },
+    "totalTests": 162,
+    "database": "PostgreSQL 16 + Redis 7 QA10 (real, no H2/mock)",
+    "r10ParsedSummary": null
+  },
+  "conclusion": "Backend/migration/inventory/CRM source is byte-identical to r10 baseline c6d55568; only shared PageHeader HTML changed (frontend). r10 backend evidence (162 tests Pass, 0 Fail/Error/Skipped) remains valid for r11 baseline 0f9a9ed0; full backend suite not re-run in r11 by work order."
+}

@@ -4,7 +4,7 @@
 | :--- | :--- |
 | ID / loại / sprint | `TASK-827` / Task carry-over docs-only (Sprint 15 theo dõi hiện hành; **nguồn Sprint 14** `BUG-836`) / Sprint 15 — `sprint_15_plugin_purchasing` |
 | GitHub Issue | #217 (https://github.com/min3rd/open-erp/issues/217) |
-| Severity / trạng thái | **Low** / **Done — QA retest vòng 10 Verified (2026-12-28, baseline `c6d55568`, `TR-S14-001` 1.11, docs-only; chờ PM xác minh/đồng bộ GitHub)**; lịch sử: In Progress — dispatched `sdlc-ba` + `sdlc-architect` (2026-12-28) |
+| Severity / trạng thái | **Low** / **Done — QA verified vòng 11 (2026-12-28, baseline `0f9a9ed0`, `TR-S14-001` 1.12, docs-only; chờ PM xác minh/đồng bộ GitHub `#217`)**; lịch sử: Done — QA retest vòng 10 Verified, In Progress — dispatched `sdlc-ba` + `sdlc-architect` (2026-12-28) |
 | Owner/agent / reviewer | `sdlc-ba` (AC-21) + `sdlc-architect` (DES-API/TRACE) / `sdlc-qa` (đối chiếu văn bản/TR) |
 | Cập nhật / baseline | 2026-12-28 / nhánh `fix/sprint-14-carryover-bugs` từ `origin/develop` `a74c95c6`; nguồn `BUG-836` Sprint 14 (#201) |
 | depends_on / blocks / parent | depends_on `BUG-836`; blocks đóng `BUG-836` (#201) / parent: carry-over Sprint 15 §6 `READ-S15-001` |
@@ -38,3 +38,7 @@
 ## 5. QA retest vòng 10 (2026-12-28)
 
 - QA retest vòng 10 **Verified** (2026-12-28, `TR-S14-001` 1.11, baseline `c6d55568`): `CONF-S14-001` 3.1 `AC-21` ↔ `DES-API-S14-001` 1.4 §5.3/§5.19.3 ↔ `TRACE-S14-001` 1.3 §7.5 ↔ code `CrmAccountService.java:703-727` (`sourceOpen.signum() > 0 && approvedLink == null`) khớp; `git diff a74c95c6..c6d55568 -- CrmAccountService.java` = 0 byte; version history giữ nguyên; `results-bug836-crosscheck.json` 6/6 `allChecksPass=true`; `check-docs.mjs` 0 lỗi. Evidence `results-bug836-crosscheck.json`; `TR-S14-001` 1.11 §4.22 R-25; không đổi code/hành vi/scope; chưa commit/push/đóng GitHub issue (PM xử lý).
+
+## 6. QA retest vòng 11 (2026-12-28)
+
+- QA retest vòng 11 **Verified** (2026-12-28, `TR-S14-001` 1.12, baseline `0f9a9ed0`, docs-only): `CONF-S14-001` 3.1 `AC-21` ↔ `DES-API-S14-001` 1.4 §5.3/§5.19.3 ↔ `TRACE-S14-001` 1.3 §7.5 ↔ code `CrmAccountService.java:703-727` khớp; `git diff a74c95c6..0f9a9ed0 -- CrmAccountService.java` = **0 byte**; version history giữ nguyên (CONF 3.1, DES-API 1.4, TRACE 1.3, DES-ARCH 1.3, DES-DB 1.3, ADR-S14-002 1.4, DEP-CRM-001 1.7); `results-bug836-crosscheck.json` `allChecksPass=true` **6/6**. Evidence `results-bug836-crosscheck.json`; `TR-S14-001` 1.12 §4.23 R-31; chưa commit/push/đóng GitHub issue (PM xử lý).
