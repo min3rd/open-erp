@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | `TASK-805` / Task triển khai (Bước 07) / Sprint 14 — `sprint_14_plugin_crm` |
-| Severity / trạng thái | **High** / **QA verified — `TR-S14-001` 1.2 Pass + retest 1.3–1.6; closure Pending — BLOCKED (`REV-S14-005` FAIL: `IR-07` High mới/`IR-08` Medium mới)** (PM reconciled 2026-12-28; Owner acceptance đã ghi nhận 2026-12-28 (phiên chính, "ok đóng được sprint 14 rồi"); independent reviewer REV-S14-005 1.0 FAIL (2026-12-28: IR-07 High mới, IR-08 Medium mới); TR 1.6 + evidence r5 + guides sync đã commit/push; PR #192 open chưa merge) |
+| Severity / trạng thái | **High** / **QA verified — `TR-S14-001` 1.2 Pass + retest 1.3–1.6; closure Pending — BLOCKED (`REV-S14-005` FAIL: `IR-07` High mới/`IR-08` Medium mới)** (PM reconciled 2026-12-28; Owner acceptance đã ghi nhận 2026-12-28 (phiên chính, "ok đóng được sprint 14 rồi"); independent reviewer REV-S14-005 1.0 FAIL (2026-12-28: IR-07 High mới, IR-08 Medium mới); TR 1.6 + evidence r5 + guides sync đã commit/push; PR #192 đã merge tại `bf1133d2` (2026-12-28); follow-up PR #194 open chưa merge) |
 | Owner/agent / reviewer | `sdlc-developer` / `sdlc-qa` (kiểm sau handoff) / PM Gate DoD; independent reviewer REV-S14-005 FAIL (2026-12-28) |
 | Ngày / input version | 2026-12-22 / `READ-S14-001` 2.1; `CONF-S14-001` 3.0; `SOL-S14-001` 1.1; `ADR-S14-001` 1.1; `ADR-S14-002` 1.1; `DES-ARCH/DB/API/UI-S14-001` 1.1; `TRACE-S14-001` 1.1; `REV-S14-002` 1.0 (PM Gate DES PASS có điều kiện); baseline code `origin/develop` `2df114d8` (chưa gồm tài liệu Sprint 14; chốt commit sau khi PR #178/#179 merge) |
 | depends_on / blocks | depends_on: `TASK-804` · blocks: `TASK-808`, `TASK-809` · parent: [`FEAT-88`](./FEAT-88_crm_module_11_inprocess.md) |
