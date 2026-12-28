@@ -1,6 +1,10 @@
 # [ID] Tên tài liệu
 
 > Copy vào bước SDLC phù hợp, đặt tên theo [chuẩn tài liệu](../../../.agents/rules/documentation_standards.md). Thay mọi placeholder trước review.
+>
+> **Biểu mẫu chuyên biệt cho 2 Điểm Review trọng tâm của Chủ dự án:**
+> - Bước 02 (`ANL` — Điểm Review 1): dùng [BA_ANALYSIS_TEMPLATE.md](./BA_ANALYSIS_TEMPLATE.md) (luồng nghiệp vụ chi tiết theo từng thao tác `FLxx-Syy`).
+> - Bước 06 (`DES-UI` — Điểm Review 2): dùng [SA_UI_DESIGN_TEMPLATE.md](./SA_UI_DESIGN_TEMPLATE.md) (thiết kế từng màn hình và từng nút bấm ánh xạ 1-1 theo `FLxx-Syy`).
 
 | Trường | Giá trị |
 | :--- | :--- |

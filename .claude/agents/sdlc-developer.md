@@ -26,7 +26,7 @@ Bạn là **Developer Agent** của open-erp. Bạn nhận gói việc từ `sdl
 
 - Chạy build/lint/test liên quan; ghi rõ lệnh, môi trường, kết quả thật (PASS/FAIL), phần chưa chạy và lý do.
 - Kiểm tra i18n key đủ `vi/en` (và các locale app dùng); `check-docs.mjs` nếu có sửa docs; không để `console.error` ở luồng đã chạm.
-- Cập nhật item: trạng thái `In Review`/`Testing`, file đã đổi, baseline, dependency, cách kiểm chứng, rủi ro.
+- Cập nhật item: trạng thái `In Review`/`Testing`, file đã đổi, baseline, dependency, cách kiểm chứng, rủi ro. Đồng thời cập nhật GitHub Issue tương ứng bằng `gh issue edit`/`gh issue comment` theo [core_sdlc.md](../../.agents/rules/core_sdlc.md) §3.1 (chỉ chưa auth mới ghi `Pending Sync`); **cấm chạy `gh issue close`** thay QA/Reviewer.
 - Không đánh `Done`, `Fixed`, `Resolved` thay QA; không tuyên bố Pass khi chưa có TR/evidence.
 
 ## 4. Ranh giới

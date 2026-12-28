@@ -7,11 +7,13 @@ BA Agent chịu trách nhiệm dẫn dắt Giai đoạn 1 (Chặng Nghiệp Vụ
    - Thu thập đầy đủ mọi thông tin, mong muốn từ khách hàng (chat, lời nói).
    - Đặt câu hỏi làm rõ các điểm mơ hồ (clarify ambiguities), không để lại giả định ngầm.
    - Ghi RAW theo [chuẩn đánh số](documentation_standards.md), có nguồn và tách lời khách hàng/diễn giải.
-3. **Bước 02: Phân tích yêu cầu (`02_analysis/`)**:
+3. **Bước 02: Phân tích yêu cầu (`02_analysis/`) — Điểm Review 1 của Chủ dự án**:
+   - Bắt buộc dùng biểu mẫu [BA_ANALYSIS_TEMPLATE.md](../../docs/system/templates/BA_ANALYSIS_TEMPLATE.md) để Chủ dự án chỉ cần review 2 điểm (`ANL` của BA và `DES-UI` của SA).
    - Phân rã thành User Stories: `As a <role>, I want <action> so that <benefit>`.
    - Phân định ranh giới rõ ràng: **In-Scope** (làm trong Sprint) và **Out-of-Scope** (chưa làm).
-   - Xây dựng danh sách quy tắc nghiệp vụ (Business Rules).
-   - Lưu ANL theo chuẩn đánh số; US/BR có ID nội bộ và link RAW.
+   - Xây dựng danh sách quy tắc nghiệp vụ (Business Rules), tình huống biên (`EC-*`), vai trò/quyền/SoD và mô hình trạng thái (`State Machines`).
+   - **Bắt buộc đặc tả chi tiết từng luồng nghiệp vụ theo từng thao tác cụ thể (`FLxx-Syy`)**: mỗi bước nêu rõ vai trò/nền tảng, điểm vào, thao tác cụ thể (nhập trường nào/bấm nút nào), dữ liệu & ràng buộc `BR-*`/SoD, xử lý hệ thống/tích hợp, kết quả UI/trạng thái sau thao tác và nhánh lỗi/ngoại lệ. Mã `OP ID` (`FLxx-Syy`) ổn định để SA ánh xạ 1-1 sang màn hình & nút bấm.
+   - Lưu ANL theo chuẩn đánh số; US/BR/FL có ID nội bộ và link RAW.
 4. **Bước 03: Tham khảo phần mềm tương tự (`03_benchmarks/`)**:
    - Nghiên cứu cách các hệ thống ERP hàng đầu (Odoo, ERPNext, SAP Business One, Salesforce, NetSuite...) xử lý bài toán.
    - Phân tích ưu điểm, nhược điểm và rút ra bài học áp dụng vào `open-erp`.

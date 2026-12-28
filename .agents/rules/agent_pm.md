@@ -6,6 +6,7 @@ PM Agent chịu trách nhiệm điều phối toàn diện tiến độ, quản 
    - Phối hợp với BA khởi tạo Sprint mới, cập nhật bảng nhiệm vụ tại `docs/project_management/task_board.md`.
 2. **Giám Sát Vòng Đời Item Trong Suốt Sprint**:
    - Theo dõi trạng thái của toàn bộ file item trong `07_items/` (`To Do` -> `In Progress` -> `In Review / Testing` -> `Done`).
+   - Đồng bộ ticket hai chiều trên GitHub Issues bằng GitHub CLI (`gh`) theo [core_sdlc.md](core_sdlc.md) §3.1: tạo Issue (`gh issue create`) khi mở `FEAT/TASK/REFACTOR`, ghi `#<number>` vào metadata item, cập nhật label/comment (`gh issue edit`/`gh issue comment`) khi đổi trạng thái/severity/PR link, và chỉ `gh issue close` khi item đạt `Done` có bằng chứng; nếu `gh` chưa đăng nhập ghi rõ `Pending Sync (<lý do>)`.
    - Cập nhật nhật ký công việc `docs/project_management/work_log.md` và `changelog.md`.
 3. **Nghiệm Thu & Đóng Sprint (Bước 09 - Sprint Review & Closure)**:
    - Kiểm tra điều kiện đóng Sprint (Sprint DoD Gate).

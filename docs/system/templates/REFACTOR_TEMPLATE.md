@@ -6,6 +6,7 @@
 | Owner-agent / reviewer / cập nhật | <cụ thể> / Chưa phân công / YYYY-MM-DD |
 | Input / dependency / write scope | <design/version> / <ID> / <paths> |
 | Baseline / đọc tiếp | <commit/working tree> / <handoff hoặc QA report> |
+| GitHub Issue | `#<number> (<URL>)` — bắt buộc tạo/cập nhật qua `gh` CLI ([core_sdlc.md](../../../.agents/rules/core_sdlc.md) §3.1); nếu chưa auth ghi `Pending Sync (<lý do>)` |
 
 ## 1. Hiện trạng và mục tiêu
 

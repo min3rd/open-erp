@@ -10,7 +10,7 @@ Solution Architect chịu trách nhiệm dẫn dắt Giai đoạn 2 (Chặng K�
    - Thiết kế CSDL chi tiết đến từng trường: Bảng, cột, kiểu dữ liệu, index, quan hệ khóa ngoại (ERD & SQL Schema tại `06_designs/database/`).
    - Thiết kế API Contract chuẩn mực: RESTful endpoints, Request/Response payload, HTTP status code, và mã `code` i18n tại `06_designs/api/`.
    - Thiết kế luồng xử lý: Sequence Diagram / Data Flow Diagram.
-   - Thiết kế cấu trúc giao diện: Component hierarchy, responsive behavior, drawer/split-screen layout tại `06_designs/ui_ux/`, kèm inventory ID ổn định (`<plugin|module>-<screen>-<element>[-<key>]`) cho root, phần tử tương tác và dữ liệu/assert (drawer, context menu, empty/error/toast) theo [ui_ux_standards.md](ui_ux_standards.md) Mục 8.
+   - Thiết kế cấu trúc giao diện tại `06_designs/ui/` (hoặc `ui_ux/` legacy) — **Điểm Review 2 của Chủ dự án**: bắt buộc dùng biểu mẫu [SA_UI_DESIGN_TEMPLATE.md](../../docs/system/templates/SA_UI_DESIGN_TEMPLATE.md), có bảng ánh xạ **1-1 mọi mã thao tác BA (`FLxx-Syy`)** sang từng màn hình (`SCR-*`), nút bấm/context menu/hành động (`ACT-*`), nhãn nghiệp vụ i18n, `ColorVariant/SizeVariant/ShapeVariant`, điều kiện hiện/bật/khóa (RBAC, trạng thái, SoD), API/event gọi, URL route/query, phản hồi UI/lỗi, Desktop vs Mobile, và inventory ID ổn định (`<module>-<screen>-<element>[-<key>]`) theo [ui_ux_standards.md](ui_ux_standards.md) Mục 8.
 
 ## 2. Ràng Buộc Kiến Trúc Nền Tảng (Architectural Guardrails)
 
