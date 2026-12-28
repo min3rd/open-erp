@@ -5,8 +5,9 @@
 | ID | CONF-S17-001 |
 | Sprint | Sprint 17 (`sprint_17_plugin_accounting`) |
 | Tác giả | AI Business Analyst (BA) |
-| Trạng thái | APPROVED 1.0 — Đã chốt 16/16 quyết định (`Q1`–`Q16`) & ký duyệt `AC-01`..`AC-27` ngày 2026-11-15 |
-| Phiên bản | 1.0 |
+| Trạng thái | v1.0 APPROVED (2026-11-15) + Delta 1.1 Pending Owner Confirmation (2026-12-28) |
+| Phiên bản | 1.1 |
+| Ngày cập nhật | 2026-12-28 |
 | Tài liệu đầu vào | [00_READING_GUIDE.md](../00_READING_GUIDE.md) · [RAW-S17-001](../01_raw_notes/01_RAW-S17-001_accounting_finance_requirements.md) · [BENCH-S17-001](../03_benchmarks/01_BENCH-S17-001_accounting_finance_benchmarks.md) · [ANL-S17-001](../02_analysis/01_ANL-S17-001_accounting_finance_workflows.md) |
 
 > [!NOTE]
@@ -104,3 +105,33 @@
 | **Frontend Unit Test** | **0 file `.spec.ts`** (Cấm tuyệt đối theo `AGENTS.md`) | Không tạo unit test frontend. |
 | **Web Desktop Browser Test** | Dual-Mode (`>= 1280px`, `0 console.error`, lưu screenshots) | Thiết lập Dual-Mode (`Cashbook` vs `TT200` + Cờ `Public Listed/IPO`), Đề nghị Chi -> Thủ quỹ thực chi, Split-View Đối soát Ngân hàng, Tạm ứng & Hoàn ứng `GRID`, **Hồ sơ BCTC `B01..B09` & `AJE`**, **Hợp nhất `TT202` & `RPT` / `TT96` / Vốn IPO**, Sticky Scroll Table + Context Menu chuột phải, Drawers `?drawer=audit` & `?drawer=doc-output` (`VietQR`, Watermark, Đóng quyển BCTC). |
 | **Mobile Ionic Emulation Test** | `390x844 px` (`overflow = 0`, touch target `>= 40px`, `0 console.error`) | Lập Đề nghị Chi/Tạm ứng, Chụp ảnh hóa đơn Hoàn ứng, Phê duyệt `DOA` (`Đề nghị chi / RPT / Hồ sơ BCTC`), Thủ quỹ Xác nhận xuất quỹ & ký nhận trực tiếp trên Mobile, Action Sheet fallback. |
+
+---
+
+## 5. Phụ Lục Delta 1.1 (Owner-Directed 2026-12-28 — Pending Owner Confirmation)
+
+> [!IMPORTANT]
+> Toàn bộ nội dung **v1.0 (`Q1`–`Q16`, `AC-01`–`AC-27`)** ở trên được **giữ nguyên 100% lịch sử đã phê duyệt ngày `2026-11-15`**. Mục §5 này chỉ ghi nhận **phần thay đổi (delta)** để đồng bộ kiến trúc Modular Monolith SME (`ADR-S22-001` 1.0) và bổ sung Gói Khởi tạo DN nhỏ theo chuẩn đã duyệt tại Sprint 15 — **chờ Chủ dự án xác nhận cùng Điểm Review 1 (`ANL-S17-001` v1.0) và Điểm Review 2 (`DES-UI-S17-001` v0.1)**.
+
+### 5.1. Delta Kiến Trúc Nền Tảng (`ADR-S22-001` 1.0 — Áp dụng từ `2026-12-17`)
+- Chuyển đổi `accounting` từ mô hình plugin container rời (`PluginDataServiceGrpc` / Kafka / schema riêng) sang **Module #13 in-process** (`ModuleKey.ACCOUNTING`, `@PersistenceUnit("pu-accounting")`) trong Modular Monolith SME: một schema `public` thống nhất, tiền tố bảng `acc_*`, `tenant_id UUID NOT NULL` + RLS `ENABLE/FORCE` fail-closed dưới `openerp_app`, Flyway `V12.18.0__accounting_module_schema.sql` & `V12.19.0__accounting_module_seed.sql`.
+- Giao tiếp liên module chỉ in-process qua interface CDI trong package `api/` (DTO `record`) và outbox `module_outbox_events` (idempotent theo `event_id`). Cấm REST nội bộ, gRPC và Kafka data plane.
+- API trực tiếp `/api/v1/accounting/**`, UI tĩnh same-origin `/modules/accounting/main.js`. Không làm thay đổi phạm vi nghiệp vụ của `AC-01`–`AC-27`.
+
+### 5.2. Bảng Câu Hỏi Chốt Bổ Sung (`Q17`–`Q20`)
+
+| Mã | Chủ đề cần xác nhận | Đề xuất của BA | Phản hồi Chủ dự án |
+| :--- | :--- | :--- | :--- |
+| **`Q17`** | **Biểu mẫu mặc định (`form`) & Mẫu in/Email mặc định (`document-template`)** | Tự động seed **8 biểu mẫu nhập liệu mặc định** (khóa `system_locked` trường lõi + trường mở rộng SME sẵn dùng) và **10 mẫu in/email mặc định** (`01-TT`..`05-TT`, `UNC`, Đối chiếu công nợ `VietQR`, Sổ Quỹ `S07-DN`, Bộ Hồ sơ BCTC đóng quyển, Công văn giải trình `TT96`) ngay khi bật module cho tenant mới; không ghi đè bản doanh nghiệp đã tùy biến. | **Pending Owner Confirmation** |
+| **`Q18`** | **Danh mục mặc định (`catalog`), Cây TK `TT133`/`TT200`, `Auto-Posting Matrix` & Chính sách SME** | Tự động seed **8 nhóm danh mục nền tảng** (Khoản mục Thu/Chi, Nhóm chi phí/P&L, Ngân hàng mã BIN NAPAS, Thuế suất GTGT, Phương thức thanh toán, Loại tài sản/khấu hao, Lý do điều chỉnh/đảo `Storno`, Mã dòng tiền `B03`), Cây TK lõi `TT133` & `TT200`, **18 quy tắc `Auto-Posting Matrix`** và `acc_tenant_policies` mặc định SME (`STRICT_BLOCK` tiền mặt, `WARN_WITH_APPROVAL` ngân hàng, `is_public_listed_company = false`, cảnh báo tạm ứng quá hạn 15 ngày). | **Pending Owner Confirmation** |
+| **`Q19`** | **10 Quy trình duyệt cơ bản mặc định (`workflow`) cho DN nhỏ & Tùy chọn `SoD` đội siêu nhỏ** | Tự động seed **10 quy trình `accounting.*`** trạng thái `PUBLISHED v1` theo ngưỡng tiền SME (`<5tr` 1 cấp, `5–50tr` 2 cấp, `>=50tr` 3 cấp). Bổ sung cờ `sod_relaxed_small_team` (mặc định luôn **tắt** — bắt buộc `SoD` chặt; chỉ Admin DN siêu nhỏ `<2` người duyệt mới được bật kèm lý do bắt buộc và ghi vết kiểm toán Tầng 2). | **Pending Owner Confirmation** |
+| **`Q20`** | **Tách biệt 2 lớp dữ liệu khởi tạo (`Production Seed` vs `SME Demo/QA Test Seed`)** | **Lớp A (`Production Default Seed`)**: chạy tự động khi bật module, idempotent, **0 giao dịch giả**. **Lớp B (`SME Demo/QA Test Dataset` — Công ty TNHH TM & SX Minh An, đồng nhất Sprint 15)**: chỉ nạp opt-in khi Admin/QA chủ động bấm "Nạp dữ liệu mẫu dùng thử", mọi bản ghi gắn `is_demo_data = true` / mã `DEMO-`, và hỗ trợ "Xóa sạch dữ liệu mẫu" chỉ xóa bản ghi `DEMO` mà giữ nguyên 100% dữ liệu thật. | **Pending Owner Confirmation** |
+
+### 5.3. Bộ 4 Tiêu Chí Nghiệm Thu Bổ Sung (`AC-28`–`AC-31`)
+
+| Mã AC | Nhóm | Tiêu chí kiểm chứng bắt buộc đạt (`Pass Criteria`) |
+| :--- | :--- | :--- |
+| **`AC-28`** | Biểu mẫu & Mẫu in mặc định | Khi bật module `accounting` cho tenant mới, hệ thống có sẵn **8 biểu mẫu `form`** (đủ `system_locked_fields` + trường mở rộng SME) và **10 mẫu in/email `document-template`**; chạy lặp bootstrap không tạo bản trùng và không ghi đè bản doanh nghiệp đã sửa. |
+| **`AC-29`** | Danh mục, COA, Matrix & Chính sách SME | Khi bật module cho tenant mới, **8 nhóm danh mục**, Cây TK `TT133`/`TT200`, **18 quy tắc `Auto-Posting Matrix`** và `acc_tenant_policies` mặc định sẵn sàng dùng ngay tại mọi dropdown, đủ cặp `vi`/`en`, kiểm tra được tại **SME Readiness Checklist** và đồng bộ lại phần thiếu. |
+| **`AC-30`** | Quy trình duyệt SME mặc định & `SoD` đội nhỏ | Khi bật module cho tenant mới, **10 quy trình `accounting.*`** trạng thái `PUBLISHED v1` sẵn sàng chạy ngay theo ngưỡng tiền SME; kiểm chứng `SoD` chặt mặc định và chế độ nới lỏng `sod_relaxed_small_team` bắt buộc lý do + ghi diff kiểm toán Tầng 2. |
+| **`AC-31`** | Dữ liệu mẫu test DN nhỏ & Reset sạch | Nạp **Lớp B (`Công ty Minh An`)** tạo đầy đủ quỹ/TK ngân hàng, số dư đầu kỳ cân bằng, chuỗi `DEMO-*` phủ `FL01`–`FL14` (gồm cả kịch bản test bật thử cờ IPO với `RPT`, `AJE`, `TT96`); tạo thêm 1 bản ghi thật rồi bấm **"Xóa sạch dữ liệu mẫu"** -> xóa 100% bản ghi `is_demo_data = true`, **giữ nguyên 100% bản ghi thật**. |
