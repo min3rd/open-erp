@@ -1,0 +1,151 @@
+{
+  "at": "2026-12-28T09:20:58.809Z",
+  "dir": "docs/sprints/sprint_14_plugin_crm/08_testing/evidence/qa-2026-12-28-r9",
+  "count": 28,
+  "uniqueMd5": 28,
+  "dupWithin": [],
+  "otherPngCount": 5243,
+  "crossDirOverlap": [],
+  "files": [
+    {
+      "file": "r9-01-admin-workflow-inbox-all-desktop.png",
+      "bytes": 57786,
+      "md5": "bae1fc18fd4279ed679132035486d879"
+    },
+    {
+      "file": "r9-02-admin-workflow-inbox-all-mobile.png",
+      "bytes": 106855,
+      "md5": "d088f70cff0f66b9b16d7978813f25e8"
+    },
+    {
+      "file": "r9-03-crmadmin-workflow-inbox-mobile.png",
+      "bytes": 95462,
+      "md5": "2fe1afcf70413cb2c0cadc08eb8b03b5"
+    },
+    {
+      "file": "r9-04-crmadmin-workflow-inbox-desktop.png",
+      "bytes": 44490,
+      "md5": "35ee46f46f7e6eb3f1dc8ba40cbc6139"
+    },
+    {
+      "file": "r9-05-crmadmin-workflow-task-drawer-desktop.png",
+      "bytes": 72284,
+      "md5": "afe27b005f402c449111e5909cf1ccdd"
+    },
+    {
+      "file": "r9-06-crmadmin-workflow-inbox-after-approve-desktop.png",
+      "bytes": 37610,
+      "md5": "3cc6919d53f7359e148f598246d3a97f"
+    },
+    {
+      "file": "r9-07-cfo-workflow-inbox-desktop.png",
+      "bytes": 43033,
+      "md5": "2531111b7f2c090f3ed757091a5a7194"
+    },
+    {
+      "file": "r9-08-cfo-workflow-task-drawer-desktop.png",
+      "bytes": 71158,
+      "md5": "57937de05ce02bdea516f3c9849f5a12"
+    },
+    {
+      "file": "r9-09-cfo-workflow-inbox-after-approve-desktop.png",
+      "bytes": 37364,
+      "md5": "2f9638b10413c1df1435b48a3aa16dda"
+    },
+    {
+      "file": "r9-10-cfo-workflow-inbox-mobile.png",
+      "bytes": 98180,
+      "md5": "fbc681e836b340665e30ec9ec7e8131e"
+    },
+    {
+      "file": "r9-11-cfo-workflow-task-drawer-mobile.png",
+      "bytes": 115470,
+      "md5": "3b91485de276abb093de5088d68f02b2"
+    },
+    {
+      "file": "r9-12-cfo-workflow-inbox-after-approve-mobile.png",
+      "bytes": 94791,
+      "md5": "84137ee504a69cfd6013c68963c7b1fa"
+    },
+    {
+      "file": "r9-13-cfo-order-approval-pending-desktop.png",
+      "bytes": 127595,
+      "md5": "fede9869179e2f224b3ee1191498969e"
+    },
+    {
+      "file": "r9-14-cfo-order-approved-desktop.png",
+      "bytes": 127952,
+      "md5": "e8842605cc7934e27b0ab1716fa62468"
+    },
+    {
+      "file": "r9-15-cfo-order-rejected-desktop.png",
+      "bytes": 127624,
+      "md5": "db4899bcebf2df4eaf356643522e0b3d"
+    },
+    {
+      "file": "r9-16-regression-admin-orders-desktop.png",
+      "bytes": 136801,
+      "md5": "e9faf637605938f469dde933ca9d4c31"
+    },
+    {
+      "file": "r9-17-i18n-vi-scope-forbidden-mock.png",
+      "bytes": 40069,
+      "md5": "fbb0b4798a0eb33185f174dca304bac3"
+    },
+    {
+      "file": "r9-18-i18n-en-actor-mismatch-mock.png",
+      "bytes": 143427,
+      "md5": "ba14caa65a36c57d57dbe947b69a45d5"
+    },
+    {
+      "file": "r9-19-i18n-scope-forbidden-fallback-mock.png",
+      "bytes": 53416,
+      "md5": "a60288ee26a6e5181a3bf0a6894bdf0e"
+    },
+    {
+      "file": "r9-20-cache-fresh-customers.png",
+      "bytes": 130193,
+      "md5": "871821a9ab52d33dabca5eceaa2b7c93"
+    },
+    {
+      "file": "r9-21-cache-warm-workflow.png",
+      "bytes": 50731,
+      "md5": "1e5215776a054d70aaac54d740eed1c3"
+    },
+    {
+      "file": "r9-22-cache-persistent-workflow-all.png",
+      "bytes": 48749,
+      "md5": "9c2a685c0fbbf007fd8ee44786f635c3"
+    },
+    {
+      "file": "r9-23-i18n-en-scope-forbidden-mock.png",
+      "bytes": 38047,
+      "md5": "9d2cba9e582a0485d548cf68f4590f7d"
+    },
+    {
+      "file": "r9-24-scope-forbidden-fallback-mobile.png",
+      "bytes": 111542,
+      "md5": "61fa98584274771d57930533b1c4b164"
+    },
+    {
+      "file": "r9-25-real-api-403-scope-forbidden-desktop.png",
+      "bytes": 42681,
+      "md5": "05a616ddfb178b4fb4f58d75ed9f4394"
+    },
+    {
+      "file": "r9-26-scope-forbidden-fallback-mobile-closed.png",
+      "bytes": 99246,
+      "md5": "e6535041301bdc619740096625f477b3"
+    },
+    {
+      "file": "r9-27-bug840-success-banner-en-mock-desktop.png",
+      "bytes": 127786,
+      "md5": "b55ef2e661c2b4e2f26009aa5416171c"
+    },
+    {
+      "file": "r9-28-real-api-403-scope-forbidden-mobile.png",
+      "bytes": 119678,
+      "md5": "ee4737d42556e9ee2a9ee6c48dba7acd"
+    }
+  ]
+}

@@ -1,0 +1,1236 @@
+{
+  "at": "2026-12-28T09:12:37.643Z",
+  "checks": [
+    {
+      "id": "R12.i18n.vi.scope-forbidden.translated-no-raw",
+      "pass": true,
+      "expected": "translated message, no raw key/PLUGIN code",
+      "actual": "alert=\"Bạn không có quyền xem toàn bộ công việc.\nĐóng (Esc)\" rawKey=[]"
+    },
+    {
+      "id": "R12.i18n.vi.scope-forbidden.specific-message",
+      "pass": true,
+      "expected": "DES-API-S08-001 0.3 §4.1.3: i18n vi \"Bạn không có quyền xem toàn bộ công việc.\" (WORKFLOW_SCOPE_FORBIDDEN) — BUG-836 nếu hiển thị generic",
+      "actual": "alert=\"Bạn không có quyền xem toàn bộ công việc.\nĐóng (Esc)\""
+    },
+    {
+      "id": "R12.i18n.vi.scope-forbidden.close-btn-id-unique",
+      "pass": true,
+      "expected": "BUG-840: #workflow-screen-btn-close-error unique; banner role=alert; vi label Đóng (Esc)",
+      "actual": "count=1 bannerCount=1 role=alert text=\"Đóng (Esc)\" rect={\"w\":67.8,\"h\":32}"
+    },
+    {
+      "id": "R12.i18n.vi.scope-forbidden.close-btn-desktop-size",
+      "pass": true,
+      "expected": "desktop control height 32±1px",
+      "actual": "rect={\"w\":67.8,\"h\":32}"
+    },
+    {
+      "id": "R12.i18n.vi.scope-forbidden.layout",
+      "pass": true,
+      "expected": "overflow 0; 1 h1",
+      "actual": "overflow=0 h1=1"
+    },
+    {
+      "id": "R12.i18n.vi.scope-forbidden.no-app-error",
+      "pass": true,
+      "expected": "0 app console.error / pageerror (mock HTTP 403 expected)",
+      "actual": "appConsoleErrors=0 pageErrors=0"
+    },
+    {
+      "id": "R12.i18n.vi.scope-forbidden.close-btn-clears-banner",
+      "pass": true,
+      "expected": "click #workflow-screen-btn-close-error removes error banner",
+      "actual": "after={\"btnCount\":0,\"bannerCount\":0,\"roleCount\":4}"
+    },
+    {
+      "id": "R12.i18n.en.scope-forbidden.translated-no-raw",
+      "pass": true,
+      "expected": "i18n en \"You do not have permission to view all tasks.\" (no raw key)",
+      "actual": "alert=\"You do not have permission to view all tasks.\nClose (Esc)\" rawKey=[]"
+    },
+    {
+      "id": "R12.i18n.en.scope-forbidden.close-btn-id-unique",
+      "pass": true,
+      "expected": "BUG-840: #workflow-screen-btn-close-error unique; en label Close (Esc)",
+      "actual": "count=1 bannerCount=1 role=alert text=\"Close (Esc)\" rect={\"w\":67.3,\"h\":32}"
+    },
+    {
+      "id": "R12.i18n.en.scope-forbidden.close-btn-desktop-size",
+      "pass": true,
+      "expected": "desktop control height 32±1px",
+      "actual": "rect={\"w\":67.3,\"h\":32}"
+    },
+    {
+      "id": "R12.i18n.en.scope-forbidden.no-app-error",
+      "pass": true,
+      "expected": "0 app console.error / pageerror (mock HTTP 403 expected)",
+      "actual": "appConsoleErrors=0 pageErrors=0"
+    },
+    {
+      "id": "R12.i18n.en.scope-forbidden.close-btn-clears-banner",
+      "pass": true,
+      "expected": "click close removes en error banner",
+      "actual": "after={\"btnCount\":0,\"bannerCount\":0,\"roleCount\":4}"
+    },
+    {
+      "id": "R12.i18n.scope-forbidden.fallback-mine-and-specific-message",
+      "pass": true,
+      "expected": "DES-API-S08-001 0.3 §4.1.3: 403 WORKFLOW_SCOPE_FORBIDDEN -> reset scope=MINE, reload inbox, show specific i18n error",
+      "actual": "allResp={\"url\":\"/api/v1/workflow/tasks/inbox?scope=ALL\",\"status\":403,\"method\":\"GET\"} mineBefore=1 mineAfter=2 alert=\"Bạn không có quyền xem toàn bộ công việc.\nĐóng (Esc)\" rawKey=[]"
+    },
+    {
+      "id": "R12.i18n.scope-forbidden.fallback-mine-reload-200+tasks-restored",
+      "pass": true,
+      "expected": "second GET inbox?scope=MINE returns 200 and task list is restored after reset",
+      "actual": "mineResponses=[{\"url\":\"/api/v1/workflow/tasks/inbox?scope=MINE\",\"status\":200,\"method\":\"GET\"},{\"url\":\"/api/v1/workflow/tasks/inbox?scope=MINE\",\"status\":200,\"method\":\"GET\"}] restoredTasks=4"
+    },
+    {
+      "id": "R12.i18n.scope-forbidden.fallback-close-btn-id-unique",
+      "pass": true,
+      "expected": "BUG-840 desktop fallback: #workflow-screen-btn-close-error unique; banner role=alert",
+      "actual": "count=1 bannerCount=1 role=alert text=\"Đóng (Esc)\" rect={\"w\":67.8,\"h\":32}"
+    },
+    {
+      "id": "R12.i18n.scope-forbidden.fallback-close-btn-desktop-size",
+      "pass": true,
+      "expected": "desktop control height 32±1px",
+      "actual": "rect={\"w\":67.8,\"h\":32}"
+    },
+    {
+      "id": "R12.i18n.scope-forbidden.fallback-desktop-layout",
+      "pass": true,
+      "expected": "overflow 0; 1 h1",
+      "actual": "overflow=0 h1=1"
+    },
+    {
+      "id": "R12.i18n.scope-forbidden.fallback-no-app-error",
+      "pass": true,
+      "expected": "0 app console.error / pageerror (mock HTTP 403 expected)",
+      "actual": "appConsoleErrors=0 pageErrors=0"
+    },
+    {
+      "id": "R12.i18n.scope-forbidden.fallback-close-btn-clears-banner",
+      "pass": true,
+      "expected": "click close removes error banner",
+      "actual": "after={\"btnCount\":0,\"bannerCount\":0,\"roleCount\":4}"
+    },
+    {
+      "id": "R12.i18n.scope-forbidden.fallback-mobile-mine-reload-and-specific-message",
+      "pass": true,
+      "expected": "mobile 390x844: 403 WORKFLOW_SCOPE_FORBIDDEN -> reset MINE, reload 200, task list restored, specific vi i18n",
+      "actual": "allResp={\"url\":\"/api/v1/workflow/tasks/inbox?scope=ALL\",\"status\":403,\"method\":\"GET\"} mineBefore=1 mineAfter=2 lastMine={\"url\":\"/api/v1/workflow/tasks/inbox?scope=MINE\",\"status\":200,\"method\":\"GET\"} restoredTasks=4 alert=\"Bạn không có quyền xem toàn bộ công việc.\nĐóng (Esc)\" rawKey=[]"
+    },
+    {
+      "id": "R12.i18n.scope-forbidden.fallback-mobile-layout",
+      "pass": true,
+      "expected": "overflow 0; 1 h1; touch targets >= 40px",
+      "actual": "overflow=0 h1=1 touch=54/bad=0"
+    },
+    {
+      "id": "R12.i18n.scope-forbidden.fallback-mobile-close-btn-id-unique",
+      "pass": true,
+      "expected": "BUG-840 mobile: #workflow-screen-btn-close-error unique; banner role=alert; vi label",
+      "actual": "count=1 bannerCount=1 role=alert text=\"Đóng (Esc)\" rect={\"w\":67.8,\"h\":40}"
+    },
+    {
+      "id": "R12.i18n.scope-forbidden.fallback-mobile-close-btn-ge40",
+      "pass": true,
+      "expected": "mobile close button >= 40x40px",
+      "actual": "rect={\"w\":67.8,\"h\":40}"
+    },
+    {
+      "id": "R12.i18n.scope-forbidden.fallback-mobile-touch-after-fix",
+      "pass": true,
+      "expected": "touch targets >= 40px (0 bad)",
+      "actual": "touch=50/bad=0 []"
+    },
+    {
+      "id": "R12.i18n.scope-forbidden.fallback-mobile-layout-after-search",
+      "pass": true,
+      "expected": "overflow 0; 1 h1",
+      "actual": "overflow=0 h1=1"
+    },
+    {
+      "id": "R12.i18n.scope-forbidden.fallback-mobile-no-app-error",
+      "pass": true,
+      "expected": "0 app console.error / pageerror (mock HTTP 403 expected)",
+      "actual": "appConsoleErrors=0 pageErrors=0"
+    },
+    {
+      "id": "R12.i18n.scope-forbidden.fallback-mobile-close-btn-clears-banner",
+      "pass": true,
+      "expected": "click close removes mobile error banner",
+      "actual": "after={\"btnCount\":0,\"bannerCount\":0,\"roleCount\":4}"
+    },
+    {
+      "id": "R12.real403.desktop.setup-create-role",
+      "pass": true,
+      "expected": "201 temporary tenant-owned role in qa-s14-crm",
+      "actual": "201/IAM_ROLE_CREATED role=66841624-cc50-4993-8625-09306c7ceb40"
+    },
+    {
+      "id": "R12.real403.desktop.setup-grant-instance-read",
+      "pass": true,
+      "expected": "200 granted workflow:instance:read + workflow:task:action",
+      "actual": "200/IAM_ROLE_PERMISSIONS_UPDATED granted=2"
+    },
+    {
+      "id": "R12.real403.desktop.setup-assign-cfo",
+      "pass": true,
+      "expected": "200 role assigned to CFO",
+      "actual": "200/IAM_USER_ROLES_ASSIGNED"
+    },
+    {
+      "id": "R12.real403.desktop.setup-cfo-token-has-instance-read",
+      "pass": true,
+      "expected": "CFO login JWT includes workflow:instance:read from temporary tenant role",
+      "actual": "status=200 total=35 instanceRead=true"
+    },
+    {
+      "id": "R12.real403.desktop.cfo-sees-all-button-with-temp-role",
+      "pass": true,
+      "expected": "with temporary instance:read grant the CFO sees #workflow-screen-btn-4",
+      "actual": "btn4=true btn3=true tabs=[\"workflow-screen-tab-inbox\",\"workflow-screen-tab-runs\",\"workflow-screen-tab-reports\"]"
+    },
+    {
+      "id": "R12.real403.desktop.revoke-instance-read",
+      "pass": true,
+      "expected": "200 tenant-owned role updated to keep only workflow:task:action",
+      "actual": "200/IAM_ROLE_PERMISSIONS_UPDATED granted=1"
+    },
+    {
+      "id": "R12.real403.desktop.real-api-403-reset-mine-and-specific-i18n",
+      "pass": true,
+      "expected": "REAL server 403 (revoked permission, no mock) -> reset MINE, reload 200, tasks restored, specific vi i18n",
+      "actual": "allResp={\"url\":\"/api/v1/workflow/tasks/inbox?scope=ALL\",\"status\":403,\"method\":\"GET\"} mineBefore=1 mineAfter=2 lastMine={\"url\":\"/api/v1/workflow/tasks/inbox?scope=MINE\",\"status\":200,\"method\":\"GET\"} restoredTasks=27 alert=\"Bạn không có quyền xem toàn bộ công việc.\nĐóng (Esc)\" rawKey=[]"
+    },
+    {
+      "id": "R12.real403.desktop.close-btn-id-unique",
+      "pass": true,
+      "expected": "BUG-840: #workflow-screen-btn-close-error unique on real API 403 banner",
+      "actual": "count=1 bannerCount=1 role=alert text=\"Đóng (Esc)\" rect={\"w\":67.8,\"h\":32}"
+    },
+    {
+      "id": "R12.real403.desktop.close-btn-size",
+      "pass": true,
+      "expected": "desktop control height 32±1px",
+      "actual": "rect={\"w\":67.8,\"h\":32}"
+    },
+    {
+      "id": "R12.real403.desktop.layout",
+      "pass": true,
+      "expected": "overflow 0; 1 h1",
+      "actual": "overflow=0 h1=1"
+    },
+    {
+      "id": "R12.real403.desktop.no-app-error",
+      "pass": true,
+      "expected": "0 app console.error / pageerror (expected HTTP 403 allowed as network log only)",
+      "actual": "appConsoleErrors=0 pageErrors=0"
+    },
+    {
+      "id": "R12.real403.desktop.close-btn-clears-banner",
+      "pass": true,
+      "expected": "click close removes real-API-403 error banner",
+      "actual": "after={\"btnCount\":0,\"bannerCount\":0,\"roleCount\":4}"
+    },
+    {
+      "id": "R12.real403.desktop.cleanup-delete-role",
+      "pass": true,
+      "expected": "200 temp role deleted; CFO role restored",
+      "actual": "200/IAM_ROLE_DELETED"
+    },
+    {
+      "id": "R12.real403.desktop.cleanup-cfo-permissions-restored",
+      "pass": true,
+      "expected": "CFO back to 34 permissions without workflow:instance:read",
+      "actual": "status=200 total=34 instanceRead=false"
+    },
+    {
+      "id": "R12.real403.mobile.setup-create-role",
+      "pass": true,
+      "expected": "201 temporary tenant-owned role in qa-s14-crm",
+      "actual": "201/IAM_ROLE_CREATED role=11996660-0788-4d8c-8a69-ab3f3d2dcabe"
+    },
+    {
+      "id": "R12.real403.mobile.setup-grant-instance-read",
+      "pass": true,
+      "expected": "200 granted workflow:instance:read + workflow:task:action",
+      "actual": "200/IAM_ROLE_PERMISSIONS_UPDATED granted=2"
+    },
+    {
+      "id": "R12.real403.mobile.setup-assign-cfo",
+      "pass": true,
+      "expected": "200 role assigned to CFO",
+      "actual": "200/IAM_USER_ROLES_ASSIGNED"
+    },
+    {
+      "id": "R12.real403.mobile.setup-cfo-token-has-instance-read",
+      "pass": true,
+      "expected": "CFO login JWT includes workflow:instance:read from temporary tenant role",
+      "actual": "status=200 total=35 instanceRead=true"
+    },
+    {
+      "id": "R12.real403.mobile.cfo-sees-all-button-with-temp-role",
+      "pass": true,
+      "expected": "with temporary instance:read grant the CFO sees #workflow-screen-btn-4",
+      "actual": "btn4=true btn3=true tabs=[\"workflow-screen-tab-inbox\",\"workflow-screen-tab-runs\",\"workflow-screen-tab-reports\"]"
+    },
+    {
+      "id": "R12.real403.mobile.revoke-instance-read",
+      "pass": true,
+      "expected": "200 tenant-owned role updated to keep only workflow:task:action",
+      "actual": "200/IAM_ROLE_PERMISSIONS_UPDATED granted=1"
+    },
+    {
+      "id": "R12.real403.mobile.real-api-403-reset-mine-and-specific-i18n",
+      "pass": true,
+      "expected": "REAL server 403 (revoked permission, no mock) -> reset MINE, reload 200, tasks restored, specific vi i18n",
+      "actual": "allResp={\"url\":\"/api/v1/workflow/tasks/inbox?scope=ALL\",\"status\":403,\"method\":\"GET\"} mineBefore=1 mineAfter=2 lastMine={\"url\":\"/api/v1/workflow/tasks/inbox?scope=MINE\",\"status\":200,\"method\":\"GET\"} restoredTasks=27 alert=\"Bạn không có quyền xem toàn bộ công việc.\nĐóng (Esc)\" rawKey=[]"
+    },
+    {
+      "id": "R12.real403.mobile.close-btn-id-unique",
+      "pass": true,
+      "expected": "BUG-840: #workflow-screen-btn-close-error unique on real API 403 banner",
+      "actual": "count=1 bannerCount=1 role=alert text=\"Đóng (Esc)\" rect={\"w\":67.8,\"h\":40}"
+    },
+    {
+      "id": "R12.real403.mobile.close-btn-size",
+      "pass": true,
+      "expected": "mobile close button >= 40x40px",
+      "actual": "rect={\"w\":67.8,\"h\":40}"
+    },
+    {
+      "id": "R12.real403.mobile.touch",
+      "pass": true,
+      "expected": "touch targets >= 40px",
+      "actual": "touch=28/bad=0 []"
+    },
+    {
+      "id": "R12.real403.mobile.layout",
+      "pass": true,
+      "expected": "overflow 0; 1 h1",
+      "actual": "overflow=0 h1=1"
+    },
+    {
+      "id": "R12.real403.mobile.no-app-error",
+      "pass": true,
+      "expected": "0 app console.error / pageerror (expected HTTP 403 allowed as network log only)",
+      "actual": "appConsoleErrors=0 pageErrors=0"
+    },
+    {
+      "id": "R12.real403.mobile.close-btn-clears-banner",
+      "pass": true,
+      "expected": "click close removes real-API-403 error banner",
+      "actual": "after={\"btnCount\":0,\"bannerCount\":0,\"roleCount\":4}"
+    },
+    {
+      "id": "R12.real403.mobile.cleanup-delete-role",
+      "pass": true,
+      "expected": "200 temp role deleted; CFO role restored",
+      "actual": "200/IAM_ROLE_DELETED"
+    },
+    {
+      "id": "R12.real403.mobile.cleanup-cfo-permissions-restored",
+      "pass": true,
+      "expected": "CFO back to 34 permissions without workflow:instance:read",
+      "actual": "status=200 total=34 instanceRead=false"
+    },
+    {
+      "id": "R12.i18n.en.actor-mismatch.translated",
+      "pass": true,
+      "expected": "i18n en \"You cannot act on behalf of another user.\" (no raw key)",
+      "actual": "alert=\"You cannot act on behalf of another user.\nClose (Esc)\" rawKey=[]"
+    },
+    {
+      "id": "R12.i18n.en.actor-mismatch.close-btn-id-unique",
+      "pass": true,
+      "expected": "BUG-840: #workflow-screen-btn-close-error unique on en actor-mismatch banner",
+      "actual": "count=1 bannerCount=1 role=alert text=\"Close (Esc)\" rect={\"w\":67.3,\"h\":32}"
+    },
+    {
+      "id": "R12.i18n.en.actor-mismatch.close-btn-desktop-size",
+      "pass": true,
+      "expected": "desktop control height 32±1px",
+      "actual": "rect={\"w\":67.3,\"h\":32}"
+    },
+    {
+      "id": "R12.i18n.en.actor-mismatch.no-app-error",
+      "pass": true,
+      "expected": "0 app console.error / pageerror (mock HTTP 403 expected)",
+      "actual": "appConsoleErrors=0 pageErrors=0"
+    },
+    {
+      "id": "R12.i18n.en.actor-mismatch.task-still-pending",
+      "pass": true,
+      "expected": "mock 403 did not mutate task",
+      "actual": "stillPending=true"
+    },
+    {
+      "id": "R16.success-banner-desktop.banner-role-status",
+      "pass": true,
+      "expected": "success banner role=status en \"Action applied.\" (no raw key)",
+      "actual": "status=\"Action applied.\nClose (Esc)\" rawKey=[]"
+    },
+    {
+      "id": "R16.success-banner-desktop.close-btn-id-unique",
+      "pass": true,
+      "expected": "BUG-840: #workflow-screen-btn-close-success unique; banner role=status; en label Close (Esc)",
+      "actual": "count=1 bannerCount=1 role=status text=\"Close (Esc)\" rect={\"w\":67.3,\"h\":32}"
+    },
+    {
+      "id": "R16.success-banner-desktop.close-btn-desktop-size",
+      "pass": true,
+      "expected": "desktop control height 32±1px",
+      "actual": "rect={\"w\":67.3,\"h\":32}"
+    },
+    {
+      "id": "R16.success-banner-desktop.layout",
+      "pass": true,
+      "expected": "overflow 0; 1 h1",
+      "actual": "overflow=0 h1=1"
+    },
+    {
+      "id": "R16.success-banner-desktop.close-clears-banner",
+      "pass": true,
+      "expected": "click #workflow-screen-btn-close-success removes success banner",
+      "actual": "after={\"btnCount\":0,\"bannerCount\":0,\"roleCount\":0}"
+    },
+    {
+      "id": "R16.success-banner-desktop.no-app-error",
+      "pass": true,
+      "expected": "0 app console.error / pageerror",
+      "actual": "appConsoleErrors=0 pageErrors=0"
+    },
+    {
+      "id": "R10.admin.desktop.tabs+buttons",
+      "pass": true,
+      "expected": "5 tabs; Của tôi + Tất cả visible; no banner; overflow 0; 1 h1; 0 raw key/emoji",
+      "actual": "tabs=[\"workflow-screen-tab-inbox\",\"workflow-screen-tab-flows\",\"workflow-screen-tab-builder\",\"workflow-screen-tab-runs\",\"workflow-screen-tab-reports\"] btn3=true btn4=true btn3Text=\"Của tôi\" btn4Text=\"Tất cả\" alert=null overflow=0 h1=1 rawKey=[]"
+    },
+    {
+      "id": "R10.admin.desktop.mine-does-not-show-others-before-all",
+      "pass": true,
+      "expected": "default MINE does not show other assignees tasks for admin",
+      "actual": "cfoTask=0 crmTask=0"
+    },
+    {
+      "id": "R10.admin.desktop.all-click-scope-all-200",
+      "pass": true,
+      "expected": "GET /workflow/tasks/inbox?scope=ALL 200; cross-role tasks (CFO + CRM_ADMIN) rendered; 0 4xx",
+      "actual": "allResp={\"url\":\"/api/v1/workflow/tasks/inbox?scope=ALL\",\"status\":200,\"method\":\"GET\"} cfoTask=1 crmTask=1 bad=[] alert=null overflow=0 rawKey=[]"
+    },
+    {
+      "id": "R10.admin.desktop.console-zero",
+      "pass": true,
+      "expected": "0 console.error / pageerror",
+      "actual": "consoleErrors=0 pageErrors=0 []"
+    },
+    {
+      "id": "R10.admin.desktop.http-no-4xx5xx",
+      "pass": true,
+      "expected": "0 HTTP 4xx/5xx",
+      "actual": "apiErrors=[]"
+    },
+    {
+      "id": "R10.admin.mobile.tabs+buttons",
+      "pass": true,
+      "expected": "5 tabs; Của tôi + Tất cả visible; no banner; overflow 0; 1 h1; 0 raw key/emoji",
+      "actual": "tabs=[\"workflow-screen-tab-inbox\",\"workflow-screen-tab-flows\",\"workflow-screen-tab-builder\",\"workflow-screen-tab-runs\",\"workflow-screen-tab-reports\"] btn3=true btn4=true btn3Text=\"Của tôi\" btn4Text=\"Tất cả\" alert=null overflow=0 h1=1 rawKey=[]"
+    },
+    {
+      "id": "R10.admin.mobile.mine-does-not-show-others-before-all",
+      "pass": true,
+      "expected": "default MINE does not show other assignees tasks for admin",
+      "actual": "cfoTask=0 crmTask=0"
+    },
+    {
+      "id": "R10.admin.mobile.all-click-scope-all-200",
+      "pass": true,
+      "expected": "GET /workflow/tasks/inbox?scope=ALL 200; cross-role tasks (CFO + CRM_ADMIN) rendered; 0 4xx",
+      "actual": "allResp={\"url\":\"/api/v1/workflow/tasks/inbox?scope=ALL\",\"status\":200,\"method\":\"GET\"} cfoTask=1 crmTask=1 bad=[] alert=null overflow=0 rawKey=[]"
+    },
+    {
+      "id": "R10.admin.mobile.touch",
+      "pass": true,
+      "expected": "touch targets >= 40px",
+      "actual": "touch=94/bad=0 []"
+    },
+    {
+      "id": "R10.admin.mobile.console-zero",
+      "pass": true,
+      "expected": "0 console.error / pageerror",
+      "actual": "consoleErrors=0 pageErrors=0 []"
+    },
+    {
+      "id": "R10.admin.mobile.http-no-4xx5xx",
+      "pass": true,
+      "expected": "0 HTTP 4xx/5xx",
+      "actual": "apiErrors=[]"
+    },
+    {
+      "id": "R10.crmadmin.mobile.inbox.only-inbox-tab",
+      "pass": true,
+      "expected": "[\"workflow-screen-tab-inbox\"]",
+      "actual": "tabs=[\"workflow-screen-tab-inbox\"]"
+    },
+    {
+      "id": "R10.crmadmin.mobile.inbox.no-all-button",
+      "pass": true,
+      "expected": "Của tôi button present, Tất cả (#workflow-screen-btn-4) not rendered",
+      "actual": "btn3=true btn4=false btn3Text=\"Của tôi\" btn4Text=\"null\""
+    },
+    {
+      "id": "R10.crmadmin.mobile.inbox.no-error-banner",
+      "pass": true,
+      "expected": "no error banner",
+      "actual": "alert=null bannerText=false"
+    },
+    {
+      "id": "R10.crmadmin.mobile.inbox.network-only-inbox-mine",
+      "pass": true,
+      "expected": "only GET /workflow/tasks/inbox?scope=MINE; no scope=ALL; no admin endpoints; 0 4xx/5xx",
+      "actual": "requests=[\"GET /api/v1/workflow/tasks/inbox?scope=MINE\"] adminCalls=[] bad=[]"
+    },
+    {
+      "id": "R10.crmadmin.mobile.inbox.task-visible",
+      "pass": true,
+      "expected": "1",
+      "actual": "openBtn=1"
+    },
+    {
+      "id": "R10.crmadmin.mobile.inbox.layout+i18n",
+      "pass": true,
+      "expected": "overflow 0; 1 h1; 0 raw key/emoji",
+      "actual": "overflow=0 h1=1 rawKey=[] emoji=[]"
+    },
+    {
+      "id": "R10.crmadmin.mobile.inbox.touch",
+      "pass": true,
+      "expected": "touch targets >= 40px",
+      "actual": "touch=32/bad=0 []"
+    },
+    {
+      "id": "R10.crmadmin.mobile.inbox.console-zero",
+      "pass": true,
+      "expected": "0 console.error / pageerror",
+      "actual": "consoleErrors=0 pageErrors=0 []"
+    },
+    {
+      "id": "R10.crmadmin.mobile.inbox.http-no-4xx5xx",
+      "pass": true,
+      "expected": "0 HTTP 4xx/5xx",
+      "actual": "apiErrors=[]"
+    },
+    {
+      "id": "R10.crmadmin.desktop.inbox.only-inbox-tab",
+      "pass": true,
+      "expected": "[\"workflow-screen-tab-inbox\"]",
+      "actual": "tabs=[\"workflow-screen-tab-inbox\"]"
+    },
+    {
+      "id": "R10.crmadmin.desktop.inbox.no-all-button",
+      "pass": true,
+      "expected": "Của tôi button present, Tất cả (#workflow-screen-btn-4) not rendered",
+      "actual": "btn3=true btn4=false btn3Text=\"Của tôi\" btn4Text=\"null\""
+    },
+    {
+      "id": "R10.crmadmin.desktop.inbox.no-error-banner",
+      "pass": true,
+      "expected": "no error banner",
+      "actual": "alert=null bannerText=false"
+    },
+    {
+      "id": "R10.crmadmin.desktop.inbox.network-only-inbox-mine",
+      "pass": true,
+      "expected": "only GET /workflow/tasks/inbox?scope=MINE; no scope=ALL; no admin endpoints; 0 4xx/5xx",
+      "actual": "requests=[\"GET /api/v1/workflow/tasks/inbox?scope=MINE\"] adminCalls=[] bad=[]"
+    },
+    {
+      "id": "R10.crmadmin.desktop.inbox.task-visible",
+      "pass": true,
+      "expected": "1",
+      "actual": "openBtn=1"
+    },
+    {
+      "id": "R10.crmadmin.desktop.inbox.layout+i18n",
+      "pass": true,
+      "expected": "overflow 0; 1 h1; 0 raw key/emoji",
+      "actual": "overflow=0 h1=1 rawKey=[] emoji=[]"
+    },
+    {
+      "id": "R10.crmadmin.desktop.inbox.role-badge-localized",
+      "pass": true,
+      "expected": "localized \"Quản trị CRM\"",
+      "actual": "id=core-topbar-role-badge text=\"QUẢN TRỊ CRM\""
+    },
+    {
+      "id": "R10.crmadmin.desktop.drawer",
+      "pass": true,
+      "expected": "Duyệt/Từ chối visible; no admin calls; 0 4xx",
+      "actual": "approveBtn=1 rejectBtn=1 adminCalls=[] bad=[]"
+    },
+    {
+      "id": "R10.crmadmin.desktop.task-removed+success",
+      "pass": true,
+      "expected": "task removed; success banner; no error banner",
+      "actual": "openBtn=0 status=\"Đã xử lý.\\nĐóng (Esc)\" alert=null"
+    },
+    {
+      "id": "R10.crmadmin.desktop.success-close-btn-id-unique",
+      "pass": true,
+      "expected": "BUG-840: #workflow-screen-btn-close-success unique; banner role=status; vi label",
+      "actual": "count=1 bannerCount=1 role=status text=\"Đóng (Esc)\" rect={\"w\":67.8,\"h\":32}"
+    },
+    {
+      "id": "R10.crmadmin.desktop.success-close-btn-desktop-size",
+      "pass": true,
+      "expected": "desktop control height 32±1px",
+      "actual": "rect={\"w\":67.8,\"h\":32}"
+    },
+    {
+      "id": "R10.crmadmin.desktop.success-close-btn-clears-banner",
+      "pass": true,
+      "expected": "click close removes success banner",
+      "actual": "after={\"btnCount\":0,\"bannerCount\":0,\"roleCount\":0}"
+    },
+    {
+      "id": "R10.crmadmin.desktop.approve.payload-no-actor-user-id",
+      "pass": true,
+      "expected": "1 POST action; body action=APPROVE; no actor_user_id",
+      "actual": "count=1 keys=[\"action\",\"comment\"] hasActorField=false body={\"action\":\"APPROVE\",\"comment\":\"\"}"
+    },
+    {
+      "id": "R10.crmadmin.desktop.approve.action-http-200",
+      "pass": true,
+      "expected": "200 WORKFLOW_TASK_ACTION_SUCCESS",
+      "actual": "statuses=[\"200 POST /api/v1/workflow/tasks/6272ce3c-698c-403e-a0b3-12f92bd5216d/actions\"]"
+    },
+    {
+      "id": "R10.crmadmin.desktop.merge-callback",
+      "pass": true,
+      "expected": "source merged (INACTIVE, merged_into=target, archived), link APPROVED",
+      "actual": "source=INACTIVE/374061af-f38f-4750-a2ee-03729085f55b archived=true link=APPROVED"
+    },
+    {
+      "id": "R10.crmadmin.desktop.console-zero",
+      "pass": true,
+      "expected": "0 console.error / pageerror",
+      "actual": "consoleErrors=0 pageErrors=0 []"
+    },
+    {
+      "id": "R10.crmadmin.desktop.http-no-4xx5xx",
+      "pass": true,
+      "expected": "0 HTTP 4xx/5xx",
+      "actual": "apiErrors=[]"
+    },
+    {
+      "id": "R10.cfo.desktop.inbox.only-inbox-tab",
+      "pass": true,
+      "expected": "[\"workflow-screen-tab-inbox\"]",
+      "actual": "tabs=[\"workflow-screen-tab-inbox\"]"
+    },
+    {
+      "id": "R10.cfo.desktop.inbox.no-all-button",
+      "pass": true,
+      "expected": "Của tôi button present, Tất cả (#workflow-screen-btn-4) not rendered",
+      "actual": "btn3=true btn4=false btn3Text=\"Của tôi\" btn4Text=\"null\""
+    },
+    {
+      "id": "R10.cfo.desktop.inbox.no-error-banner",
+      "pass": true,
+      "expected": "no error banner",
+      "actual": "alert=null bannerText=false"
+    },
+    {
+      "id": "R10.cfo.desktop.inbox.network-only-inbox-mine",
+      "pass": true,
+      "expected": "only GET /workflow/tasks/inbox?scope=MINE; no scope=ALL; no admin endpoints; 0 4xx/5xx",
+      "actual": "requests=[\"GET /api/v1/workflow/tasks/inbox?scope=MINE\"] adminCalls=[] bad=[]"
+    },
+    {
+      "id": "R10.cfo.desktop.inbox.task-visible",
+      "pass": true,
+      "expected": "1",
+      "actual": "openBtn=1"
+    },
+    {
+      "id": "R10.cfo.desktop.inbox.layout+i18n",
+      "pass": true,
+      "expected": "overflow 0; 1 h1; 0 raw key/emoji",
+      "actual": "overflow=0 h1=1 rawKey=[] emoji=[]"
+    },
+    {
+      "id": "R10.cfo.desktop.inbox.role-badge-localized",
+      "pass": true,
+      "expected": "localized \"Giám đốc tài chính\"",
+      "actual": "id=core-topbar-role-badge text=\"GIÁM ĐỐC TÀI CHÍNH\""
+    },
+    {
+      "id": "R10.cfo.desktop.drawer",
+      "pass": true,
+      "expected": "Duyệt/Từ chối visible; no admin calls; 0 4xx",
+      "actual": "approveBtn=1 rejectBtn=1 adminCalls=[] bad=[]"
+    },
+    {
+      "id": "R10.cfo.desktop.task-removed+success",
+      "pass": true,
+      "expected": "task removed; success banner; no error banner",
+      "actual": "openBtn=0 status=\"Đã xử lý.\\nĐóng (Esc)\" alert=null"
+    },
+    {
+      "id": "R10.cfo.desktop.success-close-btn-id-unique",
+      "pass": true,
+      "expected": "BUG-840: #workflow-screen-btn-close-success unique; banner role=status; vi label",
+      "actual": "count=1 bannerCount=1 role=status text=\"Đóng (Esc)\" rect={\"w\":67.8,\"h\":32}"
+    },
+    {
+      "id": "R10.cfo.desktop.success-close-btn-desktop-size",
+      "pass": true,
+      "expected": "desktop control height 32±1px",
+      "actual": "rect={\"w\":67.8,\"h\":32}"
+    },
+    {
+      "id": "R10.cfo.desktop.success-close-btn-clears-banner",
+      "pass": true,
+      "expected": "click close removes success banner",
+      "actual": "after={\"btnCount\":0,\"bannerCount\":0,\"roleCount\":0}"
+    },
+    {
+      "id": "R11.cfo.desktop.approve.payload-no-actor-user-id",
+      "pass": true,
+      "expected": "1 POST action; body action=APPROVE; no actor_user_id",
+      "actual": "count=1 keys=[\"action\",\"comment\"] hasActorField=false body={\"action\":\"APPROVE\",\"comment\":\"\"}"
+    },
+    {
+      "id": "R11.cfo.desktop.approve.action-http-200",
+      "pass": true,
+      "expected": "200 WORKFLOW_TASK_ACTION_SUCCESS",
+      "actual": "statuses=[\"200 POST /api/v1/workflow/tasks/1d0d03f5-045f-40d5-8fdc-a39ec31f1309/actions\"]"
+    },
+    {
+      "id": "R11.cfo.desktop.credit-limit-callback",
+      "pass": true,
+      "expected": "credit_limit=5000000; pending null; link APPROVED",
+      "actual": "credit_limit=5000000 pending=null link=APPROVED"
+    },
+    {
+      "id": "R10.cfo.desktop.console-zero",
+      "pass": true,
+      "expected": "0 console.error / pageerror",
+      "actual": "consoleErrors=0 pageErrors=0 []"
+    },
+    {
+      "id": "R10.cfo.desktop.http-no-4xx5xx",
+      "pass": true,
+      "expected": "0 HTTP 4xx/5xx",
+      "actual": "apiErrors=[]"
+    },
+    {
+      "id": "R10.cfo.mobile.inbox.only-inbox-tab",
+      "pass": true,
+      "expected": "[\"workflow-screen-tab-inbox\"]",
+      "actual": "tabs=[\"workflow-screen-tab-inbox\"]"
+    },
+    {
+      "id": "R10.cfo.mobile.inbox.no-all-button",
+      "pass": true,
+      "expected": "Của tôi button present, Tất cả (#workflow-screen-btn-4) not rendered",
+      "actual": "btn3=true btn4=false btn3Text=\"Của tôi\" btn4Text=\"null\""
+    },
+    {
+      "id": "R10.cfo.mobile.inbox.no-error-banner",
+      "pass": true,
+      "expected": "no error banner",
+      "actual": "alert=null bannerText=false"
+    },
+    {
+      "id": "R10.cfo.mobile.inbox.network-only-inbox-mine",
+      "pass": true,
+      "expected": "only GET /workflow/tasks/inbox?scope=MINE; no scope=ALL; no admin endpoints; 0 4xx/5xx",
+      "actual": "requests=[\"GET /api/v1/workflow/tasks/inbox?scope=MINE\"] adminCalls=[] bad=[]"
+    },
+    {
+      "id": "R10.cfo.mobile.inbox.task-visible",
+      "pass": true,
+      "expected": "1",
+      "actual": "openBtn=1"
+    },
+    {
+      "id": "R10.cfo.mobile.inbox.layout+i18n",
+      "pass": true,
+      "expected": "overflow 0; 1 h1; 0 raw key/emoji",
+      "actual": "overflow=0 h1=1 rawKey=[] emoji=[]"
+    },
+    {
+      "id": "R10.cfo.mobile.inbox.touch",
+      "pass": true,
+      "expected": "touch targets >= 40px",
+      "actual": "touch=49/bad=0 []"
+    },
+    {
+      "id": "R10.cfo.mobile.drawer",
+      "pass": true,
+      "expected": "drawer buttons; touch >= 40px",
+      "actual": "approveBtn=1 rejectBtn=1 touch=34/bad=0"
+    },
+    {
+      "id": "R10.cfo.mobile.task-removed+success",
+      "pass": true,
+      "expected": "task removed; success banner; no error banner",
+      "actual": "openBtn=0 status=\"Đã xử lý.\\nĐóng (Esc)\" alert=null"
+    },
+    {
+      "id": "R10.cfo.mobile.success-close-btn-id-unique",
+      "pass": true,
+      "expected": "BUG-840: #workflow-screen-btn-close-success unique; banner role=status; vi label",
+      "actual": "count=1 bannerCount=1 role=status text=\"Đóng (Esc)\" rect={\"w\":67.8,\"h\":40}"
+    },
+    {
+      "id": "R10.cfo.mobile.success-close-btn-ge40",
+      "pass": true,
+      "expected": "mobile success close button >= 40x40px",
+      "actual": "rect={\"w\":67.8,\"h\":40}"
+    },
+    {
+      "id": "R10.cfo.mobile.success-touch",
+      "pass": true,
+      "expected": "touch targets >= 40px with success banner",
+      "actual": "touch=24/bad=0 []"
+    },
+    {
+      "id": "R10.cfo.mobile.success-close-btn-clears-banner",
+      "pass": true,
+      "expected": "click close removes success banner",
+      "actual": "after={\"btnCount\":0,\"bannerCount\":0,\"roleCount\":0}"
+    },
+    {
+      "id": "R11.cfo.mobile.approve.payload-no-actor-user-id",
+      "pass": true,
+      "expected": "1 POST action; body action=APPROVE; no actor_user_id",
+      "actual": "count=1 keys=[\"action\",\"comment\"] hasActorField=false body={\"action\":\"APPROVE\",\"comment\":\"\"}"
+    },
+    {
+      "id": "R11.cfo.mobile.approve.action-http-200",
+      "pass": true,
+      "expected": "200 WORKFLOW_TASK_ACTION_SUCCESS",
+      "actual": "statuses=[\"200 POST /api/v1/workflow/tasks/1cbdb2e6-1c8d-4f03-a7af-92880ed07bac/actions\"]"
+    },
+    {
+      "id": "R11.cfo.mobile.credit-limit-callback",
+      "pass": true,
+      "expected": "credit_limit=3000000; pending null; link APPROVED",
+      "actual": "credit_limit=3000000 pending=null link=APPROVED"
+    },
+    {
+      "id": "R10.cfo.mobile.console-zero",
+      "pass": true,
+      "expected": "0 console.error / pageerror",
+      "actual": "consoleErrors=0 pageErrors=0 []"
+    },
+    {
+      "id": "R10.cfo.mobile.http-no-4xx5xx",
+      "pass": true,
+      "expected": "0 HTTP 4xx/5xx",
+      "actual": "apiErrors=[]"
+    },
+    {
+      "id": "R11.order.approve.drawer-pending",
+      "pass": true,
+      "expected": "approval panel + Duyệt/Từ chối; no unavailable; layout clean",
+      "actual": "panel=1 approveBtn=1 rejectBtn=1 unavailable=0 status=\"Chờ duyệt\" overflow=0 h1=1 rawKey=[]"
+    },
+    {
+      "id": "R11.order.approve.payload-no-actor-user-id",
+      "pass": true,
+      "expected": "1 POST action; body action=APPROVE; no actor_user_id",
+      "actual": "count=1 keys=[\"action\",\"comment\"] hasActorField=false body={\"action\":\"APPROVE\",\"comment\":null}"
+    },
+    {
+      "id": "R11.order.approve.action-http-200",
+      "pass": true,
+      "expected": "200 WORKFLOW_TASK_ACTION_SUCCESS",
+      "actual": "statuses=[\"200 POST /api/v1/workflow/tasks/70cb55d9-d5a9-4390-9449-5388476653cc/actions\"]"
+    },
+    {
+      "id": "R11.order.approve.final-api",
+      "pass": true,
+      "expected": "CONFIRMED/CONFIRMED_BACKORDER; approval_task_id null",
+      "actual": "status=CONFIRMED approval_task_id=null"
+    },
+    {
+      "id": "R11.order.approve.final-ui",
+      "pass": true,
+      "expected": "final translated status; approve gone; idle message",
+      "actual": "status=\"ĐÃ XÁC NHẬN\" approveBtn=0 idle=1"
+    },
+    {
+      "id": "R11.order.approve.console-zero",
+      "pass": true,
+      "expected": "0 console.error / pageerror",
+      "actual": "consoleErrors=0 pageErrors=0 []"
+    },
+    {
+      "id": "R11.order.approve.http-no-4xx5xx",
+      "pass": true,
+      "expected": "0 HTTP 4xx/5xx",
+      "actual": "apiErrors=[]"
+    },
+    {
+      "id": "R11.order.reject.validation",
+      "pass": true,
+      "expected": "inline comment error; aria-invalid=true; no POST",
+      "actual": "error=\"Vui lòng nhập lý do từ chối.\" ariaInvalid=true actions=0"
+    },
+    {
+      "id": "R11.order.reject.payload-no-actor-user-id",
+      "pass": true,
+      "expected": "POST action REJECT with comment; no actor_user_id",
+      "actual": "payload={\"action\":\"REJECT\",\"comment\":\"QA r9 từ chối ngoại lệ hạn mức\"} keys=[\"action\",\"comment\"] hasActorField=false"
+    },
+    {
+      "id": "R11.order.reject.final-api",
+      "pass": true,
+      "expected": "DRAFT; approval_task_id null",
+      "actual": "status=DRAFT approval_task_id=null"
+    },
+    {
+      "id": "R11.order.reject.final-ui",
+      "pass": true,
+      "expected": "final translated status; approve gone",
+      "actual": "status=\"NHÁP\" approveBtn=0"
+    },
+    {
+      "id": "R11.order.reject.console-zero",
+      "pass": true,
+      "expected": "0 console.error / pageerror",
+      "actual": "consoleErrors=0 pageErrors=0 []"
+    },
+    {
+      "id": "R11.order.reject.http-no-4xx5xx",
+      "pass": true,
+      "expected": "0 HTTP 4xx/5xx",
+      "actual": "apiErrors=[]"
+    },
+    {
+      "id": "R12.regression.admin.orders",
+      "pass": true,
+      "expected": "orders list renders; 1 h1; footer visible; overflow 0; 0 raw key",
+      "actual": "rows=20 h1=1 footerVisible=true overflow=0 rawKey=[]"
+    },
+    {
+      "id": "R12.regression.admin.accounts",
+      "pass": true,
+      "expected": "accounts/customers list renders; overflow 0",
+      "actual": "rows=20 overflow=0"
+    },
+    {
+      "id": "R12.regression.crm.console-zero",
+      "pass": true,
+      "expected": "0 console.error / pageerror",
+      "actual": "consoleErrors=0 pageErrors=0 []"
+    },
+    {
+      "id": "R12.regression.crm.http-no-4xx5xx",
+      "pass": true,
+      "expected": "0 HTTP 4xx/5xx",
+      "actual": "apiErrors=[]"
+    }
+  ],
+  "shots": [
+    {
+      "file": "r9-17-i18n-vi-scope-forbidden-mock.png",
+      "rel": "evidence/qa-2026-12-28-r9/r9-17-i18n-vi-scope-forbidden-mock.png"
+    },
+    {
+      "file": "r9-23-i18n-en-scope-forbidden-mock.png",
+      "rel": "evidence/qa-2026-12-28-r9/r9-23-i18n-en-scope-forbidden-mock.png"
+    },
+    {
+      "file": "r9-19-i18n-scope-forbidden-fallback-mock.png",
+      "rel": "evidence/qa-2026-12-28-r9/r9-19-i18n-scope-forbidden-fallback-mock.png"
+    },
+    {
+      "file": "r9-24-scope-forbidden-fallback-mobile.png",
+      "rel": "evidence/qa-2026-12-28-r9/r9-24-scope-forbidden-fallback-mobile.png"
+    },
+    {
+      "file": "r9-26-scope-forbidden-fallback-mobile-closed.png",
+      "rel": "evidence/qa-2026-12-28-r9/r9-26-scope-forbidden-fallback-mobile-closed.png"
+    },
+    {
+      "file": "r9-25-real-api-403-scope-forbidden-desktop.png",
+      "rel": "evidence/qa-2026-12-28-r9/r9-25-real-api-403-scope-forbidden-desktop.png"
+    },
+    {
+      "file": "r9-28-real-api-403-scope-forbidden-mobile.png",
+      "rel": "evidence/qa-2026-12-28-r9/r9-28-real-api-403-scope-forbidden-mobile.png"
+    },
+    {
+      "file": "r9-18-i18n-en-actor-mismatch-mock.png",
+      "rel": "evidence/qa-2026-12-28-r9/r9-18-i18n-en-actor-mismatch-mock.png"
+    },
+    {
+      "file": "r9-27-bug840-success-banner-en-mock-desktop.png",
+      "rel": "evidence/qa-2026-12-28-r9/r9-27-bug840-success-banner-en-mock-desktop.png"
+    },
+    {
+      "file": "r9-01-admin-workflow-inbox-all-desktop.png",
+      "rel": "evidence/qa-2026-12-28-r9/r9-01-admin-workflow-inbox-all-desktop.png"
+    },
+    {
+      "file": "r9-02-admin-workflow-inbox-all-mobile.png",
+      "rel": "evidence/qa-2026-12-28-r9/r9-02-admin-workflow-inbox-all-mobile.png"
+    },
+    {
+      "file": "r9-03-crmadmin-workflow-inbox-mobile.png",
+      "rel": "evidence/qa-2026-12-28-r9/r9-03-crmadmin-workflow-inbox-mobile.png"
+    },
+    {
+      "file": "r9-04-crmadmin-workflow-inbox-desktop.png",
+      "rel": "evidence/qa-2026-12-28-r9/r9-04-crmadmin-workflow-inbox-desktop.png"
+    },
+    {
+      "file": "r9-05-crmadmin-workflow-task-drawer-desktop.png",
+      "rel": "evidence/qa-2026-12-28-r9/r9-05-crmadmin-workflow-task-drawer-desktop.png"
+    },
+    {
+      "file": "r9-06-crmadmin-workflow-inbox-after-approve-desktop.png",
+      "rel": "evidence/qa-2026-12-28-r9/r9-06-crmadmin-workflow-inbox-after-approve-desktop.png"
+    },
+    {
+      "file": "r9-07-cfo-workflow-inbox-desktop.png",
+      "rel": "evidence/qa-2026-12-28-r9/r9-07-cfo-workflow-inbox-desktop.png"
+    },
+    {
+      "file": "r9-08-cfo-workflow-task-drawer-desktop.png",
+      "rel": "evidence/qa-2026-12-28-r9/r9-08-cfo-workflow-task-drawer-desktop.png"
+    },
+    {
+      "file": "r9-09-cfo-workflow-inbox-after-approve-desktop.png",
+      "rel": "evidence/qa-2026-12-28-r9/r9-09-cfo-workflow-inbox-after-approve-desktop.png"
+    },
+    {
+      "file": "r9-10-cfo-workflow-inbox-mobile.png",
+      "rel": "evidence/qa-2026-12-28-r9/r9-10-cfo-workflow-inbox-mobile.png"
+    },
+    {
+      "file": "r9-11-cfo-workflow-task-drawer-mobile.png",
+      "rel": "evidence/qa-2026-12-28-r9/r9-11-cfo-workflow-task-drawer-mobile.png"
+    },
+    {
+      "file": "r9-12-cfo-workflow-inbox-after-approve-mobile.png",
+      "rel": "evidence/qa-2026-12-28-r9/r9-12-cfo-workflow-inbox-after-approve-mobile.png"
+    },
+    {
+      "file": "r9-13-cfo-order-approval-pending-desktop.png",
+      "rel": "evidence/qa-2026-12-28-r9/r9-13-cfo-order-approval-pending-desktop.png"
+    },
+    {
+      "file": "r9-14-cfo-order-approved-desktop.png",
+      "rel": "evidence/qa-2026-12-28-r9/r9-14-cfo-order-approved-desktop.png"
+    },
+    {
+      "file": "r9-15-cfo-order-rejected-desktop.png",
+      "rel": "evidence/qa-2026-12-28-r9/r9-15-cfo-order-rejected-desktop.png"
+    },
+    {
+      "file": "r9-16-regression-admin-orders-desktop.png",
+      "rel": "evidence/qa-2026-12-28-r9/r9-16-regression-admin-orders-desktop.png"
+    }
+  ],
+  "consoleErrors": [
+    {
+      "label": "R10.admin.desktop",
+      "vp": "1440x1000",
+      "role": "admin",
+      "errors": [],
+      "appErrors": [],
+      "pageErrors": [],
+      "apiErrors": []
+    },
+    {
+      "label": "R10.admin.mobile",
+      "vp": "390x844",
+      "role": "admin",
+      "errors": [],
+      "appErrors": [],
+      "pageErrors": [],
+      "apiErrors": []
+    },
+    {
+      "label": "R10.crmadmin.mobile.inbox",
+      "vp": "390x844",
+      "role": "crmadmin",
+      "errors": [],
+      "appErrors": [],
+      "pageErrors": [],
+      "apiErrors": []
+    },
+    {
+      "label": "R10.crmadmin.desktop.inbox+approve",
+      "vp": "1440x1000",
+      "role": "crmadmin",
+      "errors": [],
+      "appErrors": [],
+      "pageErrors": [],
+      "apiErrors": []
+    },
+    {
+      "label": "R10.cfo.desktop.inbox+approve",
+      "vp": "1440x1000",
+      "role": "cfo",
+      "errors": [],
+      "appErrors": [],
+      "pageErrors": [],
+      "apiErrors": []
+    },
+    {
+      "label": "R10.cfo.mobile.inbox+approve",
+      "vp": "390x844",
+      "role": "cfo",
+      "errors": [],
+      "appErrors": [],
+      "pageErrors": [],
+      "apiErrors": []
+    },
+    {
+      "label": "R11.order.approve",
+      "vp": "1440x1000",
+      "role": "cfo",
+      "errors": [],
+      "appErrors": [],
+      "pageErrors": [],
+      "apiErrors": []
+    },
+    {
+      "label": "R11.order.reject",
+      "vp": "1440x1000",
+      "role": "cfo",
+      "errors": [],
+      "appErrors": [],
+      "pageErrors": [],
+      "apiErrors": []
+    },
+    {
+      "label": "R12.regression.crm",
+      "vp": "1440x1000",
+      "role": "admin",
+      "errors": [],
+      "appErrors": [],
+      "pageErrors": [],
+      "apiErrors": []
+    }
+  ],
+  "mockConsoleErrors": [
+    {
+      "label": "R12.i18n.vi.scope-forbidden",
+      "vp": "1440x1000",
+      "role": "cfo",
+      "errors": [
+        "Failed to load resource: the server responded with a status of 403 (Forbidden) @ http://localhost:8080/api/v1/workflow/tasks/inbox?scope=MINE"
+      ],
+      "appErrors": [],
+      "pageErrors": [],
+      "apiErrors": [
+        "403 GET /api/v1/workflow/tasks/inbox?scope=MINE"
+      ]
+    },
+    {
+      "label": "R12.i18n.en.scope-forbidden",
+      "vp": "1440x1000",
+      "role": "cfo",
+      "errors": [
+        "Failed to load resource: the server responded with a status of 403 (Forbidden) @ http://localhost:8080/api/v1/workflow/tasks/inbox?scope=MINE"
+      ],
+      "appErrors": [],
+      "pageErrors": [],
+      "apiErrors": [
+        "403 GET /api/v1/workflow/tasks/inbox?scope=MINE"
+      ]
+    },
+    {
+      "label": "R12.i18n.scope-forbidden-fallback",
+      "vp": "1440x1000",
+      "role": "admin",
+      "errors": [
+        "Failed to load resource: the server responded with a status of 403 (Forbidden) @ http://localhost:8080/api/v1/workflow/tasks/inbox?scope=ALL"
+      ],
+      "appErrors": [],
+      "pageErrors": [],
+      "apiErrors": [
+        "403 GET /api/v1/workflow/tasks/inbox?scope=ALL"
+      ]
+    },
+    {
+      "label": "R12.i18n.scope-forbidden-fallback-mobile",
+      "vp": "390x844",
+      "role": "admin",
+      "errors": [
+        "Failed to load resource: the server responded with a status of 403 (Forbidden) @ http://localhost:8080/api/v1/workflow/tasks/inbox?scope=ALL"
+      ],
+      "appErrors": [],
+      "pageErrors": [],
+      "apiErrors": [
+        "403 GET /api/v1/workflow/tasks/inbox?scope=ALL"
+      ]
+    },
+    {
+      "label": "R12.real403.desktop",
+      "vp": "1440x1000",
+      "role": "cfo",
+      "errors": [
+        "Failed to load resource: the server responded with a status of 403 (Forbidden) @ http://localhost:8080/api/v1/workflow/tasks/inbox?scope=ALL"
+      ],
+      "appErrors": [],
+      "pageErrors": [],
+      "apiErrors": [
+        "403 GET /api/v1/workflow/tasks/inbox?scope=ALL"
+      ]
+    },
+    {
+      "label": "R12.real403.mobile",
+      "vp": "390x844",
+      "role": "cfo",
+      "errors": [
+        "Failed to load resource: the server responded with a status of 403 (Forbidden) @ http://localhost:8080/api/v1/workflow/tasks/inbox?scope=ALL"
+      ],
+      "appErrors": [],
+      "pageErrors": [],
+      "apiErrors": [
+        "403 GET /api/v1/workflow/tasks/inbox?scope=ALL"
+      ]
+    },
+    {
+      "label": "R12.i18n.en.actor-mismatch",
+      "vp": "1440x1000",
+      "role": "cfo",
+      "errors": [
+        "Failed to load resource: the server responded with a status of 403 (Forbidden) @ http://localhost:8080/api/v1/workflow/tasks/1d0d03f5-045f-40d5-8fdc-a39ec31f1309/actions"
+      ],
+      "appErrors": [],
+      "pageErrors": [],
+      "apiErrors": [
+        "403 POST /api/v1/workflow/tasks/1d0d03f5-045f-40d5-8fdc-a39ec31f1309/actions"
+      ]
+    },
+    {
+      "label": "R16.success-banner-en-mock-desktop",
+      "vp": "1440x1000",
+      "role": "cfo",
+      "errors": [],
+      "appErrors": [],
+      "pageErrors": [],
+      "apiErrors": []
+    }
+  ],
+  "flows": {},
+  "consoleErrorTotal": 0,
+  "mockConsoleErrorTotal": 7,
+  "summary": {
+    "total": 156,
+    "pass": 156,
+    "fail": 0
+  }
+}

@@ -1,0 +1,2174 @@
+{
+  "at": "2026-12-28T09:10:35.731Z",
+  "fixtures": {
+    "C1": {
+      "kind": "contract",
+      "id": "a062b87f-b508-4bd9-a7bc-a981663d5b6e",
+      "instance": "82d1e181-e1da-4c7a-bb50-0d5eb6b07e00",
+      "taskId": "05d5746b-d4fb-4f33-b78f-41651826f9e4",
+      "assignees": [
+        "5e14c000-0000-4000-8000-000000000007"
+      ],
+      "createStatus": 200,
+      "submitStatus": 200,
+      "status": "PENDING_APPROVAL"
+    },
+    "C2": {
+      "kind": "contract",
+      "id": "b9c24892-e7c4-4bfa-93a8-4d31872382ce",
+      "instance": "70e50d2b-a0b9-410e-9bfa-7b626dfe70d7",
+      "taskId": "6ee43faa-b83b-4f9d-aba3-74496a0d5f8d",
+      "assignees": [
+        "5e14c000-0000-4000-8000-000000000007"
+      ],
+      "createStatus": 200,
+      "submitStatus": 200,
+      "status": "PENDING_APPROVAL"
+    },
+    "Q1": {
+      "kind": "quotation",
+      "id": "4ca03e3b-6a38-4fc9-967c-d9d76809fcb2",
+      "instance": "73f7e7be-7b29-4b91-b125-7e7e807ec651",
+      "taskId": "b3409ac3-cae5-4a98-a214-884a059aa065",
+      "assignees": [
+        "5e14c000-0000-4000-8000-000000000004"
+      ],
+      "createStatus": 200,
+      "submitStatus": 200,
+      "status": "PENDING_APPROVAL"
+    },
+    "Q2": {
+      "kind": "quotation",
+      "id": "32fa0a87-5048-4e4f-a6b0-8a8f447071cd",
+      "instance": "c456ffb8-1fb5-4ea3-8519-2b8ed2c085a3",
+      "taskId": "7e41371c-1f23-4f30-b4fb-d426ad6098f4",
+      "assignees": [
+        "5e14c000-0000-4000-8000-000000000004"
+      ],
+      "createStatus": 200,
+      "submitStatus": 200,
+      "status": "PENDING_APPROVAL"
+    },
+    "R1": {
+      "kind": "rma",
+      "id": "196478c3-9942-4686-b7a9-6e56709d5d33",
+      "instance": "94ec2b8e-5311-40f2-b4e7-258662674c7a",
+      "taskId": "63686c51-6e4d-4c92-974f-892b7534e554",
+      "assignees": [
+        "5e14c000-0000-4000-8000-000000000005"
+      ],
+      "createStatus": 200,
+      "submitStatus": 200,
+      "status": "PENDING_APPROVAL"
+    },
+    "R2": {
+      "kind": "rma",
+      "id": "8e126fbe-dc20-4757-a3e8-5198322e2345",
+      "instance": "f12bda6a-d170-4ab3-ac31-1aa8134fadbd",
+      "taskId": "02c1e107-ad18-49ff-b2c9-ecbecc1e4ee2",
+      "assignees": [
+        "5e14c000-0000-4000-8000-000000000005"
+      ],
+      "createStatus": 200,
+      "submitStatus": 200,
+      "status": "PENDING_APPROVAL"
+    },
+    "P1": {
+      "kind": "receipt",
+      "id": "a9aa88ff-0894-4840-b281-be2b1076ecf7",
+      "instance": "d8149826-42ae-47c3-b2e7-28bb5fb19123",
+      "taskId": "f6dfe928-8547-4ea7-b446-5d0536b31a8c",
+      "assignees": [
+        "5e14c000-0000-4000-8000-000000000007"
+      ],
+      "createStatus": 200,
+      "submitStatus": 200,
+      "status": "REVERSAL_PENDING"
+    },
+    "P2": {
+      "kind": "receipt",
+      "id": "c6e7e93c-9496-4316-95c9-55624838a014",
+      "instance": "bab0bde8-3ac0-4aeb-8279-2649910650dc",
+      "taskId": "dc5e9b87-4ed8-491c-b86a-832acbeded8b",
+      "assignees": [
+        "5e14c000-0000-4000-8000-000000000007"
+      ],
+      "createStatus": 200,
+      "submitStatus": 200,
+      "status": "REVERSAL_PENDING"
+    },
+    "CL": {
+      "kind": "contract",
+      "id": "ac8d8514-0730-4279-9cff-365ea24b8f20",
+      "instance": "d4b32901-6b40-41b6-a253-8232f54c14b9",
+      "taskId": "a72159f6-4317-4154-acaf-ae665a986900",
+      "assignees": [
+        "5e14c000-0000-4000-8000-000000000007"
+      ],
+      "createStatus": 200,
+      "submitStatus": 200,
+      "status": "PENDING_APPROVAL"
+    }
+  },
+  "negatives": [
+    {
+      "id": "ir09.contract.APPROVE.same-role-cfo-contract-c2-approve",
+      "request": {
+        "method": "POST",
+        "path": "/crm/contracts/a062b87f-b508-4bd9-a7bc-a981663d5b6e/approval-action",
+        "action": "APPROVE",
+        "target_entity_id": "a062b87f-b508-4bd9-a7bc-a981663d5b6e",
+        "target_task_id": "05d5746b-d4fb-4f33-b78f-41651826f9e4",
+        "wrong_task_id": "6ee43faa-b83b-4f9d-aba3-74496a0d5f8d",
+        "wrong_kind": "contract",
+        "wrong_entity_id": "b9c24892-e7c4-4bfa-93a8-4d31872382ce",
+        "wrong_task_assignee_is_caller": true
+      },
+      "response": {
+        "status": 400,
+        "success": false,
+        "code": "CRM_VALIDATION_FAILED",
+        "message": "CRM request validation failed",
+        "params": {},
+        "errors": [
+          {
+            "field": "task_id",
+            "code": "VALIDATION_INVALID",
+            "params": {}
+          }
+        ]
+      },
+      "snapshots": {
+        "before": {
+          "targetTask": "PENDING|[\"5e14c000-0000-4000-8000-000000000007\"]|[\"5e14c000-0000-4000-8000-000000000007\"]|[]|||events=1",
+          "otherTask": "PENDING|[\"5e14c000-0000-4000-8000-000000000007\"]|[\"5e14c000-0000-4000-8000-000000000007\"]|[]|||events=1",
+          "targetEntity": {
+            "status": "PENDING_APPROVAL",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 0,
+            "outboxEvents": 0
+          },
+          "otherEntity": {
+            "status": "PENDING_APPROVAL",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 0,
+            "outboxEvents": 0
+          }
+        },
+        "after": {
+          "targetTask": "PENDING|[\"5e14c000-0000-4000-8000-000000000007\"]|[\"5e14c000-0000-4000-8000-000000000007\"]|[]|||events=1",
+          "otherTask": "PENDING|[\"5e14c000-0000-4000-8000-000000000007\"]|[\"5e14c000-0000-4000-8000-000000000007\"]|[]|||events=1",
+          "targetEntity": {
+            "status": "PENDING_APPROVAL",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 0,
+            "outboxEvents": 0
+          },
+          "otherEntity": {
+            "status": "PENDING_APPROVAL",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 0,
+            "outboxEvents": 0
+          }
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "id": "ir09.contract.REJECT.same-role-cfo-contract-c2-reject",
+      "request": {
+        "method": "POST",
+        "path": "/crm/contracts/a062b87f-b508-4bd9-a7bc-a981663d5b6e/approval-action",
+        "action": "REJECT",
+        "target_entity_id": "a062b87f-b508-4bd9-a7bc-a981663d5b6e",
+        "target_task_id": "05d5746b-d4fb-4f33-b78f-41651826f9e4",
+        "wrong_task_id": "6ee43faa-b83b-4f9d-aba3-74496a0d5f8d",
+        "wrong_kind": "contract",
+        "wrong_entity_id": "b9c24892-e7c4-4bfa-93a8-4d31872382ce",
+        "wrong_task_assignee_is_caller": true
+      },
+      "response": {
+        "status": 400,
+        "success": false,
+        "code": "CRM_VALIDATION_FAILED",
+        "message": "CRM request validation failed",
+        "params": {},
+        "errors": [
+          {
+            "field": "task_id",
+            "code": "VALIDATION_INVALID",
+            "params": {}
+          }
+        ]
+      },
+      "snapshots": {
+        "before": {
+          "targetTask": "PENDING|[\"5e14c000-0000-4000-8000-000000000007\"]|[\"5e14c000-0000-4000-8000-000000000007\"]|[]|||events=1",
+          "otherTask": "PENDING|[\"5e14c000-0000-4000-8000-000000000007\"]|[\"5e14c000-0000-4000-8000-000000000007\"]|[]|||events=1",
+          "targetEntity": {
+            "status": "PENDING_APPROVAL",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 0,
+            "outboxEvents": 0
+          },
+          "otherEntity": {
+            "status": "PENDING_APPROVAL",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 0,
+            "outboxEvents": 0
+          }
+        },
+        "after": {
+          "targetTask": "PENDING|[\"5e14c000-0000-4000-8000-000000000007\"]|[\"5e14c000-0000-4000-8000-000000000007\"]|[]|||events=1",
+          "otherTask": "PENDING|[\"5e14c000-0000-4000-8000-000000000007\"]|[\"5e14c000-0000-4000-8000-000000000007\"]|[]|||events=1",
+          "targetEntity": {
+            "status": "PENDING_APPROVAL",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 0,
+            "outboxEvents": 0
+          },
+          "otherEntity": {
+            "status": "PENDING_APPROVAL",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 0,
+            "outboxEvents": 0
+          }
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "id": "ir09.contract.APPROVE.cross-role-branchmgr-rma-task-approve",
+      "request": {
+        "method": "POST",
+        "path": "/crm/contracts/a062b87f-b508-4bd9-a7bc-a981663d5b6e/approval-action",
+        "action": "APPROVE",
+        "target_entity_id": "a062b87f-b508-4bd9-a7bc-a981663d5b6e",
+        "target_task_id": "05d5746b-d4fb-4f33-b78f-41651826f9e4",
+        "wrong_task_id": "63686c51-6e4d-4c92-974f-892b7534e554",
+        "wrong_kind": "rma",
+        "wrong_entity_id": "196478c3-9942-4686-b7a9-6e56709d5d33",
+        "wrong_task_assignee_is_caller": true
+      },
+      "response": {
+        "status": 400,
+        "success": false,
+        "code": "CRM_VALIDATION_FAILED",
+        "message": "CRM request validation failed",
+        "params": {},
+        "errors": [
+          {
+            "field": "task_id",
+            "code": "VALIDATION_INVALID",
+            "params": {}
+          }
+        ]
+      },
+      "snapshots": {
+        "before": {
+          "targetTask": "PENDING|[\"5e14c000-0000-4000-8000-000000000007\"]|[\"5e14c000-0000-4000-8000-000000000007\"]|[]|||events=1",
+          "otherTask": "PENDING|[\"5e14c000-0000-4000-8000-000000000005\"]|[\"5e14c000-0000-4000-8000-000000000005\"]|[]|||events=1",
+          "targetEntity": {
+            "status": "PENDING_APPROVAL",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 0,
+            "outboxEvents": 0
+          },
+          "otherEntity": {
+            "status": "PENDING_APPROVAL",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 0,
+            "outboxEvents": 0
+          }
+        },
+        "after": {
+          "targetTask": "PENDING|[\"5e14c000-0000-4000-8000-000000000007\"]|[\"5e14c000-0000-4000-8000-000000000007\"]|[]|||events=1",
+          "otherTask": "PENDING|[\"5e14c000-0000-4000-8000-000000000005\"]|[\"5e14c000-0000-4000-8000-000000000005\"]|[]|||events=1",
+          "targetEntity": {
+            "status": "PENDING_APPROVAL",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 0,
+            "outboxEvents": 0
+          },
+          "otherEntity": {
+            "status": "PENDING_APPROVAL",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 0,
+            "outboxEvents": 0
+          }
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "id": "ir09.contract.REJECT.cross-role-branchmgr-rma-task-reject",
+      "request": {
+        "method": "POST",
+        "path": "/crm/contracts/a062b87f-b508-4bd9-a7bc-a981663d5b6e/approval-action",
+        "action": "REJECT",
+        "target_entity_id": "a062b87f-b508-4bd9-a7bc-a981663d5b6e",
+        "target_task_id": "05d5746b-d4fb-4f33-b78f-41651826f9e4",
+        "wrong_task_id": "63686c51-6e4d-4c92-974f-892b7534e554",
+        "wrong_kind": "rma",
+        "wrong_entity_id": "196478c3-9942-4686-b7a9-6e56709d5d33",
+        "wrong_task_assignee_is_caller": true
+      },
+      "response": {
+        "status": 400,
+        "success": false,
+        "code": "CRM_VALIDATION_FAILED",
+        "message": "CRM request validation failed",
+        "params": {},
+        "errors": [
+          {
+            "field": "task_id",
+            "code": "VALIDATION_INVALID",
+            "params": {}
+          }
+        ]
+      },
+      "snapshots": {
+        "before": {
+          "targetTask": "PENDING|[\"5e14c000-0000-4000-8000-000000000007\"]|[\"5e14c000-0000-4000-8000-000000000007\"]|[]|||events=1",
+          "otherTask": "PENDING|[\"5e14c000-0000-4000-8000-000000000005\"]|[\"5e14c000-0000-4000-8000-000000000005\"]|[]|||events=1",
+          "targetEntity": {
+            "status": "PENDING_APPROVAL",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 0,
+            "outboxEvents": 0
+          },
+          "otherEntity": {
+            "status": "PENDING_APPROVAL",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 0,
+            "outboxEvents": 0
+          }
+        },
+        "after": {
+          "targetTask": "PENDING|[\"5e14c000-0000-4000-8000-000000000007\"]|[\"5e14c000-0000-4000-8000-000000000007\"]|[]|||events=1",
+          "otherTask": "PENDING|[\"5e14c000-0000-4000-8000-000000000005\"]|[\"5e14c000-0000-4000-8000-000000000005\"]|[]|||events=1",
+          "targetEntity": {
+            "status": "PENDING_APPROVAL",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 0,
+            "outboxEvents": 0
+          },
+          "otherEntity": {
+            "status": "PENDING_APPROVAL",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 0,
+            "outboxEvents": 0
+          }
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "id": "ir09.quotation.APPROVE.same-role-salesmgr-quotation-q2-approve",
+      "request": {
+        "method": "POST",
+        "path": "/crm/quotations/4ca03e3b-6a38-4fc9-967c-d9d76809fcb2/approval-action",
+        "action": "APPROVE",
+        "target_entity_id": "4ca03e3b-6a38-4fc9-967c-d9d76809fcb2",
+        "target_task_id": "b3409ac3-cae5-4a98-a214-884a059aa065",
+        "wrong_task_id": "7e41371c-1f23-4f30-b4fb-d426ad6098f4",
+        "wrong_kind": "quotation",
+        "wrong_entity_id": "32fa0a87-5048-4e4f-a6b0-8a8f447071cd",
+        "wrong_task_assignee_is_caller": true
+      },
+      "response": {
+        "status": 400,
+        "success": false,
+        "code": "CRM_VALIDATION_FAILED",
+        "message": "CRM request validation failed",
+        "params": {},
+        "errors": [
+          {
+            "field": "task_id",
+            "code": "VALIDATION_INVALID",
+            "params": {}
+          }
+        ]
+      },
+      "snapshots": {
+        "before": {
+          "targetTask": "PENDING|[\"5e14c000-0000-4000-8000-000000000004\"]|[\"5e14c000-0000-4000-8000-000000000004\"]|[]|||events=1",
+          "otherTask": "PENDING|[\"5e14c000-0000-4000-8000-000000000004\"]|[\"5e14c000-0000-4000-8000-000000000004\"]|[]|||events=1",
+          "targetEntity": {
+            "status": "PENDING_APPROVAL",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 0,
+            "outboxEvents": 0
+          },
+          "otherEntity": {
+            "status": "PENDING_APPROVAL",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 0,
+            "outboxEvents": 0
+          }
+        },
+        "after": {
+          "targetTask": "PENDING|[\"5e14c000-0000-4000-8000-000000000004\"]|[\"5e14c000-0000-4000-8000-000000000004\"]|[]|||events=1",
+          "otherTask": "PENDING|[\"5e14c000-0000-4000-8000-000000000004\"]|[\"5e14c000-0000-4000-8000-000000000004\"]|[]|||events=1",
+          "targetEntity": {
+            "status": "PENDING_APPROVAL",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 0,
+            "outboxEvents": 0
+          },
+          "otherEntity": {
+            "status": "PENDING_APPROVAL",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 0,
+            "outboxEvents": 0
+          }
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "id": "ir09.quotation.REJECT.same-role-salesmgr-quotation-q2-reject",
+      "request": {
+        "method": "POST",
+        "path": "/crm/quotations/4ca03e3b-6a38-4fc9-967c-d9d76809fcb2/approval-action",
+        "action": "REJECT",
+        "target_entity_id": "4ca03e3b-6a38-4fc9-967c-d9d76809fcb2",
+        "target_task_id": "b3409ac3-cae5-4a98-a214-884a059aa065",
+        "wrong_task_id": "7e41371c-1f23-4f30-b4fb-d426ad6098f4",
+        "wrong_kind": "quotation",
+        "wrong_entity_id": "32fa0a87-5048-4e4f-a6b0-8a8f447071cd",
+        "wrong_task_assignee_is_caller": true
+      },
+      "response": {
+        "status": 400,
+        "success": false,
+        "code": "CRM_VALIDATION_FAILED",
+        "message": "CRM request validation failed",
+        "params": {},
+        "errors": [
+          {
+            "field": "task_id",
+            "code": "VALIDATION_INVALID",
+            "params": {}
+          }
+        ]
+      },
+      "snapshots": {
+        "before": {
+          "targetTask": "PENDING|[\"5e14c000-0000-4000-8000-000000000004\"]|[\"5e14c000-0000-4000-8000-000000000004\"]|[]|||events=1",
+          "otherTask": "PENDING|[\"5e14c000-0000-4000-8000-000000000004\"]|[\"5e14c000-0000-4000-8000-000000000004\"]|[]|||events=1",
+          "targetEntity": {
+            "status": "PENDING_APPROVAL",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 0,
+            "outboxEvents": 0
+          },
+          "otherEntity": {
+            "status": "PENDING_APPROVAL",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 0,
+            "outboxEvents": 0
+          }
+        },
+        "after": {
+          "targetTask": "PENDING|[\"5e14c000-0000-4000-8000-000000000004\"]|[\"5e14c000-0000-4000-8000-000000000004\"]|[]|||events=1",
+          "otherTask": "PENDING|[\"5e14c000-0000-4000-8000-000000000004\"]|[\"5e14c000-0000-4000-8000-000000000004\"]|[]|||events=1",
+          "targetEntity": {
+            "status": "PENDING_APPROVAL",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 0,
+            "outboxEvents": 0
+          },
+          "otherEntity": {
+            "status": "PENDING_APPROVAL",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 0,
+            "outboxEvents": 0
+          }
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "id": "ir09.quotation.APPROVE.cross-role-cfo-contract-task-approve",
+      "request": {
+        "method": "POST",
+        "path": "/crm/quotations/4ca03e3b-6a38-4fc9-967c-d9d76809fcb2/approval-action",
+        "action": "APPROVE",
+        "target_entity_id": "4ca03e3b-6a38-4fc9-967c-d9d76809fcb2",
+        "target_task_id": "b3409ac3-cae5-4a98-a214-884a059aa065",
+        "wrong_task_id": "6ee43faa-b83b-4f9d-aba3-74496a0d5f8d",
+        "wrong_kind": "contract",
+        "wrong_entity_id": "b9c24892-e7c4-4bfa-93a8-4d31872382ce",
+        "wrong_task_assignee_is_caller": true
+      },
+      "response": {
+        "status": 400,
+        "success": false,
+        "code": "CRM_VALIDATION_FAILED",
+        "message": "CRM request validation failed",
+        "params": {},
+        "errors": [
+          {
+            "field": "task_id",
+            "code": "VALIDATION_INVALID",
+            "params": {}
+          }
+        ]
+      },
+      "snapshots": {
+        "before": {
+          "targetTask": "PENDING|[\"5e14c000-0000-4000-8000-000000000004\"]|[\"5e14c000-0000-4000-8000-000000000004\"]|[]|||events=1",
+          "otherTask": "PENDING|[\"5e14c000-0000-4000-8000-000000000007\"]|[\"5e14c000-0000-4000-8000-000000000007\"]|[]|||events=1",
+          "targetEntity": {
+            "status": "PENDING_APPROVAL",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 0,
+            "outboxEvents": 0
+          },
+          "otherEntity": {
+            "status": "PENDING_APPROVAL",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 0,
+            "outboxEvents": 0
+          }
+        },
+        "after": {
+          "targetTask": "PENDING|[\"5e14c000-0000-4000-8000-000000000004\"]|[\"5e14c000-0000-4000-8000-000000000004\"]|[]|||events=1",
+          "otherTask": "PENDING|[\"5e14c000-0000-4000-8000-000000000007\"]|[\"5e14c000-0000-4000-8000-000000000007\"]|[]|||events=1",
+          "targetEntity": {
+            "status": "PENDING_APPROVAL",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 0,
+            "outboxEvents": 0
+          },
+          "otherEntity": {
+            "status": "PENDING_APPROVAL",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 0,
+            "outboxEvents": 0
+          }
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "id": "ir09.quotation.APPROVE.cross-role-branchmgr-rma-task-approve",
+      "request": {
+        "method": "POST",
+        "path": "/crm/quotations/4ca03e3b-6a38-4fc9-967c-d9d76809fcb2/approval-action",
+        "action": "APPROVE",
+        "target_entity_id": "4ca03e3b-6a38-4fc9-967c-d9d76809fcb2",
+        "target_task_id": "b3409ac3-cae5-4a98-a214-884a059aa065",
+        "wrong_task_id": "63686c51-6e4d-4c92-974f-892b7534e554",
+        "wrong_kind": "rma",
+        "wrong_entity_id": "196478c3-9942-4686-b7a9-6e56709d5d33",
+        "wrong_task_assignee_is_caller": true
+      },
+      "response": {
+        "status": 400,
+        "success": false,
+        "code": "CRM_VALIDATION_FAILED",
+        "message": "CRM request validation failed",
+        "params": {},
+        "errors": [
+          {
+            "field": "task_id",
+            "code": "VALIDATION_INVALID",
+            "params": {}
+          }
+        ]
+      },
+      "snapshots": {
+        "before": {
+          "targetTask": "PENDING|[\"5e14c000-0000-4000-8000-000000000004\"]|[\"5e14c000-0000-4000-8000-000000000004\"]|[]|||events=1",
+          "otherTask": "PENDING|[\"5e14c000-0000-4000-8000-000000000005\"]|[\"5e14c000-0000-4000-8000-000000000005\"]|[]|||events=1",
+          "targetEntity": {
+            "status": "PENDING_APPROVAL",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 0,
+            "outboxEvents": 0
+          },
+          "otherEntity": {
+            "status": "PENDING_APPROVAL",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 0,
+            "outboxEvents": 0
+          }
+        },
+        "after": {
+          "targetTask": "PENDING|[\"5e14c000-0000-4000-8000-000000000004\"]|[\"5e14c000-0000-4000-8000-000000000004\"]|[]|||events=1",
+          "otherTask": "PENDING|[\"5e14c000-0000-4000-8000-000000000005\"]|[\"5e14c000-0000-4000-8000-000000000005\"]|[]|||events=1",
+          "targetEntity": {
+            "status": "PENDING_APPROVAL",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 0,
+            "outboxEvents": 0
+          },
+          "otherEntity": {
+            "status": "PENDING_APPROVAL",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 0,
+            "outboxEvents": 0
+          }
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "id": "ir09.rma.APPROVE.same-role-branchmgr-rma-r2-approve",
+      "request": {
+        "method": "POST",
+        "path": "/crm/sales-returns/196478c3-9942-4686-b7a9-6e56709d5d33/approval-action",
+        "action": "APPROVE",
+        "target_entity_id": "196478c3-9942-4686-b7a9-6e56709d5d33",
+        "target_task_id": "63686c51-6e4d-4c92-974f-892b7534e554",
+        "wrong_task_id": "02c1e107-ad18-49ff-b2c9-ecbecc1e4ee2",
+        "wrong_kind": "rma",
+        "wrong_entity_id": "8e126fbe-dc20-4757-a3e8-5198322e2345",
+        "wrong_task_assignee_is_caller": true
+      },
+      "response": {
+        "status": 400,
+        "success": false,
+        "code": "CRM_VALIDATION_FAILED",
+        "message": "CRM request validation failed",
+        "params": {},
+        "errors": [
+          {
+            "field": "task_id",
+            "code": "VALIDATION_INVALID",
+            "params": {}
+          }
+        ]
+      },
+      "snapshots": {
+        "before": {
+          "targetTask": "PENDING|[\"5e14c000-0000-4000-8000-000000000005\"]|[\"5e14c000-0000-4000-8000-000000000005\"]|[]|||events=1",
+          "otherTask": "PENDING|[\"5e14c000-0000-4000-8000-000000000005\"]|[\"5e14c000-0000-4000-8000-000000000005\"]|[]|||events=1",
+          "targetEntity": {
+            "status": "PENDING_APPROVAL",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 0,
+            "outboxEvents": 0
+          },
+          "otherEntity": {
+            "status": "PENDING_APPROVAL",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 0,
+            "outboxEvents": 0
+          }
+        },
+        "after": {
+          "targetTask": "PENDING|[\"5e14c000-0000-4000-8000-000000000005\"]|[\"5e14c000-0000-4000-8000-000000000005\"]|[]|||events=1",
+          "otherTask": "PENDING|[\"5e14c000-0000-4000-8000-000000000005\"]|[\"5e14c000-0000-4000-8000-000000000005\"]|[]|||events=1",
+          "targetEntity": {
+            "status": "PENDING_APPROVAL",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 0,
+            "outboxEvents": 0
+          },
+          "otherEntity": {
+            "status": "PENDING_APPROVAL",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 0,
+            "outboxEvents": 0
+          }
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "id": "ir09.rma.REJECT.same-role-branchmgr-rma-r2-reject",
+      "request": {
+        "method": "POST",
+        "path": "/crm/sales-returns/196478c3-9942-4686-b7a9-6e56709d5d33/approval-action",
+        "action": "REJECT",
+        "target_entity_id": "196478c3-9942-4686-b7a9-6e56709d5d33",
+        "target_task_id": "63686c51-6e4d-4c92-974f-892b7534e554",
+        "wrong_task_id": "02c1e107-ad18-49ff-b2c9-ecbecc1e4ee2",
+        "wrong_kind": "rma",
+        "wrong_entity_id": "8e126fbe-dc20-4757-a3e8-5198322e2345",
+        "wrong_task_assignee_is_caller": true
+      },
+      "response": {
+        "status": 400,
+        "success": false,
+        "code": "CRM_VALIDATION_FAILED",
+        "message": "CRM request validation failed",
+        "params": {},
+        "errors": [
+          {
+            "field": "task_id",
+            "code": "VALIDATION_INVALID",
+            "params": {}
+          }
+        ]
+      },
+      "snapshots": {
+        "before": {
+          "targetTask": "PENDING|[\"5e14c000-0000-4000-8000-000000000005\"]|[\"5e14c000-0000-4000-8000-000000000005\"]|[]|||events=1",
+          "otherTask": "PENDING|[\"5e14c000-0000-4000-8000-000000000005\"]|[\"5e14c000-0000-4000-8000-000000000005\"]|[]|||events=1",
+          "targetEntity": {
+            "status": "PENDING_APPROVAL",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 0,
+            "outboxEvents": 0
+          },
+          "otherEntity": {
+            "status": "PENDING_APPROVAL",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 0,
+            "outboxEvents": 0
+          }
+        },
+        "after": {
+          "targetTask": "PENDING|[\"5e14c000-0000-4000-8000-000000000005\"]|[\"5e14c000-0000-4000-8000-000000000005\"]|[]|||events=1",
+          "otherTask": "PENDING|[\"5e14c000-0000-4000-8000-000000000005\"]|[\"5e14c000-0000-4000-8000-000000000005\"]|[]|||events=1",
+          "targetEntity": {
+            "status": "PENDING_APPROVAL",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 0,
+            "outboxEvents": 0
+          },
+          "otherEntity": {
+            "status": "PENDING_APPROVAL",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 0,
+            "outboxEvents": 0
+          }
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "id": "ir09.rma.APPROVE.cross-role-cfo-contract-task-approve",
+      "request": {
+        "method": "POST",
+        "path": "/crm/sales-returns/196478c3-9942-4686-b7a9-6e56709d5d33/approval-action",
+        "action": "APPROVE",
+        "target_entity_id": "196478c3-9942-4686-b7a9-6e56709d5d33",
+        "target_task_id": "63686c51-6e4d-4c92-974f-892b7534e554",
+        "wrong_task_id": "6ee43faa-b83b-4f9d-aba3-74496a0d5f8d",
+        "wrong_kind": "contract",
+        "wrong_entity_id": "b9c24892-e7c4-4bfa-93a8-4d31872382ce",
+        "wrong_task_assignee_is_caller": true
+      },
+      "response": {
+        "status": 400,
+        "success": false,
+        "code": "CRM_VALIDATION_FAILED",
+        "message": "CRM request validation failed",
+        "params": {},
+        "errors": [
+          {
+            "field": "task_id",
+            "code": "VALIDATION_INVALID",
+            "params": {}
+          }
+        ]
+      },
+      "snapshots": {
+        "before": {
+          "targetTask": "PENDING|[\"5e14c000-0000-4000-8000-000000000005\"]|[\"5e14c000-0000-4000-8000-000000000005\"]|[]|||events=1",
+          "otherTask": "PENDING|[\"5e14c000-0000-4000-8000-000000000007\"]|[\"5e14c000-0000-4000-8000-000000000007\"]|[]|||events=1",
+          "targetEntity": {
+            "status": "PENDING_APPROVAL",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 0,
+            "outboxEvents": 0
+          },
+          "otherEntity": {
+            "status": "PENDING_APPROVAL",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 0,
+            "outboxEvents": 0
+          }
+        },
+        "after": {
+          "targetTask": "PENDING|[\"5e14c000-0000-4000-8000-000000000005\"]|[\"5e14c000-0000-4000-8000-000000000005\"]|[]|||events=1",
+          "otherTask": "PENDING|[\"5e14c000-0000-4000-8000-000000000007\"]|[\"5e14c000-0000-4000-8000-000000000007\"]|[]|||events=1",
+          "targetEntity": {
+            "status": "PENDING_APPROVAL",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 0,
+            "outboxEvents": 0
+          },
+          "otherEntity": {
+            "status": "PENDING_APPROVAL",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 0,
+            "outboxEvents": 0
+          }
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "id": "ir09.rma.REJECT.cross-role-cfo-contract-task-reject",
+      "request": {
+        "method": "POST",
+        "path": "/crm/sales-returns/196478c3-9942-4686-b7a9-6e56709d5d33/approval-action",
+        "action": "REJECT",
+        "target_entity_id": "196478c3-9942-4686-b7a9-6e56709d5d33",
+        "target_task_id": "63686c51-6e4d-4c92-974f-892b7534e554",
+        "wrong_task_id": "6ee43faa-b83b-4f9d-aba3-74496a0d5f8d",
+        "wrong_kind": "contract",
+        "wrong_entity_id": "b9c24892-e7c4-4bfa-93a8-4d31872382ce",
+        "wrong_task_assignee_is_caller": true
+      },
+      "response": {
+        "status": 400,
+        "success": false,
+        "code": "CRM_VALIDATION_FAILED",
+        "message": "CRM request validation failed",
+        "params": {},
+        "errors": [
+          {
+            "field": "task_id",
+            "code": "VALIDATION_INVALID",
+            "params": {}
+          }
+        ]
+      },
+      "snapshots": {
+        "before": {
+          "targetTask": "PENDING|[\"5e14c000-0000-4000-8000-000000000005\"]|[\"5e14c000-0000-4000-8000-000000000005\"]|[]|||events=1",
+          "otherTask": "PENDING|[\"5e14c000-0000-4000-8000-000000000007\"]|[\"5e14c000-0000-4000-8000-000000000007\"]|[]|||events=1",
+          "targetEntity": {
+            "status": "PENDING_APPROVAL",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 0,
+            "outboxEvents": 0
+          },
+          "otherEntity": {
+            "status": "PENDING_APPROVAL",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 0,
+            "outboxEvents": 0
+          }
+        },
+        "after": {
+          "targetTask": "PENDING|[\"5e14c000-0000-4000-8000-000000000005\"]|[\"5e14c000-0000-4000-8000-000000000005\"]|[]|||events=1",
+          "otherTask": "PENDING|[\"5e14c000-0000-4000-8000-000000000007\"]|[\"5e14c000-0000-4000-8000-000000000007\"]|[]|||events=1",
+          "targetEntity": {
+            "status": "PENDING_APPROVAL",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 0,
+            "outboxEvents": 0
+          },
+          "otherEntity": {
+            "status": "PENDING_APPROVAL",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 0,
+            "outboxEvents": 0
+          }
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "id": "ir09.receipt.APPROVE.same-role-cfo-receipt-p2-approve",
+      "request": {
+        "method": "POST",
+        "path": "/crm/payment-receipts/a9aa88ff-0894-4840-b281-be2b1076ecf7/reversal-action",
+        "action": "APPROVE",
+        "target_entity_id": "a9aa88ff-0894-4840-b281-be2b1076ecf7",
+        "target_task_id": "f6dfe928-8547-4ea7-b446-5d0536b31a8c",
+        "wrong_task_id": "dc5e9b87-4ed8-491c-b86a-832acbeded8b",
+        "wrong_kind": "receipt",
+        "wrong_entity_id": "c6e7e93c-9496-4316-95c9-55624838a014",
+        "wrong_task_assignee_is_caller": true
+      },
+      "response": {
+        "status": 400,
+        "success": false,
+        "code": "CRM_VALIDATION_FAILED",
+        "message": "CRM request validation failed",
+        "params": {},
+        "errors": [
+          {
+            "field": "task_id",
+            "code": "VALIDATION_INVALID",
+            "params": {}
+          }
+        ]
+      },
+      "snapshots": {
+        "before": {
+          "targetTask": "PENDING|[\"5e14c000-0000-4000-8000-000000000007\"]|[\"5e14c000-0000-4000-8000-000000000007\"]|[]|||events=1",
+          "otherTask": "PENDING|[\"5e14c000-0000-4000-8000-000000000007\"]|[\"5e14c000-0000-4000-8000-000000000007\"]|[]|||events=1",
+          "targetEntity": {
+            "status": "REVERSAL_PENDING",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 1,
+            "outboxEvents": 1
+          },
+          "otherEntity": {
+            "status": "REVERSAL_PENDING",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 1,
+            "outboxEvents": 1
+          }
+        },
+        "after": {
+          "targetTask": "PENDING|[\"5e14c000-0000-4000-8000-000000000007\"]|[\"5e14c000-0000-4000-8000-000000000007\"]|[]|||events=1",
+          "otherTask": "PENDING|[\"5e14c000-0000-4000-8000-000000000007\"]|[\"5e14c000-0000-4000-8000-000000000007\"]|[]|||events=1",
+          "targetEntity": {
+            "status": "REVERSAL_PENDING",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 1,
+            "outboxEvents": 1
+          },
+          "otherEntity": {
+            "status": "REVERSAL_PENDING",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 1,
+            "outboxEvents": 1
+          }
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "id": "ir09.receipt.REJECT.same-role-cfo-receipt-p2-reject",
+      "request": {
+        "method": "POST",
+        "path": "/crm/payment-receipts/a9aa88ff-0894-4840-b281-be2b1076ecf7/reversal-action",
+        "action": "REJECT",
+        "target_entity_id": "a9aa88ff-0894-4840-b281-be2b1076ecf7",
+        "target_task_id": "f6dfe928-8547-4ea7-b446-5d0536b31a8c",
+        "wrong_task_id": "dc5e9b87-4ed8-491c-b86a-832acbeded8b",
+        "wrong_kind": "receipt",
+        "wrong_entity_id": "c6e7e93c-9496-4316-95c9-55624838a014",
+        "wrong_task_assignee_is_caller": true
+      },
+      "response": {
+        "status": 400,
+        "success": false,
+        "code": "CRM_VALIDATION_FAILED",
+        "message": "CRM request validation failed",
+        "params": {},
+        "errors": [
+          {
+            "field": "task_id",
+            "code": "VALIDATION_INVALID",
+            "params": {}
+          }
+        ]
+      },
+      "snapshots": {
+        "before": {
+          "targetTask": "PENDING|[\"5e14c000-0000-4000-8000-000000000007\"]|[\"5e14c000-0000-4000-8000-000000000007\"]|[]|||events=1",
+          "otherTask": "PENDING|[\"5e14c000-0000-4000-8000-000000000007\"]|[\"5e14c000-0000-4000-8000-000000000007\"]|[]|||events=1",
+          "targetEntity": {
+            "status": "REVERSAL_PENDING",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 1,
+            "outboxEvents": 1
+          },
+          "otherEntity": {
+            "status": "REVERSAL_PENDING",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 1,
+            "outboxEvents": 1
+          }
+        },
+        "after": {
+          "targetTask": "PENDING|[\"5e14c000-0000-4000-8000-000000000007\"]|[\"5e14c000-0000-4000-8000-000000000007\"]|[]|||events=1",
+          "otherTask": "PENDING|[\"5e14c000-0000-4000-8000-000000000007\"]|[\"5e14c000-0000-4000-8000-000000000007\"]|[]|||events=1",
+          "targetEntity": {
+            "status": "REVERSAL_PENDING",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 1,
+            "outboxEvents": 1
+          },
+          "otherEntity": {
+            "status": "REVERSAL_PENDING",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 1,
+            "outboxEvents": 1
+          }
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "id": "ir09.receipt.APPROVE.cross-role-cfo-contract-task-approve",
+      "request": {
+        "method": "POST",
+        "path": "/crm/payment-receipts/a9aa88ff-0894-4840-b281-be2b1076ecf7/reversal-action",
+        "action": "APPROVE",
+        "target_entity_id": "a9aa88ff-0894-4840-b281-be2b1076ecf7",
+        "target_task_id": "f6dfe928-8547-4ea7-b446-5d0536b31a8c",
+        "wrong_task_id": "6ee43faa-b83b-4f9d-aba3-74496a0d5f8d",
+        "wrong_kind": "contract",
+        "wrong_entity_id": "b9c24892-e7c4-4bfa-93a8-4d31872382ce",
+        "wrong_task_assignee_is_caller": true
+      },
+      "response": {
+        "status": 400,
+        "success": false,
+        "code": "CRM_VALIDATION_FAILED",
+        "message": "CRM request validation failed",
+        "params": {},
+        "errors": [
+          {
+            "field": "task_id",
+            "code": "VALIDATION_INVALID",
+            "params": {}
+          }
+        ]
+      },
+      "snapshots": {
+        "before": {
+          "targetTask": "PENDING|[\"5e14c000-0000-4000-8000-000000000007\"]|[\"5e14c000-0000-4000-8000-000000000007\"]|[]|||events=1",
+          "otherTask": "PENDING|[\"5e14c000-0000-4000-8000-000000000007\"]|[\"5e14c000-0000-4000-8000-000000000007\"]|[]|||events=1",
+          "targetEntity": {
+            "status": "REVERSAL_PENDING",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 1,
+            "outboxEvents": 1
+          },
+          "otherEntity": {
+            "status": "PENDING_APPROVAL",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 0,
+            "outboxEvents": 0
+          }
+        },
+        "after": {
+          "targetTask": "PENDING|[\"5e14c000-0000-4000-8000-000000000007\"]|[\"5e14c000-0000-4000-8000-000000000007\"]|[]|||events=1",
+          "otherTask": "PENDING|[\"5e14c000-0000-4000-8000-000000000007\"]|[\"5e14c000-0000-4000-8000-000000000007\"]|[]|||events=1",
+          "targetEntity": {
+            "status": "REVERSAL_PENDING",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 1,
+            "outboxEvents": 1
+          },
+          "otherEntity": {
+            "status": "PENDING_APPROVAL",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 0,
+            "outboxEvents": 0
+          }
+        },
+        "unchanged": true
+      }
+    }
+  ],
+  "missingTask": [
+    {
+      "id": "ir09.contract.missing-task-id.omitted",
+      "request": {
+        "path": "/crm/contracts/b9c24892-e7c4-4bfa-93a8-4d31872382ce/approval-action",
+        "task_id_variant": "omitted",
+        "action": "APPROVE"
+      },
+      "response": {
+        "status": 400,
+        "success": false,
+        "code": "CRM_VALIDATION_FAILED",
+        "message": "CRM request validation failed",
+        "params": {},
+        "errors": [
+          {
+            "field": "task_id",
+            "code": "VALIDATION_REQUIRED",
+            "params": {}
+          }
+        ]
+      },
+      "snapshots": {
+        "before": {
+          "task": "PENDING|[\"5e14c000-0000-4000-8000-000000000007\"]|[\"5e14c000-0000-4000-8000-000000000007\"]|[]|||events=1",
+          "entity": {
+            "status": "PENDING_APPROVAL",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 0,
+            "outboxEvents": 0
+          }
+        },
+        "after": {
+          "task": "PENDING|[\"5e14c000-0000-4000-8000-000000000007\"]|[\"5e14c000-0000-4000-8000-000000000007\"]|[]|||events=1",
+          "entity": {
+            "status": "PENDING_APPROVAL",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 0,
+            "outboxEvents": 0
+          }
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "id": "ir09.contract.missing-task-id.null",
+      "request": {
+        "path": "/crm/contracts/b9c24892-e7c4-4bfa-93a8-4d31872382ce/approval-action",
+        "task_id_variant": "null",
+        "action": "APPROVE"
+      },
+      "response": {
+        "status": 400,
+        "success": false,
+        "code": "CRM_VALIDATION_FAILED",
+        "message": "CRM request validation failed",
+        "params": {},
+        "errors": [
+          {
+            "field": "task_id",
+            "code": "VALIDATION_REQUIRED",
+            "params": {}
+          }
+        ]
+      },
+      "snapshots": {
+        "before": {
+          "task": "PENDING|[\"5e14c000-0000-4000-8000-000000000007\"]|[\"5e14c000-0000-4000-8000-000000000007\"]|[]|||events=1",
+          "entity": {
+            "status": "PENDING_APPROVAL",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 0,
+            "outboxEvents": 0
+          }
+        },
+        "after": {
+          "task": "PENDING|[\"5e14c000-0000-4000-8000-000000000007\"]|[\"5e14c000-0000-4000-8000-000000000007\"]|[]|||events=1",
+          "entity": {
+            "status": "PENDING_APPROVAL",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 0,
+            "outboxEvents": 0
+          }
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "id": "ir09.quotation.missing-task-id.omitted",
+      "request": {
+        "path": "/crm/quotations/32fa0a87-5048-4e4f-a6b0-8a8f447071cd/approval-action",
+        "task_id_variant": "omitted",
+        "action": "APPROVE"
+      },
+      "response": {
+        "status": 400,
+        "success": false,
+        "code": "CRM_VALIDATION_FAILED",
+        "message": "CRM request validation failed",
+        "params": {},
+        "errors": [
+          {
+            "field": "task_id",
+            "code": "VALIDATION_REQUIRED",
+            "params": {}
+          }
+        ]
+      },
+      "snapshots": {
+        "before": {
+          "task": "PENDING|[\"5e14c000-0000-4000-8000-000000000004\"]|[\"5e14c000-0000-4000-8000-000000000004\"]|[]|||events=1",
+          "entity": {
+            "status": "PENDING_APPROVAL",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 0,
+            "outboxEvents": 0
+          }
+        },
+        "after": {
+          "task": "PENDING|[\"5e14c000-0000-4000-8000-000000000004\"]|[\"5e14c000-0000-4000-8000-000000000004\"]|[]|||events=1",
+          "entity": {
+            "status": "PENDING_APPROVAL",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 0,
+            "outboxEvents": 0
+          }
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "id": "ir09.quotation.missing-task-id.null",
+      "request": {
+        "path": "/crm/quotations/32fa0a87-5048-4e4f-a6b0-8a8f447071cd/approval-action",
+        "task_id_variant": "null",
+        "action": "APPROVE"
+      },
+      "response": {
+        "status": 400,
+        "success": false,
+        "code": "CRM_VALIDATION_FAILED",
+        "message": "CRM request validation failed",
+        "params": {},
+        "errors": [
+          {
+            "field": "task_id",
+            "code": "VALIDATION_REQUIRED",
+            "params": {}
+          }
+        ]
+      },
+      "snapshots": {
+        "before": {
+          "task": "PENDING|[\"5e14c000-0000-4000-8000-000000000004\"]|[\"5e14c000-0000-4000-8000-000000000004\"]|[]|||events=1",
+          "entity": {
+            "status": "PENDING_APPROVAL",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 0,
+            "outboxEvents": 0
+          }
+        },
+        "after": {
+          "task": "PENDING|[\"5e14c000-0000-4000-8000-000000000004\"]|[\"5e14c000-0000-4000-8000-000000000004\"]|[]|||events=1",
+          "entity": {
+            "status": "PENDING_APPROVAL",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 0,
+            "outboxEvents": 0
+          }
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "id": "ir09.rma.missing-task-id.omitted",
+      "request": {
+        "path": "/crm/sales-returns/8e126fbe-dc20-4757-a3e8-5198322e2345/approval-action",
+        "task_id_variant": "omitted",
+        "action": "APPROVE"
+      },
+      "response": {
+        "status": 400,
+        "success": false,
+        "code": "CRM_VALIDATION_FAILED",
+        "message": "CRM request validation failed",
+        "params": {},
+        "errors": [
+          {
+            "field": "task_id",
+            "code": "VALIDATION_REQUIRED",
+            "params": {}
+          }
+        ]
+      },
+      "snapshots": {
+        "before": {
+          "task": "PENDING|[\"5e14c000-0000-4000-8000-000000000005\"]|[\"5e14c000-0000-4000-8000-000000000005\"]|[]|||events=1",
+          "entity": {
+            "status": "PENDING_APPROVAL",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 0,
+            "outboxEvents": 0
+          }
+        },
+        "after": {
+          "task": "PENDING|[\"5e14c000-0000-4000-8000-000000000005\"]|[\"5e14c000-0000-4000-8000-000000000005\"]|[]|||events=1",
+          "entity": {
+            "status": "PENDING_APPROVAL",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 0,
+            "outboxEvents": 0
+          }
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "id": "ir09.rma.missing-task-id.null",
+      "request": {
+        "path": "/crm/sales-returns/8e126fbe-dc20-4757-a3e8-5198322e2345/approval-action",
+        "task_id_variant": "null",
+        "action": "APPROVE"
+      },
+      "response": {
+        "status": 400,
+        "success": false,
+        "code": "CRM_VALIDATION_FAILED",
+        "message": "CRM request validation failed",
+        "params": {},
+        "errors": [
+          {
+            "field": "task_id",
+            "code": "VALIDATION_REQUIRED",
+            "params": {}
+          }
+        ]
+      },
+      "snapshots": {
+        "before": {
+          "task": "PENDING|[\"5e14c000-0000-4000-8000-000000000005\"]|[\"5e14c000-0000-4000-8000-000000000005\"]|[]|||events=1",
+          "entity": {
+            "status": "PENDING_APPROVAL",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 0,
+            "outboxEvents": 0
+          }
+        },
+        "after": {
+          "task": "PENDING|[\"5e14c000-0000-4000-8000-000000000005\"]|[\"5e14c000-0000-4000-8000-000000000005\"]|[]|||events=1",
+          "entity": {
+            "status": "PENDING_APPROVAL",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 0,
+            "outboxEvents": 0
+          }
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "id": "ir09.receipt.missing-task-id.omitted",
+      "request": {
+        "path": "/crm/payment-receipts/c6e7e93c-9496-4316-95c9-55624838a014/reversal-action",
+        "task_id_variant": "omitted",
+        "action": "APPROVE"
+      },
+      "response": {
+        "status": 400,
+        "success": false,
+        "code": "CRM_VALIDATION_FAILED",
+        "message": "CRM request validation failed",
+        "params": {},
+        "errors": [
+          {
+            "field": "task_id",
+            "code": "VALIDATION_REQUIRED",
+            "params": {}
+          }
+        ]
+      },
+      "snapshots": {
+        "before": {
+          "task": "PENDING|[\"5e14c000-0000-4000-8000-000000000007\"]|[\"5e14c000-0000-4000-8000-000000000007\"]|[]|||events=1",
+          "entity": {
+            "status": "REVERSAL_PENDING",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 1,
+            "outboxEvents": 1
+          }
+        },
+        "after": {
+          "task": "PENDING|[\"5e14c000-0000-4000-8000-000000000007\"]|[\"5e14c000-0000-4000-8000-000000000007\"]|[]|||events=1",
+          "entity": {
+            "status": "REVERSAL_PENDING",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 1,
+            "outboxEvents": 1
+          }
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "id": "ir09.receipt.missing-task-id.null",
+      "request": {
+        "path": "/crm/payment-receipts/c6e7e93c-9496-4316-95c9-55624838a014/reversal-action",
+        "task_id_variant": "null",
+        "action": "APPROVE"
+      },
+      "response": {
+        "status": 400,
+        "success": false,
+        "code": "CRM_VALIDATION_FAILED",
+        "message": "CRM request validation failed",
+        "params": {},
+        "errors": [
+          {
+            "field": "task_id",
+            "code": "VALIDATION_REQUIRED",
+            "params": {}
+          }
+        ]
+      },
+      "snapshots": {
+        "before": {
+          "task": "PENDING|[\"5e14c000-0000-4000-8000-000000000007\"]|[\"5e14c000-0000-4000-8000-000000000007\"]|[]|||events=1",
+          "entity": {
+            "status": "REVERSAL_PENDING",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 1,
+            "outboxEvents": 1
+          }
+        },
+        "after": {
+          "task": "PENDING|[\"5e14c000-0000-4000-8000-000000000007\"]|[\"5e14c000-0000-4000-8000-000000000007\"]|[]|||events=1",
+          "entity": {
+            "status": "REVERSAL_PENDING",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 1,
+            "outboxEvents": 1
+          }
+        },
+        "unchanged": true
+      }
+    }
+  ],
+  "completedTask": [
+    {
+      "id": "ir09.contract.completed-task",
+      "request": {
+        "path": "/crm/contracts/b9c24892-e7c4-4bfa-93a8-4d31872382ce/approval-action",
+        "action": "APPROVE",
+        "completed_task_id": "05d5746b-d4fb-4f33-b78f-41651826f9e4",
+        "completed_task_entity_id": "a062b87f-b508-4bd9-a7bc-a981663d5b6e"
+      },
+      "response": {
+        "status": 400,
+        "success": false,
+        "code": "CRM_VALIDATION_FAILED",
+        "message": "CRM request validation failed",
+        "params": {},
+        "errors": [
+          {
+            "field": "task_id",
+            "code": "VALIDATION_INVALID",
+            "params": {}
+          }
+        ]
+      },
+      "snapshots": {
+        "before": {
+          "task": "PENDING|[\"5e14c000-0000-4000-8000-000000000007\"]|[\"5e14c000-0000-4000-8000-000000000007\"]|[]|||events=1",
+          "entity": {
+            "status": "PENDING_APPROVAL",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 0,
+            "outboxEvents": 0
+          }
+        },
+        "after": {
+          "task": "PENDING|[\"5e14c000-0000-4000-8000-000000000007\"]|[\"5e14c000-0000-4000-8000-000000000007\"]|[]|||events=1",
+          "entity": {
+            "status": "PENDING_APPROVAL",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 0,
+            "outboxEvents": 0
+          }
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "id": "ir09.quotation.completed-task",
+      "request": {
+        "path": "/crm/quotations/32fa0a87-5048-4e4f-a6b0-8a8f447071cd/approval-action",
+        "action": "APPROVE",
+        "completed_task_id": "b3409ac3-cae5-4a98-a214-884a059aa065",
+        "completed_task_entity_id": "4ca03e3b-6a38-4fc9-967c-d9d76809fcb2"
+      },
+      "response": {
+        "status": 400,
+        "success": false,
+        "code": "CRM_VALIDATION_FAILED",
+        "message": "CRM request validation failed",
+        "params": {},
+        "errors": [
+          {
+            "field": "task_id",
+            "code": "VALIDATION_INVALID",
+            "params": {}
+          }
+        ]
+      },
+      "snapshots": {
+        "before": {
+          "task": "PENDING|[\"5e14c000-0000-4000-8000-000000000004\"]|[\"5e14c000-0000-4000-8000-000000000004\"]|[]|||events=1",
+          "entity": {
+            "status": "PENDING_APPROVAL",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 0,
+            "outboxEvents": 0
+          }
+        },
+        "after": {
+          "task": "PENDING|[\"5e14c000-0000-4000-8000-000000000004\"]|[\"5e14c000-0000-4000-8000-000000000004\"]|[]|||events=1",
+          "entity": {
+            "status": "PENDING_APPROVAL",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 0,
+            "outboxEvents": 0
+          }
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "id": "ir09.rma.completed-task",
+      "request": {
+        "path": "/crm/sales-returns/8e126fbe-dc20-4757-a3e8-5198322e2345/approval-action",
+        "action": "APPROVE",
+        "completed_task_id": "63686c51-6e4d-4c92-974f-892b7534e554",
+        "completed_task_entity_id": "196478c3-9942-4686-b7a9-6e56709d5d33"
+      },
+      "response": {
+        "status": 400,
+        "success": false,
+        "code": "CRM_VALIDATION_FAILED",
+        "message": "CRM request validation failed",
+        "params": {},
+        "errors": [
+          {
+            "field": "task_id",
+            "code": "VALIDATION_INVALID",
+            "params": {}
+          }
+        ]
+      },
+      "snapshots": {
+        "before": {
+          "task": "PENDING|[\"5e14c000-0000-4000-8000-000000000005\"]|[\"5e14c000-0000-4000-8000-000000000005\"]|[]|||events=1",
+          "entity": {
+            "status": "PENDING_APPROVAL",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 0,
+            "outboxEvents": 0
+          }
+        },
+        "after": {
+          "task": "PENDING|[\"5e14c000-0000-4000-8000-000000000005\"]|[\"5e14c000-0000-4000-8000-000000000005\"]|[]|||events=1",
+          "entity": {
+            "status": "PENDING_APPROVAL",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 0,
+            "outboxEvents": 0
+          }
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "id": "ir09.receipt.completed-task",
+      "request": {
+        "path": "/crm/payment-receipts/c6e7e93c-9496-4316-95c9-55624838a014/reversal-action",
+        "action": "APPROVE",
+        "completed_task_id": "f6dfe928-8547-4ea7-b446-5d0536b31a8c",
+        "completed_task_entity_id": "a9aa88ff-0894-4840-b281-be2b1076ecf7"
+      },
+      "response": {
+        "status": 400,
+        "success": false,
+        "code": "CRM_VALIDATION_FAILED",
+        "message": "CRM request validation failed",
+        "params": {},
+        "errors": [
+          {
+            "field": "task_id",
+            "code": "VALIDATION_INVALID",
+            "params": {}
+          }
+        ]
+      },
+      "snapshots": {
+        "before": {
+          "task": "PENDING|[\"5e14c000-0000-4000-8000-000000000007\"]|[\"5e14c000-0000-4000-8000-000000000007\"]|[]|||events=1",
+          "entity": {
+            "status": "REVERSAL_PENDING",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 1,
+            "outboxEvents": 1
+          }
+        },
+        "after": {
+          "task": "PENDING|[\"5e14c000-0000-4000-8000-000000000007\"]|[\"5e14c000-0000-4000-8000-000000000007\"]|[]|||events=1",
+          "entity": {
+            "status": "REVERSAL_PENDING",
+            "linkOpen": 1,
+            "links": "OPEN:",
+            "approvalHistory": 1,
+            "fieldDiffs": 2,
+            "instanceEvents": 2,
+            "processedEvents": 1,
+            "outboxEvents": 1
+          }
+        },
+        "unchanged": true
+      }
+    }
+  ],
+  "happyPath": [
+    {
+      "id": "ir09.contract.happy-path.C1",
+      "request": {
+        "method": "POST",
+        "path": "/crm/contracts/a062b87f-b508-4bd9-a7bc-a981663d5b6e/approval-action",
+        "action": "APPROVE",
+        "task_id": "05D5746B-D4FB-4F33-B78F-41651826F9E4",
+        "task_id_uppercase": true
+      },
+      "response": {
+        "status": 200,
+        "success": true,
+        "code": "CRM_CONTRACT_APPROVAL_ACTION_SUCCESS",
+        "data": {
+          "id": "a062b87f-b508-4bd9-a7bc-a981663d5b6e",
+          "status": "ACTIVE",
+          "code": null
+        }
+      },
+      "verification": {
+        "entityStatus": "ACTIVE",
+        "linkStatus": "APPROVED",
+        "taskStatus": "COMPLETED"
+      }
+    },
+    {
+      "id": "ir09.quotation.happy-path.Q1",
+      "request": {
+        "method": "POST",
+        "path": "/crm/quotations/4ca03e3b-6a38-4fc9-967c-d9d76809fcb2/approval-action",
+        "action": "APPROVE",
+        "task_id": "b3409ac3-cae5-4a98-a214-884a059aa065",
+        "task_id_uppercase": false
+      },
+      "response": {
+        "status": 200,
+        "success": true,
+        "code": "CRM_QUOTATION_APPROVAL_ACTION_SUCCESS",
+        "data": {
+          "id": "4ca03e3b-6a38-4fc9-967c-d9d76809fcb2",
+          "status": "APPROVED",
+          "code": null
+        }
+      },
+      "verification": {
+        "entityStatus": "APPROVED",
+        "linkStatus": "APPROVED",
+        "taskStatus": "COMPLETED"
+      }
+    },
+    {
+      "id": "ir09.rma.happy-path.R1",
+      "request": {
+        "method": "POST",
+        "path": "/crm/sales-returns/196478c3-9942-4686-b7a9-6e56709d5d33/approval-action",
+        "action": "APPROVE",
+        "task_id": "63686c51-6e4d-4c92-974f-892b7534e554",
+        "task_id_uppercase": false
+      },
+      "response": {
+        "status": 200,
+        "success": true,
+        "code": "CRM_RMA_APPROVAL_ACTION_SUCCESS",
+        "data": {
+          "id": "196478c3-9942-4686-b7a9-6e56709d5d33",
+          "status": "APPROVED_WAIT_INVENTORY",
+          "code": null
+        }
+      },
+      "verification": {
+        "entityStatus": "APPROVED_WAIT_INVENTORY",
+        "linkStatus": "APPROVED",
+        "taskStatus": "COMPLETED"
+      }
+    },
+    {
+      "id": "ir09.receipt.happy-path.P1",
+      "request": {
+        "method": "POST",
+        "path": "/crm/payment-receipts/a9aa88ff-0894-4840-b281-be2b1076ecf7/reversal-action",
+        "action": "APPROVE",
+        "task_id": "f6dfe928-8547-4ea7-b446-5d0536b31a8c",
+        "task_id_uppercase": false
+      },
+      "response": {
+        "status": 200,
+        "success": true,
+        "code": "CRM_PAYMENT_RECEIPT_REVERSAL_ACTION_SUCCESS",
+        "data": {
+          "id": "a9aa88ff-0894-4840-b281-be2b1076ecf7",
+          "status": "REVERSED",
+          "code": null
+        }
+      },
+      "verification": {
+        "entityStatus": "REVERSED",
+        "linkStatus": "APPROVED",
+        "taskStatus": "COMPLETED"
+      }
+    },
+    {
+      "id": "ir09.contract.happy-path.C2",
+      "request": {
+        "method": "POST",
+        "path": "/crm/contracts/b9c24892-e7c4-4bfa-93a8-4d31872382ce/approval-action",
+        "action": "APPROVE",
+        "task_id": "6ee43faa-b83b-4f9d-aba3-74496a0d5f8d",
+        "task_id_uppercase": false
+      },
+      "response": {
+        "status": 200,
+        "success": true,
+        "code": "CRM_CONTRACT_APPROVAL_ACTION_SUCCESS",
+        "data": {
+          "id": "b9c24892-e7c4-4bfa-93a8-4d31872382ce",
+          "status": "ACTIVE",
+          "code": null
+        }
+      },
+      "verification": {
+        "entityStatus": "ACTIVE",
+        "linkStatus": "APPROVED",
+        "taskStatus": "COMPLETED"
+      }
+    },
+    {
+      "id": "ir09.quotation.happy-path.Q2",
+      "request": {
+        "method": "POST",
+        "path": "/crm/quotations/32fa0a87-5048-4e4f-a6b0-8a8f447071cd/approval-action",
+        "action": "APPROVE",
+        "task_id": "7e41371c-1f23-4f30-b4fb-d426ad6098f4",
+        "task_id_uppercase": false
+      },
+      "response": {
+        "status": 200,
+        "success": true,
+        "code": "CRM_QUOTATION_APPROVAL_ACTION_SUCCESS",
+        "data": {
+          "id": "32fa0a87-5048-4e4f-a6b0-8a8f447071cd",
+          "status": "APPROVED",
+          "code": null
+        }
+      },
+      "verification": {
+        "entityStatus": "APPROVED",
+        "linkStatus": "APPROVED",
+        "taskStatus": "COMPLETED"
+      }
+    },
+    {
+      "id": "ir09.rma.happy-path.R2",
+      "request": {
+        "method": "POST",
+        "path": "/crm/sales-returns/8e126fbe-dc20-4757-a3e8-5198322e2345/approval-action",
+        "action": "APPROVE",
+        "task_id": "02c1e107-ad18-49ff-b2c9-ecbecc1e4ee2",
+        "task_id_uppercase": false
+      },
+      "response": {
+        "status": 200,
+        "success": true,
+        "code": "CRM_RMA_APPROVAL_ACTION_SUCCESS",
+        "data": {
+          "id": "8e126fbe-dc20-4757-a3e8-5198322e2345",
+          "status": "APPROVED_WAIT_INVENTORY",
+          "code": null
+        }
+      },
+      "verification": {
+        "entityStatus": "APPROVED_WAIT_INVENTORY",
+        "linkStatus": "APPROVED",
+        "taskStatus": "COMPLETED"
+      }
+    },
+    {
+      "id": "ir09.receipt.happy-path.P2",
+      "request": {
+        "method": "POST",
+        "path": "/crm/payment-receipts/c6e7e93c-9496-4316-95c9-55624838a014/reversal-action",
+        "action": "APPROVE",
+        "task_id": "dc5e9b87-4ed8-491c-b86a-832acbeded8b",
+        "task_id_uppercase": false
+      },
+      "response": {
+        "status": 200,
+        "success": true,
+        "code": "CRM_PAYMENT_RECEIPT_REVERSAL_ACTION_SUCCESS",
+        "data": {
+          "id": "c6e7e93c-9496-4316-95c9-55624838a014",
+          "status": "REVERSED",
+          "code": null
+        }
+      },
+      "verification": {
+        "entityStatus": "REVERSED",
+        "linkStatus": "APPROVED",
+        "taskStatus": "COMPLETED"
+      }
+    }
+  ],
+  "missingLink": {
+    "request": {
+      "path": "/crm/contracts/ac8d8514-0730-4279-9cff-365ea24b8f20/approval-action",
+      "action": "APPROVE",
+      "task_id": "a72159f6-4317-4154-acaf-ae665a986900"
+    },
+    "snapshots": {
+      "beforeLink": "OPEN:",
+      "cancelledLink": "CANCELLED:",
+      "beforeCall": {
+        "task": "PENDING|[\"5e14c000-0000-4000-8000-000000000007\"]|[\"5e14c000-0000-4000-8000-000000000007\"]|[]|||events=1",
+        "entity": {
+          "status": "PENDING_APPROVAL",
+          "linkOpen": 0,
+          "links": "CANCELLED:",
+          "approvalHistory": 1,
+          "fieldDiffs": 2,
+          "instanceEvents": 2,
+          "processedEvents": 0,
+          "outboxEvents": 0
+        }
+      },
+      "afterCall": {
+        "task": "PENDING|[\"5e14c000-0000-4000-8000-000000000007\"]|[\"5e14c000-0000-4000-8000-000000000007\"]|[]|||events=1",
+        "entity": {
+          "status": "PENDING_APPROVAL",
+          "linkOpen": 0,
+          "links": "CANCELLED:",
+          "approvalHistory": 1,
+          "fieldDiffs": 2,
+          "instanceEvents": 2,
+          "processedEvents": 0,
+          "outboxEvents": 0
+        }
+      },
+      "unchanged": true
+    },
+    "response": {
+      "status": 409,
+      "success": false,
+      "code": "CRM_WORKFLOW_LINK_NOT_FOUND",
+      "message": "CRM resource conflict",
+      "params": {
+        "contract_id": "ac8d8514-0730-4279-9cff-365ea24b8f20"
+      },
+      "errors": []
+    },
+    "restore": {
+      "restoredLink": "OPEN:",
+      "openCount": 1
+    }
+  }
+}
