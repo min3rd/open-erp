@@ -1,75 +1,101 @@
-# Sprint 18 Reading Guide — Plugin Quản Lý & Điều Hành Dự Án, Tiến Độ, Công Việc & Liên Thông KPI (`plugins/project-task`)
+# Sprint 18 Reading Guide — Module Quản Lý Dự Án, Việc Hàng Ngày, Lặp Lại & Liên Thông KPI (`project-task`, Module #14 In-Process)
 
 | Thuộc tính | Giá trị |
 | :--- | :--- |
-| ID | READ-S18-001 |
+| ID | `READ-S18-001` |
 | Sprint | Sprint 18 — `sprint_18_plugin_project_task` |
-| Trạng thái | APPROVED 1.0 (`CONF-S18-001` đã chốt `Q1`–`Q19` — Ready for Step 05 `SOL`) |
-| Phiên bản | 1.0 |
-| Điều phối / Cập nhật | AI BA & Coordinator Agent (`@agent-pm`) |
-| Tài liệu nền tảng | [AGENTS.md](../../../AGENTS.md) · [core_sdlc.md](../../../.agents/rules/core_sdlc.md) · [ui_ux_standards.md](../../../.agents/rules/ui_ux_standards.md) · [api_standards.md](../../../.agents/rules/api_standards.md) |
+| Trạng thái | **CONF 1.0 APPROVED (2026-11-15) + Delta 1.1 PENDING (2026-12-28)** · **Đã hoàn thiện Điểm Review 1 (`ANL-S18-001` 1.0 — 77 bước + 4 Phụ lục SME) & Điểm Review 2 (`DES-UI-S18-001` 0.1 — ánh xạ 1-1 đủ 77/77) + trọn bộ `SOL/DES` 0.1 — Chờ Chủ dự án review (Self-reviewed)** |
+| Phiên bản | `1.1` |
+| Ngày cập nhật | `2026-12-28` |
+| Điều phối / Cập nhật | `sdlc-pm` (thực hiện tuần tự BA/SA theo chỉ thị người dùng; Self-reviewed) |
+| Tài liệu nền tảng | [AGENTS.md](../../../AGENTS.md) · [core_sdlc.md](../../../.agents/rules/core_sdlc.md) · [ui_ux_standards.md](../../../.agents/rules/ui_ux_standards.md) · [api_standards.md](../../../.agents/rules/api_standards.md) · [ADR-S22-001](../sprint_22_modular_monolith/05_solutions/02_ADR-S22-001_supersede_plugin_microservice_to_modular_monolith.md) |
+
+> [!IMPORTANT]
+> **Cổng Review 2 Điểm Cho Chủ Dự Án (Chỉ cần review đúng 2 tài liệu này trước khi tách item lập trình):**
+> 1. **Điểm Review 1 — BA (Luồng nghiệp vụ chi tiết theo từng thao tác `FL01-S01`..`FL16-S04` — 77 bước + Công thức `PM/Task-to-KPI` §1.5 + 4 Phụ lục SME):** [01_ANL-S18-001_project_task_kpi_workflows.md](./02_analysis/01_ANL-S18-001_project_task_kpi_workflows.md) (`v1.0`, theo [BA_ANALYSIS_TEMPLATE.md](../../system/templates/BA_ANALYSIS_TEMPLATE.md))
+> 2. **Điểm Review 2 — SA (Thiết kế 20 màn hình `SCR-S18-00..19` & 77 nút bấm `ACT-S18-001..077` ánh xạ 1-1 đủ 77/77 thao tác BA):** [01_DES-UI-S18-001_project_task_ui_ux.md](./06_designs/ui/01_DES-UI-S18-001_project_task_ui_ux.md) (`v0.1`, theo [SA_UI_DESIGN_TEMPLATE.md](../../system/templates/SA_UI_DESIGN_TEMPLATE.md))
 
 ---
 
-## 1. Mục Tiêu Sprint 18
+## 1. Mục Tiêu Sprint 18 & Đồng Bộ Kiến Trúc Modular Monolith SME
 
-Xây dựng **Plugin Quản Lý & Điều Hành Dự Án, Công Việc Hàng Ngày, Tác Vụ Lặp Lại & Liên Thông KPI Nhân Viên (`plugins/project-task`)** đóng vai trò **Trung tâm Điều hành Thực thi Công việc Toàn diện (Cả Dự án/Hợp đồng lẫn Vận hành Thường xuyên Hàng ngày) & Đo lường Năng suất Định lượng (`Work Execution & Quantitative KPI Bridge Hub`)** trong Open-ERP, phục vụ **4 mô hình vận hành doanh nghiệp thực tế** trên **3 Không gian Công việc Độc lập (`PROJECT_WORKSPACE`, `DEPARTMENT_ROUTINE_STREAM`, `DAILY_DIRECT_AND_MY_DAY`)**:
-1. **Dự án Phát triển Sản phẩm, Phần mềm & R&D (`Agile / Scrum / Kanban — Jira Archetype`)**: Product Backlog, Epic, User Story, Task, Bug, Sub-task; Sprint Planning/Active/Closed, theo dõi Sprint Scope Change, Story Points vs. Original/Remaining Estimate, WIP Limit Kanban, Velocity & Burndown/Burnup, vòng đời Code Review / QA Testing / Reopen.
-2. **Dự án Triển khai Khách hàng, Xây lắp, EPC & Dịch vụ Kỹ thuật (`Waterfall / WBS / Gantt — Redmine & MS Project Archetype`)**: Cây dự án đa cấp (`Portfolio -> Parent Project -> Sub-project`), phân rã WBS (`Phase -> Deliverable/Milestone -> Task -> Sub-task`), Gantt với 4 loại phụ thuộc (`FS/SS/FF/SF` + `Lag/Lead`), đường găng (`Critical Path`), chốt Baseline gốc, cuộn `% Hoàn thành` có trọng số và nghiệm thu theo cột mốc thanh toán (`Milestone Billing` gắn với `crm` S14 & `accounting` S17).
-3. **Điều hành Công việc Hàng ngày, Phối hợp Liên phòng ban & Tác vụ Lặp đi Lặp lại (`Daily Work, Shift Runbook & 4 Recurrence Archetypes`)**: Không ép buộc phải gắn Dự án/Hợp đồng — vận hành trực tiếp qua **Luồng Phòng ban (`DEPARTMENT_ROUTINE_STREAM`)** & **`My Day / Quick Dispatch`**. Hỗ trợ đầy đủ **4 mô hình lặp lại**: (a) Theo Lịch cố định & Ca làm việc kèm quy tắc dịch chuyển Ngày lễ (`SHIFT_TO_PREVIOUS / NEXT_WORKDAY`); (b) Lặp cuốn chiếu sau khi hoàn thành (`Rolling Recurrence`); (c) Bộ SOP theo sự kiện (`Onboarding/Offboarding/Stocktake/Month-End Close`); (d) **Bảng Kiểm Ca/Ngày gộp (`Daily Shift Runbook`)** chống rác Issue. Tích hợp **Bàn giao Ca (`Shift Handover`)**, **Tự động Thế chỗ khi Nghỉ phép (`Auto-Substitution` từ `attendance` S09)**, tự đóng quá hạn kỳ chống bấm bù (`Auto-Expire / Anti-Backdating`), và **Nghiệm thu Gộp Tuần kèm Hậu kiểm Ngẫu nhiên `10–20%` (`Weekly Batch & Spot-Check`)**.
-4. **Trung tâm Xử lý Yêu cầu Nội bộ & Hỗ trợ Kỹ thuật (`Internal Service Desk / Ticket & SLA`)**: Tiếp nhận Ticket theo Tracker và mức ưu tiên (`P0–P3`), bộ đếm `First Response SLA` & `Resolution SLA` theo lịch làm việc (`attendance` S09) có cơ chế tạm dừng (`SLA Clock Pause`), và leo thang tự động (`Auto-Escalation`).
+Xây dựng **Module Quản Lý & Điều Hành Dự Án, Công Việc Hàng Ngày, Tác Vụ Lặp Lại & Liên Thông KPI (`project-task`, module thứ 14 in-process)** trên **3 Không gian Công việc** (`PROJECT_WORKSPACE`, `DEPARTMENT_ROUTINE_STREAM`, `DAILY_DIRECT_AND_MY_DAY`) và **4 Mô hình vận hành** (`Agile Scrum / Kanban`, `Waterfall WBS / Gantt`, `Daily Work / Recurring / Runbook`, `Service Desk SLA`), kết hợp tinh hoa Jira + Redmine và **7 công thức `Task-to-KPI` (`KPI-WRK-01..07`)**.
 
-Đặc biệt, bằng cách **mổ xẻ cấu trúc & cơ chế hành vi theo phương pháp Reverse-Engineering (`REA`) trên Atlassian Jira và Redmine**, Sprint 18 hợp nhất những tinh hoa kiến trúc của hai nền tảng kinh điển (State Machine Workflow `Conditions/Validators/Post-Functions` + `Status vs. Resolution` của Jira; `Role x Tracker x IssueStatus Field Permission Matrix`, `Nested Sub-project Hierarchy`, `Rollup done_ratio` và `Gantt precedes/follows Auto-Reschedule` của Redmine), đồng thời khắc phục triệt để **3 điểm mù quản trị doanh nghiệp** của Jira/Redmine thuần túy bằng:
-- **Động cơ Quy đổi Hiệu suất Công việc sang KPI Nhân viên (`Task-to-KPI Quantitative Engine` — 7 Công thức chuẩn + Cấu hình Tỷ trọng Dự án vs. Hàng ngày/Lặp lại)** đẩy số liệu định lượng (`Weighted OTD %`, `Accepted Weighted Output`, `Effort Efficiency %`, `First-Time-Right % / Reopen & Defect Rate`, `SLA Compliance %`, `PM Milestone/SPI/CPI`, `Daily & Routine Discipline Rate KPI-WRK-07`) kèm link minh chứng sang **`plugins/kpi` (Sprint 11)**;
-- **Kiểm soát Chéo Chấm công (`plugins/attendance` Sprint 09)** chặn khai khống Worklog vượt giờ làm việc thực tế & tự động điều phối người làm thay (`Backup Assignee`) khi nhân sự nghỉ phép/nghỉ ca;
-- **Cơ chế Chống Gian lận KPI 7 Tầng (`7-Layer Anti-Gaming Governance`: Baseline Lock, SoD Assignee != Reviewer, Blocker Audit, Attendance Cross-Check, Task Splitting Guard, Auto-Expire Anti-Backdating & Weekly Spot-Check Penalty, Ledger Snapshot)**.`
+**Lưu ý kiến trúc hiện hành (`ADR-S22-001` 1.0, áp dụng từ `2026-12-17`):**
+- Backend: một Fast-JAR Quarkus duy nhất chứa Core + module `project-task` (`plugins/project-task` legacy path, package `com.vn9melody.openerp.plugins.projecttask.*`, `ModuleKey.PROJECT_TASK`, `@PersistenceUnit("pu-project-task")`).
+- Database: một schema PostgreSQL `public`, **48 bảng `pt_*`**, `tenant_id UUID NOT NULL` + RLS `ENABLE/FORCE` fail-closed dưới `openerp_app`, Flyway `V12.20.0__project_task_module_schema.sql` & `V12.21.0__project_task_module_seed.sql`.
+- Tích hợp liên module: **chỉ in-process** qua interface CDI trong package `api/` (DTO `record`) và outbox `module_outbox_events` (idempotent qua `pt_inbox_events`). Cấm REST nội bộ, gRPC hay Kafka data plane.
+- Frontend: một web dist same-origin `/modules/project-task/main.js`, API trực tiếp `/api/v1/project-task/**`, tuân thủ `ui_ux_standards.md` §1–§13.
 
 ---
 
 ## 2. Bản Đồ Tài Liệu & Trình Tự Đọc (Bước 00–09)
 
-| Bước | Mã tài liệu | Tệp | Nội dung chính | Phiên bản | Trạng thái |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| `00` | `READ-S18-001` | [00_READING_GUIDE.md](./00_READING_GUIDE.md) | Định hướng đọc, danh mục tệp, phụ thuộc 10 plugin, cổng xác nhận Sprint 18 | `1.0` | Active |
-| `01` | `RAW-S18-001` | [01_RAW-S18-001_project_task_management_requirements.md](./01_raw_notes/01_RAW-S18-001_project_task_management_requirements.md) | Phân tích 3 không gian việc, 4 mô hình vận hành (bổ sung chuyên sâu **Việc Hàng ngày, 4 mô hình Lặp lại, Daily Shift Runbook, Auto-Substitution**) & 13 trụ cột nghiệp vụ | `0.2` | Approved (via `CONF-S18-001`) |
-| `03` | `BENCH-S18-001` | [01_BENCH-S18-001_project_task_jira_redmine_benchmarks.md](./03_benchmarks/01_BENCH-S18-001_project_task_jira_redmine_benchmarks.md) | Phân tích **Reverse-Engineering (`REA`) Jira & Redmine** (kể cả cách Jira/Redmine xử lý & điểm yếu với Việc lặp lại/Runbook ca) + Đối sánh 12 hệ thống (bổ sung `1C/Bitrix24`, `SafetyCulture / Process Street`) & 16 bài học | `0.2` | Approved (via `CONF-S18-001`) |
-| `02` | `ANL-S18-001` | [01_ANL-S18-001_project_task_kpi_workflows.md](./02_analysis/01_ANL-S18-001_project_task_kpi_workflows.md) | Kiến trúc `3 Work Containers`, Động cơ 4 mô hình Lặp lại + Shift Handover + Auto-Substitution, **7 công thức Task-to-KPI (`KPI-WRK-01..07`)** + Tỷ trọng Hỗn hợp, **Chống gian lận 7 tầng & Nghiệm thu 3 cấp (Spot-Check)**, **12 luồng End-to-End**, `BR-W01..W28`, `15 Edge Cases`, `36 User Stories` | `0.2` | Approved (via `CONF-S18-001`) |
-| `04` | `CONF-S18-001` | [01_CONF-S18-001_sprint_18_scope_and_ac.md](./04_confirmation/01_CONF-S18-001_sprint_18_scope_and_ac.md) | 19 câu hỏi chốt quyết định (`Q1`–`Q19`), Phạm vi In/Out-of-Scope & 32 Acceptance Criteria (`AC-01`..`AC-32`) | `1.0` | APPROVED 1.0 (2026-11-15) |
-| `05` | `SOL-S18-*` | `05_solutions/` *(Chưa tạo)* | Giải pháp kiến trúc, Multi-tenant, Data Flow & Plugin Isolation (`SOL-S18-*`) | — | Open (Ready for SOL) |
-| `06` | `DES-S18-*` | `06_designs/` *(Chưa tạo)* | Chỉ khởi tạo sau `SOL-S18-*` | — | Locked (Pending `SOL`) |
-| `07` | `FEAT/TASK-*` | `07_items/` *(Chưa tạo)* | Chỉ tách item lập trình sau `DES-S18-*` | — | Locked (Pending `DES`) |
-| `08` | `QA-S18-*` | `08_testing/` *(Chưa tạo)* | Dual-Mode Browser Testing (Desktop `>= 1280px` & Mobile `390x844px`) + Backend Integration Test (PostgreSQL & Redis thật) | — | Locked |
-| `09` | `REV-S18-*` | `09_review/` *(Chưa tạo)* | Nghiệm thu Sprint DoD Gate | — | Locked |
+| Thứ tự | Bước | Mã tài liệu | Tệp | Nội dung chính | Phiên bản | Trạng thái |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `00.01` | `00` | `READ-S18-001` | [00_READING_GUIDE.md](./00_READING_GUIDE.md) | Định hướng đọc, Cổng Review 2 Điểm, danh mục ID & cổng kiểm soát | `1.1` | Active |
+| `01.01` | `01` | `RAW-S18-001` | [01_RAW-S18-001_project_task_management_requirements.md](./01_raw_notes/01_RAW-S18-001_project_task_management_requirements.md) | Yêu cầu gốc 3 không gian/4 mô hình + yêu cầu hoàn thiện & Gói SME (2026-12-28) | `0.3` | Updated (Delta Pending) |
+| `02.01` | `02` | `ANL-S18-001` | [01_ANL-S18-001_project_task_kpi_workflows.md](./02_analysis/01_ANL-S18-001_project_task_kpi_workflows.md) | **Điểm Review 1 (BA):** 16 luồng `FL01`–`FL16`, **77 thao tác** bảng 8 cột, công thức `PM/KPI`, **4 Phụ lục A–D** SME, `BR-W01..32`, `EC-01..19`, `40 US` | `1.0` | In Review — Pending Owner Review |
+| `03.01` | `03` | `BENCH-S18-001` | [01_BENCH-S18-001_project_task_jira_redmine_benchmarks.md](./03_benchmarks/01_BENCH-S18-001_project_task_jira_redmine_benchmarks.md) | Phân tích `REA` Jira & Redmine + đối sánh 12 nền tảng + 16 bài học | `0.2` | Approved (Baseline) |
+| `04.01` | `04` | `CONF-S18-001` | [01_CONF-S18-001_sprint_18_scope_and_ac.md](./04_confirmation/01_CONF-S18-001_sprint_18_scope_and_ac.md) | `Q1`–`Q19` & `AC-01..32` (v1.0 APPROVED) + **Delta 1.1** (`Q20`–`Q23`, `AC-33..36`, `ADR-S22-001`) | `1.1` | v1.0 APPROVED; Delta 1.1 Pending |
+| `05.01` | `05` | `SOL-S18-001` | [01_SOL-S18-001_project_task_architecture_solution.md](./05_solutions/01_SOL-S18-001_project_task_architecture_solution.md) | Giải pháp Module #14 in-process, 12 quyết định `DEC-S18-01..12`, 7 seeders Lớp A/B | `0.1` | Draft (Self-reviewed) |
+| `06.01` | `06` | `DES-ARCH-S18-001` | [01_DES-ARCH-S18-001_project_task_module_architecture.md](./06_designs/architecture/01_DES-ARCH-S18-001_project_task_module_architecture.md) | Đăng ký `ModuleRegistry`, cấu trúc gói, outbox events, Redis cache, 3 sequence diagrams | `0.1` | Draft (Self-reviewed) |
+| `06.02` | `06` | `DES-DB-S18-001` | [01_DES-DB-S18-001_project_task_database_design.md](./06_designs/db/01_DES-DB-S18-001_project_task_database_design.md) | ERD & **48 bảng `pt_*`** (10 nhóm), `is_demo_data`, RLS fail-closed, Flyway `V12.20.0`/`V12.21.0` | `0.1` | Draft (Self-reviewed) |
+| `06.03` | `06` | `DES-API-S18-001` | [01_DES-API-S18-001_project_task_api_design.md](./06_designs/api/01_DES-API-S18-001_project_task_api_design.md) | Contract `/api/v1/project-task/**`, enums 1-1, mã lỗi `PT_*`, ma trận test PG/Redis thật | `0.1` | Draft (Self-reviewed) |
+| `06.04` | `06` | `DES-UI-S18-001` | [01_DES-UI-S18-001_project_task_ui_ux.md](./06_designs/ui/01_DES-UI-S18-001_project_task_ui_ux.md) | **Điểm Review 2 (SA):** 20 màn hình `SCR-S18-00..19`, ánh xạ 1-1 đủ **77/77 `FLxx-Syy`** sang `ACT-S18-001..077` & `#project-task-*` | `0.1` | Draft — Pending Owner Review |
+| `06.05` | `06` | `TRACE-S18-001` | [01_TRACE-S18-001_requirements_traceability.md](./06_designs/01_TRACE-S18-001_requirements_traceability.md) | Ma trận truy vết `US/BR/EC -> FLxx-Syy -> AC-01..36 -> SOL/DES -> SCR/ACT` | `0.1` | Draft (Self-reviewed) |
+| `07` | `07` | `FEAT/TASK-*` | Chưa tạo (`07_items/`) | Chỉ tách item lập trình sau khi Chủ dự án duyệt Điểm 1 & Điểm 2 | — | Locked (Pending 2-Point Review) |
+| `08` | `08` | `TP/TR-S18-001` | Chưa tạo (`08_testing/`) | Một TR canonical duy nhất `TR-S18-001` + Dual-Mode QA | — | Locked |
+| `09` | `09` | `REV-S18-*` | Chưa tạo (`09_review/`) | Nghiệm thu Sprint DoD Gate | — | Locked |
 
 ---
 
-## 3. Liên Kết Phụ Thuộc Hệ Thống & 10 Plugin Liên Quan
+## 3. Cổng Kiểm Soát Riêng Biệt (Separate Gates)
 
-| Hệ thống / Sprint | Vai trò đối với `plugins/project-task` | Ràng buộc tích hợp |
-| :--- | :--- | :--- |
-| **Core Platform & IAM** | Xác thực `tenant_id`, RBAC chức năng + Data Scope theo Dự án (`Project Member Role`), Phòng ban, Danh mục công việc bảo mật | Cô lập tuyệt đối `tenant_id` trên mọi truy vấn Project, WorkItem, Worklog, KPI Snapshot; đăng ký mọi entity tại [Entity Registry](../../system/entity_registry/README.md) |
-| **Plugin `employee` (Sprint 07)** | Cung cấp hồ sơ nhân sự (`employee_id`), Phòng ban, Chức vụ (`Job Grade`), Quản lý trực tiếp (`Direct Manager`) để phân công, định mức năng lực (`Capacity`) và xác định người nghiệm thu (`Reviewer`) | Liên kết qua `PluginDataServiceGrpc` / Sync Cache; xem [Sprint 07 Reading Guide](../sprint_07_plugin_employee/00_READING_GUIDE.md) |
-| **Plugin `form` (Sprint 08)** | Kết xuất & tùy biến biểu mẫu 3 tầng (`System -> Tenant -> Branch/Project Type`) cho `Project Charter`, `WorkItem` theo từng `Tracker/Issue Type` (Story, Bug, Task, EPC Work Package, Ticket), `TimeEntry Worklog`, `Milestone Acceptance` | Bảo vệ `System Locked Core Fields` (`project_id`, `tracker_type`, `status`, `due_date`, `estimated_hours`, `story_points`); lưu `custom_fields_data` (`JSONB`) + `form_version`; xem [Sprint 08 Reading Guide](../sprint_08_plugin_form_workflow/00_READING_GUIDE.md) |
-| **Plugin `workflow` (Sprint 08)** | Thực thi luồng phê duyệt `DOA/SoD` cho Khởi tạo Dự án vượt ngân sách, **Đơn xin điều chỉnh Baseline (`Baseline Change Request`)**, Nghiệm thu Milestone, và kết nối với State Machine nội bộ của WorkItem | Tái sử dụng Workflow Engine cho luồng duyệt quản trị (`Change Request / Sign-off`); State Machine tốc độ cao của WorkItem chạy theo ma trận cấu hình kế thừa từ `workflow` |
-| **Plugin `attendance` (Sprint 09)** | Cung cấp Lịch làm việc & Ngày lễ chuẩn của từng Chi nhánh (`Working Calendar` để tính `Due Date`, `Gantt`, `SLA Clock`), Trạng thái nghỉ phép/công tác để cảnh báo quá tải/trùng lịch khi giao việc, và **Tổng giờ công thực tế + OT hợp lệ trong ngày** để đối chiếu chéo `TimeEntry (Worklog)` | Chặn hoặc gắn cờ bất thường nếu tổng Worklog trong ngày vượt giờ chấm công hợp lệ; xem [Sprint 09 Reading Guide](../sprint_09_plugin_attendance_timesheet/00_READING_GUIDE.md) |
-| **Plugin `payroll` (Sprint 10)** | Nhận tổng hợp giờ công `Billable / Non-billable` theo Dự án để phân bổ chi phí nhân công trực tiếp theo dự án (`Project Labor Cost`), và dùng điểm hiệu suất công việc / thưởng dự án (nếu Tenant cấu hình) làm biến đầu vào bảng lương | Phát sự kiện `project_task.timesheets.period_closed` Idempotent; xem [Sprint 10 Reading Guide](../sprint_10_plugin_payroll/00_READING_GUIDE.md) |
-| **Plugin `kpi` (Sprint 11)** | **Đích tiếp nhận dữ liệu hiệu suất định lượng (`Primary Quantitative KPI Source`)**: `plugins/project-task` định kỳ hoặc theo sự kiện nghiệm thu phát `project_task.kpi_actuals.computed` và `project_task.task.accepted` qua Event Subscription Channel (`AC-C04` / `Q5` tại `CONF-S11-001`), tự động điền `Actual` và gắn `evidence_snapshot_url` vào `KpiAssignment` | Tôn trọng quy tắc phân kỳ (`MONTHLY / QUARTERLY`), làm tròn, trần `120%` (`CONF-S11-001 Q9`), và hỗ trợ chỉ số thuận lẫn ngược (`LOWER_IS_BETTER` cho Bug/Reopen); xem [Sprint 11 Reading Guide](../sprint_11_plugin_kpi/00_READING_GUIDE.md) |
-| **Plugin `office-webapp` (Sprint 12)** | Đính kèm, lưu trữ và xem trước trực tiếp tài liệu đặc tả (`PRD`, `SRS`), bản vẽ kỹ thuật, biên bản họp, minh chứng nghiệm thu ngay trên từng Dự án / WorkItem / Checklist | Giao tiếp qua Document/Attachment Proxy; xem [Sprint 12 Reading Guide](../sprint_12_office_webapp/00_READING_GUIDE.md) |
-| **Plugin `crm` (Sprint 14)** | Tự động khởi tạo Dự án triển khai (`Delivery Project`) và danh sách `Billing Milestones` khi Hợp đồng bán hàng / Cơ hội thắng (`Sales Contract Won`) được xác nhận; đồng bộ tiến độ thực hiện hợp đồng về cho Sales/AM theo dõi | Giao tiếp qua Kafka Outbox + `PluginDataServiceGrpc`; xem [Sprint 14 Reading Guide](../sprint_14_plugin_crm/00_READING_GUIDE.md) |
-| **Plugin `purchasing` (Sprint 15)** | Cho phép tạo & gắn Yêu cầu mua hàng (`PR`), Đơn mua hàng (`PO`), Hợp đồng thầu phụ theo mã `project_id` và `wbs_task_id` để theo dõi tiến độ vật tư phục vụ thi công/dự án | Đồng bộ trạng thái hàng về để mở khóa các Task đang bị `BLOCKED_BY_PROCUREMENT`; xem [Sprint 15 Reading Guide](../sprint_15_plugin_purchasing/00_READING_GUIDE.md) |
-| **Plugin `document-template` (Sprint 16)** | Thiết kế & kết xuất PDF/DOCX + Gửi email tự động cho: `Tuyên bố Khởi động Dự án (Project Charter)`, `Biên bản Nghiệm thu Giai đoạn / Bàn giao Dự án (Milestone Sign-off)`, `Báo cáo Tiến độ Dự án Tuần/Tháng (Project Status Report)`, `Sổ Giao Ca / Bảng Kiểm Hàng Ngày (Daily Runbook & Shift Handover Report)`, `Bảng Tổng hợp Worklog Timesheet`, và `Phiếu Đối soát Hiệu suất Công việc & KPI Cá nhân` | Sử dụng hạ tầng `Render Engine` + `Mail Merge` của Sprint 16 qua `PluginDataServiceGrpc` & Drawer `?drawer=doc-output`; xem [Sprint 16 Reading Guide](../sprint_16_plugin_document_template/00_READING_GUIDE.md) |
-| **Plugin `accounting` (Sprint 17)** | Cung cấp mã `project_id` làm Chiều phân tích Sổ cái (`Project Cost Center / P&L`), chuyển tổng giờ công/chi phí thực hiện sang Chi phí Dự án (`TK 154/632`) và kích hoạt sự kiện Đề nghị xuất hóa đơn / Thanh toán khi `Billing Milestone` được khách hàng nghiệm thu (`Sign-off`) | Liên kết chặt 2 chiều giữa `Milestone` (`project-task`) và `Milestone Billing / Project P&L` (`accounting`); xem [Sprint 17 Reading Guide](../sprint_17_plugin_accounting/00_READING_GUIDE.md) |
-
----
-
-## 4. Bảng Kiểm Tra Xác Nhận (Confirmation Gate Checklist)
-
-> [!IMPORTANT]
-> Theo quy trình SDLC 9 bước của Open-ERP, nghiêm cấm chuyển sang Bước 05 (`05_solutions/`) hoặc viết mã nguồn khi **Confirmation Checklist** dưới đây chưa được Khách hàng phê duyệt rõ ràng.
-
-| Hạng mục | Mô tả kiểm tra | Trạng thái | Ghi chú |
+| Gate | Trạng thái | Người quyết định | Nguồn / Phiên bản / Ngày |
 | :--- | :--- | :--- | :--- |
-| `RAW-S18-001` | Yêu cầu gốc chuẩn hóa cho **3 Không gian Công việc** (`Project`, `Department Routine Stream`, `Daily Direct & My Day`), **4 mô hình vận hành**, **4 mô hình công việc lặp lại (`Calendar/Shift`, `Rolling`, `Event SOP`, `Daily Shift Runbook`)**, và 13 trụ cột nghiệp vụ | Approved (1.0) | Đã nâng cấp `v0.2`, duyệt kèm `CONF-S18-001` (2026-11-15) |
-| `BENCH-S18-001` | Phân tích Reverse-Engineering (`REA`) chuyên sâu **Jira & Redmine** (gồm khoảng trống với Việc hàng ngày/lặp lại) + Đối sánh 12 nền tảng + 16 bài học kiến trúc | Approved (1.0) | Đã nâng cấp `v0.2`, duyệt kèm `CONF-S18-001` (2026-11-15) |
-| `ANL-S18-001` | Đặc tả Kiến trúc `3 Work Containers`, Động cơ Lặp lại + Auto-Substitution + Shift Handover, 5 chỉ số điều hành, **7 Công thức Tính KPI Nhân viên Tự động (`KPI-WRK-01..07`)** + Tỷ trọng Hỗn hợp, **Chống Gian lận 7 Tầng**, Nghiệm thu 3 cấp (`Weekly Batch & Spot-Check`), **12 luồng End-to-End**, `BR-W01..W28`, `15 Edge Cases`, `36 User Stories` | Approved (1.0) | Đã nâng cấp `v0.2`, duyệt kèm `CONF-S18-001` (2026-11-15) |
-| `CONF-S18-001` | Khách hàng review & chốt 19 câu hỏi (`Q1`–`Q19`) và ký duyệt 32 Acceptance Criteria (`AC-01`..`AC-32`) | APPROVED 1.0 | Đã chốt 19/19 theo Đề xuất BA (2026-11-15); Mở khóa Bước 05 (`SOL`) |
+| Scope approval | **Approved 1.0** | Chủ dự án | `CONF-S18-001` 1.0 (2026-11-15); Delta 1.1 chờ xác nhận kèm Review 2 điểm |
+| Điểm Review 1 — BA Operational Flows (`ANL-S18-001`) | **Pending Owner Review** | Chủ dự án | `ANL-S18-001` 1.0 (2026-12-28, Self-reviewed) |
+| Điểm Review 2 — SA Screen & Button Design (`DES-UI-S18-001`) | **Pending Owner Review** | Chủ dự án | `DES-UI-S18-001` 0.1 (2026-12-28, Self-reviewed) |
+| Design ready (`SOL` + `DES-*`) | **Draft — Self-reviewed** | Architect / Independent Reviewer | Pending Owner & Independent Review |
+| QA sign-off (`TR-S18-001`) | Pending | QA | Chưa tạo |
+| PM đánh giá DoD | Pending | PM | Chưa tạo |
+| Customer acceptance | Pending | Khách hàng | Chưa có |
+| Closure | Pending | PM sau nghiệm thu | Chưa có |
+
+---
+
+## 4. Liên Kết Phụ Thuộc Hệ Thống & 10 Module Liên Quan (Modular Monolith SME)
+
+| Module / Sprint | Vai trò với `project-task` | Ràng buộc tích hợp |
+| :--- | :--- | :--- |
+| **Core Platform & IAM** | Xác thực `tenant_id`, RBAC, Data Scope, `ModuleRegistry`, Entity Registry | RLS fail-closed `openerp_app`; module tắt `403 MODULE_DISABLED_FOR_TENANT` |
+| **`employee` (S07)** | Hồ sơ nhân sự, phòng ban, quản lý trực tiếp | Interface CDI `api/` |
+| **`form` (S08)** | 7 biểu mẫu động 3 tầng (`GRID`, `IMAGE_UPLOAD`) | `FormDefinitionQueryApi`; khóa Core KPI Fields |
+| **`workflow` (S08)** | 8 quy trình duyệt `project_task.*` | Pattern `WorkflowProjectTaskDefinitionSeeder` |
+| **`attendance` (S09)** | Ca làm, ngày lễ, nghỉ phép, giờ công thực tế & OT | `AttendanceCalendarApi` (`PROPOSED`) |
+| **`payroll` (S10)** | Nhận giờ công `Billable/Non-billable` | Outbox `PROPOSED` |
+| **`kpi` (S11)** | Đích nhận `KPI-WRK-01..07` + link minh chứng | Outbox `PROPOSED` idempotent |
+| **`office-webapp` (S12)** | Đính kèm/xem trước tài liệu, bản vẽ, biên bản | Proxy tài liệu |
+| **`crm` (S14) / `purchasing` (S15) / `accounting` (S17)** | Hợp đồng thắng, `PR/PO`, `Milestone Billing / Project P&L` | CDI / Outbox `PROPOSED` |
+| **`document-template` (S16)** | 6 mẫu in/email (`Charter`, `Signoff`, `Status`, `ShiftHandover`, `Timesheet`, `KpiSlip`) | `DocumentOutputApi`, `DocumentEmailApi` |
+| **`in-app-notification`** | Cảnh báo SLA, thế chỗ, `Reopen`, `Runbook` quá hạn | Outbox `module_outbox_events` |
+
+---
+
+## 5. Danh Mục ID (`ID Registry`)
+
+| ID | File / Reservation | Owner | Trạng thái |
+| :--- | :--- | :--- | :--- |
+| `READ-S18-001` | `00_READING_GUIDE.md` | `sdlc-pm` | Used (`v1.1`) |
+| `RAW-S18-001` | `01_raw_notes/01_RAW-S18-001_project_task_management_requirements.md` | `sdlc-ba` | Used (`v0.3`) |
+| `ANL-S18-001` | `02_analysis/01_ANL-S18-001_project_task_kpi_workflows.md` | `sdlc-ba` | Used (`v1.0`) |
+| `BENCH-S18-001` | `03_benchmarks/01_BENCH-S18-001_project_task_jira_redmine_benchmarks.md` | `sdlc-ba` | Used (`v0.2`) |
+| `CONF-S18-001` | `04_confirmation/01_CONF-S18-001_sprint_18_scope_and_ac.md` | `sdlc-ba` / Owner | Used (`v1.1`) |
+| `SOL-S18-001` | `05_solutions/01_SOL-S18-001_project_task_architecture_solution.md` | `sdlc-architect` | Used (`v0.1`) |
+| `DES-ARCH-S18-001` | `06_designs/architecture/01_DES-ARCH-S18-001_project_task_module_architecture.md` | `sdlc-architect` | Used (`v0.1`) |
+| `DES-DB-S18-001` | `06_designs/db/01_DES-DB-S18-001_project_task_database_design.md` | `sdlc-architect` | Used (`v0.1`) |
+| `DES-API-S18-001` | `06_designs/api/01_DES-API-S18-001_project_task_api_design.md` | `sdlc-architect` | Used (`v0.1`) |
+| `DES-UI-S18-001` | `06_designs/ui/01_DES-UI-S18-001_project_task_ui_ux.md` | `sdlc-architect` | Used (`v0.1`) |
+| `TRACE-S18-001` | `06_designs/01_TRACE-S18-001_requirements_traceability.md` | `sdlc-pm` | Used (`v0.1`) |
+| `TR-S18-001` | `08_testing/01_TR-S18-001_project_task_acceptance.md` (một TR canonical) | `sdlc-qa` | Reserved |
