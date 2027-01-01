@@ -1,0 +1,211 @@
+{
+  "at": "2026-12-28T15:00:58.804Z",
+  "checks": [
+    {
+      "id": "bug832.browser.before-events",
+      "pass": true,
+      "expected": "0 processed/outbox before UI first load",
+      "actual": "{\"processed\":0,\"processedPer\":[],\"outbox\":0,\"dup\":0}"
+    },
+    {
+      "id": "bug832.browser.fresh.parallel-200",
+      "pass": true,
+      "expected": "both aging/summary + aging/customers 200 on fresh first open",
+      "actual": "aging=[{\"path\":\"/api/v1/crm/receivables/aging/summary\",\"status\":200,\"method\":\"GET\"},{\"path\":\"/api/v1/crm/receivables/aging/customers\",\"status\":200,\"method\":\"GET\"}]"
+    },
+    {
+      "id": "cache.fresh.receivables-render",
+      "pass": true,
+      "expected": "fresh receivables render; meta==served token; styles ?v=token; 0 app console.error; 0 overflow",
+      "actual": "meta=<build-token> links=[\"/modules/crm/styles.css?v=<build-token>\"] summaryErr=\"\" rows=51 h1=1 overflow=0 appConsoleErrors=0 pageErrors=0"
+    },
+    {
+      "id": "cache.warm.reload",
+      "pass": true,
+      "expected": "warm reload 200 both aging; render; footer visible; 0 app console.error",
+      "actual": "aging=[{\"path\":\"/api/v1/crm/receivables/aging/summary\",\"status\":200,\"method\":\"GET\"},{\"path\":\"/api/v1/crm/receivables/aging/customers\",\"status\":200,\"method\":\"GET\"}] meta=<build-token> rows=51 footerVisible=true appConsoleErrors=0"
+    },
+    {
+      "id": "cache.old-token.fetch",
+      "pass": true,
+      "expected": "old ?v= token serves current stylesheet no-cache with shared utility",
+      "actual": "{\"status\":200,\"len\":82824,\"cacheControl\":\"no-cache\",\"hasA11yUtility\":true}"
+    },
+    {
+      "id": "cache.old-cache.stale-etag-index",
+      "pass": true,
+      "expected": "stale If-None-Match returns fresh 200 current token with no-cache",
+      "actual": "{\"status\":200,\"cacheControl\":\"no-cache\",\"token\":\"<build-token>\"}"
+    },
+    {
+      "id": "bug832.browser.after-events",
+      "pass": true,
+      "expected": "exactly 1 processed + 1 outbox per browser fresh account; 0 duplicates",
+      "actual": "{\"processed\":2,\"processedPer\":[\"164eaec8-b8e7-4a4d-8b3f-eb74ecc88ced|1\",\"b9f32a29-ba50-47b2-8da7-e46382a47d19|1\"],\"outbox\":2,\"dup\":0}"
+    },
+    {
+      "id": "bug832.browser.backend-logs",
+      "pass": true,
+      "expected": "0 duplicate key/uq_crm_processed_events/500 logs",
+      "actual": "{\"dupCount\":0,\"dupSample\":[],\"lineCount\":36}"
+    },
+    {
+      "id": "cache.persistent.reopen",
+      "pass": true,
+      "expected": "persistent profile reopen renders; token==served; styles ?v=; 0 app console.error",
+      "actual": "homeVisible=true meta=<build-token> links=[\"/modules/crm/styles.css?v=<build-token>\"] dcl=110ms load=113ms h1=1 overflow=0 appConsoleErrors=0 res=[{\"url\":\"/main-YVYVRZY6.js\",\"transfer\":0},{\"url\":\"/styles-75Q3FL5R.css\",\"transfer\":0},{\"url\":\"/modules/crm/main.js\",\"transfer\":300},{\"url\":\"/modules/crm/chunk-CoF731Vd.js\",\"transfer\":300},{\"url\":\"/modules/crm/chunk-CcgcsQa8.js\",\"transfer\":300},{\"url\":\"/modules/crm/chunk-CHBpuLpB.js\",\"transfer\":300},{\"url\":\"/modules/crm/chunk-CzJUUAnu.js\",\"transfer\":300},{\"url\":\"/modules/crm/chunk-CnS8Zbo5.js\",\"transfer\":300}]"
+    }
+  ],
+  "shots": [
+    {
+      "file": "r11-cache-01-fresh-receivables.png",
+      "rel": "evidence/qa-2026-12-28-r11/r11-cache-01-fresh-receivables.png"
+    },
+    {
+      "file": "r11-cache-02-warm-receivables.png",
+      "rel": "evidence/qa-2026-12-28-r11/r11-cache-02-warm-receivables.png"
+    },
+    {
+      "file": "r11-cache-03-persistent-orders.png",
+      "rel": "evidence/qa-2026-12-28-r11/r11-cache-03-persistent-orders.png"
+    }
+  ],
+  "expectedToken": "<build-token>",
+  "consoleErrors": [],
+  "warmShotState": {
+    "scrollTop": 160
+  },
+  "bug832": {
+    "browserAccounts": [
+      "b9f32a29-ba50-47b2-8da7-e46382a47d19",
+      "164eaec8-b8e7-4a4d-8b3f-eb74ecc88ced"
+    ],
+    "beforeCounts": {
+      "processed": 0,
+      "processedPer": [],
+      "outbox": 0,
+      "dup": 0
+    },
+    "afterCounts": {
+      "processed": 2,
+      "processedPer": [
+        "164eaec8-b8e7-4a4d-8b3f-eb74ecc88ced|1",
+        "b9f32a29-ba50-47b2-8da7-e46382a47d19|1"
+      ],
+      "outbox": 2,
+      "dup": 0
+    },
+    "logs": {
+      "dupCount": 0,
+      "dupSample": [],
+      "lineCount": 36
+    }
+  },
+  "persistent": {
+    "homeVisible": true,
+    "dcl": 110,
+    "load": 113,
+    "meta": "<build-token>",
+    "links": [
+      "/modules/crm/styles.css?v=<build-token>"
+    ],
+    "res": [
+      {
+        "url": "/main-YVYVRZY6.js",
+        "transfer": 0
+      },
+      {
+        "url": "/styles-75Q3FL5R.css",
+        "transfer": 0
+      },
+      {
+        "url": "/modules/crm/main.js",
+        "transfer": 300
+      },
+      {
+        "url": "/modules/crm/chunk-CoF731Vd.js",
+        "transfer": 300
+      },
+      {
+        "url": "/modules/crm/chunk-CcgcsQa8.js",
+        "transfer": 300
+      },
+      {
+        "url": "/modules/crm/chunk-CHBpuLpB.js",
+        "transfer": 300
+      },
+      {
+        "url": "/modules/crm/chunk-CzJUUAnu.js",
+        "transfer": 300
+      },
+      {
+        "url": "/modules/crm/chunk-CnS8Zbo5.js",
+        "transfer": 300
+      }
+    ],
+    "h1": 1,
+    "ov": 0,
+    "consoleErrors": 0
+  },
+  "browserFixtures": [
+    {
+      "accId": "b9f32a29-ba50-47b2-8da7-e46382a47d19",
+      "accountCode": "ACC-QA11-OD-G-r11cmy7emkqx",
+      "orderId": "69b0f876-77c6-4580-bdcc-cc4cacd0294f",
+      "orderNo": "SO-00111",
+      "accStatus": 200,
+      "orderStatus": 200,
+      "confirmStatus": 200,
+      "confirmCode": "CRM_SALES_ORDER_CONFIRMED",
+      "confirmDataStatus": "CONFIRMED",
+      "delivered": true,
+      "ledgerRows": 1
+    },
+    {
+      "accId": "164eaec8-b8e7-4a4d-8b3f-eb74ecc88ced",
+      "accountCode": "ACC-QA11-OD-H-r11cmy7emkqx",
+      "orderId": "1d411a82-6af6-47df-abff-e6c91797d55f",
+      "orderNo": "SO-00112",
+      "accStatus": 200,
+      "orderStatus": 200,
+      "confirmStatus": 200,
+      "confirmCode": "CRM_SALES_ORDER_CONFIRMED",
+      "confirmDataStatus": "CONFIRMED",
+      "delivered": true,
+      "ledgerRows": 1
+    }
+  ],
+  "browserFixtureAccounts": [
+    {
+      "accId": "5bf68887-a3ba-49b4-8952-5ddab65951a4",
+      "accountCode": "ACC-QA11-OD-C-r11my7e357u",
+      "orderId": "a45193d1-3b27-492b-b5d0-641df20b3945",
+      "orderNo": "SO-00105",
+      "accStatus": 200,
+      "orderStatus": 200,
+      "confirmStatus": 200,
+      "confirmCode": "CRM_SALES_ORDER_CONFIRMED",
+      "confirmDataStatus": "CONFIRMED",
+      "delivered": true,
+      "ledgerRows": 1
+    },
+    {
+      "accId": "f2ceedb5-ecbd-4818-b7df-4ffd7a270258",
+      "accountCode": "ACC-QA11-OD-D-r11my7e357u",
+      "orderId": "18c06a51-7b21-4d1c-97e8-67748e6484d8",
+      "orderNo": "SO-00106",
+      "accStatus": 200,
+      "orderStatus": 200,
+      "confirmStatus": 200,
+      "confirmCode": "CRM_SALES_ORDER_CONFIRMED",
+      "confirmDataStatus": "CONFIRMED",
+      "delivered": true,
+      "ledgerRows": 1
+    }
+  ],
+  "summary": {
+    "total": 9,
+    "pass": 9,
+    "fail": 0
+  }
+}

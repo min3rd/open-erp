@@ -1,0 +1,60 @@
+{
+  "at": "2026-12-28T13:13:42.016Z",
+  "browserSince": "2026-12-28T13:13:27.767Z",
+  "overdueAccounts": [
+    {
+      "accId": "cfe6a4a0-316f-419e-bea2-fb85a642a34b",
+      "accountCode": "ACC-QA10-OD-C-r10my7as3ma",
+      "orderId": "8df974ec-554e-457f-96b3-8034f6f7c334",
+      "orderNo": "SO-00095",
+      "accStatus": 200,
+      "orderStatus": 200,
+      "confirmStatus": 200,
+      "confirmCode": "CRM_SALES_ORDER_CONFIRMED",
+      "confirmDataStatus": "CONFIRMED",
+      "delivered": true,
+      "ledgerRows": 1
+    },
+    {
+      "accId": "e141d788-ac22-4e6b-ba15-ceb570cbaa6b",
+      "accountCode": "ACC-QA10-OD-D-r10my7as3ma",
+      "orderId": "98d3aaf7-3b09-4725-a910-8c2c3c289346",
+      "orderNo": "SO-00096",
+      "accStatus": 200,
+      "orderStatus": 200,
+      "confirmStatus": 200,
+      "confirmCode": "CRM_SALES_ORDER_CONFIRMED",
+      "confirmDataStatus": "CONFIRMED",
+      "delivered": true,
+      "ledgerRows": 1
+    }
+  ],
+  "bug832Accounts": [
+    {
+      "accId": "73c81770-7087-446b-a010-0d4ab2adb867",
+      "accountCode": "ACC-QA10-OD-A-r10my7as3ma",
+      "orderId": "55bd6a79-7e40-424d-8585-99109d37dfcd",
+      "orderNo": "SO-00093",
+      "accStatus": 200,
+      "orderStatus": 200,
+      "confirmStatus": 200,
+      "confirmCode": "CRM_SALES_ORDER_CONFIRMED",
+      "confirmDataStatus": "CONFIRMED",
+      "delivered": true,
+      "ledgerRows": 1
+    },
+    {
+      "accId": "2ea1eeb4-4f30-4b0e-8a40-d4af73782e65",
+      "accountCode": "ACC-QA10-OD-B-r10my7as3ma",
+      "orderId": "570fe9c6-d1ff-4465-baf4-a182121e5265",
+      "orderNo": "SO-00094",
+      "accStatus": 200,
+      "orderStatus": 200,
+      "confirmStatus": 200,
+      "confirmCode": "CRM_SALES_ORDER_CONFIRMED",
+      "confirmDataStatus": "CONFIRMED",
+      "delivered": true,
+      "ledgerRows": 1
+    }
+  ]
+}

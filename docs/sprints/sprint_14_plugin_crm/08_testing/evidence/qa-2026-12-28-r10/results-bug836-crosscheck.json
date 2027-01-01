@@ -1,0 +1,67 @@
+{
+  "at": "2026-12-28T13:38:27.879Z",
+  "baseline": "c6d55568280b05d2a075560797084096938c99d3",
+  "parent": "a74c95c6",
+  "versions": {
+    "CONF_S14_001": {
+      "version": "3.1",
+      "row": "| Trạng thái / Phiên bản / Cập nhật | APPROVED 3.0 — Owner confirmation delta AC/NFR 2026-12-22; bản 3.1 chỉ đồng bộ văn bản AC-21 theo design/code đã duyệt (`BUG-836`/`REV-S14-005` 1.0 `IR-05`; `REV-S14-007` 1.0) — khôn",
+      "note": "> **Bản 3.1 (2026-12-28):** chỉ đồng bộ câu chữ `AC-21` (điều kiện `Customer Merge` vào SoD/workflow `crm.customer_merge` khi có công nợ mở và chưa có phê duyệt workflow) với `DES-API-S14-001` §5.3 và code đã duyệt `CrmAccountService.java:703-727` theo `BUG-836` (`REV-S14-005` 1.0 §3.4 `IR-05`; `REV-S14-007` 1.0 xác nhận Low Open-Deferred, owner `sdlc-ba` + `sdlc-architect`, đích Sprint 15); **không đổi scope/AC khác, không đổi hành vi, không tạo approval mới**; bản 3.0 được giữ nguyên trong lịch sử."
+    },
+    "DES_API_S14_001": {
+      "version": "1.4",
+      "row": "| 1.4 | 2026-12-28 | `sdlc-architect` | **Ghi chú thiết kế carry-over Sprint 15 (`BUG-815`/`TASK-824`, `BUG-832`/`TASK-825`, `BUG-836`/`TASK-827`, `BUG-837`/`TASK-828`)** — không tạo approval mới, giữ Gate DES `REV-S14-0"
+    },
+    "TRACE_S14_001": {
+      "version": "1.3",
+      "row": "| 1.3 | 2026-12-28 | `sdlc-architect` | **Đồng bộ carry-over Sprint 15 — không đổi ma trận 34 AC / 32 US / 24 BR / 13 EC / 10 luồng, 0 mồ côi** — không tạo approval mới, giữ Gate DES `REV-S14-002` 1.0: thêm §7.5 ghi `BUG"
+    },
+    "DES_ARCH_S14_001": {
+      "version": "1.3",
+      "row": "| 1.3 | 2026-12-28 | `sdlc-architect` | **Bổ sung thiết kế carry-over Sprint 15 (`BUG-815`/`TASK-824`, `BUG-832`/`TASK-825`, `BUG-836`/`TASK-827`, `BUG-837`/`TASK-828`)** — không tạo approval mới, giữ Gate DES `REV-S14-0"
+    },
+    "DES_DB_S14_001": {
+      "version": "1.3",
+      "row": "| 1.3 | 2026-12-28 | `sdlc-architect` | **Ghi chú thiết kế carry-over Sprint 15 (`BUG-815`/`TASK-824`, `BUG-832`/`TASK-825`, `BUG-836`/`TASK-827`, `BUG-837`/`TASK-828`)** — không tạo approval mới, giữ Gate DES `REV-S14-0"
+    },
+    "ADR_S14_002": {
+      "version": "1.4",
+      "row": "| 1.4 | 2026-12-28 | `sdlc-architect` | **Bổ sung thiết kế carry-over Sprint 15 (`BUG-815`/`TASK-824`, `BUG-832`/`TASK-825`, ghi chú `BUG-836`/`TASK-827`, `BUG-837`/`TASK-828`)** — không tạo approval mới, giữ Gate DES `R"
+    },
+    "DEP_CRM_001": {
+      "version": "1.7",
+      "row": "| Trạng thái / phiên bản / cập nhật | **Final (QA Pass phạm vi Sprint 14)** — **1.7** / 2026-12-28 — kế thừa 1.6; đồng bộ `TR-S14-001` **1.10** (QA retest vòng 9, QA sign-off PASS phạm vi Sprint 14 ngày 2026-12-28, basel"
+    }
+  },
+  "checks": {
+    "confAc21": "| **`AC-21`** | Phê duyệt `SoD` & Lưu vết CRM 4 Tầng | Hệ thống chặn `Sales Rep` tự duyệt chiết khấu vượt khung, `Credit Override`, `Customer Reassign` và thay đổi `Credit Limit` / Đảo Phiếu Thu một mắt với `403 SOD_VIOLATION`; `Customer Merge` vào SoD/workflow `crm.customer_merge` khi có công nợ mở và chưa có phê duyệt workflow (không tự gộp nếu có công nợ mở khi chưa duyệt); ma trận DOA/SoD phản ánh đủ vai trò CFO/Kế toán trưởng, Quản lý Chi nhánh, Kiểm toán; mọi Timeline `Workflow`, Diff Trước/Sau và chuỗi `Lead -> Order -> AR -> RMA` bất biến dưới DB và hiển thị trong Drawer `Audit & Lineage`. |",
+    "desApi53Merge": "| POST | `/accounts/{id}/merge` | `crm:account:merge` | `MergeAccountRequest` (source_account_id, field selection) → `AccountMergeResultDto` | S | Yêu cầu quyền `crm:account:merge`. **Điều kiện SoD/workflow (1.4 — đồng bộ `AC-21`/`CONF-S14-001` 3.1, `BUG-836`):** `Customer Merge` vào SoD/workflow `crm.customer_merge` khi **có công nợ mở và chưa có phê duyệt workflow** (tương đương code đã duyệt `CrmAccountService.java:703-727`: `sourceOpen.signum() > 0 && approvedLink == null`) — khi đó nếu đã có link `ACCOUNT_MERGE` đang mở trả `PENDING_APPROVAL`; nếu chưa có thì kiểm SoD (actor ≠ owner/creator source/target) và mở workflow `crm.customer_merge`, trả `PENDING_APPROVAL`; khi **không còn công nợ mở** (`sourceOpen == 0`) hoặc **đã có phê duyệt workflow** (`approvedLink != null`) thì thực hiện gộp (hoàn tất link `APPROVED` nếu có) và trả `MERGED`. Ghi diff/lineage/audit; `idempotency_key` |",
+    "desApi5193": "#### 5.19.3. `BUG-836` — đồng bộ wording `AC-21`/merge (`TASK-827`)\n\n- Câu chữ thống nhất (theo `CONF-S14-001` 3.1 `AC-21`, không sửa `CONF` bởi Architect): \"`Customer Merge` vào SoD/workflow `crm.customer_merge` khi có công nợ mở và chưa có phê duyệt workflow (không tự gộp nếu có công nợ mở khi chưa duyệt)\" — tương đương `sourceOpen.signum() > 0 && approvedLink == null` tại `CrmAccountService.java:703-727`. Đã cập nhật dòng `POST /accounts/{id}/merge` tại §5.3; không đổi code/hành vi/scope/approval.\n\n#### 5.19.4. `BUG-837` — phạm vi Tailwind build host vs image (`TASK-828`)\n\n- Không thay đổi API contract/runtime; build design chốt content scope tường minh (`@import 'tailwindcss' source(none)` + `@source` core/shared/module) tại `DES-ARCH-S14-001` 1.3 §4.2.1 và `DEP-CRM-001` 1.7 §5 để host dist == image/served (token, selector, md5); QA verification matrix tại `DEP-CRM-001` 1.7 §5; không có migration/API change.\n",
+    "trace75": "| `BUG-836` / `TASK-827` | Câu chữ `AC-21` thống nhất: \"`Customer Merge` vào SoD/workflow `crm.customer_merge` khi có công nợ mở và chưa có phê duyệt workflow (không tự gộp nếu có công nợ mở khi chưa duyệt)\" — tương đương `sourceOpen.signum() > 0 && approvedLink == null` tại `CrmAccountService.java:703-727`; khớp `CONF-S14-001` 3.1 (BA cập nhật song song) và `DES-API-S14-001` 1.4 §5.3 | `CONF-S14-001` 3.1 AC-21; `DES-API-S14-001` 1.4 §5.19.3; `DES-ARCH-S14-001` 1.3 §11.10; `REV-S14-005` §3.4 `IR-05` | Ma trận giữ nguyên 34 AC/32 US/24 BR/13 EC/10 luồng; dòng `AC-21` chỉ bổ sung tham chiếu `DES-API` §5.3 và ghi chú wording; **không đổi code/hành vi/scope/approval** |",
+    "codeCondition": "703: BigDecimal sourceOpen = openReceivableOf(tenantId, source.id);\n704: CrmWorkflowLink approvedLink = findApprovedMergeLink(tenantId, source.id);\n705: if (sourceOpen.signum() > 0 && approvedLink == null) {\n706: CrmWorkflowLink open = workflows.findOpenLink(tenantId, \"ACCOUNT\", source.id);\n707: if (open != null && \"ACCOUNT_MERGE\".equals(open.triggerCode)) {\n708: return new AccountMergeResultDto(target.id, source.id, \"PENDING_APPROVAL\",\n709: open.workflowInstanceId);\n710: }\n711: sod.requireActorNotOwner(actorId, source.ownerEmployeeId, source.createdBy,\n712: \"ACCOUNT_MERGE\");\n713: sod.requireActorNotOwner(actorId, target.ownerEmployeeId, target.createdBy,\n714: \"ACCOUNT_MERGE\");\n715: String businessKey = target.accountCode + \":\" + source.accountCode;\n716: CrmWorkflowSupport.OpenResult opened = workflows.open(tenantId, actorId,\n717: CrmWorkflowSupport.CUSTOMER_MERGE, \"ACCOUNT_MERGE\", \"ACCOUNT\", source.id,\n718: businessKey, \"crm-wf:account-merge:\" + target.id + \":\" + source.id,\n719: source.ownerEmployeeId);\n720: audit.recordApproval(tenantId, \"ACCOUNT\", source.id, opened.instanceId(), 1,\n721: ApprovalDecision.SUBMIT, actorId, ctx.primaryRole(),\n722: \"MERGE:\" + target.id, Instant.now());\n723: audit.recordDiff(tenantId, actorId, \"ACCOUNT\", source.id, \"merge_requested\", null,\n724: Map.of(\"target_account_id\", target.id.toString()), \"MERGE_REQUEST\");\n725: return new AccountMergeResultDto(target.id, source.id, \"PENDING_APPROVAL\",\n726: opened.instanceId());\n727: }"
+  },
+  "codeDiffFromParent": {
+    "file": "plugins/crm/src/main/java/com/vn9melody/openerp/plugins/crm/service/CrmAccountService.java",
+    "diffChars": 0,
+    "diffEmpty": true
+  },
+  "evidenceHashes": {
+    "conf": "ab6a928416db48319831cba471f9bed9",
+    "desApi": "c18fd390e91e9b0e3da0eca81fedafaa",
+    "trace": "1df246fb55536e9e658772aa23499336",
+    "desArch": "4d3d7e72ececdd0ccb2762f58424b97e",
+    "desDb": "19c3aa12785cb88c906476eebe36417a",
+    "adr2": "b259455d1cf23e03b58537cc46746997",
+    "dep": "40ac6a6d21ade949872635bc1a3d0e27",
+    "svc": "3e12a61d7115566c939728192a84b473"
+  },
+  "docChecks": {
+    "confAc21Matches": true,
+    "desApi53Matches": true,
+    "desApi5193Matches": true,
+    "trace75Matches": true,
+    "codeConditionMatches": true,
+    "noCodeDiffFromParent": true
+  },
+  "allChecksPass": true
+}

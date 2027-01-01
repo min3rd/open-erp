@@ -18,6 +18,7 @@ import com.vn9melody.openerp.plugins.inventory.entity.Sku;
 import com.vn9melody.openerp.plugins.inventory.entity.StockBalance;
 import com.vn9melody.openerp.plugins.inventory.entity.StockLedgerEntry;
 import com.vn9melody.openerp.plugins.inventory.entity.Warehouse;
+import com.vn9melody.openerp.plugins.inventory.entity.WarehouseBin;
 import com.vn9melody.openerp.plugins.inventory.repository.AvcoCostHistoryRepository;
 import com.vn9melody.openerp.plugins.inventory.repository.InventoryLineageRepository;
 import com.vn9melody.openerp.plugins.inventory.repository.InventoryVoucherLineRepository;
@@ -27,6 +28,7 @@ import com.vn9melody.openerp.plugins.inventory.repository.PeriodLockRepository;
 import com.vn9melody.openerp.plugins.inventory.repository.SkuRepository;
 import com.vn9melody.openerp.plugins.inventory.repository.StockBalanceRepository;
 import com.vn9melody.openerp.plugins.inventory.repository.StockLedgerEntryRepository;
+import com.vn9melody.openerp.plugins.inventory.repository.WarehouseBinRepository;
 import com.vn9melody.openerp.plugins.inventory.repository.WarehouseRepository;
 import io.quarkus.hibernate.orm.PersistenceUnit;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -36,6 +38,9 @@ import jakarta.persistence.LockModeType;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -67,6 +72,9 @@ public class InventoryPostingService {
     @Inject
     @PersistenceUnit("pu-inventory")
     WarehouseRepository warehouses;
+    @Inject
+    @PersistenceUnit("pu-inventory")
+    WarehouseBinRepository bins;
     @Inject
     @PersistenceUnit("pu-inventory")
     SkuRepository skus;
@@ -123,6 +131,91 @@ public class InventoryPostingService {
         }
         em.lock(balance, LockModeType.PESSIMISTIC_WRITE);
         return balance;
+    }
+
+    /**
+     * ADR-S14-002 1.4 §2.2.1 (BUG-815/TASK-824): locks every existing balance
+     * bucket of a (tenant, warehouse, sku, lot) group in the deterministic
+     * allocation order — default bin (created_at asc, id asc), other bins
+     * (code asc, id asc), legacy {@code bin_id IS NULL} bucket last. Never
+     * creates a phantom row (callers use {@link #lockBalance} for bin_mode=NONE).
+     */
+    public List<StockBalance> lockBalanceBuckets(UUID tenantId, UUID warehouseId, UUID skuId,
+                                                 UUID lotId) {
+        List<StockBalance> found = em.createQuery(
+                "select b from StockBalance b where b.tenantId = :t and b.warehouseId = :w "
+                + "and b.skuId = :s and ((:lot is null and b.lotId is null) or b.lotId = :lot)",
+                StockBalance.class)
+            .setParameter("t", tenantId)
+            .setParameter("w", warehouseId)
+            .setParameter("s", skuId)
+            .setParameter("lot", lotId)
+            .getResultList();
+        if (found.isEmpty()) {
+            return List.of();
+        }
+        Map<UUID, WarehouseBin> binById = new HashMap<>();
+        for (WarehouseBin bin : bins.find("tenantId = ?1 and warehouseId = ?2", tenantId, warehouseId)
+            .list()) {
+            binById.put(bin.id, bin);
+        }
+        List<StockBalance> ordered = new ArrayList<>(found);
+        ordered.sort(bucketOrder(binById));
+        for (StockBalance balance : ordered) {
+            em.lock(balance, LockModeType.PESSIMISTIC_WRITE);
+        }
+        return ordered;
+    }
+
+    private static Comparator<StockBalance> bucketOrder(Map<UUID, WarehouseBin> binById) {
+        return (a, b) -> {
+            int rankA = bucketRank(a, binById);
+            int rankB = bucketRank(b, binById);
+            if (rankA != rankB) {
+                return Integer.compare(rankA, rankB);
+            }
+            if (rankA == 0) {
+                WarehouseBin binA = binById.get(a.binId);
+                WarehouseBin binB = binById.get(b.binId);
+                Instant ca = binA == null ? null : binA.createdAt;
+                Instant cb = binB == null ? null : binB.createdAt;
+                if (ca != null && cb != null) {
+                    int cmp = ca.compareTo(cb);
+                    if (cmp != 0) {
+                        return cmp;
+                    }
+                } else if (ca != null) {
+                    return -1;
+                } else if (cb != null) {
+                    return 1;
+                }
+                return nullSafe(a.binId).compareTo(nullSafe(b.binId));
+            }
+            if (rankA == 1) {
+                WarehouseBin binA = binById.get(a.binId);
+                WarehouseBin binB = binById.get(b.binId);
+                String codeA = binA == null || binA.code == null ? "" : binA.code;
+                String codeB = binB == null || binB.code == null ? "" : binB.code;
+                int cmp = codeA.compareTo(codeB);
+                if (cmp != 0) {
+                    return cmp;
+                }
+                return nullSafe(a.binId).compareTo(nullSafe(b.binId));
+            }
+            return nullSafe(a.binId).compareTo(nullSafe(b.binId));
+        };
+    }
+
+    private static int bucketRank(StockBalance balance, Map<UUID, WarehouseBin> binById) {
+        if (balance.binId == null) {
+            return 2;
+        }
+        WarehouseBin bin = binById.get(balance.binId);
+        return bin != null && bin.isDefault ? 0 : 1;
+    }
+
+    private static String nullSafe(UUID id) {
+        return id == null ? "" : id.toString();
     }
 
     /** Append a ledger line, update the 5 indicators and AVCO atomically. */
@@ -249,12 +342,21 @@ public class InventoryPostingService {
         return entry;
     }
 
-    /** Reserved-only adjustment without a ledger line (reservation create). */
+    /** Reserved-only adjustment without a ledger line (legacy reservation create → bin_id NULL). */
     public void adjustReservedOnly(UUID tenantId, UUID warehouseId, UUID skuId, UUID lotId, BigDecimal delta) {
+        adjustReservedOnly(tenantId, warehouseId, null, skuId, lotId, delta);
+    }
+
+    /**
+     * ADR-S14-002 1.4 §2.2.1 — reserved-only adjustment on one concrete
+     * (warehouse, bin, sku, lot) bucket (bin-aware reservation reserve/release).
+     */
+    public void adjustReservedOnly(UUID tenantId, UUID warehouseId, UUID binId, UUID skuId, UUID lotId,
+                                   BigDecimal delta) {
         if (delta.signum() == 0) {
             return;
         }
-        StockBalance balance = lockBalance(tenantId, warehouseId, null, skuId, lotId);
+        StockBalance balance = lockBalance(tenantId, warehouseId, binId, skuId, lotId);
         BigDecimal reserved = nz(balance.reservedQty).add(delta);
         if (reserved.signum() < 0) {
             throw InventorySupport.unprocessable(InventoryErrorCode.ERR_INSUFFICIENT_AVAILABLE_STOCK,

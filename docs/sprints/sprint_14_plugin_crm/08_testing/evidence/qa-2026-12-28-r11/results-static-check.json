@@ -1,0 +1,770 @@
+{
+  "at": "2026-12-28T14:44:38.242Z",
+  "baseline": "0f9a9ed0bb36699044e64106f86f0ea6a4b043b1",
+  "checks": [
+    {
+      "id": "artifact.image-dist.extracted",
+      "pass": true,
+      "detail": {
+        "dir": "D:\\Projects\\open-erp\\.tmp\\qa-s14-r11\\image-dist"
+      }
+    },
+    {
+      "id": "host-vs-image.file-tree",
+      "pass": true,
+      "detail": {
+        "hostFiles": 435,
+        "imageFiles": 435,
+        "hostOnlyFiles": [],
+        "imageOnlyFiles": [],
+        "md5Mismatch": []
+      }
+    },
+    {
+      "id": "tokens.host==image==served",
+      "pass": true,
+      "detail": {
+        "host": "<build-token>",
+        "image": "<build-token>",
+        "served": "<build-token>"
+      }
+    },
+    {
+      "id": "index.md5.host==image==served",
+      "pass": true,
+      "detail": {
+        "host": "48f7d108ccc702268eda711a7a8605e9",
+        "image": "48f7d108ccc702268eda711a7a8605e9",
+        "served": "48f7d108ccc702268eda711a7a8605e9"
+      }
+    },
+    {
+      "id": "served.all-files==image-dist",
+      "pass": true,
+      "detail": {
+        "total": 435,
+        "ok": 435,
+        "mismatches": []
+      }
+    },
+    {
+      "id": "modules.11.main+styles.served==host==image",
+      "pass": true,
+      "detail": {
+        "modules": 11,
+        "allMainStylesMatch": true,
+        "selectorDiffs": []
+      }
+    },
+    {
+      "id": "root-styles.selectors.host==image==served",
+      "pass": true,
+      "detail": {
+        "file": "styles-75Q3FL5R.css",
+        "hostBytes": 74638,
+        "imageBytes": 74638,
+        "servedBytes": 74638,
+        "hostSelectorCount": 834,
+        "imageSelectorCount": 834,
+        "servedSelectorCount": 834,
+        "hostOnlySelectors": 0,
+        "imageOnlySelectors": 0,
+        "servedVsImage": 0,
+        "hostOnlySample": [],
+        "imageOnlySample": []
+      }
+    },
+    {
+      "id": "css.required-shared-utilities",
+      "pass": true,
+      "detail": {
+        "text-[11px]": true,
+        "max-h-[520px]": true,
+        "w-[140px]": true,
+        "xl:grid-cols-[260px_360px_minmax(0,1fr)]": true,
+        "min-w-24": true,
+        "max-w-full": true
+      }
+    },
+    {
+      "id": "css.bug842-pageheader-utilities",
+      "pass": true,
+      "detail": {
+        "min-w-24": {
+          "root": true,
+          "modules": [
+            "catalog",
+            "org-structure",
+            "employee",
+            "form",
+            "workflow",
+            "attendance",
+            "document-template",
+            "in-app-notification",
+            "office-webapp",
+            "inventory",
+            "crm"
+          ]
+        },
+        "max-w-full": {
+          "root": true,
+          "modules": [
+            "catalog",
+            "org-structure",
+            "employee",
+            "form",
+            "workflow",
+            "attendance",
+            "document-template",
+            "in-app-notification",
+            "office-webapp",
+            "inventory",
+            "crm"
+          ]
+        }
+      }
+    },
+    {
+      "id": "token.served == sha256(served module styles)",
+      "pass": true,
+      "detail": {
+        "computedToken": "<build-token>",
+        "servedToken": "<build-token>"
+      }
+    },
+    {
+      "id": "hdr.root",
+      "pass": true,
+      "detail": {
+        "path": "/",
+        "status": 200,
+        "cacheControl": [
+          "no-cache"
+        ]
+      }
+    },
+    {
+      "id": "hdr.index",
+      "pass": true,
+      "detail": {
+        "path": "/index.html",
+        "status": 200,
+        "cacheControl": [
+          "no-cache"
+        ]
+      }
+    },
+    {
+      "id": "hdr.deep.crm.home",
+      "pass": true,
+      "detail": {
+        "path": "/apps/crm/home",
+        "status": 200,
+        "cacheControl": [
+          "no-cache"
+        ]
+      }
+    },
+    {
+      "id": "hdr.deep.crm.leads",
+      "pass": true,
+      "detail": {
+        "path": "/settings/apps/crm/leads?status=NEW&size=20",
+        "status": 200,
+        "cacheControl": [
+          "no-cache"
+        ]
+      }
+    },
+    {
+      "id": "hdr.deep.crm.receivables",
+      "pass": true,
+      "detail": {
+        "path": "/settings/apps/crm/receivables",
+        "status": 200,
+        "cacheControl": [
+          "no-cache"
+        ]
+      }
+    },
+    {
+      "id": "hdr.deep.inventory",
+      "pass": true,
+      "detail": {
+        "path": "/settings/apps/inventory/stock",
+        "status": 200,
+        "cacheControl": [
+          "no-cache"
+        ]
+      }
+    },
+    {
+      "id": "hdr.deep.settings",
+      "pass": true,
+      "detail": {
+        "path": "/settings/apps/crm",
+        "status": 200,
+        "cacheControl": [
+          "no-cache"
+        ]
+      }
+    },
+    {
+      "id": "hdr.modules.crm.main",
+      "pass": true,
+      "detail": {
+        "path": "/modules/crm/main.js",
+        "status": 200,
+        "cacheControl": [
+          "no-cache"
+        ]
+      }
+    },
+    {
+      "id": "hdr.modules.crm.styles",
+      "pass": true,
+      "detail": {
+        "path": "/modules/crm/styles.css?v=<build-token>",
+        "status": 200,
+        "cacheControl": [
+          "no-cache"
+        ]
+      }
+    },
+    {
+      "id": "hdr.modules.crm.styles.old-token",
+      "pass": true,
+      "detail": {
+        "path": "/modules/crm/styles.css?v=0000000000000000",
+        "status": 200,
+        "cacheControl": [
+          "no-cache"
+        ]
+      }
+    },
+    {
+      "id": "hdr.modules.inventory.main",
+      "pass": true,
+      "detail": {
+        "path": "/modules/inventory/main.js",
+        "status": 200,
+        "cacheControl": [
+          "no-cache"
+        ]
+      }
+    },
+    {
+      "id": "hdr.modules.inventory.styles",
+      "pass": true,
+      "detail": {
+        "path": "/modules/inventory/styles.css?v=<build-token>",
+        "status": 200,
+        "cacheControl": [
+          "no-cache"
+        ]
+      }
+    },
+    {
+      "id": "hdr.modules.crm.i18n.vi",
+      "pass": true,
+      "detail": {
+        "path": "/modules/crm/i18n/vi.json",
+        "status": 200,
+        "cacheControl": [
+          "no-cache"
+        ]
+      }
+    },
+    {
+      "id": "hdr.modules.crm.i18n.en",
+      "pass": true,
+      "detail": {
+        "path": "/modules/crm/i18n/en.json",
+        "status": 200,
+        "cacheControl": [
+          "no-cache"
+        ]
+      }
+    },
+    {
+      "id": "hdr.modules.workflow.i18n.vi",
+      "pass": true,
+      "detail": {
+        "path": "/modules/workflow/i18n/vi.json",
+        "status": 200,
+        "cacheControl": [
+          "no-cache"
+        ]
+      }
+    },
+    {
+      "id": "hdr.modules.workflow.i18n.en",
+      "pass": true,
+      "detail": {
+        "path": "/modules/workflow/i18n/en.json",
+        "status": 200,
+        "cacheControl": [
+          "no-cache"
+        ]
+      }
+    },
+    {
+      "id": "hdr.root.i18n",
+      "pass": true,
+      "detail": {
+        "path": "/i18n/vi.json",
+        "status": 200,
+        "cacheControl": [
+          "no-cache"
+        ]
+      }
+    },
+    {
+      "id": "hdr.favicon",
+      "pass": true,
+      "detail": {
+        "path": "/favicon.ico",
+        "status": 200,
+        "cacheControl": [
+          "no-cache"
+        ]
+      }
+    },
+    {
+      "id": "hdr.root.hashed.asset",
+      "pass": true,
+      "detail": {
+        "asset": "main-YVYVRZY6.js",
+        "status": 200,
+        "cacheControl": [
+          "public, max-age=31536000, immutable"
+        ]
+      }
+    },
+    {
+      "id": "old-cache.index.stale-etag",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "md5": "48f7d108ccc702268eda711a7a8605e9",
+        "cc": [
+          "no-cache"
+        ]
+      }
+    },
+    {
+      "id": "old-cache.module.styles.old-token",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "md5": "eec1f00e631f5c3575046ccd9074f9ac",
+        "cc": [
+          "no-cache"
+        ]
+      }
+    },
+    {
+      "id": "revalidate.index.current-etag",
+      "pass": true,
+      "detail": {
+        "status": 304,
+        "cc": [
+          "no-cache"
+        ]
+      }
+    },
+    {
+      "id": "404.module.no-spa-fallback",
+      "pass": true,
+      "detail": {
+        "status": 404,
+        "contentType": "text/html",
+        "len": 153
+      }
+    },
+    {
+      "id": "spa.fallback.deep-link",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "md5": "48f7d108ccc702268eda711a7a8605e9"
+      }
+    },
+    {
+      "id": "i18n.host.vi-en.parity",
+      "pass": true,
+      "detail": {
+        "viKeys": 5060,
+        "enKeys": 5060,
+        "onlyVi": [],
+        "onlyEn": []
+      }
+    },
+    {
+      "id": "i18n.crm.vi-en.parity",
+      "pass": true,
+      "detail": {
+        "viKeys": 6657,
+        "enKeys": 6657,
+        "onlyVi": [],
+        "onlyEn": []
+      }
+    },
+    {
+      "id": "i18n.workflow.vi-en.parity",
+      "pass": true,
+      "detail": {
+        "viKeys": 5060,
+        "enKeys": 5060,
+        "onlyVi": [],
+        "onlyEn": []
+      }
+    }
+  ],
+  "ignoredImageFiles": [
+    "50x.html"
+  ],
+  "tokens": {
+    "host": "<build-token>",
+    "image": "<build-token>",
+    "served": "<build-token>"
+  },
+  "modules": {
+    "catalog": {
+      "key": "catalog",
+      "main.js": {
+        "servedMd5": "6e165a739415b0c4fbab490e178f75bb",
+        "hostMd5": "6e165a739415b0c4fbab490e178f75bb",
+        "imageMd5": "6e165a739415b0c4fbab490e178f75bb",
+        "servedBytes": 484802,
+        "match": true
+      },
+      "styles.css": {
+        "servedMd5": "409f032315d4b43c89ff707c200e5594",
+        "hostMd5": "409f032315d4b43c89ff707c200e5594",
+        "imageMd5": "409f032315d4b43c89ff707c200e5594",
+        "servedBytes": 76013,
+        "match": true
+      },
+      "selectors": {
+        "hostCount": 855,
+        "imageCount": 855,
+        "servedCount": 855,
+        "hostOnly": 0,
+        "imageOnly": 0,
+        "servedVsImage": 0
+      }
+    },
+    "org-structure": {
+      "key": "org-structure",
+      "main.js": {
+        "servedMd5": "2772fac2722fe214bbbdb761b51b5cfe",
+        "hostMd5": "2772fac2722fe214bbbdb761b51b5cfe",
+        "imageMd5": "2772fac2722fe214bbbdb761b51b5cfe",
+        "servedBytes": 369183,
+        "match": true
+      },
+      "styles.css": {
+        "servedMd5": "88a85763f524c8c402d918844b6dfa65",
+        "hostMd5": "88a85763f524c8c402d918844b6dfa65",
+        "imageMd5": "88a85763f524c8c402d918844b6dfa65",
+        "servedBytes": 75829,
+        "match": true
+      },
+      "selectors": {
+        "hostCount": 857,
+        "imageCount": 857,
+        "servedCount": 857,
+        "hostOnly": 0,
+        "imageOnly": 0,
+        "servedVsImage": 0
+      }
+    },
+    "employee": {
+      "key": "employee",
+      "main.js": {
+        "servedMd5": "ea0c155cf1732bc753daef32379a5c20",
+        "hostMd5": "ea0c155cf1732bc753daef32379a5c20",
+        "imageMd5": "ea0c155cf1732bc753daef32379a5c20",
+        "servedBytes": 416710,
+        "match": true
+      },
+      "styles.css": {
+        "servedMd5": "98b43b5c19406a81341c031e57786812",
+        "hostMd5": "98b43b5c19406a81341c031e57786812",
+        "imageMd5": "98b43b5c19406a81341c031e57786812",
+        "servedBytes": 78376,
+        "match": true
+      },
+      "selectors": {
+        "hostCount": 891,
+        "imageCount": 891,
+        "servedCount": 891,
+        "hostOnly": 0,
+        "imageOnly": 0,
+        "servedVsImage": 0
+      }
+    },
+    "form": {
+      "key": "form",
+      "main.js": {
+        "servedMd5": "226455adb326d38879487ba321f745a0",
+        "hostMd5": "226455adb326d38879487ba321f745a0",
+        "imageMd5": "226455adb326d38879487ba321f745a0",
+        "servedBytes": 556675,
+        "match": true
+      },
+      "styles.css": {
+        "servedMd5": "d9fad8aa12ecb04186522db77b723a0a",
+        "hostMd5": "d9fad8aa12ecb04186522db77b723a0a",
+        "imageMd5": "d9fad8aa12ecb04186522db77b723a0a",
+        "servedBytes": 87101,
+        "match": true
+      },
+      "selectors": {
+        "hostCount": 975,
+        "imageCount": 975,
+        "servedCount": 975,
+        "hostOnly": 0,
+        "imageOnly": 0,
+        "servedVsImage": 0
+      }
+    },
+    "workflow": {
+      "key": "workflow",
+      "main.js": {
+        "servedMd5": "f4be8f41eae6a3111873e7f185ecff31",
+        "hostMd5": "f4be8f41eae6a3111873e7f185ecff31",
+        "imageMd5": "f4be8f41eae6a3111873e7f185ecff31",
+        "servedBytes": 387483,
+        "match": true
+      },
+      "styles.css": {
+        "servedMd5": "9be779f758cca10762fc68819f4f2264",
+        "hostMd5": "9be779f758cca10762fc68819f4f2264",
+        "imageMd5": "9be779f758cca10762fc68819f4f2264",
+        "servedBytes": 79967,
+        "match": true
+      },
+      "selectors": {
+        "hostCount": 914,
+        "imageCount": 914,
+        "servedCount": 914,
+        "hostOnly": 0,
+        "imageOnly": 0,
+        "servedVsImage": 0
+      }
+    },
+    "attendance": {
+      "key": "attendance",
+      "main.js": {
+        "servedMd5": "b97ca6237f19ce6d08fc665830a1610c",
+        "hostMd5": "b97ca6237f19ce6d08fc665830a1610c",
+        "imageMd5": "b97ca6237f19ce6d08fc665830a1610c",
+        "servedBytes": 668418,
+        "match": true
+      },
+      "styles.css": {
+        "servedMd5": "8cd6300a6105e43c0ef1a53d65a952ca",
+        "hostMd5": "8cd6300a6105e43c0ef1a53d65a952ca",
+        "imageMd5": "8cd6300a6105e43c0ef1a53d65a952ca",
+        "servedBytes": 89332,
+        "match": true
+      },
+      "selectors": {
+        "hostCount": 978,
+        "imageCount": 978,
+        "servedCount": 978,
+        "hostOnly": 0,
+        "imageOnly": 0,
+        "servedVsImage": 0
+      }
+    },
+    "document-template": {
+      "key": "document-template",
+      "main.js": {
+        "servedMd5": "23f31f7d02c22e1aba74f1b77c0d2010",
+        "hostMd5": "23f31f7d02c22e1aba74f1b77c0d2010",
+        "imageMd5": "23f31f7d02c22e1aba74f1b77c0d2010",
+        "servedBytes": 696749,
+        "match": true
+      },
+      "styles.css": {
+        "servedMd5": "058da0b60c2931b11a56b879e0ddbdea",
+        "hostMd5": "058da0b60c2931b11a56b879e0ddbdea",
+        "imageMd5": "058da0b60c2931b11a56b879e0ddbdea",
+        "servedBytes": 82071,
+        "match": true
+      },
+      "selectors": {
+        "hostCount": 943,
+        "imageCount": 943,
+        "servedCount": 943,
+        "hostOnly": 0,
+        "imageOnly": 0,
+        "servedVsImage": 0
+      }
+    },
+    "in-app-notification": {
+      "key": "in-app-notification",
+      "main.js": {
+        "servedMd5": "25e7a795457a508be43001c9262dd2da",
+        "hostMd5": "25e7a795457a508be43001c9262dd2da",
+        "imageMd5": "25e7a795457a508be43001c9262dd2da",
+        "servedBytes": 293400,
+        "match": true
+      },
+      "styles.css": {
+        "servedMd5": "a84f3c540b4132bebe6e41dca32ac57e",
+        "hostMd5": "a84f3c540b4132bebe6e41dca32ac57e",
+        "imageMd5": "a84f3c540b4132bebe6e41dca32ac57e",
+        "servedBytes": 75052,
+        "match": true
+      },
+      "selectors": {
+        "hostCount": 844,
+        "imageCount": 844,
+        "servedCount": 844,
+        "hostOnly": 0,
+        "imageOnly": 0,
+        "servedVsImage": 0
+      }
+    },
+    "office-webapp": {
+      "key": "office-webapp",
+      "main.js": {
+        "servedMd5": "3d3fa1e44e7e8de081007dcf3c788724",
+        "hostMd5": "3d3fa1e44e7e8de081007dcf3c788724",
+        "imageMd5": "3d3fa1e44e7e8de081007dcf3c788724",
+        "servedBytes": 2912864,
+        "match": true
+      },
+      "styles.css": {
+        "servedMd5": "d7800044de276d8683d836a79a8202b1",
+        "hostMd5": "d7800044de276d8683d836a79a8202b1",
+        "imageMd5": "d7800044de276d8683d836a79a8202b1",
+        "servedBytes": 290272,
+        "match": true
+      },
+      "selectors": {
+        "hostCount": 1872,
+        "imageCount": 1872,
+        "servedCount": 1872,
+        "hostOnly": 0,
+        "imageOnly": 0,
+        "servedVsImage": 0
+      }
+    },
+    "inventory": {
+      "key": "inventory",
+      "main.js": {
+        "servedMd5": "b28dd821fb0b9351c35dd6cd36ff5c0c",
+        "hostMd5": "b28dd821fb0b9351c35dd6cd36ff5c0c",
+        "imageMd5": "b28dd821fb0b9351c35dd6cd36ff5c0c",
+        "servedBytes": 1236562,
+        "match": true
+      },
+      "styles.css": {
+        "servedMd5": "07ae19670d6c5c9df01e6b021c6cce3c",
+        "hostMd5": "07ae19670d6c5c9df01e6b021c6cce3c",
+        "imageMd5": "07ae19670d6c5c9df01e6b021c6cce3c",
+        "servedBytes": 96903,
+        "match": true
+      },
+      "selectors": {
+        "hostCount": 1025,
+        "imageCount": 1025,
+        "servedCount": 1025,
+        "hostOnly": 0,
+        "imageOnly": 0,
+        "servedVsImage": 0
+      }
+    },
+    "crm": {
+      "key": "crm",
+      "main.js": {
+        "servedMd5": "89cbd406c85879b2ff5fa45a9e75b307",
+        "hostMd5": "89cbd406c85879b2ff5fa45a9e75b307",
+        "imageMd5": "89cbd406c85879b2ff5fa45a9e75b307",
+        "servedBytes": 263085,
+        "match": true
+      },
+      "styles.css": {
+        "servedMd5": "eec1f00e631f5c3575046ccd9074f9ac",
+        "hostMd5": "eec1f00e631f5c3575046ccd9074f9ac",
+        "imageMd5": "eec1f00e631f5c3575046ccd9074f9ac",
+        "servedBytes": 82824,
+        "match": true
+      },
+      "selectors": {
+        "hostCount": 901,
+        "imageCount": 901,
+        "servedCount": 901,
+        "hostOnly": 0,
+        "imageOnly": 0,
+        "servedVsImage": 0
+      }
+    }
+  },
+  "rootCss": {
+    "file": "styles-75Q3FL5R.css",
+    "hostBytes": 74638,
+    "imageBytes": 74638,
+    "servedBytes": 74638,
+    "hostSelectorCount": 834,
+    "imageSelectorCount": 834,
+    "servedSelectorCount": 834,
+    "hostOnlySelectors": 0,
+    "imageOnlySelectors": 0,
+    "servedVsImage": 0,
+    "hostOnlySample": [],
+    "imageOnlySample": []
+  },
+  "utilityChecks": {
+    "text-[11px]": true,
+    "max-h-[520px]": true,
+    "w-[140px]": true,
+    "xl:grid-cols-[260px_360px_minmax(0,1fr)]": true,
+    "min-w-24": true,
+    "max-w-full": true
+  },
+  "utilityWhere": {
+    "min-w-24": {
+      "root": true,
+      "modules": [
+        "catalog",
+        "org-structure",
+        "employee",
+        "form",
+        "workflow",
+        "attendance",
+        "document-template",
+        "in-app-notification",
+        "office-webapp",
+        "inventory",
+        "crm"
+      ]
+    },
+    "max-w-full": {
+      "root": true,
+      "modules": [
+        "catalog",
+        "org-structure",
+        "employee",
+        "form",
+        "workflow",
+        "attendance",
+        "document-template",
+        "in-app-notification",
+        "office-webapp",
+        "inventory",
+        "crm"
+      ]
+    }
+  },
+  "summary": {
+    "total": 37,
+    "pass": 37,
+    "fail": 0
+  }
+}

@@ -56,6 +56,18 @@ public final class TestDb {
         }
     }
 
+    public static String queryString(String sql, Object... args) {
+        try (Connection connection = connection();
+             PreparedStatement ps = connection.prepareStatement(sql)) {
+            bind(ps, args);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getString(1) : null;
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("Test DB query failed", e);
+        }
+    }
+
     public static UUID seedSerial(UUID tenantId, UUID skuId, UUID lotId, String serialNo,
                                   String status, UUID warehouseId, UUID binId) {
         UUID id = UUID.randomUUID();

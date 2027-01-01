@@ -2,7 +2,7 @@
 
 /* Plugin-owned Tailwind entry: scan this plugin's sources only. Shared UI is
    scanned by the imported core entry; the core never scans plugin paths. */
-@source './';
+@source './**/*.{html,ts}';
 
 /* DES-UI 0.5 §11.1: every plugin screen is a flex column that can shrink, so
    only .inventory-table-scroll becomes a scroll region (never the Core MAIN).

@@ -1,0 +1,694 @@
+{
+  "at": "2026-12-28T13:18:01.350Z",
+  "baseline": "c6d55568280b05d2a075560797084096938c99d3",
+  "checks": [
+    {
+      "id": "artifact.image-dist.extracted",
+      "pass": true,
+      "detail": {
+        "dir": "D:\\Projects\\open-erp\\.tmp\\qa-s14-r10\\image-dist"
+      }
+    },
+    {
+      "id": "host-vs-image.file-tree",
+      "pass": true,
+      "detail": {
+        "hostFiles": 435,
+        "imageFiles": 435,
+        "hostOnlyFiles": [],
+        "imageOnlyFiles": [],
+        "md5Mismatch": []
+      }
+    },
+    {
+      "id": "tokens.host==image==served",
+      "pass": true,
+      "detail": {
+        "host": "<build-token>",
+        "image": "<build-token>",
+        "served": "<build-token>"
+      }
+    },
+    {
+      "id": "index.md5.host==image==served",
+      "pass": true,
+      "detail": {
+        "host": "800be1464f0eb9f606002d79db9e09b4",
+        "image": "800be1464f0eb9f606002d79db9e09b4",
+        "served": "800be1464f0eb9f606002d79db9e09b4"
+      }
+    },
+    {
+      "id": "served.all-files==image-dist",
+      "pass": true,
+      "detail": {
+        "total": 435,
+        "ok": 435,
+        "mismatches": []
+      }
+    },
+    {
+      "id": "modules.11.main+styles.served==host==image",
+      "pass": true,
+      "detail": {
+        "modules": 11,
+        "allMainStylesMatch": true,
+        "selectorDiffs": []
+      }
+    },
+    {
+      "id": "root-styles.selectors.host==image==served",
+      "pass": true,
+      "detail": {
+        "file": "styles-3RB5BEOW.css",
+        "hostBytes": 74592,
+        "imageBytes": 74592,
+        "servedBytes": 74592,
+        "hostSelectorCount": 833,
+        "imageSelectorCount": 833,
+        "servedSelectorCount": 833,
+        "hostOnlySelectors": 0,
+        "imageOnlySelectors": 0,
+        "servedVsImage": 0,
+        "hostOnlySample": [],
+        "imageOnlySample": []
+      }
+    },
+    {
+      "id": "css.required-shared-utilities",
+      "pass": true,
+      "detail": {
+        "text-[11px]": true,
+        "max-h-[520px]": true,
+        "w-[140px]": true,
+        "xl:grid-cols-[260px_360px_minmax(0,1fr)]": true
+      }
+    },
+    {
+      "id": "token.served == sha256(served module styles)",
+      "pass": true,
+      "detail": {
+        "computedToken": "<build-token>",
+        "servedToken": "<build-token>"
+      }
+    },
+    {
+      "id": "hdr.root",
+      "pass": true,
+      "detail": {
+        "path": "/",
+        "status": 200,
+        "cacheControl": [
+          "no-cache"
+        ]
+      }
+    },
+    {
+      "id": "hdr.index",
+      "pass": true,
+      "detail": {
+        "path": "/index.html",
+        "status": 200,
+        "cacheControl": [
+          "no-cache"
+        ]
+      }
+    },
+    {
+      "id": "hdr.deep.crm.home",
+      "pass": true,
+      "detail": {
+        "path": "/apps/crm/home",
+        "status": 200,
+        "cacheControl": [
+          "no-cache"
+        ]
+      }
+    },
+    {
+      "id": "hdr.deep.crm.leads",
+      "pass": true,
+      "detail": {
+        "path": "/settings/apps/crm/leads?status=NEW&size=20",
+        "status": 200,
+        "cacheControl": [
+          "no-cache"
+        ]
+      }
+    },
+    {
+      "id": "hdr.deep.crm.receivables",
+      "pass": true,
+      "detail": {
+        "path": "/settings/apps/crm/receivables",
+        "status": 200,
+        "cacheControl": [
+          "no-cache"
+        ]
+      }
+    },
+    {
+      "id": "hdr.deep.inventory",
+      "pass": true,
+      "detail": {
+        "path": "/settings/apps/inventory/stock",
+        "status": 200,
+        "cacheControl": [
+          "no-cache"
+        ]
+      }
+    },
+    {
+      "id": "hdr.deep.settings",
+      "pass": true,
+      "detail": {
+        "path": "/settings/apps/crm",
+        "status": 200,
+        "cacheControl": [
+          "no-cache"
+        ]
+      }
+    },
+    {
+      "id": "hdr.modules.crm.main",
+      "pass": true,
+      "detail": {
+        "path": "/modules/crm/main.js",
+        "status": 200,
+        "cacheControl": [
+          "no-cache"
+        ]
+      }
+    },
+    {
+      "id": "hdr.modules.crm.styles",
+      "pass": true,
+      "detail": {
+        "path": "/modules/crm/styles.css?v=<build-token>",
+        "status": 200,
+        "cacheControl": [
+          "no-cache"
+        ]
+      }
+    },
+    {
+      "id": "hdr.modules.crm.styles.old-token",
+      "pass": true,
+      "detail": {
+        "path": "/modules/crm/styles.css?v=0000000000000000",
+        "status": 200,
+        "cacheControl": [
+          "no-cache"
+        ]
+      }
+    },
+    {
+      "id": "hdr.modules.inventory.main",
+      "pass": true,
+      "detail": {
+        "path": "/modules/inventory/main.js",
+        "status": 200,
+        "cacheControl": [
+          "no-cache"
+        ]
+      }
+    },
+    {
+      "id": "hdr.modules.inventory.styles",
+      "pass": true,
+      "detail": {
+        "path": "/modules/inventory/styles.css?v=<build-token>",
+        "status": 200,
+        "cacheControl": [
+          "no-cache"
+        ]
+      }
+    },
+    {
+      "id": "hdr.modules.crm.i18n.vi",
+      "pass": true,
+      "detail": {
+        "path": "/modules/crm/i18n/vi.json",
+        "status": 200,
+        "cacheControl": [
+          "no-cache"
+        ]
+      }
+    },
+    {
+      "id": "hdr.modules.crm.i18n.en",
+      "pass": true,
+      "detail": {
+        "path": "/modules/crm/i18n/en.json",
+        "status": 200,
+        "cacheControl": [
+          "no-cache"
+        ]
+      }
+    },
+    {
+      "id": "hdr.modules.workflow.i18n.vi",
+      "pass": true,
+      "detail": {
+        "path": "/modules/workflow/i18n/vi.json",
+        "status": 200,
+        "cacheControl": [
+          "no-cache"
+        ]
+      }
+    },
+    {
+      "id": "hdr.modules.workflow.i18n.en",
+      "pass": true,
+      "detail": {
+        "path": "/modules/workflow/i18n/en.json",
+        "status": 200,
+        "cacheControl": [
+          "no-cache"
+        ]
+      }
+    },
+    {
+      "id": "hdr.root.i18n",
+      "pass": true,
+      "detail": {
+        "path": "/i18n/vi.json",
+        "status": 200,
+        "cacheControl": [
+          "no-cache"
+        ]
+      }
+    },
+    {
+      "id": "hdr.favicon",
+      "pass": true,
+      "detail": {
+        "path": "/favicon.ico",
+        "status": 200,
+        "cacheControl": [
+          "no-cache"
+        ]
+      }
+    },
+    {
+      "id": "hdr.root.hashed.asset",
+      "pass": true,
+      "detail": {
+        "asset": "main-7YTUWRQ6.js",
+        "status": 200,
+        "cacheControl": [
+          "public, max-age=31536000, immutable"
+        ]
+      }
+    },
+    {
+      "id": "old-cache.index.stale-etag",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "md5": "800be1464f0eb9f606002d79db9e09b4",
+        "cc": [
+          "no-cache"
+        ]
+      }
+    },
+    {
+      "id": "old-cache.module.styles.old-token",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "md5": "72dc8203cc4dc54322abd2688212e518",
+        "cc": [
+          "no-cache"
+        ]
+      }
+    },
+    {
+      "id": "revalidate.index.current-etag",
+      "pass": true,
+      "detail": {
+        "status": 304,
+        "cc": [
+          "no-cache"
+        ]
+      }
+    },
+    {
+      "id": "404.module.no-spa-fallback",
+      "pass": true,
+      "detail": {
+        "status": 404,
+        "contentType": "text/html",
+        "len": 153
+      }
+    },
+    {
+      "id": "spa.fallback.deep-link",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "md5": "800be1464f0eb9f606002d79db9e09b4"
+      }
+    },
+    {
+      "id": "i18n.host.vi-en.parity",
+      "pass": true,
+      "detail": {
+        "viKeys": 5060,
+        "enKeys": 5060,
+        "onlyVi": [],
+        "onlyEn": []
+      }
+    },
+    {
+      "id": "i18n.crm.vi-en.parity",
+      "pass": true,
+      "detail": {
+        "viKeys": 6657,
+        "enKeys": 6657,
+        "onlyVi": [],
+        "onlyEn": []
+      }
+    },
+    {
+      "id": "i18n.workflow.vi-en.parity",
+      "pass": true,
+      "detail": {
+        "viKeys": 5060,
+        "enKeys": 5060,
+        "onlyVi": [],
+        "onlyEn": []
+      }
+    }
+  ],
+  "ignoredImageFiles": [
+    "50x.html"
+  ],
+  "tokens": {
+    "host": "<build-token>",
+    "image": "<build-token>",
+    "served": "<build-token>"
+  },
+  "modules": {
+    "catalog": {
+      "key": "catalog",
+      "main.js": {
+        "servedMd5": "f157b70de3344f349cf882b91f7d6f76",
+        "hostMd5": "f157b70de3344f349cf882b91f7d6f76",
+        "imageMd5": "f157b70de3344f349cf882b91f7d6f76",
+        "servedBytes": 484788,
+        "match": true
+      },
+      "styles.css": {
+        "servedMd5": "baae898315daf88d8f7e98bd87ccbabd",
+        "hostMd5": "baae898315daf88d8f7e98bd87ccbabd",
+        "imageMd5": "baae898315daf88d8f7e98bd87ccbabd",
+        "servedBytes": 75967,
+        "match": true
+      },
+      "selectors": {
+        "hostCount": 854,
+        "imageCount": 854,
+        "servedCount": 854,
+        "hostOnly": 0,
+        "imageOnly": 0,
+        "servedVsImage": 0
+      }
+    },
+    "org-structure": {
+      "key": "org-structure",
+      "main.js": {
+        "servedMd5": "156eb9df18edf2e5d62d295b2f215a6f",
+        "hostMd5": "156eb9df18edf2e5d62d295b2f215a6f",
+        "imageMd5": "156eb9df18edf2e5d62d295b2f215a6f",
+        "servedBytes": 369169,
+        "match": true
+      },
+      "styles.css": {
+        "servedMd5": "332f54c17423b4f5b17c16dc60d8df21",
+        "hostMd5": "332f54c17423b4f5b17c16dc60d8df21",
+        "imageMd5": "332f54c17423b4f5b17c16dc60d8df21",
+        "servedBytes": 75783,
+        "match": true
+      },
+      "selectors": {
+        "hostCount": 856,
+        "imageCount": 856,
+        "servedCount": 856,
+        "hostOnly": 0,
+        "imageOnly": 0,
+        "servedVsImage": 0
+      }
+    },
+    "employee": {
+      "key": "employee",
+      "main.js": {
+        "servedMd5": "45d1b670962f0616fe85101abc490aac",
+        "hostMd5": "45d1b670962f0616fe85101abc490aac",
+        "imageMd5": "45d1b670962f0616fe85101abc490aac",
+        "servedBytes": 416696,
+        "match": true
+      },
+      "styles.css": {
+        "servedMd5": "d681ad8d0f392c77c0b0f0cd9e4d6804",
+        "hostMd5": "d681ad8d0f392c77c0b0f0cd9e4d6804",
+        "imageMd5": "d681ad8d0f392c77c0b0f0cd9e4d6804",
+        "servedBytes": 78330,
+        "match": true
+      },
+      "selectors": {
+        "hostCount": 890,
+        "imageCount": 890,
+        "servedCount": 890,
+        "hostOnly": 0,
+        "imageOnly": 0,
+        "servedVsImage": 0
+      }
+    },
+    "form": {
+      "key": "form",
+      "main.js": {
+        "servedMd5": "50367603d199b1d7e4fc3780eec10723",
+        "hostMd5": "50367603d199b1d7e4fc3780eec10723",
+        "imageMd5": "50367603d199b1d7e4fc3780eec10723",
+        "servedBytes": 556661,
+        "match": true
+      },
+      "styles.css": {
+        "servedMd5": "7209a0dcc8376b00441eb5547a831fd8",
+        "hostMd5": "7209a0dcc8376b00441eb5547a831fd8",
+        "imageMd5": "7209a0dcc8376b00441eb5547a831fd8",
+        "servedBytes": 87055,
+        "match": true
+      },
+      "selectors": {
+        "hostCount": 974,
+        "imageCount": 974,
+        "servedCount": 974,
+        "hostOnly": 0,
+        "imageOnly": 0,
+        "servedVsImage": 0
+      }
+    },
+    "workflow": {
+      "key": "workflow",
+      "main.js": {
+        "servedMd5": "a739a662aa9ef06054124cda68845112",
+        "hostMd5": "a739a662aa9ef06054124cda68845112",
+        "imageMd5": "a739a662aa9ef06054124cda68845112",
+        "servedBytes": 387469,
+        "match": true
+      },
+      "styles.css": {
+        "servedMd5": "df5cca8ddf1e0124ca9520c841005e4a",
+        "hostMd5": "df5cca8ddf1e0124ca9520c841005e4a",
+        "imageMd5": "df5cca8ddf1e0124ca9520c841005e4a",
+        "servedBytes": 79921,
+        "match": true
+      },
+      "selectors": {
+        "hostCount": 913,
+        "imageCount": 913,
+        "servedCount": 913,
+        "hostOnly": 0,
+        "imageOnly": 0,
+        "servedVsImage": 0
+      }
+    },
+    "attendance": {
+      "key": "attendance",
+      "main.js": {
+        "servedMd5": "a8dd4c8d8a410c9885107643b19a8080",
+        "hostMd5": "a8dd4c8d8a410c9885107643b19a8080",
+        "imageMd5": "a8dd4c8d8a410c9885107643b19a8080",
+        "servedBytes": 668404,
+        "match": true
+      },
+      "styles.css": {
+        "servedMd5": "e3a108ea8f90f38b6775fbc2cfa4a23a",
+        "hostMd5": "e3a108ea8f90f38b6775fbc2cfa4a23a",
+        "imageMd5": "e3a108ea8f90f38b6775fbc2cfa4a23a",
+        "servedBytes": 89286,
+        "match": true
+      },
+      "selectors": {
+        "hostCount": 977,
+        "imageCount": 977,
+        "servedCount": 977,
+        "hostOnly": 0,
+        "imageOnly": 0,
+        "servedVsImage": 0
+      }
+    },
+    "document-template": {
+      "key": "document-template",
+      "main.js": {
+        "servedMd5": "52ef2e293daac0b0529dfc9e7b17edcb",
+        "hostMd5": "52ef2e293daac0b0529dfc9e7b17edcb",
+        "imageMd5": "52ef2e293daac0b0529dfc9e7b17edcb",
+        "servedBytes": 696735,
+        "match": true
+      },
+      "styles.css": {
+        "servedMd5": "f5d36bc874853b3c22faa366b8e361c3",
+        "hostMd5": "f5d36bc874853b3c22faa366b8e361c3",
+        "imageMd5": "f5d36bc874853b3c22faa366b8e361c3",
+        "servedBytes": 82025,
+        "match": true
+      },
+      "selectors": {
+        "hostCount": 942,
+        "imageCount": 942,
+        "servedCount": 942,
+        "hostOnly": 0,
+        "imageOnly": 0,
+        "servedVsImage": 0
+      }
+    },
+    "in-app-notification": {
+      "key": "in-app-notification",
+      "main.js": {
+        "servedMd5": "cd93f6cae66500bfba4200c1dcafcc47",
+        "hostMd5": "cd93f6cae66500bfba4200c1dcafcc47",
+        "imageMd5": "cd93f6cae66500bfba4200c1dcafcc47",
+        "servedBytes": 293386,
+        "match": true
+      },
+      "styles.css": {
+        "servedMd5": "255504ca64099285ef0d16c5202a52f1",
+        "hostMd5": "255504ca64099285ef0d16c5202a52f1",
+        "imageMd5": "255504ca64099285ef0d16c5202a52f1",
+        "servedBytes": 75006,
+        "match": true
+      },
+      "selectors": {
+        "hostCount": 843,
+        "imageCount": 843,
+        "servedCount": 843,
+        "hostOnly": 0,
+        "imageOnly": 0,
+        "servedVsImage": 0
+      }
+    },
+    "office-webapp": {
+      "key": "office-webapp",
+      "main.js": {
+        "servedMd5": "3d3fa1e44e7e8de081007dcf3c788724",
+        "hostMd5": "3d3fa1e44e7e8de081007dcf3c788724",
+        "imageMd5": "3d3fa1e44e7e8de081007dcf3c788724",
+        "servedBytes": 2912864,
+        "match": true
+      },
+      "styles.css": {
+        "servedMd5": "55a901b63a1d22bcfd3f9081491bf683",
+        "hostMd5": "55a901b63a1d22bcfd3f9081491bf683",
+        "imageMd5": "55a901b63a1d22bcfd3f9081491bf683",
+        "servedBytes": 290226,
+        "match": true
+      },
+      "selectors": {
+        "hostCount": 1871,
+        "imageCount": 1871,
+        "servedCount": 1871,
+        "hostOnly": 0,
+        "imageOnly": 0,
+        "servedVsImage": 0
+      }
+    },
+    "inventory": {
+      "key": "inventory",
+      "main.js": {
+        "servedMd5": "8d12a56caf27e80701454cd95377961a",
+        "hostMd5": "8d12a56caf27e80701454cd95377961a",
+        "imageMd5": "8d12a56caf27e80701454cd95377961a",
+        "servedBytes": 1236548,
+        "match": true
+      },
+      "styles.css": {
+        "servedMd5": "caba76fd37fe3c9d5bf43aa7990cef10",
+        "hostMd5": "caba76fd37fe3c9d5bf43aa7990cef10",
+        "imageMd5": "caba76fd37fe3c9d5bf43aa7990cef10",
+        "servedBytes": 96857,
+        "match": true
+      },
+      "selectors": {
+        "hostCount": 1024,
+        "imageCount": 1024,
+        "servedCount": 1024,
+        "hostOnly": 0,
+        "imageOnly": 0,
+        "servedVsImage": 0
+      }
+    },
+    "crm": {
+      "key": "crm",
+      "main.js": {
+        "servedMd5": "e1f773f29bfcc9b54ce24a4f0abf9237",
+        "hostMd5": "e1f773f29bfcc9b54ce24a4f0abf9237",
+        "imageMd5": "e1f773f29bfcc9b54ce24a4f0abf9237",
+        "servedBytes": 263085,
+        "match": true
+      },
+      "styles.css": {
+        "servedMd5": "72dc8203cc4dc54322abd2688212e518",
+        "hostMd5": "72dc8203cc4dc54322abd2688212e518",
+        "imageMd5": "72dc8203cc4dc54322abd2688212e518",
+        "servedBytes": 82778,
+        "match": true
+      },
+      "selectors": {
+        "hostCount": 900,
+        "imageCount": 900,
+        "servedCount": 900,
+        "hostOnly": 0,
+        "imageOnly": 0,
+        "servedVsImage": 0
+      }
+    }
+  },
+  "rootCss": {
+    "file": "styles-3RB5BEOW.css",
+    "hostBytes": 74592,
+    "imageBytes": 74592,
+    "servedBytes": 74592,
+    "hostSelectorCount": 833,
+    "imageSelectorCount": 833,
+    "servedSelectorCount": 833,
+    "hostOnlySelectors": 0,
+    "imageOnlySelectors": 0,
+    "servedVsImage": 0,
+    "hostOnlySample": [],
+    "imageOnlySample": []
+  },
+  "utilityChecks": {
+    "text-[11px]": true,
+    "max-h-[520px]": true,
+    "w-[140px]": true,
+    "xl:grid-cols-[260px_360px_minmax(0,1fr)]": true
+  },
+  "summary": {
+    "total": 36,
+    "pass": 36,
+    "fail": 0
+  }
+}

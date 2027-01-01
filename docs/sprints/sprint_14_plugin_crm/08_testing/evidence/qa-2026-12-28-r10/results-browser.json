@@ -1,0 +1,2010 @@
+{
+  "at": "2026-12-28T13:28:07.842Z",
+  "checks": [
+    {
+      "id": "browser.1440x1000.crm-leads",
+      "pass": true,
+      "expected": "screen crm-leads 1440x1000: overflow 0; 1 h1 + stable titleId; footer visible; touch>=40 on mobile; 0 raw key/emoji; 0 console.error",
+      "actual": "{\"overflow\":0,\"h1\":1,\"titleId\":\"crm-lead-header-title\",\"titleText\":\"Khách hàng tiềm năng\",\"footerVisible\":true,\"touchBad\":null,\"rawKey\":[],\"emoji\":[],\"consoleErrors\":0}"
+    },
+    {
+      "id": "bug835.desktop.no-regression",
+      "pass": true,
+      "expected": "1440x1000: full title on one line, no regression",
+      "actual": "{\"found\":true,\"id\":\"crm-lead-header-title\",\"tag\":\"H1\",\"visible\":true,\"text\":\"Khách hàng tiềm năng\",\"textMatches\":true,\"rect\":{\"x\":280,\"y\":174,\"w\":186,\"h\":20},\"clientWidth\":186,\"scrollWidth\":186,\"clientHeight\":20,\"scrollHeight\":20,\"lineRects\":[{\"w\":186,\"h\":19,\"top\":174}],\"lineCount\":1,\"whiteSpace\":\"normal\",\"overflow\":\"visible\",\"textOverflow\":\"clip\",\"overflowWrap\":\"break-word\",\"wordBreak\":\"normal\",\"textTransform\":\"uppercase\",\"fontSize\":\"14px\",\"lineHeight\":\"20px\",\"fullyVisible\":true}"
+    },
+    {
+      "id": "browser.1440x1000.crm-customers",
+      "pass": true,
+      "expected": "screen crm-customers 1440x1000: overflow 0; 1 h1 + stable titleId; footer visible; touch>=40 on mobile; 0 raw key/emoji; 0 console.error",
+      "actual": "{\"overflow\":0,\"h1\":1,\"titleId\":\"crm-customer-header-title\",\"titleText\":\"Khách hàng\",\"footerVisible\":true,\"touchBad\":null,\"rawKey\":[],\"emoji\":[],\"consoleErrors\":0}"
+    },
+    {
+      "id": "browser.1440x1000.crm-orders",
+      "pass": true,
+      "expected": "screen crm-orders 1440x1000: overflow 0; 1 h1 + stable titleId; footer visible; touch>=40 on mobile; 0 raw key/emoji; 0 console.error",
+      "actual": "{\"overflow\":0,\"h1\":1,\"titleId\":\"crm-order-header-title\",\"titleText\":\"Đơn hàng\",\"footerVisible\":true,\"touchBad\":null,\"rawKey\":[],\"emoji\":[],\"consoleErrors\":0}"
+    },
+    {
+      "id": "browser.1440x1000.crm-receivables",
+      "pass": true,
+      "expected": "screen crm-receivables 1440x1000: overflow 0; 1 h1 + stable titleId; footer visible; touch>=40 on mobile; 0 raw key/emoji; 0 console.error",
+      "actual": "{\"overflow\":0,\"h1\":1,\"titleId\":\"crm-receivable-header-title\",\"titleText\":\"Công nợ phải thu\",\"footerVisible\":true,\"touchBad\":null,\"rawKey\":[],\"emoji\":[],\"consoleErrors\":0}"
+    },
+    {
+      "id": "browser.1440x1000.inventory-home",
+      "pass": true,
+      "expected": "screen inventory-home 1440x1000: overflow 0; 1 h1 + stable titleId; footer visible; touch>=40 on mobile; 0 raw key/emoji; 0 console.error",
+      "actual": "{\"overflow\":0,\"h1\":1,\"titleId\":\"inventory-home-title\",\"titleText\":\"Tổng quan kho\",\"footerVisible\":null,\"touchBad\":null,\"rawKey\":[],\"emoji\":[],\"consoleErrors\":0}"
+    },
+    {
+      "id": "browser.1440x1000.inventory-stock",
+      "pass": true,
+      "expected": "screen inventory-stock 1440x1000: overflow 0; 1 h1 + stable titleId; footer visible; touch>=40 on mobile; 0 raw key/emoji; 0 console.error",
+      "actual": "{\"overflow\":0,\"h1\":1,\"titleId\":\"inventory-stock-title\",\"titleText\":\"Tồn kho\",\"footerVisible\":true,\"touchBad\":null,\"rawKey\":[],\"emoji\":[],\"consoleErrors\":0}"
+    },
+    {
+      "id": "browser.1440x1000.core-modules",
+      "pass": true,
+      "expected": "screen core-modules 1440x1000: overflow 0; 1 h1 + stable titleId; footer visible; touch>=40 on mobile; 0 raw key/emoji; 0 console.error",
+      "actual": "{\"overflow\":0,\"h1\":1,\"titleId\":\"module-admin-title\",\"titleText\":\"Quản lý phân hệ\",\"footerVisible\":null,\"touchBad\":null,\"rawKey\":[],\"emoji\":[],\"consoleErrors\":0}"
+    },
+    {
+      "id": "browser.1440x1000.console-zero",
+      "pass": true,
+      "expected": "0 console.error/pageerror across admin screens",
+      "actual": "consoleErrors=0 pageErrors=0"
+    },
+    {
+      "id": "browser.1366x768.crm-leads",
+      "pass": true,
+      "expected": "screen crm-leads 1366x768: overflow 0; 1 h1 + stable titleId; footer visible; touch>=40 on mobile; 0 raw key/emoji; 0 console.error",
+      "actual": "{\"overflow\":0,\"h1\":1,\"titleId\":\"crm-lead-header-title\",\"titleText\":\"Khách hàng tiềm năng\",\"footerVisible\":true,\"touchBad\":null,\"rawKey\":[],\"emoji\":[],\"consoleErrors\":0}"
+    },
+    {
+      "id": "browser.1366x768.crm-customers",
+      "pass": true,
+      "expected": "screen crm-customers 1366x768: overflow 0; 1 h1 + stable titleId; footer visible; touch>=40 on mobile; 0 raw key/emoji; 0 console.error",
+      "actual": "{\"overflow\":0,\"h1\":1,\"titleId\":\"crm-customer-header-title\",\"titleText\":\"Khách hàng\",\"footerVisible\":true,\"touchBad\":null,\"rawKey\":[],\"emoji\":[],\"consoleErrors\":0}"
+    },
+    {
+      "id": "browser.1366x768.crm-orders",
+      "pass": true,
+      "expected": "screen crm-orders 1366x768: overflow 0; 1 h1 + stable titleId; footer visible; touch>=40 on mobile; 0 raw key/emoji; 0 console.error",
+      "actual": "{\"overflow\":0,\"h1\":1,\"titleId\":\"crm-order-header-title\",\"titleText\":\"Đơn hàng\",\"footerVisible\":true,\"touchBad\":null,\"rawKey\":[],\"emoji\":[],\"consoleErrors\":0}"
+    },
+    {
+      "id": "browser.1366x768.crm-receivables",
+      "pass": true,
+      "expected": "screen crm-receivables 1366x768: overflow 0; 1 h1 + stable titleId; footer visible; touch>=40 on mobile; 0 raw key/emoji; 0 console.error",
+      "actual": "{\"overflow\":0,\"h1\":1,\"titleId\":\"crm-receivable-header-title\",\"titleText\":\"Công nợ phải thu\",\"footerVisible\":true,\"touchBad\":null,\"rawKey\":[],\"emoji\":[],\"consoleErrors\":0}"
+    },
+    {
+      "id": "browser.1366x768.inventory-home",
+      "pass": true,
+      "expected": "screen inventory-home 1366x768: overflow 0; 1 h1 + stable titleId; footer visible; touch>=40 on mobile; 0 raw key/emoji; 0 console.error",
+      "actual": "{\"overflow\":0,\"h1\":1,\"titleId\":\"inventory-home-title\",\"titleText\":\"Tổng quan kho\",\"footerVisible\":null,\"touchBad\":null,\"rawKey\":[],\"emoji\":[],\"consoleErrors\":0}"
+    },
+    {
+      "id": "browser.1366x768.inventory-stock",
+      "pass": true,
+      "expected": "screen inventory-stock 1366x768: overflow 0; 1 h1 + stable titleId; footer visible; touch>=40 on mobile; 0 raw key/emoji; 0 console.error",
+      "actual": "{\"overflow\":0,\"h1\":1,\"titleId\":\"inventory-stock-title\",\"titleText\":\"Tồn kho\",\"footerVisible\":true,\"touchBad\":null,\"rawKey\":[],\"emoji\":[],\"consoleErrors\":0}"
+    },
+    {
+      "id": "browser.1366x768.core-modules",
+      "pass": true,
+      "expected": "screen core-modules 1366x768: overflow 0; 1 h1 + stable titleId; footer visible; touch>=40 on mobile; 0 raw key/emoji; 0 console.error",
+      "actual": "{\"overflow\":0,\"h1\":1,\"titleId\":\"module-admin-title\",\"titleText\":\"Quản lý phân hệ\",\"footerVisible\":null,\"touchBad\":null,\"rawKey\":[],\"emoji\":[],\"consoleErrors\":0}"
+    },
+    {
+      "id": "browser.1366x768.console-zero",
+      "pass": true,
+      "expected": "0 console.error/pageerror across admin screens",
+      "actual": "consoleErrors=0 pageErrors=0"
+    },
+    {
+      "id": "browser.840x700.crm-leads",
+      "pass": true,
+      "expected": "screen crm-leads 840x700: overflow 0; 1 h1 + stable titleId; footer visible; touch>=40 on mobile; 0 raw key/emoji; 0 console.error",
+      "actual": "{\"overflow\":0,\"h1\":1,\"titleId\":\"crm-lead-header-title\",\"titleText\":\"Khách hàng tiềm năng\",\"footerVisible\":true,\"touchBad\":null,\"rawKey\":[],\"emoji\":[],\"consoleErrors\":0}"
+    },
+    {
+      "id": "bug835.rail.full-title",
+      "pass": true,
+      "expected": "840x700: full title visible",
+      "actual": "{\"found\":true,\"id\":\"crm-lead-header-title\",\"tag\":\"H1\",\"visible\":true,\"text\":\"Khách hàng tiềm năng\",\"textMatches\":true,\"rect\":{\"x\":280,\"y\":144,\"w\":150,\"h\":40},\"clientWidth\":150,\"scrollWidth\":150,\"clientHeight\":40,\"scrollHeight\":40,\"lineRects\":[{\"w\":138,\"h\":19,\"top\":144},{\"w\":43,\"h\":19,\"top\":164}],\"lineCount\":2,\"whiteSpace\":\"normal\",\"overflow\":\"visible\",\"textOverflow\":\"clip\",\"overflowWrap\":\"break-word\",\"wordBreak\":\"normal\",\"textTransform\":\"uppercase\",\"fontSize\":\"14px\",\"lineHeight\":\"20px\",\"fullyVisible\":true}"
+    },
+    {
+      "id": "browser.840x700.crm-customers",
+      "pass": true,
+      "expected": "screen crm-customers 840x700: overflow 0; 1 h1 + stable titleId; footer visible; touch>=40 on mobile; 0 raw key/emoji; 0 console.error",
+      "actual": "{\"overflow\":0,\"h1\":1,\"titleId\":\"crm-customer-header-title\",\"titleText\":\"Khách hàng\",\"footerVisible\":true,\"touchBad\":null,\"rawKey\":[],\"emoji\":[],\"consoleErrors\":0}"
+    },
+    {
+      "id": "browser.840x700.crm-orders",
+      "pass": true,
+      "expected": "screen crm-orders 840x700: overflow 0; 1 h1 + stable titleId; footer visible; touch>=40 on mobile; 0 raw key/emoji; 0 console.error",
+      "actual": "{\"overflow\":0,\"h1\":1,\"titleId\":\"crm-order-header-title\",\"titleText\":\"Đơn hàng\",\"footerVisible\":true,\"touchBad\":null,\"rawKey\":[],\"emoji\":[],\"consoleErrors\":0}"
+    },
+    {
+      "id": "browser.840x700.crm-receivables",
+      "pass": true,
+      "expected": "screen crm-receivables 840x700: overflow 0; 1 h1 + stable titleId; footer visible; touch>=40 on mobile; 0 raw key/emoji; 0 console.error",
+      "actual": "{\"overflow\":0,\"h1\":1,\"titleId\":\"crm-receivable-header-title\",\"titleText\":\"Công nợ phải thu\",\"footerVisible\":true,\"touchBad\":null,\"rawKey\":[],\"emoji\":[],\"consoleErrors\":0}"
+    },
+    {
+      "id": "browser.840x700.inventory-home",
+      "pass": true,
+      "expected": "screen inventory-home 840x700: overflow 0; 1 h1 + stable titleId; footer visible; touch>=40 on mobile; 0 raw key/emoji; 0 console.error",
+      "actual": "{\"overflow\":0,\"h1\":1,\"titleId\":\"inventory-home-title\",\"titleText\":\"Tổng quan kho\",\"footerVisible\":null,\"touchBad\":null,\"rawKey\":[],\"emoji\":[],\"consoleErrors\":0}"
+    },
+    {
+      "id": "browser.840x700.inventory-stock",
+      "pass": true,
+      "expected": "screen inventory-stock 840x700: overflow 0; 1 h1 + stable titleId; footer visible; touch>=40 on mobile; 0 raw key/emoji; 0 console.error",
+      "actual": "{\"overflow\":0,\"h1\":1,\"titleId\":\"inventory-stock-title\",\"titleText\":\"Tồn kho\",\"footerVisible\":true,\"touchBad\":null,\"rawKey\":[],\"emoji\":[],\"consoleErrors\":0}"
+    },
+    {
+      "id": "browser.840x700.core-modules",
+      "pass": true,
+      "expected": "screen core-modules 840x700: overflow 0; 1 h1 + stable titleId; footer visible; touch>=40 on mobile; 0 raw key/emoji; 0 console.error",
+      "actual": "{\"overflow\":0,\"h1\":1,\"titleId\":\"module-admin-title\",\"titleText\":\"Quản lý phân hệ\",\"footerVisible\":null,\"touchBad\":null,\"rawKey\":[],\"emoji\":[],\"consoleErrors\":0}"
+    },
+    {
+      "id": "browser.840x700.console-zero",
+      "pass": true,
+      "expected": "0 console.error/pageerror across admin screens",
+      "actual": "consoleErrors=0 pageErrors=0"
+    },
+    {
+      "id": "browser.390x844.crm-leads",
+      "pass": true,
+      "expected": "screen crm-leads 390x844: overflow 0; 1 h1 + stable titleId; footer visible; touch>=40 on mobile; 0 raw key/emoji; 0 console.error",
+      "actual": "{\"overflow\":0,\"h1\":1,\"titleId\":\"crm-lead-header-title\",\"titleText\":\"Khách hàng tiềm năng\",\"footerVisible\":true,\"touchBad\":0,\"rawKey\":[],\"emoji\":[],\"consoleErrors\":0}"
+    },
+    {
+      "id": "bug835.mobile.h1-full-title",
+      "pass": true,
+      "expected": "390x844: full title text, wraps (no ellipsis/clip), fully visible, stable titleId, no overflow",
+      "actual": "{\"found\":true,\"id\":\"crm-lead-header-title\",\"tag\":\"H1\",\"visible\":true,\"text\":\"Khách hàng tiềm năng\",\"textMatches\":true,\"rect\":{\"x\":16,\"y\":257,\"w\":85,\"h\":60},\"clientWidth\":85,\"scrollWidth\":85,\"clientHeight\":60,\"scrollHeight\":60,\"lineRects\":[{\"w\":51,\"h\":19,\"top\":257},{\"w\":82,\"h\":19,\"top\":277},{\"w\":43,\"h\":19,\"top\":297}],\"lineCount\":3,\"whiteSpace\":\"normal\",\"overflow\":\"visible\",\"textOverflow\":\"clip\",\"overflowWrap\":\"break-word\",\"wordBreak\":\"normal\",\"textTransform\":\"uppercase\",\"fontSize\":\"14px\",\"lineHeight\":\"20px\",\"fullyVisible\":true}"
+    },
+    {
+      "id": "browser.390x844.crm-customers",
+      "pass": true,
+      "expected": "screen crm-customers 390x844: overflow 0; 1 h1 + stable titleId; footer visible; touch>=40 on mobile; 0 raw key/emoji; 0 console.error",
+      "actual": "{\"overflow\":0,\"h1\":1,\"titleId\":\"crm-customer-header-title\",\"titleText\":\"Khách hàng\",\"footerVisible\":true,\"touchBad\":0,\"rawKey\":[],\"emoji\":[],\"consoleErrors\":0}"
+    },
+    {
+      "id": "browser.390x844.crm-orders",
+      "pass": true,
+      "expected": "screen crm-orders 390x844: overflow 0; 1 h1 + stable titleId; footer visible; touch>=40 on mobile; 0 raw key/emoji; 0 console.error",
+      "actual": "{\"overflow\":0,\"h1\":1,\"titleId\":\"crm-order-header-title\",\"titleText\":\"Đơn hàng\",\"footerVisible\":true,\"touchBad\":0,\"rawKey\":[],\"emoji\":[],\"consoleErrors\":0}"
+    },
+    {
+      "id": "browser.390x844.crm-receivables",
+      "pass": false,
+      "expected": "screen crm-receivables 390x844: overflow 0; 1 h1 + stable titleId; footer visible; touch>=40 on mobile; 0 raw key/emoji; 0 console.error",
+      "actual": "{\"overflow\":0,\"h1\":0,\"titleId\":\"crm-receivable-header-title\",\"titleText\":\"Công nợ phải thu\",\"footerVisible\":false,\"touchBad\":0,\"rawKey\":[],\"emoji\":[],\"consoleErrors\":0}"
+    },
+    {
+      "id": "bug832.ui.mobile.receivables-rendered",
+      "pass": true,
+      "expected": "mobile receivables renders aging, no error",
+      "actual": "{\"summaryErr\":\"\",\"rows\":20,\"summaryText\":\"Trong hạn6.399.401{16} khách hàngQuá hạn 1 đến 30 ngày15.000.000{30} khách hàngQuá hạn 31 đến 60 ngà\"}"
+    },
+    {
+      "id": "browser.390x844.inventory-home",
+      "pass": true,
+      "expected": "screen inventory-home 390x844: overflow 0; 1 h1 + stable titleId; footer visible; touch>=40 on mobile; 0 raw key/emoji; 0 console.error",
+      "actual": "{\"overflow\":0,\"h1\":1,\"titleId\":\"inventory-home-title\",\"titleText\":\"Tổng quan kho\",\"footerVisible\":null,\"touchBad\":0,\"rawKey\":[],\"emoji\":[],\"consoleErrors\":0}"
+    },
+    {
+      "id": "browser.390x844.inventory-stock",
+      "pass": true,
+      "expected": "screen inventory-stock 390x844: overflow 0; 1 h1 + stable titleId; footer visible; touch>=40 on mobile; 0 raw key/emoji; 0 console.error",
+      "actual": "{\"overflow\":0,\"h1\":1,\"titleId\":\"inventory-stock-title\",\"titleText\":\"Tồn kho\",\"footerVisible\":true,\"touchBad\":0,\"rawKey\":[],\"emoji\":[],\"consoleErrors\":0}"
+    },
+    {
+      "id": "browser.390x844.core-modules",
+      "pass": true,
+      "expected": "screen core-modules 390x844: overflow 0; 1 h1 + stable titleId; footer visible; touch>=40 on mobile; 0 raw key/emoji; 0 console.error",
+      "actual": "{\"overflow\":0,\"h1\":1,\"titleId\":\"module-admin-title\",\"titleText\":\"Quản lý phân hệ\",\"footerVisible\":null,\"touchBad\":0,\"rawKey\":[],\"emoji\":[],\"consoleErrors\":0}"
+    },
+    {
+      "id": "browser.390x844.console-zero",
+      "pass": true,
+      "expected": "0 console.error/pageerror across admin screens",
+      "actual": "consoleErrors=0 pageErrors=0"
+    },
+    {
+      "id": "bug837.browser.token-and-versioned-module-css",
+      "pass": true,
+      "expected": "meta token == served token; module styles URLs versioned ?v=<token>",
+      "actual": "meta=<build-token> expected=<build-token> moduleCssLinks=[\"/modules/in-app-notification/styles.css?v=<build-token>\",\"/modules/crm/styles.css?v=<build-token>\"]"
+    },
+    {
+      "id": "bug837.browser.computed-text11",
+      "pass": true,
+      "expected": "visible shared element computed fontSize 11px",
+      "actual": "{\"text\":\"Tổng quan\",\"fontSize\":\"11px\",\"tag\":\"BUTTON\"}"
+    },
+    {
+      "id": "bug837.browser.cssom-utilities",
+      "pass": true,
+      "expected": "all 4 required utility rules present in served CSSOM",
+      "actual": "{\"max-h-[520px]\":\".max-h-\\\\[520px\\\\]\",\"w-[140px]\":\".w-\\\\[140px\\\\]\",\"text-[11px]\":\".text-\\\\[11px\\\\]\",\"grid-template-260-360\":\".xl\\\\:grid-cols-\\\\[260px_360px_minmax\\\\(0\\\\,1fr\\\\)\\\\]\"}"
+    },
+    {
+      "id": "bug837.browser.roles-computed-grid-maxh",
+      "pass": true,
+      "expected": "roles grid 3 columns (260px 360px 1fr) and max-h 520px computed",
+      "actual": "{\"gridFound\":true,\"gridTemplateColumns\":\"260px 360px 524px\",\"maxhFound\":true,\"maxHeight\":\"520px\"}"
+    },
+    {
+      "id": "bug837.browser.console-zero",
+      "pass": true,
+      "expected": "0 console.error on leads + roles",
+      "actual": "consoleErrors=0 pageErrors=0"
+    },
+    {
+      "id": "browser.1440x1000.employee",
+      "pass": true,
+      "expected": "employee screen 1440x1000 (shadow DOM): overflow 0; 1 h1 stable id; touch>=40; 0 raw key/emoji; 0 console.error",
+      "actual": "{\"overflow\":0,\"h1Count\":1,\"title\":{\"id\":\"employee-screen-title\",\"text\":\"Nhân sự\",\"visible\":true,\"sameIdElements\":1,\"lineRects\":1},\"touchBad\":null,\"touchChecked\":null,\"rawKey\":[],\"emoji\":[],\"consoleErrors\":0}"
+    },
+    {
+      "id": "browser.390x844.employee",
+      "pass": true,
+      "expected": "employee screen 390x844 (shadow DOM): overflow 0; 1 h1 stable id; touch>=40; 0 raw key/emoji; 0 console.error",
+      "actual": "{\"overflow\":0,\"h1Count\":1,\"title\":{\"id\":\"employee-screen-title\",\"text\":\"Nhân sự\",\"visible\":true,\"sameIdElements\":1,\"lineRects\":1},\"touchBad\":0,\"touchChecked\":3,\"rawKey\":[],\"emoji\":[],\"consoleErrors\":0}"
+    }
+  ],
+  "shots": [
+    {
+      "file": "r10-02-bug835-leads-desktop.png",
+      "rel": "evidence/qa-2026-12-28-r10/r10-02-bug835-leads-desktop.png"
+    },
+    {
+      "file": "r10-05-reg-crm-orders-desktop.png",
+      "rel": "evidence/qa-2026-12-28-r10/r10-05-reg-crm-orders-desktop.png"
+    },
+    {
+      "file": "r10-07-reg-inventory-stock-desktop.png",
+      "rel": "evidence/qa-2026-12-28-r10/r10-07-reg-inventory-stock-desktop.png"
+    },
+    {
+      "file": "r10-11-reg-core-modules-desktop.png",
+      "rel": "evidence/qa-2026-12-28-r10/r10-11-reg-core-modules-desktop.png"
+    },
+    {
+      "file": "r10-03-bug835-leads-840x700.png",
+      "rel": "evidence/qa-2026-12-28-r10/r10-03-bug835-leads-840x700.png"
+    },
+    {
+      "file": "r10-01-bug835-leads-mobile.png",
+      "rel": "evidence/qa-2026-12-28-r10/r10-01-bug835-leads-mobile.png"
+    },
+    {
+      "file": "r10-04-reg-crm-customers-mobile.png",
+      "rel": "evidence/qa-2026-12-28-r10/r10-04-reg-crm-customers-mobile.png"
+    },
+    {
+      "file": "r10-06-reg-crm-receivables-mobile.png",
+      "rel": "evidence/qa-2026-12-28-r10/r10-06-reg-crm-receivables-mobile.png"
+    },
+    {
+      "file": "r10-08-reg-inventory-home-mobile.png",
+      "rel": "evidence/qa-2026-12-28-r10/r10-08-reg-inventory-home-mobile.png"
+    },
+    {
+      "file": "r10-12-reg-core-modules-mobile.png",
+      "rel": "evidence/qa-2026-12-28-r10/r10-12-reg-core-modules-mobile.png"
+    },
+    {
+      "file": "r10-13-reg-core-roles-utilities-desktop.png",
+      "rel": "evidence/qa-2026-12-28-r10/r10-13-reg-core-roles-utilities-desktop.png"
+    },
+    {
+      "file": "r10-09-reg-employee-desktop.png",
+      "rel": "evidence/qa-2026-12-28-r10/r10-09-reg-employee-desktop.png"
+    },
+    {
+      "file": "r10-10-reg-employee-mobile.png",
+      "rel": "evidence/qa-2026-12-28-r10/r10-10-reg-employee-mobile.png"
+    }
+  ],
+  "screens": [
+    {
+      "key": "crm-leads",
+      "vp": "1440x1000",
+      "overflowPx": 0,
+      "h1Count": 1,
+      "title": {
+        "id": "crm-lead-header-title",
+        "tag": "H1",
+        "text": "Khách hàng tiềm năng",
+        "rect": {
+          "x": 280,
+          "y": 174,
+          "w": 186,
+          "h": 20
+        },
+        "clientWidth": 186,
+        "scrollWidth": 186,
+        "clientHeight": 20,
+        "scrollHeight": 20,
+        "whiteSpace": "normal",
+        "overflow": "visible",
+        "textOverflow": "clip",
+        "overflowWrap": "break-word",
+        "wordBreak": "normal",
+        "fontSize": "14px",
+        "lineHeight": "20px",
+        "h1Total": 1,
+        "sameIdElements": 1
+      },
+      "footer": {
+        "exists": true,
+        "rect": {
+          "left": 269,
+          "right": 1427,
+          "top": 929,
+          "bottom": 987,
+          "width": 1158,
+          "height": 58
+        },
+        "viewport": {
+          "vw": 1440,
+          "vh": 1000
+        },
+        "visible": true,
+        "inViewport": true
+      },
+      "touch": null,
+      "scan": {
+        "rawKey": [],
+        "emoji": [],
+        "uuid": [],
+        "tech": []
+      },
+      "consoleErrors": 0,
+      "errSamples": []
+    },
+    {
+      "key": "crm-customers",
+      "vp": "1440x1000",
+      "overflowPx": 0,
+      "h1Count": 1,
+      "title": {
+        "id": "crm-customer-header-title",
+        "tag": "H1",
+        "text": "Khách hàng",
+        "rect": {
+          "x": 280,
+          "y": 174,
+          "w": 98,
+          "h": 20
+        },
+        "clientWidth": 98,
+        "scrollWidth": 98,
+        "clientHeight": 20,
+        "scrollHeight": 20,
+        "whiteSpace": "normal",
+        "overflow": "visible",
+        "textOverflow": "clip",
+        "overflowWrap": "break-word",
+        "wordBreak": "normal",
+        "fontSize": "14px",
+        "lineHeight": "20px",
+        "h1Total": 1,
+        "sameIdElements": 1
+      },
+      "footer": {
+        "exists": true,
+        "rect": {
+          "left": 269,
+          "right": 1427,
+          "top": 929,
+          "bottom": 987,
+          "width": 1158,
+          "height": 58
+        },
+        "viewport": {
+          "vw": 1440,
+          "vh": 1000
+        },
+        "visible": true,
+        "inViewport": true
+      },
+      "touch": null,
+      "scan": {
+        "rawKey": [],
+        "emoji": [],
+        "uuid": [],
+        "tech": []
+      },
+      "consoleErrors": 0,
+      "errSamples": []
+    },
+    {
+      "key": "crm-orders",
+      "vp": "1440x1000",
+      "overflowPx": 0,
+      "h1Count": 1,
+      "title": {
+        "id": "crm-order-header-title",
+        "tag": "H1",
+        "text": "Đơn hàng",
+        "rect": {
+          "x": 280,
+          "y": 174,
+          "w": 81,
+          "h": 20
+        },
+        "clientWidth": 81,
+        "scrollWidth": 81,
+        "clientHeight": 20,
+        "scrollHeight": 20,
+        "whiteSpace": "normal",
+        "overflow": "visible",
+        "textOverflow": "clip",
+        "overflowWrap": "break-word",
+        "wordBreak": "normal",
+        "fontSize": "14px",
+        "lineHeight": "20px",
+        "h1Total": 1,
+        "sameIdElements": 1
+      },
+      "footer": {
+        "exists": true,
+        "rect": {
+          "left": 269,
+          "right": 1427,
+          "top": 929,
+          "bottom": 987,
+          "width": 1158,
+          "height": 58
+        },
+        "viewport": {
+          "vw": 1440,
+          "vh": 1000
+        },
+        "visible": true,
+        "inViewport": true
+      },
+      "touch": null,
+      "scan": {
+        "rawKey": [],
+        "emoji": [],
+        "uuid": [],
+        "tech": []
+      },
+      "consoleErrors": 0,
+      "errSamples": []
+    },
+    {
+      "key": "crm-receivables",
+      "vp": "1440x1000",
+      "overflowPx": 0,
+      "h1Count": 1,
+      "title": {
+        "id": "crm-receivable-header-title",
+        "tag": "H1",
+        "text": "Công nợ phải thu",
+        "rect": {
+          "x": 280,
+          "y": 174,
+          "w": 144,
+          "h": 20
+        },
+        "clientWidth": 144,
+        "scrollWidth": 144,
+        "clientHeight": 20,
+        "scrollHeight": 20,
+        "whiteSpace": "normal",
+        "overflow": "visible",
+        "textOverflow": "clip",
+        "overflowWrap": "break-word",
+        "wordBreak": "normal",
+        "fontSize": "14px",
+        "lineHeight": "20px",
+        "h1Total": 1,
+        "sameIdElements": 1
+      },
+      "footer": {
+        "exists": true,
+        "rect": {
+          "left": 269,
+          "right": 1427,
+          "top": 929,
+          "bottom": 987,
+          "width": 1158,
+          "height": 58
+        },
+        "viewport": {
+          "vw": 1440,
+          "vh": 1000
+        },
+        "visible": true,
+        "inViewport": true
+      },
+      "touch": null,
+      "scan": {
+        "rawKey": [],
+        "emoji": [],
+        "uuid": [],
+        "tech": []
+      },
+      "consoleErrors": 0,
+      "errSamples": []
+    },
+    {
+      "key": "inventory-home",
+      "vp": "1440x1000",
+      "overflowPx": 0,
+      "h1Count": 1,
+      "title": {
+        "id": "inventory-home-title",
+        "tag": "H1",
+        "text": "Tổng quan kho",
+        "rect": {
+          "x": 280,
+          "y": 129,
+          "w": 125,
+          "h": 20
+        },
+        "clientWidth": 125,
+        "scrollWidth": 125,
+        "clientHeight": 20,
+        "scrollHeight": 20,
+        "whiteSpace": "normal",
+        "overflow": "visible",
+        "textOverflow": "clip",
+        "overflowWrap": "break-word",
+        "wordBreak": "normal",
+        "fontSize": "14px",
+        "lineHeight": "20px",
+        "h1Total": 1,
+        "sameIdElements": 1
+      },
+      "footer": null,
+      "touch": null,
+      "scan": {
+        "rawKey": [],
+        "emoji": [],
+        "uuid": [],
+        "tech": []
+      },
+      "consoleErrors": 0,
+      "errSamples": []
+    },
+    {
+      "key": "inventory-stock",
+      "vp": "1440x1000",
+      "overflowPx": 0,
+      "h1Count": 1,
+      "title": {
+        "id": "inventory-stock-title",
+        "tag": "H1",
+        "text": "Tồn kho",
+        "rect": {
+          "x": 280,
+          "y": 174,
+          "w": 67,
+          "h": 20
+        },
+        "clientWidth": 67,
+        "scrollWidth": 67,
+        "clientHeight": 20,
+        "scrollHeight": 20,
+        "whiteSpace": "normal",
+        "overflow": "visible",
+        "textOverflow": "clip",
+        "overflowWrap": "break-word",
+        "wordBreak": "normal",
+        "fontSize": "14px",
+        "lineHeight": "20px",
+        "h1Total": 1,
+        "sameIdElements": 1
+      },
+      "footer": {
+        "exists": true,
+        "rect": {
+          "left": 269,
+          "right": 1427,
+          "top": 929,
+          "bottom": 987,
+          "width": 1158,
+          "height": 58
+        },
+        "viewport": {
+          "vw": 1440,
+          "vh": 1000
+        },
+        "visible": true,
+        "inViewport": true
+      },
+      "touch": null,
+      "scan": {
+        "rawKey": [],
+        "emoji": [],
+        "uuid": [],
+        "tech": []
+      },
+      "consoleErrors": 0,
+      "errSamples": []
+    },
+    {
+      "key": "core-modules",
+      "vp": "1440x1000",
+      "overflowPx": 0,
+      "h1Count": 1,
+      "title": {
+        "id": "module-admin-title",
+        "tag": "H1",
+        "text": "Quản lý phân hệ",
+        "rect": {
+          "x": 280,
+          "y": 66,
+          "w": 133,
+          "h": 20
+        },
+        "clientWidth": 133,
+        "scrollWidth": 133,
+        "clientHeight": 20,
+        "scrollHeight": 20,
+        "whiteSpace": "normal",
+        "overflow": "visible",
+        "textOverflow": "clip",
+        "overflowWrap": "break-word",
+        "wordBreak": "normal",
+        "fontSize": "14px",
+        "lineHeight": "20px",
+        "h1Total": 1,
+        "sameIdElements": 1
+      },
+      "footer": null,
+      "touch": null,
+      "scan": {
+        "rawKey": [],
+        "emoji": [],
+        "uuid": [],
+        "tech": []
+      },
+      "consoleErrors": 0,
+      "errSamples": []
+    },
+    {
+      "key": "crm-leads",
+      "vp": "1366x768",
+      "overflowPx": 0,
+      "h1Count": 1,
+      "title": {
+        "id": "crm-lead-header-title",
+        "tag": "H1",
+        "text": "Khách hàng tiềm năng",
+        "rect": {
+          "x": 280,
+          "y": 174,
+          "w": 186,
+          "h": 20
+        },
+        "clientWidth": 186,
+        "scrollWidth": 186,
+        "clientHeight": 20,
+        "scrollHeight": 20,
+        "whiteSpace": "normal",
+        "overflow": "visible",
+        "textOverflow": "clip",
+        "overflowWrap": "break-word",
+        "wordBreak": "normal",
+        "fontSize": "14px",
+        "lineHeight": "20px",
+        "h1Total": 1,
+        "sameIdElements": 1
+      },
+      "footer": {
+        "exists": true,
+        "rect": {
+          "left": 269,
+          "right": 1353,
+          "top": 697,
+          "bottom": 755,
+          "width": 1084,
+          "height": 58
+        },
+        "viewport": {
+          "vw": 1366,
+          "vh": 768
+        },
+        "visible": true,
+        "inViewport": true
+      },
+      "touch": null,
+      "scan": {
+        "rawKey": [],
+        "emoji": [],
+        "uuid": [],
+        "tech": []
+      },
+      "consoleErrors": 0,
+      "errSamples": []
+    },
+    {
+      "key": "crm-customers",
+      "vp": "1366x768",
+      "overflowPx": 0,
+      "h1Count": 1,
+      "title": {
+        "id": "crm-customer-header-title",
+        "tag": "H1",
+        "text": "Khách hàng",
+        "rect": {
+          "x": 280,
+          "y": 174,
+          "w": 98,
+          "h": 20
+        },
+        "clientWidth": 98,
+        "scrollWidth": 98,
+        "clientHeight": 20,
+        "scrollHeight": 20,
+        "whiteSpace": "normal",
+        "overflow": "visible",
+        "textOverflow": "clip",
+        "overflowWrap": "break-word",
+        "wordBreak": "normal",
+        "fontSize": "14px",
+        "lineHeight": "20px",
+        "h1Total": 1,
+        "sameIdElements": 1
+      },
+      "footer": {
+        "exists": true,
+        "rect": {
+          "left": 269,
+          "right": 1353,
+          "top": 697,
+          "bottom": 755,
+          "width": 1084,
+          "height": 58
+        },
+        "viewport": {
+          "vw": 1366,
+          "vh": 768
+        },
+        "visible": true,
+        "inViewport": true
+      },
+      "touch": null,
+      "scan": {
+        "rawKey": [],
+        "emoji": [],
+        "uuid": [],
+        "tech": []
+      },
+      "consoleErrors": 0,
+      "errSamples": []
+    },
+    {
+      "key": "crm-orders",
+      "vp": "1366x768",
+      "overflowPx": 0,
+      "h1Count": 1,
+      "title": {
+        "id": "crm-order-header-title",
+        "tag": "H1",
+        "text": "Đơn hàng",
+        "rect": {
+          "x": 280,
+          "y": 174,
+          "w": 81,
+          "h": 20
+        },
+        "clientWidth": 81,
+        "scrollWidth": 81,
+        "clientHeight": 20,
+        "scrollHeight": 20,
+        "whiteSpace": "normal",
+        "overflow": "visible",
+        "textOverflow": "clip",
+        "overflowWrap": "break-word",
+        "wordBreak": "normal",
+        "fontSize": "14px",
+        "lineHeight": "20px",
+        "h1Total": 1,
+        "sameIdElements": 1
+      },
+      "footer": {
+        "exists": true,
+        "rect": {
+          "left": 269,
+          "right": 1353,
+          "top": 697,
+          "bottom": 755,
+          "width": 1084,
+          "height": 58
+        },
+        "viewport": {
+          "vw": 1366,
+          "vh": 768
+        },
+        "visible": true,
+        "inViewport": true
+      },
+      "touch": null,
+      "scan": {
+        "rawKey": [],
+        "emoji": [],
+        "uuid": [],
+        "tech": []
+      },
+      "consoleErrors": 0,
+      "errSamples": []
+    },
+    {
+      "key": "crm-receivables",
+      "vp": "1366x768",
+      "overflowPx": 0,
+      "h1Count": 1,
+      "title": {
+        "id": "crm-receivable-header-title",
+        "tag": "H1",
+        "text": "Công nợ phải thu",
+        "rect": {
+          "x": 280,
+          "y": 174,
+          "w": 144,
+          "h": 20
+        },
+        "clientWidth": 144,
+        "scrollWidth": 144,
+        "clientHeight": 20,
+        "scrollHeight": 20,
+        "whiteSpace": "normal",
+        "overflow": "visible",
+        "textOverflow": "clip",
+        "overflowWrap": "break-word",
+        "wordBreak": "normal",
+        "fontSize": "14px",
+        "lineHeight": "20px",
+        "h1Total": 1,
+        "sameIdElements": 1
+      },
+      "footer": {
+        "exists": true,
+        "rect": {
+          "left": 269,
+          "right": 1353,
+          "top": 697,
+          "bottom": 755,
+          "width": 1084,
+          "height": 58
+        },
+        "viewport": {
+          "vw": 1366,
+          "vh": 768
+        },
+        "visible": true,
+        "inViewport": true
+      },
+      "touch": null,
+      "scan": {
+        "rawKey": [],
+        "emoji": [],
+        "uuid": [],
+        "tech": []
+      },
+      "consoleErrors": 0,
+      "errSamples": []
+    },
+    {
+      "key": "inventory-home",
+      "vp": "1366x768",
+      "overflowPx": 0,
+      "h1Count": 1,
+      "title": {
+        "id": "inventory-home-title",
+        "tag": "H1",
+        "text": "Tổng quan kho",
+        "rect": {
+          "x": 280,
+          "y": 129,
+          "w": 125,
+          "h": 20
+        },
+        "clientWidth": 125,
+        "scrollWidth": 125,
+        "clientHeight": 20,
+        "scrollHeight": 20,
+        "whiteSpace": "normal",
+        "overflow": "visible",
+        "textOverflow": "clip",
+        "overflowWrap": "break-word",
+        "wordBreak": "normal",
+        "fontSize": "14px",
+        "lineHeight": "20px",
+        "h1Total": 1,
+        "sameIdElements": 1
+      },
+      "footer": null,
+      "touch": null,
+      "scan": {
+        "rawKey": [],
+        "emoji": [],
+        "uuid": [],
+        "tech": []
+      },
+      "consoleErrors": 0,
+      "errSamples": []
+    },
+    {
+      "key": "inventory-stock",
+      "vp": "1366x768",
+      "overflowPx": 0,
+      "h1Count": 1,
+      "title": {
+        "id": "inventory-stock-title",
+        "tag": "H1",
+        "text": "Tồn kho",
+        "rect": {
+          "x": 280,
+          "y": 174,
+          "w": 67,
+          "h": 20
+        },
+        "clientWidth": 67,
+        "scrollWidth": 67,
+        "clientHeight": 20,
+        "scrollHeight": 20,
+        "whiteSpace": "normal",
+        "overflow": "visible",
+        "textOverflow": "clip",
+        "overflowWrap": "break-word",
+        "wordBreak": "normal",
+        "fontSize": "14px",
+        "lineHeight": "20px",
+        "h1Total": 1,
+        "sameIdElements": 1
+      },
+      "footer": {
+        "exists": true,
+        "rect": {
+          "left": 269,
+          "right": 1353,
+          "top": 697,
+          "bottom": 755,
+          "width": 1084,
+          "height": 58
+        },
+        "viewport": {
+          "vw": 1366,
+          "vh": 768
+        },
+        "visible": true,
+        "inViewport": true
+      },
+      "touch": null,
+      "scan": {
+        "rawKey": [],
+        "emoji": [],
+        "uuid": [],
+        "tech": []
+      },
+      "consoleErrors": 0,
+      "errSamples": []
+    },
+    {
+      "key": "core-modules",
+      "vp": "1366x768",
+      "overflowPx": 0,
+      "h1Count": 1,
+      "title": {
+        "id": "module-admin-title",
+        "tag": "H1",
+        "text": "Quản lý phân hệ",
+        "rect": {
+          "x": 280,
+          "y": 66,
+          "w": 133,
+          "h": 20
+        },
+        "clientWidth": 133,
+        "scrollWidth": 133,
+        "clientHeight": 20,
+        "scrollHeight": 20,
+        "whiteSpace": "normal",
+        "overflow": "visible",
+        "textOverflow": "clip",
+        "overflowWrap": "break-word",
+        "wordBreak": "normal",
+        "fontSize": "14px",
+        "lineHeight": "20px",
+        "h1Total": 1,
+        "sameIdElements": 1
+      },
+      "footer": null,
+      "touch": null,
+      "scan": {
+        "rawKey": [],
+        "emoji": [],
+        "uuid": [],
+        "tech": []
+      },
+      "consoleErrors": 0,
+      "errSamples": []
+    },
+    {
+      "key": "crm-leads",
+      "vp": "840x700",
+      "overflowPx": 0,
+      "h1Count": 1,
+      "title": {
+        "id": "crm-lead-header-title",
+        "tag": "H1",
+        "text": "Khách hàng tiềm năng",
+        "rect": {
+          "x": 280,
+          "y": 144,
+          "w": 150,
+          "h": 40
+        },
+        "clientWidth": 150,
+        "scrollWidth": 150,
+        "clientHeight": 40,
+        "scrollHeight": 40,
+        "whiteSpace": "normal",
+        "overflow": "visible",
+        "textOverflow": "clip",
+        "overflowWrap": "break-word",
+        "wordBreak": "normal",
+        "fontSize": "14px",
+        "lineHeight": "20px",
+        "h1Total": 1,
+        "sameIdElements": 1
+      },
+      "footer": {
+        "exists": true,
+        "rect": {
+          "left": 269,
+          "right": 827,
+          "top": 645,
+          "bottom": 687,
+          "width": 558,
+          "height": 42
+        },
+        "viewport": {
+          "vw": 840,
+          "vh": 700
+        },
+        "visible": true,
+        "inViewport": true
+      },
+      "touch": null,
+      "scan": {
+        "rawKey": [],
+        "emoji": [],
+        "uuid": [],
+        "tech": []
+      },
+      "consoleErrors": 0,
+      "errSamples": []
+    },
+    {
+      "key": "crm-customers",
+      "vp": "840x700",
+      "overflowPx": 0,
+      "h1Count": 1,
+      "title": {
+        "id": "crm-customer-header-title",
+        "tag": "H1",
+        "text": "Khách hàng",
+        "rect": {
+          "x": 280,
+          "y": 144,
+          "w": 98,
+          "h": 20
+        },
+        "clientWidth": 98,
+        "scrollWidth": 98,
+        "clientHeight": 20,
+        "scrollHeight": 20,
+        "whiteSpace": "normal",
+        "overflow": "visible",
+        "textOverflow": "clip",
+        "overflowWrap": "break-word",
+        "wordBreak": "normal",
+        "fontSize": "14px",
+        "lineHeight": "20px",
+        "h1Total": 1,
+        "sameIdElements": 1
+      },
+      "footer": {
+        "exists": true,
+        "rect": {
+          "left": 269,
+          "right": 827,
+          "top": 645,
+          "bottom": 687,
+          "width": 558,
+          "height": 42
+        },
+        "viewport": {
+          "vw": 840,
+          "vh": 700
+        },
+        "visible": true,
+        "inViewport": true
+      },
+      "touch": null,
+      "scan": {
+        "rawKey": [],
+        "emoji": [],
+        "uuid": [],
+        "tech": []
+      },
+      "consoleErrors": 0,
+      "errSamples": []
+    },
+    {
+      "key": "crm-orders",
+      "vp": "840x700",
+      "overflowPx": 0,
+      "h1Count": 1,
+      "title": {
+        "id": "crm-order-header-title",
+        "tag": "H1",
+        "text": "Đơn hàng",
+        "rect": {
+          "x": 280,
+          "y": 144,
+          "w": 81,
+          "h": 20
+        },
+        "clientWidth": 81,
+        "scrollWidth": 81,
+        "clientHeight": 20,
+        "scrollHeight": 20,
+        "whiteSpace": "normal",
+        "overflow": "visible",
+        "textOverflow": "clip",
+        "overflowWrap": "break-word",
+        "wordBreak": "normal",
+        "fontSize": "14px",
+        "lineHeight": "20px",
+        "h1Total": 1,
+        "sameIdElements": 1
+      },
+      "footer": {
+        "exists": true,
+        "rect": {
+          "left": 269,
+          "right": 827,
+          "top": 645,
+          "bottom": 687,
+          "width": 558,
+          "height": 42
+        },
+        "viewport": {
+          "vw": 840,
+          "vh": 700
+        },
+        "visible": true,
+        "inViewport": true
+      },
+      "touch": null,
+      "scan": {
+        "rawKey": [],
+        "emoji": [],
+        "uuid": [],
+        "tech": []
+      },
+      "consoleErrors": 0,
+      "errSamples": []
+    },
+    {
+      "key": "crm-receivables",
+      "vp": "840x700",
+      "overflowPx": 0,
+      "h1Count": 1,
+      "title": {
+        "id": "crm-receivable-header-title",
+        "tag": "H1",
+        "text": "Công nợ phải thu",
+        "rect": {
+          "x": 280,
+          "y": 144,
+          "w": 79,
+          "h": 40
+        },
+        "clientWidth": 79,
+        "scrollWidth": 79,
+        "clientHeight": 40,
+        "scrollHeight": 40,
+        "whiteSpace": "normal",
+        "overflow": "visible",
+        "textOverflow": "clip",
+        "overflowWrap": "break-word",
+        "wordBreak": "normal",
+        "fontSize": "14px",
+        "lineHeight": "20px",
+        "h1Total": 1,
+        "sameIdElements": 1
+      },
+      "footer": {
+        "exists": true,
+        "rect": {
+          "left": 269,
+          "right": 827,
+          "top": 645,
+          "bottom": 687,
+          "width": 558,
+          "height": 42
+        },
+        "viewport": {
+          "vw": 840,
+          "vh": 700
+        },
+        "visible": true,
+        "inViewport": true
+      },
+      "touch": null,
+      "scan": {
+        "rawKey": [],
+        "emoji": [],
+        "uuid": [],
+        "tech": []
+      },
+      "consoleErrors": 0,
+      "errSamples": []
+    },
+    {
+      "key": "inventory-home",
+      "vp": "840x700",
+      "overflowPx": 0,
+      "h1Count": 1,
+      "title": {
+        "id": "inventory-home-title",
+        "tag": "H1",
+        "text": "Tổng quan kho",
+        "rect": {
+          "x": 280,
+          "y": 125,
+          "w": 125,
+          "h": 20
+        },
+        "clientWidth": 125,
+        "scrollWidth": 125,
+        "clientHeight": 20,
+        "scrollHeight": 20,
+        "whiteSpace": "normal",
+        "overflow": "visible",
+        "textOverflow": "clip",
+        "overflowWrap": "break-word",
+        "wordBreak": "normal",
+        "fontSize": "14px",
+        "lineHeight": "20px",
+        "h1Total": 1,
+        "sameIdElements": 1
+      },
+      "footer": null,
+      "touch": null,
+      "scan": {
+        "rawKey": [],
+        "emoji": [],
+        "uuid": [],
+        "tech": []
+      },
+      "consoleErrors": 0,
+      "errSamples": []
+    },
+    {
+      "key": "inventory-stock",
+      "vp": "840x700",
+      "overflowPx": 0,
+      "h1Count": 1,
+      "title": {
+        "id": "inventory-stock-title",
+        "tag": "H1",
+        "text": "Tồn kho",
+        "rect": {
+          "x": 280,
+          "y": 170,
+          "w": 67,
+          "h": 20
+        },
+        "clientWidth": 67,
+        "scrollWidth": 67,
+        "clientHeight": 20,
+        "scrollHeight": 20,
+        "whiteSpace": "normal",
+        "overflow": "visible",
+        "textOverflow": "clip",
+        "overflowWrap": "break-word",
+        "wordBreak": "normal",
+        "fontSize": "14px",
+        "lineHeight": "20px",
+        "h1Total": 1,
+        "sameIdElements": 1
+      },
+      "footer": {
+        "exists": true,
+        "rect": {
+          "left": 269,
+          "right": 827,
+          "top": 629,
+          "bottom": 687,
+          "width": 558,
+          "height": 58
+        },
+        "viewport": {
+          "vw": 840,
+          "vh": 700
+        },
+        "visible": true,
+        "inViewport": true
+      },
+      "touch": null,
+      "scan": {
+        "rawKey": [],
+        "emoji": [],
+        "uuid": [],
+        "tech": []
+      },
+      "consoleErrors": 0,
+      "errSamples": []
+    },
+    {
+      "key": "core-modules",
+      "vp": "840x700",
+      "overflowPx": 0,
+      "h1Count": 1,
+      "title": {
+        "id": "module-admin-title",
+        "tag": "H1",
+        "text": "Quản lý phân hệ",
+        "rect": {
+          "x": 280,
+          "y": 62,
+          "w": 133,
+          "h": 20
+        },
+        "clientWidth": 133,
+        "scrollWidth": 133,
+        "clientHeight": 20,
+        "scrollHeight": 20,
+        "whiteSpace": "normal",
+        "overflow": "visible",
+        "textOverflow": "clip",
+        "overflowWrap": "break-word",
+        "wordBreak": "normal",
+        "fontSize": "14px",
+        "lineHeight": "20px",
+        "h1Total": 1,
+        "sameIdElements": 1
+      },
+      "footer": null,
+      "touch": null,
+      "scan": {
+        "rawKey": [],
+        "emoji": [],
+        "uuid": [],
+        "tech": []
+      },
+      "consoleErrors": 0,
+      "errSamples": []
+    },
+    {
+      "key": "crm-leads",
+      "vp": "390x844",
+      "overflowPx": 0,
+      "h1Count": 1,
+      "title": {
+        "id": "crm-lead-header-title",
+        "tag": "H1",
+        "text": "Khách hàng tiềm năng",
+        "rect": {
+          "x": 16,
+          "y": 257,
+          "w": 85,
+          "h": 60
+        },
+        "clientWidth": 85,
+        "scrollWidth": 85,
+        "clientHeight": 60,
+        "scrollHeight": 60,
+        "whiteSpace": "normal",
+        "overflow": "visible",
+        "textOverflow": "clip",
+        "overflowWrap": "break-word",
+        "wordBreak": "normal",
+        "fontSize": "14px",
+        "lineHeight": "20px",
+        "h1Total": 1,
+        "sameIdElements": 1
+      },
+      "footer": {
+        "exists": true,
+        "rect": {
+          "left": 9,
+          "right": 381,
+          "top": 725,
+          "bottom": 835,
+          "width": 372,
+          "height": 110
+        },
+        "viewport": {
+          "vw": 390,
+          "vh": 844
+        },
+        "visible": true,
+        "inViewport": true
+      },
+      "touch": {
+        "checked": 96,
+        "badCount": 0,
+        "bad": []
+      },
+      "scan": {
+        "rawKey": [],
+        "emoji": [],
+        "uuid": [],
+        "tech": []
+      },
+      "consoleErrors": 0,
+      "errSamples": []
+    },
+    {
+      "key": "crm-customers",
+      "vp": "390x844",
+      "overflowPx": 0,
+      "h1Count": 1,
+      "title": {
+        "id": "crm-customer-header-title",
+        "tag": "H1",
+        "text": "Khách hàng",
+        "rect": {
+          "x": 16,
+          "y": 257,
+          "w": 78,
+          "h": 40
+        },
+        "clientWidth": 78,
+        "scrollWidth": 78,
+        "clientHeight": 40,
+        "scrollHeight": 40,
+        "whiteSpace": "normal",
+        "overflow": "visible",
+        "textOverflow": "clip",
+        "overflowWrap": "break-word",
+        "wordBreak": "normal",
+        "fontSize": "14px",
+        "lineHeight": "20px",
+        "h1Total": 1,
+        "sameIdElements": 1
+      },
+      "footer": {
+        "exists": true,
+        "rect": {
+          "left": 9,
+          "right": 381,
+          "top": 725,
+          "bottom": 835,
+          "width": 372,
+          "height": 110
+        },
+        "viewport": {
+          "vw": 390,
+          "vh": 844
+        },
+        "visible": true,
+        "inViewport": true
+      },
+      "touch": {
+        "checked": 97,
+        "badCount": 0,
+        "bad": []
+      },
+      "scan": {
+        "rawKey": [],
+        "emoji": [],
+        "uuid": [],
+        "tech": []
+      },
+      "consoleErrors": 0,
+      "errSamples": []
+    },
+    {
+      "key": "crm-orders",
+      "vp": "390x844",
+      "overflowPx": 0,
+      "h1Count": 1,
+      "title": {
+        "id": "crm-order-header-title",
+        "tag": "H1",
+        "text": "Đơn hàng",
+        "rect": {
+          "x": 16,
+          "y": 257,
+          "w": 81,
+          "h": 20
+        },
+        "clientWidth": 81,
+        "scrollWidth": 81,
+        "clientHeight": 20,
+        "scrollHeight": 20,
+        "whiteSpace": "normal",
+        "overflow": "visible",
+        "textOverflow": "clip",
+        "overflowWrap": "break-word",
+        "wordBreak": "normal",
+        "fontSize": "14px",
+        "lineHeight": "20px",
+        "h1Total": 1,
+        "sameIdElements": 1
+      },
+      "footer": {
+        "exists": true,
+        "rect": {
+          "left": 9,
+          "right": 381,
+          "top": 725,
+          "bottom": 835,
+          "width": 372,
+          "height": 110
+        },
+        "viewport": {
+          "vw": 390,
+          "vh": 844
+        },
+        "visible": true,
+        "inViewport": true
+      },
+      "touch": {
+        "checked": 98,
+        "badCount": 0,
+        "bad": []
+      },
+      "scan": {
+        "rawKey": [],
+        "emoji": [],
+        "uuid": [],
+        "tech": []
+      },
+      "consoleErrors": 0,
+      "errSamples": []
+    },
+    {
+      "key": "crm-receivables",
+      "vp": "390x844",
+      "overflowPx": 0,
+      "h1Count": 0,
+      "title": {
+        "id": "crm-receivable-header-title",
+        "tag": "H1",
+        "text": "Công nợ phải thu",
+        "rect": {
+          "x": 16,
+          "y": 257,
+          "w": 0,
+          "h": 260
+        },
+        "clientWidth": 0,
+        "scrollWidth": 11,
+        "clientHeight": 260,
+        "scrollHeight": 260,
+        "whiteSpace": "normal",
+        "overflow": "visible",
+        "textOverflow": "clip",
+        "overflowWrap": "break-word",
+        "wordBreak": "normal",
+        "fontSize": "14px",
+        "lineHeight": "20px",
+        "h1Total": 1,
+        "sameIdElements": 1
+      },
+      "footer": {
+        "exists": true,
+        "rect": {
+          "left": 9,
+          "right": 381,
+          "top": 875,
+          "bottom": 985,
+          "width": 372,
+          "height": 110
+        },
+        "viewport": {
+          "vw": 390,
+          "vh": 844
+        },
+        "visible": false,
+        "inViewport": false
+      },
+      "touch": {
+        "checked": 81,
+        "badCount": 0,
+        "bad": []
+      },
+      "scan": {
+        "rawKey": [],
+        "emoji": [],
+        "uuid": [],
+        "tech": []
+      },
+      "consoleErrors": 0,
+      "errSamples": []
+    },
+    {
+      "key": "inventory-home",
+      "vp": "390x844",
+      "overflowPx": 0,
+      "h1Count": 1,
+      "title": {
+        "id": "inventory-home-title",
+        "tag": "H1",
+        "text": "Tổng quan kho",
+        "rect": {
+          "x": 16,
+          "y": 156,
+          "w": 93,
+          "h": 40
+        },
+        "clientWidth": 93,
+        "scrollWidth": 93,
+        "clientHeight": 40,
+        "scrollHeight": 40,
+        "whiteSpace": "normal",
+        "overflow": "visible",
+        "textOverflow": "clip",
+        "overflowWrap": "break-word",
+        "wordBreak": "normal",
+        "fontSize": "14px",
+        "lineHeight": "20px",
+        "h1Total": 1,
+        "sameIdElements": 1
+      },
+      "footer": null,
+      "touch": {
+        "checked": 92,
+        "badCount": 0,
+        "bad": []
+      },
+      "scan": {
+        "rawKey": [],
+        "emoji": [],
+        "uuid": [],
+        "tech": []
+      },
+      "consoleErrors": 0,
+      "errSamples": []
+    },
+    {
+      "key": "inventory-stock",
+      "vp": "390x844",
+      "overflowPx": 0,
+      "h1Count": 1,
+      "title": {
+        "id": "inventory-stock-title",
+        "tag": "H1",
+        "text": "Tồn kho",
+        "rect": {
+          "x": 16,
+          "y": 253,
+          "w": 67,
+          "h": 20
+        },
+        "clientWidth": 67,
+        "scrollWidth": 67,
+        "clientHeight": 20,
+        "scrollHeight": 20,
+        "whiteSpace": "normal",
+        "overflow": "visible",
+        "textOverflow": "clip",
+        "overflowWrap": "break-word",
+        "wordBreak": "normal",
+        "fontSize": "14px",
+        "lineHeight": "20px",
+        "h1Total": 1,
+        "sameIdElements": 1
+      },
+      "footer": {
+        "exists": true,
+        "rect": {
+          "left": 9,
+          "right": 381,
+          "top": 729,
+          "bottom": 835,
+          "width": 372,
+          "height": 106
+        },
+        "viewport": {
+          "vw": 390,
+          "vh": 844
+        },
+        "visible": true,
+        "inViewport": true
+      },
+      "touch": {
+        "checked": 75,
+        "badCount": 0,
+        "bad": []
+      },
+      "scan": {
+        "rawKey": [],
+        "emoji": [],
+        "uuid": [],
+        "tech": []
+      },
+      "consoleErrors": 0,
+      "errSamples": []
+    },
+    {
+      "key": "core-modules",
+      "vp": "390x844",
+      "overflowPx": 0,
+      "h1Count": 1,
+      "title": {
+        "id": "module-admin-title",
+        "tag": "H1",
+        "text": "Quản lý phân hệ",
+        "rect": {
+          "x": 16,
+          "y": 107,
+          "w": 133,
+          "h": 20
+        },
+        "clientWidth": 133,
+        "scrollWidth": 133,
+        "clientHeight": 20,
+        "scrollHeight": 20,
+        "whiteSpace": "normal",
+        "overflow": "visible",
+        "textOverflow": "clip",
+        "overflowWrap": "break-word",
+        "wordBreak": "normal",
+        "fontSize": "14px",
+        "lineHeight": "20px",
+        "h1Total": 1,
+        "sameIdElements": 1
+      },
+      "footer": null,
+      "touch": {
+        "checked": 66,
+        "badCount": 0,
+        "bad": []
+      },
+      "scan": {
+        "rawKey": [],
+        "emoji": [],
+        "uuid": [],
+        "tech": []
+      },
+      "consoleErrors": 0,
+      "errSamples": []
+    },
+    {
+      "key": "employee",
+      "vp": "1440x1000",
+      "overflowPx": 0,
+      "h1Count": 1,
+      "h1s": [
+        {
+          "id": "employee-screen-title",
+          "text": "Nhân sự",
+          "rect": {
+            "x": 280,
+            "y": 66,
+            "w": 68,
+            "h": 20
+          },
+          "whiteSpace": "normal",
+          "textOverflow": "clip"
+        }
+      ],
+      "title": {
+        "id": "employee-screen-title",
+        "text": "Nhân sự",
+        "visible": true,
+        "sameIdElements": 1,
+        "lineRects": 1
+      },
+      "consoleErrors": 0,
+      "touch": null
+    },
+    {
+      "key": "employee",
+      "vp": "390x844",
+      "overflowPx": 0,
+      "h1Count": 1,
+      "h1s": [
+        {
+          "id": "employee-screen-title",
+          "text": "Nhân sự",
+          "rect": {
+            "x": 16,
+            "y": 107,
+            "w": 68,
+            "h": 20
+          },
+          "whiteSpace": "normal",
+          "textOverflow": "clip"
+        }
+      ],
+      "title": {
+        "id": "employee-screen-title",
+        "text": "Nhân sự",
+        "visible": true,
+        "sameIdElements": 1,
+        "lineRects": 1
+      },
+      "consoleErrors": 0,
+      "touch": {
+        "checked": 3,
+        "badCount": 0,
+        "bad": []
+      }
+    }
+  ],
+  "consoleErrors": [],
+  "bug835": {
+    "desktop": {
+      "found": true,
+      "id": "crm-lead-header-title",
+      "tag": "H1",
+      "visible": true,
+      "text": "Khách hàng tiềm năng",
+      "textMatches": true,
+      "rect": {
+        "x": 280,
+        "y": 174,
+        "w": 186,
+        "h": 20
+      },
+      "clientWidth": 186,
+      "scrollWidth": 186,
+      "clientHeight": 20,
+      "scrollHeight": 20,
+      "lineRects": [
+        {
+          "w": 186,
+          "h": 19,
+          "top": 174
+        }
+      ],
+      "lineCount": 1,
+      "whiteSpace": "normal",
+      "overflow": "visible",
+      "textOverflow": "clip",
+      "overflowWrap": "break-word",
+      "wordBreak": "normal",
+      "textTransform": "uppercase",
+      "fontSize": "14px",
+      "lineHeight": "20px",
+      "fullyVisible": true
+    },
+    "rail": {
+      "found": true,
+      "id": "crm-lead-header-title",
+      "tag": "H1",
+      "visible": true,
+      "text": "Khách hàng tiềm năng",
+      "textMatches": true,
+      "rect": {
+        "x": 280,
+        "y": 144,
+        "w": 150,
+        "h": 40
+      },
+      "clientWidth": 150,
+      "scrollWidth": 150,
+      "clientHeight": 40,
+      "scrollHeight": 40,
+      "lineRects": [
+        {
+          "w": 138,
+          "h": 19,
+          "top": 144
+        },
+        {
+          "w": 43,
+          "h": 19,
+          "top": 164
+        }
+      ],
+      "lineCount": 2,
+      "whiteSpace": "normal",
+      "overflow": "visible",
+      "textOverflow": "clip",
+      "overflowWrap": "break-word",
+      "wordBreak": "normal",
+      "textTransform": "uppercase",
+      "fontSize": "14px",
+      "lineHeight": "20px",
+      "fullyVisible": true
+    },
+    "mobile": {
+      "found": true,
+      "id": "crm-lead-header-title",
+      "tag": "H1",
+      "visible": true,
+      "text": "Khách hàng tiềm năng",
+      "textMatches": true,
+      "rect": {
+        "x": 16,
+        "y": 257,
+        "w": 85,
+        "h": 60
+      },
+      "clientWidth": 85,
+      "scrollWidth": 85,
+      "clientHeight": 60,
+      "scrollHeight": 60,
+      "lineRects": [
+        {
+          "w": 51,
+          "h": 19,
+          "top": 257
+        },
+        {
+          "w": 82,
+          "h": 19,
+          "top": 277
+        },
+        {
+          "w": 43,
+          "h": 19,
+          "top": 297
+        }
+      ],
+      "lineCount": 3,
+      "whiteSpace": "normal",
+      "overflow": "visible",
+      "textOverflow": "clip",
+      "overflowWrap": "break-word",
+      "wordBreak": "normal",
+      "textTransform": "uppercase",
+      "fontSize": "14px",
+      "lineHeight": "20px",
+      "fullyVisible": true
+    }
+  },
+  "bug837": {
+    "leadsDesktop": {
+      "meta": "<build-token>",
+      "links": [
+        "styles-3RB5BEOW.css",
+        "/modules/in-app-notification/styles.css?v=<build-token>",
+        "/modules/crm/styles.css?v=<build-token>"
+      ],
+      "modLinks": [
+        "/modules/in-app-notification/styles.css?v=<build-token>",
+        "/modules/crm/styles.css?v=<build-token>"
+      ],
+      "smallStyle": {
+        "text": "Tổng quan",
+        "fontSize": "11px",
+        "tag": "BUTTON"
+      },
+      "found": {
+        "max-h-[520px]": ".max-h-\\[520px\\]",
+        "w-[140px]": ".w-\\[140px\\]",
+        "text-[11px]": ".text-\\[11px\\]",
+        "grid-template-260-360": ".xl\\:grid-cols-\\[260px_360px_minmax\\(0\\,1fr\\)\\]"
+      }
+    },
+    "roles": {
+      "gridFound": true,
+      "gridTemplateColumns": "260px 360px 524px",
+      "maxhFound": true,
+      "maxHeight": "520px"
+    }
+  },
+  "appConsoleErrorTotal": 0,
+  "shotsCount": 13,
+  "summary": {
+    "total": 43,
+    "pass": 42,
+    "fail": 1
+  }
+}

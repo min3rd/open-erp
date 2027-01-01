@@ -1,5 +1,6 @@
 package com.vn9melody.openerp.plugins.inventory.entity;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.vn9melody.openerp.core.registry.RegisterEntity;
 import com.vn9melody.openerp.plugins.inventory.api.InventoryReservationStatus;
 import jakarta.persistence.Column;
@@ -11,6 +12,8 @@ import jakarta.persistence.Table;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 /** Sprint 13 entity: StockReservation -> stock_reservations. Registered in Entity Registry. */
 @Entity
@@ -20,7 +23,7 @@ import java.util.UUID;
     moduleKey = "inventory",
     table = "stock_reservations",
     repositorySignature = "com.vn9melody.openerp.plugins.inventory.repository.StockReservationRepository",
-    fields = {"tenantId", "reservationNo", "warehouseId", "skuId", "lotId", "qtyRequested", "qtyReleased", "qtyConsumed", "referenceType", "referenceCode", "referenceId", "holdExpiresAt", "status", "idempotencyKey", "createdBy", "createdAt"}
+    fields = {"tenantId", "reservationNo", "warehouseId", "skuId", "lotId", "qtyRequested", "qtyReleased", "qtyConsumed", "referenceType", "referenceCode", "referenceId", "holdExpiresAt", "status", "idempotencyKey", "createdBy", "createdAt", "binAllocations"}
 )
 public class StockReservation {
 
@@ -76,6 +79,14 @@ public class StockReservation {
 
     @Column(name = "created_at")
     public Instant createdAt;
+
+    /**
+     * ADR-S14-002 1.4 §2.2.1 (BUG-815/TASK-824): current bin allocation array
+     * {@code [{bin_id, sku_id, lot_id, qty}]}; null for bin_mode=NONE and legacy rows.
+     */
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "bin_allocations")
+    public JsonNode binAllocations;
 
     public StockReservation() {
     }

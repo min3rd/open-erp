@@ -643,3 +643,12 @@ Trạng thái thực tế các sprint gần: **Sprint 14 đã có 00–06** (00�
 - **Fix `dbc7256b`:** `CrmWorkflowSupport.requireOpenLinkTask(link, taskId)` + 4 service; contracts `DES-API-S14-001` 1.3/`ADR-S14-002` 1.3/`ADR-S14-003` 1.1; test `CrmApprovalTaskBindingIntegrationTest` 7/7 + regression 29/29.
 - **QA r9 (`TR-S14-001` 1.10, baseline `dbc7256b`): PASS phạm vi Sprint 14** — full CRM 26 class/100 test, workflow 8/8, IAM 3/3, API 170/170, browser 156/156, static 71/71, cache 7/7, fixtures 8/8, evidence r9 28 ảnh unique/cross-dir 0; `BUG-841` Verified, `TASK-823` QA verified; Medium/Low Deferred giữ nguyên.
 - **Trạng thái:** `REV-S14-003` 2.1 **BLOCKED** — chờ independent reviewer `REV-S14-007` PASS + PR #194 merge vào `develop` + PM closure; `FEAT-88` chưa Done; guides CRM 1.4/1.5/1.5; `READ-S14-001` 4.9; `TP-S14-001` 1.5.
+
+## Sprint 14→15 — CARRY-OVER FIX HOÀN TẤT (QA r11 `TR-S14-001` 1.12 PASS, 2026-12-28) — SẴN SÀNG PR (KHÔNG MERGE)
+
+- **Chỉ thị:** Người dùng *"fix hết các ticket còn tồn đọng rồi tạo PR đi"* (phiên chính 2026-12-28).
+- **Items:** `BUG-815`/`TASK-824` (#212/#214), `BUG-832`/`TASK-825` (#213/#215), `BUG-835`/`TASK-826` (#200/#216), `BUG-836`/`TASK-827` (#201/#217), `BUG-837`/`TASK-828` (#202/#218), `BUG-842`/`TASK-829` (#219/#220 — High regression từ fix `BUG-835`, phát hiện QA r10).
+- **Fix/design:** `CONF-S14-001` 3.1, `ADR-S14-002` 1.4, `DES-API/ARCH/DB/TRACE` 1.3–1.4, `DEP-CRM-001` 1.7; code `c6d55568` (inventory bin-aware + V12.15.1, SLA lock, PageHeader, Tailwind scope, tests), `0f9a9ed0` (PageHeader `min-w-24`/`max-w-full`); QA r10 `3259917d` (FAIL chỉ BUG-835 do BUG-842).
+- **QA:** r10 `TR-S14-001` 1.11 **FAIL** (4/5 Verified; `BUG-842` High phát hiện) → r11 `TR-S14-001` **1.12 PASS** (baseline `0f9a9ed0`; 6/6 ticket Verified/Done; backend r10 162 test PG16/Redis7 kế thừa, API 47/47, browser 95/95 0 console.error, static 37/37, cache 9/9, evidence r11 26 ảnh mới unique/cross-dir 0; `TP-S14-001` 1.7); 0 Critical/High/Medium/Low mở trong phạm vi carry-over.
+- **Docs:** guides CRM UG 1.6/DEP 1.8/DEV 1.7; `READ-S14-001` 5.2; `READ-S15-001` 1.5; logs/changelog; Sprint 14 closure 1.10 (`REV-S14-003` 3.0 Closed, `FEAT-88` Done) giữ nguyên; `TR-S15-001` vẫn Reserved.
+- **PR/Trạng thái:** **PR #221** (`fix/sprint-14-carryover-bugs` → `develop`, base `a74c95c6`) — **OPEN, MERGEABLE, chưa merge**; local == remote (`abea5c25` + commit docs sync sau); working tree sạch; GitHub issues #200–#202, #212–#213, #219 + #214–#218, #220 đã Closed sau QA Verified/Done.

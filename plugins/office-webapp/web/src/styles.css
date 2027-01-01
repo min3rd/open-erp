@@ -1,6 +1,6 @@
 @import '../../../../src/frontend/web/src/styles.css';
 
-@source './';
+@source './**/*.{html,ts}';
 
 .op-office-root {
   height: 100%;

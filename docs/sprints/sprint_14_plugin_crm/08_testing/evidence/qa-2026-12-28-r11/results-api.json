@@ -1,0 +1,766 @@
+{
+  "at": "2026-12-28T14:45:34.121Z",
+  "baseline": "0f9a9ed0bb36699044e64106f86f0ea6a4b043b1",
+  "checks": [
+    {
+      "id": "api.login.admin",
+      "pass": true,
+      "expected": "200 login",
+      "actual": "status=200 code=AUTH_LOGIN_SUCCESS"
+    },
+    {
+      "id": "bug815.SIMPLE.sku-create",
+      "pass": true,
+      "expected": "201",
+      "actual": "status=201 code=INV_SKU_CREATED"
+    },
+    {
+      "id": "bug815.SIMPLE.warehouse-create",
+      "pass": true,
+      "expected": "201 bin_mode=SIMPLE",
+      "actual": "status=201 code=INV_WAREHOUSE_CREATED bin_mode=SIMPLE"
+    },
+    {
+      "id": "bug815.SIMPLE.bins-create-default",
+      "pass": true,
+      "expected": "201/201/200",
+      "actual": "bA=201/0e2d11dc-cab1-4f1b-8b76-41613e89dfe6 bB=201/8842eca2-bca5-49a2-9182-6d97c360790a default=200"
+    },
+    {
+      "id": "bug815.SIMPLE.receipts",
+      "pass": true,
+      "expected": "201+200 both receipts",
+      "actual": "r1=201/200 r2=201/200"
+    },
+    {
+      "id": "bug815.SIMPLE.availability.initial",
+      "pass": true,
+      "expected": "200 on_hand=5 reserved=0 available=5",
+      "actual": "status=200 code=INV_AVAILABLE_GET_SUCCESS on_hand=5 reserved=0 available=5"
+    },
+    {
+      "id": "bug815.SIMPLE.balances.initial",
+      "pass": true,
+      "expected": "initial balances buckets on_hand 5",
+      "actual": "rows=[{\"bin\":\"BIN10-BIN-A-r11my7e357u\",\"on_hand\":3,\"reserved\":0,\"available\":3},{\"bin\":\"BIN10-BIN-B-r11my7e357u\",\"on_hand\":2,\"reserved\":0,\"available\":2}]"
+    },
+    {
+      "id": "bug815.SIMPLE.account-create",
+      "pass": true,
+      "expected": "200/201 account created",
+      "actual": "status=200 id=5b33201a-5017-4756-8164-d60ad596ad63"
+    },
+    {
+      "id": "bug815.SIMPLE.confirm",
+      "pass": true,
+      "expected": "200 CONFIRMED/STOCK_RESERVED; 1 reservation",
+      "actual": "status=200 code=CRM_SALES_ORDER_CONFIRMED dataStatus=CONFIRMED mode=STOCK_RESERVED reservationLines=1 reservationId=246a297e-6b2c-4822-a49f-e3d669e420db"
+    },
+    {
+      "id": "bug815.SIMPLE.reservation.allocations",
+      "pass": true,
+      "expected": "ACTIVE; default bin 3 + other bin 1 (total 4)",
+      "actual": "reservation={\"status\":\"ACTIVE\",\"requested\":4,\"released\":0,\"consumed\":0,\"allocations\":{\"count\":2,\"total\":4,\"by\":{\"0e2d11dc-cab1-4f1b-8b76-41613e89dfe6\":3,\"8842eca2-bca5-49a2-9182-6d97c360790a\":1},\"raw\":[{\"qty\":\"3.000000\",\"bin_id\":\"0e2d11dc-cab1-4f1b-8b76-41613e89dfe6\",\"lot_id\":null,\"sku_id\":\"253fa62d-b868-4ec5-b2bc-44a738a2219f\"},{\"qty\":\"1.000000\",\"bin_id\":\"8842eca2-bca5-49a2-9182-6d97c360790a\",\"lot_id\":null,\"sku_id\":\"253fa62d-b868-4ec5-b2bc-44a738a2219f\"}]}}"
+    },
+    {
+      "id": "bug815.SIMPLE.balances.reserved",
+      "pass": true,
+      "expected": "bucket reserved/available correct; total available 1",
+      "actual": "apiRows=[{\"bin_id\":\"0e2d11dc-cab1-4f1b-8b76-41613e89dfe6\",\"on_hand\":3,\"reserved\":3,\"available\":0},{\"bin_id\":\"8842eca2-bca5-49a2-9182-6d97c360790a\",\"on_hand\":2,\"reserved\":1,\"available\":1}] db=[{\"bin\":\"0e2d11dc-cab1-4f1b-8b76-41613e89dfe6\",\"onHand\":3,\"reserved\":3,\"available\":0},{\"bin\":\"8842eca2-bca5-49a2-9182-6d97c360790a\",\"onHand\":2,\"reserved\":1,\"available\":1}] avail=on_hand:5,reserved:4,available:1"
+    },
+    {
+      "id": "bug815.SIMPLE.cancel",
+      "pass": true,
+      "expected": "200 CANCELLED; reservation RELEASED; buckets restored; available 5",
+      "actual": "status=200 code=CRM_SALES_ORDER_CANCELLED soStatus=CANCELLED resStatus=RELEASED released=4 rows=[{\"bin_id\":\"0e2d11dc-cab1-4f1b-8b76-41613e89dfe6\",\"on_hand\":3,\"reserved\":0,\"available\":3},{\"bin_id\":\"8842eca2-bca5-49a2-9182-6d97c360790a\",\"on_hand\":2,\"reserved\":0,\"available\":2}] avail=5"
+    },
+    {
+      "id": "bug815.SIMPLE.shortage-422",
+      "pass": true,
+      "expected": "422 CRM_ORDER_INSUFFICIENT_STOCK available=5 requested=6; order DRAFT; no reservation",
+      "actual": "status=422 code=CRM_ORDER_INSUFFICIENT_STOCK params.available=5 params.requested=6 alternatives=[{\"warehouse_id\":\"03dd0b5d-df26-498d-9043-2f38ca3e26ba\",\"warehouse_code\":\"WH-00-BIN10-r10my7aqffz\",\"available\":0},{\"warehouse_id\":\"b678fc2d-2763-493a-bd3f-389e1a949c86\",\"warehouse_code\":\"WH-00-BIN10-r10my7as3ma\",\"available\":0},{\"warehouse_id\":\"fd4c59cc-e637-4b8e-a7a4-c5ad69e4a0ab\",\"warehouse_code\":\"WH-00-BIN10-r11my7e357u\",\"available\":5},{\"warehouse_id\":\"dc3e3765-059f-40ed-98dd-dc185d26d119\",\"warehouse_code\":\"WH-00-NONE10-r10my7aqffz\",\"available\":0},{\"warehouse_id\":\"45dd0ef5-b6b3-4eda-9513-91e8641a39ec\",\"warehouse_code\":\"WH-00-NONE10-r10my7as3ma\",\"available\":0},{\"warehouse_id\":\"7fd01f3f-ae6b-48b1-887a-3e0c9186c771\",\"warehouse_code\":\"WH-00-TREE10-r10my7aqffz\",\"available\":0},{\"warehouse_id\":\"0573ee2a-c156-4539-ac39-d20060298312\",\"warehouse_code\":\"WH-00-TREE10-r10my7as3ma\",\"available\":0},{\"warehouse_id\":\"6599caf8-c44a-4d90-83f8-caba9cfcf79d\",\"warehouse_code\":\"WH-QA-BIN-tmy5r\",\"available\":0},{\"warehouse_id\":\"2470f186-09cc-4855-9b6b-dc2228a66e96\",\"warehouse_code\":\"WH-QA-HCM\",\"available\":0},{\"warehouse_id\":\"0cfe1cc7-1d77-423e-8f9c-f72856eb315a\",\"warehouse_code\":\"WH-QA-HN\",\"available\":0},{\"warehouse_id\":\"3333c7d7-6188-457f-921e-4555284f961d\",\"warehouse_code\":\"WH-S14-HCM\",\"available\":0},{\"warehouse_id\":\"e1b8f233-270c-4d59-9c31-a28bd866cf3f\",\"warehouse_code\":\"WH-S14-HN\",\"available\":0}] soStatus=DRAFT reservations=0"
+    },
+    {
+      "id": "bug815.FULL_TREE.sku-create",
+      "pass": true,
+      "expected": "201",
+      "actual": "status=201 code=INV_SKU_CREATED"
+    },
+    {
+      "id": "bug815.FULL_TREE.warehouse-create",
+      "pass": true,
+      "expected": "201 bin_mode=FULL_TREE",
+      "actual": "status=201 code=INV_WAREHOUSE_CREATED bin_mode=FULL_TREE"
+    },
+    {
+      "id": "bug815.FULL_TREE.bins-create-default",
+      "pass": true,
+      "expected": "201/201/200",
+      "actual": "bA=201/2b0c5e72-715d-47b9-8a11-228262e1cfd5 bB=201/6df4c0e0-0306-4c04-bbb1-1ff00386707c default=200"
+    },
+    {
+      "id": "bug815.FULL_TREE.receipts",
+      "pass": true,
+      "expected": "201+200 both receipts",
+      "actual": "r1=201/200 r2=201/200"
+    },
+    {
+      "id": "bug815.FULL_TREE.availability.initial",
+      "pass": true,
+      "expected": "200 on_hand=5 reserved=0 available=5",
+      "actual": "status=200 code=INV_AVAILABLE_GET_SUCCESS on_hand=5 reserved=0 available=5"
+    },
+    {
+      "id": "bug815.FULL_TREE.balances.initial",
+      "pass": true,
+      "expected": "initial balances buckets on_hand 5",
+      "actual": "rows=[{\"bin\":\"BIN10-TREE-B-r11my7e357u\",\"on_hand\":2,\"reserved\":0,\"available\":2},{\"bin\":\"BIN10-TREE-A-r11my7e357u\",\"on_hand\":3,\"reserved\":0,\"available\":3}]"
+    },
+    {
+      "id": "bug815.FULL_TREE.account-create",
+      "pass": true,
+      "expected": "200/201 account created",
+      "actual": "status=200 id=d4eade89-550b-4ae0-89ce-1d00b3bdaa48"
+    },
+    {
+      "id": "bug815.FULL_TREE.confirm",
+      "pass": true,
+      "expected": "200 CONFIRMED/STOCK_RESERVED; 1 reservation",
+      "actual": "status=200 code=CRM_SALES_ORDER_CONFIRMED dataStatus=CONFIRMED mode=STOCK_RESERVED reservationLines=1 reservationId=d1381257-ac3d-429a-bf25-617e3db3ced3"
+    },
+    {
+      "id": "bug815.FULL_TREE.reservation.allocations",
+      "pass": true,
+      "expected": "ACTIVE; default bin 3 + other bin 1 (total 4)",
+      "actual": "reservation={\"status\":\"ACTIVE\",\"requested\":4,\"released\":0,\"consumed\":0,\"allocations\":{\"count\":2,\"total\":4,\"by\":{\"2b0c5e72-715d-47b9-8a11-228262e1cfd5\":3,\"6df4c0e0-0306-4c04-bbb1-1ff00386707c\":1},\"raw\":[{\"qty\":\"3.000000\",\"bin_id\":\"2b0c5e72-715d-47b9-8a11-228262e1cfd5\",\"lot_id\":null,\"sku_id\":\"1c76edc9-40e5-4cc5-a3b7-961d5ae04b71\"},{\"qty\":\"1.000000\",\"bin_id\":\"6df4c0e0-0306-4c04-bbb1-1ff00386707c\",\"lot_id\":null,\"sku_id\":\"1c76edc9-40e5-4cc5-a3b7-961d5ae04b71\"}]}}"
+    },
+    {
+      "id": "bug815.FULL_TREE.balances.reserved",
+      "pass": true,
+      "expected": "bucket reserved/available correct; total available 1",
+      "actual": "apiRows=[{\"bin_id\":\"6df4c0e0-0306-4c04-bbb1-1ff00386707c\",\"on_hand\":2,\"reserved\":1,\"available\":1},{\"bin_id\":\"2b0c5e72-715d-47b9-8a11-228262e1cfd5\",\"on_hand\":3,\"reserved\":3,\"available\":0}] db=[{\"bin\":\"2b0c5e72-715d-47b9-8a11-228262e1cfd5\",\"onHand\":3,\"reserved\":3,\"available\":0},{\"bin\":\"6df4c0e0-0306-4c04-bbb1-1ff00386707c\",\"onHand\":2,\"reserved\":1,\"available\":1}] avail=on_hand:5,reserved:4,available:1"
+    },
+    {
+      "id": "bug815.FULL_TREE.cancel",
+      "pass": true,
+      "expected": "200 CANCELLED; reservation RELEASED; buckets restored; available 5",
+      "actual": "status=200 code=CRM_SALES_ORDER_CANCELLED soStatus=CANCELLED resStatus=RELEASED released=4 rows=[{\"bin_id\":\"6df4c0e0-0306-4c04-bbb1-1ff00386707c\",\"on_hand\":2,\"reserved\":0,\"available\":2},{\"bin_id\":\"2b0c5e72-715d-47b9-8a11-228262e1cfd5\",\"on_hand\":3,\"reserved\":0,\"available\":3}] avail=5"
+    },
+    {
+      "id": "bug815.FULL_TREE.shortage-422",
+      "pass": true,
+      "expected": "422 CRM_ORDER_INSUFFICIENT_STOCK available=5 requested=6; order DRAFT; no reservation",
+      "actual": "status=422 code=CRM_ORDER_INSUFFICIENT_STOCK params.available=5 params.requested=6 alternatives=[{\"warehouse_id\":\"03dd0b5d-df26-498d-9043-2f38ca3e26ba\",\"warehouse_code\":\"WH-00-BIN10-r10my7aqffz\",\"available\":0},{\"warehouse_id\":\"b678fc2d-2763-493a-bd3f-389e1a949c86\",\"warehouse_code\":\"WH-00-BIN10-r10my7as3ma\",\"available\":0},{\"warehouse_id\":\"fd4c59cc-e637-4b8e-a7a4-c5ad69e4a0ab\",\"warehouse_code\":\"WH-00-BIN10-r11my7e357u\",\"available\":0},{\"warehouse_id\":\"dc3e3765-059f-40ed-98dd-dc185d26d119\",\"warehouse_code\":\"WH-00-NONE10-r10my7aqffz\",\"available\":0},{\"warehouse_id\":\"45dd0ef5-b6b3-4eda-9513-91e8641a39ec\",\"warehouse_code\":\"WH-00-NONE10-r10my7as3ma\",\"available\":0},{\"warehouse_id\":\"7fd01f3f-ae6b-48b1-887a-3e0c9186c771\",\"warehouse_code\":\"WH-00-TREE10-r10my7aqffz\",\"available\":0},{\"warehouse_id\":\"0573ee2a-c156-4539-ac39-d20060298312\",\"warehouse_code\":\"WH-00-TREE10-r10my7as3ma\",\"available\":0},{\"warehouse_id\":\"148f014f-9b85-40eb-8da3-e51581c6e6cd\",\"warehouse_code\":\"WH-00-TREE10-r11my7e357u\",\"available\":5},{\"warehouse_id\":\"6599caf8-c44a-4d90-83f8-caba9cfcf79d\",\"warehouse_code\":\"WH-QA-BIN-tmy5r\",\"available\":0},{\"warehouse_id\":\"2470f186-09cc-4855-9b6b-dc2228a66e96\",\"warehouse_code\":\"WH-QA-HCM\",\"available\":0},{\"warehouse_id\":\"0cfe1cc7-1d77-423e-8f9c-f72856eb315a\",\"warehouse_code\":\"WH-QA-HN\",\"available\":0},{\"warehouse_id\":\"3333c7d7-6188-457f-921e-4555284f961d\",\"warehouse_code\":\"WH-S14-HCM\",\"available\":0},{\"warehouse_id\":\"e1b8f233-270c-4d59-9c31-a28bd866cf3f\",\"warehouse_code\":\"WH-S14-HN\",\"available\":0}] soStatus=DRAFT reservations=0"
+    },
+    {
+      "id": "bug815.NONE.sku-create",
+      "pass": true,
+      "expected": "201",
+      "actual": "status=201 code=INV_SKU_CREATED"
+    },
+    {
+      "id": "bug815.NONE.warehouse-create",
+      "pass": true,
+      "expected": "201 bin_mode=NONE",
+      "actual": "status=201 code=INV_WAREHOUSE_CREATED bin_mode=NONE"
+    },
+    {
+      "id": "bug815.NONE.receipt",
+      "pass": true,
+      "expected": "201+200 receipt",
+      "actual": "r=201/200"
+    },
+    {
+      "id": "bug815.NONE.availability.initial",
+      "pass": true,
+      "expected": "200 on_hand=5 reserved=0 available=5",
+      "actual": "status=200 code=INV_AVAILABLE_GET_SUCCESS on_hand=5 reserved=0 available=5"
+    },
+    {
+      "id": "bug815.NONE.balances.initial",
+      "pass": true,
+      "expected": "initial balances buckets on_hand 5",
+      "actual": "rows=[{\"bin\":\"NULL\",\"on_hand\":5,\"reserved\":0,\"available\":5}]"
+    },
+    {
+      "id": "bug815.NONE.account-create",
+      "pass": true,
+      "expected": "200/201 account created",
+      "actual": "status=200 id=c1d26519-ca42-46d0-be09-beaefdf13972"
+    },
+    {
+      "id": "bug815.NONE.confirm",
+      "pass": true,
+      "expected": "200 CONFIRMED/STOCK_RESERVED; 1 reservation",
+      "actual": "status=200 code=CRM_SALES_ORDER_CONFIRMED dataStatus=CONFIRMED mode=STOCK_RESERVED reservationLines=1 reservationId=e51ffaa7-fe5f-4b5e-bfab-fc26414f995e"
+    },
+    {
+      "id": "bug815.NONE.reservation.allocations",
+      "pass": true,
+      "expected": "bin_allocations NULL; ACTIVE",
+      "actual": "reservation={\"status\":\"ACTIVE\",\"requested\":4,\"released\":0,\"consumed\":0,\"allocations\":null}"
+    },
+    {
+      "id": "bug815.NONE.balances.reserved",
+      "pass": true,
+      "expected": "bucket reserved/available correct; total available 1",
+      "actual": "apiRows=[{\"bin_id\":\"NULL\",\"on_hand\":5,\"reserved\":4,\"available\":1}] db=[{\"bin\":\"NULL\",\"onHand\":5,\"reserved\":4,\"available\":1}] avail=on_hand:5,reserved:4,available:1"
+    },
+    {
+      "id": "bug815.NONE.cancel",
+      "pass": true,
+      "expected": "200 CANCELLED; reservation RELEASED; buckets restored; available 5",
+      "actual": "status=200 code=CRM_SALES_ORDER_CANCELLED soStatus=CANCELLED resStatus=RELEASED released=4 rows=[{\"bin_id\":\"NULL\",\"on_hand\":5,\"reserved\":0,\"available\":5}] avail=5"
+    },
+    {
+      "id": "bug815.NONE.shortage-422",
+      "pass": true,
+      "expected": "422 CRM_ORDER_INSUFFICIENT_STOCK available=5 requested=6; order DRAFT; no reservation",
+      "actual": "status=422 code=CRM_ORDER_INSUFFICIENT_STOCK params.available=5 params.requested=6 alternatives=[{\"warehouse_id\":\"03dd0b5d-df26-498d-9043-2f38ca3e26ba\",\"warehouse_code\":\"WH-00-BIN10-r10my7aqffz\",\"available\":0},{\"warehouse_id\":\"b678fc2d-2763-493a-bd3f-389e1a949c86\",\"warehouse_code\":\"WH-00-BIN10-r10my7as3ma\",\"available\":0},{\"warehouse_id\":\"fd4c59cc-e637-4b8e-a7a4-c5ad69e4a0ab\",\"warehouse_code\":\"WH-00-BIN10-r11my7e357u\",\"available\":0},{\"warehouse_id\":\"dc3e3765-059f-40ed-98dd-dc185d26d119\",\"warehouse_code\":\"WH-00-NONE10-r10my7aqffz\",\"available\":0},{\"warehouse_id\":\"45dd0ef5-b6b3-4eda-9513-91e8641a39ec\",\"warehouse_code\":\"WH-00-NONE10-r10my7as3ma\",\"available\":0},{\"warehouse_id\":\"81ee5e9e-2ce3-4d33-bdbc-e6a9aa030fb4\",\"warehouse_code\":\"WH-00-NONE10-r11my7e357u\",\"available\":5},{\"warehouse_id\":\"7fd01f3f-ae6b-48b1-887a-3e0c9186c771\",\"warehouse_code\":\"WH-00-TREE10-r10my7aqffz\",\"available\":0},{\"warehouse_id\":\"0573ee2a-c156-4539-ac39-d20060298312\",\"warehouse_code\":\"WH-00-TREE10-r10my7as3ma\",\"available\":0},{\"warehouse_id\":\"148f014f-9b85-40eb-8da3-e51581c6e6cd\",\"warehouse_code\":\"WH-00-TREE10-r11my7e357u\",\"available\":0},{\"warehouse_id\":\"6599caf8-c44a-4d90-83f8-caba9cfcf79d\",\"warehouse_code\":\"WH-QA-BIN-tmy5r\",\"available\":0},{\"warehouse_id\":\"2470f186-09cc-4855-9b6b-dc2228a66e96\",\"warehouse_code\":\"WH-QA-HCM\",\"available\":0},{\"warehouse_id\":\"0cfe1cc7-1d77-423e-8f9c-f72856eb315a\",\"warehouse_code\":\"WH-QA-HN\",\"available\":0},{\"warehouse_id\":\"3333c7d7-6188-457f-921e-4555284f961d\",\"warehouse_code\":\"WH-S14-HCM\",\"available\":0},{\"warehouse_id\":\"e1b8f233-270c-4d59-9c31-a28bd866cf3f\",\"warehouse_code\":\"WH-S14-HN\",\"available\":0}] soStatus=DRAFT reservations=0"
+    },
+    {
+      "id": "bug832.fixtures.overdue-delivered",
+      "pass": true,
+      "expected": "2 new overdue accounts with DELIVERED order + ledger debit",
+      "actual": "A={\"accId\":\"07cbd979-738b-4008-b710-f77d16b4f087\",\"accountCode\":\"ACC-QA11-OD-A-r11my7e357u\",\"orderId\":\"4ea145f8-6e42-4ba0-92b4-85e05bbebc42\",\"orderNo\":\"SO-00103\",\"accStatus\":200,\"orderStatus\":200,\"confirmStatus\":200,\"confirmCode\":\"CRM_SALES_ORDER_CONFIRMED\",\"confirmDataStatus\":\"CONFIRMED\",\"delivered\":true,\"ledgerRows\":1} B={\"accId\":\"2bbdf9ad-7580-4507-879c-f82163863141\",\"accountCode\":\"ACC-QA11-OD-B-r11my7e357u\",\"orderId\":\"07c94bc5-57ef-42a4-acc7-e582c14c2cef\",\"orderNo\":\"SO-00104\",\"accStatus\":200,\"orderStatus\":200,\"confirmStatus\":200,\"confirmCode\":\"CRM_SALES_ORDER_CONFIRMED\",\"confirmDataStatus\":\"CONFIRMED\",\"delivered\":true,\"ledgerRows\":1}"
+    },
+    {
+      "id": "bug832.events.absent-before",
+      "pass": true,
+      "expected": "0 processed/outbox events before first aging request",
+      "actual": "processed=0 outbox=0"
+    },
+    {
+      "id": "bug832.round1.parallel",
+      "pass": true,
+      "expected": "all 200 with valid envelope (summary + customers items)",
+      "actual": "summary:200/CRM_RECEIVABLE_AGING_SUMMARY_SUCCESS/222ms customers:200/CRM_RECEIVABLE_AGING_CUSTOMERS_SUCCESS/122ms"
+    },
+    {
+      "id": "bug832.round2.parallel",
+      "pass": true,
+      "expected": "all 200 with valid envelope (summary + customers items)",
+      "actual": "summary:200/CRM_RECEIVABLE_AGING_SUMMARY_SUCCESS/97ms customers:200/CRM_RECEIVABLE_AGING_CUSTOMERS_SUCCESS/192ms"
+    },
+    {
+      "id": "bug832.round3.parallel",
+      "pass": true,
+      "expected": "all 200 with valid envelope (summary + customers items)",
+      "actual": "summary:200/CRM_RECEIVABLE_AGING_SUMMARY_SUCCESS/344ms customers:200/CRM_RECEIVABLE_AGING_CUSTOMERS_SUCCESS/141ms"
+    },
+    {
+      "id": "bug832.round4.parallel",
+      "pass": true,
+      "expected": "all 200 with valid envelope (summary + customers items)",
+      "actual": "summary:200/CRM_RECEIVABLE_AGING_SUMMARY_SUCCESS/459ms customers:200/CRM_RECEIVABLE_AGING_CUSTOMERS_SUCCESS/283ms"
+    },
+    {
+      "id": "bug832.round5.parallel",
+      "pass": true,
+      "expected": "all 200 with valid envelope (summary + customers items)",
+      "actual": "summary:200/CRM_RECEIVABLE_AGING_SUMMARY_SUCCESS/160ms customers:200/CRM_RECEIVABLE_AGING_CUSTOMERS_SUCCESS/270ms summary:200/CRM_RECEIVABLE_AGING_SUMMARY_SUCCESS/823ms customers:200/CRM_RECEIVABLE_AGING_CUSTOMERS_SUCCESS/549ms"
+    },
+    {
+      "id": "bug832.events.one-per-account",
+      "pass": true,
+      "expected": "exactly 1 processed event + 1 outbox/account; 0 duplicate event_id",
+      "actual": "processed=2 per=[\"07cbd979-738b-4008-b710-f77d16b4f087|1\",\"2bbdf9ad-7580-4507-879c-f82163863141|1\"] outbox=2 per=[\"07cbd979-738b-4008-b710-f77d16b4f087|1\",\"2bbdf9ad-7580-4507-879c-f82163863141|1\"] dupProcessed=0 dupOutbox=0"
+    },
+    {
+      "id": "bug832.sequential.reload",
+      "pass": true,
+      "expected": "sequential reload 200; aging numbers unchanged; counts unchanged",
+      "actual": "statuses=200/200/200/200 summaryStable=true customersStable=true processed=2 outbox=2"
+    },
+    {
+      "id": "bug832.backend-logs.clean",
+      "pass": true,
+      "expected": "0 duplicate key/uq_crm_processed_events/ERROR in backend logs",
+      "actual": "window=2026-12-28T14:45:42.225Z lines=57 duplicateKey=0 errors=0 sample=[]"
+    },
+    {
+      "id": "bug832.browser-fixtures.ready",
+      "pass": true,
+      "expected": "2 fresh overdue accounts with 0 processed/outbox events for browser first-load race test",
+      "actual": "C={\"accId\":\"5bf68887-a3ba-49b4-8952-5ddab65951a4\",\"accountCode\":\"ACC-QA11-OD-C-r11my7e357u\",\"orderId\":\"a45193d1-3b27-492b-b5d0-641df20b3945\",\"orderNo\":\"SO-00105\",\"accStatus\":200,\"orderStatus\":200,\"confirmStatus\":200,\"confirmCode\":\"CRM_SALES_ORDER_CONFIRMED\",\"confirmDataStatus\":\"CONFIRMED\",\"delivered\":true,\"ledgerRows\":1} D={\"accId\":\"f2ceedb5-ecbd-4818-b7df-4ffd7a270258\",\"accountCode\":\"ACC-QA11-OD-D-r11my7e357u\",\"orderId\":\"18c06a51-7b21-4d1c-97e8-67748e6484d8\",\"orderNo\":\"SO-00106\",\"accStatus\":200,\"orderStatus\":200,\"confirmStatus\":200,\"confirmCode\":\"CRM_SALES_ORDER_CONFIRMED\",\"confirmDataStatus\":\"CONFIRMED\",\"delivered\":true,\"ledgerRows\":1} processed=0 outbox=0"
+    }
+  ],
+  "sections": {
+    "bug815": {
+      "SIMPLE": {
+        "label": "SIMPLE",
+        "binMode": "SIMPLE",
+        "steps": [],
+        "warehouse": {
+          "id": "fd4c59cc-e637-4b8e-a7a4-c5ad69e4a0ab",
+          "code": "WH-00-BIN10-r11my7e357u",
+          "binMode": "SIMPLE"
+        },
+        "sku": {
+          "id": "253fa62d-b868-4ec5-b2bc-44a738a2219f",
+          "code": "SKU-QA11-BIN-r11my7e357u"
+        },
+        "binA": "0e2d11dc-cab1-4f1b-8b76-41613e89dfe6",
+        "binB": "8842eca2-bca5-49a2-9182-6d97c360790a",
+        "initialBalances": [
+          {
+            "bin": "BIN10-BIN-A-r11my7e357u",
+            "on_hand": 3,
+            "reserved": 0,
+            "available": 3
+          },
+          {
+            "bin": "BIN10-BIN-B-r11my7e357u",
+            "on_hand": 2,
+            "reserved": 0,
+            "available": 2
+          }
+        ],
+        "shortageOrder": {
+          "id": "be79c6ef-42f7-4ac3-8892-1a1664509833",
+          "orderNo": "SO-00098"
+        },
+        "confirmedOrder": {
+          "id": "10ab7648-3158-474a-990b-004197c7f308",
+          "orderNo": "SO-00097",
+          "reservationId": "246a297e-6b2c-4822-a49f-e3d669e420db"
+        }
+      },
+      "FULL_TREE": {
+        "label": "FULL_TREE",
+        "binMode": "FULL_TREE",
+        "steps": [],
+        "warehouse": {
+          "id": "148f014f-9b85-40eb-8da3-e51581c6e6cd",
+          "code": "WH-00-TREE10-r11my7e357u",
+          "binMode": "FULL_TREE"
+        },
+        "sku": {
+          "id": "1c76edc9-40e5-4cc5-a3b7-961d5ae04b71",
+          "code": "SKU-QA11-TREE-r11my7e357u"
+        },
+        "binA": "2b0c5e72-715d-47b9-8a11-228262e1cfd5",
+        "binB": "6df4c0e0-0306-4c04-bbb1-1ff00386707c",
+        "initialBalances": [
+          {
+            "bin": "BIN10-TREE-B-r11my7e357u",
+            "on_hand": 2,
+            "reserved": 0,
+            "available": 2
+          },
+          {
+            "bin": "BIN10-TREE-A-r11my7e357u",
+            "on_hand": 3,
+            "reserved": 0,
+            "available": 3
+          }
+        ],
+        "shortageOrder": {
+          "id": "1d89ccc5-8910-43e9-8077-fa2fc04960eb",
+          "orderNo": "SO-00100"
+        },
+        "confirmedOrder": {
+          "id": "114b2108-0acd-426a-8938-569bf22265d9",
+          "orderNo": "SO-00099",
+          "reservationId": "d1381257-ac3d-429a-bf25-617e3db3ced3"
+        }
+      },
+      "NONE": {
+        "label": "NONE",
+        "binMode": "NONE",
+        "steps": [],
+        "warehouse": {
+          "id": "81ee5e9e-2ce3-4d33-bdbc-e6a9aa030fb4",
+          "code": "WH-00-NONE10-r11my7e357u",
+          "binMode": "NONE"
+        },
+        "sku": {
+          "id": "ce7e73ed-9d4a-46ce-97e5-fe1af6b9054b",
+          "code": "SKU-QA11-NONE-r11my7e357u"
+        },
+        "initialBalances": [
+          {
+            "bin": "NULL",
+            "on_hand": 5,
+            "reserved": 0,
+            "available": 5
+          }
+        ],
+        "shortageOrder": {
+          "id": "dde2afc9-fe83-4e67-8521-77705a9a89e1",
+          "orderNo": "SO-00102"
+        },
+        "confirmedOrder": {
+          "id": "ffc85a91-87d2-4a24-ac32-496677d9663c",
+          "orderNo": "SO-00101",
+          "reservationId": "e51ffaa7-fe5f-4b5e-bfab-fc26414f995e"
+        }
+      }
+    },
+    "bug832": {
+      "since": "2026-12-28T14:45:42.225Z",
+      "accounts": [
+        {
+          "accId": "07cbd979-738b-4008-b710-f77d16b4f087",
+          "accountCode": "ACC-QA11-OD-A-r11my7e357u",
+          "orderId": "4ea145f8-6e42-4ba0-92b4-85e05bbebc42",
+          "orderNo": "SO-00103",
+          "accStatus": 200,
+          "orderStatus": 200,
+          "confirmStatus": 200,
+          "confirmCode": "CRM_SALES_ORDER_CONFIRMED",
+          "confirmDataStatus": "CONFIRMED",
+          "delivered": true,
+          "ledgerRows": 1
+        },
+        {
+          "accId": "2bbdf9ad-7580-4507-879c-f82163863141",
+          "accountCode": "ACC-QA11-OD-B-r11my7e357u",
+          "orderId": "07c94bc5-57ef-42a4-acc7-e582c14c2cef",
+          "orderNo": "SO-00104",
+          "accStatus": 200,
+          "orderStatus": 200,
+          "confirmStatus": 200,
+          "confirmCode": "CRM_SALES_ORDER_CONFIRMED",
+          "confirmDataStatus": "CONFIRMED",
+          "delivered": true,
+          "ledgerRows": 1
+        }
+      ],
+      "beforeCounts": {
+        "processed": 0,
+        "processedPer": [],
+        "outbox": 0,
+        "outboxPer": [],
+        "dupProcessed": 0,
+        "dupOutbox": 0
+      },
+      "afterCounts": {
+        "processed": 2,
+        "processedPer": [
+          "07cbd979-738b-4008-b710-f77d16b4f087|1",
+          "2bbdf9ad-7580-4507-879c-f82163863141|1"
+        ],
+        "outbox": 2,
+        "outboxPer": [
+          "07cbd979-738b-4008-b710-f77d16b4f087|1",
+          "2bbdf9ad-7580-4507-879c-f82163863141|1"
+        ],
+        "dupProcessed": 0,
+        "dupOutbox": 0
+      },
+      "afterReloadCounts": {
+        "processed": 2,
+        "processedPer": [
+          "07cbd979-738b-4008-b710-f77d16b4f087|1",
+          "2bbdf9ad-7580-4507-879c-f82163863141|1"
+        ],
+        "outbox": 2,
+        "outboxPer": [
+          "07cbd979-738b-4008-b710-f77d16b4f087|1",
+          "2bbdf9ad-7580-4507-879c-f82163863141|1"
+        ],
+        "dupProcessed": 0,
+        "dupOutbox": 0
+      },
+      "rounds": [
+        {
+          "round": 1,
+          "requests": 2,
+          "results": [
+            {
+              "kind": "summary",
+              "status": 200,
+              "code": "CRM_RECEIVABLE_AGING_SUMMARY_SUCCESS",
+              "success": true,
+              "ms": 222
+            },
+            {
+              "kind": "customers",
+              "status": 200,
+              "code": "CRM_RECEIVABLE_AGING_CUSTOMERS_SUCCESS",
+              "success": true,
+              "ms": 122
+            }
+          ]
+        },
+        {
+          "round": 2,
+          "requests": 2,
+          "results": [
+            {
+              "kind": "summary",
+              "status": 200,
+              "code": "CRM_RECEIVABLE_AGING_SUMMARY_SUCCESS",
+              "success": true,
+              "ms": 97
+            },
+            {
+              "kind": "customers",
+              "status": 200,
+              "code": "CRM_RECEIVABLE_AGING_CUSTOMERS_SUCCESS",
+              "success": true,
+              "ms": 192
+            }
+          ]
+        },
+        {
+          "round": 3,
+          "requests": 2,
+          "results": [
+            {
+              "kind": "summary",
+              "status": 200,
+              "code": "CRM_RECEIVABLE_AGING_SUMMARY_SUCCESS",
+              "success": true,
+              "ms": 344
+            },
+            {
+              "kind": "customers",
+              "status": 200,
+              "code": "CRM_RECEIVABLE_AGING_CUSTOMERS_SUCCESS",
+              "success": true,
+              "ms": 141
+            }
+          ]
+        },
+        {
+          "round": 4,
+          "requests": 2,
+          "results": [
+            {
+              "kind": "summary",
+              "status": 200,
+              "code": "CRM_RECEIVABLE_AGING_SUMMARY_SUCCESS",
+              "success": true,
+              "ms": 459
+            },
+            {
+              "kind": "customers",
+              "status": 200,
+              "code": "CRM_RECEIVABLE_AGING_CUSTOMERS_SUCCESS",
+              "success": true,
+              "ms": 283
+            }
+          ]
+        },
+        {
+          "round": 5,
+          "requests": 4,
+          "results": [
+            {
+              "kind": "summary",
+              "status": 200,
+              "code": "CRM_RECEIVABLE_AGING_SUMMARY_SUCCESS",
+              "success": true,
+              "ms": 160
+            },
+            {
+              "kind": "customers",
+              "status": 200,
+              "code": "CRM_RECEIVABLE_AGING_CUSTOMERS_SUCCESS",
+              "success": true,
+              "ms": 270
+            },
+            {
+              "kind": "summary",
+              "status": 200,
+              "code": "CRM_RECEIVABLE_AGING_SUMMARY_SUCCESS",
+              "success": true,
+              "ms": 823
+            },
+            {
+              "kind": "customers",
+              "status": 200,
+              "code": "CRM_RECEIVABLE_AGING_CUSTOMERS_SUCCESS",
+              "success": true,
+              "ms": 549
+            }
+          ]
+        }
+      ],
+      "logs": {
+        "lineCount": 57,
+        "duplicateLines": [],
+        "duplicateCount": 0,
+        "errorCount": 0,
+        "errorSamples": []
+      },
+      "summaryData": {
+        "as_of": "2026-12-28",
+        "currency_code": "VND",
+        "total_outstanding": 22399401,
+        "total_overdue": 16000000,
+        "total_customers": 45,
+        "buckets": [
+          {
+            "bucket": "CURRENT",
+            "amount": 6399401,
+            "count": 16
+          },
+          {
+            "bucket": "DAYS_1_30",
+            "amount": 16000000,
+            "count": 32
+          },
+          {
+            "bucket": "DAYS_31_60",
+            "amount": 0,
+            "count": 0
+          },
+          {
+            "bucket": "DAYS_61_90",
+            "amount": 0,
+            "count": 0
+          },
+          {
+            "bucket": "OVER_90",
+            "amount": 0,
+            "count": 0
+          }
+        ]
+      },
+      "summaryDataKeys": [
+        "as_of",
+        "currency_code",
+        "total_outstanding",
+        "total_overdue",
+        "total_customers",
+        "buckets"
+      ],
+      "requestsTotal": 12,
+      "avgLatencyMs": 305,
+      "browserFixtures": {
+        "accounts": [
+          {
+            "accId": "5bf68887-a3ba-49b4-8952-5ddab65951a4",
+            "accountCode": "ACC-QA11-OD-C-r11my7e357u",
+            "orderId": "a45193d1-3b27-492b-b5d0-641df20b3945",
+            "orderNo": "SO-00105",
+            "accStatus": 200,
+            "orderStatus": 200,
+            "confirmStatus": 200,
+            "confirmCode": "CRM_SALES_ORDER_CONFIRMED",
+            "confirmDataStatus": "CONFIRMED",
+            "delivered": true,
+            "ledgerRows": 1
+          },
+          {
+            "accId": "f2ceedb5-ecbd-4818-b7df-4ffd7a270258",
+            "accountCode": "ACC-QA11-OD-D-r11my7e357u",
+            "orderId": "18c06a51-7b21-4d1c-97e8-67748e6484d8",
+            "orderNo": "SO-00106",
+            "accStatus": 200,
+            "orderStatus": 200,
+            "confirmStatus": 200,
+            "confirmCode": "CRM_SALES_ORDER_CONFIRMED",
+            "confirmDataStatus": "CONFIRMED",
+            "delivered": true,
+            "ledgerRows": 1
+          }
+        ],
+        "processedBefore": 0,
+        "outboxBefore": 0,
+        "backendSince": "2026-12-28T14:45:59.198Z"
+      }
+    }
+  },
+  "fixtures": {
+    "bug815_SIMPLE": {
+      "warehouseId": "fd4c59cc-e637-4b8e-a7a4-c5ad69e4a0ab",
+      "skuId": "253fa62d-b868-4ec5-b2bc-44a738a2219f",
+      "accountId": "5b33201a-5017-4756-8164-d60ad596ad63",
+      "orderId": "10ab7648-3158-474a-990b-004197c7f308",
+      "orderNo": "SO-00097",
+      "reservationId": "246a297e-6b2c-4822-a49f-e3d669e420db",
+      "binA": "0e2d11dc-cab1-4f1b-8b76-41613e89dfe6",
+      "binB": "8842eca2-bca5-49a2-9182-6d97c360790a"
+    },
+    "bug815_FULL_TREE": {
+      "warehouseId": "148f014f-9b85-40eb-8da3-e51581c6e6cd",
+      "skuId": "1c76edc9-40e5-4cc5-a3b7-961d5ae04b71",
+      "accountId": "d4eade89-550b-4ae0-89ce-1d00b3bdaa48",
+      "orderId": "114b2108-0acd-426a-8938-569bf22265d9",
+      "orderNo": "SO-00099",
+      "reservationId": "d1381257-ac3d-429a-bf25-617e3db3ced3",
+      "binA": "2b0c5e72-715d-47b9-8a11-228262e1cfd5",
+      "binB": "6df4c0e0-0306-4c04-bbb1-1ff00386707c"
+    },
+    "bug815_NONE": {
+      "warehouseId": "81ee5e9e-2ce3-4d33-bdbc-e6a9aa030fb4",
+      "skuId": "ce7e73ed-9d4a-46ce-97e5-fe1af6b9054b",
+      "accountId": "c1d26519-ca42-46d0-be09-beaefdf13972",
+      "orderId": "ffc85a91-87d2-4a24-ac32-496677d9663c",
+      "orderNo": "SO-00101",
+      "reservationId": "e51ffaa7-fe5f-4b5e-bfab-fc26414f995e",
+      "binA": null,
+      "binB": null
+    },
+    "bug832": {
+      "accounts": [
+        {
+          "accId": "07cbd979-738b-4008-b710-f77d16b4f087",
+          "accountCode": "ACC-QA11-OD-A-r11my7e357u",
+          "orderId": "4ea145f8-6e42-4ba0-92b4-85e05bbebc42",
+          "orderNo": "SO-00103",
+          "accStatus": 200,
+          "orderStatus": 200,
+          "confirmStatus": 200,
+          "confirmCode": "CRM_SALES_ORDER_CONFIRMED",
+          "confirmDataStatus": "CONFIRMED",
+          "delivered": true,
+          "ledgerRows": 1
+        },
+        {
+          "accId": "2bbdf9ad-7580-4507-879c-f82163863141",
+          "accountCode": "ACC-QA11-OD-B-r11my7e357u",
+          "orderId": "07c94bc5-57ef-42a4-acc7-e582c14c2cef",
+          "orderNo": "SO-00104",
+          "accStatus": 200,
+          "orderStatus": 200,
+          "confirmStatus": 200,
+          "confirmCode": "CRM_SALES_ORDER_CONFIRMED",
+          "confirmDataStatus": "CONFIRMED",
+          "delivered": true,
+          "ledgerRows": 1
+        }
+      ]
+    },
+    "bug832Browser": {
+      "accounts": [
+        {
+          "accId": "5bf68887-a3ba-49b4-8952-5ddab65951a4",
+          "accountCode": "ACC-QA11-OD-C-r11my7e357u",
+          "orderId": "a45193d1-3b27-492b-b5d0-641df20b3945",
+          "orderNo": "SO-00105",
+          "accStatus": 200,
+          "orderStatus": 200,
+          "confirmStatus": 200,
+          "confirmCode": "CRM_SALES_ORDER_CONFIRMED",
+          "confirmDataStatus": "CONFIRMED",
+          "delivered": true,
+          "ledgerRows": 1
+        },
+        {
+          "accId": "f2ceedb5-ecbd-4818-b7df-4ffd7a270258",
+          "accountCode": "ACC-QA11-OD-D-r11my7e357u",
+          "orderId": "18c06a51-7b21-4d1c-97e8-67748e6484d8",
+          "orderNo": "SO-00106",
+          "accStatus": 200,
+          "orderStatus": 200,
+          "confirmStatus": 200,
+          "confirmCode": "CRM_SALES_ORDER_CONFIRMED",
+          "confirmDataStatus": "CONFIRMED",
+          "delivered": true,
+          "ledgerRows": 1
+        }
+      ],
+      "backendSince": "2026-12-28T14:45:59.198Z"
+    }
+  },
+  "summary": {
+    "total": 47,
+    "pass": 47,
+    "fail": 0
+  }
+}
