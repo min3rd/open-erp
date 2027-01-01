@@ -1,0 +1,404 @@
+{
+  "timestamp": "2027-01-01T13:10:45.126Z",
+  "viewports": [
+    {
+      "vp": "1440x1000",
+      "lang": "vi",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "results": [
+        {
+          "screen": "home",
+          "vp": "1440x1000",
+          "lang": "vi",
+          "ok": true,
+          "overflow": 0,
+          "h1s": 1,
+          "textLen": 1028,
+          "rawKeys": [],
+          "hasRoot": true,
+          "url": "/settings/apps/purchasing/home"
+        },
+        {
+          "screen": "suppliers",
+          "vp": "1440x1000",
+          "lang": "vi",
+          "ok": true,
+          "overflow": 0,
+          "h1s": 1,
+          "textLen": 1394,
+          "rawKeys": [],
+          "hasRoot": true,
+          "url": "/settings/apps/purchasing/suppliers"
+        },
+        {
+          "screen": "budgets",
+          "vp": "1440x1000",
+          "lang": "vi",
+          "ok": true,
+          "overflow": 0,
+          "h1s": 1,
+          "textLen": 1085,
+          "rawKeys": [],
+          "hasRoot": true,
+          "url": "/settings/apps/purchasing/budgets"
+        },
+        {
+          "screen": "requisitions",
+          "vp": "1440x1000",
+          "lang": "vi",
+          "ok": true,
+          "overflow": 0,
+          "h1s": 1,
+          "textLen": 949,
+          "rawKeys": [],
+          "hasRoot": true,
+          "url": "/settings/apps/purchasing/requisitions"
+        },
+        {
+          "screen": "orders",
+          "vp": "1440x1000",
+          "lang": "vi",
+          "ok": true,
+          "overflow": 0,
+          "h1s": 1,
+          "textLen": 1001,
+          "rawKeys": [],
+          "hasRoot": true,
+          "url": "/settings/apps/purchasing/orders"
+        },
+        {
+          "screen": "bills",
+          "vp": "1440x1000",
+          "lang": "vi",
+          "ok": true,
+          "overflow": 0,
+          "h1s": 1,
+          "textLen": 1086,
+          "rawKeys": [],
+          "hasRoot": true,
+          "url": "/settings/apps/purchasing/bills"
+        },
+        {
+          "screen": "settings",
+          "vp": "1440x1000",
+          "lang": "vi",
+          "ok": true,
+          "overflow": 0,
+          "h1s": 1,
+          "textLen": 1033,
+          "rawKeys": [],
+          "hasRoot": true,
+          "url": "/settings/apps/purchasing/settings"
+        },
+        {
+          "screen": "avl",
+          "vp": "1440x1000",
+          "lang": "vi",
+          "ok": true,
+          "overflow": 0,
+          "h1s": 1,
+          "textLen": 973,
+          "rawKeys": [],
+          "hasRoot": true,
+          "url": "/settings/apps/purchasing/avl"
+        },
+        {
+          "screen": "rfqs",
+          "vp": "1440x1000",
+          "lang": "vi",
+          "ok": true,
+          "overflow": 0,
+          "h1s": 1,
+          "textLen": 960,
+          "rawKeys": [],
+          "hasRoot": true,
+          "url": "/settings/apps/purchasing/rfqs"
+        },
+        {
+          "screen": "blanket-orders",
+          "vp": "1440x1000",
+          "lang": "vi",
+          "ok": true,
+          "overflow": 0,
+          "h1s": 1,
+          "textLen": 980,
+          "rawKeys": [],
+          "hasRoot": true,
+          "url": "/settings/apps/purchasing/blanket-orders"
+        },
+        {
+          "screen": "ses",
+          "vp": "1440x1000",
+          "lang": "vi",
+          "ok": true,
+          "overflow": 0,
+          "h1s": 1,
+          "textLen": 900,
+          "rawKeys": [],
+          "hasRoot": true,
+          "url": "/settings/apps/purchasing/ses"
+        },
+        {
+          "screen": "landed-costs",
+          "vp": "1440x1000",
+          "lang": "vi",
+          "ok": true,
+          "overflow": 0,
+          "h1s": 1,
+          "textLen": 900,
+          "rawKeys": [],
+          "hasRoot": true,
+          "url": "/settings/apps/purchasing/landed-costs"
+        },
+        {
+          "screen": "ap",
+          "vp": "1440x1000",
+          "lang": "vi",
+          "ok": true,
+          "overflow": 0,
+          "h1s": 1,
+          "textLen": 919,
+          "rawKeys": [],
+          "hasRoot": true,
+          "url": "/settings/apps/purchasing/ap"
+        },
+        {
+          "screen": "returns",
+          "vp": "1440x1000",
+          "lang": "vi",
+          "ok": true,
+          "overflow": 0,
+          "h1s": 1,
+          "textLen": 913,
+          "rawKeys": [],
+          "hasRoot": true,
+          "url": "/settings/apps/purchasing/returns"
+        },
+        {
+          "screen": "reports",
+          "vp": "1440x1000",
+          "lang": "vi",
+          "ok": true,
+          "overflow": 0,
+          "h1s": 1,
+          "textLen": 806,
+          "rawKeys": [],
+          "hasRoot": true,
+          "url": "/settings/apps/purchasing/reports"
+        }
+      ],
+      "extras": [
+        {
+          "name": "context_menu_suppliers",
+          "ok": true
+        },
+        {
+          "name": "drawer_supplier_360",
+          "ok": true
+        },
+        {
+          "name": "drawer_three_way_match",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "vp": "1440x1000",
+      "lang": "en",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "results": [
+        {
+          "screen": "home",
+          "vp": "1440x1000",
+          "lang": "en",
+          "ok": true,
+          "overflow": 0,
+          "h1s": 1,
+          "textLen": 953,
+          "rawKeys": [],
+          "hasRoot": true,
+          "url": "/settings/apps/purchasing/home"
+        },
+        {
+          "screen": "suppliers",
+          "vp": "1440x1000",
+          "lang": "en",
+          "ok": true,
+          "overflow": 0,
+          "h1s": 1,
+          "textLen": 1304,
+          "rawKeys": [],
+          "hasRoot": true,
+          "url": "/settings/apps/purchasing/suppliers"
+        },
+        {
+          "screen": "bills",
+          "vp": "1440x1000",
+          "lang": "en",
+          "ok": true,
+          "overflow": 0,
+          "h1s": 1,
+          "textLen": 1022,
+          "rawKeys": [],
+          "hasRoot": true,
+          "url": "/settings/apps/purchasing/bills"
+        },
+        {
+          "screen": "settings",
+          "vp": "1440x1000",
+          "lang": "en",
+          "ok": true,
+          "overflow": 0,
+          "h1s": 1,
+          "textLen": 977,
+          "rawKeys": [],
+          "hasRoot": true,
+          "url": "/settings/apps/purchasing/settings"
+        }
+      ],
+      "extras": []
+    },
+    {
+      "vp": "390x844",
+      "lang": "vi",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "results": [
+        {
+          "screen": "home",
+          "vp": "390x844",
+          "lang": "vi",
+          "ok": true,
+          "overflow": 0,
+          "h1s": 1,
+          "textLen": 519,
+          "rawKeys": [],
+          "hasRoot": true,
+          "url": "/settings/apps/purchasing/home"
+        },
+        {
+          "screen": "suppliers",
+          "vp": "390x844",
+          "lang": "vi",
+          "ok": true,
+          "overflow": 0,
+          "h1s": 1,
+          "textLen": 681,
+          "rawKeys": [],
+          "hasRoot": true,
+          "url": "/settings/apps/purchasing/suppliers"
+        },
+        {
+          "screen": "orders",
+          "vp": "390x844",
+          "lang": "vi",
+          "ok": true,
+          "overflow": 0,
+          "h1s": 1,
+          "textLen": 278,
+          "rawKeys": [],
+          "hasRoot": true,
+          "url": "/settings/apps/purchasing/orders"
+        },
+        {
+          "screen": "settings",
+          "vp": "390x844",
+          "lang": "vi",
+          "ok": true,
+          "overflow": 0,
+          "h1s": 1,
+          "textLen": 447,
+          "rawKeys": [],
+          "hasRoot": true,
+          "url": "/settings/apps/purchasing/settings"
+        }
+      ],
+      "extras": [
+        {
+          "name": "mobile_nav_drawer",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "vp": "1366x768",
+      "lang": "vi",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "results": [
+        {
+          "screen": "home",
+          "vp": "1366x768",
+          "lang": "vi",
+          "ok": true,
+          "overflow": 0,
+          "h1s": 1,
+          "textLen": 1028,
+          "rawKeys": [],
+          "hasRoot": true,
+          "url": "/settings/apps/purchasing/home"
+        },
+        {
+          "screen": "suppliers",
+          "vp": "1366x768",
+          "lang": "vi",
+          "ok": true,
+          "overflow": 0,
+          "h1s": 1,
+          "textLen": 1394,
+          "rawKeys": [],
+          "hasRoot": true,
+          "url": "/settings/apps/purchasing/suppliers"
+        },
+        {
+          "screen": "orders",
+          "vp": "1366x768",
+          "lang": "vi",
+          "ok": true,
+          "overflow": 0,
+          "h1s": 1,
+          "textLen": 1001,
+          "rawKeys": [],
+          "hasRoot": true,
+          "url": "/settings/apps/purchasing/orders"
+        }
+      ],
+      "extras": []
+    },
+    {
+      "vp": "840x700",
+      "lang": "vi",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "results": [
+        {
+          "screen": "home",
+          "vp": "840x700",
+          "lang": "vi",
+          "ok": true,
+          "overflow": 0,
+          "h1s": 1,
+          "textLen": 978,
+          "rawKeys": [],
+          "hasRoot": true,
+          "url": "/settings/apps/purchasing/home"
+        },
+        {
+          "screen": "suppliers",
+          "vp": "840x700",
+          "lang": "vi",
+          "ok": true,
+          "overflow": 0,
+          "h1s": 1,
+          "textLen": 1249,
+          "rawKeys": [],
+          "hasRoot": true,
+          "url": "/settings/apps/purchasing/suppliers"
+        }
+      ],
+      "extras": []
+    }
+  ]
+}

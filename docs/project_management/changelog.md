@@ -6,6 +6,12 @@ Tất cả các thay đổi quan trọng trong dự án sẽ được ghi nhận
 
 ## [Unreleased]
 
+### Sprint 15 — Module Mua Hàng & Cung Ứng (`purchasing`, Module #12 in-process) — `FEAT-89` / `TASK-830..836` — 2027-01-01 (`Ready for Closure`)
+
+- **Added:** Module `purchasing` (#12 in-process, `ADR-S22-001` 1.0): 41 bảng `pur_*` (RLS `ENABLE/FORCE`, 6 bảng append-only, Flyway `V12.16.0` & `V12.17.0`), `ModuleKey.PURCHASING` + 36 permissions + `pu-purchasing` + icon sidebar chuẩn `ICON_DATA`, hợp đồng CDI in-process (`inventory`, `crm`, `form`, `workflow`), Backend services/APIs đầy đủ cho chu trình P2P, Frontend `plugins/purchasing/web` đồng bộ `@shared/*` & `plugins/crm/web` (nav 2 tầng, `app-purchasing-data-view`, `app-context-menu`, `app-drawer`, 100% i18n VI+EN, khớp 100% DTO), `purchasing.enum.ts`, `TR-S15-001` v1.0, `REV-S15-001` v1.0, 3 bộ guides (`UG` kèm ảnh, `DEP`, `DEV`).
+- **Tests & QA:** `PurchasingIntegrationTest` 3/3 PASS (PG16 + Redis 7 thật), `ModuleBoundaryArchitectureTest` 6/6 PASS, `ModuleRegistryTest` 6/6 PASS, Live API QA **31/31 PASS**, Dual-Mode Browser QA R2 **32/32 PASS, 0 console/page errors, 0 overflow, 0 raw i18n keys (VI+EN)**.
+- **Tracking:** GitHub Issues `#222` (`FEAT-89`), `#223..#229` (`TASK-830..836`); PR về `develop` mở từ `feat/sprint-15-purchasing`.
+
 ### Sprint 14 — CLOSED: `REV-S14-007` PASS + PR #194 merged `57e8a46a` + QA TR 1.10 (`FEAT-88` Done) — 2026-12-28
 
 - **Closure:** Sprint 14 (Module CRM #11 in-process) **CLOSED ngày 2026-12-28** — `REV-S14-003` 3.0 **Closed**; `FEAT-88` **Done**.

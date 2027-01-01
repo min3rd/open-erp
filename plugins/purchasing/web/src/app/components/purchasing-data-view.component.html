@@ -1,0 +1,299 @@
+<div [id]="'purchasing-' + screen().key + '-root'" class="pur-embed flex min-h-0 min-w-0 flex-1 flex-col bg-surface text-ink">
+  <ng-template #filtersToggleButton>
+    <app-sharp-button
+      [buttonId]="screen().entityPrefix + '-btn-filters-toggle'"
+      size="sm"
+      shape="sharp"
+      variant="outline"
+      [ariaExpanded]="filtersOpen()"
+      [ariaControls]="screen().entityPrefix + '-filters'"
+      (clicked)="filtersOpen.set(!filtersOpen())"
+    >
+      <app-icon name="filter" size="xs" [decorative]="true" class="me-1" />
+      {{ 'PUR_COMMON_FILTERS' | translate }}
+      @if (activeFilterCount() > 0) {
+        <span class="ms-1 font-mono text-[10px]">({{ activeFilterCount() }})</span>
+      }
+    </app-sharp-button>
+  </ng-template>
+
+  <app-page-header
+    [hostId]="'purchasing-' + screen().key + '-header'"
+    [titleId]="'purchasing-' + screen().key + '-title'"
+    [titleKey]="screen().titleKey"
+    [infoTooltipKey]="screen().infoKey"
+    [infoTooltipId]="'purchasing-' + screen().key + '-info'"
+  >
+    <div page-header-actions class="flex shrink-0 flex-wrap items-center gap-1">
+      @if (hasFilters()) {
+        <span class="sm:hidden">
+          <ng-container [ngTemplateOutlet]="filtersToggleButton"></ng-container>
+        </span>
+      }
+      @if (screen().createLabelKey) {
+        <app-sharp-button
+          [buttonId]="screen().entityPrefix + '-btn-create'"
+          size="sm"
+          shape="sharp"
+          variant="primary"
+          [title]="screen().createLabelKey! | translate"
+          (clicked)="createClick.emit()"
+        >
+          <app-icon name="plus" size="xs" [decorative]="true" class="me-1" />
+          {{ screen().createLabelKey! | translate }}
+        </app-sharp-button>
+      }
+      <app-table-columns
+        [columns]="columnOptions()"
+        [order]="columnOrder()"
+        [hidden]="hiddenColumns()"
+        [buttonId]="screen().entityPrefix + '-btn-columns'"
+        [panelId]="screen().entityPrefix + '-columns-panel'"
+        [itemIdPrefix]="screen().entityPrefix + '-col-opt'"
+        buttonLabelKey="COMMON_COLUMNS"
+        panelTitleKey="COMMON_COLUMNS"
+        orderLabelKey="PUR_COMMON_COLUMN_ORDER"
+        (orderChange)="columnOrder.set($event)"
+        (hiddenChange)="hiddenColumns.set($event)"
+      />
+      <app-sharp-button
+        [buttonId]="screen().entityPrefix + '-btn-reset-columns'"
+        size="sm"
+        shape="sharp"
+        variant="ghost"
+        [title]="'PUR_COMMON_RESET_COLUMNS' | translate"
+        [ariaLabel]="'PUR_COMMON_RESET_COLUMNS' | translate"
+        (clicked)="resetColumns()"
+      >
+        <app-icon name="rotate-ccw" size="xs" [decorative]="true" />
+        <span class="sr-only">{{ 'PUR_COMMON_RESET_COLUMNS' | translate }}</span>
+      </app-sharp-button>
+      <app-sharp-button
+        [buttonId]="screen().entityPrefix + '-btn-refresh'"
+        size="sm"
+        shape="sharp"
+        variant="ghost"
+        [title]="'COMMON_REFRESH' | translate"
+        [ariaLabel]="'COMMON_REFRESH' | translate"
+        (clicked)="refreshClick.emit()"
+      >
+        <app-icon name="refresh-cw" size="xs" [decorative]="true" />
+        <span class="sr-only">{{ 'COMMON_REFRESH' | translate }}</span>
+      </app-sharp-button>
+    </div>
+  </app-page-header>
+
+  @if (toastText()) {
+    <div
+      id="purchasing-toast"
+      role="status"
+      class="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-success/40 bg-success/10 px-2 py-1 text-[11px] text-success"
+    >
+      <span class="min-w-0 flex-1">{{ toastText() }}</span>
+      <app-sharp-button
+        buttonId="purchasing-toast-close"
+        size="sm"
+        shape="sharp"
+        variant="ghost"
+        [ariaLabel]="'PUR_COMMON_CLOSE' | translate"
+        [title]="'PUR_COMMON_CLOSE' | translate"
+        (clicked)="toastClose.emit()"
+      >
+        <app-icon name="x" size="xs" [decorative]="true" />
+      </app-sharp-button>
+    </div>
+  }
+
+  @if (errorText()) {
+    <div
+      id="purchasing-error-banner"
+      role="alert"
+      class="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-danger/40 bg-danger/10 px-2 py-1 text-[11px] text-danger"
+    >
+      <span class="min-w-0 flex-1">{{ errorText() }}</span>
+      <span class="flex shrink-0 items-center gap-1">
+        <app-sharp-button
+          buttonId="purchasing-error-retry"
+          size="sm"
+          shape="sharp"
+          variant="outline"
+          (clicked)="refreshClick.emit()"
+        >{{ 'COMMON_RETRY' | translate }}</app-sharp-button>
+        <app-sharp-button
+          buttonId="purchasing-error-reset"
+          size="sm"
+          shape="sharp"
+          variant="ghost"
+          (clicked)="clearFilters.emit()"
+        >{{ 'PUR_COMMON_RESET_FILTERS' | translate }}</app-sharp-button>
+      </span>
+    </div>
+  }
+
+  @if (tabItems().length) {
+    <div class="shrink-0 overflow-x-auto border-b border-default bg-surface">
+      <app-tab-strip
+        class="pur-tab-strip"
+        [hostId]="screen().entityPrefix + '-tabs'"
+        [tabIdPrefix]="screen().entityPrefix"
+        [tabs]="tabItems()"
+        [activeId]="activeTab()"
+        (activeChange)="tabChange.emit($event)"
+      />
+    </div>
+  }
+
+  @if (hasFilters()) {
+    <div [id]="screen().entityPrefix + '-toolbar'" class="pur-dv-toolbar block shrink-0">
+      <app-filter-toolbar
+        [hostId]="screen().entityPrefix + '-filters'"
+        [class.pur-filters-collapsed]="!filtersOpen()"
+      >
+        @if (screen().showSearch) {
+          <app-filter-field
+            [fieldId]="screen().entityPrefix + '-filter-q-field'"
+            labelKey="PUR_COMMON_SEARCH"
+            [forId]="screen().entityPrefix + '-filter-q'"
+          >
+            <app-sharp-input
+              [inputId]="screen().entityPrefix + '-filter-q'"
+              type="text"
+              [placeholder]="'PUR_COMMON_SEARCH_PH' | translate"
+              [value]="searchValue()"
+              [reserveErrorSpace]="false"
+              (valueChange)="searchChange.emit($event)"
+            />
+          </app-filter-field>
+        }
+        @if (statusSelectOptions().length) {
+          <app-filter-field
+            [fieldId]="screen().entityPrefix + '-filter-status-field'"
+            labelKey="PUR_COMMON_STATUS"
+            [forId]="screen().entityPrefix + '-filter-status'"
+          >
+            <app-sharp-select
+              [inputId]="screen().entityPrefix + '-filter-status'"
+              [options]="statusSelectOptions()"
+              [value]="statusValue()"
+              [ariaLabel]="'PUR_COMMON_STATUS' | translate"
+              [reserveErrorSpace]="false"
+              (valueChange)="statusChange.emit($event)"
+            />
+          </app-filter-field>
+        }
+        <app-sharp-button
+          filter-actions
+          [buttonId]="screen().entityPrefix + '-btn-clear-filters'"
+          size="sm"
+          shape="sharp"
+          variant="ghost"
+          [disabled]="activeFilterCount() === 0"
+          [title]="'PUR_COMMON_CLEAR_FILTERS' | translate"
+          (clicked)="clearFilters.emit()"
+        >
+          <app-icon name="x" size="xs" [decorative]="true" class="me-1" />
+          {{ 'PUR_COMMON_CLEAR_FILTERS' | translate }}
+        </app-sharp-button>
+      </app-filter-toolbar>
+    </div>
+  }
+
+  <app-table
+    [tableId]="screen().entityPrefix + '-table'"
+    [columnIdPrefix]="screen().entityPrefix + '-table'"
+    [scrollId]="screen().entityPrefix + '-scroll'"
+    [footerId]="screen().entityPrefix + '-footer'"
+    [loadingId]="screen().entityPrefix + '-loading'"
+    [emptyId]="screen().entityPrefix + '-empty'"
+    scrollClass="pur-table-scroll"
+    [columns]="tableColumns()"
+    [rows]="rows()"
+    [loading]="loading()"
+    emptyKey="PUR_COMMON_EMPTY"
+    [contextMenuItems]="contextMenuResolver()"
+    [contextMenuPanelId]="screen().entityPrefix + '-context-menu'"
+    [sortField]="sortField()"
+    [sortDirection]="sortDirection()"
+    (sortChange)="sortChange.emit($event)"
+  >
+    <ng-template let-row let-index="index">
+      <tr
+        [id]="screen().entityPrefix + '-row-' + rowKey(row, index)"
+        tabindex="0"
+        class="h-8 cursor-pointer hover:bg-surface-muted"
+        (click)="rowClick.emit(row)"
+        (keydown.enter)="rowClick.emit(row)"
+      >
+        @for (col of visibleColumns(); track col.key) {
+          <td
+            class="px-2 py-1 text-xs text-ink whitespace-nowrap overflow-hidden text-ellipsis"
+            [attr.title]="cellText(row, col)"
+            [class.font-mono]="col.type === 'code'"
+            [class.text-end]="col.align === 'right'"
+            [class.text-center]="col.align === 'center'"
+            [class.tabular-nums]="col.type === 'money' || col.type === 'number' || col.type === 'pct'"
+          >
+            @if (col.type === 'badge') {
+              <app-badge
+                class="inline-flex whitespace-nowrap"
+                shape="sharp"
+                [variant]="badgeVariantFor(row, col)"
+              >{{ cellText(row, col) }}</app-badge>
+            } @else if (col.type === 'bool-hold') {
+              @if (row[col.key]) {
+                <app-badge class="inline-flex whitespace-nowrap" shape="sharp" variant="warning">
+                  {{ 'PUR_SUP_HOLD_BADGE' | translate }}
+                </app-badge>
+              } @else {
+                <span class="text-muted">—</span>
+              }
+            } @else {
+              {{ cellText(row, col) }}
+            }
+          </td>
+        }
+        <td class="px-1 py-0.5 text-end whitespace-nowrap">
+          <span class="inline-flex items-center justify-end gap-0.5">
+            @if (primaryActionLabelKey()) {
+              <app-sharp-button
+                [buttonId]="screen().entityPrefix + '-row-open-' + rowKey(row, index)"
+                size="sm"
+                shape="sharp"
+                variant="outline"
+                [title]="primaryActionLabelKey() | translate"
+                (clicked)="onRowPrimaryClick($event, row)"
+              >{{ primaryActionLabelKey() | translate }}</app-sharp-button>
+            }
+            @if (contextMenuBuilder()) {
+              <app-sharp-button
+                [buttonId]="screen().entityPrefix + '-row-menu-' + rowKey(row, index)"
+                size="sm"
+                shape="sharp"
+                variant="ghost"
+                [title]="'COMMON_CONTEXT_MENU' | translate"
+                [ariaLabel]="'COMMON_CONTEXT_MENU' | translate"
+                (clicked)="openRowMenu($event, row)"
+              >
+                <app-icon name="more-vertical" size="xs" [decorative]="true" />
+              </app-sharp-button>
+            }
+          </span>
+        </td>
+      </tr>
+    </ng-template>
+    <div table-footer class="pur-dv-footer w-full min-w-0">
+      <app-pagination
+        [paginationId]="screen().entityPrefix + '-pagination'"
+        [totalId]="screen().entityPrefix + '-total'"
+        [page]="page()"
+        [size]="size()"
+        [totalItems]="totalItems()"
+        [totalPages]="totalPages()"
+        [pageSizeOptions]="[20, 50, 100, 200]"
+        [showTotal]="true"
+        (pageChange)="pageChange.emit($event)"
+        (pageSizeChange)="sizeChange.emit($event)"
+      />
+    </div>
+  </app-table>
+</div>

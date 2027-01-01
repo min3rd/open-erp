@@ -4,9 +4,9 @@
 | :--- | :--- |
 | ID | `READ-S15-001` |
 | Sprint | Sprint 15 — `sprint_15_plugin_purchasing` |
-| Trạng thái | **CONF 1.0 APPROVED (2026-11-15) + Delta 1.1 PENDING (2026-12-28)** · **Đã hoàn thiện Điểm Review 1 (`ANL-S15-001` 1.1 — 71 bước + 4 Phụ lục SME) & Điểm Review 2 (`DES-UI-S15-001` 0.2 — ánh xạ 1-1 đủ 71/71) + trọn bộ `SOL/DES` 0.2 — Chờ Chủ dự án review (Self-reviewed)** · **Carry-over fix Sprint 14: `TASK-824..829` Done/QA verified — `TR-S14-001` 1.12 PASS (2026-12-28; không phải scope/AC Sprint 15)** |
-| Phiên bản | `1.5` |
-| Ngày cập nhật | `2026-12-28` |
+| Trạng thái | **`Ready for Closure` (2027-01-01 — Self-reviewed, PR Open Pending Merge / Customer Acceptance & Independent Reviewer Pending)** · **CONF 1.0 APPROVED (2026-11-15) + Delta 1.1 Implemented** · **Carry-over fix Sprint 14: `TASK-824..829` Done/QA verified — PR #221 merged (`bc70675a`)** |
+| Phiên bản | `1.6` |
+| Ngày cập nhật | `2027-01-01` |
 | Điều phối / Cập nhật | `sdlc-pm` (thực hiện tuần tự BA/SA theo chỉ thị người dùng; Self-reviewed) |
 | Tài liệu nền tảng | [AGENTS.md](../../../AGENTS.md) · [core_sdlc.md](../../../.agents/rules/core_sdlc.md) · [ui_ux_standards.md](../../../.agents/rules/ui_ux_standards.md) · [api_standards.md](../../../.agents/rules/api_standards.md) · [ADR-S22-001](../sprint_22_modular_monolith/05_solutions/02_ADR-S22-001_supersede_plugin_microservice_to_modular_monolith.md) |
 
@@ -49,9 +49,9 @@ Xây dựng **Module Quản Lý Mua Hàng & Cung Ứng (`purchasing`, module th�
 | `06.03` | `06` | `DES-API-S15-001` | [01_DES-API-S15-001_purchasing_api_design.md](./06_designs/api/01_DES-API-S15-001_purchasing_api_design.md) | Contract `/api/v1/purchasing/**` (gồm `kyc-documents`, `requote`, `delivery-schedules`, `rerun-match`, `reverse`, `refund-receipt`, `readiness`, `bootstrap-defaults`, `demo-data`) | `0.2` | Draft (Self-reviewed) |
 | `06.04` | `06` | `DES-UI-S15-001` | [01_DES-UI-S15-001_purchasing_ui_ux.md](./06_designs/ui/01_DES-UI-S15-001_purchasing_ui_ux.md) | **Điểm Review 2 (SA):** 17 màn hình `SCR-S15-00..16`, ánh xạ 1-1 đủ **71/71 `FLxx-Syy`** sang nút bấm `ACT-S15-*` & `#purchasing-*` | `0.2` | Draft — Pending Owner Review |
 | `06.05` | `06` | `TRACE-S15-001` | [01_TRACE-S15-001_requirements_traceability.md](./06_designs/01_TRACE-S15-001_requirements_traceability.md) | Ma trận truy vết `US/BR -> FLxx-Syy -> AC-01..27 -> SOL/DES -> SCR/ACT/#id` | `0.2` | Draft (Self-reviewed) |
-| `07` | `07` | `FEAT/TASK-*` | Chỉ có `TASK-824..828` (carry-over fix Sprint 14, theo dõi hiện hành; **không phải scope/AC Sprint 15**) | Sprint 15 purchasing items vẫn chỉ tách sau khi Chủ dự án duyệt Điểm 1 & Điểm 2 | — | Locked (Purchasing) / **Carry-over In Progress** |
-| `08` | `08` | `TP/TR-S15-001` | Chưa tạo (`08_testing/`) | Một TR canonical duy nhất `TR-S15-001` + Dual-Mode QA | — | Locked |
-| `09` | `09` | `REV-S15-*` | Chưa tạo (`09_review/`) | Nghiệm thu Sprint DoD Gate | — | Locked |
+| `07` | `07` | `FEAT/TASK-*` | [`FEAT-89`](./07_items/FEAT-89_purchasing_module_12_inprocess.md) + [`TASK-830..836`](./07_items/) (GitHub `#222..#229`) + carry-over Sprint 14 `TASK-824..829` (PR #221 merged) | Core, schema 41 bảng, CDI contracts, backend P2P, shared UI VI+EN, PG/Redis tests & Docker SME | `1.0` | **Done (Self-reviewed — PR Pending)** |
+| `08` | `08` | `TR-S15-001` | [01_TR-S15-001_purchasing_acceptance.md](./08_testing/01_TR-S15-001_purchasing_acceptance.md) | Một TR canonical duy nhất + Backend PG16/Redis7 + API 31/31 + Dual-Mode Browser R2 32/32 (13 ảnh nhúng) | `1.0` | **PASS (Self-reviewed)** |
+| `09` | `09` | `REV-S15-001` | [01_REV-S15-001_sprint_review.md](./09_review/01_REV-S15-001_sprint_review.md) | Nghiệm thu Sprint DoD Gate (`Ready for Closure`, tách bạch Customer Acceptance Pending) | `1.0` | **Ready for Closure** |
 
 ---
 
@@ -63,10 +63,10 @@ Xây dựng **Module Quản Lý Mua Hàng & Cung Ứng (`purchasing`, module th�
 | Điểm Review 1 — BA Operational Flows (`ANL-S15-001`) | **Pending Owner Review** | Chủ dự án | `ANL-S15-001` 1.0 (2026-12-28, Self-reviewed) |
 | Điểm Review 2 — SA Screen & Button Design (`DES-UI-S15-001`) | **Pending Owner Review** | Chủ dự án | `DES-UI-S15-001` 0.1 (2026-12-28, Self-reviewed) |
 | Design ready (`SOL` + `DES-*`) | **Draft — Self-reviewed** | Architect / Independent Reviewer | Pending Owner & Independent Review |
-| QA sign-off (`TR-S15-001`) | Pending | QA | Chưa tạo |
-| PM đánh giá DoD | Pending | PM | Chưa tạo |
-| Customer acceptance | Pending | Khách hàng | Chưa có |
-| Closure | Pending | PM sau nghiệm thu | Chưa có |
+| QA sign-off (`TR-S15-001`) | **PASS (Self-reviewed)** | `sdlc-qa` | `TR-S15-001` 1.0 (2027-01-01): Backend 15/15, API 31/31, Browser R2 32/32 (0 console/page errors, 0 raw i18n keys) |
+| PM đánh giá DoD | **PASS — `Ready for Closure`** | `sdlc-pm` | `REV-S15-001` 1.0 (2027-01-01, Self-reviewed, 0 Critical/High open) |
+| Customer acceptance | Pending | Khách hàng / Chủ dự án | Chưa có xác nhận nghiệm thu sản phẩm |
+| Closure | Pending | PM sau nghiệm thu & PR merge | Chưa có |
 
 ---
 
@@ -100,7 +100,16 @@ Xây dựng **Module Quản Lý Mua Hàng & Cung Ứng (`purchasing`, module th�
 | `DES-API-S15-001` | `06_designs/api/01_DES-API-S15-001_purchasing_api_design.md` | `sdlc-architect` | Used (v0.1) |
 | `DES-UI-S15-001` | `06_designs/ui/01_DES-UI-S15-001_purchasing_ui_ux.md` | `sdlc-architect` | Used (v0.1) |
 | `TRACE-S15-001` | `06_designs/01_TRACE-S15-001_requirements_traceability.md` | `sdlc-pm` | Used (v0.1) |
-| `TR-S15-001` | `08_testing/01_TR-S15-001_purchasing_acceptance.md` (một TR canonical) | `sdlc-qa` | Reserved |
+| `TR-S15-001` | `08_testing/01_TR-S15-001_purchasing_acceptance.md` (một TR canonical) | `sdlc-qa` | Used (`v1.0` PASS) |
+| `REV-S15-001` | `09_review/01_REV-S15-001_sprint_review.md` | `sdlc-pm` | Used (`v1.0` Ready for Closure) |
+| `FEAT-89` | `07_items/FEAT-89_purchasing_module_12_inprocess.md` | `sdlc-pm` | Used (`#222`) |
+| `TASK-830` | `07_items/TASK-830_purchasing_core_registry_and_flyway_schema.md` | `sdlc-developer` | Done (`#223`) |
+| `TASK-831` | `07_items/TASK-831_purchasing_cross_module_inprocess_contracts.md` | `sdlc-architect` + `sdlc-developer` | Done (`#224`) |
+| `TASK-832` | `07_items/TASK-832_purchasing_backend_foundation_entities_seeders.md` | `sdlc-developer` | Done (`#225`) |
+| `TASK-833` | `07_items/TASK-833_purchasing_backend_sourcing_and_orders.md` | `sdlc-developer` | Done (`#226`) |
+| `TASK-834` | `07_items/TASK-834_purchasing_backend_execution_ap_returns_settings.md` | `sdlc-developer` | Done (`#227`) |
+| `TASK-835` | `07_items/TASK-835_purchasing_frontend_web_mobile_ui.md` | `sdlc-developer` | Done (`#228`) |
+| `TASK-836` | `07_items/TASK-836_purchasing_tests_qa_guides_and_pr.md` | `sdlc-qa` + `sdlc-pm` | Done (`#229`) |
 | `TASK-824` | `07_items/TASK-824_fix_bug_815_inventory_bin_aware_availability_reservation.md` | `sdlc-architect` + `sdlc-developer` | Done — QA verified vòng 11 (carry-over `BUG-815`, #214) |
 | `TASK-825` | `07_items/TASK-825_fix_bug_832_receivables_aging_processed_events_race.md` | `sdlc-architect` + `sdlc-developer` | Done — QA verified vòng 11 (carry-over `BUG-832`, #215) |
 | `TASK-826` | `07_items/TASK-826_fix_bug_835_page_header_mobile_h1_truncate.md` | `sdlc-developer` | Done — QA verified vòng 11 (carry-over `BUG-835`, #216) |

@@ -21,12 +21,12 @@ class ModuleRegistryTest {
     private final ModuleRegistry registry = new ModuleRegistry();
 
     @Test
-    @DisplayName("Registry exposes exactly the 11 modules (10 Sprint 22 + CRM #11) with baseline versions, order and default-enabled")
+    @DisplayName("Registry exposes exactly the 12 modules (10 Sprint 22 + CRM #11 + Purchasing #12) with baseline versions, order and default-enabled")
     void elevenModulesWithBaselineMetadata() {
         List<ModuleDescriptor> all = registry.all();
-        assertEquals(11, all.size());
+        assertEquals(12, all.size());
         assertEquals(Set.of("catalog", "org-structure", "employee", "form", "workflow", "attendance",
-                        "document-template", "in-app-notification", "office-webapp", "inventory", "crm"),
+                        "document-template", "in-app-notification", "office-webapp", "inventory", "crm", "purchasing"),
                 all.stream().map(d -> d.key().value()).collect(Collectors.toSet()));
         assertTrue(all.stream().allMatch(ModuleDescriptor::defaultEnabled));
         assertEquals("1.0.12", registry.find("catalog").orElseThrow().version());
@@ -40,11 +40,12 @@ class ModuleRegistryTest {
         assertEquals("1.0.0", registry.find("office-webapp").orElseThrow().version());
         assertEquals("1.0.0", registry.find("inventory").orElseThrow().version());
         assertEquals("1.0.0", registry.find("crm").orElseThrow().version());
-        assertEquals(157, all.stream().mapToInt(d -> d.permissions().size()).sum());
+        assertEquals("1.0.0", registry.find("purchasing").orElseThrow().version());
+        assertEquals(193, all.stream().mapToInt(d -> d.permissions().size()).sum());
     }
 
     @Test
-    @DisplayName("Permissions: 157 module (94 + 63 CRM) + 2 Core module-admin = 159 unique codes")
+    @DisplayName("Permissions: 193 module (157 + 36 Purchasing) + 2 Core module-admin = 195 unique codes")
     void permissionsCountAndUniqueness() {
         Set<String> seen = new HashSet<>();
         int modulePermissions = 0;
@@ -55,8 +56,8 @@ class ModuleRegistryTest {
                 modulePermissions++;
             }
         }
-        assertEquals(157, modulePermissions);
-        assertEquals(159, registry.allPermissions().size());
+        assertEquals(193, modulePermissions);
+        assertEquals(195, registry.allPermissions().size());
         assertTrue(registry.allPermissions().containsAll(ModuleRegistry.CORE_PERMISSIONS));
         assertEquals(Set.of("core:module:read", "core:module:manage"), Set.copyOf(ModuleRegistry.CORE_PERMISSIONS));
     }
@@ -76,6 +77,8 @@ class ModuleRegistryTest {
                 Map.entry("office-webapp", List.of()),
                 Map.entry("inventory", List.of()),
                 Map.entry("crm", List.of("catalog", "org-structure", "employee", "form", "workflow",
+                        "document-template", "in-app-notification", "inventory")),
+                Map.entry("purchasing", List.of("catalog", "org-structure", "employee", "form", "workflow",
                         "document-template", "in-app-notification", "inventory")));
         for (ModuleDescriptor descriptor : registry.all()) {
             assertEquals(expected.get(descriptor.key().value()),
@@ -83,7 +86,7 @@ class ModuleRegistryTest {
                     descriptor.key().value());
         }
         assertEquals(Set.of(ModuleKey.EMPLOYEE, ModuleKey.ATTENDANCE, ModuleKey.DOCUMENT_TEMPLATE,
-                        ModuleKey.CRM),
+                        ModuleKey.CRM, ModuleKey.PURCHASING),
                 registry.dependentsOf(ModuleKey.WORKFLOW).stream().map(ModuleDescriptor::key)
                         .collect(Collectors.toSet()));
         assertTrue(registry.dependentsOf(ModuleKey.CATALOG).stream()

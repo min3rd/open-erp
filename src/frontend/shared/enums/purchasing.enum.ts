@@ -1,0 +1,148 @@
+/** Mirror 1-1 of PurchasingEnums.java (DES-API-S15-001 §2). */
+
+export enum PurchaseItemType {
+  STOCKABLE = 'STOCKABLE',
+  SERVICE_OR_EXPENSE = 'SERVICE_OR_EXPENSE',
+}
+
+export enum SupplierLifecycleStatus {
+  PROBATION = 'PROBATION',
+  ACTIVE = 'ACTIVE',
+  WATCH = 'WATCH',
+  BLACKLISTED = 'BLACKLISTED',
+}
+
+export enum SupplierChangeType {
+  BANK_ACCOUNT = 'BANK_ACCOUNT',
+  TAX_CODE = 'TAX_CODE',
+  UNBLACKLIST = 'UNBLACKLIST',
+}
+
+export enum SupplierScoreGrade {
+  A = 'A',
+  B = 'B',
+  C = 'C',
+  D = 'D',
+}
+
+export enum BudgetPeriodType {
+  MONTH = 'MONTH',
+  QUARTER = 'QUARTER',
+  YEAR = 'YEAR',
+}
+
+export enum OverBudgetPolicy {
+  WARN_ESCALATE = 'WARN_ESCALATE',
+  STRICT_BLOCK = 'STRICT_BLOCK',
+}
+
+export enum PrSourceType {
+  DEPARTMENT_PR = 'DEPARTMENT_PR',
+  MIN_REPLENISHMENT = 'MIN_REPLENISHMENT',
+  BACK_TO_BACK = 'BACK_TO_BACK',
+}
+
+export enum PrStatus {
+  DRAFT = 'DRAFT',
+  PENDING_APPROVAL = 'PENDING_APPROVAL',
+  APPROVED = 'APPROVED',
+  PARTIALLY_ORDERED = 'PARTIALLY_ORDERED',
+  ORDERED = 'ORDERED',
+  REJECTED = 'REJECTED',
+  CANCELLED = 'CANCELLED',
+}
+
+export enum RfqStatus {
+  DRAFT = 'DRAFT',
+  SENT = 'SENT',
+  QUOTING = 'QUOTING',
+  EVALUATING = 'EVALUATING',
+  PENDING_AWARD_APPROVAL = 'PENDING_AWARD_APPROVAL',
+  AWARDED = 'AWARDED',
+  CANCELLED = 'CANCELLED',
+}
+
+export enum BlanketCapType {
+  AMOUNT = 'AMOUNT',
+  QUANTITY = 'QUANTITY',
+}
+
+export enum BlanketStatus {
+  DRAFT = 'DRAFT',
+  PENDING_APPROVAL = 'PENDING_APPROVAL',
+  ACTIVE = 'ACTIVE',
+  EXHAUSTED = 'EXHAUSTED',
+  EXPIRED = 'EXPIRED',
+  CLOSED = 'CLOSED',
+}
+
+export enum PoType {
+  STANDARD = 'STANDARD',
+  RELEASE = 'RELEASE',
+}
+
+export enum PoStatus {
+  DRAFT = 'DRAFT',
+  PENDING_APPROVAL = 'PENDING_APPROVAL',
+  CONFIRMED = 'CONFIRMED',
+  PARTIALLY_RECEIVED = 'PARTIALLY_RECEIVED',
+  FULLY_RECEIVED = 'FULLY_RECEIVED',
+  CLOSED_SHORT = 'CLOSED_SHORT',
+  CANCELLED = 'CANCELLED',
+}
+
+export enum SesStatus {
+  DRAFT = 'DRAFT',
+  PENDING_APPROVAL = 'PENDING_APPROVAL',
+  APPROVED = 'APPROVED',
+  REJECTED = 'REJECTED',
+}
+
+export enum LandedCostMethod {
+  BY_VALUE = 'BY_VALUE',
+  BY_QUANTITY = 'BY_QUANTITY',
+  BY_WEIGHT_VOLUME = 'BY_WEIGHT_VOLUME',
+}
+
+export enum BillMatchStatus {
+  PENDING = 'PENDING',
+  MATCHED = 'MATCHED',
+  BLOCKED_MISMATCH = 'BLOCKED_MISMATCH',
+  OVERRIDE_APPROVED = 'OVERRIDE_APPROVED',
+}
+
+export enum MatchResultCode {
+  MATCHED_EXACT = 'MATCHED_EXACT',
+  MATCHED_WITHIN_TOLERANCE = 'MATCHED_WITHIN_TOLERANCE',
+  BLOCKED_QTY_MISMATCH = 'BLOCKED_QTY_MISMATCH',
+  BLOCKED_PRICE_MISMATCH = 'BLOCKED_PRICE_MISMATCH',
+  BLOCKED_BOTH = 'BLOCKED_BOTH',
+}
+
+export enum PaymentType {
+  BILL_PAYMENT = 'BILL_PAYMENT',
+  PREPAYMENT = 'PREPAYMENT',
+  REVERSAL = 'REVERSAL',
+}
+
+export enum ReturnSourceType {
+  QC_QUARANTINE = 'QC_QUARANTINE',
+  POST_RECEIPT = 'POST_RECEIPT',
+}
+
+export enum PurchaseReturnStatus {
+  DRAFT = 'DRAFT',
+  PENDING_APPROVAL = 'PENDING_APPROVAL',
+  WAITING_WAREHOUSE = 'WAITING_WAREHOUSE',
+  RETURNED = 'RETURNED',
+  REJECTED = 'REJECTED',
+  CANCELLED = 'CANCELLED',
+}
+
+export enum PurchasingAgingBucket {
+  CURRENT = 'CURRENT',
+  DAYS_1_30 = 'DAYS_1_30',
+  DAYS_31_60 = 'DAYS_31_60',
+  DAYS_61_90 = 'DAYS_61_90',
+  OVER_90 = 'OVER_90',
+}

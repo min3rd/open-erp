@@ -63,7 +63,14 @@ public class FormDefinitionQueryApiImpl implements FormDefinitionQueryApi {
             Map.entry("CRM_CONTRACT", List.of("owner_id", "branch_id")),
             Map.entry("CRM_RMA", List.of("order_id", "serial_no", "rma_reason", "qty")),
             Map.entry("CRM_TICKET", List.of("priority", "sla_policy_id", "owner_id", "branch_id")),
-            Map.entry("CRM_CSAT", List.of("ticket_id", "order_id")));
+            Map.entry("CRM_CSAT", List.of("ticket_id", "order_id")),
+            Map.entry("PUR_SUPPLIER", List.of("supplier_code", "name", "tax_code", "group_code", "payment_term_code")),
+            Map.entry("PUR_PR", List.of("department_id", "required_date", "sku_id", "qty", "estimated_unit_price")),
+            Map.entry("PUR_RFQ", List.of("title", "quote_deadline", "sku_id", "qty")),
+            Map.entry("PUR_PO", List.of("supplier_id", "branch_id", "sku_id", "qty", "unit_price", "grand_total")),
+            Map.entry("PUR_SES", List.of("po_id", "acceptance_date", "accepted_qty")),
+            Map.entry("PUR_BILL", List.of("supplier_id", "invoice_series", "invoice_number", "invoice_date", "grand_total")),
+            Map.entry("PUR_RETURN", List.of("po_id", "supplier_id", "return_reason", "return_qty")));
 
     public static final Set<String> SUPPORTED_ENTITY_TYPES = Set.copyOf(DEFAULT_LOCKED_FIELDS.keySet());
 

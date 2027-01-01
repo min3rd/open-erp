@@ -20,6 +20,7 @@ export const ModuleKey = {
   OFFICE_WEBAPP: 'office-webapp',
   INVENTORY: 'inventory',
   CRM: 'crm',
+  PURCHASING: 'purchasing',
 } as const;
 
 export type ModuleKey = (typeof ModuleKey)[keyof typeof ModuleKey];
@@ -36,6 +37,7 @@ export const MODULE_KEYS: readonly ModuleKey[] = [
   ModuleKey.OFFICE_WEBAPP,
   ModuleKey.INVENTORY,
   ModuleKey.CRM,
+  ModuleKey.PURCHASING,
 ];
 
 export function isModuleKey(value: string): value is ModuleKey {

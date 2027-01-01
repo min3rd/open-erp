@@ -90,6 +90,7 @@ class ModuleBoundaryArchitectureTest {
         MODULE_PACKAGES.put("office", ModuleKey.OFFICE_WEBAPP);
         MODULE_PACKAGES.put("inventory", ModuleKey.INVENTORY);
         MODULE_PACKAGES.put("crm", ModuleKey.CRM);
+        MODULE_PACKAGES.put("purchasing", ModuleKey.PURCHASING);
     }
 
     private static final String MODULE_ROOT_PREFIX = "com.vn9melody.openerp.plugins.";
@@ -113,7 +114,8 @@ class ModuleBoundaryArchitectureTest {
             Map.entry("inappnotification", 3),
             Map.entry("office", 3),
             Map.entry("inventory", 25),
-            Map.entry("crm", 41));
+            Map.entry("crm", 41),
+            Map.entry("purchasing", 41));
 
     /**
      * Explicit cross-module reference allowlist keyed by
@@ -135,7 +137,16 @@ class ModuleBoundaryArchitectureTest {
                     "com.vn9melody.openerp.plugins.form.api.FormDefinitionQueryApi"),
             "crm -> document-template", Set.of(
                     "com.vn9melody.openerp.plugins.doctpl.api.DocumentOutputApi",
-                    "com.vn9melody.openerp.plugins.doctpl.api.DocumentEmailApi"));
+                    "com.vn9melody.openerp.plugins.doctpl.api.DocumentEmailApi"),
+            "purchasing -> inventory", Set.of(
+                    "com.vn9melody.openerp.plugins.inventory.api.InventoryPurchasingApi"),
+            "purchasing -> crm", Set.of(
+                    "com.vn9melody.openerp.plugins.crm.api.CrmBackToBackDemandApi"),
+            "purchasing -> document-template", Set.of(
+                    "com.vn9melody.openerp.plugins.doctpl.api.DocumentOutputApi",
+                    "com.vn9melody.openerp.plugins.doctpl.api.DocumentEmailApi"),
+            "purchasing -> workflow", Set.of(
+                    "com.vn9melody.openerp.plugins.workflow.api.WorkflowPurchasingDefinitions"));
 
     private static final List<String> FORBIDDEN_CLASS_TOKENS = List.of(
             "PluginDataServiceGrpc",
@@ -171,7 +182,8 @@ class ModuleBoundaryArchitectureTest {
             Map.entry(ModuleKey.IN_APP_NOTIFICATION, "in-app-notification"),
             Map.entry(ModuleKey.OFFICE_WEBAPP, "office"),
             Map.entry(ModuleKey.INVENTORY, "inventory"),
-            Map.entry(ModuleKey.CRM, "crm"));
+            Map.entry(ModuleKey.CRM, "crm"),
+            Map.entry(ModuleKey.PURCHASING, "purchasing"));
 
     private static final Pattern API_VIEW_SQL =
             Pattern.compile("(?<![A-Za-z0-9_])api_[a-z0-9]+(?:_[a-z0-9]+)*_v(?![A-Za-z0-9_])");
@@ -416,11 +428,13 @@ class ModuleBoundaryArchitectureTest {
         }
 
         assertEquals(EXPECTED_ENTITY_COUNT, perModule,
-                "Entity count per module must match the 11-module unified schema baseline (149 total)");
+                "Entity count per module must match the 12-module unified schema baseline (190 total)");
         assertEquals(41, perModule.get("crm"),
                 "TASK-812: CRM must register its 41 @RegisterEntity entities");
-        assertEquals(149, entityNames.size(),
-                "Expected 149 registered module entities (108 existing + 41 CRM, no leftover view entities)");
+        assertEquals(41, perModule.get("purchasing"),
+                "TASK-830: Purchasing must register its 41 @RegisterEntity entities");
+        assertEquals(190, entityNames.size(),
+                "Expected 190 registered module entities (149 existing + 41 Purchasing)");
 
         // Reverse check: every @RegisterEntity in a module package is a real JPA @Entity.
         for (AnnotationInstance register : moduleIndex.getAnnotations(REGISTER_ENTITY_ANN)) {
@@ -466,7 +480,9 @@ class ModuleBoundaryArchitectureTest {
         }
         assertEquals(17, resourceCount.getOrDefault(ModuleKey.CRM, 0),
                 "TASK-812: CRM must expose its 17 JAX-RS resource classes");
-        assertEquals(11, resourceCount.size());
+        assertEquals(4, resourceCount.getOrDefault(ModuleKey.PURCHASING, 0),
+                "TASK-833/834: Purchasing must expose its 4 JAX-RS resource classes");
+        assertEquals(12, resourceCount.size());
     }
 
     @Test
@@ -474,7 +490,7 @@ class ModuleBoundaryArchitectureTest {
     void modulePermissionsMatchRegistry() {
         ModuleRegistry registry = new ModuleRegistry();
         Set<String> allPermissions = registry.allPermissions();
-        assertEquals(159, allPermissions.size());
+        assertEquals(195, allPermissions.size());
         for (String permission : allPermissions) {
             assertNotNull(permission);
             assertFalse(permission.isBlank());
@@ -523,7 +539,7 @@ class ModuleBoundaryArchitectureTest {
         for (String permission : ModuleRegistry.CORE_PERMISSIONS) {
             assertTrue(permission.startsWith("core:module:"), permission);
         }
-        assertEquals(11, MODULE_PERMISSION_PREFIX.size());
+        assertEquals(12, MODULE_PERMISSION_PREFIX.size());
 
         // Cross-check module-to-package map against ModuleKey declarations.
         for (Map.Entry<String, ModuleKey> entry : MODULE_PACKAGES.entrySet()) {
@@ -532,7 +548,7 @@ class ModuleBoundaryArchitectureTest {
             assertEquals(entry.getValue(),
                     registry.moduleForPackage(entry.getValue().packagePrefix() + "service").orElse(null));
         }
-        assertEquals(11, registry.all().size());
+        assertEquals(12, registry.all().size());
     }
 
     // ------------------------------------------------------------------

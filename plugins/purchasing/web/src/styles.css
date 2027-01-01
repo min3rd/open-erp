@@ -1,0 +1,258 @@
+@import '../../../../src/frontend/web/src/styles.css';
+
+/* Plugin-owned Tailwind entry: scan this plugin's sources only. Shared UI is
+   scanned by the imported core entry; the core never scans plugin paths. */
+@source './**/*.{html,ts}';
+
+.pur-embed {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+}
+
+app-purchasing-shell,
+app-purchasing-data-view {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0%;
+  min-height: 0;
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  overflow: hidden;
+}
+
+app-purchasing-nav {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Only the tbody scrolls: sticky thead + fixed footer slot. Paint containment
+   stops a max-content table from widening the mobile layout viewport. */
+.pur-table-scroll {
+  min-height: 0;
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  flex: 1 1 auto;
+  contain: paint;
+  overflow: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scroll-padding-top: 2rem;
+}
+
+.pur-table-scroll thead th {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--color-surface-muted, #f5f5f5);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  white-space: nowrap;
+}
+
+.pur-table-scroll tr,
+.pur-table-scroll button {
+  scroll-margin-top: 2rem;
+}
+
+.pur-table-scroll table {
+  width: max-content;
+  min-width: 100%;
+}
+
+.pur-table-scroll td:not(.font-mono):not(.tabular-nums) {
+  font-family: inherit;
+}
+
+.pur-dv-footer {
+  padding-bottom: calc(0.25rem + env(safe-area-inset-bottom, 0px));
+}
+
+/* Shared drawer fixed wrapper must not swallow taps outside the panel on
+   mobile; keep the backdrop and dialog interactive only. */
+.pur-embed app-drawer > div.fixed,
+.pur-embed app-drawer .fixed.inset-y-0 {
+  pointer-events: none;
+}
+.pur-embed app-drawer .absolute.inset-0,
+.pur-embed app-drawer [role='dialog'] {
+  pointer-events: auto;
+}
+
+.pur-embed app-drawer {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.pur-tab-strip {
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.pur-tab-strip [role='tab'] {
+  white-space: nowrap;
+}
+
+.pur-lines-scroll {
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.pur-nav-mobile-panel {
+  max-height: 100dvh;
+}
+
+.pur-nav-backdrop {
+  touch-action: none;
+}
+
+.pur-home-scroll {
+  padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
+}
+
+.pur-embed table {
+  max-width: none;
+}
+
+/* Mobile-only rules: filter collapse, touch floor >=40px, compact typography. */
+@media (max-width: 639px) {
+  .pur-embed button,
+  .pur-embed a[href],
+  .pur-embed [role='button'],
+  .pur-embed [role='tab'],
+  .pur-embed select,
+  .pur-embed input,
+  .pur-embed textarea {
+    min-height: 2.5rem;
+  }
+
+  .pur-embed app-sharp-button button,
+  .pur-embed app-sharp-toggle button,
+  .pur-embed button:has(> app-icon:only-child),
+  .pur-embed app-table-columns input[type='checkbox'] {
+    min-width: 2.5rem;
+    min-height: 2.5rem;
+  }
+
+  .pur-embed .pur-tab-strip button {
+    min-width: 2.5rem;
+    min-height: 2.5rem;
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+
+  .pur-embed button,
+  .pur-embed select,
+  .pur-embed input,
+  .pur-embed textarea {
+    font-size: 0.75rem;
+  }
+
+  .pur-embed .pur-dv-toolbar {
+    max-height: min(11rem, 20dvh);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .pur-embed .pur-filters-collapsed {
+    display: none;
+  }
+
+  .pur-embed .pur-dv-toolbar app-filter-field > div > p {
+    display: none;
+  }
+
+  .pur-embed .pur-dv-footer {
+    padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* Desktop keeps the filter toolbar visible even without ?filters=1. */
+@media (min-width: 640px) {
+  .pur-embed .pur-filters-collapsed {
+    display: block;
+  }
+}
+
+/* Short viewports (<= 720px tall, e.g. 840x700): collapse filter toolbar and
+   compact chrome so sticky table header + pagination footer remain visible. */
+@media (max-height: 720px) {
+  .pur-embed .pur-dv-filter-bar {
+    display: flex;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
+  .pur-embed .pur-filters-collapsed {
+    display: none;
+  }
+
+  .pur-embed .pur-nav-scroll > div {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
+  .pur-embed app-page-header header {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
+  .pur-embed .pur-dv-toolbar app-filter-toolbar > section {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding: 0.125rem 0.5rem;
+  }
+
+  .pur-embed .pur-dv-toolbar app-filter-toolbar > section > div:first-child {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    gap: 0.5rem;
+    overflow-x: auto;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .pur-embed .pur-dv-toolbar app-filter-field {
+    flex: 0 0 auto;
+    width: 10.5rem;
+    min-width: 9rem;
+  }
+
+  .pur-embed .pur-dv-toolbar app-filter-field > div > p {
+    display: none;
+  }
+
+  .pur-embed .pur-dv-toolbar app-filter-toolbar > section > div:last-child {
+    padding-top: 1.25rem;
+  }
+
+  .pur-embed .pur-dv-footer app-pagination > div {
+    padding-top: 0.125rem;
+    padding-bottom: 0.125rem;
+    row-gap: 0.125rem;
+  }
+
+  .pur-embed .pur-dv-footer app-pagination select,
+  .pur-embed .pur-dv-footer app-pagination button {
+    min-height: 2rem;
+    height: 2rem;
+  }
+
+  .pur-embed app-table {
+    min-height: 6rem;
+  }
+}
