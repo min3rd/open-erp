@@ -4,8 +4,8 @@
 | :--- | :--- |
 | ID | `READ-S15-001` |
 | Sprint | Sprint 15 — `sprint_15_plugin_purchasing` |
-| Trạng thái | **`Ready for Closure` (2027-01-01 — Self-reviewed, PR Open Pending Merge / Customer Acceptance & Independent Reviewer Pending)** · **CONF 1.0 APPROVED (2026-11-15) + Delta 1.1 Implemented** · **Carry-over fix Sprint 14: `TASK-824..829` Done/QA verified — PR #221 merged (`bc70675a`)** |
-| Phiên bản | `1.6` |
+| Trạng thái | **`CLOSED` (`2027-01-01`) — PR #230 Open (Pending Owner merge to `develop`)** · **CONF 1.0 APPROVED (2026-11-15) + Delta 1.1 Implemented** · **Carry-over fix Sprint 14: `TASK-824..829` Done/QA verified — PR #221 merged (`bc70675a`)** |
+| Phiên bản | `2.0` |
 | Ngày cập nhật | `2027-01-01` |
 | Điều phối / Cập nhật | `sdlc-pm` (thực hiện tuần tự BA/SA theo chỉ thị người dùng; Self-reviewed) |
 | Tài liệu nền tảng | [AGENTS.md](../../../AGENTS.md) · [core_sdlc.md](../../../.agents/rules/core_sdlc.md) · [ui_ux_standards.md](../../../.agents/rules/ui_ux_standards.md) · [api_standards.md](../../../.agents/rules/api_standards.md) · [ADR-S22-001](../sprint_22_modular_monolith/05_solutions/02_ADR-S22-001_supersede_plugin_microservice_to_modular_monolith.md) |
@@ -38,7 +38,7 @@ Xây dựng **Module Quản Lý Mua Hàng & Cung Ứng (`purchasing`, module th�
 
 | Thứ tự | Bước | Mã tài liệu | Tệp | Nội dung chính | Phiên bản | Trạng thái |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `00.01` | `00` | `READ-S15-001` | [00_READING_GUIDE.md](./00_READING_GUIDE.md) | Định hướng đọc, Cổng Review 2 Điểm, danh mục ID & cổng kiểm soát | `1.1` | Active |
+| `00.01` | `00` | `READ-S15-001` | [00_READING_GUIDE.md](./00_READING_GUIDE.md) | Định hướng đọc, Cổng Review 2 Điểm, danh mục ID & cổng kiểm soát | `2.0` | Closed |
 | `01.01` | `01` | `RAW-S15-001` | [01_RAW-S15-001_purchasing_supply_requirements.md](./01_raw_notes/01_RAW-S15-001_purchasing_supply_requirements.md) | Yêu cầu gốc 3 mô hình DN + yêu cầu bổ sung Gói Khởi tạo DN nhỏ (2026-12-28) | `0.5` | Updated (Delta Pending) |
 | `02.01` | `02` | `ANL-S15-001` | [01_ANL-S15-001_purchasing_supply_workflows.md](./02_analysis/01_ANL-S15-001_purchasing_supply_workflows.md) | **Điểm Review 1 (BA):** 15 luồng `FL01`–`FL15`, 71 bước 8 cột, công thức §1.5, **4 Phụ lục A–D** (7 biểu mẫu, 6 mẫu in, 7 danh mục, 9 quy trình SME, bộ dữ liệu mẫu Minh An), `BR-P01..P24`, `EC-01..14`, `31 US` | `1.1` | In Review — Pending Owner Review |
 | `03.01` | `03` | `BENCH-S15-001` | [01_BENCH-S15-001_purchasing_supply_benchmarks.md](./03_benchmarks/01_BENCH-S15-001_purchasing_supply_benchmarks.md) | Đối sánh 10 hệ thống Mua hàng/SCM/ERP + 12 bài học | `0.1` | Approved (Baseline) |
@@ -49,9 +49,10 @@ Xây dựng **Module Quản Lý Mua Hàng & Cung Ứng (`purchasing`, module th�
 | `06.03` | `06` | `DES-API-S15-001` | [01_DES-API-S15-001_purchasing_api_design.md](./06_designs/api/01_DES-API-S15-001_purchasing_api_design.md) | Contract `/api/v1/purchasing/**` (gồm `kyc-documents`, `requote`, `delivery-schedules`, `rerun-match`, `reverse`, `refund-receipt`, `readiness`, `bootstrap-defaults`, `demo-data`) | `0.2` | Draft (Self-reviewed) |
 | `06.04` | `06` | `DES-UI-S15-001` | [01_DES-UI-S15-001_purchasing_ui_ux.md](./06_designs/ui/01_DES-UI-S15-001_purchasing_ui_ux.md) | **Điểm Review 2 (SA):** 17 màn hình `SCR-S15-00..16`, ánh xạ 1-1 đủ **71/71 `FLxx-Syy`** sang nút bấm `ACT-S15-*` & `#purchasing-*` | `0.2` | Draft — Pending Owner Review |
 | `06.05` | `06` | `TRACE-S15-001` | [01_TRACE-S15-001_requirements_traceability.md](./06_designs/01_TRACE-S15-001_requirements_traceability.md) | Ma trận truy vết `US/BR -> FLxx-Syy -> AC-01..27 -> SOL/DES -> SCR/ACT/#id` | `0.2` | Draft (Self-reviewed) |
-| `07` | `07` | `FEAT/TASK-*` | [`FEAT-89`](./07_items/FEAT-89_purchasing_module_12_inprocess.md) + [`TASK-830..836`](./07_items/) (GitHub `#222..#229`) + carry-over Sprint 14 `TASK-824..829` (PR #221 merged) | Core, schema 41 bảng, CDI contracts, backend P2P, shared UI VI+EN, PG/Redis tests & Docker SME | `1.0` | **Done (Self-reviewed — PR Pending)** |
-| `08` | `08` | `TR-S15-001` | [01_TR-S15-001_purchasing_acceptance.md](./08_testing/01_TR-S15-001_purchasing_acceptance.md) | Một TR canonical duy nhất + Backend PG16/Redis7 + API 31/31 + Dual-Mode Browser R2 32/32 (13 ảnh nhúng) | `1.0` | **PASS (Self-reviewed)** |
-| `09` | `09` | `REV-S15-001` | [01_REV-S15-001_sprint_review.md](./09_review/01_REV-S15-001_sprint_review.md) | Nghiệm thu Sprint DoD Gate (`Ready for Closure`, tách bạch Customer Acceptance Pending) | `1.0` | **Ready for Closure** |
+| `07` | `07` | `FEAT/TASK-*` | [`FEAT-89`](./07_items/FEAT-89_purchasing_module_12_inprocess.md) + [`TASK-830..836`](./07_items/) (GitHub `#222..#229`) + carry-over Sprint 14 `TASK-824..829` (PR #221 merged) | Core, schema 41 bảng, CDI contracts, backend P2P, shared UI **13 ngôn ngữ bản ngữ (`439` key/locale)**, 13 drawer căn chỉnh `0px`, deep extensions, PG/Redis tests & Docker SME | `2.0` | **Done (Closed — PR #230 Pending merge)** |
+| `08` | `08` | `TR-S15-001` | [01_TR-S15-001_purchasing_acceptance.md](./08_testing/01_TR-S15-001_purchasing_acceptance.md) | Một TR canonical duy nhất + Backend PG16/Redis7 + API **35/35** + Dual-Mode Browser R3 **39/39** (15 ảnh R3 nhúng) | `2.0` | **PASS** |
+| `09` | `09` | `REV-S15-001` | [01_REV-S15-001_sprint_review.md](./09_review/01_REV-S15-001_sprint_review.md) | Nghiệm thu Sprint DoD Gate (`CLOSED`, PR #230 Open — Pending Owner merge) | `2.0` | **CLOSED** |
+| `09.02` | `09` | `REV-S15-002` | [02_REV-S15-002_independent_review.md](./09_review/02_REV-S15-002_independent_review.md) | Review độc lập read-only (0 Critical, 0 High; `M-02`/`M-03`/`M-04(a)`/`L-02`/`L-03` đã sửa & verify) | `1.0` | **Completed** |
 
 ---
 
@@ -63,10 +64,11 @@ Xây dựng **Module Quản Lý Mua Hàng & Cung Ứng (`purchasing`, module th�
 | Điểm Review 1 — BA Operational Flows (`ANL-S15-001`) | **Pending Owner Review** | Chủ dự án | `ANL-S15-001` 1.0 (2026-12-28, Self-reviewed) |
 | Điểm Review 2 — SA Screen & Button Design (`DES-UI-S15-001`) | **Pending Owner Review** | Chủ dự án | `DES-UI-S15-001` 0.1 (2026-12-28, Self-reviewed) |
 | Design ready (`SOL` + `DES-*`) | **Draft — Self-reviewed** | Architect / Independent Reviewer | Pending Owner & Independent Review |
-| QA sign-off (`TR-S15-001`) | **PASS (Self-reviewed)** | `sdlc-qa` | `TR-S15-001` 1.0 (2027-01-01): Backend 15/15, API 31/31, Browser R2 32/32 (0 console/page errors, 0 raw i18n keys) |
-| PM đánh giá DoD | **PASS — `Ready for Closure`** | `sdlc-pm` | `REV-S15-001` 1.0 (2027-01-01, Self-reviewed, 0 Critical/High open) |
-| Customer acceptance | Pending | Khách hàng / Chủ dự án | Chưa có xác nhận nghiệm thu sản phẩm |
-| Closure | Pending | PM sau nghiệm thu & PR merge | Chưa có |
+| QA sign-off (`TR-S15-001`) | **PASS** | `sdlc-qa` | `TR-S15-001` 2.0 (2027-01-01): Backend 15/15, API **35/35**, Browser R3 **39/39** (0 console/page errors, `maxTopDelta=0px`, 13/13 locales, `leakedEn=0`) |
+| Independent review (`REV-S15-002`) | **Completed (0 Crit/High)** | `research` subagent | `REV-S15-002` 1.0 (2027-01-01): sửa `M-02`/`M-03`/`M-04(a)`/`L-02`/`L-03`; Medium/Low còn lại chuyển backlog |
+| PM đánh giá DoD | **PASS — `CLOSED`** | `sdlc-pm` | `REV-S15-001` 2.0 (2027-01-01, 0 Critical/High open) |
+| Owner acceptance / Closure | **Recorded** | Chủ dự án | Chỉ thị `2027-01-01`: *"vẫn thiếu i18n cho các ngôn ngữ khác. nhiều modal các field bị lệch. hoàn thành các mục mở rộng sâu đi rồi đóng sprint"* |
+| PR Merge | **Open — Pending Owner merge** | Chủ dự án | PR #230 (`feat/sprint-15-purchasing` -> `develop`), không tự merge |
 
 ---
 
@@ -100,8 +102,9 @@ Xây dựng **Module Quản Lý Mua Hàng & Cung Ứng (`purchasing`, module th�
 | `DES-API-S15-001` | `06_designs/api/01_DES-API-S15-001_purchasing_api_design.md` | `sdlc-architect` | Used (v0.1) |
 | `DES-UI-S15-001` | `06_designs/ui/01_DES-UI-S15-001_purchasing_ui_ux.md` | `sdlc-architect` | Used (v0.1) |
 | `TRACE-S15-001` | `06_designs/01_TRACE-S15-001_requirements_traceability.md` | `sdlc-pm` | Used (v0.1) |
-| `TR-S15-001` | `08_testing/01_TR-S15-001_purchasing_acceptance.md` (một TR canonical) | `sdlc-qa` | Used (`v1.0` PASS) |
-| `REV-S15-001` | `09_review/01_REV-S15-001_sprint_review.md` | `sdlc-pm` | Used (`v1.0` Ready for Closure) |
+| `TR-S15-001` | `08_testing/01_TR-S15-001_purchasing_acceptance.md` (một TR canonical) | `sdlc-qa` | Used (`v2.0` PASS) |
+| `REV-S15-001` | `09_review/01_REV-S15-001_sprint_review.md` | `sdlc-pm` | Used (`v2.0` CLOSED) |
+| `REV-S15-002` | `09_review/02_REV-S15-002_independent_review.md` | Independent Reviewer (`research`) | Used (`v1.0` Completed — 0 Crit/High) |
 | `FEAT-89` | `07_items/FEAT-89_purchasing_module_12_inprocess.md` | `sdlc-pm` | Used (`#222`) |
 | `TASK-830` | `07_items/TASK-830_purchasing_core_registry_and_flyway_schema.md` | `sdlc-developer` | Done (`#223`) |
 | `TASK-831` | `07_items/TASK-831_purchasing_cross_module_inprocess_contracts.md` | `sdlc-architect` + `sdlc-developer` | Done (`#224`) |

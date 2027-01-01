@@ -158,6 +158,20 @@ class PurchasingIntegrationTest {
                             new LandedCostAllocationDto(UUID.randomUUID(), "GR-3", UUID.randomUUID(), new BigDecimal("100"), null, null, null, null))));
             BigDecimal sumAlloc = lcvPreview.stream().map(LandedCostAllocationDto::allocatedAmount).reduce(BigDecimal.ZERO, BigDecimal::add);
             assertEquals(0, new BigDecimal("100.00").compareTo(sumAlloc), "Landed cost sum must match 100%");
+
+            // Dynamic form schema resolution + invalid entity_type 400
+            FormSchemaDto schema = starterService.getFormSchema("PUR_PO", null);
+            assertEquals("PUR_PO", schema.entityType());
+            assertNotNull(schema.schemaJson());
+            ApiException badForm = assertThrows(ApiException.class,
+                    () -> starterService.getFormSchema("INVALID_ENTITY", null));
+            assertEquals(400, badForm.getStatusCode());
+
+            // Document email validation (invalid email -> 400)
+            ApiException badEmail = assertThrows(ApiException.class,
+                    () -> starterService.sendDocumentEmail("PO", po.id(),
+                            new DocEmailReq(List.of("not-an-email"), "vi", "PDF", null, null)));
+            assertEquals(400, badEmail.getStatusCode());
             return null;
         });
     }

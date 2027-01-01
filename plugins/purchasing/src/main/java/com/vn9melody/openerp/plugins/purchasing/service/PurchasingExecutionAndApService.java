@@ -96,8 +96,12 @@ public class PurchasingExecutionAndApService {
 
             BigDecimal total = BigDecimal.ZERO;
             for (SesLineDto l : req.lines()) {
-                PurPoLines pol = poLines.findById(l.poLineId());
-                if (pol == null) continue;
+                PurPoLines pol = poLines.find("id = ?1 and tenantId = ?2 and poId = ?3",
+                        l.poLineId(), tenantId, po.id).firstResult();
+                if (pol == null) {
+                    throw PurchasingSupport.notFound(PurchasingErrorCode.PUR_NOT_FOUND,
+                            Map.of("po_line_id", String.valueOf(l.poLineId()), "po_id", po.id.toString()));
+                }
                 BigDecimal avail = PurchasingSupport.nz(pol.orderedQty).subtract(PurchasingSupport.nz(pol.acceptedQty));
                 if (l.acceptedQty().compareTo(avail) > 0) {
                     throw PurchasingSupport.badRequest(PurchasingErrorCode.PUR_SES_QTY_EXCEEDED,
@@ -135,7 +139,8 @@ public class PurchasingExecutionAndApService {
             if (action == DecisionAction.APPROVE) {
                 ses.status = SesStatus.APPROVED.name();
                 for (PurSesLines sl : sesLines.list("tenantId = ?1 and sesId = ?2", tenantId, ses.id)) {
-                    PurPoLines pol = poLines.findById(sl.poLineId);
+                    PurPoLines pol = poLines.find("id = ?1 and tenantId = ?2 and poId = ?3",
+                            sl.poLineId, tenantId, po.id).firstResult();
                     if (pol != null) {
                         pol.receivedQty = PurchasingSupport.nz(pol.receivedQty).add(sl.acceptedQty);
                         pol.acceptedQty = PurchasingSupport.nz(pol.acceptedQty).add(sl.acceptedQty);

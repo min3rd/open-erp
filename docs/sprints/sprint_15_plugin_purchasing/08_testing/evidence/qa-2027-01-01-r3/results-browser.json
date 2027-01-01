@@ -1,0 +1,472 @@
+{
+  "timestamp": "2027-01-01T14:17:02.225Z",
+  "suites": [
+    {
+      "vp": "1440x1000",
+      "lang": "vi",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "results": [
+        {
+          "screen": "home",
+          "vp": "1440x1000",
+          "lang": "vi",
+          "ok": true,
+          "overflow": 0,
+          "h1s": 1,
+          "textLen": 1028,
+          "rawKeys": [],
+          "leakedEn": [],
+          "hasRoot": true,
+          "dir": "ltr"
+        },
+        {
+          "screen": "suppliers",
+          "vp": "1440x1000",
+          "lang": "vi",
+          "ok": true,
+          "overflow": 0,
+          "h1s": 1,
+          "textLen": 1394,
+          "rawKeys": [],
+          "leakedEn": [],
+          "hasRoot": true,
+          "dir": "ltr"
+        },
+        {
+          "screen": "budgets",
+          "vp": "1440x1000",
+          "lang": "vi",
+          "ok": true,
+          "overflow": 0,
+          "h1s": 1,
+          "textLen": 1099,
+          "rawKeys": [],
+          "leakedEn": [],
+          "hasRoot": true,
+          "dir": "ltr"
+        },
+        {
+          "screen": "requisitions",
+          "vp": "1440x1000",
+          "lang": "vi",
+          "ok": true,
+          "overflow": 0,
+          "h1s": 1,
+          "textLen": 949,
+          "rawKeys": [],
+          "leakedEn": [],
+          "hasRoot": true,
+          "dir": "ltr"
+        },
+        {
+          "screen": "rfqs",
+          "vp": "1440x1000",
+          "lang": "vi",
+          "ok": true,
+          "overflow": 0,
+          "h1s": 1,
+          "textLen": 972,
+          "rawKeys": [],
+          "leakedEn": [],
+          "hasRoot": true,
+          "dir": "ltr"
+        },
+        {
+          "screen": "blanket-orders",
+          "vp": "1440x1000",
+          "lang": "vi",
+          "ok": true,
+          "overflow": 0,
+          "h1s": 1,
+          "textLen": 999,
+          "rawKeys": [],
+          "leakedEn": [],
+          "hasRoot": true,
+          "dir": "ltr"
+        },
+        {
+          "screen": "orders",
+          "vp": "1440x1000",
+          "lang": "vi",
+          "ok": true,
+          "overflow": 0,
+          "h1s": 1,
+          "textLen": 1001,
+          "rawKeys": [],
+          "leakedEn": [],
+          "hasRoot": true,
+          "dir": "ltr"
+        },
+        {
+          "screen": "ses",
+          "vp": "1440x1000",
+          "lang": "vi",
+          "ok": true,
+          "overflow": 0,
+          "h1s": 1,
+          "textLen": 915,
+          "rawKeys": [],
+          "leakedEn": [],
+          "hasRoot": true,
+          "dir": "ltr"
+        },
+        {
+          "screen": "landed-costs",
+          "vp": "1440x1000",
+          "lang": "vi",
+          "ok": true,
+          "overflow": 0,
+          "h1s": 1,
+          "textLen": 921,
+          "rawKeys": [],
+          "leakedEn": [],
+          "hasRoot": true,
+          "dir": "ltr"
+        },
+        {
+          "screen": "bills",
+          "vp": "1440x1000",
+          "lang": "vi",
+          "ok": true,
+          "overflow": 0,
+          "h1s": 1,
+          "textLen": 1103,
+          "rawKeys": [],
+          "leakedEn": [],
+          "hasRoot": true,
+          "dir": "ltr"
+        },
+        {
+          "screen": "ap",
+          "vp": "1440x1000",
+          "lang": "vi",
+          "ok": true,
+          "overflow": 0,
+          "h1s": 1,
+          "textLen": 933,
+          "rawKeys": [],
+          "leakedEn": [],
+          "hasRoot": true,
+          "dir": "ltr"
+        },
+        {
+          "screen": "returns",
+          "vp": "1440x1000",
+          "lang": "vi",
+          "ok": true,
+          "overflow": 0,
+          "h1s": 1,
+          "textLen": 932,
+          "rawKeys": [],
+          "leakedEn": [],
+          "hasRoot": true,
+          "dir": "ltr"
+        },
+        {
+          "screen": "reports",
+          "vp": "1440x1000",
+          "lang": "vi",
+          "ok": true,
+          "overflow": 0,
+          "h1s": 1,
+          "textLen": 806,
+          "rawKeys": [],
+          "leakedEn": [],
+          "hasRoot": true,
+          "dir": "ltr"
+        },
+        {
+          "screen": "avl",
+          "vp": "1440x1000",
+          "lang": "vi",
+          "ok": true,
+          "overflow": 0,
+          "h1s": 1,
+          "textLen": 973,
+          "rawKeys": [],
+          "leakedEn": [],
+          "hasRoot": true,
+          "dir": "ltr"
+        },
+        {
+          "screen": "settings",
+          "vp": "1440x1000",
+          "lang": "vi",
+          "ok": true,
+          "overflow": 0,
+          "h1s": 1,
+          "textLen": 1037,
+          "rawKeys": [],
+          "leakedEn": [],
+          "hasRoot": true,
+          "dir": "ltr"
+        }
+      ],
+      "extras": [
+        {
+          "name": "align.supplier_create",
+          "ok": true,
+          "maxDelta": 0,
+          "count": 8,
+          "badHeight": []
+        },
+        {
+          "name": "align.budget_create",
+          "ok": true,
+          "maxDelta": 0,
+          "count": 5,
+          "badHeight": []
+        },
+        {
+          "name": "align.pr_create",
+          "ok": true,
+          "maxDelta": 0,
+          "count": 4,
+          "badHeight": []
+        },
+        {
+          "name": "align.rfq_create",
+          "ok": true,
+          "maxDelta": 0,
+          "count": 5,
+          "badHeight": []
+        },
+        {
+          "name": "align.blanket_create",
+          "ok": true,
+          "maxDelta": 0,
+          "count": 6,
+          "badHeight": []
+        },
+        {
+          "name": "align.po_create",
+          "ok": true,
+          "maxDelta": 0,
+          "count": 4,
+          "badHeight": []
+        },
+        {
+          "name": "align.ses_create",
+          "ok": true,
+          "maxDelta": 0,
+          "count": 4,
+          "badHeight": []
+        },
+        {
+          "name": "proof_capture_ses",
+          "ok": true
+        },
+        {
+          "name": "align.lcv_create",
+          "ok": true,
+          "maxDelta": 0,
+          "count": 5,
+          "badHeight": []
+        },
+        {
+          "name": "align.bill_create",
+          "ok": true,
+          "maxDelta": 0,
+          "count": 9,
+          "badHeight": []
+        },
+        {
+          "name": "align.payment_create",
+          "ok": true,
+          "maxDelta": 0,
+          "count": 6,
+          "badHeight": []
+        },
+        {
+          "name": "align.return_create",
+          "ok": true,
+          "maxDelta": 0,
+          "count": 4,
+          "badHeight": []
+        },
+        {
+          "name": "align.doc_output",
+          "ok": true,
+          "maxDelta": 0,
+          "count": 4,
+          "badHeight": []
+        },
+        {
+          "name": "align.settings_policy",
+          "ok": true,
+          "maxDelta": 0,
+          "count": 3,
+          "badHeight": []
+        }
+      ]
+    },
+    {
+      "vp": "1440x1000",
+      "lang": "en",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "results": [
+        {
+          "screen": "home",
+          "vp": "1440x1000",
+          "lang": "en",
+          "ok": true,
+          "overflow": 0,
+          "h1s": 1,
+          "textLen": 953,
+          "rawKeys": [],
+          "leakedEn": [],
+          "hasRoot": true,
+          "dir": "ltr"
+        },
+        {
+          "screen": "suppliers",
+          "vp": "1440x1000",
+          "lang": "en",
+          "ok": true,
+          "overflow": 0,
+          "h1s": 1,
+          "textLen": 1304,
+          "rawKeys": [],
+          "leakedEn": [],
+          "hasRoot": true,
+          "dir": "ltr"
+        }
+      ],
+      "extras": []
+    },
+    {
+      "vp": "1440x1000",
+      "lang": "ja",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "results": [
+        {
+          "screen": "home",
+          "vp": "1440x1000",
+          "lang": "ja",
+          "ok": true,
+          "overflow": 0,
+          "h1s": 1,
+          "textLen": 535,
+          "rawKeys": [],
+          "leakedEn": [],
+          "hasRoot": true,
+          "dir": "ltr"
+        },
+        {
+          "screen": "suppliers",
+          "vp": "1440x1000",
+          "lang": "ja",
+          "ok": true,
+          "overflow": 0,
+          "h1s": 1,
+          "textLen": 924,
+          "rawKeys": [],
+          "leakedEn": [],
+          "hasRoot": true,
+          "dir": "ltr"
+        }
+      ],
+      "extras": []
+    },
+    {
+      "vp": "1440x1000",
+      "lang": "zh-CN",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "results": [
+        {
+          "screen": "home",
+          "vp": "1440x1000",
+          "lang": "zh-CN",
+          "ok": true,
+          "overflow": 0,
+          "h1s": 1,
+          "textLen": 477,
+          "rawKeys": [],
+          "leakedEn": [],
+          "hasRoot": true,
+          "dir": "ltr"
+        }
+      ],
+      "extras": []
+    },
+    {
+      "vp": "1440x1000",
+      "lang": "ar",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "results": [
+        {
+          "screen": "home",
+          "vp": "1440x1000",
+          "lang": "ar",
+          "ok": true,
+          "overflow": 0,
+          "h1s": 1,
+          "textLen": 927,
+          "rawKeys": [],
+          "leakedEn": [],
+          "hasRoot": true,
+          "dir": "rtl"
+        },
+        {
+          "screen": "suppliers",
+          "vp": "1440x1000",
+          "lang": "ar",
+          "ok": true,
+          "overflow": 0,
+          "h1s": 1,
+          "textLen": 1295,
+          "rawKeys": [],
+          "leakedEn": [],
+          "hasRoot": true,
+          "dir": "rtl"
+        }
+      ],
+      "extras": []
+    },
+    {
+      "vp": "390x844",
+      "lang": "vi",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "results": [
+        {
+          "screen": "home",
+          "vp": "390x844",
+          "lang": "vi",
+          "ok": true,
+          "overflow": 0,
+          "h1s": 1,
+          "textLen": 519,
+          "rawKeys": [],
+          "leakedEn": [],
+          "hasRoot": true,
+          "dir": "ltr"
+        },
+        {
+          "screen": "suppliers",
+          "vp": "390x844",
+          "lang": "vi",
+          "ok": true,
+          "overflow": 0,
+          "h1s": 1,
+          "textLen": 681,
+          "rawKeys": [],
+          "leakedEn": [],
+          "hasRoot": true,
+          "dir": "ltr"
+        }
+      ],
+      "extras": [
+        {
+          "name": "mobile_ses_proof_drawer",
+          "ok": true
+        }
+      ]
+    }
+  ]
+}

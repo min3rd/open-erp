@@ -15,7 +15,7 @@ Module `purchasing` chạy **in-process** (Module #12) trong cùng backend Fast-
 mvn -f plugins/pom.xml -DskipTests install
 mvn -f src/backend/pom.xml -DskipTests package -Dquarkus.package.type=fast-jar
 
-# 2. Build 12 module UI bundles (kèm build-token cache-bust)
+# 2. Build 12 module UI bundles (kèm build-token cache-bust & 13 locale JSON)
 node scripts/build-web-sme.mjs
 
 # 3. Build & khởi động Docker images SME
@@ -24,6 +24,15 @@ docker build -f deployments/docker/Dockerfile.web -t openerp/openerp-web:sme-loc
 docker compose up -d
 ```
 
-## 4. Sao lưu, tắt module & rollback
+## 4. Kiểm chứng sau triển khai (Baseline R3 `2027-01-01`)
+- Docker images R3 final:
+  - `openerp/openerp-backend:sme-local`: `sha256:f0aa3ca34e62d9d34e34d60204f00820d8df93b74fd1a5da7d1c05ea042032e6`
+  - `openerp/openerp-web:sme-local`: `sha256:4f5780852f99edf8da0e89868ede15d3c2b6e404935be3780e39ae095d0e10b7`
+- Static assets & cache:
+  - `index.html`: `Cache-Control: no-cache`, `<meta name="openerp-build-token" content="6c987043fe8f45d9">`
+  - `/modules/purchasing/main.js`: `200 OK`, `755510` bytes, `Cache-Control: no-cache`
+  - `/modules/purchasing/i18n/{vi,en,zh-CN,ja,ko,es,fr,de,pt-BR,ru,ar,th,id}.json`: **13/13 HTTP 200 OK** (`424` key module merged; 15 key `PUR_MENU_*` nằm trong host `public/i18n/`)
+
+## 5. Sao lưu, tắt module & rollback
 - Sao lưu trước nâng cấp: `pg_dump -Fc -d openerp -f backup_pre_s15.dump`.
 - Khi cần tạm ngừng module: tắt `purchasing` trên màn Quản trị Module (`tenant_modules.status = 'INACTIVE'`). Mọi API `/api/v1/purchasing/**` trả `403 MODULE_DISABLED_FOR_TENANT` và giữ nguyên 100% dữ liệu `pur_*`.

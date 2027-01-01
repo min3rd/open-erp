@@ -5060,7 +5060,7 @@
   "WORKFLOW_NOT_PUBLISHED": "No published version for this workflow.",
   "WORKFLOW_DEFINITION_NOT_FOUND": "Workflow definition was not found.",
   "MODULE_PURCHASING_NAME": "Purchasing & Supply",
-  "MODULE_PURCHASING_DESCRIPTION": "Manage suppliers, requisitions, RFQs, purchase orders, 3-way matching and payables",
+  "MODULE_PURCHASING_DESCRIPTION": "Manage suppliers, requisitions, RFQs, purchase orders, 3-way matching and payables.",
   "PUR_SCREEN_TITLE": "Purchasing & Supply",
   "PUR_MENU_HOME": "Overview",
   "PUR_MENU_SUPPLIERS": "Suppliers",

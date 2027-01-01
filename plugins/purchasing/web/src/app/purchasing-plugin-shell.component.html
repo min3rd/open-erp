@@ -1,7 +1,7 @@
 <section id="purchasing-shell" class="pur-embed flex h-full min-h-0 min-w-0 flex-1 flex-col bg-surface text-ink">
   <app-purchasing-nav [activeScreen]="activeScreen()" (navigate)="navigateTo($event)" />
 
-  <!-- HOME OVERVIEW (matches crm-home-screen layout) -->
+  <!-- HOME OVERVIEW -->
   @if (activeScreen() === 'home') {
     <div id="purchasing-home-root" class="pur-embed flex min-h-0 min-w-0 flex-1 flex-col bg-surface text-ink">
       <app-page-header
@@ -12,15 +12,7 @@
         infoTooltipId="purchasing-home-info"
       >
         <div page-header-actions class="flex shrink-0 flex-wrap items-center gap-1">
-          <app-sharp-button
-            buttonId="purchasing-home-btn-refresh"
-            size="sm"
-            shape="sharp"
-            variant="ghost"
-            [title]="'COMMON_REFRESH' | translate"
-            [ariaLabel]="'COMMON_REFRESH' | translate"
-            (clicked)="loadCurrentScreen()"
-          >
+          <app-sharp-button buttonId="purchasing-home-btn-refresh" size="sm" shape="sharp" variant="ghost" [title]="'COMMON_REFRESH' | translate" [ariaLabel]="'COMMON_REFRESH' | translate" (clicked)="loadCurrentScreen()">
             <app-icon name="refresh-cw" size="xs" [decorative]="true" />
             <span class="sr-only">{{ 'COMMON_REFRESH' | translate }}</span>
           </app-sharp-button>
@@ -31,9 +23,7 @@
         @if (errorMessage()) {
           <div id="purchasing-error-banner" role="alert" class="flex flex-wrap items-center justify-between gap-2 border border-danger/40 bg-danger/10 px-2 py-1.5 text-[11px] text-danger">
             <span class="min-w-0 flex-1">{{ errorMessage() }}</span>
-            <app-sharp-button buttonId="purchasing-home-retry" size="sm" shape="sharp" variant="outline" (clicked)="loadCurrentScreen()">
-              {{ 'COMMON_RETRY' | translate }}
-            </app-sharp-button>
+            <app-sharp-button buttonId="purchasing-home-retry" size="sm" shape="sharp" variant="outline" (clicked)="loadCurrentScreen()">{{ 'COMMON_RETRY' | translate }}</app-sharp-button>
           </div>
         }
 
@@ -54,21 +44,13 @@
                 <span class="font-medium">{{ 'PUR_HOME_DEMO_BADGE' | translate }}</span>
                 <span class="hidden text-ink/80 sm:inline">— {{ 'PUR_HOME_DEMO_HINT' | translate }}</span>
               </div>
-              <app-sharp-button buttonId="purchasing-home-demo-settings" size="sm" shape="sharp" variant="outline" (clicked)="navigateTo('settings')">
-                {{ 'PUR_MENU_SETTINGS' | translate }}
-              </app-sharp-button>
+              <app-sharp-button buttonId="purchasing-home-demo-settings" size="sm" shape="sharp" variant="outline" (clicked)="navigateTo('settings')">{{ 'PUR_MENU_SETTINGS' | translate }}</app-sharp-button>
             </div>
           }
 
           <section id="purchasing-home-kpi" class="grid grid-cols-2 gap-1.5 sm:grid-cols-4 lg:grid-cols-7">
             @for (kpi of homeKpis(); track kpi.key) {
-              <button
-                type="button"
-                [id]="'purchasing-kpi-' + kpi.key"
-                class="border border-default bg-surface px-2 py-1.5 text-start transition-colors hover:bg-surface-muted"
-                [title]="kpi.hintKey | translate"
-                (click)="navigateTo(kpi.route)"
-              >
+              <button type="button" [id]="'purchasing-kpi-' + kpi.key" class="border border-default bg-surface px-2 py-1.5 text-start transition-colors hover:bg-surface-muted" [title]="kpi.hintKey | translate" (click)="navigateTo(kpi.route)">
                 <div class="flex items-center gap-1 text-[11px] font-medium uppercase tracking-wider text-muted">
                   <app-icon [name]="kpi.icon" size="xs" [decorative]="true" />
                   <span class="truncate">{{ kpi.labelKey | translate }}</span>
@@ -79,40 +61,28 @@
           </section>
 
           <section id="purchasing-home-quick-actions" class="flex flex-wrap items-center gap-1.5">
-            <h2 class="w-full text-[11px] font-semibold uppercase tracking-wider text-muted">
-              {{ 'PUR_HOME_QUICK_ACTIONS' | translate }}
-            </h2>
+            <h2 class="w-full text-[11px] font-semibold uppercase tracking-wider text-muted">{{ 'PUR_HOME_QUICK_ACTIONS' | translate }}</h2>
             <app-sharp-button buttonId="purchasing-home-btn-quick-pr" size="sm" shape="sharp" variant="outline" (clicked)="openQuickCreate('pr')">
-              <app-icon name="plus" size="xs" [decorative]="true" class="me-1" />
-              {{ 'PUR_HOME_ACT_NEW_PR' | translate }}
+              <app-icon name="plus" size="xs" [decorative]="true" class="me-1" />{{ 'PUR_HOME_ACT_NEW_PR' | translate }}
             </app-sharp-button>
             <app-sharp-button buttonId="purchasing-home-btn-quick-po" size="sm" shape="sharp" variant="outline" (clicked)="openQuickCreate('po')">
-              <app-icon name="plus" size="xs" [decorative]="true" class="me-1" />
-              {{ 'PUR_HOME_ACT_NEW_PO' | translate }}
+              <app-icon name="plus" size="xs" [decorative]="true" class="me-1" />{{ 'PUR_HOME_ACT_NEW_PO' | translate }}
             </app-sharp-button>
             <app-sharp-button buttonId="purchasing-home-btn-quick-sup" size="sm" shape="sharp" variant="outline" (clicked)="openQuickCreate('supplier')">
-              <app-icon name="plus" size="xs" [decorative]="true" class="me-1" />
-              {{ 'PUR_HOME_ACT_NEW_SUP' | translate }}
+              <app-icon name="plus" size="xs" [decorative]="true" class="me-1" />{{ 'PUR_HOME_ACT_NEW_SUP' | translate }}
             </app-sharp-button>
             <app-sharp-button buttonId="purchasing-home-btn-starter" size="sm" shape="sharp" variant="outline" (clicked)="navigateTo('settings')">
-              <app-icon name="settings" size="xs" [decorative]="true" class="me-1" />
-              {{ 'PUR_HOME_ACT_STARTER' | translate }}
+              <app-icon name="settings" size="xs" [decorative]="true" class="me-1" />{{ 'PUR_HOME_ACT_STARTER' | translate }}
             </app-sharp-button>
           </section>
 
           <section id="purchasing-home-tasks" class="border border-default bg-surface">
             <div class="flex items-center justify-between gap-1 border-b border-default bg-surface-muted px-2 py-1">
-              <h2 class="text-[11px] font-semibold uppercase tracking-wider text-muted">
-                {{ 'PUR_HOME_WORKQUEUE_TITLE' | translate }}
-              </h2>
-              <span id="purchasing-home-tasks-count" class="font-mono text-[11px] text-muted">
-                {{ homeQueue().length }}
-              </span>
+              <h2 class="text-[11px] font-semibold uppercase tracking-wider text-muted">{{ 'PUR_HOME_WORKQUEUE_TITLE' | translate }}</h2>
+              <span id="purchasing-home-tasks-count" class="font-mono text-[11px] text-muted">{{ homeQueue().length }}</span>
             </div>
             @if (homeQueue().length === 0) {
-              <p id="purchasing-home-tasks-empty" class="px-2 py-3 text-[11px] text-muted">
-                {{ 'PUR_HOME_WORKQUEUE_EMPTY' | translate }}
-              </p>
+              <p id="purchasing-home-tasks-empty" class="px-2 py-3 text-[11px] text-muted">{{ 'PUR_HOME_WORKQUEUE_EMPTY' | translate }}</p>
             } @else {
               <ul class="divide-y divide-default">
                 @for (item of homeQueue(); track item.key) {
@@ -120,15 +90,7 @@
                     <span class="min-w-0 flex-1 truncate text-ink">{{ item.labelKey | translate }}</span>
                     <span class="flex shrink-0 items-center gap-2">
                       <app-badge shape="sharp" variant="warning">{{ item.count }}</app-badge>
-                      <app-sharp-button
-                        [buttonId]="'purchasing-home-queue-open-' + item.key"
-                        size="sm"
-                        shape="sharp"
-                        variant="outline"
-                        (clicked)="navigateTo(item.route)"
-                      >
-                        {{ 'PUR_HOME_QUEUE_OPEN' | translate }}
-                      </app-sharp-button>
+                      <app-sharp-button [buttonId]="'purchasing-home-queue-open-' + item.key" size="sm" shape="sharp" variant="outline" (clicked)="navigateTo(item.route)">{{ 'PUR_HOME_QUEUE_OPEN' | translate }}</app-sharp-button>
                     </span>
                   </li>
                 }
@@ -140,7 +102,7 @@
     </div>
   }
 
-  <!-- DATA SCREENS (all 13 list screens share app-purchasing-data-view) -->
+  <!-- ALL 13 DATA SCREENS -->
   @if (activeScreenDef(); as def) {
     <app-purchasing-data-view
       [screen]="def"
@@ -176,23 +138,9 @@
   <!-- SETTINGS & SME STARTER PACK -->
   @if (activeScreen() === 'settings') {
     <div id="purchasing-settings-root" class="pur-embed flex min-h-0 min-w-0 flex-1 flex-col bg-surface text-ink">
-      <app-page-header
-        hostId="purchasing-settings-header"
-        titleId="purchasing-settings-title"
-        titleKey="PUR_SET_TITLE"
-        infoTooltipKey="PUR_SET_INFO"
-        infoTooltipId="purchasing-settings-info"
-      >
+      <app-page-header hostId="purchasing-settings-header" titleId="purchasing-settings-title" titleKey="PUR_SET_TITLE" infoTooltipKey="PUR_SET_INFO" infoTooltipId="purchasing-settings-info">
         <div page-header-actions class="flex shrink-0 flex-wrap items-center gap-1">
-          <app-sharp-button
-            buttonId="purchasing-settings-btn-refresh"
-            size="sm"
-            shape="sharp"
-            variant="ghost"
-            [title]="'COMMON_REFRESH' | translate"
-            [ariaLabel]="'COMMON_REFRESH' | translate"
-            (clicked)="loadCurrentScreen()"
-          >
+          <app-sharp-button buttonId="purchasing-settings-btn-refresh" size="sm" shape="sharp" variant="ghost" [title]="'COMMON_REFRESH' | translate" [ariaLabel]="'COMMON_REFRESH' | translate" (clicked)="loadCurrentScreen()">
             <app-icon name="refresh-cw" size="xs" [decorative]="true" />
             <span class="sr-only">{{ 'COMMON_REFRESH' | translate }}</span>
           </app-sharp-button>
@@ -202,9 +150,7 @@
       @if (toastMessage()) {
         <div id="purchasing-toast" role="status" class="flex shrink-0 items-center justify-between gap-2 border-b border-success/40 bg-success/10 px-2 py-1 text-[11px] text-success">
           <span class="min-w-0 flex-1">{{ toastMessage() }}</span>
-          <app-sharp-button buttonId="purchasing-toast-close" size="sm" shape="sharp" variant="ghost" (clicked)="toastMessage.set('')">
-            <app-icon name="x" size="xs" [decorative]="true" />
-          </app-sharp-button>
+          <app-sharp-button buttonId="purchasing-toast-close" size="sm" shape="sharp" variant="ghost" (clicked)="toastMessage.set('')"><app-icon name="x" size="xs" [decorative]="true" /></app-sharp-button>
         </div>
       }
 
@@ -217,7 +163,7 @@
       <div class="pur-home-scroll min-h-0 flex-1 space-y-2 overflow-y-auto p-2">
         @if (readiness(); as rd) {
           <section id="purchasing-starter-auto-status" class="border border-default bg-surface">
-            <div class="flex items-center justify-between border-b border-default bg-surface-muted px-2 py-1.5">
+            <div class="border-b border-default bg-surface-muted px-2 py-1.5">
               <h2 class="text-[11px] font-semibold uppercase tracking-wider text-muted">{{ 'PUR_SET_STARTER_TITLE' | translate }}</h2>
             </div>
             <div class="space-y-3 p-3">
@@ -237,27 +183,16 @@
               </div>
               <div class="flex flex-wrap items-center gap-2">
                 <app-sharp-button buttonId="purchasing-settings-btn-sync-defaults" size="sm" shape="sharp" variant="primary" (clicked)="bootstrapDefaults()">
-                  <app-icon name="refresh-cw" size="xs" [decorative]="true" class="me-1" />
-                  {{ 'PUR_SET_SYNC' | translate }}
+                  <app-icon name="refresh-cw" size="xs" [decorative]="true" class="me-1" />{{ 'PUR_SET_SYNC' | translate }}
                 </app-sharp-button>
                 <app-sharp-button buttonId="purchasing-settings-btn-seed-demo" size="sm" shape="sharp" variant="outline" (clicked)="seedDemoData()">
-                  <app-icon name="database" size="xs" [decorative]="true" class="me-1" />
-                  {{ 'PUR_SET_SEED_DEMO' | translate }}
+                  <app-icon name="database" size="xs" [decorative]="true" class="me-1" />{{ 'PUR_SET_SEED_DEMO' | translate }}
                 </app-sharp-button>
                 <div class="w-56">
-                  <app-sharp-input
-                    inputId="purchasing-settings-reset-confirm"
-                    type="text"
-                    [ariaLabel]="'PUR_SET_RESET_LABEL' | translate"
-                    [placeholder]="'PUR_SET_RESET_PH' | translate"
-                    [value]="resetConfirmText()"
-                    [reserveErrorSpace]="false"
-                    (valueChange)="resetConfirmText.set($event)"
-                  />
+                  <app-sharp-input inputId="purchasing-settings-reset-confirm" type="text" [ariaLabel]="'PUR_SET_RESET_LABEL' | translate" [placeholder]="'PUR_SET_RESET_PH' | translate" [value]="resetConfirmText()" [reserveErrorSpace]="false" (valueChange)="resetConfirmText.set($event)" />
                 </div>
                 <app-sharp-button buttonId="purchasing-settings-btn-reset-demo" size="sm" shape="sharp" variant="danger" (clicked)="resetDemoData()">
-                  <app-icon name="trash-2" size="xs" [decorative]="true" class="me-1" />
-                  {{ 'PUR_SET_RESET_BTN' | translate }}
+                  <app-icon name="trash-2" size="xs" [decorative]="true" class="me-1" />{{ 'PUR_SET_RESET_BTN' | translate }}
                 </app-sharp-button>
               </div>
             </div>
@@ -266,47 +201,18 @@
 
         @if (policy(); as pol) {
           <section class="border border-default bg-surface">
-            <div class="flex items-center justify-between border-b border-default bg-surface-muted px-2 py-1.5">
+            <div class="border-b border-default bg-surface-muted px-2 py-1.5">
               <h2 class="text-[11px] font-semibold uppercase tracking-wider text-muted">{{ 'PUR_SET_POLICY_TITLE' | translate }}</h2>
             </div>
             <div class="space-y-3 p-3">
               <app-form-grid gridId="purchasing-policy-form" columns="2">
-                <app-sharp-input
-                  inputId="purchasing-policy-rfq-threshold"
-                  type="number"
-                  [label]="'PUR_SET_RFQ_THRESHOLD' | translate"
-                  [value]="str(pol.rfq_required_threshold)"
-                  [reserveErrorSpace]="false"
-                  (valueChange)="updatePolicyField('rfq_required_threshold', +$event)"
-                />
-                <app-sharp-input
-                  inputId="purchasing-policy-price-tol"
-                  type="number"
-                  [label]="'PUR_SET_PRICE_TOL' | translate"
-                  [value]="str(pol.match_price_tolerance_pct)"
-                  [reserveErrorSpace]="false"
-                  (valueChange)="updatePolicyField('match_price_tolerance_pct', +$event)"
-                />
-                <app-sharp-input
-                  inputId="purchasing-policy-price-tol-amt"
-                  type="number"
-                  [label]="'PUR_SET_PRICE_TOL_AMT' | translate"
-                  [value]="str(pol.match_price_tolerance_amt)"
-                  [reserveErrorSpace]="false"
-                  (valueChange)="updatePolicyField('match_price_tolerance_amt', +$event)"
-                />
-                <app-sharp-toggle
-                  buttonId="purchasing-policy-small-team-sod"
-                  [label]="'PUR_SET_SMALL_TEAM_SOD' | translate"
-                  [hint]="'PUR_SET_SMALL_TEAM_HINT' | translate"
-                  [checked]="!!pol.sod_relaxed_small_team"
-                  [reserveErrorSpace]="false"
-                  (checkedChange)="updatePolicyField('sod_relaxed_small_team', $event)"
-                />
+                <app-sharp-input inputId="purchasing-policy-rfq-threshold" type="number" [label]="'PUR_SET_RFQ_THRESHOLD' | translate" [value]="str(pol.rfq_required_threshold)" [reserveErrorSpace]="true" (valueChange)="updatePolicyField('rfq_required_threshold', +$event)" />
+                <app-sharp-input inputId="purchasing-policy-price-tol" type="number" [label]="'PUR_SET_PRICE_TOL' | translate" [value]="str(pol.match_price_tolerance_pct)" [reserveErrorSpace]="true" (valueChange)="updatePolicyField('match_price_tolerance_pct', +$event)" />
+                <app-sharp-input class="pur-col-full" inputId="purchasing-policy-price-tol-amt" type="number" [label]="'PUR_SET_PRICE_TOL_AMT' | translate" [value]="str(pol.match_price_tolerance_amt)" [reserveErrorSpace]="true" (valueChange)="updatePolicyField('match_price_tolerance_amt', +$event)" />
+                <app-sharp-toggle class="pur-col-full" buttonId="purchasing-policy-small-team-sod" [label]="'PUR_SET_SMALL_TEAM_SOD' | translate" [hint]="'PUR_SET_SMALL_TEAM_HINT' | translate" [checked]="!!pol.sod_relaxed_small_team" [reserveErrorSpace]="true" (checkedChange)="updatePolicyField('sod_relaxed_small_team', $event)" />
               </app-form-grid>
               <app-sharp-button buttonId="purchasing-settings-btn-save-policy" size="sm" shape="sharp" variant="primary" (clicked)="savePolicy()">
-                <app-icon name="save" size="xs" [decorative]="true" class="me-1" />
-                {{ 'PUR_COMMON_SAVE' | translate }}
+                <app-icon name="save" size="xs" [decorative]="true" class="me-1" />{{ 'PUR_COMMON_SAVE' | translate }}
               </app-sharp-button>
             </div>
           </section>
@@ -315,7 +221,7 @@
     </div>
   }
 
-  <!-- SHARED SLIDE-OVER DRAWER -->
+  <!-- SHARED SLIDE-OVER DRAWER (strict uniform alignment across all modals/drawers) -->
   <app-drawer
     [isOpen]="drawer() !== ''"
     panelId="purchasing-drawer-panel"
@@ -323,98 +229,72 @@
     [title]="drawerTitle()"
     width="w-screen max-w-xl"
     [zIndex]="55"
-    (close)="drawer.set('')"
+    (close)="closeDrawer()"
   >
-    @if (drawer() === 'supplier-create') {
-      <app-form-grid gridId="purchasing-sup-create-form" columns="2">
-        <app-sharp-input class="sm:col-span-2" inputId="purchasing-sup-input-name" [label]="'PUR_SUP_COL_NAME' | translate" [required]="true" [value]="supName()" (valueChange)="supName.set($event)" />
-        <app-sharp-input inputId="purchasing-sup-input-tax" [label]="'PUR_SUP_COL_TAX' | translate" [value]="supTaxCode()" (valueChange)="supTaxCode.set($event)" />
-        <app-sharp-input inputId="purchasing-sup-input-group" [label]="'PUR_SUP_COL_GROUP' | translate" [value]="supGroup()" (valueChange)="supGroup.set($event)" />
-        <app-sharp-input class="sm:col-span-2" inputId="purchasing-sup-input-address" [label]="'PUR_SUP_FIELD_ADDRESS' | translate" [value]="supAddress()" (valueChange)="supAddress.set($event)" />
-        <app-sharp-input inputId="purchasing-sup-input-bank" [label]="'PUR_SUP_FIELD_BANK_NAME' | translate" [value]="supBankName()" (valueChange)="supBankName.set($event)" />
-        <app-sharp-input inputId="purchasing-sup-input-bank-no" [label]="'PUR_SUP_FIELD_BANK_NO' | translate" [value]="supBankNo()" (valueChange)="supBankNo.set($event)" />
-        <app-sharp-input inputId="purchasing-sup-input-contact" [label]="'PUR_SUP_FIELD_CONTACT_NAME' | translate" [value]="supContactName()" (valueChange)="supContactName.set($event)" />
-        <app-sharp-input inputId="purchasing-sup-input-email" type="email" [label]="'PUR_SUP_FIELD_CONTACT_EMAIL' | translate" [value]="supContactEmail()" (valueChange)="supContactEmail.set($event)" />
-      </app-form-grid>
-    }
+    <div class="space-y-3">
+      @if (drawerError()) {
+        <div id="purchasing-drawer-error" role="alert" class="border border-danger/40 bg-danger/10 px-2.5 py-1.5 text-xs text-danger">
+          {{ drawerError() }}
+        </div>
+      }
 
-    @if (drawer() === 'supplier-360' && selectedSupplier(); as d) {
-      <div class="space-y-3">
+      <!-- SUPPLIER CREATE -->
+      @if (drawer() === 'supplier-create') {
+        <app-form-grid gridId="purchasing-sup-create-form" columns="2">
+          <app-sharp-input class="pur-col-full" inputId="purchasing-sup-input-name" [label]="'PUR_SUP_COL_NAME' | translate" [required]="true" [value]="supName()" [error]="fieldError('supName')" [reserveErrorSpace]="true" (valueChange)="supName.set($event); clearFieldError('supName')" />
+          <app-sharp-input inputId="purchasing-sup-input-tax" [label]="'PUR_SUP_COL_TAX' | translate" [value]="supTaxCode()" [reserveErrorSpace]="true" (valueChange)="supTaxCode.set($event)" />
+          <app-sharp-input inputId="purchasing-sup-input-group" [label]="'PUR_SUP_COL_GROUP' | translate" [value]="supGroup()" [reserveErrorSpace]="true" (valueChange)="supGroup.set($event)" />
+          <app-sharp-input class="pur-col-full" inputId="purchasing-sup-input-address" [label]="'PUR_SUP_FIELD_ADDRESS' | translate" [value]="supAddress()" [reserveErrorSpace]="true" (valueChange)="supAddress.set($event)" />
+          <app-sharp-input inputId="purchasing-sup-input-bank" [label]="'PUR_SUP_FIELD_BANK_NAME' | translate" [value]="supBankName()" [reserveErrorSpace]="true" (valueChange)="supBankName.set($event)" />
+          <app-sharp-input inputId="purchasing-sup-input-bank-no" [label]="'PUR_SUP_FIELD_BANK_NO' | translate" [value]="supBankNo()" [reserveErrorSpace]="true" (valueChange)="supBankNo.set($event)" />
+          <app-sharp-input inputId="purchasing-sup-input-contact" [label]="'PUR_SUP_FIELD_CONTACT_NAME' | translate" [value]="supContactName()" [reserveErrorSpace]="true" (valueChange)="supContactName.set($event)" />
+          <app-sharp-input inputId="purchasing-sup-input-email" type="email" [label]="'PUR_SUP_FIELD_CONTACT_EMAIL' | translate" [value]="supContactEmail()" [reserveErrorSpace]="true" (valueChange)="supContactEmail.set($event)" />
+        </app-form-grid>
+        <app-purchasing-form-schema entityType="PUR_SUPPLIER" prefix="purchasing-sup" (formChange)="customFormState.set($event)" />
+      }
+
+      <!-- SUPPLIER 360 -->
+      @if (drawer() === 'supplier-360' && selectedSupplier(); as d) {
         <section class="border border-default bg-surface">
-          <div class="border-b border-default bg-surface-muted px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-muted">
-            {{ 'PUR_SUP_SECTION_INFO' | translate }}
-          </div>
+          <div class="border-b border-default bg-surface-muted px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-muted">{{ 'PUR_SUP_SECTION_INFO' | translate }}</div>
           <div class="grid grid-cols-1 gap-2 p-2.5 text-xs sm:grid-cols-2">
-            <div class="flex flex-wrap items-baseline gap-x-2">
-              <span class="text-muted">{{ 'PUR_SUP_COL_CODE' | translate }}:</span>
-              <span class="font-mono font-medium text-ink">{{ d.supplier.supplier_code }}</span>
-            </div>
-            <div class="flex flex-wrap items-baseline gap-x-2">
-              <span class="text-muted">{{ 'PUR_SUP_COL_TAX' | translate }}:</span>
-              <span class="font-mono text-ink">{{ d.supplier.tax_code || '—' }}</span>
-            </div>
-            <div class="flex flex-wrap items-center gap-x-2">
-              <span class="text-muted">{{ 'PUR_SUP_COL_STATUS' | translate }}:</span>
-              <app-badge shape="sharp" [variant]="statusVariant(d.supplier.lifecycle_status)">
-                {{ statusText(d.supplier.lifecycle_status) }}
-              </app-badge>
-            </div>
-            <div class="flex flex-wrap items-center gap-x-2">
-              <span class="text-muted">{{ 'PUR_SUP_COL_HOLD' | translate }}:</span>
-              <app-badge shape="sharp" [variant]="d.supplier.payment_hold_pending_bank ? 'warning' : 'success'">
-                {{ (d.supplier.payment_hold_pending_bank ? 'PUR_SUP_HOLD_ACTIVE' : 'PUR_SUP_HOLD_CLEAR') | translate }}
-              </app-badge>
-            </div>
-            <div class="flex flex-wrap items-baseline gap-x-2">
-              <span class="text-muted">{{ 'PUR_SUP_COL_SCORE' | translate }}:</span>
-              <span class="font-mono text-ink">{{ d.supplier.latest_score ?? '—' }}</span>
-            </div>
-            <div class="flex flex-wrap items-baseline gap-x-2">
-              <span class="text-muted">{{ 'PUR_SUP_COL_GROUP' | translate }}:</span>
-              <span class="text-ink">{{ d.supplier.group_code || '—' }}</span>
-            </div>
+            <div class="flex flex-wrap items-baseline gap-x-2"><span class="text-muted">{{ 'PUR_SUP_COL_CODE' | translate }}:</span><span class="font-mono font-medium text-ink">{{ d.supplier.supplier_code }}</span></div>
+            <div class="flex flex-wrap items-baseline gap-x-2"><span class="text-muted">{{ 'PUR_SUP_COL_TAX' | translate }}:</span><span class="font-mono text-ink">{{ d.supplier.tax_code || '—' }}</span></div>
+            <div class="flex flex-wrap items-center gap-x-2"><span class="text-muted">{{ 'PUR_SUP_COL_STATUS' | translate }}:</span><app-badge shape="sharp" [variant]="statusVariant(d.supplier.lifecycle_status)">{{ statusText(d.supplier.lifecycle_status) }}</app-badge></div>
+            <div class="flex flex-wrap items-center gap-x-2"><span class="text-muted">{{ 'PUR_SUP_COL_HOLD' | translate }}:</span><app-badge shape="sharp" [variant]="d.supplier.payment_hold_pending_bank ? 'warning' : 'success'">{{ (d.supplier.payment_hold_pending_bank ? 'PUR_SUP_HOLD_ACTIVE' : 'PUR_SUP_HOLD_CLEAR') | translate }}</app-badge></div>
+            <div class="flex flex-wrap items-baseline gap-x-2"><span class="text-muted">{{ 'PUR_SUP_COL_SCORE' | translate }}:</span><span class="font-mono text-ink">{{ d.supplier.latest_score ?? '—' }}</span></div>
+            <div class="flex flex-wrap items-baseline gap-x-2"><span class="text-muted">{{ 'PUR_SUP_COL_GROUP' | translate }}:</span><span class="text-ink">{{ d.supplier.group_code || '—' }}</span></div>
           </div>
         </section>
 
         <section class="border border-default bg-surface">
-          <div class="border-b border-default bg-surface-muted px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-muted">
-            {{ 'PUR_SUP_SECTION_BANK_CHANGE' | translate }}
-          </div>
+          <div class="border-b border-default bg-surface-muted px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-muted">{{ 'PUR_SUP_SECTION_BANK_CHANGE' | translate }}</div>
           <div class="space-y-2 p-2.5">
             <p class="text-[11px] text-muted">{{ 'PUR_SUP_BANK_CHANGE_HINT' | translate }}</p>
             <app-form-grid gridId="purchasing-sup-bank-form" columns="2">
-              <app-sharp-input inputId="purchasing-bank-name" [label]="'PUR_SUP_FIELD_BANK_NAME' | translate" [value]="bankChangeName()" [reserveErrorSpace]="false" (valueChange)="bankChangeName.set($event)" />
-              <app-sharp-input inputId="purchasing-bank-no" [label]="'PUR_SUP_FIELD_BANK_NO' | translate" [value]="bankChangeNo()" [reserveErrorSpace]="false" (valueChange)="bankChangeNo.set($event)" />
-              <app-sharp-input class="sm:col-span-2" inputId="purchasing-bank-reason" [label]="'PUR_COMMON_REASON' | translate" [value]="bankChangeReason()" [reserveErrorSpace]="false" (valueChange)="bankChangeReason.set($event)" />
+              <app-sharp-input inputId="purchasing-bank-name" [label]="'PUR_SUP_FIELD_BANK_NAME' | translate" [required]="true" [value]="bankChangeName()" [error]="fieldError('bankChangeName')" [reserveErrorSpace]="true" (valueChange)="bankChangeName.set($event); clearFieldError('bankChangeName')" />
+              <app-sharp-input inputId="purchasing-bank-no" [label]="'PUR_SUP_FIELD_BANK_NO' | translate" [required]="true" [value]="bankChangeNo()" [error]="fieldError('bankChangeNo')" [reserveErrorSpace]="true" (valueChange)="bankChangeNo.set($event); clearFieldError('bankChangeNo')" />
+              <app-sharp-input class="pur-col-full" inputId="purchasing-bank-reason" [label]="'PUR_COMMON_REASON' | translate" [value]="bankChangeReason()" [reserveErrorSpace]="true" (valueChange)="bankChangeReason.set($event)" />
             </app-form-grid>
             <app-sharp-button buttonId="purchasing-bank-submit" size="sm" shape="sharp" variant="primary" (clicked)="submitBankChange()">
-              <app-icon name="send" size="xs" [decorative]="true" class="me-1" />
-              {{ 'PUR_COMMON_SUBMIT' | translate }}
+              <app-icon name="send" size="xs" [decorative]="true" class="me-1" />{{ 'PUR_COMMON_SUBMIT' | translate }}
             </app-sharp-button>
           </div>
         </section>
 
         <section class="border border-default bg-surface">
-          <div class="border-b border-default bg-surface-muted px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-muted">
-            {{ 'PUR_SUP_SECTION_PENDING_CHANGES' | translate }} ({{ d.pending_change_requests?.length ?? 0 }})
-          </div>
+          <div class="border-b border-default bg-surface-muted px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-muted">{{ 'PUR_SUP_SECTION_PENDING_CHANGES' | translate }} ({{ d.pending_change_requests?.length ?? 0 }})</div>
           <div class="divide-y divide-default">
             @for (cr of d.pending_change_requests; track cr.id) {
               <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 text-xs">
                 <div class="min-w-0 space-y-0.5">
                   <div class="font-medium text-ink">{{ statusText(cr.change_type) }} — <span class="font-mono">{{ cr.proposed_account_number }}</span></div>
-                  <div>
-                    <app-badge shape="sharp" [variant]="statusVariant(cr.status)">{{ statusText(cr.status) }}</app-badge>
-                  </div>
+                  <div><app-badge shape="sharp" [variant]="statusVariant(cr.status)">{{ statusText(cr.status) }}</app-badge></div>
                 </div>
                 @if (cr.status === 'PENDING_APPROVAL') {
                   <div class="flex shrink-0 gap-1">
-                    <app-sharp-button [buttonId]="'purchasing-cr-approve-' + cr.id" size="sm" shape="sharp" variant="primary" (clicked)="decideChange(cr.id, 'APPROVE')">
-                      {{ 'PUR_COMMON_APPROVE' | translate }}
-                    </app-sharp-button>
-                    <app-sharp-button [buttonId]="'purchasing-cr-reject-' + cr.id" size="sm" shape="sharp" variant="danger" (clicked)="decideChange(cr.id, 'REJECT')">
-                      {{ 'PUR_COMMON_REJECT' | translate }}
-                    </app-sharp-button>
+                    <app-sharp-button [buttonId]="'purchasing-cr-approve-' + cr.id" size="sm" shape="sharp" variant="primary" (clicked)="decideChange(cr.id, 'APPROVE')">{{ 'PUR_COMMON_APPROVE' | translate }}</app-sharp-button>
+                    <app-sharp-button [buttonId]="'purchasing-cr-reject-' + cr.id" size="sm" shape="sharp" variant="danger" (clicked)="decideChange(cr.id, 'REJECT')">{{ 'PUR_COMMON_REJECT' | translate }}</app-sharp-button>
                   </div>
                 }
               </div>
@@ -423,90 +303,208 @@
             }
           </div>
         </section>
-      </div>
-    }
+      }
 
-    @if (drawer() === 'pr-create') {
-      <app-form-grid gridId="purchasing-pr-create-form" columns="2">
-        <app-sharp-input class="sm:col-span-2" inputId="purchasing-pr-item-name" [label]="'PUR_PR_FIELD_ITEM_NAME' | translate" [required]="true" [value]="prItemName()" (valueChange)="prItemName.set($event)" />
-        <app-sharp-input inputId="purchasing-pr-qty" type="number" [label]="'PUR_COMMON_QTY' | translate" [value]="prQty()" (valueChange)="prQty.set($event)" />
-        <app-sharp-input inputId="purchasing-pr-price" type="number" [label]="'PUR_PR_FIELD_EST_PRICE' | translate" [value]="prPrice()" (valueChange)="prPrice.set($event)" />
-        <app-sharp-input class="sm:col-span-2" inputId="purchasing-pr-note" [label]="'PUR_COMMON_NOTE' | translate" [value]="prNote()" (valueChange)="prNote.set($event)" />
-      </app-form-grid>
-    }
+      <!-- BUDGET CREATE / ADJUST -->
+      @if (drawer() === 'budget-create') {
+        <app-form-grid gridId="purchasing-budget-create-form" columns="2">
+          <app-sharp-input inputId="purchasing-bud-dept" [label]="'PUR_BUD_COL_COST_CENTER' | translate" [required]="true" [value]="budgetDeptCode()" [error]="fieldError('budgetDeptCode')" [reserveErrorSpace]="true" (valueChange)="budgetDeptCode.set($event); clearFieldError('budgetDeptCode')" />
+          <app-sharp-input inputId="purchasing-bud-cat" [label]="'PUR_BUD_FIELD_EXPENSE_CAT' | translate" [value]="budgetExpenseCat()" [reserveErrorSpace]="true" (valueChange)="budgetExpenseCat.set($event)" />
+          <app-sharp-input inputId="purchasing-bud-period" [label]="'PUR_BUD_FIELD_PERIOD' | translate" [value]="budgetPeriod()" [reserveErrorSpace]="true" (valueChange)="budgetPeriod.set($event)" />
+          <app-sharp-input inputId="purchasing-bud-limit" type="number" [label]="'PUR_BUD_FIELD_LIMIT' | translate" [required]="true" [value]="budgetLimit()" [error]="fieldError('budgetLimit')" [reserveErrorSpace]="true" (valueChange)="budgetLimit.set($event); clearFieldError('budgetLimit')" />
+          <app-sharp-select class="pur-col-full" inputId="purchasing-bud-policy" [label]="'PUR_BUD_FIELD_POLICY' | translate" [options]="budgetPolicyOptions()" [value]="budgetPolicy()" [reserveErrorSpace]="true" (valueChange)="budgetPolicy.set($event)" />
+        </app-form-grid>
+      }
 
-    @if (drawer() === 'po-create') {
-      <app-form-grid gridId="purchasing-po-create-form" columns="2">
-        <app-sharp-select class="sm:col-span-2" inputId="purchasing-po-supplier" [label]="'PUR_PO_FIELD_SUPPLIER' | translate" [options]="supplierSelectOptions()" [value]="poSupplierId()" [required]="true" (valueChange)="poSupplierId.set($event)" />
-        <app-sharp-input class="sm:col-span-2" inputId="purchasing-po-item-name" [label]="'PUR_PR_FIELD_ITEM_NAME' | translate" [required]="true" [value]="poItemName()" (valueChange)="poItemName.set($event)" />
-        <app-sharp-input inputId="purchasing-po-qty" type="number" [label]="'PUR_COMMON_QTY' | translate" [value]="poQty()" (valueChange)="poQty.set($event)" />
-        <app-sharp-input inputId="purchasing-po-price" type="number" [label]="'PUR_COMMON_UNIT_PRICE' | translate" [value]="poPrice()" (valueChange)="poPrice.set($event)" />
-      </app-form-grid>
-    }
+      @if (drawer() === 'budget-adjust') {
+        <app-form-grid gridId="purchasing-budget-adjust-form" columns="2">
+          <app-sharp-input class="pur-col-full" inputId="purchasing-bud-new-limit" type="number" [label]="'PUR_BUD_FIELD_NEW_LIMIT' | translate" [required]="true" [value]="budgetNewLimit()" [error]="fieldError('budgetNewLimit')" [reserveErrorSpace]="true" (valueChange)="budgetNewLimit.set($event); clearFieldError('budgetNewLimit')" />
+          <app-sharp-input class="pur-col-full" inputId="purchasing-bud-adj-reason" [label]="'PUR_COMMON_REASON' | translate" [value]="budgetAdjustReason()" [reserveErrorSpace]="true" (valueChange)="budgetAdjustReason.set($event)" />
+        </app-form-grid>
+      }
 
-    @if (drawer() === 'bid-matrix' && bidMatrix(); as bm) {
-      <div class="pur-lines-scroll border border-default">
-        <table class="w-full border-collapse text-xs">
-          <thead>
-            <tr class="border-b border-default bg-surface-muted text-[10px] font-semibold uppercase tracking-wider text-muted">
-              <th class="px-2 py-1.5 text-start">{{ 'PUR_RFQ_MATRIX_COL_ITEM' | translate }}</th>
-              <th class="px-2 py-1.5 text-start">{{ 'PUR_RFQ_MATRIX_COL_SUP' | translate }}</th>
-              <th class="px-2 py-1.5 text-end">{{ 'PUR_RFQ_MATRIX_COL_PRICE' | translate }}</th>
-              <th class="px-2 py-1.5 text-end">{{ 'PUR_RFQ_MATRIX_COL_LANDED' | translate }}</th>
-              <th class="px-2 py-1.5 text-center">{{ 'PUR_RFQ_MATRIX_COL_LEAD' | translate }}</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-default">
-            @for (row of bm.rows ?? []; track row.rfq_line_id ?? $index) {
-              @for (c of row.cells ?? []; track c.supplier_id ?? $index) {
-                <tr>
-                  <td class="px-2 py-1.5 text-ink">{{ row.item_name || '—' }}</td>
-                  <td class="px-2 py-1.5 text-ink">{{ c.supplier_name || '—' }}</td>
-                  <td class="px-2 py-1.5 text-end font-mono tabular-nums">{{ money(c.base_unit_price) }}</td>
-                  <td class="px-2 py-1.5 text-end font-mono tabular-nums">{{ money(c.effective_landed_unit_price) }}</td>
-                  <td class="px-2 py-1.5 text-center tabular-nums">{{ c.lead_time_days ?? '—' }}</td>
-                </tr>
+      <!-- PR CREATE -->
+      @if (drawer() === 'pr-create') {
+        <app-form-grid gridId="purchasing-pr-create-form" columns="2">
+          <app-sharp-input class="pur-col-full" inputId="purchasing-pr-item-name" [label]="'PUR_PR_FIELD_ITEM_NAME' | translate" [required]="true" [value]="prItemName()" [error]="fieldError('prItemName')" [reserveErrorSpace]="true" (valueChange)="prItemName.set($event); clearFieldError('prItemName')" />
+          <app-sharp-input inputId="purchasing-pr-qty" type="number" [label]="'PUR_COMMON_QTY' | translate" [value]="prQty()" [reserveErrorSpace]="true" (valueChange)="prQty.set($event)" />
+          <app-sharp-input inputId="purchasing-pr-price" type="number" [label]="'PUR_PR_FIELD_EST_PRICE' | translate" [value]="prPrice()" [reserveErrorSpace]="true" (valueChange)="prPrice.set($event)" />
+          <app-sharp-input class="pur-col-full" inputId="purchasing-pr-note" [label]="'PUR_COMMON_NOTE' | translate" [value]="prNote()" [reserveErrorSpace]="true" (valueChange)="prNote.set($event)" />
+        </app-form-grid>
+        <app-purchasing-form-schema entityType="PUR_PR" prefix="purchasing-pr" (formChange)="customFormState.set($event)" />
+      }
+
+      <!-- RFQ CREATE & QUOTE -->
+      @if (drawer() === 'rfq-create') {
+        <app-form-grid gridId="purchasing-rfq-create-form" columns="2">
+          <app-sharp-input class="pur-col-full" inputId="purchasing-rfq-title-input" [label]="'PUR_RFQ_FIELD_TITLE' | translate" [required]="true" [value]="rfqTitle()" [error]="fieldError('rfqTitle')" [reserveErrorSpace]="true" (valueChange)="rfqTitle.set($event); clearFieldError('rfqTitle')" />
+          <app-sharp-input inputId="purchasing-rfq-deadline" type="date" [label]="'PUR_RFQ_FIELD_DEADLINE' | translate" [value]="rfqDeadline()" [reserveErrorSpace]="true" (valueChange)="rfqDeadline.set($event)" />
+          <app-sharp-input inputId="purchasing-rfq-terms" [label]="'PUR_RFQ_FIELD_TERMS' | translate" [value]="rfqTerms()" [reserveErrorSpace]="true" (valueChange)="rfqTerms.set($event)" />
+          <app-sharp-input inputId="purchasing-rfq-item" [label]="'PUR_PR_FIELD_ITEM_NAME' | translate" [required]="true" [value]="rfqItemName()" [error]="fieldError('rfqItemName')" [reserveErrorSpace]="true" (valueChange)="rfqItemName.set($event); clearFieldError('rfqItemName')" />
+          <app-sharp-input inputId="purchasing-rfq-qty" type="number" [label]="'PUR_COMMON_QTY' | translate" [value]="rfqQty()" [reserveErrorSpace]="true" (valueChange)="rfqQty.set($event)" />
+        </app-form-grid>
+        <app-purchasing-form-schema entityType="PUR_RFQ" prefix="purchasing-rfq" (formChange)="customFormState.set($event)" />
+      }
+
+      @if (drawer() === 'rfq-quote') {
+        <app-form-grid gridId="purchasing-rfq-quote-form" columns="2">
+          <app-sharp-select class="pur-col-full" inputId="purchasing-quote-supplier" [label]="'PUR_PO_FIELD_SUPPLIER' | translate" [options]="supplierSelectOptions()" [value]="quoteSupplierId()" [required]="true" [error]="fieldError('quoteSupplierId')" [reserveErrorSpace]="true" (valueChange)="quoteSupplierId.set($event); clearFieldError('quoteSupplierId')" />
+          <app-sharp-input inputId="purchasing-quote-no" [label]="'PUR_RFQ_FIELD_QUOTE_NO' | translate" [value]="quoteNo()" [reserveErrorSpace]="true" (valueChange)="quoteNo.set($event)" />
+          <app-sharp-input inputId="purchasing-quote-price" type="number" [label]="'PUR_COMMON_UNIT_PRICE' | translate" [value]="quotePrice()" [reserveErrorSpace]="true" (valueChange)="quotePrice.set($event)" />
+          <app-sharp-input inputId="purchasing-quote-lead" type="number" [label]="'PUR_RFQ_FIELD_LEAD_DAYS' | translate" [value]="quoteLeadDays()" [reserveErrorSpace]="true" (valueChange)="quoteLeadDays.set($event)" />
+          <app-sharp-input inputId="purchasing-quote-ship" type="number" [label]="'PUR_RFQ_FIELD_SHIPPING' | translate" [value]="quoteShipping()" [reserveErrorSpace]="true" (valueChange)="quoteShipping.set($event)" />
+        </app-form-grid>
+      }
+
+      <!-- BID MATRIX -->
+      @if (drawer() === 'bid-matrix' && bidMatrix(); as bm) {
+        <div class="pur-lines-scroll border border-default">
+          <table class="w-full border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-default bg-surface-muted text-[10px] font-semibold uppercase tracking-wider text-muted">
+                <th class="px-2 py-1.5 text-start">{{ 'PUR_RFQ_MATRIX_COL_ITEM' | translate }}</th>
+                <th class="px-2 py-1.5 text-start">{{ 'PUR_RFQ_MATRIX_COL_SUP' | translate }}</th>
+                <th class="px-2 py-1.5 text-end">{{ 'PUR_RFQ_MATRIX_COL_PRICE' | translate }}</th>
+                <th class="px-2 py-1.5 text-end">{{ 'PUR_RFQ_MATRIX_COL_LANDED' | translate }}</th>
+                <th class="px-2 py-1.5 text-center">{{ 'PUR_RFQ_MATRIX_COL_LEAD' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-default">
+              @for (row of bm.rows ?? []; track row.rfq_line_id ?? $index) {
+                @for (c of row.cells ?? []; track c.supplier_id ?? $index) {
+                  <tr>
+                    <td class="px-2 py-1.5 text-ink">{{ row.item_name || '—' }}</td>
+                    <td class="px-2 py-1.5 text-ink">{{ c.supplier_name || '—' }}</td>
+                    <td class="px-2 py-1.5 text-end font-mono tabular-nums">{{ money(c.base_unit_price) }}</td>
+                    <td class="px-2 py-1.5 text-end font-mono tabular-nums">{{ money(c.effective_landed_unit_price) }}</td>
+                    <td class="px-2 py-1.5 text-center tabular-nums">{{ c.lead_time_days ?? '—' }}</td>
+                  </tr>
+                } @empty {
+                  <tr>
+                    <td class="px-2 py-1.5 text-ink">{{ row.item_name || '—' }}</td>
+                    <td colspan="4" class="px-2 py-1.5 text-[11px] text-muted">{{ 'PUR_RFQ_MATRIX_EMPTY' | translate }}</td>
+                  </tr>
+                }
               } @empty {
-                <tr>
-                  <td class="px-2 py-1.5 text-ink">{{ row.item_name || '—' }}</td>
-                  <td colspan="4" class="px-2 py-1.5 text-[11px] text-muted">{{ 'PUR_RFQ_MATRIX_EMPTY' | translate }}</td>
-                </tr>
+                <tr><td colspan="5" class="p-4 text-center text-[11px] text-muted">{{ 'PUR_RFQ_MATRIX_EMPTY' | translate }}</td></tr>
               }
-            } @empty {
-              <tr><td colspan="5" class="p-4 text-center text-[11px] text-muted">{{ 'PUR_RFQ_MATRIX_EMPTY' | translate }}</td></tr>
-            }
-          </tbody>
-        </table>
-      </div>
-    }
+            </tbody>
+          </table>
+        </div>
+      }
 
-    @if (drawer() === 'match' && selectedMatch(); as m) {
-      <div class="space-y-3">
+      <!-- BLANKET CREATE / RELEASE PO -->
+      @if (drawer() === 'blanket-create') {
+        <app-form-grid gridId="purchasing-bpa-create-form" columns="2">
+          <app-sharp-select class="pur-col-full" inputId="purchasing-bpa-supplier" [label]="'PUR_PO_FIELD_SUPPLIER' | translate" [options]="supplierSelectOptions()" [value]="blanketSupplierId()" [required]="true" [error]="fieldError('blanketSupplierId')" [reserveErrorSpace]="true" (valueChange)="blanketSupplierId.set($event); clearFieldError('blanketSupplierId')" />
+          <app-sharp-input inputId="purchasing-bpa-cap" type="number" [label]="'PUR_BPA_FIELD_CAP' | translate" [value]="blanketCap()" [reserveErrorSpace]="true" (valueChange)="blanketCap.set($event)" />
+          <app-sharp-input inputId="purchasing-bpa-price" type="number" [label]="'PUR_COMMON_UNIT_PRICE' | translate" [value]="blanketPrice()" [reserveErrorSpace]="true" (valueChange)="blanketPrice.set($event)" />
+          <app-sharp-input inputId="purchasing-bpa-from" type="date" [label]="'PUR_BPA_FIELD_VALID_FROM' | translate" [value]="blanketValidFrom()" [reserveErrorSpace]="true" (valueChange)="blanketValidFrom.set($event)" />
+          <app-sharp-input inputId="purchasing-bpa-to" type="date" [label]="'PUR_BPA_FIELD_VALID_TO' | translate" [value]="blanketValidTo()" [reserveErrorSpace]="true" (valueChange)="blanketValidTo.set($event)" />
+          <app-sharp-input class="pur-col-full" inputId="purchasing-bpa-item" [label]="'PUR_PR_FIELD_ITEM_NAME' | translate" [required]="true" [value]="blanketItemName()" [error]="fieldError('blanketItemName')" [reserveErrorSpace]="true" (valueChange)="blanketItemName.set($event); clearFieldError('blanketItemName')" />
+        </app-form-grid>
+      }
+
+      @if (drawer() === 'blanket-release') {
+        <app-form-grid gridId="purchasing-bpa-release-form" columns="2">
+          <app-sharp-input class="pur-col-full" inputId="purchasing-rel-item" [label]="'PUR_PR_FIELD_ITEM_NAME' | translate" [required]="true" [value]="poItemName()" [error]="fieldError('poItemName')" [reserveErrorSpace]="true" (valueChange)="poItemName.set($event); clearFieldError('poItemName')" />
+          <app-sharp-input inputId="purchasing-rel-qty" type="number" [label]="'PUR_COMMON_QTY' | translate" [value]="poQty()" [reserveErrorSpace]="true" (valueChange)="poQty.set($event)" />
+          <app-sharp-input inputId="purchasing-rel-price" type="number" [label]="'PUR_COMMON_UNIT_PRICE' | translate" [value]="poPrice()" [reserveErrorSpace]="true" (valueChange)="poPrice.set($event)" />
+        </app-form-grid>
+      }
+
+      <!-- PO CREATE -->
+      @if (drawer() === 'po-create') {
+        <app-form-grid gridId="purchasing-po-create-form" columns="2">
+          <app-sharp-select class="pur-col-full" inputId="purchasing-po-supplier" [label]="'PUR_PO_FIELD_SUPPLIER' | translate" [options]="supplierSelectOptions()" [value]="poSupplierId()" [required]="true" [error]="fieldError('poSupplierId')" [reserveErrorSpace]="true" (valueChange)="poSupplierId.set($event); clearFieldError('poSupplierId')" />
+          <app-sharp-input class="pur-col-full" inputId="purchasing-po-item-name" [label]="'PUR_PR_FIELD_ITEM_NAME' | translate" [required]="true" [value]="poItemName()" [error]="fieldError('poItemName')" [reserveErrorSpace]="true" (valueChange)="poItemName.set($event); clearFieldError('poItemName')" />
+          <app-sharp-input inputId="purchasing-po-qty" type="number" [label]="'PUR_COMMON_QTY' | translate" [value]="poQty()" [reserveErrorSpace]="true" (valueChange)="poQty.set($event)" />
+          <app-sharp-input inputId="purchasing-po-price" type="number" [label]="'PUR_COMMON_UNIT_PRICE' | translate" [value]="poPrice()" [reserveErrorSpace]="true" (valueChange)="poPrice.set($event)" />
+        </app-form-grid>
+        <app-purchasing-form-schema entityType="PUR_PO" prefix="purchasing-po" (formChange)="customFormState.set($event)" />
+      }
+
+      <!-- SES CREATE (+ proof capture + custom form) -->
+      @if (drawer() === 'ses-create') {
+        <app-form-grid gridId="purchasing-ses-create-form" columns="2">
+          <app-sharp-select class="pur-col-full" inputId="purchasing-ses-po" [label]="'PUR_SES_FIELD_PO' | translate" [options]="poSelectOptions()" [value]="sesPoId()" [required]="true" [error]="fieldError('sesPoId')" [reserveErrorSpace]="true" (valueChange)="sesPoId.set($event); clearFieldError('sesPoId')" />
+          <app-sharp-input inputId="purchasing-ses-date" type="date" [label]="'PUR_SES_FIELD_DATE' | translate" [value]="sesDate()" [reserveErrorSpace]="true" (valueChange)="sesDate.set($event)" />
+          <app-sharp-input inputId="purchasing-ses-qty" type="number" [label]="'PUR_SES_FIELD_ACCEPTED_QTY' | translate" [value]="sesAcceptedQty()" [reserveErrorSpace]="true" (valueChange)="sesAcceptedQty.set($event)" />
+          <app-sharp-input class="pur-col-full" inputId="purchasing-ses-note" [label]="'PUR_COMMON_NOTE' | translate" [value]="sesNote()" [reserveErrorSpace]="true" (valueChange)="sesNote.set($event)" />
+        </app-form-grid>
+        <app-purchasing-proof-capture prefix="purchasing-ses" (proofChange)="proofState.set($event)" />
+        <app-purchasing-form-schema entityType="PUR_SES" prefix="purchasing-ses" (formChange)="customFormState.set($event)" />
+      }
+
+      <!-- LANDED COST CREATE + PREVIEW -->
+      @if (drawer() === 'landed-cost-create') {
+        <app-form-grid gridId="purchasing-lcv-create-form" columns="2">
+          <app-sharp-select inputId="purchasing-lcv-method" [label]="'PUR_LC_FIELD_METHOD' | translate" [options]="lcvMethodOptions()" [value]="lcvMethod()" [reserveErrorSpace]="true" (valueChange)="lcvMethod.set($event)" />
+          <app-sharp-input inputId="purchasing-lcv-charge" type="number" [label]="'PUR_LC_FIELD_CHARGE' | translate" [required]="true" [value]="lcvCharge()" [error]="fieldError('lcvCharge')" [reserveErrorSpace]="true" (valueChange)="lcvCharge.set($event); clearFieldError('lcvCharge')" />
+          <app-sharp-input inputId="purchasing-lcv-gr" [label]="'PUR_LC_FIELD_GR_CODE' | translate" [value]="lcvGrCode()" [reserveErrorSpace]="true" (valueChange)="lcvGrCode.set($event)" />
+          <app-sharp-input inputId="purchasing-lcv-base" type="number" [label]="'PUR_LC_FIELD_BASE_VALUE' | translate" [value]="lcvBaseValue()" [reserveErrorSpace]="true" (valueChange)="lcvBaseValue.set($event)" />
+          <app-sharp-input class="pur-col-full" inputId="purchasing-lcv-note" [label]="'PUR_COMMON_NOTE' | translate" [value]="lcvNote()" [reserveErrorSpace]="true" (valueChange)="lcvNote.set($event)" />
+        </app-form-grid>
+        <div>
+          <app-sharp-button buttonId="purchasing-lcv-btn-preview" size="sm" shape="sharp" variant="outline" (clicked)="previewLcv()">{{ 'PUR_LC_ACT_PREVIEW' | translate }}</app-sharp-button>
+        </div>
+        @if (lcvPreview().length) {
+          <section class="border border-default bg-surface">
+            <div class="border-b border-default bg-surface-muted px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-muted">{{ 'PUR_LC_PREVIEW_TITLE' | translate }}</div>
+            <div class="divide-y divide-default text-xs">
+              @for (p of lcvPreview(); track $index) {
+                <div class="flex items-center justify-between px-2.5 py-1.5">
+                  <span class="font-mono text-ink">{{ p.gr_voucher_code }}</span>
+                  <span class="font-mono tabular-nums text-ink">{{ money(p.allocated_amount) }}</span>
+                </div>
+              }
+            </div>
+          </section>
+        }
+      }
+
+      <!-- BILL CREATE / OVERRIDE -->
+      @if (drawer() === 'bill-create') {
+        <app-form-grid gridId="purchasing-bill-create-form" columns="2">
+          <app-sharp-select inputId="purchasing-bill-supplier" [label]="'PUR_PO_FIELD_SUPPLIER' | translate" [options]="supplierSelectOptions()" [value]="billSupplierId()" [required]="true" [error]="fieldError('billSupplierId')" [reserveErrorSpace]="true" (valueChange)="billSupplierId.set($event); clearFieldError('billSupplierId')" />
+          <app-sharp-select inputId="purchasing-bill-po" [label]="'PUR_BILL_FIELD_PO' | translate" [options]="poSelectOptions()" [value]="billPoId()" [reserveErrorSpace]="true" (valueChange)="billPoId.set($event)" />
+          <app-sharp-input inputId="purchasing-bill-series" [label]="'PUR_BILL_FIELD_SERIES' | translate" [value]="billSeries()" [reserveErrorSpace]="true" (valueChange)="billSeries.set($event)" />
+          <app-sharp-input inputId="purchasing-bill-number" [label]="'PUR_BILL_FIELD_NUMBER' | translate" [required]="true" [value]="billNumber()" [error]="fieldError('billNumber')" [reserveErrorSpace]="true" (valueChange)="billNumber.set($event); clearFieldError('billNumber')" />
+          <app-sharp-input inputId="purchasing-bill-date" type="date" [label]="'PUR_BILL_FIELD_DATE' | translate" [value]="billDate()" [reserveErrorSpace]="true" (valueChange)="billDate.set($event)" />
+          <app-sharp-input inputId="purchasing-bill-due" type="date" [label]="'PUR_BILL_FIELD_DUE' | translate" [value]="billDueDate()" [reserveErrorSpace]="true" (valueChange)="billDueDate.set($event)" />
+          <app-sharp-input class="pur-col-full" inputId="purchasing-bill-item" [label]="'PUR_PR_FIELD_ITEM_NAME' | translate" [required]="true" [value]="billItemName()" [error]="fieldError('billItemName')" [reserveErrorSpace]="true" (valueChange)="billItemName.set($event); clearFieldError('billItemName')" />
+          <app-sharp-input inputId="purchasing-bill-qty" type="number" [label]="'PUR_COMMON_QTY' | translate" [value]="billQty()" [reserveErrorSpace]="true" (valueChange)="billQty.set($event)" />
+          <app-sharp-input inputId="purchasing-bill-price" type="number" [label]="'PUR_COMMON_UNIT_PRICE' | translate" [value]="billPrice()" [reserveErrorSpace]="true" (valueChange)="billPrice.set($event)" />
+        </app-form-grid>
+        <app-purchasing-form-schema entityType="PUR_BILL" prefix="purchasing-bill" (formChange)="customFormState.set($event)" />
+      }
+
+      @if (drawer() === 'bill-override') {
+        <app-form-grid gridId="purchasing-bill-override-form" columns="2">
+          <app-sharp-select class="pur-col-full" inputId="purchasing-ovr-decision" [label]="'PUR_COMMON_ACTIONS' | translate" [options]="decisionOptions()" [value]="overrideDecision()" [reserveErrorSpace]="true" (valueChange)="overrideDecision.set($event)" />
+          <app-sharp-input class="pur-col-full" inputId="purchasing-ovr-reason" [label]="'PUR_COMMON_REASON' | translate" [required]="true" [value]="overrideReason()" [error]="fieldError('overrideReason')" [reserveErrorSpace]="true" (valueChange)="overrideReason.set($event); clearFieldError('overrideReason')" />
+        </app-form-grid>
+      }
+
+      <!-- 3-WAY MATCH -->
+      @if (drawer() === 'match' && selectedMatch(); as m) {
         <div class="flex flex-wrap items-center justify-between gap-2 border border-default bg-surface-muted p-2.5">
           <div class="flex flex-wrap items-center gap-2 text-xs">
             <span class="text-muted">{{ 'PUR_BILL_MATCH_RESULT' | translate }}:</span>
-            <app-badge shape="sharp" [variant]="statusVariant(m.match_status)">
-              {{ statusText(m.match_status) }}
-            </app-badge>
+            <app-badge shape="sharp" [variant]="statusVariant(m.match_status)">{{ statusText(m.match_status) }}</app-badge>
             @if (m.match_result_code) {
-              <app-badge shape="sharp" [variant]="statusVariant(m.match_result_code)">
-                {{ statusText(m.match_result_code) }}
-              </app-badge>
+              <app-badge shape="sharp" [variant]="statusVariant(m.match_result_code)">{{ statusText(m.match_result_code) }}</app-badge>
             }
           </div>
           <div class="flex shrink-0 gap-1">
             <app-sharp-button buttonId="purchasing-match-btn-rerun" size="sm" shape="sharp" variant="outline" (clicked)="rerunMatch(m.bill_id)">
-              <app-icon name="refresh-cw" size="xs" [decorative]="true" class="me-1" />
-              {{ 'PUR_BILL_ACT_RERUN' | translate }}
+              <app-icon name="refresh-cw" size="xs" [decorative]="true" class="me-1" />{{ 'PUR_BILL_ACT_RERUN' | translate }}
             </app-sharp-button>
             @if (m.match_status === 'MATCHED') {
-              <app-sharp-button buttonId="purchasing-match-btn-post" size="sm" shape="sharp" variant="primary" (clicked)="postBill(m.bill_id)">
-                {{ 'PUR_BILL_ACT_POST' | translate }}
-              </app-sharp-button>
+              <app-sharp-button buttonId="purchasing-match-btn-post" size="sm" shape="sharp" variant="primary" (clicked)="postBill(m.bill_id)">{{ 'PUR_BILL_ACT_POST' | translate }}</app-sharp-button>
             }
           </div>
         </div>
-
         <div class="pur-lines-scroll border border-default">
           <table class="w-full border-collapse text-xs">
             <thead>
@@ -525,29 +523,48 @@
                   <td class="px-2 py-1.5 text-end font-mono tabular-nums">{{ money(l.po_unit_price_snapshot) }}</td>
                   <td class="px-2 py-1.5 text-center font-mono tabular-nums">{{ l.accepted_qty_snapshot }}</td>
                   <td class="px-2 py-1.5 text-end font-mono tabular-nums">{{ l.billed_qty }} × {{ money(l.billed_unit_price) }}</td>
-                  <td class="px-2 py-1.5 text-center">
-                    <app-badge shape="sharp" [variant]="statusVariant(l.line_match_result)">
-                      {{ statusText(l.line_match_result) }}
-                    </app-badge>
-                  </td>
+                  <td class="px-2 py-1.5 text-center"><app-badge shape="sharp" [variant]="statusVariant(l.line_match_result)">{{ statusText(l.line_match_result) }}</app-badge></td>
                 </tr>
               }
             </tbody>
           </table>
         </div>
-      </div>
-    }
+      }
 
-    @if (drawer() === 'audit' && auditData(); as ad) {
-      <div class="space-y-2">
-        <app-tab-strip
-          class="pur-tab-strip"
-          hostId="purchasing-audit-tabs"
-          tabIdPrefix="purchasing-audit"
-          [tabs]="auditTabItems"
-          [activeId]="auditTab()"
-          (activeChange)="auditTab.set($event)"
-        />
+      <!-- PAYMENT CREATE -->
+      @if (drawer() === 'payment-create') {
+        <app-form-grid gridId="purchasing-pay-create-form" columns="2">
+          <app-sharp-select class="pur-col-full" inputId="purchasing-pay-supplier" [label]="'PUR_PO_FIELD_SUPPLIER' | translate" [options]="supplierSelectOptions()" [value]="paySupplierId()" [required]="true" [error]="fieldError('paySupplierId')" [reserveErrorSpace]="true" (valueChange)="paySupplierId.set($event); clearFieldError('paySupplierId')" />
+          <app-sharp-select inputId="purchasing-pay-type" [label]="'PUR_PAY_FIELD_TYPE' | translate" [options]="payTypeOptions()" [value]="payType()" [reserveErrorSpace]="true" (valueChange)="payType.set($event)" />
+          <app-sharp-select inputId="purchasing-pay-method" [label]="'PUR_PAY_FIELD_METHOD' | translate" [options]="payMethodOptions()" [value]="payMethod()" [reserveErrorSpace]="true" (valueChange)="payMethod.set($event)" />
+          <app-sharp-input inputId="purchasing-pay-date" type="date" [label]="'PUR_AP_COL_PAY_DATE' | translate" [value]="payDate()" [reserveErrorSpace]="true" (valueChange)="payDate.set($event)" />
+          <app-sharp-input inputId="purchasing-pay-amount" type="number" [label]="'PUR_COMMON_AMOUNT' | translate" [required]="true" [value]="payAmount()" [error]="fieldError('payAmount')" [reserveErrorSpace]="true" (valueChange)="payAmount.set($event); clearFieldError('payAmount')" />
+          <app-sharp-input class="pur-col-full" inputId="purchasing-pay-note" [label]="'PUR_COMMON_NOTE' | translate" [value]="payNote()" [reserveErrorSpace]="true" (valueChange)="payNote.set($event)" />
+        </app-form-grid>
+      }
+
+      <!-- RETURN CREATE (+ proof capture + custom form) / REFUND -->
+      @if (drawer() === 'return-create') {
+        <app-form-grid gridId="purchasing-ret-create-form" columns="2">
+          <app-sharp-select class="pur-col-full" inputId="purchasing-ret-po" [label]="'PUR_SES_FIELD_PO' | translate" [options]="poSelectOptions()" [value]="retPoId()" [required]="true" [error]="fieldError('retPoId')" [reserveErrorSpace]="true" (valueChange)="retPoId.set($event); clearFieldError('retPoId')" />
+          <app-sharp-select inputId="purchasing-ret-source" [label]="'PUR_RET_FIELD_SOURCE' | translate" [options]="retSourceOptions()" [value]="retSource()" [reserveErrorSpace]="true" (valueChange)="retSource.set($event)" />
+          <app-sharp-input inputId="purchasing-ret-qty" type="number" [label]="'PUR_RET_FIELD_QTY' | translate" [value]="retQty()" [reserveErrorSpace]="true" (valueChange)="retQty.set($event)" />
+          <app-sharp-input class="pur-col-full" inputId="purchasing-ret-reason" [label]="'PUR_COMMON_REASON' | translate" [required]="true" [value]="retReason()" [error]="fieldError('retReason')" [reserveErrorSpace]="true" (valueChange)="retReason.set($event); clearFieldError('retReason')" />
+        </app-form-grid>
+        <app-purchasing-proof-capture prefix="purchasing-ret" (proofChange)="proofState.set($event)" />
+        <app-purchasing-form-schema entityType="PUR_RETURN" prefix="purchasing-ret" (formChange)="customFormState.set($event)" />
+      }
+
+      @if (drawer() === 'debit-refund') {
+        <app-form-grid gridId="purchasing-refund-form" columns="2">
+          <app-sharp-input class="pur-col-full" inputId="purchasing-ref-amount" type="number" [label]="'PUR_COMMON_AMOUNT' | translate" [required]="true" [value]="refundAmount()" [error]="fieldError('refundAmount')" [reserveErrorSpace]="true" (valueChange)="refundAmount.set($event); clearFieldError('refundAmount')" />
+          <app-sharp-input class="pur-col-full" inputId="purchasing-ref-note" [label]="'PUR_COMMON_NOTE' | translate" [value]="refundNote()" [reserveErrorSpace]="true" (valueChange)="refundNote.set($event)" />
+        </app-form-grid>
+      }
+
+      <!-- AUDIT 4-LAYER -->
+      @if (drawer() === 'audit' && auditData(); as ad) {
+        <app-tab-strip class="pur-tab-strip" hostId="purchasing-audit-tabs" tabIdPrefix="purchasing-audit" [tabs]="auditTabItems" [activeId]="auditTab()" (activeChange)="auditTab.set($event)" />
         @if (auditTab() === 'approvals') {
           <div class="divide-y divide-default border border-default">
             @for (a of ad.approvals; track $index) {
@@ -589,30 +606,40 @@
             }
           </div>
         }
-      </div>
-    }
+      }
+    </div>
 
     <div drawer-footer class="flex items-center justify-end gap-2">
-      <app-sharp-button buttonId="purchasing-drawer-cancel" size="sm" shape="sharp" variant="outline" (clicked)="drawer.set('')">
-        {{ 'PUR_COMMON_CANCEL' | translate }}
-      </app-sharp-button>
-      @if (drawer() === 'supplier-create') {
-        <app-sharp-button buttonId="purchasing-supplier-btn-save" size="sm" shape="sharp" variant="primary" (clicked)="saveSupplier()">
-          {{ 'PUR_COMMON_SAVE' | translate }}
-        </app-sharp-button>
-      }
-      @if (drawer() === 'pr-create') {
-        <app-sharp-button buttonId="purchasing-pr-btn-save" size="sm" shape="sharp" variant="primary" (clicked)="savePr()">
-          {{ 'PUR_COMMON_SAVE' | translate }}
-        </app-sharp-button>
-      }
-      @if (drawer() === 'po-create') {
-        <app-sharp-button buttonId="purchasing-po-btn-save" size="sm" shape="sharp" variant="primary" (clicked)="savePo()">
-          {{ 'PUR_COMMON_SAVE' | translate }}
-        </app-sharp-button>
+      <app-sharp-button buttonId="purchasing-drawer-cancel" size="sm" shape="sharp" variant="outline" (clicked)="closeDrawer()">{{ 'PUR_COMMON_CANCEL' | translate }}</app-sharp-button>
+      @switch (drawer()) {
+        @case ('supplier-create') { <app-sharp-button buttonId="purchasing-supplier-btn-save" size="sm" shape="sharp" variant="primary" (clicked)="saveSupplier()">{{ 'PUR_COMMON_SAVE' | translate }}</app-sharp-button> }
+        @case ('budget-create') { <app-sharp-button buttonId="purchasing-budget-btn-save" size="sm" shape="sharp" variant="primary" (clicked)="saveBudget()">{{ 'PUR_COMMON_SAVE' | translate }}</app-sharp-button> }
+        @case ('budget-adjust') { <app-sharp-button buttonId="purchasing-budget-adj-btn-save" size="sm" shape="sharp" variant="primary" (clicked)="saveBudgetAdjust()">{{ 'PUR_COMMON_SAVE' | translate }}</app-sharp-button> }
+        @case ('pr-create') { <app-sharp-button buttonId="purchasing-pr-btn-save" size="sm" shape="sharp" variant="primary" (clicked)="savePr()">{{ 'PUR_COMMON_SAVE' | translate }}</app-sharp-button> }
+        @case ('rfq-create') { <app-sharp-button buttonId="purchasing-rfq-btn-save" size="sm" shape="sharp" variant="primary" (clicked)="saveRfq()">{{ 'PUR_COMMON_SAVE' | translate }}</app-sharp-button> }
+        @case ('rfq-quote') { <app-sharp-button buttonId="purchasing-quote-btn-save" size="sm" shape="sharp" variant="primary" (clicked)="saveRfqQuote()">{{ 'PUR_COMMON_SAVE' | translate }}</app-sharp-button> }
+        @case ('blanket-create') { <app-sharp-button buttonId="purchasing-bpa-btn-save" size="sm" shape="sharp" variant="primary" (clicked)="saveBlanket()">{{ 'PUR_COMMON_SAVE' | translate }}</app-sharp-button> }
+        @case ('blanket-release') { <app-sharp-button buttonId="purchasing-rel-btn-save" size="sm" shape="sharp" variant="primary" (clicked)="saveReleasePo()">{{ 'PUR_COMMON_SAVE' | translate }}</app-sharp-button> }
+        @case ('po-create') { <app-sharp-button buttonId="purchasing-po-btn-save" size="sm" shape="sharp" variant="primary" (clicked)="savePo()">{{ 'PUR_COMMON_SAVE' | translate }}</app-sharp-button> }
+        @case ('ses-create') { <app-sharp-button buttonId="purchasing-ses-btn-save" size="sm" shape="sharp" variant="primary" (clicked)="saveSes()">{{ 'PUR_COMMON_SAVE' | translate }}</app-sharp-button> }
+        @case ('landed-cost-create') { <app-sharp-button buttonId="purchasing-lcv-btn-save" size="sm" shape="sharp" variant="primary" (clicked)="saveLcv()">{{ 'PUR_COMMON_SAVE' | translate }}</app-sharp-button> }
+        @case ('bill-create') { <app-sharp-button buttonId="purchasing-bill-btn-save" size="sm" shape="sharp" variant="primary" (clicked)="saveBill()">{{ 'PUR_COMMON_SAVE' | translate }}</app-sharp-button> }
+        @case ('bill-override') { <app-sharp-button buttonId="purchasing-ovr-btn-save" size="sm" shape="sharp" variant="primary" (clicked)="saveBillOverride()">{{ 'PUR_COMMON_CONFIRM' | translate }}</app-sharp-button> }
+        @case ('payment-create') { <app-sharp-button buttonId="purchasing-pay-btn-save" size="sm" shape="sharp" variant="primary" (clicked)="savePayment()">{{ 'PUR_COMMON_SAVE' | translate }}</app-sharp-button> }
+        @case ('return-create') { <app-sharp-button buttonId="purchasing-ret-btn-save" size="sm" shape="sharp" variant="primary" (clicked)="saveReturn()">{{ 'PUR_COMMON_SAVE' | translate }}</app-sharp-button> }
+        @case ('debit-refund') { <app-sharp-button buttonId="purchasing-ref-btn-save" size="sm" shape="sharp" variant="primary" (clicked)="saveRefund()">{{ 'PUR_COMMON_SAVE' | translate }}</app-sharp-button> }
       }
     </div>
   </app-drawer>
+
+  @if (docOutputOpen()) {
+    <app-purchasing-doc-output-drawer
+      [entityType]="docOutputEntityType()"
+      [entityId]="docOutputEntityId()"
+      (closed)="docOutputOpen.set(false)"
+      (notified)="notify($event)"
+    />
+  }
 
   <app-context-menu panelId="purchasing-context-menu" />
 </section>

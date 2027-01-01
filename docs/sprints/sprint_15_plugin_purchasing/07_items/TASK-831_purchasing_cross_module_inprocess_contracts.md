@@ -4,7 +4,7 @@
 | :--- | :--- |
 | ID / loại / sprint | `TASK-831` / Task / Sprint 15 (`sprint_15_plugin_purchasing`) |
 | GitHub Issue | #224 (https://github.com/min3rd/open-erp/issues/224) |
-| Severity / trạng thái | **High** / **Done (Self-reviewed — PR Pending)** |
+| Severity / trạng thái | **High** / **Done (`CLOSED` — PR #230 Open, Pending Owner merge)** |
 | Parent / depends_on | `FEAT-89` / `TASK-830` |
 | Owner / reviewer | `sdlc-architect` + `sdlc-developer` / `sdlc-qa` |
 | Write scope | `plugins/inventory/src/main/java/.../api/*`, `plugins/crm/src/main/java/.../api/*`, `plugins/form/src/main/java/.../api/*`, `plugins/workflow/src/main/java/.../api/*`, `plugins/document-template/src/main/java/.../api/*`, `ModuleBoundaryArchitectureTest.java` |

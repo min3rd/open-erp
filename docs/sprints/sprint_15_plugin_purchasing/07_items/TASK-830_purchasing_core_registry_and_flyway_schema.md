@@ -4,7 +4,7 @@
 | :--- | :--- |
 | ID / loại / sprint | `TASK-830` / Task / Sprint 15 (`sprint_15_plugin_purchasing`) |
 | GitHub Issue | #223 (https://github.com/min3rd/open-erp/issues/223) |
-| Severity / trạng thái | **High** / **Done (Self-reviewed — PR Pending)** |
+| Severity / trạng thái | **High** / **Done (`CLOSED` — PR #230 Open, Pending Owner merge)** |
 | Parent / depends_on | `FEAT-89` / — |
 | Owner / reviewer | `sdlc-developer` / `sdlc-qa` |
 | Write scope | `src/backend/src/main/java/com/vn9melody/openerp/core/module/{ModuleKey,ModuleRegistry}.java`, `src/backend/src/main/resources/application.properties`, `src/backend/src/main/resources/db/migration/V12.16.0__purchasing_module_schema.sql`, `V12.17.0__purchasing_module_seed.sql`, `src/frontend/shared/module-host/module-key.ts`, `src/backend/pom.xml`, `plugins/pom.xml`, `ModuleRegistryTest.java`, `ModuleBoundaryArchitectureTest.java` |

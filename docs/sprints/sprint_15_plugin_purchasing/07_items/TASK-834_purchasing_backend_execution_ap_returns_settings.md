@@ -4,7 +4,7 @@
 | :--- | :--- |
 | ID / loại / sprint | `TASK-834` / Task / Sprint 15 (`sprint_15_plugin_purchasing`) |
 | GitHub Issue | #227 (https://github.com/min3rd/open-erp/issues/227) |
-| Severity / trạng thái | **High** / **Done (Self-reviewed — PR Pending)** |
+| Severity / trạng thái | **High** / **Done (`CLOSED` — PR #230 Open, Pending Owner merge)** |
 | Parent / depends_on | `FEAT-89` / `TASK-832`, `TASK-833` |
 | Owner / reviewer | `sdlc-developer` / `sdlc-qa` |
 | Write scope | `plugins/purchasing/src/main/java/com/vn9melody/openerp/plugins/purchasing/{service,resource,event}/**` |
