@@ -1,0 +1,618 @@
+<section id="purchasing-shell" class="pur-embed flex h-full min-h-0 min-w-0 flex-1 flex-col bg-surface text-ink">
+  <app-purchasing-nav [activeScreen]="activeScreen()" (navigate)="navigateTo($event)" />
+
+  <!-- HOME OVERVIEW (matches crm-home-screen layout) -->
+  @if (activeScreen() === 'home') {
+    <div id="purchasing-home-root" class="pur-embed flex min-h-0 min-w-0 flex-1 flex-col bg-surface text-ink">
+      <app-page-header
+        hostId="purchasing-home-header"
+        titleId="purchasing-home-title"
+        titleKey="PUR_HOME_TITLE"
+        infoTooltipKey="PUR_HOME_INFO"
+        infoTooltipId="purchasing-home-info"
+      >
+        <div page-header-actions class="flex shrink-0 flex-wrap items-center gap-1">
+          <app-sharp-button
+            buttonId="purchasing-home-btn-refresh"
+            size="sm"
+            shape="sharp"
+            variant="ghost"
+            [title]="'COMMON_REFRESH' | translate"
+            [ariaLabel]="'COMMON_REFRESH' | translate"
+            (clicked)="loadCurrentScreen()"
+          >
+            <app-icon name="refresh-cw" size="xs" [decorative]="true" />
+            <span class="sr-only">{{ 'COMMON_REFRESH' | translate }}</span>
+          </app-sharp-button>
+        </div>
+      </app-page-header>
+
+      <div class="pur-home-scroll min-h-0 flex-1 space-y-2 overflow-y-auto p-2">
+        @if (errorMessage()) {
+          <div id="purchasing-error-banner" role="alert" class="flex flex-wrap items-center justify-between gap-2 border border-danger/40 bg-danger/10 px-2 py-1.5 text-[11px] text-danger">
+            <span class="min-w-0 flex-1">{{ errorMessage() }}</span>
+            <app-sharp-button buttonId="purchasing-home-retry" size="sm" shape="sharp" variant="outline" (clicked)="loadCurrentScreen()">
+              {{ 'COMMON_RETRY' | translate }}
+            </app-sharp-button>
+          </div>
+        }
+
+        @if (loading()) {
+          <div id="purchasing-home-loading" class="grid grid-cols-2 gap-1.5 sm:grid-cols-4 lg:grid-cols-7" aria-busy="true">
+            @for (slot of [1, 2, 3, 4, 5, 6, 7]; track slot) {
+              <div class="border border-default bg-surface p-2">
+                <app-skeleton variant="line" height="0.75rem" />
+                <div class="mt-2"><app-skeleton variant="line" height="1.25rem" /></div>
+              </div>
+            }
+          </div>
+        } @else if (overview(); as ov) {
+          @if (ov.demo_data_present) {
+            <div id="purchasing-home-demo-badge" class="flex flex-wrap items-center justify-between gap-2 border border-warning/40 bg-warning/10 px-2 py-1.5 text-[11px] text-warning">
+              <div class="flex min-w-0 items-center gap-1.5">
+                <app-icon name="info" size="xs" [decorative]="true" />
+                <span class="font-medium">{{ 'PUR_HOME_DEMO_BADGE' | translate }}</span>
+                <span class="hidden text-ink/80 sm:inline">— {{ 'PUR_HOME_DEMO_HINT' | translate }}</span>
+              </div>
+              <app-sharp-button buttonId="purchasing-home-demo-settings" size="sm" shape="sharp" variant="outline" (clicked)="navigateTo('settings')">
+                {{ 'PUR_MENU_SETTINGS' | translate }}
+              </app-sharp-button>
+            </div>
+          }
+
+          <section id="purchasing-home-kpi" class="grid grid-cols-2 gap-1.5 sm:grid-cols-4 lg:grid-cols-7">
+            @for (kpi of homeKpis(); track kpi.key) {
+              <button
+                type="button"
+                [id]="'purchasing-kpi-' + kpi.key"
+                class="border border-default bg-surface px-2 py-1.5 text-start transition-colors hover:bg-surface-muted"
+                [title]="kpi.hintKey | translate"
+                (click)="navigateTo(kpi.route)"
+              >
+                <div class="flex items-center gap-1 text-[11px] font-medium uppercase tracking-wider text-muted">
+                  <app-icon [name]="kpi.icon" size="xs" [decorative]="true" />
+                  <span class="truncate">{{ kpi.labelKey | translate }}</span>
+                </div>
+                <div class="font-mono text-sm font-semibold tabular-nums text-ink">{{ kpi.value }}</div>
+              </button>
+            }
+          </section>
+
+          <section id="purchasing-home-quick-actions" class="flex flex-wrap items-center gap-1.5">
+            <h2 class="w-full text-[11px] font-semibold uppercase tracking-wider text-muted">
+              {{ 'PUR_HOME_QUICK_ACTIONS' | translate }}
+            </h2>
+            <app-sharp-button buttonId="purchasing-home-btn-quick-pr" size="sm" shape="sharp" variant="outline" (clicked)="openQuickCreate('pr')">
+              <app-icon name="plus" size="xs" [decorative]="true" class="me-1" />
+              {{ 'PUR_HOME_ACT_NEW_PR' | translate }}
+            </app-sharp-button>
+            <app-sharp-button buttonId="purchasing-home-btn-quick-po" size="sm" shape="sharp" variant="outline" (clicked)="openQuickCreate('po')">
+              <app-icon name="plus" size="xs" [decorative]="true" class="me-1" />
+              {{ 'PUR_HOME_ACT_NEW_PO' | translate }}
+            </app-sharp-button>
+            <app-sharp-button buttonId="purchasing-home-btn-quick-sup" size="sm" shape="sharp" variant="outline" (clicked)="openQuickCreate('supplier')">
+              <app-icon name="plus" size="xs" [decorative]="true" class="me-1" />
+              {{ 'PUR_HOME_ACT_NEW_SUP' | translate }}
+            </app-sharp-button>
+            <app-sharp-button buttonId="purchasing-home-btn-starter" size="sm" shape="sharp" variant="outline" (clicked)="navigateTo('settings')">
+              <app-icon name="settings" size="xs" [decorative]="true" class="me-1" />
+              {{ 'PUR_HOME_ACT_STARTER' | translate }}
+            </app-sharp-button>
+          </section>
+
+          <section id="purchasing-home-tasks" class="border border-default bg-surface">
+            <div class="flex items-center justify-between gap-1 border-b border-default bg-surface-muted px-2 py-1">
+              <h2 class="text-[11px] font-semibold uppercase tracking-wider text-muted">
+                {{ 'PUR_HOME_WORKQUEUE_TITLE' | translate }}
+              </h2>
+              <span id="purchasing-home-tasks-count" class="font-mono text-[11px] text-muted">
+                {{ homeQueue().length }}
+              </span>
+            </div>
+            @if (homeQueue().length === 0) {
+              <p id="purchasing-home-tasks-empty" class="px-2 py-3 text-[11px] text-muted">
+                {{ 'PUR_HOME_WORKQUEUE_EMPTY' | translate }}
+              </p>
+            } @else {
+              <ul class="divide-y divide-default">
+                @for (item of homeQueue(); track item.key) {
+                  <li [id]="'purchasing-home-queue-' + item.key" class="flex items-center justify-between gap-2 px-2 py-1.5 text-xs">
+                    <span class="min-w-0 flex-1 truncate text-ink">{{ item.labelKey | translate }}</span>
+                    <span class="flex shrink-0 items-center gap-2">
+                      <app-badge shape="sharp" variant="warning">{{ item.count }}</app-badge>
+                      <app-sharp-button
+                        [buttonId]="'purchasing-home-queue-open-' + item.key"
+                        size="sm"
+                        shape="sharp"
+                        variant="outline"
+                        (clicked)="navigateTo(item.route)"
+                      >
+                        {{ 'PUR_HOME_QUEUE_OPEN' | translate }}
+                      </app-sharp-button>
+                    </span>
+                  </li>
+                }
+              </ul>
+            }
+          </section>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- DATA SCREENS (all 13 list screens share app-purchasing-data-view) -->
+  @if (activeScreenDef(); as def) {
+    <app-purchasing-data-view
+      [screen]="def"
+      [rows]="sortedRows()"
+      [loading]="loading()"
+      [errorText]="errorMessage()"
+      [toastText]="toastMessage()"
+      [activeTab]="activeTab()"
+      [searchValue]="searchQ()"
+      [statusValue]="statusFilter()"
+      [page]="page()"
+      [size]="pageSize()"
+      [totalItems]="totalItems()"
+      [sortField]="sortField()"
+      [sortDirection]="sortDirection()"
+      [primaryActionLabelKey]="primaryActionLabelKey()"
+      [contextMenuBuilder]="rowMenuBuilder"
+      (tabChange)="onTabChange($event)"
+      (searchChange)="onSearchChange($event)"
+      (statusChange)="onStatusChange($event)"
+      (clearFilters)="onClearFilters()"
+      (pageChange)="onPageChange($event)"
+      (sizeChange)="onSizeChange($event)"
+      (sortChange)="onSortChange($event)"
+      (refreshClick)="loadCurrentScreen()"
+      (createClick)="onCreateClick()"
+      (rowClick)="onRowClick($event)"
+      (primaryActionClick)="onRowClick($event)"
+      (toastClose)="toastMessage.set('')"
+    />
+  }
+
+  <!-- SETTINGS & SME STARTER PACK -->
+  @if (activeScreen() === 'settings') {
+    <div id="purchasing-settings-root" class="pur-embed flex min-h-0 min-w-0 flex-1 flex-col bg-surface text-ink">
+      <app-page-header
+        hostId="purchasing-settings-header"
+        titleId="purchasing-settings-title"
+        titleKey="PUR_SET_TITLE"
+        infoTooltipKey="PUR_SET_INFO"
+        infoTooltipId="purchasing-settings-info"
+      >
+        <div page-header-actions class="flex shrink-0 flex-wrap items-center gap-1">
+          <app-sharp-button
+            buttonId="purchasing-settings-btn-refresh"
+            size="sm"
+            shape="sharp"
+            variant="ghost"
+            [title]="'COMMON_REFRESH' | translate"
+            [ariaLabel]="'COMMON_REFRESH' | translate"
+            (clicked)="loadCurrentScreen()"
+          >
+            <app-icon name="refresh-cw" size="xs" [decorative]="true" />
+            <span class="sr-only">{{ 'COMMON_REFRESH' | translate }}</span>
+          </app-sharp-button>
+        </div>
+      </app-page-header>
+
+      @if (toastMessage()) {
+        <div id="purchasing-toast" role="status" class="flex shrink-0 items-center justify-between gap-2 border-b border-success/40 bg-success/10 px-2 py-1 text-[11px] text-success">
+          <span class="min-w-0 flex-1">{{ toastMessage() }}</span>
+          <app-sharp-button buttonId="purchasing-toast-close" size="sm" shape="sharp" variant="ghost" (clicked)="toastMessage.set('')">
+            <app-icon name="x" size="xs" [decorative]="true" />
+          </app-sharp-button>
+        </div>
+      }
+
+      @if (errorMessage()) {
+        <div id="purchasing-error-banner" role="alert" class="flex shrink-0 items-center justify-between gap-2 border-b border-danger/40 bg-danger/10 px-2 py-1 text-[11px] text-danger">
+          <span class="min-w-0 flex-1">{{ errorMessage() }}</span>
+        </div>
+      }
+
+      <div class="pur-home-scroll min-h-0 flex-1 space-y-2 overflow-y-auto p-2">
+        @if (readiness(); as rd) {
+          <section id="purchasing-starter-auto-status" class="border border-default bg-surface">
+            <div class="flex items-center justify-between border-b border-default bg-surface-muted px-2 py-1.5">
+              <h2 class="text-[11px] font-semibold uppercase tracking-wider text-muted">{{ 'PUR_SET_STARTER_TITLE' | translate }}</h2>
+            </div>
+            <div class="space-y-3 p-3">
+              <div class="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                <div class="flex items-center justify-between border border-default px-2.5 py-2 text-xs">
+                  <span class="text-muted">{{ 'PUR_SET_FORMS' | translate }}</span>
+                  <span class="font-mono font-semibold tabular-nums text-ink">{{ rd.default_forms_count }}/{{ rd.default_forms_target }}</span>
+                </div>
+                <div class="flex items-center justify-between border border-default px-2.5 py-2 text-xs">
+                  <span class="text-muted">{{ 'PUR_SET_TEMPLATES' | translate }}</span>
+                  <span class="font-mono font-semibold tabular-nums text-ink">{{ rd.default_templates_count }}/{{ rd.default_templates_target }}</span>
+                </div>
+                <div class="flex items-center justify-between border border-default px-2.5 py-2 text-xs">
+                  <span class="text-muted">{{ 'PUR_SET_WORKFLOWS' | translate }}</span>
+                  <span class="font-mono font-semibold tabular-nums text-ink">{{ rd.default_workflows_count }}/{{ rd.default_workflows_target }}</span>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <app-sharp-button buttonId="purchasing-settings-btn-sync-defaults" size="sm" shape="sharp" variant="primary" (clicked)="bootstrapDefaults()">
+                  <app-icon name="refresh-cw" size="xs" [decorative]="true" class="me-1" />
+                  {{ 'PUR_SET_SYNC' | translate }}
+                </app-sharp-button>
+                <app-sharp-button buttonId="purchasing-settings-btn-seed-demo" size="sm" shape="sharp" variant="outline" (clicked)="seedDemoData()">
+                  <app-icon name="database" size="xs" [decorative]="true" class="me-1" />
+                  {{ 'PUR_SET_SEED_DEMO' | translate }}
+                </app-sharp-button>
+                <div class="w-56">
+                  <app-sharp-input
+                    inputId="purchasing-settings-reset-confirm"
+                    type="text"
+                    [ariaLabel]="'PUR_SET_RESET_LABEL' | translate"
+                    [placeholder]="'PUR_SET_RESET_PH' | translate"
+                    [value]="resetConfirmText()"
+                    [reserveErrorSpace]="false"
+                    (valueChange)="resetConfirmText.set($event)"
+                  />
+                </div>
+                <app-sharp-button buttonId="purchasing-settings-btn-reset-demo" size="sm" shape="sharp" variant="danger" (clicked)="resetDemoData()">
+                  <app-icon name="trash-2" size="xs" [decorative]="true" class="me-1" />
+                  {{ 'PUR_SET_RESET_BTN' | translate }}
+                </app-sharp-button>
+              </div>
+            </div>
+          </section>
+        }
+
+        @if (policy(); as pol) {
+          <section class="border border-default bg-surface">
+            <div class="flex items-center justify-between border-b border-default bg-surface-muted px-2 py-1.5">
+              <h2 class="text-[11px] font-semibold uppercase tracking-wider text-muted">{{ 'PUR_SET_POLICY_TITLE' | translate }}</h2>
+            </div>
+            <div class="space-y-3 p-3">
+              <app-form-grid gridId="purchasing-policy-form" columns="2">
+                <app-sharp-input
+                  inputId="purchasing-policy-rfq-threshold"
+                  type="number"
+                  [label]="'PUR_SET_RFQ_THRESHOLD' | translate"
+                  [value]="str(pol.rfq_required_threshold)"
+                  [reserveErrorSpace]="false"
+                  (valueChange)="updatePolicyField('rfq_required_threshold', +$event)"
+                />
+                <app-sharp-input
+                  inputId="purchasing-policy-price-tol"
+                  type="number"
+                  [label]="'PUR_SET_PRICE_TOL' | translate"
+                  [value]="str(pol.match_price_tolerance_pct)"
+                  [reserveErrorSpace]="false"
+                  (valueChange)="updatePolicyField('match_price_tolerance_pct', +$event)"
+                />
+                <app-sharp-input
+                  inputId="purchasing-policy-price-tol-amt"
+                  type="number"
+                  [label]="'PUR_SET_PRICE_TOL_AMT' | translate"
+                  [value]="str(pol.match_price_tolerance_amt)"
+                  [reserveErrorSpace]="false"
+                  (valueChange)="updatePolicyField('match_price_tolerance_amt', +$event)"
+                />
+                <app-sharp-toggle
+                  buttonId="purchasing-policy-small-team-sod"
+                  [label]="'PUR_SET_SMALL_TEAM_SOD' | translate"
+                  [hint]="'PUR_SET_SMALL_TEAM_HINT' | translate"
+                  [checked]="!!pol.sod_relaxed_small_team"
+                  [reserveErrorSpace]="false"
+                  (checkedChange)="updatePolicyField('sod_relaxed_small_team', $event)"
+                />
+              </app-form-grid>
+              <app-sharp-button buttonId="purchasing-settings-btn-save-policy" size="sm" shape="sharp" variant="primary" (clicked)="savePolicy()">
+                <app-icon name="save" size="xs" [decorative]="true" class="me-1" />
+                {{ 'PUR_COMMON_SAVE' | translate }}
+              </app-sharp-button>
+            </div>
+          </section>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- SHARED SLIDE-OVER DRAWER -->
+  <app-drawer
+    [isOpen]="drawer() !== ''"
+    panelId="purchasing-drawer-panel"
+    closeButtonId="purchasing-drawer-close"
+    [title]="drawerTitle()"
+    width="w-screen max-w-xl"
+    [zIndex]="55"
+    (close)="drawer.set('')"
+  >
+    @if (drawer() === 'supplier-create') {
+      <app-form-grid gridId="purchasing-sup-create-form" columns="2">
+        <app-sharp-input class="sm:col-span-2" inputId="purchasing-sup-input-name" [label]="'PUR_SUP_COL_NAME' | translate" [required]="true" [value]="supName()" (valueChange)="supName.set($event)" />
+        <app-sharp-input inputId="purchasing-sup-input-tax" [label]="'PUR_SUP_COL_TAX' | translate" [value]="supTaxCode()" (valueChange)="supTaxCode.set($event)" />
+        <app-sharp-input inputId="purchasing-sup-input-group" [label]="'PUR_SUP_COL_GROUP' | translate" [value]="supGroup()" (valueChange)="supGroup.set($event)" />
+        <app-sharp-input class="sm:col-span-2" inputId="purchasing-sup-input-address" [label]="'PUR_SUP_FIELD_ADDRESS' | translate" [value]="supAddress()" (valueChange)="supAddress.set($event)" />
+        <app-sharp-input inputId="purchasing-sup-input-bank" [label]="'PUR_SUP_FIELD_BANK_NAME' | translate" [value]="supBankName()" (valueChange)="supBankName.set($event)" />
+        <app-sharp-input inputId="purchasing-sup-input-bank-no" [label]="'PUR_SUP_FIELD_BANK_NO' | translate" [value]="supBankNo()" (valueChange)="supBankNo.set($event)" />
+        <app-sharp-input inputId="purchasing-sup-input-contact" [label]="'PUR_SUP_FIELD_CONTACT_NAME' | translate" [value]="supContactName()" (valueChange)="supContactName.set($event)" />
+        <app-sharp-input inputId="purchasing-sup-input-email" type="email" [label]="'PUR_SUP_FIELD_CONTACT_EMAIL' | translate" [value]="supContactEmail()" (valueChange)="supContactEmail.set($event)" />
+      </app-form-grid>
+    }
+
+    @if (drawer() === 'supplier-360' && selectedSupplier(); as d) {
+      <div class="space-y-3">
+        <section class="border border-default bg-surface">
+          <div class="border-b border-default bg-surface-muted px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-muted">
+            {{ 'PUR_SUP_SECTION_INFO' | translate }}
+          </div>
+          <div class="grid grid-cols-1 gap-2 p-2.5 text-xs sm:grid-cols-2">
+            <div class="flex flex-wrap items-baseline gap-x-2">
+              <span class="text-muted">{{ 'PUR_SUP_COL_CODE' | translate }}:</span>
+              <span class="font-mono font-medium text-ink">{{ d.supplier.supplier_code }}</span>
+            </div>
+            <div class="flex flex-wrap items-baseline gap-x-2">
+              <span class="text-muted">{{ 'PUR_SUP_COL_TAX' | translate }}:</span>
+              <span class="font-mono text-ink">{{ d.supplier.tax_code || '—' }}</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-x-2">
+              <span class="text-muted">{{ 'PUR_SUP_COL_STATUS' | translate }}:</span>
+              <app-badge shape="sharp" [variant]="statusVariant(d.supplier.lifecycle_status)">
+                {{ statusText(d.supplier.lifecycle_status) }}
+              </app-badge>
+            </div>
+            <div class="flex flex-wrap items-center gap-x-2">
+              <span class="text-muted">{{ 'PUR_SUP_COL_HOLD' | translate }}:</span>
+              <app-badge shape="sharp" [variant]="d.supplier.payment_hold_pending_bank ? 'warning' : 'success'">
+                {{ (d.supplier.payment_hold_pending_bank ? 'PUR_SUP_HOLD_ACTIVE' : 'PUR_SUP_HOLD_CLEAR') | translate }}
+              </app-badge>
+            </div>
+            <div class="flex flex-wrap items-baseline gap-x-2">
+              <span class="text-muted">{{ 'PUR_SUP_COL_SCORE' | translate }}:</span>
+              <span class="font-mono text-ink">{{ d.supplier.latest_score ?? '—' }}</span>
+            </div>
+            <div class="flex flex-wrap items-baseline gap-x-2">
+              <span class="text-muted">{{ 'PUR_SUP_COL_GROUP' | translate }}:</span>
+              <span class="text-ink">{{ d.supplier.group_code || '—' }}</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="border border-default bg-surface">
+          <div class="border-b border-default bg-surface-muted px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-muted">
+            {{ 'PUR_SUP_SECTION_BANK_CHANGE' | translate }}
+          </div>
+          <div class="space-y-2 p-2.5">
+            <p class="text-[11px] text-muted">{{ 'PUR_SUP_BANK_CHANGE_HINT' | translate }}</p>
+            <app-form-grid gridId="purchasing-sup-bank-form" columns="2">
+              <app-sharp-input inputId="purchasing-bank-name" [label]="'PUR_SUP_FIELD_BANK_NAME' | translate" [value]="bankChangeName()" [reserveErrorSpace]="false" (valueChange)="bankChangeName.set($event)" />
+              <app-sharp-input inputId="purchasing-bank-no" [label]="'PUR_SUP_FIELD_BANK_NO' | translate" [value]="bankChangeNo()" [reserveErrorSpace]="false" (valueChange)="bankChangeNo.set($event)" />
+              <app-sharp-input class="sm:col-span-2" inputId="purchasing-bank-reason" [label]="'PUR_COMMON_REASON' | translate" [value]="bankChangeReason()" [reserveErrorSpace]="false" (valueChange)="bankChangeReason.set($event)" />
+            </app-form-grid>
+            <app-sharp-button buttonId="purchasing-bank-submit" size="sm" shape="sharp" variant="primary" (clicked)="submitBankChange()">
+              <app-icon name="send" size="xs" [decorative]="true" class="me-1" />
+              {{ 'PUR_COMMON_SUBMIT' | translate }}
+            </app-sharp-button>
+          </div>
+        </section>
+
+        <section class="border border-default bg-surface">
+          <div class="border-b border-default bg-surface-muted px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-muted">
+            {{ 'PUR_SUP_SECTION_PENDING_CHANGES' | translate }} ({{ d.pending_change_requests?.length ?? 0 }})
+          </div>
+          <div class="divide-y divide-default">
+            @for (cr of d.pending_change_requests; track cr.id) {
+              <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 text-xs">
+                <div class="min-w-0 space-y-0.5">
+                  <div class="font-medium text-ink">{{ statusText(cr.change_type) }} — <span class="font-mono">{{ cr.proposed_account_number }}</span></div>
+                  <div>
+                    <app-badge shape="sharp" [variant]="statusVariant(cr.status)">{{ statusText(cr.status) }}</app-badge>
+                  </div>
+                </div>
+                @if (cr.status === 'PENDING_APPROVAL') {
+                  <div class="flex shrink-0 gap-1">
+                    <app-sharp-button [buttonId]="'purchasing-cr-approve-' + cr.id" size="sm" shape="sharp" variant="primary" (clicked)="decideChange(cr.id, 'APPROVE')">
+                      {{ 'PUR_COMMON_APPROVE' | translate }}
+                    </app-sharp-button>
+                    <app-sharp-button [buttonId]="'purchasing-cr-reject-' + cr.id" size="sm" shape="sharp" variant="danger" (clicked)="decideChange(cr.id, 'REJECT')">
+                      {{ 'PUR_COMMON_REJECT' | translate }}
+                    </app-sharp-button>
+                  </div>
+                }
+              </div>
+            } @empty {
+              <p class="p-2.5 text-[11px] text-muted">{{ 'PUR_SUP_NO_PENDING_CHANGES' | translate }}</p>
+            }
+          </div>
+        </section>
+      </div>
+    }
+
+    @if (drawer() === 'pr-create') {
+      <app-form-grid gridId="purchasing-pr-create-form" columns="2">
+        <app-sharp-input class="sm:col-span-2" inputId="purchasing-pr-item-name" [label]="'PUR_PR_FIELD_ITEM_NAME' | translate" [required]="true" [value]="prItemName()" (valueChange)="prItemName.set($event)" />
+        <app-sharp-input inputId="purchasing-pr-qty" type="number" [label]="'PUR_COMMON_QTY' | translate" [value]="prQty()" (valueChange)="prQty.set($event)" />
+        <app-sharp-input inputId="purchasing-pr-price" type="number" [label]="'PUR_PR_FIELD_EST_PRICE' | translate" [value]="prPrice()" (valueChange)="prPrice.set($event)" />
+        <app-sharp-input class="sm:col-span-2" inputId="purchasing-pr-note" [label]="'PUR_COMMON_NOTE' | translate" [value]="prNote()" (valueChange)="prNote.set($event)" />
+      </app-form-grid>
+    }
+
+    @if (drawer() === 'po-create') {
+      <app-form-grid gridId="purchasing-po-create-form" columns="2">
+        <app-sharp-select class="sm:col-span-2" inputId="purchasing-po-supplier" [label]="'PUR_PO_FIELD_SUPPLIER' | translate" [options]="supplierSelectOptions()" [value]="poSupplierId()" [required]="true" (valueChange)="poSupplierId.set($event)" />
+        <app-sharp-input class="sm:col-span-2" inputId="purchasing-po-item-name" [label]="'PUR_PR_FIELD_ITEM_NAME' | translate" [required]="true" [value]="poItemName()" (valueChange)="poItemName.set($event)" />
+        <app-sharp-input inputId="purchasing-po-qty" type="number" [label]="'PUR_COMMON_QTY' | translate" [value]="poQty()" (valueChange)="poQty.set($event)" />
+        <app-sharp-input inputId="purchasing-po-price" type="number" [label]="'PUR_COMMON_UNIT_PRICE' | translate" [value]="poPrice()" (valueChange)="poPrice.set($event)" />
+      </app-form-grid>
+    }
+
+    @if (drawer() === 'bid-matrix' && bidMatrix(); as bm) {
+      <div class="pur-lines-scroll border border-default">
+        <table class="w-full border-collapse text-xs">
+          <thead>
+            <tr class="border-b border-default bg-surface-muted text-[10px] font-semibold uppercase tracking-wider text-muted">
+              <th class="px-2 py-1.5 text-start">{{ 'PUR_RFQ_MATRIX_COL_ITEM' | translate }}</th>
+              <th class="px-2 py-1.5 text-start">{{ 'PUR_RFQ_MATRIX_COL_SUP' | translate }}</th>
+              <th class="px-2 py-1.5 text-end">{{ 'PUR_RFQ_MATRIX_COL_PRICE' | translate }}</th>
+              <th class="px-2 py-1.5 text-end">{{ 'PUR_RFQ_MATRIX_COL_LANDED' | translate }}</th>
+              <th class="px-2 py-1.5 text-center">{{ 'PUR_RFQ_MATRIX_COL_LEAD' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-default">
+            @for (row of bm.rows ?? []; track row.rfq_line_id ?? $index) {
+              @for (c of row.cells ?? []; track c.supplier_id ?? $index) {
+                <tr>
+                  <td class="px-2 py-1.5 text-ink">{{ row.item_name || '—' }}</td>
+                  <td class="px-2 py-1.5 text-ink">{{ c.supplier_name || '—' }}</td>
+                  <td class="px-2 py-1.5 text-end font-mono tabular-nums">{{ money(c.base_unit_price) }}</td>
+                  <td class="px-2 py-1.5 text-end font-mono tabular-nums">{{ money(c.effective_landed_unit_price) }}</td>
+                  <td class="px-2 py-1.5 text-center tabular-nums">{{ c.lead_time_days ?? '—' }}</td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td class="px-2 py-1.5 text-ink">{{ row.item_name || '—' }}</td>
+                  <td colspan="4" class="px-2 py-1.5 text-[11px] text-muted">{{ 'PUR_RFQ_MATRIX_EMPTY' | translate }}</td>
+                </tr>
+              }
+            } @empty {
+              <tr><td colspan="5" class="p-4 text-center text-[11px] text-muted">{{ 'PUR_RFQ_MATRIX_EMPTY' | translate }}</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+
+    @if (drawer() === 'match' && selectedMatch(); as m) {
+      <div class="space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 border border-default bg-surface-muted p-2.5">
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="text-muted">{{ 'PUR_BILL_MATCH_RESULT' | translate }}:</span>
+            <app-badge shape="sharp" [variant]="statusVariant(m.match_status)">
+              {{ statusText(m.match_status) }}
+            </app-badge>
+            @if (m.match_result_code) {
+              <app-badge shape="sharp" [variant]="statusVariant(m.match_result_code)">
+                {{ statusText(m.match_result_code) }}
+              </app-badge>
+            }
+          </div>
+          <div class="flex shrink-0 gap-1">
+            <app-sharp-button buttonId="purchasing-match-btn-rerun" size="sm" shape="sharp" variant="outline" (clicked)="rerunMatch(m.bill_id)">
+              <app-icon name="refresh-cw" size="xs" [decorative]="true" class="me-1" />
+              {{ 'PUR_BILL_ACT_RERUN' | translate }}
+            </app-sharp-button>
+            @if (m.match_status === 'MATCHED') {
+              <app-sharp-button buttonId="purchasing-match-btn-post" size="sm" shape="sharp" variant="primary" (clicked)="postBill(m.bill_id)">
+                {{ 'PUR_BILL_ACT_POST' | translate }}
+              </app-sharp-button>
+            }
+          </div>
+        </div>
+
+        <div class="pur-lines-scroll border border-default">
+          <table class="w-full border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-default bg-surface-muted text-[10px] font-semibold uppercase tracking-wider text-muted">
+                <th class="px-2 py-1.5 text-start">{{ 'PUR_BILL_MATCH_COL_ITEM' | translate }}</th>
+                <th class="px-2 py-1.5 text-end">{{ 'PUR_BILL_MATCH_COL_PO' | translate }}</th>
+                <th class="px-2 py-1.5 text-center">{{ 'PUR_BILL_MATCH_COL_RECEIVED' | translate }}</th>
+                <th class="px-2 py-1.5 text-end">{{ 'PUR_BILL_MATCH_COL_BILLED' | translate }}</th>
+                <th class="px-2 py-1.5 text-center">{{ 'PUR_BILL_MATCH_COL_RESULT' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-default">
+              @for (l of m.lines; track l.id) {
+                <tr>
+                  <td class="px-2 py-1.5 text-ink">{{ l.item_name }}</td>
+                  <td class="px-2 py-1.5 text-end font-mono tabular-nums">{{ money(l.po_unit_price_snapshot) }}</td>
+                  <td class="px-2 py-1.5 text-center font-mono tabular-nums">{{ l.accepted_qty_snapshot }}</td>
+                  <td class="px-2 py-1.5 text-end font-mono tabular-nums">{{ l.billed_qty }} × {{ money(l.billed_unit_price) }}</td>
+                  <td class="px-2 py-1.5 text-center">
+                    <app-badge shape="sharp" [variant]="statusVariant(l.line_match_result)">
+                      {{ statusText(l.line_match_result) }}
+                    </app-badge>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    }
+
+    @if (drawer() === 'audit' && auditData(); as ad) {
+      <div class="space-y-2">
+        <app-tab-strip
+          class="pur-tab-strip"
+          hostId="purchasing-audit-tabs"
+          tabIdPrefix="purchasing-audit"
+          [tabs]="auditTabItems"
+          [activeId]="auditTab()"
+          (activeChange)="auditTab.set($event)"
+        />
+        @if (auditTab() === 'approvals') {
+          <div class="divide-y divide-default border border-default">
+            @for (a of ad.approvals; track $index) {
+              <div class="flex flex-wrap items-center justify-between gap-2 p-2 text-xs">
+                <div class="flex items-center gap-2">
+                  <app-badge shape="sharp" [variant]="statusVariant(a.decision)">{{ statusText(a.decision) }}</app-badge>
+                  <span class="font-medium text-ink">{{ a.actor_role }}</span>
+                  @if (a.comment) { <span class="text-muted">— {{ a.comment }}</span> }
+                </div>
+                <span class="font-mono text-[11px] text-muted">{{ a.decided_at | date:'short' }}</span>
+              </div>
+            } @empty {
+              <p class="p-3 text-[11px] text-muted">{{ 'PUR_AUDIT_EMPTY' | translate }}</p>
+            }
+          </div>
+        }
+        @if (auditTab() === 'diffs') {
+          <div class="divide-y divide-default border border-default">
+            @for (f of ad.diffs; track $index) {
+              <div class="p-2 text-xs">
+                <span class="font-mono font-medium text-ink">{{ f.field_name }}</span>:
+                <span class="text-muted">{{ f.old_value }}</span> → <span class="font-medium text-ink">{{ f.new_value }}</span>
+                @if (f.reason) { <span class="text-muted"> ({{ f.reason }})</span> }
+              </div>
+            } @empty {
+              <p class="p-3 text-[11px] text-muted">{{ 'PUR_AUDIT_EMPTY' | translate }}</p>
+            }
+          </div>
+        }
+        @if (auditTab() === 'lineage') {
+          <div class="divide-y divide-default border border-default">
+            @for (e of ad.lineage; track $index) {
+              <div class="flex items-center justify-between gap-2 p-2 text-xs">
+                <span class="font-mono text-ink">{{ e.from_doc_code }} → {{ e.to_doc_code }}</span>
+                <app-badge shape="sharp" variant="default">{{ statusText(e.relation_type) }}</app-badge>
+              </div>
+            } @empty {
+              <p class="p-3 text-[11px] text-muted">{{ 'PUR_AUDIT_EMPTY' | translate }}</p>
+            }
+          </div>
+        }
+      </div>
+    }
+
+    <div drawer-footer class="flex items-center justify-end gap-2">
+      <app-sharp-button buttonId="purchasing-drawer-cancel" size="sm" shape="sharp" variant="outline" (clicked)="drawer.set('')">
+        {{ 'PUR_COMMON_CANCEL' | translate }}
+      </app-sharp-button>
+      @if (drawer() === 'supplier-create') {
+        <app-sharp-button buttonId="purchasing-supplier-btn-save" size="sm" shape="sharp" variant="primary" (clicked)="saveSupplier()">
+          {{ 'PUR_COMMON_SAVE' | translate }}
+        </app-sharp-button>
+      }
+      @if (drawer() === 'pr-create') {
+        <app-sharp-button buttonId="purchasing-pr-btn-save" size="sm" shape="sharp" variant="primary" (clicked)="savePr()">
+          {{ 'PUR_COMMON_SAVE' | translate }}
+        </app-sharp-button>
+      }
+      @if (drawer() === 'po-create') {
+        <app-sharp-button buttonId="purchasing-po-btn-save" size="sm" shape="sharp" variant="primary" (clicked)="savePo()">
+          {{ 'PUR_COMMON_SAVE' | translate }}
+        </app-sharp-button>
+      }
+    </div>
+  </app-drawer>
+
+  <app-context-menu panelId="purchasing-context-menu" />
+</section>

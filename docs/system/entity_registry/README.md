@@ -96,3 +96,49 @@ Khởi tạo bởi migration `V1.0.2__entity_registry.sql`:
 | InventoryFormSnapshot | `inventory_form_snapshots` | InventoryFormSnapshotRepository |
 
 > Mọi field/column được khai báo trên class entity (`@Column`, `@JdbcTypeCode`, `@Enumerated`), không dùng chuỗi descriptor cho data access. Đọc bảng gốc của plugin khác bị cấm; cross-plugin dùng read-view do Core sở hữu hoặc gRPC/Kafka (ZERO REST dữ liệu).
+
+## Module `purchasing` (`module_key = "purchasing"`, schema `public`, `pu-purchasing` — Sprint 15 / 41 bảng)
+
+| Entity | Bảng | Repository |
+| :--- | :--- | :--- |
+| PurSuppliers | `pur_suppliers` | PurSuppliersRepository |
+| PurSupplierKycDocuments | `pur_supplier_kyc_documents` | PurSupplierKycDocumentsRepository |
+| PurSupplierBankAccounts | `pur_supplier_bank_accounts` | PurSupplierBankAccountsRepository |
+| PurSupplierChangeRequests | `pur_supplier_change_requests` | PurSupplierChangeRequestsRepository |
+| PurSupplierContacts | `pur_supplier_contacts` | PurSupplierContactsRepository |
+| PurAvlItems | `pur_avl_items` | PurAvlItemsRepository |
+| PurVendorPricelists | `pur_vendor_pricelists` | PurVendorPricelistsRepository |
+| PurVendorPricelistTiers | `pur_vendor_pricelist_tiers` | PurVendorPricelistTiersRepository |
+| PurSupplierScorecards | `pur_supplier_scorecards` | PurSupplierScorecardsRepository |
+| PurDepartmentBudgets | `pur_department_budgets` | PurDepartmentBudgetsRepository |
+| PurBudgetLedger | `pur_budget_ledger` | PurBudgetLedgerRepository |
+| PurRequisitions | `pur_requisitions` | PurRequisitionsRepository |
+| PurRequisitionLines | `pur_requisition_lines` | PurRequisitionLinesRepository |
+| PurRfqs | `pur_rfqs` | PurRfqsRepository |
+| PurRfqLines | `pur_rfq_lines` | PurRfqLinesRepository |
+| PurRfqSuppliers | `pur_rfq_suppliers` | PurRfqSuppliersRepository |
+| PurSupplierQuotations | `pur_supplier_quotations` | PurSupplierQuotationsRepository |
+| PurQuotationLines | `pur_quotation_lines` | PurQuotationLinesRepository |
+| PurBlanketOrders | `pur_blanket_orders` | PurBlanketOrdersRepository |
+| PurBlanketLines | `pur_blanket_lines` | PurBlanketLinesRepository |
+| PurPurchaseOrders | `pur_purchase_orders` | PurPurchaseOrdersRepository |
+| PurPoLines | `pur_po_lines` | PurPoLinesRepository |
+| PurPoDeliverySchedules | `pur_po_delivery_schedules` | PurPoDeliverySchedulesRepository |
+| PurPoPrAllocations | `pur_po_pr_allocations` | PurPoPrAllocationsRepository |
+| PurPoRevisions | `pur_po_revisions` | PurPoRevisionsRepository |
+| PurServiceEntrySheets | `pur_service_entry_sheets` | PurServiceEntrySheetsRepository |
+| PurSesLines | `pur_ses_lines` | PurSesLinesRepository |
+| PurLandedCostVouchers | `pur_landed_cost_vouchers` | PurLandedCostVouchersRepository |
+| PurLandedCostAllocations | `pur_landed_cost_allocations` | PurLandedCostAllocationsRepository |
+| PurVendorBills | `pur_vendor_bills` | PurVendorBillsRepository |
+| PurVendorBillLines | `pur_vendor_bill_lines` | PurVendorBillLinesRepository |
+| PurVendorPayments | `pur_vendor_payments` | PurVendorPaymentsRepository |
+| PurPurchaseReturns | `pur_purchase_returns` | PurPurchaseReturnsRepository |
+| PurPurchaseReturnLines | `pur_purchase_return_lines` | PurPurchaseReturnLinesRepository |
+| PurDebitNotes | `pur_debit_notes` | PurDebitNotesRepository |
+| PurPaymentAllocations | `pur_payment_allocations` | PurPaymentAllocationsRepository |
+| PurApLedger | `pur_ap_ledger` | PurApLedgerRepository |
+| PurTenantPolicies | `pur_tenant_policies` | PurTenantPoliciesRepository |
+| PurApprovalLogs | `pur_approval_logs` | PurApprovalLogsRepository |
+| PurFieldAuditDiffs | `pur_field_audit_diffs` | PurFieldAuditDiffsRepository |
+| PurDocumentLineage | `pur_document_lineage` | PurDocumentLineageRepository |

@@ -17,5 +17,6 @@ export * from './support-session-state.enum';
 export * from './plugin-inprocess-health.enum';
 export * from './plugin-db-read-failure-code.enum';
 export * from './crm.enum';
+export * from './purchasing.enum';
 
 

@@ -25,7 +25,8 @@ public enum ModuleKey {
     IN_APP_NOTIFICATION("in-app-notification", "com.vn9melody.openerp.plugins.inappnotification."),
     OFFICE_WEBAPP("office-webapp", "com.vn9melody.openerp.plugins.office."),
     INVENTORY("inventory", "com.vn9melody.openerp.plugins.inventory."),
-    CRM("crm", "com.vn9melody.openerp.plugins.crm.");
+    CRM("crm", "com.vn9melody.openerp.plugins.crm."),
+    PURCHASING("purchasing", "com.vn9melody.openerp.plugins.purchasing.");
 
     private final String value;
     private final String packagePrefix;

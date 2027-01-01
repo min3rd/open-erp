@@ -52,6 +52,7 @@ const MODULES = [
   { key: 'office-webapp', project: 'office-webapp-plugin', source: 'plugins/office-webapp/web' },
   { key: 'inventory', project: 'inventory-plugin', source: 'plugins/inventory/web' },
   { key: 'crm', project: 'crm-plugin', source: 'plugins/crm/web' },
+  { key: 'purchasing', project: 'purchasing-plugin', source: 'plugins/purchasing/web' },
 ];
 
 function log(message) {
