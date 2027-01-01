@@ -121,6 +121,33 @@ app-purchasing-nav {
   padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
 }
 
+/* Strict drawer / modal form-grid alignment: every control fills its track,
+   full-width spans work identically on mobile & desktop, and paired rows keep
+   matching label + control + error-slot heights (|y1 - y2| <= 1px). */
+.pur-embed app-form-grid > * {
+  min-width: 0;
+  width: 100%;
+}
+
+.pur-embed app-form-grid .pur-col-full {
+  grid-column: 1 / -1;
+}
+
+.pur-embed app-sharp-input,
+.pur-embed app-sharp-select,
+.pur-embed app-sharp-toggle {
+  min-width: 0;
+  width: 100%;
+}
+
+/* Signature pad canvas inside proof-capture component */
+.pur-sig-canvas {
+  touch-action: none;
+  display: block;
+  width: 100%;
+  height: 7.5rem;
+}
+
 .pur-embed table {
   max-width: none;
 }

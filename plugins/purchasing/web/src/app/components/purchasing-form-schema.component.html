@@ -1,0 +1,51 @@
+@if (hasFields()) {
+  <section [id]="prefix() + '-form-schema'" class="border border-default bg-surface">
+    <div class="border-b border-default bg-surface-muted px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-muted">
+      {{ 'PUR_FORM_CUSTOM_TITLE' | translate }}
+    </div>
+    <div class="p-2.5">
+      <app-form-grid [gridId]="prefix() + '-form-schema-grid'" columns="2">
+        @for (field of fields(); track field.key) {
+          @switch (field.type) {
+            @case ('select') {
+              <app-sharp-select
+                [inputId]="inputId(field)"
+                [label]="field.label"
+                [options]="field.options"
+                [value]="textVal(field)"
+                [required]="field.required"
+                [disabled]="disabled()"
+                [reserveErrorSpace]="true"
+                (valueChange)="setVal(field.key, $event)"
+              />
+            }
+            @case ('toggle') {
+              <app-sharp-toggle
+                class="pur-col-full"
+                [buttonId]="inputId(field)"
+                [label]="field.label"
+                [checked]="boolVal(field)"
+                [disabled]="disabled()"
+                [reserveErrorSpace]="true"
+                (checkedChange)="setVal(field.key, $event)"
+              />
+            }
+            @default {
+              <app-sharp-input
+                [inputId]="inputId(field)"
+                [type]="field.type"
+                [label]="field.label"
+                [placeholder]="field.placeholder"
+                [value]="textVal(field)"
+                [required]="field.required"
+                [disabled]="disabled()"
+                [reserveErrorSpace]="true"
+                (valueChange)="setVal(field.key, $event)"
+              />
+            }
+          }
+        }
+      </app-form-grid>
+    </div>
+  </section>
+}

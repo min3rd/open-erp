@@ -1,7 +1,10 @@
 package com.vn9melody.openerp.plugins.purchasing.service;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.vn9melody.openerp.plugins.doctpl.api.DocumentEmailApi;
 import com.vn9melody.openerp.plugins.doctpl.api.DocumentOutputApi;
+import com.vn9melody.openerp.plugins.form.api.FormDefinitionQueryApi;
 import com.vn9melody.openerp.plugins.purchasing.api.PurchasingErrorCode;
 import com.vn9melody.openerp.plugins.purchasing.api.PurchasingSupport;
 import com.vn9melody.openerp.plugins.purchasing.dto.PurchasingDtos.*;
@@ -17,16 +20,28 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
+import org.jboss.logging.Logger;
 
 /** Overview KPIs, Tenant Policies, SME Starter Pack (Layer A/B) & Document Output (FL12, FL13, FL15). */
 @ApplicationScoped
 public class PurchasingStarterPackService {
 
+    private static final Logger LOG = Logger.getLogger(PurchasingStarterPackService.class);
+    private static final List<String> FORM_ENTITY_TYPES = List.of(
+            "PUR_SUPPLIER", "PUR_PR", "PUR_RFQ", "PUR_PO", "PUR_SES", "PUR_BILL", "PUR_RETURN");
+    private static final List<String> DOC_ENTITY_TYPES = List.of(
+            "SUPPLIER", "PR", "RFQ", "PO", "SES", "BILL", "RETURN");
+    private static final java.util.regex.Pattern EMAIL_PATTERN =
+            java.util.regex.Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
+
     @Inject PurchasingContextSupport ctx;
     @Inject PurchasingTx tx;
     @Inject PurchasingAuditService audit;
+    @Inject ObjectMapper objectMapper;
+    @Inject Instance<FormDefinitionQueryApi> formQueryApi;
     @Inject Instance<DocumentOutputApi> docOutputApi;
     @Inject Instance<DocumentEmailApi> docEmailApi;
 
@@ -45,6 +60,8 @@ public class PurchasingStarterPackService {
     @Inject @PersistenceUnit("pu-purchasing") PurPoLinesRepository poLines;
     @Inject @PersistenceUnit("pu-purchasing") PurVendorBillsRepository bills;
     @Inject @PersistenceUnit("pu-purchasing") PurVendorBillLinesRepository billLines;
+    @Inject @PersistenceUnit("pu-purchasing") PurServiceEntrySheetsRepository sesRepo;
+    @Inject @PersistenceUnit("pu-purchasing") PurPurchaseReturnsRepository returnsRepo;
     @Inject @PersistenceUnit("pu-purchasing") PurSupplierChangeRequestsRepository changeRequests;
 
     public OverviewDto getOverview() {
@@ -364,21 +381,136 @@ public class PurchasingStarterPackService {
         });
     }
 
+    private String normalizeDocEntityType(String raw) {
+        String norm = raw == null ? "" : raw.trim().toUpperCase(Locale.ROOT);
+        if (norm.startsWith("PUR_")) {
+            norm = norm.substring(4);
+        }
+        if (!DOC_ENTITY_TYPES.contains(norm)) {
+            throw PurchasingSupport.badRequest(PurchasingErrorCode.PUR_INVALID_FILTER_ENUM,
+                    "Unsupported purchasing document entity_type",
+                    Map.of("field", "entity_type", "value", norm, "allowed", DOC_ENTITY_TYPES));
+        }
+        return norm;
+    }
+
+    private void verifyDocEntityExists(UUID tenantId, String bareEntityType, UUID entityId) {
+        if (entityId == null) {
+            throw PurchasingSupport.validation("entity_id", "VALIDATION_REQUIRED", Map.of());
+        }
+        boolean exists = switch (bareEntityType) {
+            case "SUPPLIER" -> suppliers.find("id = ?1 and tenantId = ?2", entityId, tenantId).count() > 0;
+            case "PR" -> prs.find("id = ?1 and tenantId = ?2", entityId, tenantId).count() > 0;
+            case "RFQ" -> rfqs.find("id = ?1 and tenantId = ?2", entityId, tenantId).count() > 0;
+            case "PO" -> pos.find("id = ?1 and tenantId = ?2", entityId, tenantId).count() > 0;
+            case "SES" -> sesRepo.find("id = ?1 and tenantId = ?2", entityId, tenantId).count() > 0;
+            case "BILL" -> bills.find("id = ?1 and tenantId = ?2", entityId, tenantId).count() > 0;
+            case "RETURN" -> returnsRepo.find("id = ?1 and tenantId = ?2", entityId, tenantId).count() > 0;
+            default -> false;
+        };
+        if (!exists) {
+            throw PurchasingSupport.notFound(PurchasingErrorCode.PUR_NOT_FOUND,
+                    Map.of("entity_type", bareEntityType, "entity_id", entityId.toString()));
+        }
+    }
+
     public DocOutputResultDto renderDocument(String entityType, UUID entityId, String format) {
+        String bareEntity = normalizeDocEntityType(entityType);
         ctx.requireModuleActive("document-template");
         UUID tenantId = ctx.tenantId();
         return tx.run(tenantId, () -> {
-            String fmt = format == null || format.isBlank() ? "PDF" : format.toUpperCase();
+            verifyDocEntityExists(tenantId, bareEntity, entityId);
+            String fmt = format == null || format.isBlank() ? "PDF" : format.trim().toUpperCase(Locale.ROOT);
             if (docOutputApi != null && !docOutputApi.isUnsatisfied()) {
                 var res = docOutputApi.get().render(new DocumentOutputApi.RenderRequest(
-                        "PUR_" + entityType.toUpperCase(), entityId, null, null, fmt, "EXPORT",
-                        Map.of("entity_type", entityType, "entity_id", entityId.toString()),
+                        "PUR_" + bareEntity, entityId, null, null, fmt, "EXPORT",
+                        Map.of("entity_type", bareEntity, "entity_id", entityId.toString()),
                         Map.of(), DocumentOutputApi.WatermarkMode.DRAFT_PENDING_APPROVAL,
-                        "pur-render:" + entityType + ":" + entityId + ":" + fmt,
-                        "PUR_TPL_" + entityType.toUpperCase()));
+                        "pur-render:" + bareEntity + ":" + entityId + ":" + fmt,
+                        "PUR_TPL_" + bareEntity));
                 return new DocOutputResultDto(res.snapshotId(), res.documentCode(), res.format(), res.watermarked(), null);
             }
-            return new DocOutputResultDto(UUID.randomUUID(), entityType.toUpperCase() + "-" + entityId.toString().substring(0, 6), fmt, true, null);
+            throw PurchasingSupport.notFound(PurchasingErrorCode.PUR_NOT_FOUND,
+                    Map.of("entity_type", bareEntity, "reason", "provider_unavailable"));
+        });
+    }
+
+    public FormSchemaDto getFormSchema(String entityTypeRaw, UUID branchId) {
+        String normalized = entityTypeRaw == null ? "" : entityTypeRaw.trim().toUpperCase(Locale.ROOT);
+        if (!FORM_ENTITY_TYPES.contains(normalized)) {
+            throw PurchasingSupport.badRequest(PurchasingErrorCode.PUR_INVALID_FILTER_ENUM,
+                    "Unsupported purchasing form entity_type",
+                    Map.of("field", "entity_type", "value", normalized, "allowed", FORM_ENTITY_TYPES));
+        }
+        UUID tenantId = ctx.tenantId();
+        return tx.run(tenantId, () -> {
+            if (formQueryApi != null && !formQueryApi.isUnsatisfied()) {
+                try {
+                    var resolved = formQueryApi.get().resolveDefinition(normalized, branchId);
+                    if (resolved.isPresent()) {
+                        var snap = resolved.get();
+                        JsonNode node = null;
+                        if (snap.schemaJson() != null && !snap.schemaJson().isBlank()) {
+                            try {
+                                node = objectMapper.readTree(snap.schemaJson());
+                            } catch (Exception parseEx) {
+                                LOG.warnf(parseEx, "Malformed form schema JSON for %s", normalized);
+                                node = objectMapper.getNodeFactory().objectNode();
+                            }
+                        }
+                        return new FormSchemaDto(normalized, snap.formId(), snap.formVersion(),
+                                node, snap.systemLockedFields() == null ? List.of() : snap.systemLockedFields(),
+                                snap.scopeLevel() == null ? "SYSTEM" : snap.scopeLevel());
+                    }
+                } catch (Exception e) {
+                    LOG.warnf(e, "Failed to resolve purchasing form schema for %s", normalized);
+                }
+            }
+            return new FormSchemaDto(normalized, null, 0, objectMapper.getNodeFactory().objectNode(), List.of(), "NONE");
+        });
+    }
+
+    public DocEmailResultDto sendDocumentEmail(String entityType, UUID entityId, DocEmailReq req) {
+        List<String> to = req == null || req.to() == null ? List.of() : req.to().stream()
+                .filter(s -> s != null && !s.isBlank()).map(String::trim).toList();
+        if (to.isEmpty() || to.stream().anyMatch(addr -> !EMAIL_PATTERN.matcher(addr).matches())) {
+            throw PurchasingSupport.badRequest(PurchasingErrorCode.PUR_VALIDATION_FAILED,
+                    "At least one valid recipient email address is required",
+                    Map.of("field", "to"));
+        }
+        String bareEntity = normalizeDocEntityType(entityType);
+        String lang = req.language() == null || req.language().isBlank() ? "vi" : req.language().trim();
+        String tpl = req.templateCode() == null || req.templateCode().isBlank()
+                ? "PUR_TPL_" + bareEntity : req.templateCode().trim();
+        String snapPart = req.snapshotId() == null ? "latest" : req.snapshotId().toString();
+        ctx.requireModuleActive("document-template");
+        UUID tenantId = ctx.tenantId();
+        return tx.run(tenantId, () -> {
+            verifyDocEntityExists(tenantId, bareEntity, entityId);
+            if (docEmailApi != null && !docEmailApi.isUnsatisfied()) {
+                var res = docEmailApi.get().send(new DocumentEmailApi.SendEmailCommand(
+                        "PUR_" + bareEntity, entityId, req.snapshotId(), null, lang,
+                        to, List.of(), List.of(),
+                        Map.of("entity_type", bareEntity, "entity_id", entityId.toString()),
+                        "pur-email:" + bareEntity + ":" + entityId + ":" + snapPart + ":" + String.join(",", to) + ":" + lang,
+                        tpl));
+                return new DocEmailResultDto(res.emailLogId(), res.status(), res.subject(), res.queuedAt());
+            }
+            throw PurchasingSupport.notFound(PurchasingErrorCode.PUR_NOT_FOUND,
+                    Map.of("entity_type", bareEntity, "reason", "provider_unavailable"));
+        });
+    }
+
+    public DocDownloadUrlDto getDocumentDownloadUrl(UUID snapshotId) {
+        ctx.requireModuleActive("document-template");
+        UUID tenantId = ctx.tenantId();
+        return tx.run(tenantId, () -> {
+            if (docOutputApi != null && !docOutputApi.isUnsatisfied()) {
+                var url = docOutputApi.get().downloadUrl(snapshotId, "PURCHASING_DOWNLOAD");
+                return new DocDownloadUrlDto(url.url(), url.expiresInSeconds());
+            }
+            throw PurchasingSupport.notFound(PurchasingErrorCode.PUR_NOT_FOUND,
+                    Map.of("snapshot_id", snapshotId.toString(), "reason", "provider_unavailable"));
         });
     }
 

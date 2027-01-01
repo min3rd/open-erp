@@ -1,0 +1,182 @@
+{
+  "timestamp": "2027-01-01T14:14:47.064Z",
+  "passed": 35,
+  "failed": 0,
+  "results": [
+    {
+      "name": "auth.login",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "manifest.includes_purchasing",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "static.purchasing_js_200_nocache",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "static.purchasing_css_200",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "static.build_token_present",
+      "ok": true,
+      "detail": "cc=no-cache"
+    },
+    {
+      "name": "static.all_13_locales_200",
+      "ok": true,
+      "detail": "13/13 OK"
+    },
+    {
+      "name": "api.overview",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "api.settings_readiness",
+      "ok": true,
+      "detail": "wf=9"
+    },
+    {
+      "name": "api.invalid_enum_400",
+      "ok": true,
+      "detail": "status=400"
+    },
+    {
+      "name": "api.form_schema_po",
+      "ok": true,
+      "detail": "scope=NONE"
+    },
+    {
+      "name": "api.form_schema_invalid_400",
+      "ok": true,
+      "detail": "status=400"
+    },
+    {
+      "name": "api.list.suppliers",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "api.list.avl",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "api.list.pricelists",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "api.list.budgets",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "api.list.requisitions",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "api.list.rfqs",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "api.list.blanket-orders",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "api.list.orders",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "api.list.ses",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "api.list.landed-costs",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "api.list.bills",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "api.list.payments",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "api.list.ap-ledger",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "api.list.ap-aging",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "api.list.returns",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "api.list.debit-notes",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "api.list.reports-spend",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "api.supplier_360",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "api.audit_4layer",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "api.three_way_match",
+      "ok": true,
+      "detail": "result=BLOCKED_QTY_MISMATCH"
+    },
+    {
+      "name": "api.po_revisions",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "api.doc_email_invalid_400",
+      "ok": true,
+      "detail": "status=400"
+    },
+    {
+      "name": "api.doc_render_bad_type_400",
+      "ok": true,
+      "detail": "status=400"
+    },
+    {
+      "name": "api.doc_render_missing_404",
+      "ok": true,
+      "detail": "status=404"
+    }
+  ]
+}

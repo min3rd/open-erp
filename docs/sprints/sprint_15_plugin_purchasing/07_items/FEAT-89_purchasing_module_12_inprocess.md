@@ -4,7 +4,7 @@
 | :--- | :--- |
 | ID / loại / sprint | `FEAT-89` / Feature / Sprint 15 (`sprint_15_plugin_purchasing`) |
 | GitHub Issue | #222 (https://github.com/min3rd/open-erp/issues/222) |
-| Severity / trạng thái | **High** / **Ready for Closure (Self-reviewed — PR Open Pending Merge)** |
+| Severity / trạng thái | **High** / **Done (`CLOSED` — PR #230 Open, Pending Owner merge)** |
 | Owner / reviewer | `sdlc-pm` + `sdlc-architect` + `sdlc-developer` / `sdlc-qa` |
 | Cập nhật / baseline | 2027-01-01 / nhánh `feat/sprint-15-purchasing` từ `origin/develop` `bc70675a` |
 | Nguồn / xác nhận | [CONF-S15-001](../04_confirmation/01_CONF-S15-001_sprint_15_scope_and_ac.md) v1.0 APPROVED (2026-11-15) + Delta v1.1 (`AC-24..27`); chỉ thị người dùng `2027-01-01` ("/goal hoàn thiện sprint 15 và tạo PR đi nhé") |

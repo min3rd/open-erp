@@ -145,6 +145,8 @@ class ModuleBoundaryArchitectureTest {
             "purchasing -> document-template", Set.of(
                     "com.vn9melody.openerp.plugins.doctpl.api.DocumentOutputApi",
                     "com.vn9melody.openerp.plugins.doctpl.api.DocumentEmailApi"),
+            "purchasing -> form", Set.of(
+                    "com.vn9melody.openerp.plugins.form.api.FormDefinitionQueryApi"),
             "purchasing -> workflow", Set.of(
                     "com.vn9melody.openerp.plugins.workflow.api.WorkflowPurchasingDefinitions"));
 

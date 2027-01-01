@@ -1,6 +1,7 @@
 package com.vn9melody.openerp.plugins.purchasing.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.databind.JsonNode;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -818,4 +819,29 @@ public final class PurchasingDtos {
             @JsonProperty("format") String format,
             @JsonProperty("watermarked") boolean watermarked,
             @JsonProperty("email_status") String emailStatus) {}
+
+    public record FormSchemaDto(
+            @JsonProperty("entity_type") String entityType,
+            @JsonProperty("form_id") UUID formId,
+            @JsonProperty("form_version") int formVersion,
+            @JsonProperty("schema_json") JsonNode schemaJson,
+            @JsonProperty("system_locked_fields") List<String> systemLockedFields,
+            @JsonProperty("scope_level") String scopeLevel) {}
+
+    public record DocEmailReq(
+            @JsonProperty("to") List<String> to,
+            @JsonProperty("language") String language,
+            @JsonProperty("format") String format,
+            @JsonProperty("template_code") String templateCode,
+            @JsonProperty("snapshot_id") UUID snapshotId) {}
+
+    public record DocEmailResultDto(
+            @JsonProperty("email_log_id") UUID emailLogId,
+            @JsonProperty("status") String status,
+            @JsonProperty("subject") String subject,
+            @JsonProperty("queued_at") Instant queuedAt) {}
+
+    public record DocDownloadUrlDto(
+            @JsonProperty("url") String url,
+            @JsonProperty("expires_in_seconds") long expiresInSeconds) {}
 }

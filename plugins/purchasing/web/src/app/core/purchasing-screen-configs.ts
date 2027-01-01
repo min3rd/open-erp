@@ -100,6 +100,7 @@ export const PURCHASING_SCREENS: Record<string, PurchasingScreenDef> = {
     titleKey: 'PUR_BUD_TITLE',
     infoKey: 'PUR_BUD_INFO',
     codeField: 'cost_center_code',
+    createLabelKey: 'PUR_BUD_ADD',
     showSearch: true,
     columns: [
       { key: 'cost_center_code', labelKey: 'PUR_BUD_COL_COST_CENTER', type: 'code', sortable: true },
@@ -145,6 +146,7 @@ export const PURCHASING_SCREENS: Record<string, PurchasingScreenDef> = {
     codeField: 'rfq_code',
     statusField: 'status',
     auditEntityType: 'RFQ',
+    createLabelKey: 'PUR_RFQ_ADD',
     showSearch: true,
     statusOptions: [
       { value: 'DRAFT', labelKey: 'PUR_STATUS_DRAFT' },
@@ -167,6 +169,7 @@ export const PURCHASING_SCREENS: Record<string, PurchasingScreenDef> = {
     infoKey: 'PUR_BPA_INFO',
     codeField: 'blanket_code',
     statusField: 'status',
+    createLabelKey: 'PUR_BPA_ADD',
     showSearch: true,
     statusOptions: [
       { value: 'ACTIVE', labelKey: 'PUR_STATUS_ACTIVE' },
@@ -217,6 +220,7 @@ export const PURCHASING_SCREENS: Record<string, PurchasingScreenDef> = {
     codeField: 'ses_code',
     statusField: 'status',
     auditEntityType: 'SES',
+    createLabelKey: 'PUR_SES_ADD',
     showSearch: true,
     columns: [
       { key: 'ses_code', labelKey: 'PUR_SES_COL_CODE', type: 'code', sortable: true },
@@ -232,6 +236,7 @@ export const PURCHASING_SCREENS: Record<string, PurchasingScreenDef> = {
     infoKey: 'PUR_LC_INFO',
     codeField: 'lcv_code',
     statusField: 'status',
+    createLabelKey: 'PUR_LC_ADD',
     showSearch: true,
     columns: [
       { key: 'lcv_code', labelKey: 'PUR_LC_COL_CODE', type: 'code', sortable: true },
@@ -248,6 +253,7 @@ export const PURCHASING_SCREENS: Record<string, PurchasingScreenDef> = {
     codeField: 'bill_code',
     statusField: 'match_status',
     auditEntityType: 'BILL',
+    createLabelKey: 'PUR_BILL_ADD',
     showSearch: true,
     statusOptions: [
       { value: 'MATCHED', labelKey: 'PUR_STATUS_MATCHED' },
@@ -272,6 +278,7 @@ export const PURCHASING_SCREENS: Record<string, PurchasingScreenDef> = {
     infoKey: 'PUR_AP_INFO',
     codeField: 'payment_code',
     statusField: 'status',
+    createLabelKey: 'PUR_PAY_ADD',
     tabs: [
       { id: 'payments', labelKey: 'PUR_AP_TAB_PAYMENTS' },
       { id: 'ledger', labelKey: 'PUR_AP_TAB_LEDGER' },
@@ -311,6 +318,7 @@ export const PURCHASING_SCREENS: Record<string, PurchasingScreenDef> = {
     codeField: 'return_code',
     statusField: 'status',
     auditEntityType: 'RETURN',
+    createLabelKey: 'PUR_RET_ADD',
     tabs: [
       { id: 'returns', labelKey: 'PUR_RET_TAB_RETURNS' },
       { id: 'debit-notes', labelKey: 'PUR_RET_TAB_DEBIT' },

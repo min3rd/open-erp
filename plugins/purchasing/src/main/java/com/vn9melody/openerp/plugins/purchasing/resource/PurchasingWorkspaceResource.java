@@ -3,6 +3,7 @@ package com.vn9melody.openerp.plugins.purchasing.resource;
 import com.vn9melody.openerp.plugin.sdk.api.ApiResponse;
 import com.vn9melody.openerp.plugin.sdk.runtime.RequirePermission;
 import com.vn9melody.openerp.plugins.purchasing.api.PurchasingErrorCode;
+import com.vn9melody.openerp.plugins.purchasing.api.PurchasingSupport;
 import com.vn9melody.openerp.plugins.purchasing.dto.PurchasingDtos.*;
 import com.vn9melody.openerp.plugins.purchasing.service.PurchasingExecutionAndApService;
 import com.vn9melody.openerp.plugins.purchasing.service.PurchasingStarterPackService;
@@ -76,5 +77,28 @@ public class PurchasingWorkspaceResource {
             @QueryParam("format") String format) {
         return ApiResponse.success(PurchasingErrorCode.OK_DOC_OUTPUT,
                 "Document rendered.", starter.renderDocument(entityType, entityId, format));
+    }
+
+    @GET @Path("/forms/{entityType}/schema") @RequirePermission("purchasing:workspace:read")
+    public ApiResponse<FormSchemaDto> getFormSchema(
+            @PathParam("entityType") String entityType,
+            @QueryParam("branch_id") String branchId) {
+        return ApiResponse.success(PurchasingErrorCode.OK_OVERVIEW,
+                "Form schema retrieved.",
+                starter.getFormSchema(entityType, PurchasingSupport.parseUuid(branchId, "branch_id")));
+    }
+
+    @POST @Path("/documents/{entityType}/{entityId}/email") @RequirePermission("purchasing:doc:output")
+    public ApiResponse<DocEmailResultDto> sendDocEmail(
+            @PathParam("entityType") String entityType, @PathParam("entityId") UUID entityId,
+            DocEmailReq req) {
+        return ApiResponse.success(PurchasingErrorCode.OK_DOC_OUTPUT,
+                "Document email queued.", starter.sendDocumentEmail(entityType, entityId, req));
+    }
+
+    @GET @Path("/documents/{snapshotId}/download-url") @RequirePermission("purchasing:doc:output")
+    public ApiResponse<DocDownloadUrlDto> downloadUrl(@PathParam("snapshotId") UUID snapshotId) {
+        return ApiResponse.success(PurchasingErrorCode.OK_DOC_OUTPUT,
+                "Signed download URL issued.", starter.getDocumentDownloadUrl(snapshotId));
     }
 }

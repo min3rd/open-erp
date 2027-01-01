@@ -4,7 +4,7 @@
 | :--- | :--- |
 | ID / loại / sprint | `TASK-835` / Task / Sprint 15 (`sprint_15_plugin_purchasing`) |
 | GitHub Issue | #228 (https://github.com/min3rd/open-erp/issues/228) |
-| Severity / trạng thái | **High** / **Done (Self-reviewed — PR Pending)** |
+| Severity / trạng thái | **High** / **Done (`CLOSED` — PR #230 Open, Pending Owner merge)** |
 | Parent / depends_on | `FEAT-89` / `TASK-833`, `TASK-834` |
 | Owner / reviewer | `sdlc-developer` / `sdlc-qa` |
 | Write scope | `plugins/purchasing/web/**`, `src/frontend/shared/enums/purchasing.enum.ts`, `src/frontend/shared/enums/index.ts`, `src/frontend/web/angular.json`, `scripts/build-web-sme.mjs`, `src/frontend/web/public/i18n/{vi,en}.json` |
@@ -24,3 +24,4 @@
 - Audit i18n/icon/emoji: **278/278 key** sử dụng (`322` key merged VI/EN), `0` thiếu, `0` lệch parity, `0` emoji, `0` chuỗi hardcode, `32/32` icon hợp lệ.
 - `ng build purchasing-plugin` EXIT 0; Docker `openerp-web` build EXIT 0 (`main.js` `430054` bytes, `Cache-Control: no-cache`, `openerp-build-token=94db07e7a38079de`).
 - Dual-Mode Browser QA R2 (`TR-S15-001` v1.0): **32/32 PASS, 0 FAIL, 0 console/page errors, 0 raw i18n keys (VI+EN), 0 overflow, `h1=1`/màn**.
+- Cập nhật R3 (`TR-S15-001` v2.0, `REV-S15-002`): **13/13 ngôn ngữ bản ngữ (`439` key/locale, `sameAsEn`: 0–8)** + host Web/Mobile **13/13 × 18 key**; căn chỉnh **13 drawer/form (`maxTopDelta=0px`, height `30..34px`)**; hoàn thành secondary drawers, `purchasing-form-schema`, `purchasing-doc-output-drawer` (default `currentLang()`, 13 ngôn ngữ), `purchasing-proof-capture`; Browser R3 **39/39 PASS, 0 console/page errors, `leakedEn=0` (VI/EN/JA/ZH-CN/AR-RTL/Mobile)**; `main.js` `755510` bytes (`openerp-build-token=6c987043fe8f45d9`).
