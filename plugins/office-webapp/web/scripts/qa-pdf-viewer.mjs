@@ -12,7 +12,7 @@ import http from 'node:http';
 import path from 'node:path';
 
 const root = path.resolve(import.meta.dirname, '..', '..', '..', '..');
-const desktopRoot = path.join(root, 'plugins/office-webapp/src/main/resources/META-INF/resources');
+const desktopRoot = path.join(root, 'src/frontend/web/dist/modules/office-webapp');
 const mobileRoot = path.join(root, 'src/frontend/mobile/dist/app/browser');
 const samplesRoot = path.join(root, 'plugins/office-webapp/web/samples');
 const evidenceDir = path.join(root, 'docs/sprints/sprint_12_office_webapp/08_testing/evidence');
@@ -30,7 +30,10 @@ const MIME = {
 
 function createStaticServer(docRoot, { spaFallback = false } = {}) {
   return http.createServer((req, res) => {
-    const clean = decodeURIComponent((req.url ?? '/').split('?')[0]);
+    let clean = decodeURIComponent((req.url ?? '/').split('?')[0]);
+    if (clean.startsWith('/modules/office-webapp/')) {
+      clean = '/' + clean.slice('/modules/office-webapp/'.length);
+    }
     if (clean.startsWith('/samples/')) {
       const sample = path.resolve(samplesRoot, clean.slice('/samples/'.length));
       if (!sample.startsWith(samplesRoot) || !fs.existsSync(sample) || fs.statSync(sample).isDirectory()) {

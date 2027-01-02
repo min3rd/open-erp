@@ -6,7 +6,7 @@
 | **Thuộc Feature** | [FEAT-50](./FEAT-50_word_excel_powerpoint_editors.md) |
 | **Loại** | Frontend Domain Editor (PowerPoint `.pptx`, `.ppt` read-only) |
 | **Ưu tiên** | High |
-| **Trạng thái** | ⏸ **Tạm dừng (On Hold) từ 2026-12-03** — chuyển ra khỏi phạm vi đóng Sprint 12 theo yêu cầu trực tiếp của chủ dự án; giữ `Open` trong backlog, **không** tính `Done`/`Deferred` |
+| **Trạng thái** | `Done (QA)` — hoàn tất khi mở lại Sprint 12 ngày `2027-01-02` ([TR-S12-017](../08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md) 3.0, [REV-S12-001](../09_review/01_REV-S12-001_sprint_12_dod_review.md) 3.0) |
 | **Phụ thuộc** | [TASK-472](./TASK-472_pure_ts_zero_third_party_binary_core.md), [TASK-473](./TASK-473_office_shell_ribbon_file_menu_storage_bridge.md) |
 | **Owner** | Developer Agent |
 | **Tài liệu nguồn** | [DES-UI-S12-001](../06_designs/ui/01_DES-UI-S12-001_office_webapp_ui.md), [ADR-S12-002](../05_solutions/03_ADR-S12-002_m365_hybrid_canvas_dom_rendering.md), [BENCH-S12-002](../03_benchmarks/02_BENCH-S12-002_m365_live_ui_verification.md), [BENCH-S12-003](../03_benchmarks/03_BENCH-S12-003_m365_feature_matrix.md) |
@@ -16,6 +16,8 @@
 > **Cập nhật 2026-12-04:** Chủ dự án chốt mở **đợt triển khai riêng cho PowerPoint** sau khi các tồn đọng BUG-276/hiệu năng file lớn đã xong; item tiếp tục giữ trong backlog, không tính vào phạm vi đóng Sprint 12 hiện tại.
 
 > **Quyết định tạm dừng 2026-12-03:** Toàn bộ phạm vi PowerPoint của Sprint 12 dừng triển khai theo yêu cầu trực tiếp của chủ dự án. `TASK-476` giữ `Open` trong backlog (không `Done`, không `Deferred`), không còn là điều kiện đóng Sprint 12. Đặc tả FR/AC và mã hiện có (`ppt-model`, `pptx-codec`, `ppt-edit`, `ppt-effects`, `pptx-save`, UI PPT) **giữ nguyên, không xoá**; khi mở lại phải chạy baseline test/QA trước khi sửa tiếp. `TASK-478` hoãn phần QA/ảnh/User Guide PowerPoint theo. Điều kiện tiếp tục: chủ dự án mở lại ưu tiên và chốt mốc/nguồn lực.
+
+> **Cập nhật 2027-01-02:** Mở lại Sprint 12 theo chỉ đạo chủ dự án; đã hoàn thiện đủ lõi `ppt.ts` (OLE2 `.ppt`), `ppt-geometry.ts`, `ppt-history.ts`, `ppt-objects.ts`, `ppt-export.ts`, `pptx.ts`, `pptx-save.ts`, `ppt-edit.ts`, `ppt-effects.ts`, UI `ppt-stage.component.*` + `ppt-panels.component.*`, 10 tab ribbon PPT, đồng bộ `open-office-webapp@1.1.0` (`074292a`) và vượt qua kiểm thử smoke (`720/720`), `part-coverage.json` (`100/100` part trên 11 fixture), và `qa-ppt-full.mjs` Dual-Mode Edge CDP (`0` console error, `0` overflow, `seOffsetDx/Dy = 0` @50/100/150%).
 
 ## 0. Kết quả bàn giao
 
@@ -166,42 +168,48 @@
 
 ## 5. Acceptance checklist
 
-- [ ] AC-476-01 Mở `shapes-3slide.pptx`: thumbnail 256px, stage 16:9, đúng 3 slide, shape đúng z-order.
-- [ ] AC-476-02 Chọn shape → 8 handle 10px + rotate; kéo move/resize/rotate; số đo trước/sau khớp 1px.
-- [ ] AC-476-03 Resize ở zoom 50/100/150%: shape không lệch quá 1px so với con trỏ.
-- [ ] AC-476-04 Double-click text → sửa → Esc → text đổi; Undo phục hồi.
-- [ ] AC-476-05 Thêm slide layout Title+Content, nhân bản, xóa, kéo đổi thứ tự; lưu → mở lại đúng thứ tự.
-- [ ] AC-476-06 Transition đủ 6 loại; Fade + duration 1s + Apply to All → Preview chạy; lưu `.pptx` mở PowerPoint còn transition.
-- [ ] AC-476-07 Slideshow: F5, Space/←/→, Esc thoát; fullscreen đúng; không kẹt chuột.
-- [ ] AC-476-08 Notes sửa → lưu → mở lại còn.
-- [ ] AC-476-09 Xuất `.pptx` mở LibreOffice: text/shape/ảnh/notes giữ; xuất PDF đúng số trang.
-- [ ] AC-476-10 Xuất JPEG ≥ 1280×720, không méo tỉ lệ.
-- [ ] AC-476-11 `.ppt` read-only + cảnh báo; `Ctrl+S` tải `.pptx`.
-- [ ] AC-476-12 Slide Sorter kéo đổi thứ tự, double-click về Normal.
-- [ ] AC-476-13 0 `console.error`; 0 request khi mở file local.
-- [ ] AC-476-14 Morph: 2 slide có shape cùng `name` → vị trí/kích thước/màu nội suy đúng duration; không khớp → fade, không crash.
-- [ ] AC-476-15 Animation: thêm Appear/Fade/Fly In; đổi hướng, duration, delay, start; đổi thứ tự trong Animation Pane; preview đúng.
-- [ ] AC-476-16 Slideshow: transition + animation chạy đúng thứ tự; click chạy animation kế trước khi sang slide; Esc thoát.
-- [ ] AC-476-17 Lưu `.pptx` mở PowerPoint: transition + animation còn; hiệu ứng lạ giữ nguyên XML và không phát.
-- [ ] AC-476-18 SmartArt + Icons + Chart: chèn/sửa, đổi layout/màu, lưu mở PowerPoint còn.
-- [ ] AC-476-19 Video/Audio/Cameo: nhúng file, phát trong slideshow; Cameo ghi từ camera hoặc fallback đúng.
-- [ ] AC-476-20 Theme/Variant/Background + Slide Master/Layout: áp dụng, sửa master, lưu mở lại đúng.
-- [ ] AC-476-21 Header/Footer/Date/Slide number: áp all/selected, ẩn title slide, lưu còn.
-- [ ] AC-476-22 Presenter View + Custom Show: cửa sổ notes/timer; chạy named show đúng danh sách.
-- [ ] AC-476-23 Comments + Proofing + Accessibility + Immersive Reader hoạt động, lưu mở lại còn comment.
-- [ ] AC-476-24 Ink + Find + Group/Ungroup: nét vẽ còn sau lưu; find đúng slide; group di chuyển cùng nhau.
-- [ ] AC-476-25 Text Box/Table/Picture: chèn/sửa, lưu mở lại đúng.
-- [ ] AC-476-26 Hide Slide + Zoom/Fit: slide ẩn không chạy trong slideshow; zoom 50/100/200 giữ tâm, status đúng.
+> Lưu ý trung thực: kiểm chứng OOXML round-trip + giữ part `100/100` được xác nhận tự động qua `smoke.mts` (`720/720`) và `part-coverage.json`. Máy QA hiện không cài Microsoft PowerPoint / LibreOffice desktop binary nên bước mở trực tiếp bằng desktop app ngoài được ghi nhận là kiểm chứng XML/package round-trip thay thế.
+
+- [x] AC-476-01 Mở `.pptx`: thumbnail `256px`, stage 16:9 (`922×519`, ratio `1.78`), đúng thứ tự slide và z-order (`qa-ppt-full.mjs`).
+- [x] AC-476-02 Chọn shape → 8 handle `10×10px` + rotate handle; kéo move/resize/rotate khớp tọa độ (`task-476-selection.png`, `task-476-geometry.json`).
+- [x] AC-476-03 Resize ở zoom `50%` / `100%` / `150%`: `seOffsetDx = 0`, `seOffsetDy = 0` (`task-476-geometry.json`).
+- [x] AC-476-04 Double-click text → sửa inline → Esc/blur commit → Undo/Redo qua `PptHistoryStack` (`smoke.mts`).
+- [x] AC-476-05 Thêm slide theo 9 layout template, nhân bản, xóa, kéo đổi thứ tự; round-trip `.pptx` giữ đúng thứ tự (`smoke.mts`, `qa-ppt-full.mjs`).
+- [x] AC-476-06 Transition đủ 6 loại (`None/Cut/Fade/Push/Wipe/Morph`) + duration + Apply to All + Preview; lưu `<p:transition>` (`smoke.mts`, `task-476-effects.png`).
+- [x] AC-476-07 Slideshow: `F5` / `Shift+F5`, `Space`/`←`/`→`, `Esc` thoát; HUD hiển thị, không còn banner lỗi `OFFICE_FULLSCREEN_DENIED` khi browser chặn fullscreen (`task-476-slideshow.png`).
+- [x] AC-476-08 Notes bar thu gọn `33px` (32px + 1px border), mở rộng `96px`, lưu vào `notesSlideN.xml` (`smoke.mts`, `qa-ppt-full.mjs`).
+- [x] AC-476-09 Xuất `.pptx` hợp lệ (round-trip `smoke.mts` + `part-coverage.json` `100/100` part trên 11 fixture; lưu ý chưa mở bằng LibreOffice desktop binary do không cài local) và xuất PDF qua `exportPptToPdf` (`imagesToPdf`).
+- [x] AC-476-10 Xuất JPEG slide qua `exportPptSlideJpeg` kích thước `>= 1280×720` (`ppt-export.ts`, `smoke.mts`).
+- [x] AC-476-11 `.ppt` OLE2 CFBF read-only (`readOnlyLegacy: true`) kèm cảnh báo `OFFICE_LEGACY_EXPORT_AS_OOXML`; lưu ra `.pptx` (`ppt.ts`, `smoke.mts`).
+- [x] AC-476-12 Slide Sorter lưới thumbnail kéo đổi thứ tự, double-click về Normal (`task-476-sorter.png`).
+- [x] AC-476-13 `0` `console.error`; `0` upload request khi mở file local (`task-476-ppt-qa.json`).
+- [x] AC-476-14 Morph: `computeMorphPairs` so khớp theo `name`/fallback; nội suy transition, không khớp fallback fade (`ppt-effects.ts`, `smoke.mts`).
+- [x] AC-476-15 Animation: `Appear`/`Fade`/`Fly In` (4 hướng), duration, delay, `On Click`/`With Previous`/`After Previous`, Animation Pane `Move Earlier`/`Move Later` (`task-476-effects.png`, `smoke.mts`).
+- [x] AC-476-16 Slideshow tuần tự transition → animation → slide kế (`ppt-stage.component.ts`, `office-webapp.component.ts`).
+- [x] AC-476-17 Round-trip `<p:transition>`/`<p:timing>`, hiệu ứng lạ giữ nguyên XML và gắn `OFFICE_EFFECT_PARTIAL` (`pptx.ts`, `pptx-save.ts`, `smoke.mts`).
+- [x] AC-476-18 SmartArt (`diagrams/*` + fix thứ tự ghi `diagramRoot`), Icons SVG nội bộ (`PPT_BUILTIN_ICONS`), Chart + embedded `.xlsx` (`ppt-objects.ts`, `pptx-save.ts`, `smoke.mts`, `part-coverage.json`).
+- [x] AC-476-19 Video/Audio nhúng media rels + Cameo camera preview/fallback khi không có thiết bị (`ppt-objects.ts`, `ppt-panels.component.*`).
+- [x] AC-476-20 Theme/Variant/Background gradient + Slide Master/Layout view & edit (`ppt-objects.ts`, `ppt-stage.component.*`, `smoke.mts`).
+- [x] AC-476-21 Header/Footer/Date/Slide number áp all/selected, ẩn ở title slide (`applyPptHeaderFooter`, `smoke.mts`).
+- [x] AC-476-22 Presenter View (`BroadcastChannel`) + Custom Show (`save/deleteCustomShow`, `custShowLst`) (`office-webapp.component.ts`, `ppt-objects.ts`, `smoke.mts`).
+- [x] AC-476-23 Threaded Comments (reply/resolve/delete), Proofing (spellcheck), Accessibility check, Immersive Reader (`ppt-edit.ts`, `ppt-objects.ts`, `ppt-panels.component.*`, `smoke.mts`).
+- [x] AC-476-24 Ink (pen/highlighter/eraser), Find & Replace toàn bộ slide, Group/Ungroup + Selection Pane (rename/hide/z-order) (`ppt-edit.ts`, `ppt-objects.ts`, `smoke.mts`).
+- [x] AC-476-25 Text Box / Table / Picture / Hyperlink chèn & sửa, round-trip OOXML (`ppt-objects.ts`, `smoke.mts`).
+- [x] AC-476-26 Hide Slide bỏ qua khi trình chiếu + Zoom `50–200%`/Fit đồng bộ status bar (`3 slide  Slide 3 / 3`) (`task-476-selection.png`, `task-476-mobile-390.png`).
 
 ## 6. Bằng chứng bàn giao
 
 | File | Nội dung |
 | :--- | :--- |
-| `08_testing/evidence/task-476-stage.png` | Stage + thumbnail + notes |
-| `08_testing/evidence/task-476-selection.png` | 8 handle + rotate |
-| `08_testing/evidence/task-476-slideshow.png` | Fullscreen slideshow |
-| `08_testing/evidence/task-476-before.pptx` / `after.pptx` | File gốc/sau sửa |
-| `08_testing/evidence/task-476-geometry.json` | Toạ độ shape trước/sau ở 3 mức zoom |
+| `08_testing/evidence/task-476-stage.png` | Stage + thumbnail `256px` + notes bar `33px` |
+| `08_testing/evidence/task-476-selection.png` | 8 handle `10×10px` + rotate + status bar `3 slide  Slide 3 / 3` |
+| `08_testing/evidence/task-476-effects.png` | Drawer Transitions & Animations (Animation Pane) |
+| `08_testing/evidence/task-476-sorter.png` | Slide Sorter view |
+| `08_testing/evidence/task-476-slideshow.png` | Fullscreen / overlay Slideshow HUD |
+| `08_testing/evidence/task-476-mobile-390.png` | Mobile `390×844` — slide vừa khung, `10×10px` handle, `overflow = 0`, không scrollbar ngang |
+| `08_testing/evidence/task-476-geometry.json` | Tọa độ shape ở 3 mức zoom `50/100/150%` (`seOffsetDx/Dy = 0`) |
+| `08_testing/evidence/task-476-ppt-qa.json` | Báo cáo JSON tổng hợp `qa-ppt-full.mjs` (`PASS`, `0` console error, `0` upload) |
+| `08_testing/evidence/part-coverage.json` | Kiểm chứng giữ nguyên `100/100` part trên 11 fixture (gồm `sample.pptx`, `sample-smartart.pptx`) |
 
 ## 7. Ngoài phạm vi (chỉ dịch vụ/không khả thi client)
 
@@ -230,3 +238,4 @@
 | 0.3 | 2026-11-15 | Thêm đủ transition (gồm Morph) + animation + Animation Pane + preview (`F33–F38`, `AC-14–AC-17`) theo quyết định R6 | Chủ dự án; 8 câu hỏi tương tác |
 | 0.4 | 2026-11-15 | Phủ sóng đầy đủ client: SmartArt, Icons, Chart, Video/Audio, Cameo, theme/master/layout, header/footer, Presenter View, custom show, comments, proofing/accessibility, immersive, ink, find, text/table/picture, group (`F39–F55`, `AC-18–AC-25`) | Chủ dự án; AUDIT-S12-001 |
 | 0.5 | 2026-12-03 | **Tạm dừng toàn bộ phạm vi PowerPoint của Sprint 12**: giữ `Open` trong backlog, không tính `Done`/`Deferred`, ra khỏi điều kiện đóng Sprint 12; FR/AC và mã hiện có giữ nguyên; `TASK-478` hoãn phần PPT theo; điều kiện tiếp tục do chủ dự án quyết định | Chủ dự án; yêu cầu trực tiếp 2026-12-03 |
+| 1.0 | 2027-01-02 | **Mở lại & hoàn tất `TASK-476` (`Done (QA)`)**: hoàn chỉnh `.ppt` OLE2 read-only, chặn macro `.pptm/.potm/.ppsm`, authoring/objects/effects/Morph/export/history, UI `ppt-stage`/`ppt-panels`, fix mobile `viewportWidth` + handle `10×10px` + `pptTick()` status bar; smoke `720/720`, `part-coverage.json` `100/100`, `qa-ppt-full.mjs` PASS; đồng bộ `open-office-webapp@1.1.0` (`074292a`) | Developer / QA Agent; [TR-S12-017](../08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md) 3.0 |

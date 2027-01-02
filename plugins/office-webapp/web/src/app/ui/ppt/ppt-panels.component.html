@@ -1,0 +1,436 @@
+@if (panel !== 'none') {
+  <aside class="op-ppt-drawer" [id]="'office-ppt-drawer-' + panel" role="complementary">
+    <div class="op-ppt-drawer-head">
+      <strong>{{ label('office.ppt.panel.' + panel, panel) }}</strong>
+      <button type="button" class="op-ppt-close-btn" id="office-ppt-drawer-close"
+              (click)="panelClose.emit()" [attr.aria-label]="label('office.action.close', 'Close')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M18 6L6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="op-ppt-drawer-body">
+      @if (panel === 'layouts') {
+        <div class="op-ppt-grid-2">
+          @for (tpl of layouts; track tpl.id) {
+            <div class="op-ppt-layout-card" [id]="'office-ppt-layout-' + tpl.id">
+              <div class="op-ppt-layout-name">{{ label(tpl.labelKey, tpl.id) }}</div>
+              <div class="op-ppt-row">
+                <button type="button" class="op-ppt-btn" [disabled]="readOnly"
+                        (click)="layoutApply.emit({ layoutId: tpl.id, addNew: false })">
+                  {{ label('office.ppt.apply', 'Apply') }}
+                </button>
+                <button type="button" class="op-ppt-btn op-ppt-btn-primary" [disabled]="readOnly"
+                        (click)="layoutApply.emit({ layoutId: tpl.id, addNew: true })">
+                  {{ label('office.ppt.new', 'New') }}
+                </button>
+              </div>
+            </div>
+          }
+        </div>
+      }
+
+      @if (panel === 'insert') {
+        <section class="op-ppt-section">
+          <div class="op-ppt-sec-title">{{ label('office.ppt.shapes', 'Shapes') }}</div>
+          <div class="op-ppt-chip-grid">
+            @for (st of shapeTypes; track st) {
+              <button type="button" class="op-ppt-btn" [id]="'office-ppt-insert-shape-' + st"
+                      [disabled]="readOnly" (click)="insertObject.emit({ kind: 'shape', shapeType: st })">
+                {{ label('office.ppt.shape.' + st, st) }}
+              </button>
+            }
+          </div>
+        </section>
+
+        <section class="op-ppt-section">
+          <div class="op-ppt-sec-title">{{ label('office.ppt.icons', 'Icons') }}</div>
+          <div class="op-ppt-row">
+            <input type="color" [value]="iconColor()" (input)="iconColor.set($any($event.target).value)" [attr.aria-label]="label('office.ppt.iconColor', 'Icon color')" />
+          </div>
+          <div class="op-ppt-chip-grid">
+            @for (ic of icons; track ic.id) {
+              <button type="button" class="op-ppt-icon-tile" [id]="'office-ppt-insert-icon-' + ic.id"
+                      [title]="ic.label" [disabled]="readOnly"
+                      (click)="insertObject.emit({ kind: 'icon', iconId: ic.id, color: iconColor() })">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" [attr.stroke]="iconColor()" stroke-width="2">
+                  <path [attr.d]="ic.path"/>
+                </svg>
+              </button>
+            }
+          </div>
+        </section>
+
+        <section class="op-ppt-section">
+          <div class="op-ppt-sec-title">{{ label('office.ppt.table', 'Table') }}</div>
+          <div class="op-ppt-row">
+            <input class="op-ppt-num" type="number" min="1" max="12" [value]="tableRows()" (input)="tableRows.set(+$any($event.target).value || 3)" />
+            <span>x</span>
+            <input class="op-ppt-num" type="number" min="1" max="8" [value]="tableCols()" (input)="tableCols.set(+$any($event.target).value || 3)" />
+            <button type="button" class="op-ppt-btn op-ppt-btn-primary" id="office-ppt-insert-table" [disabled]="readOnly"
+                    (click)="insertObject.emit({ kind: 'table', rows: tableRows(), cols: tableCols() })">
+              {{ label('office.ppt.insert', 'Insert') }}
+            </button>
+          </div>
+        </section>
+
+        <section class="op-ppt-section">
+          <div class="op-ppt-sec-title">{{ label('office.ppt.smartArt', 'SmartArt') }}</div>
+          <select class="op-ppt-select" [value]="smartArtLayout()" (change)="smartArtLayout.set($any($event.target).value)">
+            <option value="list">{{ label('office.ppt.sa.list', 'List') }}</option>
+            <option value="process">{{ label('office.ppt.sa.process', 'Process') }}</option>
+            <option value="cycle">{{ label('office.ppt.sa.cycle', 'Cycle') }}</option>
+            <option value="hierarchy">{{ label('office.ppt.sa.hierarchy', 'Hierarchy') }}</option>
+            <option value="relationship">{{ label('office.ppt.sa.relationship', 'Relationship') }}</option>
+          </select>
+          <textarea class="op-ppt-textarea" rows="3" [value]="smartArtText()" (input)="smartArtText.set($any($event.target).value)"></textarea>
+          <button type="button" class="op-ppt-btn op-ppt-btn-primary" id="office-ppt-insert-smartart" [disabled]="readOnly" (click)="insertSmartArt()">
+            {{ label('office.ppt.insertSmartArt', 'Insert SmartArt') }}
+          </button>
+        </section>
+
+        <section class="op-ppt-section">
+          <div class="op-ppt-sec-title">{{ label('office.ppt.chart', 'Chart') }}</div>
+          <input class="op-ppt-input" [value]="chartTitle()" (input)="chartTitle.set($any($event.target).value)" [placeholder]="label('office.ppt.chartTitlePlaceholder', 'Chart title')" />
+          <div class="op-ppt-row">
+            <select class="op-ppt-select" [value]="chartType()" (change)="chartType.set($any($event.target).value)">
+              <option value="column">{{ label('office.ppt.chart.column', 'Column') }}</option>
+              <option value="bar">{{ label('office.ppt.chart.bar', 'Bar') }}</option>
+              <option value="line">{{ label('office.ppt.chart.line', 'Line') }}</option>
+              <option value="pie">{{ label('office.ppt.chart.pie', 'Pie') }}</option>
+            </select>
+            <button type="button" class="op-ppt-btn op-ppt-btn-primary" id="office-ppt-insert-chart" [disabled]="readOnly"
+                    (click)="insertObject.emit({ kind: 'chart', chartType: chartType(), chartTitle: chartTitle() })">
+              {{ label('office.ppt.insert', 'Insert') }}
+            </button>
+          </div>
+        </section>
+
+        <section class="op-ppt-section">
+          <div class="op-ppt-sec-title">{{ label('office.ppt.media', 'Media') }}</div>
+          <label class="op-ppt-file-btn">{{ label('office.ppt.picture', 'Picture') }}
+            <input type="file" accept="image/*" (change)="onFileInput($event, 'picture')" hidden />
+          </label>
+          <label class="op-ppt-file-btn">{{ label('office.ppt.video', 'Video') }}
+            <input type="file" accept="video/*" (change)="onFileInput($event, 'video')" hidden />
+          </label>
+          <label class="op-ppt-file-btn">{{ label('office.ppt.audio', 'Audio') }}
+            <input type="file" accept="audio/*" (change)="onFileInput($event, 'audio')" hidden />
+          </label>
+        </section>
+
+        <section class="op-ppt-section">
+          <div class="op-ppt-sec-title">{{ label('office.ppt.link', 'Hyperlink') }}</div>
+          <div class="op-ppt-row">
+            <input class="op-ppt-input" [value]="linkDraft()" (input)="linkDraft.set($any($event.target).value)" />
+            <button type="button" class="op-ppt-btn" [disabled]="readOnly || !selectedShapeIds.length"
+                    (click)="insertObject.emit({ kind: 'link', link: linkDraft() })">
+              {{ label('office.ppt.apply', 'Apply') }}
+            </button>
+          </div>
+        </section>
+      }
+
+      @if (panel === 'design') {
+        <section class="op-ppt-section">
+          <div class="op-ppt-sec-title">{{ label('office.ppt.themes', 'Themes') }}</div>
+          <select class="op-ppt-select" [value]="variantDraft()" (change)="variantDraft.set($any($event.target).value)">
+            @for (v of variants; track v.id) {
+              <option [value]="v.id">{{ v.label }}</option>
+            }
+          </select>
+          <div class="op-ppt-grid-2">
+            @for (th of themes; track th.id) {
+              <button type="button" class="op-ppt-theme-card" [id]="'office-ppt-theme-' + th.id"
+                      [disabled]="readOnly"
+                      (click)="themeApply.emit({ themeId: th.id, variantId: variantDraft() })">
+                <span class="op-ppt-swatch-row">
+                  <span [style.background]="th.background"></span>
+                  <span [style.background]="th.primary"></span>
+                  <span [style.background]="th.accent"></span>
+                </span>
+                <span>{{ th.name }}</span>
+              </button>
+            }
+          </div>
+        </section>
+
+        <section class="op-ppt-section">
+          <div class="op-ppt-sec-title">{{ label('office.ppt.background', 'Background') }}</div>
+          <div class="op-ppt-row">
+            <input type="color" [value]="bgColor()" (input)="bgColor.set($any($event.target).value)" />
+            <button type="button" class="op-ppt-btn" [disabled]="readOnly" (click)="bgSolidApply.emit({ color: bgColor(), all: false })">
+              {{ label('office.ppt.apply', 'Apply') }}
+            </button>
+            <button type="button" class="op-ppt-btn" [disabled]="readOnly" (click)="bgSolidApply.emit({ color: bgColor(), all: true })">
+              {{ label('office.ppt.applyAll', 'All') }}
+            </button>
+          </div>
+          <div class="op-ppt-row">
+            <input type="color" [value]="bgGradStart()" (input)="bgGradStart.set($any($event.target).value)" />
+            <input type="color" [value]="bgGradEnd()" (input)="bgGradEnd.set($any($event.target).value)" />
+            <button type="button" class="op-ppt-btn" [disabled]="readOnly"
+                    (click)="bgGradientApply.emit({ start: bgGradStart(), end: bgGradEnd() })">
+              {{ label('office.ppt.gradient', 'Gradient') }}
+            </button>
+          </div>
+        </section>
+
+        @if (selectedShapeIds.length) {
+          <section class="op-ppt-section">
+            <div class="op-ppt-sec-title">{{ label('office.ppt.shapeStyle', 'Selected Shape') }}</div>
+            <div class="op-ppt-row">
+              <label>{{ label('office.ppt.fillColor', 'Fill') }} <input type="color" [value]="shapeFillDraft()" (input)="shapeFillDraft.set($any($event.target).value); shapeStyleApply.emit({ fill: shapeFillDraft() })" /></label>
+              <label>{{ label('office.ppt.lineColor', 'Line') }} <input type="color" [value]="shapeStrokeDraft()" (input)="shapeStrokeDraft.set($any($event.target).value); shapeStyleApply.emit({ stroke: shapeStrokeDraft(), strokeWidth: 2 })" /></label>
+            </div>
+            <input class="op-ppt-input" [value]="shapeAltDraft()" (input)="shapeAltDraft.set($any($event.target).value)" [placeholder]="label('office.ppt.altPlaceholder', 'Alt text')" />
+            <button type="button" class="op-ppt-btn" (click)="shapeStyleApply.emit({ alt: shapeAltDraft() })">
+              {{ label('office.ppt.setAlt', 'Save alt text') }}
+            </button>
+          </section>
+        }
+      }
+
+      @if (panel === 'headerFooter') {
+        <section class="op-ppt-section">
+          <label class="op-ppt-check"><input type="checkbox" [checked]="hfDate()" (change)="hfDate.set($any($event.target).checked)" /> {{ label('office.ppt.showDate', 'Date') }}</label>
+          <input class="op-ppt-input" [value]="hfDateText()" (input)="hfDateText.set($any($event.target).value)" />
+          <label class="op-ppt-check"><input type="checkbox" [checked]="hfFooter()" (change)="hfFooter.set($any($event.target).checked)" /> {{ label('office.ppt.showFooter', 'Footer') }}</label>
+          <input class="op-ppt-input" [value]="hfFooterText()" (input)="hfFooterText.set($any($event.target).value)" placeholder="Footer text" />
+          <label class="op-ppt-check"><input type="checkbox" [checked]="hfNumber()" (change)="hfNumber.set($any($event.target).checked)" /> {{ label('office.ppt.showSlideNum', 'Slide number') }}</label>
+          <label class="op-ppt-check"><input type="checkbox" [checked]="hfHideTitle()" (change)="hfHideTitle.set($any($event.target).checked)" /> {{ label('office.ppt.hideOnTitle', 'Hide on title slide') }}</label>
+          <div class="op-ppt-row">
+            <button type="button" class="op-ppt-btn" (click)="headerFooterApply.emit({ opts: { showDate: hfDate(), dateText: hfDateText(), showFooter: hfFooter(), footerText: hfFooterText(), showSlideNumber: hfNumber(), hideOnTitle: hfHideTitle() }, all: false })">
+              {{ label('office.ppt.apply', 'Apply') }}
+            </button>
+            <button type="button" class="op-ppt-btn op-ppt-btn-primary" (click)="headerFooterApply.emit({ opts: { showDate: hfDate(), dateText: hfDateText(), showFooter: hfFooter(), footerText: hfFooterText(), showSlideNumber: hfNumber(), hideOnTitle: hfHideTitle() }, all: true })">
+              {{ label('office.ppt.applyAll', 'Apply to all') }}
+            </button>
+          </div>
+        </section>
+      }
+
+      @if (panel === 'effects') {
+        <section class="op-ppt-section">
+          <div class="op-ppt-sec-title">{{ label('office.ppt.transition.title', 'Transition') }}</div>
+          <select class="op-ppt-select" id="office-ppt-trans-type" [value]="transType()" (change)="transType.set($any($event.target).value)">
+            @for (t of transitions; track t) {
+              <option [value]="t">{{ label('office.ppt.transition.' + t, t) }}</option>
+            }
+          </select>
+          <div class="op-ppt-row">
+            <label>ms <input class="op-ppt-num" type="number" min="100" max="5000" step="100" [value]="transDur()" (input)="transDur.set(+$any($event.target).value || 500)" /></label>
+            <label>Auto ms <input class="op-ppt-num" type="number" min="0" max="30000" step="500" [value]="transAfter()" (input)="transAfter.set(+$any($event.target).value || 0)" /></label>
+          </div>
+          <div class="op-ppt-row">
+            <button type="button" class="op-ppt-btn" id="office-ppt-trans-apply" (click)="transitionApply.emit({ type: transType(), durationMs: transDur(), advanceAfterMs: transAfter() || undefined, all: false })">
+              {{ label('office.ppt.transition.apply', 'Apply') }}
+            </button>
+            <button type="button" class="op-ppt-btn" id="office-ppt-trans-apply-all" (click)="transitionApply.emit({ type: transType(), durationMs: transDur(), advanceAfterMs: transAfter() || undefined, all: true })">
+              {{ label('office.ppt.transition.applyAll', 'Apply All') }}
+            </button>
+            <button type="button" class="op-ppt-btn op-ppt-btn-primary" id="office-ppt-effects-preview" (click)="previewEffects.emit()">
+              {{ label('office.ppt.preview', 'Preview') }}
+            </button>
+          </div>
+        </section>
+
+        <section class="op-ppt-section">
+          <div class="op-ppt-sec-title">{{ label('office.ppt.animation.title', 'Animation Pane') }}</div>
+          <div class="op-ppt-row">
+            <select class="op-ppt-select" id="office-ppt-anim-effect" [value]="animEffect()" (change)="animEffect.set($any($event.target).value)">
+              @for (e of animations; track e) {
+                <option [value]="e">{{ label('office.ppt.animation.' + e, e) }}</option>
+              }
+            </select>
+            @if (animEffect() === 'fly-in') {
+              <select class="op-ppt-select" [value]="animDir()" (change)="animDir.set($any($event.target).value)">
+                @for (d of directions; track d) { <option [value]="d">{{ d }}</option> }
+              </select>
+            }
+          </div>
+          <div class="op-ppt-row">
+            <select class="op-ppt-select" [value]="animTrigger()" (change)="animTrigger.set($any($event.target).value)">
+              <option value="click">{{ label('office.ppt.trigger.click', 'On Click') }}</option>
+              <option value="with">{{ label('office.ppt.trigger.with', 'With Previous') }}</option>
+              <option value="after">{{ label('office.ppt.trigger.after', 'After Previous') }}</option>
+            </select>
+            <input class="op-ppt-num" type="number" min="100" max="5000" step="100" [value]="animDur()" (input)="animDur.set(+$any($event.target).value || 500)" [title]="label('office.ppt.durationMs', 'Duration (ms)')" />
+            <input class="op-ppt-num" type="number" min="0" max="5000" step="100" [value]="animDelay()" (input)="animDelay.set(+$any($event.target).value || 0)" [title]="label('office.ppt.delayMs', 'Delay (ms)')" />
+          </div>
+          <button type="button" class="op-ppt-btn op-ppt-btn-primary" id="office-ppt-anim-add"
+                  [disabled]="!selectedShapeIds.length || readOnly" (click)="addAnim()">
+            {{ label('office.ppt.animation.add', 'Add animation') }}
+          </button>
+          <ul class="op-ppt-list">
+            @for (a of slideAnimations; track $index; let i = $index) {
+              <li>
+                <span>{{ i + 1 }}. {{ label('office.ppt.animation.' + a.effect, a.effect) }} ({{ label('office.ppt.trigger.' + a.trigger, a.trigger) }})</span>
+                <div class="op-ppt-row">
+                  <button type="button" class="op-ppt-mini-icon" (click)="animationMove.emit({ index: i, delta: -1 })" [disabled]="i === 0 || readOnly">{{ label('office.ppt.moveUp', 'Up') }}</button>
+                  <button type="button" class="op-ppt-mini-icon" (click)="animationMove.emit({ index: i, delta: 1 })" [disabled]="i >= slideAnimations.length - 1 || readOnly">{{ label('office.ppt.moveDown', 'Down') }}</button>
+                  <button type="button" class="op-ppt-mini-icon" (click)="animationRemove.emit(i)" [disabled]="readOnly">{{ label('office.ppt.remove', 'Delete') }}</button>
+                </div>
+              </li>
+            } @empty {
+              <li class="op-ppt-muted">{{ label('office.ppt.animation.empty', 'No animations') }}</li>
+            }
+          </ul>
+        </section>
+      }
+
+      @if (panel === 'selection') {
+        <section class="op-ppt-section">
+          <div class="op-ppt-sec-title">{{ label('office.ppt.align', 'Align & Group') }}</div>
+          <div class="op-ppt-chip-grid">
+            @for (m of ['left', 'center', 'right', 'top', 'middle', 'bottom']; track m) {
+              <button type="button" class="op-ppt-btn" [disabled]="!selectedShapeIds.length" (click)="shapeAlign.emit($any(m))">{{ m }}</button>
+            }
+            <button type="button" class="op-ppt-btn" [disabled]="selectedShapeIds.length < 3" (click)="shapeDistribute.emit('horizontal')">Dist H</button>
+            <button type="button" class="op-ppt-btn" [disabled]="selectedShapeIds.length < 3" (click)="shapeDistribute.emit('vertical')">Dist V</button>
+            <button type="button" class="op-ppt-btn" [disabled]="selectedShapeIds.length < 2 || readOnly" (click)="shapeGroup.emit()">{{ label('office.ppt.group', 'Group') }}</button>
+            <button type="button" class="op-ppt-btn" [disabled]="selectedShapeIds.length < 1 || readOnly" (click)="shapeUngroup.emit()">{{ label('office.ppt.ungroup', 'Ungroup') }}</button>
+          </div>
+        </section>
+        <section class="op-ppt-section">
+          <div class="op-ppt-sec-title">{{ label('office.ppt.selectionPane', 'Objects') }}</div>
+          <ul class="op-ppt-list">
+            @for (s of slideShapes; track s.id) {
+              <li [class.op-ppt-sel-row]="selectedShapeIds.includes(s.id)">
+                <button type="button" class="op-ppt-link-btn" (click)="shapeSelect.emit([s.id])">
+                  {{ s.name || s.kind || s.id }}
+                </button>
+                <div class="op-ppt-row">
+                  <button type="button" class="op-ppt-mini-icon" (click)="shapeToggleHide.emit(s.id)">{{ s.hidden ? 'Show' : 'Hide' }}</button>
+                  <button type="button" class="op-ppt-mini-icon" (click)="shapeZOrder.emit({ shapeId: s.id, action: 'forward' })">Up</button>
+                  <button type="button" class="op-ppt-mini-icon" (click)="shapeZOrder.emit({ shapeId: s.id, action: 'backward' })">Dn</button>
+                </div>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+
+      @if (panel === 'find') {
+        <section class="op-ppt-section">
+          <input class="op-ppt-input" id="office-ppt-find-input" [value]="findQuery()" (input)="findQuery.set($any($event.target).value)" [placeholder]="label('office.ppt.findPlaceholder', 'Find text...')" />
+          <input class="op-ppt-input" id="office-ppt-replace-input" [value]="replaceText()" (input)="replaceText.set($any($event.target).value)" [placeholder]="label('office.ppt.replacePlaceholder', 'Replace with...')" />
+          <label class="op-ppt-check"><input type="checkbox" [checked]="findCase()" (change)="findCase.set($any($event.target).checked)" /> {{ label('office.ppt.matchCase', 'Match case') }}</label>
+          <div class="op-ppt-row">
+            <button type="button" class="op-ppt-btn op-ppt-btn-primary" id="office-ppt-find-btn" (click)="runFind()">{{ label('office.rb.find', 'Find') }}</button>
+            <button type="button" class="op-ppt-btn" id="office-ppt-replace-btn" [disabled]="readOnly" (click)="runReplace()">{{ label('office.ppt.replaceAll', 'Replace All') }}</button>
+          </div>
+          <ul class="op-ppt-list">
+            @for (m of findResults(); track $index) {
+              <li>
+                <button type="button" class="op-ppt-link-btn" (click)="findJump.emit({ slideIndex: m.slideIndex, shapeId: m.shapeId })">
+                  Slide {{ m.slideIndex + 1 }}: {{ m.snippet }} ({{ m.count }})
+                </button>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+
+      @if (panel === 'comments') {
+        <section class="op-ppt-section">
+          <textarea class="op-ppt-textarea" id="office-ppt-comment-input" rows="2" [value]="commentDraft()" (input)="commentDraft.set($any($event.target).value)" [placeholder]="label('office.ppt.commentPlaceholder', 'Add comment...')"></textarea>
+          <button type="button" class="op-ppt-btn op-ppt-btn-primary" id="office-ppt-comment-add" (click)="submitComment()">
+            {{ label('office.ppt.addComment', 'Add Comment') }}
+          </button>
+          <ul class="op-ppt-list">
+            @for (c of slideComments; track c.id) {
+              <li class="op-ppt-comment-card" [class.op-ppt-resolved]="c.resolved">
+                <div class="op-ppt-row-between">
+                  <strong>{{ c.author }}</strong>
+                  <div class="op-ppt-row">
+                    <button type="button" class="op-ppt-mini-icon" (click)="commentResolve.emit(c.id)">{{ c.resolved ? label('office.ppt.reopen', 'Reopen') : label('office.ppt.resolve', 'Resolve') }}</button>
+                    <button type="button" class="op-ppt-mini-icon" (click)="commentDelete.emit(c.id)">{{ label('office.ppt.remove', 'Delete') }}</button>
+                  </div>
+                </div>
+                <div>{{ c.text }}</div>
+                @for (r of c.replies ?? []; track r.id) {
+                  <div class="op-ppt-reply"><strong>{{ r.author }}:</strong> {{ r.text }}</div>
+                }
+                <div class="op-ppt-row">
+                  <input class="op-ppt-input" [value]="replyDrafts()[c.id] ?? ''" (input)="setReplyDraft(c.id, $any($event.target).value)" [placeholder]="label('office.ppt.replyPlaceholder', 'Reply...')" />
+                  <button type="button" class="op-ppt-mini-icon" (click)="submitReply(c.id)">{{ label('office.ppt.send', 'Send') }}</button>
+                </div>
+              </li>
+            } @empty {
+              <li class="op-ppt-muted">{{ label('office.ppt.noComments', 'No comments on this slide') }}</li>
+            }
+          </ul>
+        </section>
+      }
+
+      @if (panel === 'review') {
+        <section class="op-ppt-section">
+          <div class="op-ppt-row">
+            <button type="button" class="op-ppt-btn op-ppt-btn-primary" id="office-ppt-spell-btn" (click)="runSpellCheck()">{{ label('office.ppt.spellcheck', 'Spellcheck') }}</button>
+            <button type="button" class="op-ppt-btn" id="office-ppt-a11y-btn" (click)="runAccessibilityCheck()">{{ label('office.ppt.accessibility', 'Accessibility') }}</button>
+          </div>
+          @if (spellResults().length) {
+            <div class="op-ppt-sec-title">Spelling ({{ spellResults().length }})</div>
+            <ul class="op-ppt-list">
+              @for (s of spellResults(); track $index) {
+                <li>
+                  <button type="button" class="op-ppt-link-btn" (click)="findJump.emit({ slideIndex: s.slideIndex, shapeId: s.shapeId })">
+                    S{{ s.slideIndex + 1 }}: "{{ s.word }}" -> "{{ s.suggestion }}"
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+          @if (accessResults().length) {
+            <div class="op-ppt-sec-title">Accessibility ({{ accessResults().length }})</div>
+            <ul class="op-ppt-list">
+              @for (a of accessResults(); track $index) {
+                <li>
+                  <button type="button" class="op-ppt-link-btn" (click)="findJump.emit({ slideIndex: a.slideIndex, shapeId: a.shapeId ?? '' })">
+                    {{ a.message }}
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+        </section>
+      }
+
+      @if (panel === 'customShow') {
+        <section class="op-ppt-section">
+          <input class="op-ppt-input" [value]="showName()" (input)="showName.set($any($event.target).value)" [placeholder]="label('office.ppt.showNamePlaceholder', 'Show name')" />
+          <input class="op-ppt-input" [value]="showRange()" (input)="showRange.set($any($event.target).value)" [placeholder]="label('office.ppt.showRangePlaceholder', 'e.g. 1-2, 4')" />
+          <button type="button" class="op-ppt-btn op-ppt-btn-primary" id="office-ppt-show-save" (click)="saveShow()">{{ label('office.ppt.saveShow', 'Save Show') }}</button>
+          <ul class="op-ppt-list">
+            @for (sh of ppt.customShows ?? []; track sh.id) {
+              <li>
+                <span>{{ sh.name }} ({{ sh.slideIndexes.length }})</span>
+                <div class="op-ppt-row">
+                  <button type="button" class="op-ppt-mini-icon" (click)="customShowRun.emit(sh.slideIndexes)">Run</button>
+                  <button type="button" class="op-ppt-mini-icon" (click)="customShowDelete.emit(sh.id)">Del</button>
+                </div>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+
+      @if (panel === 'cameo') {
+        <section class="op-ppt-section">
+          <p class="op-ppt-muted">{{ label('office.ppt.cameoHint', 'Embed a camera clip on the current slide.') }}</p>
+          <button type="button" class="op-ppt-btn op-ppt-btn-primary" id="office-ppt-cameo-check" (click)="checkCamera()">
+            {{ label('office.ppt.cameoCheck', 'Check Camera') }}
+          </button>
+          @if (cameoStatus()) {
+            <div class="op-ppt-status" id="office-ppt-cameo-status">{{ cameoStatus() }}</div>
+          }
+          <label class="op-ppt-file-btn">{{ label('office.ppt.cameoUpload', 'Embed recorded video') }}
+            <input type="file" accept="video/*" (change)="onFileInput($event, 'video')" hidden />
+          </label>
+        </section>
+      }
+    </div>
+  </aside>
+}

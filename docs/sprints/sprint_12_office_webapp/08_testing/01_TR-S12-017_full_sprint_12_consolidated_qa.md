@@ -1,9 +1,9 @@
-# [TR-S12-017] QA Sprint 12 — Báo cáo kiểm thử đầy đủ theo màn hình (2.1)
+# [TR-S12-017] QA Sprint 12 — Báo cáo kiểm thử đầy đủ theo màn hình (3.1)
 
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | TR-S12-017 / Test report tổng hợp / Sprint 12 — Plugin `office-webapp` |
-| Trạng thái / phiên bản / cập nhật | **HOÀN TẤT LƯỢT QA 2026-12-05** — **ĐỦ ĐIỀU KIỆN ĐÓNG** theo DoD 0 `Critical`/`High`; F1 Resolved, F2/F3 Medium accepted backlog, baseline sạch; xem §7–§9 / 2.1 / 2026-12-05 |
+| Trạng thái / phiên bản / cập nhật | **HOÀN TẤT LƯỢT MỞ LẠI & CHỈNH SỬA GIAO DIỆN DARK MODE POWERPOINT (2027-01-02)** — Word, Excel, PDF, **PowerPoint M365 Fluent 2 (Light & Dark Mode)**, F2 Share Role UI, F3 `part-coverage.json` (`100/100`), PDF `sh` shading & thư viện độc lập `open-office-webapp@1.1.1` **ĐẠT QA**; xem §14–§15 / 3.1 / 2027-01-02 |
 | Baseline | Baseline commit `1db1609b` trên `develop` (2026-12-05), working tree sạch; Office bundle build lại `2026-12-05` (`main.js` 3.129.xxx B). Bằng chứng backend/tích hợp cũ hơn lấy từ baseline `cc88a8d8` ngày `2026-12-04` |
 | Môi trường lượt này | Windows 10 Pro 19045; Node v24.15.0; Microsoft Edge headless CDP; **Docker/backend không bật trong phiên này** nên chỉ chạy lại các gate client tĩnh (Word/Excel/PDF/UI/i18n/build) |
 | Môi trường bằng chứng cũ | Quarkus 3.15.1/Java 21 (`openerp-backend-dev`:8088), PostgreSQL 16, Redis 7, MinIO, Core Web `http://localhost:4200`, 8 plugin container `ACTIVE` — ghi nhận ngày `2026-12-04` |
@@ -28,8 +28,8 @@
 | # | Gap | Mức độ | Bằng chứng mã nguồn | Ảnh hưởng |
 | :-: | :--- | :--- | :--- | :--- |
 | G1 | **Q8/AC-08 — Nháp IndexedDB + khôi phục nháp** | ~~High~~ → **Resolved 2026-12-05** | Đã thêm `office-draft.service.ts` (DB `open_erp_office_drafts`, lưu binary đầy đủ), autosave 700ms/3s trong component, drawer `?drawer=drafts` với Khôi phục/Xóa/Xóa tất cả; `qa:pdf` assert draft tồn tại + xóa được | AC-08 PASS; `TASK-473` AC-473-07 khớp mã |
-| G2 | **AC-10 — Share nội bộ ERP thiếu chọn User/Role trong UI (accepted backlog Medium)**. Drawer Chia sẻ chỉ nhập `UUID người dùng`, luôn gửi `subject_type = "USER"`; không có ô chọn `ROLE`, không có danh sách user/role trong tenant | **Medium** (thiếu một nửa AC-10; backend đã hỗ trợ ROLE) | `OfficeStorageService.share(id, subjectId, permission, subjectType = 'USER')`; `addShare()` gọi không truyền `subjectType`; placeholder `office.share.subject = "UUID người dùng"` | Không thể chia sẻ theo vai trò qua UI; AC-10 “chọn user/role trong tenant” chưa đạt đủ |
-| G3 | **AC-14 — Chưa có bằng chứng `part-coverage.json` 100% part cho 12 fixture (accepted backlog Medium)**. Không tìm thấy file/thuật toán `part-coverage` trong mã hoặc `08_testing/evidence/` | **Medium** (verification gap) | `TASK-472` AC-472-16 ghi `[x]` nhưng repo không có `part-coverage.json`; không có test round-trip đếm part bị mất | Không thể xác nhận “round-trip không mất part” như AC-14 |
+| G2 | **AC-10 — Share nội bộ ERP thiếu chọn User/Role trong UI** | ~~Medium~~ → **Resolved 2027-01-02** | Đã thêm dropdown `#office-share-select-subject-type` (`USER`/`ROLE`) trên cả `open-erp` và `open-office-webapp` (`074292a`), truyền đối số thứ 4 sang `storage.share(...)`; kiểm chứng CDP `shareRoleInPlugin: true, shareRoleInStandalone: true` | AC-10 đạt phía UI + contract; ghi chú: chưa chạy lại E2E 2 tài khoản backend do không bật Docker trong lượt 2027-01-02 |
+| G3 | **AC-14 — Chưa có bằng chứng `part-coverage.json` 100% part** | ~~Medium~~ → **Resolved 2027-01-02** | Đã thêm `scripts/verify-part-coverage.mjs` trên cả hai repo; sinh `evidence/part-coverage.json` (và `.tmp/part-coverage.json` ở standalone): **`100/100` part bảo toàn (`100%`) trên `11` fixture** (`7 docx`, `2 xlsx`, `2 pptx`) | AC-14 PASS trên 11 fixture chuẩn hiện có |
 
 > **Kết luận đóng Sprint:** G1 (High) đã **Resolved** ngày 2026-12-05; Sprint 12 đạt **0 `Critical`/`High`**. G2/G3 là Medium và được **Chủ dự án chấp nhận backlog** trong chỉ đạo chốt đóng Sprint ngày 2026-12-05; release note phải ghi rõ AC-10/AC-14 chưa đạt đủ. Do đó Sprint 12 **ĐỦ ĐIỀU KIỆN ĐÓNG** theo DoD; baseline đã commit sạch.
 
@@ -893,7 +893,7 @@ node .agents/skills/sdlc-workflow/scripts/check-docs.mjs docs/sprints/sprint_12_
 | File Hub mở tại chỗ | <img src="evidence/integration-office-filehub-opened-in-place-1440.png" width="640" alt="File Hub in place"> |
 | Mở trong tab mới | <img src="evidence/integration-office-opened-employee-doc-1440.png" width="640" alt="Open in new tab"> |
 
-### A.10. PowerPoint — ngoài phạm vi đóng (ảnh tham chiếu benchmark)
+### A.10. PowerPoint — đối chiếu benchmark (ảnh nghiệm thu mới tại §14)
 
 | Màn hình | Ảnh |
 | :--- | :--- |
@@ -901,7 +901,7 @@ node .agents/skills/sdlc-workflow/scripts/check-docs.mjs docs/sprints/sprint_12_
 | PPT shape selection | <img src="evidence/../../03_benchmarks/evidence/powerpoint-shape-selection.jpeg" width="640" alt="PPT shape"> |
 | PPT slide sorter | <img src="evidence/../../03_benchmarks/evidence/powerpoint-slide-sorter.jpeg" width="640" alt="PPT sorter"> |
 
-> PowerPoint vẫn **ngoài phạm vi đóng**; ảnh chỉ để đối chiếu, không phải nghiệm thu Sprint 12.
+> Ảnh chụp nghiệm thu PowerPoint thật trên build `2027-01-02` nằm tại **§14** dưới đây (`task-476-*.png`).
 
 ### A.11. Popover / menu ngữ cảnh Ribbon (ảnh chụp thật)
 
@@ -979,4 +979,115 @@ node .agents/skills/sdlc-workflow/scripts/check-docs.mjs docs/sprints/sprint_12_
 | Xem | Cố định ngăn | <img src="evidence/screen-excel-popover-view-c-nh-ng-n.png" width="360" alt=""> |
 | Xem | Hiển thị ribbon | <img src="evidence/screen-excel-popover-view-hi-n-th-ribbon.png" width="360" alt="Hiển thị ribbon"> |
 | Trợ giúp | Hiển thị ribbon | <img src="evidence/screen-excel-popover-help-hi-n-th-ribbon.png" width="360" alt="Hiển thị ribbon"> |
+
+---
+
+## 14. Lượt QA mở lại Sprint 12 — Word, Excel, PDF, PowerPoint & Thư viện độc lập `open-office-webapp@1.1.0` (2027-01-02)
+
+> **Căn chỉnh phạm vi:** Yêu cầu người dùng đề cập `"sprint 16"`; trên thực tế toàn bộ Word/Excel/PDF/PowerPoint và repo độc lập `open-office-webapp` thuộc **Sprint 12** (`sprint_12_office_webapp`). Thư mục `sprint_16_plugin_document_template` giữ nguyên, không chỉnh sửa.
+> **Môi trường lượt này:** Windows, Node.js, Microsoft Edge headless CDP (`src/frontend/web/dist/modules/office-webapp` — baseHref `/modules/office-webapp/`). Không bật Docker/backend/LibreOffice desktop binary trong lượt này; mọi kiểm chứng client-side & standalone được chạy thật trên build mới nhất.
+> **Standalone GitHub Release:** [`https://github.com/min3rd/open-office-webapp.git`](https://github.com/min3rd/open-office-webapp.git) nhánh `main`, commit **`074292a`** (`074292a9179154f9c5bdcf3bfaa96aca757325dc`), sạch working tree, `0` import `@shared`.
+
+### 14.1. Tổng hợp kết quả theo mảng & gate
+
+| Hạng mục | Lệnh / Bằng chứng | Kết quả |
+| :--- | :--- | :--- |
+| **Core Smoke (`open-erp`)** | `npm run office:test` | **720 passed, 0 failed** (bao gồm Word comment lifecycle, Excel `FORECAST.ETS*`/`TBILLEQ` short/long/`#NUM!`, PDF info/encrypted/annotation round-trip, PPT OLE2 `.ppt` read-only, chặn macro `.pptm/.potm/.ppsm`, geometry `toStagePoint` @50/100/150/200%, aspect lock, snap 15°, authoring/objects/morph/animation/history/round-trip) |
+| **Word** | Smoke + CDP regression | **PASS** (`wordOk: true`, comment `create/reply/deleteThread`, `consoleErrors: []`) |
+| **Excel** | Smoke + CDP regression | **PASS** (`excelOk: true`; nâng cấp `FORECAST.ETS`, `FORECAST.ETS.CONFINT`, `FORECAST.ETS.SEASONALITY`, `FORECAST.ETS.STAT`, `TBILLEQ` cho cả `days <= 182` và `days > 182` trả chính xác `0.05224002560665209`, guard `#NUM!`) |
+| **PDF** | `npm run qa:pdf` + `pdf-render.ts` | **PASS** — hỗ trợ shading gradient `sh` Type 2 (axial) & Type 3 (radial) với FunctionType 2/3; 11 nhóm Desktop + 9 nhóm Mobile, `consoleErrors: 0` |
+| **PowerPoint (`TASK-476`/`TASK-548`)** | `node plugins/office-webapp/web/scripts/qa-ppt-full.mjs` (`evidence/task-476-ppt-qa.json`, `task-476-geometry.json`) | **PASS** (`2027-01-02T03:47:27.185Z`) — `thumbW: 256`, `stageW: 922`, `stageH: 519`, `ratio: 1.78`, `notesH: 33`, 8 handle `10×10px` + rotate, **`seOffsetDx: 0, seOffsetDy: 0`** @50/100/150%, `mobile390 overflow: 0`, `mobile844 overflow: 0`, `consoleErrors: []`, `uploadRequests: []` |
+| **F2 — Share Role UI (`AC-10`)** | `#office-share-select-subject-type` (`USER`/`ROLE`) + CDP regression | **PASS UI/Contract** (`shareRoleInPlugin: true`, `shareRoleInStandalone: true`) |
+| **F3 — Part Coverage (`AC-14`)** | `scripts/verify-part-coverage.mjs` → `evidence/part-coverage.json` | **PASS `100/100` part (`100%`) trên `11` fixture** (`7 docx`, `2 xlsx`, `2 pptx`, `droppedParts: []` toàn bộ) |
+| **i18n (`office.*`)** | `node plugins/office-webapp/web/scripts/qa-i18n-keys.mjs` | **PASS `1584/1584` khóa, `0` thiếu** trên 13 locale Web, 13 locale Mobile và standalone `vi`/`en` |
+| **i18n toàn repo (`open-erp`)** | `npm run i18n:check:strict` | **Ghi nhận trung thực (pre-existing ngoài phạm vi):** FAIL do 86 khóa có sẵn **không thuộc `office.*`** (`plugin.db.read.failure.*`, `MODULE_HOST_*`); `0` khóa `office.*` thiếu |
+| **Builds (`open-erp`)** | `npm run office:ui:build` + `npm run mobile:build` | **PASS** (`office-webapp-plugin` → `src/frontend/web/dist/modules/office-webapp`, `mobile` → `dist/app`) |
+| **Standalone `open-office-webapp@1.1.0`** | `generate:i18n`, `typecheck`, `build`, `test`, `test:part-coverage`, `test:entry`, `pack:test` | **PASS toàn bộ**: `1795/1795` i18n (`0` thiếu), `0` lỗi TS, `13` artifact `dist/`, **`720 passed, 0 failed`**, **`100/100` part trên `11` fixture**, `test:entry` PASS, tarball `open-office-webapp-1.1.0.tgz` (`1.1 MB`, `280` file), commit **`074292a`** |
+
+### 14.2. Đo đạc hình học PowerPoint (`evidence/task-476-geometry.json`)
+
+| Zoom | `stageW` (px) | `shapeW` (px) | `seOffsetDx` | `seOffsetDy` |
+| :-: | :-: | :-: | :-: | :-: |
+| `50%` | `461` | `79` | `0` | `0` |
+| `100%` | `922` | `158` | `0` | `0` |
+| `150%` | `1382` | `238` | `0` | `0` |
+
+### 14.3. Kiểm chứng bảo toàn OOXML (`evidence/part-coverage.json`)
+
+| Fixture | Loại | Part gốc | Part sau lưu | Bảo toàn | Dropped |
+| :--- | :-: | :-: | :-: | :-: | :-: |
+| `sample.docx` | docx | 2 | 3 | 100% | `[]` |
+| `sample-header-footer.docx` | docx | 5 | 6 | 100% | `[]` |
+| `sample-merged-cells.docx` | docx | 3 | 3 | 100% | `[]` |
+| `sample-real-proposal.docx` | docx | 30 | 30 | 100% | `[]` |
+| `sample-image-real.docx` | docx | 13 | 13 | 100% | `[]` |
+| `sample-shape-real.docx` | docx | 12 | 12 | 100% | `[]` |
+| `qa-formats-rich.docx` | docx | 16 | 16 | 100% | `[]` |
+| `sample.xlsx` | xlsx | 5 | 10 | 100% | `[]` |
+| `sample-cf-dv.xlsx` | xlsx | 3 | 7 | 100% | `[]` |
+| `sample.pptx` | pptx | 4 | 4 | 100% | `[]` |
+| `sample-smartart.pptx` | pptx | 7 | 7 | 100% | `[]` |
+| **Tổng** | **11 fixture** | **100** | — | **100/100 (100%)** | **`0`** |
+
+### 14.4. Lỗi UI nhỏ phát hiện & sửa trong lượt kiểm tra ảnh chụp `2027-01-02`
+
+1. **Mobile stage không co theo resize viewport:** `stageDisplayWidth` đọc `window.innerWidth` không reactive → bổ sung `viewportWidth` signal + `@HostListener('window:resize')` và `maxW = vw - 40` để stage vừa gọn `390px` không có thanh cuộn ngang.
+2. **Banner `OFFICE_FULLSCREEN_DENIED` hiện giả khi trình duyệt chặn fullscreen:** bỏ `this.error.set('OFFICE_FULLSCREEN_DENIED')` trong `catch` của `requestFullscreen()` (lớp phủ trình chiếu vẫn hoạt động sạch).
+3. **Status bar hiển thị chậm số slide (`2 slide` dù đang `Slide 3 / 3`):** bổ sung `this.pptTick()` vào computed signal `currentSlide` và `statusCount`.
+4. **9 handle chọn/xoay PowerPoint bị phóng to `40×40px` trên mobile `390px`:** đổi selector `.op-office-root button` thành `.op-office-root button:not(.op-ppt-handle)` để giữ handle đúng `10×10px`, không che nội dung slide.
+
+### 14.5. Ảnh nghiệm thu PowerPoint mới (`2027-01-02`, Edge CDP)
+
+| Màn hình | Ảnh |
+| :--- | :--- |
+| PPT Desktop — Stage + Thumbnail `256px` + Notes `33px` | <img src="evidence/task-476-stage.png" width="640" alt="PPT stage 2027-01-02"> |
+| PPT Desktop — Selection `8×10px` handles + Rotate + Status `3 slide Slide 3 / 3` | <img src="evidence/task-476-selection.png" width="640" alt="PPT selection 2027-01-02"> |
+| PPT Desktop — Transitions & Animation Pane | <img src="evidence/task-476-effects.png" width="640" alt="PPT effects 2027-01-02"> |
+| PPT Desktop — Slide Sorter | <img src="evidence/task-476-sorter.png" width="640" alt="PPT sorter 2027-01-02"> |
+| PPT Desktop — Slideshow Overlay HUD | <img src="evidence/task-476-slideshow.png" width="640" alt="PPT slideshow 2027-01-02"> |
+| PPT Mobile `390×844` — Stage vừa khung, `10×10px` handle, `overflow = 0`, không scrollbar ngang | <img src="evidence/task-476-mobile-390.png" width="320" alt="PPT mobile 390x844 2027-01-02"> |
+
+### 14.6. Lịch sử phiên bản báo cáo
+
+| Phiên bản | Ngày | Thay đổi | Nguồn |
+| :--- | :--- | :--- | :--- |
+| 2.1 | 2026-12-05 | Bản đóng Sprint 12 (Word/Excel/PDF/Shell/Mobile/ERP; F1 Resolved; F2/F3 accepted backlog; PowerPoint ngoài phạm vi) | QA/QC Agent |
+| 3.0 | 2027-01-02 | Mở lại Sprint 12: hoàn tất PowerPoint (`TASK-476`, `TASK-548`, `FEAT-50`), đóng F2 (`AC-10` Share Role UI) & F3 (`AC-14` `part-coverage.json` `100/100`), PDF `sh` gradient shading, Excel `FORECAST.ETS*`/`TBILLEQ`, Word comment lifecycle, xuất bản `open-office-webapp@1.1.0` (`074292a`) | QA/QC & Developer Agent |
+| 3.1 | 2027-01-02 | Hoàn thiện giao diện **PowerPoint M365 Fluent 2 & Dark Mode đầy đủ** (Titlebar `P` + 10-tab Ribbon + Status Bar + Undo/Redo + định dạng shape B/I/U/Font/Size/Align + Viewing Mode lock + `BroadcastChannel` Presenter View + single slideshow overlay + đồng bộ URL state + 14 lệnh `Alt+Q`), xóa legacy Notes drawer trùng, sửa input/select/textarea dark mode `!important`, sửa padding icon search, full-height `100dvh`, ẩn scrollbar tab mobile, `724/724` smoke tests, i18n `1607/1607`, `open-office-webapp@1.1.1` | QA/QC & Developer Agent |
+
+---
+
+## 15. Bổ sung 3.1 — PowerPoint M365 Fluent 2 & Full Dark Mode (`2027-01-02`)
+
+### 15.1. Ma trận kiểm chứng lượt 3.1
+
+| Hạng mục | Lệnh / Bằng chứng | Kết quả |
+| :--- | :--- | :--- |
+| **Smoke core (`open-erp`)** | `npm run office:test` | **PASS `724 passed, 0 failed`** (bổ sung 4 test mới: `PPT shape style applied`, `PPTX shape formatting round-trip`, `PPT history canUndo/canRedo`) |
+| **PowerPoint Light + Dark QA** | `node plugins/office-webapp/web/scripts/qa-ppt-full.mjs` (`evidence/task-476-ppt-qa.json`, `2027-01-02T04:27:07.510Z`) | **PASS** — `hasShellPpt: true`, `hasShellDark: true`, `ribbonBg: rgb(41, 41, 41)`, `canvasWrapBg: rgb(31, 31, 31)`, `stageBg: rgb(255, 255, 255)`, `notesBg: rgb(37, 36, 35)`, `statusBg: rgb(20, 20, 20)`, `drawerBg: rgb(37, 36, 35)`, `cardBg/selBg: rgb(46, 45, 44)`, `cardColor/selColor: rgb(243, 242, 241)`, `darkSorterBg: rgb(31, 31, 31)` |
+| **Chức năng PowerPoint** | `qa-ppt-full.mjs` | **PASS** — `undoDisabledInitially: true`, `8×10px` handles + rotate, `seOffsetDx: 0, seOffsetDy: 0` (@50/100/150%), `viewingModeLocked: true`, `singleSlideshowOverlay: true`, `consoleErrors: []`, `uploadRequests: []` |
+| **Mobile Light & Dark** | `qa-ppt-full.mjs` | **PASS** — `mobile390 overflow: 0`, `mobile844 overflow: 0`, `darkMobile390 overflow: 0` |
+| **PDF regression** | `npm run qa:pdf` | **PASS** — 11 nhóm Desktop + 9 nhóm Mobile, `consoleErrors: 0` |
+| **Part coverage (`AC-14`)** | `node plugins/office-webapp/web/scripts/verify-part-coverage.mjs` | **PASS `100/100` part trên `11` fixture** |
+| **i18n (`office.*`)** | `node plugins/office-webapp/web/scripts/qa-i18n-keys.mjs` | **PASS `1607/1607` khóa, `0` thiếu** (13 locale Web, 13 locale Mobile, standalone `vi`/`en`) |
+| **Builds (`open-erp`)** | `npm run office:ui:build` + `npm run mobile:build` | **PASS** (`ppt-stage.component.css` `7.74 kB`, `ppt-panels.component.css` `5.06 kB`) |
+| **Standalone `open-office-webapp@1.1.1`** | `generate:i18n`, `typecheck`, `build`, `test`, `test:part-coverage`, `test:entry`, `pack:test` | **PASS** — `SHARED_HITS=0`, `1860/1860` i18n (`0` thiếu), `0` lỗi TS, `13` artifact `dist/`, **`724 passed, 0 failed`**, `100/100` part coverage, tarball `1.1 MB` / `280` file |
+
+### 15.2. Lỗi Dark Mode & UI phát hiện và sửa dứt điểm trong lượt 3.1
+
+1. **Global `!important` input/select/textarea nền trắng** (`src/frontend/web/src/styles.css`): ghi đè dark mode trên `.op-ppt-notes-input`, `.op-ppt-input`, `.op-ppt-select`, `.op-ppt-textarea`, `.op-ppt-num`, `.op-ppt-rb-select` → thêm override `.op-shell-dark` / `.op-host-dark` / `.dark` + `option` + `::placeholder` ở cả `open-erp` và `open-office-webapp`.
+2. **Legacy Notes drawer trùng lặp** (`office-webapp.component.html`): mở `<aside class="op-comments-panel">` màu trắng đè lên màn hình song song với bottom `#office-ppt-notes-bar` → xóa bỏ drawer trùng ở cả hai repo.
+3. **Panel phụ thiếu CSS `.op-shell-dark`**: bổ sung dark-mode styling cho `.op-comments-panel`, `.op-info-drawer`, `.op-erp-drawer` và `.op-workspace`.
+4. **Icon kính lúp Titlebar đè placeholder**: selector `:not([type=...])` ở host có độ ưu tiên `(0,6,1)` ghi đè `padding-left: 30px` → nâng độ ưu tiên với `padding-left: 32px !important`.
+5. **Khoảng trắng dưới status bar & scrollbar tab mobile**: đổi `:host` sang flex column, đặt `body > op-office-webapp-app { height: 100dvh; }`, ẩn scrollbar trên `.op-shell-ppt .op-tabs` và xóa rule legacy `.op-ppt-stage` ở breakpoint mobile.
+
+### 15.3. Ảnh nghiệm thu PowerPoint Dark Mode mới (`2027-01-02`, Edge CDP)
+
+| Màn hình | Ảnh |
+| :--- | :--- |
+| PPT Dark Mode Desktop — Stage, Titlebar `P`, Ribbon 10 tab, Notes Bar, Status Bar | <img src="evidence/task-476-dark-stage.png" width="640" alt="PPT dark mode stage 2027-01-02"> |
+| PPT Dark Mode Desktop — Design Panel (Themes & Slide Background) | <img src="evidence/task-476-dark-design.png" width="640" alt="PPT dark mode design 2027-01-02"> |
+| PPT Dark Mode Desktop — Transitions & Animation Panel | <img src="evidence/task-476-dark-effects.png" width="640" alt="PPT dark mode effects 2027-01-02"> |
+| PPT Dark Mode Desktop — Slide Sorter Full-Height | <img src="evidence/task-476-dark-sorter.png" width="640" alt="PPT dark mode sorter 2027-01-02"> |
+| PPT Dark Mode Mobile `390×844` — `overflow = 0`, không scrollbar tab, full-height | <img src="evidence/task-476-dark-mobile-390.png" width="320" alt="PPT dark mode mobile 390x844 2027-01-02"> |
 

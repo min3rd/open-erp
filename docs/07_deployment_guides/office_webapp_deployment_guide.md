@@ -4,7 +4,7 @@
 | :--- | :--- |
 | Mã tài liệu | DEP-S12-001 |
 | Phạm vi | Backend Quarkus plugin, Web bundle, Mobile Ionic, lưu trữ tài liệu ERP |
-| Phiên bản / ngày | 1.0 / 2026-12-03 |
+| Phiên bản / ngày | 1.1 / 2027-01-02 |
 | Liên quan | [UG-S12-001](../06_user_guides/sprint_12_office_webapp_user_guide.md), [REV-S12-001](../sprints/sprint_12_office_webapp/09_review/01_REV-S12-001_sprint_12_dod_review.md) |
 
 > **Cập nhật Sprint 22 (2026-12-17 — Modular Monolith SME, ADR-S22-001 1.0):** `office-webapp` là module in-process `ModuleKey=office-webapp`, 3 bảng trong schema thống nhất `public` + `tenant_id` + RLS fail-closed (V12.9.0 + V12.11.0), PU `pu-office-webapp` trỏ `<default>` + GUC/role transaction-local, API trực tiếp `/api/v1/office/documents/**`, UI một web dist tại `/modules/office-webapp/main.js` (desktop + mobile). Không còn `plugin.key`, `plugin.scope`, `plugin.data.gateway-url`, `service-token`, mTLS/gRPC, plugin container, Plugin Manager hay schema `tenant_<id8>_office_webapp`; mở tệp từ module khác đi qua `@shared/module-host` (`ModuleHostService.screens()`, `MODULE_SCREEN_DISABLED`), không gọi chéo REST từ browser. Lưu tệp mặc định local (`office.document.storage-dir` hoặc volume backend); MinIO/S3 là extras tùy chọn (`docker-compose.extras.yml`). Build: `npm run web:build` + backend một artifact (`mvn -f plugins/pom.xml -pl office-webapp -am -DskipTests package` rồi backend/mobile nếu cần). Backup/restore/doctor: `npm run sme:backup`/`sme:restore`/`sme:doctor`. Dữ liệu legacy chuyển bằng `npm run sme:migrate-legacy`. Xem [SYSTEM_BLUEPRINT.md](../system/architecture/SYSTEM_BLUEPRINT.md) 2.0, [DES-ARCH-S22-001](../sprints/sprint_22_modular_monolith/06_designs/architecture/01_DES-ARCH-S22-001_modular_monolith_runtime.md), [DES-API-S22-001](../sprints/sprint_22_modular_monolith/06_designs/api/01_DES-API-S22-001_module_registry_and_module_api_contract.md). Các mục dưới đây giữ nội dung Sprint 12 làm lịch sử; code chuyển đổi Sprint 22 đã QA Pass/kiểm chứng thật tại `TR-S22-001` 1.3 (PM DoD `REV-S22-001` 1.1 PASS — đủ điều kiện đóng Sprint; nghiệm thu người dùng Pending).
@@ -127,5 +127,26 @@ Báo cáo: `docs/sprints/sprint_12_office_webapp/08_testing/evidence/task-477-pd
 
 - Giới hạn tệp 25 MB (gateway 26 MB).
 - PDF mã hóa bị từ chối; không hỗ trợ OCR.
-- PowerPoint tạm dừng theo yêu cầu chủ dự án ngày 2026-12-03; không đưa vào checklist Go-Live của Sprint 12.
-- Không bật Kafka/MongoDB/MinIO nếu chỉ chạy QA PDF cục bộ.
+- PowerPoint (`.pptx`, `.ppt` chỉ đọc, chặn macro `.pptm/.potm/.ppsm`) đã hoàn tất trong Sprint 12 mở lại (`2027-01-02`, [TR-S12-017](../sprints/sprint_12_office_webapp/08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md) 3.0).
+- Không bật Kafka/MongoDB/MinIO nếu chỉ chạy QA cục bộ.
+
+---
+
+## 8. Sử dụng như thư viện độc lập (`open-office-webapp@1.1.0`)
+
+Mã nguồn độc lập (0 phụ thuộc `@shared/*` hoặc host ERP) được xuất bản tại [`https://github.com/min3rd/open-office-webapp.git`](https://github.com/min3rd/open-office-webapp.git) (nhánh `main`, commit `074292a`).
+
+```bash
+# Cài trực tiếp từ GitHub hoặc tarball đóng gói bằng npm run pack:test
+npm install git+https://github.com/min3rd/open-office-webapp.git#074292a
+# Hoặc kiểm tra/build local:
+npm run generate:i18n
+npm run typecheck
+npm run build
+npm test
+npm run test:part-coverage
+npm run test:entry
+npm run pack:test
+```
+
+Gói phát hành gồm 13 artifact trong `dist/` (bao gồm `pdf.worker.js`, `ppt-stage.component.js`, `ppt-panels.component.js`, CSS, từ điển `vi/en` 1795 khóa) và có thể nhúng trực tiếp vào ứng dụng Angular/web client độc lập.

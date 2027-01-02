@@ -1,0 +1,26 @@
+{
+  "generatedAt": "2027-01-02T04:27:07.478Z",
+  "geometry": [
+    {
+      "zoom": 50,
+      "stageW": 461,
+      "shapeW": 79,
+      "seOffsetDx": 0,
+      "seOffsetDy": 0
+    },
+    {
+      "zoom": 100,
+      "stageW": 922,
+      "shapeW": 158,
+      "seOffsetDx": 0,
+      "seOffsetDy": 0
+    },
+    {
+      "zoom": 150,
+      "stageW": 1382,
+      "shapeW": 238,
+      "seOffsetDx": 0,
+      "seOffsetDy": 0
+    }
+  ]
+}

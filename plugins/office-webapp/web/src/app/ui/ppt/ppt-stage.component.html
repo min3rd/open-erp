@@ -1,0 +1,345 @@
+<div class="op-ppt-shell" id="office-ppt-workspace" [class.op-ppt-presenting-root]="presenting"
+     (click)="closeMenus()">
+
+  @if (viewMode === 'sorter' && !presenting) {
+    <section class="op-ppt-sorter" id="office-ppt-sorter">
+      <div class="op-ppt-sorter-bar">
+        <strong>{{ label('office.ppt.sorter', 'Slide Sorter') }}</strong>
+        <button type="button" class="op-ppt-mini-btn" id="office-ppt-sorter-close"
+                (click)="viewModeChange.emit('normal')">
+          {{ label('office.ppt.normalView', 'Normal') }}
+        </button>
+      </div>
+      <div class="op-ppt-sorter-grid">
+        @for (slide of ppt.slides; track slide.index; let idx = $index) {
+          <button type="button" class="op-ppt-sorter-card"
+                  [id]="'office-ppt-sorter-slide-' + idx"
+                  [class.op-ppt-thumb-active]="selectedSlide === idx"
+                  [class.op-ppt-thumb-hidden]="slide.hidden"
+                  [class.op-ppt-drop-target]="dropSlideIndex() === idx"
+                  draggable="true"
+                  (dragstart)="onThumbDragStart($event, idx)"
+                  (dragover)="onThumbDragOver($event, idx)"
+                  (drop)="onThumbDrop($event, idx)"
+                  (dragend)="onThumbDragEnd()"
+                  (click)="slideSelect.emit(idx)"
+                  (dblclick)="slideSelect.emit(idx); viewModeChange.emit('normal')">
+            <span class="op-ppt-thumb-preview" [style.background]="slideBg(slide)">
+              @for (s of slide.shapes; track s.id) {
+                <span class="op-ppt-mini-shape"
+                      [style.left.%]="(s.x / slideWidth) * 100"
+                      [style.top.%]="(s.y / slideHeight) * 100"
+                      [style.width.%]="(s.width / slideWidth) * 100"
+                      [style.height.%]="(s.height / slideHeight) * 100"
+                      [style.background]="s.fill ?? 'transparent'"
+                      [style.color]="s.color ?? '#1e293b'">
+                  {{ s.text }}
+                </span>
+              }
+            </span>
+            <span class="op-ppt-sorter-meta">
+              <span>{{ idx + 1 }}</span>
+              @if (slide.hidden) { <span class="op-ppt-hidden-tag">{{ label('office.ppt.hidden', 'Hidden') }}</span> }
+            </span>
+          </button>
+        }
+      </div>
+    </section>
+  } @else if (viewMode === 'master' && !presenting) {
+    <section class="op-ppt-master" id="office-ppt-master">
+      <div class="op-ppt-sorter-bar">
+        <strong>{{ label('office.ppt.masterView', 'Slide Master') }}</strong>
+        <button type="button" class="op-ppt-mini-btn" id="office-ppt-master-close"
+                (click)="viewModeChange.emit('normal')">
+          {{ label('office.ppt.normalView', 'Normal') }}
+        </button>
+      </div>
+      <div class="op-ppt-master-body">
+        <div class="op-ppt-master-card" [style.background]="ppt.theme?.background ?? '#ffffff'" [style.color]="ppt.theme?.text ?? '#1e293b'">
+          <div class="op-ppt-master-title" [style.font-family]="ppt.theme?.fontFamily ?? 'Calibri'">
+            {{ label('office.ppt.masterTitle', 'Click to edit Master title style') }}
+          </div>
+          <div class="op-ppt-master-sub" [style.color]="ppt.theme?.primary ?? '#1d4ed8'">
+            {{ label('office.ppt.masterSubtitle', 'Theme font, palette and default placeholders') }}
+          </div>
+          <div class="op-ppt-master-swatches">
+            <span [style.background]="ppt.theme?.primary ?? '#1d4ed8'" [title]="ppt.theme?.primary ?? '#1d4ed8'"></span>
+            <span [style.background]="ppt.theme?.accent ?? '#0f766e'" [title]="ppt.theme?.accent ?? '#0f766e'"></span>
+            <span [style.background]="ppt.theme?.text ?? '#1e293b'" [title]="ppt.theme?.text ?? '#1e293b'"></span>
+            <span [style.background]="ppt.theme?.background ?? '#ffffff'" [title]="ppt.theme?.background ?? '#ffffff'"></span>
+          </div>
+          <div class="op-ppt-master-layouts">
+            <strong>{{ label('office.ppt.layoutsCount', 'Layouts') }}: {{ ppt.layouts?.length || 9 }}</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+  } @else {
+    <div class="op-ppt-main">
+      @if (!presenting && paneWidth > 0) {
+        <aside class="op-ppt-thumbs" id="office-ppt-thumbs" [style.width.px]="paneWidth">
+          @for (slide of ppt.slides; track slide.index; let idx = $index) {
+            <button type="button" class="op-ppt-thumb"
+                    [id]="'office-ppt-thumb-' + idx"
+                    [class.op-ppt-thumb-active]="selectedSlide === idx"
+                    [class.op-ppt-thumb-hidden]="slide.hidden"
+                    [class.op-ppt-drop-target]="dropSlideIndex() === idx"
+                    draggable="true"
+                    (dragstart)="onThumbDragStart($event, idx)"
+                    (dragover)="onThumbDragOver($event, idx)"
+                    (drop)="onThumbDrop($event, idx)"
+                    (dragend)="onThumbDragEnd()"
+                    (contextmenu)="onThumbContextMenu($event, idx)"
+                    (click)="slideSelect.emit(idx)">
+              <span class="op-ppt-thumb-index">{{ idx + 1 }}</span>
+              <span class="op-ppt-thumb-preview" [style.background]="slideBg(slide)">
+                @for (s of slide.shapes; track s.id) {
+                  <span class="op-ppt-mini-shape"
+                        [style.left.%]="(s.x / slideWidth) * 100"
+                        [style.top.%]="(s.y / slideHeight) * 100"
+                        [style.width.%]="(s.width / slideWidth) * 100"
+                        [style.height.%]="(s.height / slideHeight) * 100"
+                        [style.background]="s.fill ?? 'transparent'"
+                        [style.color]="s.color ?? '#1e293b'">
+                    {{ s.text }}
+                  </span>
+                }
+              </span>
+              @if (slide.hidden) {
+                <span class="op-ppt-hidden-tag">{{ label('office.ppt.hidden', 'Hidden') }}</span>
+              }
+            </button>
+          }
+        </aside>
+      }
+      @if (!presenting) {
+        <div class="op-ppt-pane-handle" id="office-ppt-pane-handle" role="separator" aria-orientation="vertical"
+             [title]="label('office.ppt.resizePane', 'Drag to resize, double-click to collapse')"
+             (pointerdown)="onPaneResizeStart($event)"
+             (dblclick)="onPaneResizeDoubleClick()"></div>
+      }
+
+      <div class="op-ppt-center"
+           [class.op-ppt-present-backdrop]="presenting"
+           [class.op-ppt-cursor-hidden]="presenting && cursorHidden()"
+           (mousemove)="presenting && onPresentMouseMove()"
+           (click)="presenting && onPresentClick($event)">
+        <div #canvasWrap class="op-ppt-canvas-wrap" id="office-ppt-canvas-wrap">
+          @if (showRuler && !presenting) {
+            <div class="op-ppt-ruler-x" [style.width.px]="stageDisplayWidth">
+              <span>0</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span>
+            </div>
+          }
+          <div #stageEl class="op-ppt-stage" id="office-ppt-stage"
+               [class]="activeTransitionClass"
+               [class.op-ppt-stage-presenting]="presenting"
+               [class.op-ppt-ink-mode]="inkTool !== 'none'"
+               [style.width.px]="presenting ? null : stageDisplayWidth"
+               [style.height.px]="presenting ? null : stageDisplayHeight"
+               [style.aspect-ratio]="slideWidth + ' / ' + slideHeight"
+               [style.background]="currentSlideBackground"
+               [style.animation-duration]="activeTransitionDuration"
+               (pointerdown)="onStagePointerDown($event)">
+
+            @for (shape of visibleSlideShapes; track shape.id) {
+              <div class="op-ppt-shape-node"
+                   [attr.data-shape-id]="shape.id"
+                   [attr.data-kind]="shape.kind ?? 'text'"
+                   [id]="'office-ppt-shape-' + shape.id"
+                   [class.op-ppt-selected]="!presenting && selectedShapeIds.includes(shape.id)"
+                   [class]="shapeAnimationClass(shape.id)"
+                   [style]="shapeBoxStyle(shape)"
+                   (pointerdown)="onShapePointerDown($event, shape)"
+                   (dblclick)="onShapeDoubleClick($event, shape)"
+                   (contextmenu)="onShapeContextMenu($event, shape)">
+
+                @if (shape.kind === 'line') {
+                  <svg class="op-ppt-line-svg" viewBox="0 0 100 20" preserveAspectRatio="none">
+                    <line x1="0" y1="10" x2="96" y2="10" [attr.stroke]="shape.stroke ?? '#1e293b'"
+                          [attr.stroke-width]="shape.strokeWidth ?? 2" vector-effect="non-scaling-stroke" />
+                    @if (shape.shapeType === 'arrow') {
+                      <polygon points="100,10 88,4 88,16" [attr.fill]="shape.stroke ?? '#1e293b'" />
+                    }
+                  </svg>
+                } @else if ((shape.kind === 'image' || shape.kind === 'icon') && mediaUrl(shape.imagePath); as imgUrl) {
+                  <img class="op-ppt-img" [src]="imgUrl" [alt]="shape.alt ?? shape.name ?? ''" draggable="false" />
+                } @else if (shape.kind === 'video' && mediaUrl(shape.mediaPath); as vidUrl) {
+                  <video class="op-ppt-media" [src]="vidUrl" controls playsinline preload="metadata"></video>
+                } @else if (shape.kind === 'audio' && mediaUrl(shape.mediaPath); as audUrl) {
+                  <audio class="op-ppt-media" [src]="audUrl" controls preload="metadata"></audio>
+                } @else if (shape.kind === 'table' && shape.tableRows?.length) {
+                  <table class="op-ppt-table">
+                    @for (row of shape.tableRows; track $index; let r = $index) {
+                      <tr>
+                        @for (cell of row; track $index; let c = $index) {
+                          <td [class.op-ppt-th]="r === 0"
+                              [attr.contenteditable]="!readOnly && !presenting ? 'true' : null"
+                              (blur)="onTableCellBlur(shape, r, c, $event)">{{ cell }}</td>
+                        }
+                      </tr>
+                    }
+                  </table>
+                } @else if (shape.kind === 'chart' && shape.chartData; as cd) {
+                  <div class="op-ppt-chart">
+                    @if (cd.title) { <div class="op-ppt-chart-title">{{ cd.title }}</div> }
+                    <svg class="op-ppt-chart-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
+                      <line x1="2" y1="86" x2="98" y2="86" stroke="#cbd5e1" stroke-width="0.6" />
+                      @for (bar of chartBars(shape); track $index) {
+                        <rect [attr.x]="bar.x" [attr.y]="bar.y" [attr.width]="bar.w" [attr.height]="bar.h"
+                              [attr.fill]="bar.color"><title>{{ bar.label }}</title></rect>
+                      }
+                    </svg>
+                    <div class="op-ppt-chart-cats">
+                      @for (cat of cd.categories; track $index) { <span>{{ cat }}</span> }
+                    </div>
+                  </div>
+                } @else if (shape.kind === 'smartart' && shape.smartArtNodes?.length) {
+                  <div class="op-ppt-smartart" [attr.data-layout]="shape.smartArtLayout ?? 'process'">
+                    @for (node of shape.smartArtNodes; track $index) {
+                      <div class="op-ppt-sa-node" [style.background]="shape.smartArtColor ?? ppt.theme?.primary ?? '#1d4ed8'">
+                        {{ node.text }}
+                      </div>
+                    }
+                  </div>
+                } @else if (shape.kind === 'group' && shape.children?.length) {
+                  @for (child of shape.children; track child.id) {
+                    <div class="op-ppt-group-child" [style]="shapeBoxStyle(child, shape)">
+                      {{ child.text }}
+                    </div>
+                  }
+                } @else {
+                  <div class="op-ppt-shape-text"
+                       [attr.contenteditable]="editingShapeId() === shape.id ? 'true' : null"
+                       [class.op-ppt-editing]="editingShapeId() === shape.id"
+                       spellcheck="false"
+                       (blur)="onShapeTextBlur(shape, $event)"
+                       (keydown)="onShapeTextKeydown($event)">{{ shape.text }}</div>
+                }
+              </div>
+            }
+
+            <!-- Ink SVG Layer -->
+            <svg class="op-ppt-ink-svg" [attr.viewBox]="'0 0 ' + slideWidth + ' ' + slideHeight" preserveAspectRatio="none">
+              @for (stroke of currentSlide?.inkStrokes ?? []; track stroke.id) {
+                <path [attr.d]="inkPathD(stroke.points)" fill="none"
+                      [attr.stroke]="stroke.color"
+                      [attr.stroke-width]="stroke.width"
+                      [attr.stroke-opacity]="stroke.tool === 'highlighter' ? 0.4 : 1"
+                      stroke-linecap="round" stroke-linejoin="round" />
+              }
+              @if (liveInkPoints().length > 1) {
+                <path [attr.d]="inkPathD(liveInkPoints())" fill="none"
+                      [attr.stroke]="inkColor"
+                      [attr.stroke-width]="inkWidth"
+                      [attr.stroke-opacity]="inkTool === 'highlighter' ? 0.4 : 1"
+                      stroke-linecap="round" stroke-linejoin="round" />
+              }
+            </svg>
+
+            <!-- Header / Footer / Slide Number overlay -->
+            @if (headerFooterActive && activeHeaderFooter; as hf) {
+              <div class="op-ppt-hf-bar">
+                <span>{{ hf.showDate ? (hf.dateText ?? '') : '' }}</span>
+                <span>{{ hf.showFooter ? (hf.footerText ?? '') : '' }}</span>
+                <span>{{ hf.showSlideNumber ? (selectedSlide + 1) : '' }}</span>
+              </div>
+            }
+
+            <!-- SVG Selection Overlay (8 x 10px handles + rotate handle) -->
+            @if (!presenting && (selectionBounds || marqueeBox())) {
+              <svg class="op-ppt-selection-overlay" id="office-ppt-selection-overlay"
+                   [attr.viewBox]="'0 0 ' + slideWidth + ' ' + slideHeight" preserveAspectRatio="none">
+                @if (selectionBounds; as b) {
+                  <rect class="op-ppt-sel-rect" [attr.x]="b.x" [attr.y]="b.y"
+                        [attr.width]="b.width" [attr.height]="b.height" fill="none"
+                        stroke="#2563eb" stroke-width="2" vector-effect="non-scaling-stroke" />
+                  <line [attr.x1]="b.x + b.width / 2" [attr.y1]="b.y"
+                        [attr.x2]="b.x + b.width / 2" [attr.y2]="b.y - 28"
+                        stroke="#2563eb" stroke-width="1.5" vector-effect="non-scaling-stroke" />
+                }
+                @if (marqueeBox(); as m) {
+                  <rect [attr.x]="m.x" [attr.y]="m.y" [attr.width]="m.width" [attr.height]="m.height"
+                        fill="rgba(37,99,235,0.12)" stroke="#2563eb" stroke-width="1" stroke-dasharray="4 3"
+                        vector-effect="non-scaling-stroke" />
+                }
+              </svg>
+              @if (selectionBounds; as b) {
+                <div class="op-ppt-handles-layer"
+                     [style.left.%]="(b.x / slideWidth) * 100"
+                     [style.top.%]="(b.y / slideHeight) * 100"
+                     [style.width.%]="(b.width / slideWidth) * 100"
+                     [style.height.%]="(b.height / slideHeight) * 100">
+                  @for (h of handles; track h.id) {
+                    <button type="button" class="op-ppt-handle"
+                            [id]="'office-ppt-handle-' + h.id"
+                            [attr.data-handle]="h.id"
+                            [style.left.%]="h.fx * 100"
+                            [style.top.%]="h.fy * 100"
+                            [style.cursor]="h.cursor"
+                            [attr.aria-label]="h.id"
+                            (pointerdown)="onHandlePointerDown($event, h.id)"></button>
+                  }
+                  <button type="button" class="op-ppt-handle op-ppt-handle-rotate"
+                          id="office-ppt-handle-rotate"
+                          [attr.aria-label]="label('office.ppt.rotate', 'Rotate')"
+                          [title]="label('office.ppt.rotate', 'Rotate')"
+                          (pointerdown)="onRotatePointerDown($event)"></button>
+                </div>
+              }
+            }
+          </div>
+        </div>
+
+        @if (!presenting) {
+          <div class="op-ppt-notes-bar" id="office-ppt-notes-bar" [class.op-ppt-notes-open]="notesOpen">
+            <button type="button" class="op-ppt-notes-toggle" id="office-ppt-notes-toggle" (click)="notesToggle.emit()">
+              {{ label('office.ppt.notes', 'Notes') }}
+            </button>
+            @if (notesOpen) {
+              <textarea class="op-ppt-notes-input" id="office-ppt-notes-input"
+                        [value]="notesDraft"
+                        [readonly]="readOnly"
+                        [placeholder]="label('office.ppt.notesPlaceholder', 'Add speaker notes...')"
+                        (input)="notesChange.emit($any($event.target).value)"></textarea>
+            }
+          </div>
+        } @else {
+          <div class="op-ppt-present-hud" id="office-ppt-present-hud">
+            <button type="button" class="op-ppt-hud-btn" id="office-ppt-present-prev" (click)="presentAdvance.emit(-1)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <span class="op-ppt-hud-progress" id="office-ppt-present-progress">
+              Slide {{ selectedSlide + 1 }} / {{ ppt.slides.length }}
+            </span>
+            <button type="button" class="op-ppt-hud-btn" id="office-ppt-present-next" (click)="presentAdvance.emit(1)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+            <button type="button" class="op-ppt-hud-btn" id="office-ppt-present-exit" (click)="presentExit.emit()">
+              {{ label('office.action.close', 'Exit') }}
+            </button>
+          </div>
+        }
+      </div>
+    </div>
+  }
+
+  @if (thumbMenu(); as tm) {
+    <div class="op-ppt-ctx" id="office-ppt-thumb-ctx" [style.left.px]="tm.x" [style.top.px]="tm.y" (click)="$event.stopPropagation()">
+      <button type="button" (click)="runThumbMenu('add')">{{ label('office.ppt.addSlide', 'New slide') }}</button>
+      <button type="button" (click)="runThumbMenu('duplicate')">{{ label('office.ppt.duplicateSlide', 'Duplicate') }}</button>
+      <button type="button" (click)="runThumbMenu('toggleHide')">{{ label('office.ppt.hideSlide', 'Hide / Show') }}</button>
+      <button type="button" (click)="runThumbMenu('delete')" [disabled]="ppt.slides.length <= 1">{{ label('office.ppt.deleteSlide', 'Delete') }}</button>
+    </div>
+  }
+
+  @if (shapeMenu(); as sm) {
+    <div class="op-ppt-ctx" id="office-ppt-shape-ctx" [style.left.px]="sm.x" [style.top.px]="sm.y" (click)="$event.stopPropagation()">
+      <button type="button" (click)="runShapeMenu('duplicate')">{{ label('office.ppt.duplicateShape', 'Duplicate') }}</button>
+      <button type="button" (click)="runShapeMenu('front')">{{ label('office.ppt.bringFront', 'Bring to Front') }}</button>
+      <button type="button" (click)="runShapeMenu('back')">{{ label('office.ppt.sendBack', 'Send to Back') }}</button>
+      <button type="button" (click)="runShapeMenu('group')" [disabled]="selectedShapeIds.length < 2">{{ label('office.ppt.group', 'Group') }}</button>
+      <button type="button" (click)="runShapeMenu('ungroup')">{{ label('office.ppt.ungroup', 'Ungroup') }}</button>
+      <button type="button" (click)="runShapeMenu('delete')">{{ label('office.ppt.deleteShape', 'Delete') }}</button>
+    </div>
+  }
+</div>

@@ -14,9 +14,22 @@ import { numberToColumn, parseCellRef, parseXlsx } from './core/office/xlsx';
 import { openOfficeFile } from './core/office/parser';
 import { mediaMimeType } from './core/office/pptx';
 import {
-  addSlide, addSlideComment, deleteSlide, deleteSlideComment, moveSlide, setSlideBackground,
-  setSlideNotes, setSlideSize, toggleSlideHidden,
+  addSlide, addSlideComment, addSlideWithLayout, alignPptShapes, applySlideLayout, deletePptShapes, deleteSlide,
+  deleteSlideComment, distributePptShapes, duplicatePptShapes, groupPptShapes, insertPptShape, moveSlide,
+  renamePptShape, reorderPptShapeZ, replyToSlideComment, setSlideBackground, setSlideNotes, setSlideSize,
+  togglePptShapeHidden, toggleResolveSlideComment, toggleSlideHidden, ungroupPptShape, updatePptShapeGeometry,
+  updatePptShapeStyle, updatePptShapeText,
 } from './core/office/ppt-edit';
+import {
+  addSlideInkStroke, applyPptHeaderFooter, applyPptTheme, clearSlideInk, deleteCustomShow, eraseSlideInkAt,
+  insertPptChart, insertPptIcon, insertPptMedia, insertPptPicture, insertPptSmartArt, insertPptTable,
+  replaceInPpt, saveCustomShow, setPptShapeLink, setSlideBackgroundGradient, updatePptTableCell,
+} from './core/office/ppt-objects';
+import { PptHistoryStack } from './core/office/ppt-history';
+import { exportPptSlideJpeg, exportPptToPdf } from './core/office/ppt-export';
+import { PptStageComponent, type PptInkEvent, type PptInkTool, type PptShapeActionEvent, type PptShapeGeomEvent, type PptShapeTextEvent, type PptSlideActionEvent, type PptTableCellEvent, type PptViewMode } from './ui/ppt/ppt-stage.component';
+import { PptPanelsComponent, type PptInsertEvent, type PptPanelId } from './ui/ppt/ppt-panels.component';
+import type { PptAlignMode } from './core/office/ppt-geometry';
 import { saveDocx } from './core/office/docx-save';
 import { saveCsv, saveXlsx } from './core/office/xlsx-save';
 import { savePptx } from './core/office/pptx-save';
@@ -86,7 +99,7 @@ import {
   revisionNodes, syncParagraphModel, trackEdit, trackWordDiffEdit, type Revision,
 } from './core/office/track-changes';
 import {
-  animationCss, applyAnimations, applyTransition, parseAnimations, transitionCss,
+  animationCss, applyAnimations, applyTransition, moveAnimationAt, parseAnimations, transitionCss,
   type PptAnimation, type PptAnimationEffect, type PptTransition, type PptTransitionType,
 } from './core/office/ppt-effects';
 import {
@@ -201,7 +214,7 @@ import { insertWordSmartArt, updateWordSmartArt } from './core/office/word-smart
 import { imagesToPdf, type PdfRasterPage, type PdfTextLine } from './core/office/word-pdf';
 
 type RibbonTab = 'home' | 'insert' | 'table' | 'tableLayout' | 'picture' | 'shape' | 'draw' | 'design' | 'layout' | 'references' | 'mailings' | 'review'
-  | 'view' | 'help' | 'formulas' | 'data' | 'slideshow';
+  | 'view' | 'help' | 'formulas' | 'data' | 'transitions' | 'animations' | 'slideshow';
 
 type RibbonMode = 'classic' | 'single' | 'tabs';
 type WordMode = 'editing' | 'suggesting' | 'viewing';
@@ -302,12 +315,12 @@ interface OfficeCommandEntry {
 const APP_TABS: Record<OfficeApp, RibbonTab[]> = {
   word: ['home', 'insert', 'draw', 'design', 'layout', 'references', 'mailings', 'review', 'view', 'help'],
   excel: ['home', 'insert', 'draw', 'layout', 'formulas', 'data', 'review', 'view', 'help'],
-  ppt: ['home', 'insert', 'slideshow', 'view'],
+  ppt: ['home', 'insert', 'draw', 'design', 'transitions', 'animations', 'slideshow', 'review', 'view', 'help'],
   pdf: ['home', 'view'],
 };
 
 const ALL_RIBBON_TABS: RibbonTab[] = ['home', 'insert', 'table', 'tableLayout', 'picture', 'shape', 'draw', 'design', 'layout', 'references', 'mailings',
-  'review', 'view', 'help', 'formulas', 'data', 'slideshow'];
+  'review', 'view', 'help', 'formulas', 'data', 'transitions', 'animations', 'slideshow'];
 
 function tabFromUrl(): RibbonTab {
   try {
@@ -395,7 +408,7 @@ function readInkFavorite(): { color: string; width: number; style: 'pen' | 'high
   templateUrl: './office-webapp.component.html',
   styleUrl: './office-webapp.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslatePipe, NgTemplateOutlet, ExcelGridComponent, FilterFieldComponent, FilterToolbarComponent, FormActionsComponent, FormGridComponent, InputGroupComponent, SharpButtonComponent, SharpInputComponent, SharpSelectComponent, SharpTextareaComponent, SharpToggleComponent],
+  imports: [TranslatePipe, NgTemplateOutlet, ExcelGridComponent, PptStageComponent, PptPanelsComponent, FilterFieldComponent, FilterToolbarComponent, FormActionsComponent, FormGridComponent, InputGroupComponent, SharpButtonComponent, SharpInputComponent, SharpSelectComponent, SharpTextareaComponent, SharpToggleComponent],
 })
 export class OfficeWebappComponent implements OnDestroy {
   /** Theme supplied by the Core Plugin Host (layout light/dark). */
@@ -627,7 +640,7 @@ export class OfficeWebappComponent implements OnDestroy {
       const dark = this.hostTheme() === 'dark';
       this.wordChromeDark.set(dark);
       const app = this.app();
-      if (!app || app === 'word' || app === 'excel') this.wordDark.set(dark);
+      if (!app || app === 'word' || app === 'excel' || app === 'ppt') this.wordDark.set(dark);
     });
     const erpId = params.get('docId');
     if (erpId) {
@@ -1201,6 +1214,30 @@ export class OfficeWebappComponent implements OnDestroy {
       const rotation = Number(params.get('rot'));
       if (Number.isFinite(rotation)) this.pdfRotation.set(((Math.round(rotation / 90) * 90) % 360 + 360) % 360);
     }
+    if (app === 'ppt' && params.has('slide')) {
+      const rawSlide = Number(params.get('slide'));
+      const slides = this.ppt()?.slides ?? [];
+      if (Number.isFinite(rawSlide) && slides.length) {
+        this.selectedSlide.set(Math.max(0, Math.min(slides.length - 1, Math.round(rawSlide) - 1)));
+      }
+    }
+    if (app === 'ppt' && params.has('pptView')) {
+      const pv = params.get('pptView');
+      if (pv === 'normal' || pv === 'sorter' || pv === 'master') this.pptViewMode.set(pv);
+    }
+    if (app === 'ppt' && params.has('notes')) {
+      this.pptNotesOpen.set(params.get('notes') === '1');
+      this.pptNotesDraft.set(this.currentSlide()?.notes ?? '');
+    }
+    if (app === 'ppt' && params.has('pane')) {
+      const pw = Number(params.get('pane'));
+      if (Number.isFinite(pw)) this.pptPaneWidth.set(pw <= 0 ? 0 : Math.min(400, Math.max(160, Math.round(pw))));
+    }
+    if (app === 'ppt' && params.has('pptPanel')) {
+      const pp = params.get('pptPanel') as PptPanelId;
+      const allowedPanels: PptPanelId[] = ['none', 'layouts', 'insert', 'design', 'effects', 'selection', 'find', 'comments', 'review', 'customShow', 'headerFooter', 'cameo'];
+      if (allowedPanels.includes(pp)) this.pptPanel.set(pp);
+    }
     if (params.has('ruler')) this.rulerOpen.set(params.get('ruler') !== '0');
     if (params.has('gridlines')) this.excelShowGridLines.set(params.get('gridlines') !== '0');
     if (params.has('headings')) this.excelShowHeadings.set(params.get('headings') !== '0');
@@ -1265,6 +1302,11 @@ export class OfficeWebappComponent implements OnDestroy {
       set('zoom', this.zoom() === 100 ? null : String(this.zoom()));
       set('page', this.app() === 'pdf' && this.pdfPage() > 1 ? String(this.pdfPage()) : null);
       set('rot', this.app() === 'pdf' && this.pdfRotation() ? String(this.pdfRotation()) : null);
+      set('slide', this.app() === 'ppt' && this.selectedSlide() > 0 ? String(this.selectedSlide() + 1) : null);
+      set('pptView', this.app() === 'ppt' && this.pptViewMode() !== 'normal' ? this.pptViewMode() : null);
+      set('notes', this.app() === 'ppt' && this.pptNotesOpen() ? '1' : null);
+      set('pane', this.app() === 'ppt' && this.pptPaneWidth() !== 256 ? String(this.pptPaneWidth()) : null);
+      set('pptPanel', this.app() === 'ppt' && this.pptPanel() !== 'none' ? this.pptPanel() : null);
       set('ruler', this.rulerOpen() ? null : '0');
       set('gridlines', this.app() === 'excel' && !this.excelShowGridLines() ? '0' : null);
       set('headings', this.app() === 'excel' && !this.excelShowHeadings() ? '0' : null);
@@ -1759,6 +1801,7 @@ export class OfficeWebappComponent implements OnDestroy {
   readonly shareBusy = signal(false);
   readonly shareList = signal<OfficeDocumentPermission[]>([]);
   readonly shareSubject = signal('');
+  readonly shareSubjectType = signal<'USER' | 'ROLE'>('USER');
   readonly sharePermission = signal('READ');
   readonly shareError = signal<string | null>(null);
   readonly shareSearch = signal('');
@@ -2845,6 +2888,10 @@ export class OfficeWebappComponent implements OnDestroy {
   readonly officeUiLangOptions = computed<SelectOption[]>(() =>
     this.supportedUiLangs.map((lang) => ({ value: lang.code, label: lang.label })),
   );
+  readonly officeShareSubjectTypeOptions = computed<SelectOption[]>(() => [
+    { value: 'USER', label: this.i18n.t('office.share.subjectType.user') },
+    { value: 'ROLE', label: this.i18n.t('office.share.subjectType.role') },
+  ]);
   readonly officeSharePermissionOptions = computed<SelectOption[]>(() => [
     { value: 'READ', label: this.i18n.t('office.share.permission.read') },
     { value: 'WRITE', label: this.i18n.t('office.share.permission.write') },
@@ -3303,8 +3350,26 @@ export class OfficeWebappComponent implements OnDestroy {
         { id: 'excel.darkMode', labelKey: 'office.rb.switchBackground', groupKey: 'office.rb.group.views', tab: 'view' },
       );
     }
+    if (app === 'ppt') {
+      entries.push(
+        { id: 'ppt.undo', labelKey: 'office.rb.undo', groupKey: 'office.rb.group.undo', tab: 'home' },
+        { id: 'ppt.redo', labelKey: 'office.rb.redo', groupKey: 'office.rb.group.undo', tab: 'home' },
+        { id: 'ppt.newSlide', labelKey: 'office.ppt.addSlide', groupKey: 'office.ppt.group.slides', tab: 'home' },
+        { id: 'ppt.layouts', labelKey: 'office.ppt.panel.layouts', groupKey: 'office.ppt.group.slides', tab: 'home' },
+        { id: 'ppt.textbox', labelKey: 'office.ppt.textBox', groupKey: 'office.ppt.group.insert', tab: 'home' },
+        { id: 'ppt.design', labelKey: 'office.ppt.panel.design', groupKey: 'office.ppt.group.themes', tab: 'design' },
+        { id: 'ppt.effects', labelKey: 'office.ppt.effects', groupKey: 'office.ppt.group.transitions', tab: 'transitions' },
+        { id: 'ppt.present', labelKey: 'office.action.present', groupKey: 'office.ppt.group.slideshow', tab: 'slideshow' },
+        { id: 'ppt.sorter', labelKey: 'office.ppt.sorter', groupKey: 'office.rb.group.views', tab: 'view' },
+        { id: 'ppt.master', labelKey: 'office.ppt.masterView', groupKey: 'office.rb.group.views', tab: 'view' },
+        { id: 'ppt.find', labelKey: 'office.rb.find', groupKey: 'office.rb.group.editing', tab: 'home' },
+        { id: 'ppt.comments', labelKey: 'office.ppt.comments', groupKey: 'office.ppt.group.review', tab: 'review' },
+        { id: 'ppt.notes', labelKey: 'office.ppt.notes', groupKey: 'office.rb.group.show', tab: 'view' },
+        { id: 'ppt.darkMode', labelKey: 'office.rb.switchBackground', groupKey: 'office.rb.group.views', tab: 'view' },
+      );
+    }
     entries.push(
-      { id: 'file.new', labelKey: app === 'excel' ? 'office.menu.newExcel' : 'office.menu.newWord', groupKey: 'office.menu.file' },
+      { id: 'file.new', labelKey: app === 'excel' ? 'office.menu.newExcel' : app === 'ppt' ? 'office.menu.newPpt' : 'office.menu.newWord', groupKey: 'office.menu.file' },
       { id: 'file.open', labelKey: 'office.menu.open', groupKey: 'office.menu.file' },
       { id: 'file.save', labelKey: 'office.menu.save', groupKey: 'office.menu.file' },
       { id: 'file.export', labelKey: 'office.menu.export', groupKey: 'office.menu.file' },
@@ -3390,7 +3455,7 @@ export class OfficeWebappComponent implements OnDestroy {
     this.commandSearchQuery.set('');
     if (entry.id.startsWith('file.')) {
       switch (entry.id) {
-        case 'file.new': this.newDocument(this.app() === 'excel' ? 'excel' : 'word'); break;
+        case 'file.new': this.newDocument(this.app() === 'excel' ? 'excel' : this.app() === 'ppt' ? 'ppt' : 'word'); break;
         case 'file.open': this.pickFile(); break;
         case 'file.save': void this.save(); break;
         case 'file.export': void this.exportOriginal(); break;
@@ -3447,6 +3512,27 @@ export class OfficeWebappComponent implements OnDestroy {
       }
       return;
     }
+    if (entry.id.startsWith('ppt.')) {
+      if (entry.tab) this.setTab(entry.tab);
+      switch (entry.id) {
+        case 'ppt.undo': this.undoPpt(); break;
+        case 'ppt.redo': this.redoPpt(); break;
+        case 'ppt.newSlide': this.addPptSlide(); break;
+        case 'ppt.layouts': this.togglePptPanel('layouts'); break;
+        case 'ppt.textbox': void this.handlePptInsertObject({ kind: 'shape', shapeType: 'textbox' }); break;
+        case 'ppt.design': this.togglePptPanel('design'); break;
+        case 'ppt.effects': this.togglePptPanel('effects'); break;
+        case 'ppt.present': void this.present(0); break;
+        case 'ppt.sorter': this.pptViewMode.set('sorter'); break;
+        case 'ppt.master': this.pptViewMode.set('master'); break;
+        case 'ppt.find': this.togglePptPanel('find'); break;
+        case 'ppt.comments': this.togglePptPanel('comments'); break;
+        case 'ppt.notes': this.onPptNotesToggle(); break;
+        case 'ppt.darkMode': this.toggleWordDark(); break;
+        default: break;
+      }
+      return;
+    }
     // Word web has no Shape tab, so a shape command from Alt+Q must not try to
     // switch to it (it would show groups with no selected tab).
     if (entry.tab && entry.tab !== 'shape') this.setTab(entry.tab);
@@ -3489,6 +3575,20 @@ export class OfficeWebappComponent implements OnDestroy {
       case 'excel.gridlines':
       case 'excel.headings': return this.uiIcon('table');
       case 'excel.darkMode': return this.uiIcon('switchBackground');
+      case 'ppt.undo': return this.iconHtml('undo');
+      case 'ppt.redo': return this.iconHtml('redo');
+      case 'ppt.newSlide': return this.uiIcon('document_add');
+      case 'ppt.layouts': return this.uiIcon('table');
+      case 'ppt.textbox': return this.uiIcon('edit');
+      case 'ppt.design': return this.uiIcon('settings');
+      case 'ppt.effects': return this.uiIcon('chevron_right');
+      case 'ppt.present': return this.uiIcon('fullscreen');
+      case 'ppt.sorter': return this.uiIcon('table');
+      case 'ppt.master': return this.uiIcon('settings');
+      case 'ppt.find': return this.uiIcon('find');
+      case 'ppt.comments': return this.uiIcon('comment_multiple');
+      case 'ppt.notes': return this.uiIcon('document_text');
+      case 'ppt.darkMode': return this.uiIcon('switchBackground');
       case 'file.new': return this.uiIcon('document_add');
       case 'file.open': return this.uiIcon('folder_open');
       case 'file.save': return this.uiIcon('save');
@@ -4373,6 +4473,7 @@ export class OfficeWebappComponent implements OnDestroy {
   });
 
   readonly currentSlide = computed(() => {
+    this.pptTick();
     const slides = this.ppt()?.slides ?? [];
     return slides[Math.min(this.selectedSlide(), Math.max(slides.length - 1, 0))] ?? null;
   });
@@ -4386,6 +4487,7 @@ export class OfficeWebappComponent implements OnDestroy {
 
   readonly statusCount = computed(() => {
     this.wordStatsTick();
+    this.pptTick();
     const app = this.app();
     if (app === 'word') return this.word()?.wordCount ?? 0;
     if (app === 'excel') return this.excel()?.sheets.length ?? 0;
@@ -5400,7 +5502,7 @@ export class OfficeWebappComponent implements OnDestroy {
     this.shareBusy.set(true);
     this.shareError.set(null);
     try {
-      await firstValueFrom(this.storage.share(id, subject, this.sharePermission()));
+      await firstValueFrom(this.storage.share(id, subject, this.sharePermission(), this.shareSubjectType()));
       this.shareSubject.set('');
       await this.loadShareList(id);
     } catch (error) {
@@ -6514,8 +6616,58 @@ export class OfficeWebappComponent implements OnDestroy {
     }
     if (this.presenting()) {
       if (event.key === 'Escape') { event.preventDefault(); this.exitPresent(); return; }
-      if (event.key === 'ArrowRight' || event.key === ' ' || event.key === 'PageDown') { event.preventDefault(); this.nextSlide(); return; }
-      if (event.key === 'ArrowLeft' || event.key === 'PageUp') { event.preventDefault(); this.prevSlide(); return; }
+      if (event.key === 'ArrowRight' || event.key === ' ' || event.key === 'PageDown') { event.preventDefault(); this.advancePresent(1); return; }
+      if (event.key === 'ArrowLeft' || event.key === 'PageUp') { event.preventDefault(); this.advancePresent(-1); return; }
+      return;
+    }
+    if (this.app() === 'ppt' && this.ppt() && !inAnyInput && !active?.isContentEditable) {
+      if (event.key === 'F5') {
+        event.preventDefault();
+        void this.present(event.shiftKey ? this.selectedSlide() : 0);
+        return;
+      }
+      if (event.key === 'Escape' && this.pptPanel() !== 'none') {
+        event.preventDefault();
+        this.pptPanel.set('none');
+        return;
+      }
+      const mod = event.ctrlKey || event.metaKey;
+      if (mod && event.key.toLowerCase() === 'f') {
+        event.preventDefault();
+        this.pptPanel.set('find');
+        return;
+      }
+      if (this.pptReadOnly()) return;
+      if (mod && event.key.toLowerCase() === 'z') {
+        event.preventDefault();
+        if (event.shiftKey) this.redoPpt();
+        else this.undoPpt();
+        return;
+      }
+      if (mod && event.key.toLowerCase() === 'y') { event.preventDefault(); this.redoPpt(); return; }
+      if (mod && event.key.toLowerCase() === 'd') { event.preventDefault(); this.handlePptShapeAction({ action: 'duplicate', shapeIds: this.pptSelectedShapeIds() }); return; }
+      if (event.key === 'Delete' && this.pptSelectedShapeIds().length) {
+        event.preventDefault();
+        this.handlePptShapeAction({ action: 'delete', shapeIds: this.pptSelectedShapeIds() });
+        return;
+      }
+      if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key) && this.pptSelectedShapeIds().length) {
+        event.preventDefault();
+        const step = event.shiftKey ? 10 : 1;
+        const dx = event.key === 'ArrowLeft' ? -step : event.key === 'ArrowRight' ? step : 0;
+        const dy = event.key === 'ArrowUp' ? -step : event.key === 'ArrowDown' ? step : 0;
+        const slide = this.currentSlide();
+        if (slide) {
+          this.pushPptHistory();
+          for (const id of this.pptSelectedShapeIds()) {
+            const s = slide.shapes.find((item) => item.id === id);
+            if (s) updatePptShapeGeometry(slide, id, { x: s.x + dx, y: s.y + dy });
+          }
+          this.pptTick.update((v) => v + 1);
+          this.dirty.set(true);
+        }
+        return;
+      }
     }
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'f' && this.app() === 'pdf' && !inAnyInput) {
       event.preventDefault();
@@ -19034,18 +19186,19 @@ export class OfficeWebappComponent implements OnDestroy {
   selectSlide(index: number): void {
     this.selectedSlide.set(index);
     this.selectedShapeId.set(null);
+    this.pptSelectedShapeIds.set([]);
     const slide = this.currentSlide();
     this.pptNotesDraft.set(slide?.notes ?? '');
     this.pptBackground.set(slide?.background ?? '#ffffff');
     this.pptCommentIndex.set(0);
-    this.pptNotesOpen.set(false);
     this.pptCommentsOpen.set(false);
     this.pptSetupOpen.set(false);
   }
 
   addPptSlide(): void {
     const ppt = this.ppt();
-    if (!ppt) return;
+    if (!ppt || this.pptReadOnly()) return;
+    this.pushPptHistory();
     addSlide(ppt);
     this.selectedSlide.set(ppt.slides.length - 1);
     this.selectSlide(ppt.slides.length - 1);
@@ -19055,7 +19208,8 @@ export class OfficeWebappComponent implements OnDestroy {
 
   duplicatePptSlide(): void {
     const ppt = this.ppt();
-    if (!ppt) return;
+    if (!ppt || this.pptReadOnly()) return;
+    this.pushPptHistory();
     addSlide(ppt, this.selectedSlide());
     this.selectSlide(ppt.slides.length - 1);
     this.pptTick.update((value) => value + 1);
@@ -19064,8 +19218,9 @@ export class OfficeWebappComponent implements OnDestroy {
 
   deletePptSlide(): void {
     const ppt = this.ppt();
-    if (!ppt) return;
+    if (!ppt || this.pptReadOnly()) return;
     const index = this.selectedSlide();
+    this.pushPptHistory();
     if (!deleteSlide(ppt, index)) return;
     this.selectedSlide.set(Math.min(index, ppt.slides.length - 1));
     this.selectSlide(this.selectedSlide());
@@ -19075,8 +19230,9 @@ export class OfficeWebappComponent implements OnDestroy {
 
   movePptSlide(delta: number): void {
     const ppt = this.ppt();
-    if (!ppt) return;
+    if (!ppt || this.pptReadOnly()) return;
     const target = this.selectedSlide() + delta;
+    this.pushPptHistory();
     if (!moveSlide(ppt, this.selectedSlide(), target)) return;
     this.selectedSlide.set(target);
     this.pptTick.update((value) => value + 1);
@@ -19085,7 +19241,8 @@ export class OfficeWebappComponent implements OnDestroy {
 
   togglePptHidden(): void {
     const ppt = this.ppt();
-    if (!ppt) return;
+    if (!ppt || this.pptReadOnly()) return;
+    this.pushPptHistory();
     if (toggleSlideHidden(ppt, this.selectedSlide())) {
       this.pptTick.update((value) => value + 1);
       this.dirty.set(true);
@@ -19206,7 +19363,7 @@ export class OfficeWebappComponent implements OnDestroy {
     shape.smartArtNodes.forEach((item, index) => {
       const text = draft[index] ?? item.text;
       item.text = text;
-      item.node.text = text;
+      if (item.node) item.node.text = text;
     });
     shape.text = shape.smartArtNodes.map((item) => item.text).filter(Boolean).join(' · ') || '[SmartArt]';
     this.markPptDirty();
@@ -19395,18 +19552,624 @@ export class OfficeWebappComponent implements OnDestroy {
     this.dirty.set(true);
   }
 
-  async present(): Promise<void> {
-    if (!this.ppt()) return;
+  readonly pptPanel = signal<PptPanelId>('none');
+  readonly pptViewMode = signal<PptViewMode>('normal');
+  readonly pptSelectedShapeIds = signal<string[]>([]);
+  readonly pptPaneWidth = signal(256);
+  readonly pptInkTool = signal<PptInkTool>('none');
+  readonly pptInkColor = signal('#dc2626');
+  readonly pptInkWidth = signal(3);
+  readonly pptShowRuler = signal(false);
+  readonly pptPreviewActive = signal(false);
+  readonly pptPresentStep = signal(0);
+  readonly pptCustomSequence = signal<number[] | null>(null);
+  private readonly pptHistory = new PptHistoryStack(50);
+  private presenterChannel: BroadcastChannel | null = null;
+  private pptGeomSnapshotTaken = false;
+  readonly pptTr = (key: string): string => this.i18n.t(key);
+  readonly pptReadOnly = computed(() => Boolean(this.ppt()?.readOnlyLegacy) || this.readingView());
+  readonly canUndoPpt = computed(() => { this.pptTick(); return this.pptHistory.canUndo; });
+  readonly canRedoPpt = computed(() => { this.pptTick(); return this.pptHistory.canRedo; });
+  readonly selectedPptShape = computed<PptShape | null>(() => {
+    this.pptTick();
+    const id = this.pptSelectedShapeIds()[0];
+    return id ? (this.currentSlide()?.shapes.find((s) => s.id === id) ?? null) : null;
+  });
+
+  private pushPptHistory(): void {
+    const ppt = this.ppt();
+    if (!ppt || this.pptReadOnly()) return;
+    this.pptHistory.push(ppt, this.selectedSlide());
+  }
+
+  undoPpt(): void {
+    const ppt = this.ppt();
+    if (!ppt || this.pptReadOnly()) return;
+    const nextIdx = this.pptHistory.undo(ppt, this.selectedSlide());
+    if (nextIdx === null) return;
+    this.selectedSlide.set(nextIdx);
+    this.pptTick.update((v) => v + 1);
+    this.dirty.set(true);
+  }
+
+  redoPpt(): void {
+    const ppt = this.ppt();
+    if (!ppt || this.pptReadOnly()) return;
+    const nextIdx = this.pptHistory.redo(ppt, this.selectedSlide());
+    if (nextIdx === null) return;
+    this.selectedSlide.set(nextIdx);
+    this.pptTick.update((v) => v + 1);
+    this.dirty.set(true);
+  }
+
+  togglePptShapeBold(): void {
+    const s = this.selectedPptShape();
+    if (s) this.handlePptShapeStyleApply({ bold: !s.bold });
+  }
+
+  togglePptShapeItalic(): void {
+    const s = this.selectedPptShape();
+    if (s) this.handlePptShapeStyleApply({ italic: !s.italic });
+  }
+
+  togglePptShapeUnderline(): void {
+    const s = this.selectedPptShape();
+    if (s) this.handlePptShapeStyleApply({ underline: !s.underline });
+  }
+
+  setPptShapeFont(fontFamily: string): void {
+    if (this.selectedPptShape()) this.handlePptShapeStyleApply({ fontFamily });
+  }
+
+  setPptShapeFontSize(fontSizePt: number): void {
+    if (this.selectedPptShape() && Number.isFinite(fontSizePt) && fontSizePt > 0) {
+      this.handlePptShapeStyleApply({ fontSizePt });
+    }
+  }
+
+  setPptShapeAlign(align: 'left' | 'center' | 'right'): void {
+    if (this.selectedPptShape()) this.handlePptShapeStyleApply({ align });
+  }
+
+  onPptQuickPictureInput(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (file) {
+      void this.handlePptInsertObject({ kind: 'picture', file });
+      input.value = '';
+    }
+  }
+
+  applyQuickPptTransition(type: PptTransitionType): void {
+    this.handlePptTransitionApply({ type, durationMs: 500, all: false });
+  }
+
+  applyQuickPptAnimation(effect: 'appear' | 'fade' | 'fly-in'): void {
+    const targetId = this.pptSelectedShapeIds()[0];
+    if (!targetId) return;
+    this.handlePptAnimationAdd({ targetId, effect, direction: effect === 'fly-in' ? 'bottom' : undefined, durationMs: 500, delayMs: 0, trigger: 'click' });
+  }
+
+  togglePptViewingMode(): void {
+    this.readingView.update((v) => !v);
+    if (this.readingView()) this.pptSelectedShapeIds.set([]);
+  }
+
+  togglePptPanel(panel: PptPanelId): void {
+    this.pptPanel.update((cur) => (cur === panel ? 'none' : panel));
+  }
+
+  onPptPaneWidthChange(width: number): void {
+    this.pptPaneWidth.set(width);
+    try {
+      const url = new URL(location.href);
+      url.searchParams.set('pane', String(width));
+      history.replaceState(null, '', url.toString());
+    } catch { /* ignore */ }
+  }
+
+  onPptNotesToggle(): void {
+    this.pptNotesOpen.update((v) => !v);
+    this.pptNotesDraft.set(this.currentSlide()?.notes ?? '');
+    try {
+      const url = new URL(location.href);
+      url.searchParams.set('notes', this.pptNotesOpen() ? '1' : '0');
+      history.replaceState(null, '', url.toString());
+    } catch { /* ignore */ }
+  }
+
+  onPptNotesChange(text: string): void {
+    this.pptNotesDraft.set(text);
+    const ppt = this.ppt();
+    if (!ppt || this.pptReadOnly()) return;
+    if (setSlideNotes(ppt, this.selectedSlide(), text)) {
+      this.dirty.set(true);
+    }
+  }
+
+  onPptSelectionChange(ids: string[]): void {
+    this.pptSelectedShapeIds.set(ids);
+    this.selectedShapeId.set(ids[0] ?? null);
+  }
+
+  onPptShapeGeomChange(ev: PptShapeGeomEvent): void {
+    const slide = this.currentSlide();
+    if (!slide || this.pptReadOnly()) return;
+    if (!this.pptGeomSnapshotTaken) {
+      this.pushPptHistory();
+      this.pptGeomSnapshotTaken = true;
+    }
+    updatePptShapeGeometry(slide, ev.shapeId, ev);
+    this.pptTick.update((v) => v + 1);
+  }
+
+  onPptShapeGeomCommit(): void {
+    this.pptGeomSnapshotTaken = false;
+    if (this.pptReadOnly()) return;
+    this.dirty.set(true);
+    this.pptTick.update((v) => v + 1);
+  }
+
+  onPptShapeTextCommit(ev: PptShapeTextEvent): void {
+    const slide = this.currentSlide();
+    if (!slide || this.pptReadOnly()) return;
+    this.pushPptHistory();
+    updatePptShapeText(slide, ev.shapeId, ev.text);
+    this.pptTick.update((v) => v + 1);
+    this.dirty.set(true);
+  }
+
+  onPptTableCellCommit(ev: PptTableCellEvent): void {
+    const slide = this.currentSlide();
+    if (!slide || this.pptReadOnly()) return;
+    this.pushPptHistory();
+    updatePptTableCell(slide, ev.shapeId, ev.row, ev.col, ev.value);
+    this.pptTick.update((v) => v + 1);
+    this.dirty.set(true);
+  }
+
+  handlePptSlideAction(ev: PptSlideActionEvent): void {
+    const ppt = this.ppt();
+    if (!ppt || this.pptReadOnly()) return;
+    this.pushPptHistory();
+    if (ev.action === 'add') {
+      addSlideWithLayout(ppt, 'TITLE_CONTENT');
+      this.selectedSlide.set(ppt.slides.length - 1);
+    } else if (ev.action === 'duplicate') {
+      addSlide(ppt, ev.index);
+      this.selectedSlide.set(ppt.slides.length - 1);
+    } else if (ev.action === 'delete') {
+      if (deleteSlide(ppt, ev.index)) {
+        this.selectedSlide.set(Math.min(ev.index, ppt.slides.length - 1));
+      }
+    } else if (ev.action === 'toggleHide') {
+      toggleSlideHidden(ppt, ev.index);
+    }
+    this.pptTick.update((v) => v + 1);
+    this.dirty.set(true);
+  }
+
+  handlePptSlideReorder(ev: { from: number; to: number }): void {
+    const ppt = this.ppt();
+    if (!ppt || this.pptReadOnly()) return;
+    this.pushPptHistory();
+    if (moveSlide(ppt, ev.from, ev.to)) {
+      this.selectedSlide.set(ev.to);
+      this.pptTick.update((v) => v + 1);
+      this.dirty.set(true);
+    }
+  }
+
+  handlePptShapeAction(ev: PptShapeActionEvent): void {
+    const slide = this.currentSlide();
+    if (!slide || !ev.shapeIds.length || this.pptReadOnly()) return;
+    this.pushPptHistory();
+    if (ev.action === 'duplicate') {
+      const copies = duplicatePptShapes(slide, ev.shapeIds);
+      this.onPptSelectionChange(copies.map((c) => c.id));
+    } else if (ev.action === 'delete') {
+      deletePptShapes(slide, ev.shapeIds);
+      this.onPptSelectionChange([]);
+    } else if (ev.action === 'group') {
+      const g = groupPptShapes(slide, ev.shapeIds);
+      if (g) this.onPptSelectionChange([g.id]);
+    } else if (ev.action === 'ungroup') {
+      const kids = ungroupPptShape(slide, ev.shapeIds[0]);
+      if (kids.length) this.onPptSelectionChange(kids.map((k) => k.id));
+    } else {
+      reorderPptShapeZ(slide, ev.shapeIds[0], ev.action);
+    }
+    this.pptTick.update((v) => v + 1);
+    this.dirty.set(true);
+  }
+
+  handlePptInkEvent(ev: PptInkEvent): void {
+    const ppt = this.ppt();
+    if (!ppt || this.pptReadOnly()) return;
+    if (ev.type === 'add' && ev.stroke) {
+      this.pushPptHistory();
+      addSlideInkStroke(ppt, this.selectedSlide(), ev.stroke);
+      this.pptTick.update((v) => v + 1);
+      this.dirty.set(true);
+    } else if (ev.type === 'erase' && ev.x !== undefined && ev.y !== undefined) {
+      if (eraseSlideInkAt(ppt, this.selectedSlide(), ev.x, ev.y) > 0) {
+        this.pptTick.update((v) => v + 1);
+        this.dirty.set(true);
+      }
+    }
+  }
+
+  clearCurrentPptInk(): void {
+    const ppt = this.ppt();
+    if (!ppt || this.pptReadOnly()) return;
+    this.pushPptHistory();
+    clearSlideInk(ppt, this.selectedSlide());
+    this.pptTick.update((v) => v + 1);
+    this.dirty.set(true);
+  }
+
+  handlePptLayoutApply(ev: { layoutId: Parameters<typeof applySlideLayout>[2]; addNew: boolean }): void {
+    const ppt = this.ppt();
+    if (!ppt || this.pptReadOnly()) return;
+    this.pushPptHistory();
+    if (ev.addNew) {
+      addSlideWithLayout(ppt, ev.layoutId);
+      this.selectedSlide.set(ppt.slides.length - 1);
+    } else {
+      applySlideLayout(ppt, this.selectedSlide(), ev.layoutId);
+    }
+    this.pptTick.update((v) => v + 1);
+    this.dirty.set(true);
+  }
+
+  async handlePptInsertObject(ev: PptInsertEvent): Promise<void> {
+    const ppt = this.ppt();
+    if (!ppt || this.pptReadOnly()) return;
+    this.pushPptHistory();
+    const idx = this.selectedSlide();
+    let created: PptShape | null = null;
+    if (ev.kind === 'shape' && ev.shapeType) {
+      created = insertPptShape(ppt, idx, ev.shapeType);
+    } else if (ev.kind === 'icon' && ev.iconId) {
+      created = insertPptIcon(ppt, idx, ev.iconId, ev.color ?? '#1D4ED8');
+    } else if (ev.kind === 'table') {
+      created = insertPptTable(ppt, idx, ev.rows ?? 3, ev.cols ?? 3);
+    } else if (ev.kind === 'smartart' && ev.smartArtLayout) {
+      created = insertPptSmartArt(ppt, idx, ev.smartArtLayout, ev.smartArtItems ?? [], ev.color ?? '#1D4ED8');
+    } else if (ev.kind === 'chart') {
+      created = await insertPptChart(ppt, idx, {
+        type: ev.chartType ?? 'column',
+        title: ev.chartTitle ?? 'Chart',
+        categories: ['Q1', 'Q2', 'Q3', 'Q4'],
+        series: [{ label: 'Series 1', values: [42, 68, 54, 82], color: '#2563EB' }],
+        showLegend: true,
+      });
+    } else if (ev.kind === 'picture' && ev.file) {
+      const bytes = new Uint8Array(await ev.file.arrayBuffer());
+      created = insertPptPicture(ppt, idx, bytes, ev.file.type || 'image/png', ev.file.name);
+    } else if ((ev.kind === 'video' || ev.kind === 'audio') && ev.file) {
+      const bytes = new Uint8Array(await ev.file.arrayBuffer());
+      created = insertPptMedia(ppt, idx, ev.kind, bytes, ev.file.type, ev.file.name);
+    } else if (ev.kind === 'link' && ev.link && this.pptSelectedShapeIds()[0]) {
+      setPptShapeLink(ppt, idx, this.pptSelectedShapeIds()[0], ev.link);
+    }
+    if (created) this.onPptSelectionChange([created.id]);
+    this.pptTick.update((v) => v + 1);
+    this.dirty.set(true);
+  }
+
+  handlePptThemeApply(ev: { themeId: string; variantId: string }): void {
+    const ppt = this.ppt();
+    if (!ppt || this.pptReadOnly()) return;
+    this.pushPptHistory();
+    applyPptTheme(ppt, ev.themeId, ev.variantId);
+    this.pptTick.update((v) => v + 1);
+    this.dirty.set(true);
+  }
+
+  handlePptBgSolid(ev: { color: string; all: boolean }): void {
+    const ppt = this.ppt();
+    if (!ppt || this.pptReadOnly()) return;
+    this.pushPptHistory();
+    if (ev.all) {
+      ppt.slides.forEach((_, i) => setSlideBackground(ppt, i, ev.color));
+    } else {
+      setSlideBackground(ppt, this.selectedSlide(), ev.color);
+    }
+    this.pptTick.update((v) => v + 1);
+    this.dirty.set(true);
+  }
+
+  handlePptBgGradient(ev: { start: string; end: string }): void {
+    const ppt = this.ppt();
+    if (!ppt || this.pptReadOnly()) return;
+    this.pushPptHistory();
+    setSlideBackgroundGradient(ppt, this.selectedSlide(), ev.start, ev.end);
+    this.pptTick.update((v) => v + 1);
+    this.dirty.set(true);
+  }
+
+  handlePptHeaderFooter(ev: { opts: Parameters<typeof applyPptHeaderFooter>[2]; all: boolean }): void {
+    const ppt = this.ppt();
+    if (!ppt || this.pptReadOnly()) return;
+    this.pushPptHistory();
+    applyPptHeaderFooter(ppt, this.selectedSlide(), ev.opts, ev.all);
+    this.pptTick.update((v) => v + 1);
+    this.dirty.set(true);
+  }
+
+  handlePptTransitionApply(ev: { type: PptTransitionType; durationMs: number; advanceAfterMs?: number; all: boolean }): void {
+    const ppt = this.ppt();
+    if (!ppt || this.pptReadOnly()) return;
+    this.pushPptHistory();
+    const transition: PptTransition = { type: ev.type, durationMs: ev.durationMs, advanceAfterMs: ev.advanceAfterMs };
+    const targets = ev.all ? ppt.slides : [this.currentSlide()].filter(Boolean);
+    for (const s of targets) {
+      if (s!.xmlRoot) applyTransition(s!.xmlRoot, transition);
+      s!.transition = { ...transition };
+    }
+    this.pptTick.update((v) => v + 1);
+    this.dirty.set(true);
+  }
+
+  handlePptAnimationAdd(anim: PptAnimation): void {
+    const slide = this.currentSlide();
+    if (!slide?.xmlRoot || this.pptReadOnly()) return;
+    this.pushPptHistory();
+    const next = [...(slide.animations ?? []), anim];
+    applyAnimations(slide.xmlRoot, next);
+    slide.animations = next;
+    this.pptTick.update((v) => v + 1);
+    this.dirty.set(true);
+  }
+
+  handlePptAnimationMove(ev: { index: number; delta: -1 | 1 }): void {
+    const slide = this.currentSlide();
+    if (!slide?.xmlRoot || this.pptReadOnly()) return;
+    this.pushPptHistory();
+    slide.animations = moveAnimationAt(slide.xmlRoot, slide.animations ?? [], ev.index, ev.delta);
+    this.pptTick.update((v) => v + 1);
+    this.dirty.set(true);
+  }
+
+  handlePptShapeAlign(mode: PptAlignMode): void {
+    const ppt = this.ppt();
+    if (!ppt || this.pptReadOnly()) return;
+    this.pushPptHistory();
+    alignPptShapes(ppt, this.selectedSlide(), this.pptSelectedShapeIds(), mode);
+    this.pptTick.update((v) => v + 1);
+    this.dirty.set(true);
+  }
+
+  handlePptShapeDistribute(axis: 'horizontal' | 'vertical'): void {
+    const slide = this.currentSlide();
+    if (!slide || this.pptReadOnly()) return;
+    this.pushPptHistory();
+    distributePptShapes(slide, this.pptSelectedShapeIds(), axis);
+    this.pptTick.update((v) => v + 1);
+    this.dirty.set(true);
+  }
+
+  handlePptShapeRename(ev: { shapeId: string; name: string }): void {
+    const slide = this.currentSlide();
+    if (!slide || this.pptReadOnly()) return;
+    this.pushPptHistory();
+    renamePptShape(slide, ev.shapeId, ev.name);
+    this.pptTick.update((v) => v + 1);
+    this.dirty.set(true);
+  }
+
+  handlePptShapeToggleHide(shapeId: string): void {
+    const slide = this.currentSlide();
+    if (!slide || this.pptReadOnly()) return;
+    this.pushPptHistory();
+    togglePptShapeHidden(slide, shapeId);
+    this.pptTick.update((v) => v + 1);
+    this.dirty.set(true);
+  }
+
+  handlePptShapeStyleApply(patch: Partial<PptShape>): void {
+    const slide = this.currentSlide();
+    if (!slide || this.pptReadOnly()) return;
+    this.pushPptHistory();
+    for (const id of this.pptSelectedShapeIds()) {
+      updatePptShapeStyle(slide, id, patch);
+    }
+    this.pptTick.update((v) => v + 1);
+    this.dirty.set(true);
+  }
+
+  handlePptReplaceAll(ev: { query: string; replacement: string; caseSensitive: boolean }): void {
+    const ppt = this.ppt();
+    if (!ppt || this.pptReadOnly()) return;
+    this.pushPptHistory();
+    replaceInPpt(ppt, ev.query, ev.replacement, ev.caseSensitive);
+    this.pptTick.update((v) => v + 1);
+    this.dirty.set(true);
+  }
+
+  handlePptCommentAdd(text: string): void {
+    const ppt = this.ppt();
+    if (!ppt) return;
+    addSlideComment(ppt, this.selectedSlide(), text, this.authorName(), new Date().toISOString());
+    this.pptTick.update((v) => v + 1);
+    this.dirty.set(true);
+  }
+
+  handlePptCommentReply(ev: { commentId: number; text: string }): void {
+    const ppt = this.ppt();
+    if (!ppt) return;
+    replyToSlideComment(ppt, this.selectedSlide(), ev.commentId, ev.text, this.authorName(), new Date().toISOString());
+    this.pptTick.update((v) => v + 1);
+    this.dirty.set(true);
+  }
+
+  handlePptCommentResolve(commentId: number): void {
+    const ppt = this.ppt();
+    if (!ppt) return;
+    toggleResolveSlideComment(ppt, this.selectedSlide(), commentId);
+    this.pptTick.update((v) => v + 1);
+    this.dirty.set(true);
+  }
+
+  handlePptCustomShowSave(ev: { name: string; slideIndexes: number[] }): void {
+    const ppt = this.ppt();
+    if (!ppt) return;
+    saveCustomShow(ppt, ev.name, ev.slideIndexes);
+    this.pptTick.update((v) => v + 1);
+    this.dirty.set(true);
+  }
+
+  handlePptCustomShowDelete(showId: number): void {
+    const ppt = this.ppt();
+    if (!ppt) return;
+    deleteCustomShow(ppt, showId);
+    this.pptTick.update((v) => v + 1);
+    this.dirty.set(true);
+  }
+
+  previewCurrentSlideEffects(): void {
+    this.pptPreviewActive.set(false);
+    setTimeout(() => this.pptPreviewActive.set(true), 20);
+    setTimeout(() => this.pptPreviewActive.set(false), 1800);
+  }
+
+  async exportPptJpeg(): Promise<void> {
+    const ppt = this.ppt();
+    const slide = this.currentSlide();
+    if (!ppt || !slide) return;
+    const bytes = await exportPptSlideJpeg(slide, ppt, Math.max(1280, ppt.width), Math.max(720, ppt.height));
+    const base = (this.doc()?.fileName ?? 'slide').replace(/\.[^.]+$/, '');
+    this.triggerDownload(bytes, `${base}-slide-${this.selectedSlide() + 1}.jpg`, 'image/jpeg');
+  }
+
+  async exportPptPdf(): Promise<void> {
+    const ppt = this.ppt();
+    if (!ppt) return;
+    const bytes = await exportPptToPdf(ppt);
+    const base = (this.doc()?.fileName ?? 'presentation').replace(/\.[^.]+$/, '');
+    this.triggerDownload(bytes, `${base}.pdf`, 'application/pdf');
+  }
+
+  private triggerDownload(bytes: Uint8Array, fileName: string, mime: string): void {
+    const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: mime }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  private postPresenterSync(): void {
+    const ppt = this.ppt();
+    if (!ppt || !this.presenterChannel) return;
+    const idx = this.selectedSlide();
+    const nextIdx = Math.min(ppt.slides.length - 1, idx + 1);
+    const slide = ppt.slides[idx];
+    const nextSlide = ppt.slides[nextIdx];
+    this.presenterChannel.postMessage({
+      slideIndex: idx,
+      total: ppt.slides.length,
+      title: slide?.shapes[0]?.text ?? '',
+      notes: slide?.notes ?? '',
+      nextTitle: nextSlide?.shapes[0]?.text ?? '',
+    });
+  }
+
+  openPresenterView(): void {
+    const ppt = this.ppt();
+    if (!ppt) return;
+    try {
+      const win = window.open('', 'ppt-presenter', 'width=960,height=640');
+      if (!win) {
+        this.pptNotesOpen.set(true);
+        void this.present(this.selectedSlide());
+        return;
+      }
+      const nextIdx = Math.min(ppt.slides.length - 1, this.selectedSlide() + 1);
+      const slide = ppt.slides[this.selectedSlide()];
+      const nextSlide = ppt.slides[nextIdx];
+      const esc = (v: string) => v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      win.document.write(
+        `<!doctype html><html><head><title>Presenter View</title>`
+        + `<style>body{font-family:system-ui;background:#141414;color:#f3f2f1;margin:0;padding:20px;display:grid;grid-template-columns:2fr 1fr;gap:16px}`
+        + `.card{background:#252423;padding:16px;border:1px solid #3b3a39}`
+        + `.timer{font-variant-numeric:tabular-nums;font-size:20px;color:#f07152;margin-bottom:8px}</style></head><body>`
+        + `<div class="card"><div class="timer" id="timer">00:00</div><h3 id="head">Slide ${this.selectedSlide() + 1} / ${ppt.slides.length}</h3><p id="title">${esc(slide?.shapes[0]?.text ?? '')}</p>`
+        + `<h4>Notes</h4><p id="notes">${esc(slide?.notes ?? '')}</p></div>`
+        + `<div class="card"><h4 id="nextHead">Next (${nextIdx + 1})</h4><p id="nextTitle">${esc(nextSlide?.shapes[0]?.text ?? '')}</p></div>`
+        + `<script>const t0=Date.now();setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);document.getElementById('timer').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');},1000);`
+        + `if(typeof BroadcastChannel!=='undefined'){const ch=new BroadcastChannel('office-ppt-presenter');ch.onmessage=(e)=>{const d=e.data||{};`
+        + `document.getElementById('head').textContent='Slide '+(d.slideIndex+1)+' / '+d.total;`
+        + `document.getElementById('title').textContent=d.title||'';document.getElementById('notes').textContent=d.notes||'';`
+        + `document.getElementById('nextHead').textContent='Next ('+Math.min(d.total,d.slideIndex+2)+')';document.getElementById('nextTitle').textContent=d.nextTitle||'';};}</script>`
+        + `</body></html>`,
+      );
+      win.document.close();
+      if (typeof BroadcastChannel !== 'undefined') {
+        this.presenterChannel?.close();
+        this.presenterChannel = new BroadcastChannel('office-ppt-presenter');
+      }
+      void this.present(this.selectedSlide());
+    } catch {
+      this.pptNotesOpen.set(true);
+      void this.present(this.selectedSlide());
+    }
+  }
+
+  advancePresent(delta: 1 | -1): void {
+    const ppt = this.ppt();
+    if (!ppt) return;
+    const seq = this.pptCustomSequence();
+    const clickAnims = (this.currentSlide()?.animations ?? []).filter((a) => a.trigger === 'click').length;
+    if (delta > 0 && this.pptPresentStep() < clickAnims) {
+      this.pptPresentStep.update((s) => s + 1);
+      return;
+    }
+    this.pptPresentStep.set(0);
+    if (seq?.length) {
+      const pos = Math.max(0, seq.indexOf(this.selectedSlide()));
+      const nextPos = Math.max(0, Math.min(seq.length - 1, pos + delta));
+      this.selectedSlide.set(seq[nextPos]);
+      this.postPresenterSync();
+      return;
+    }
+    let idx = this.selectedSlide() + delta;
+    while (idx >= 0 && idx < ppt.slides.length && ppt.slides[idx].hidden) idx += delta;
+    if (idx >= 0 && idx < ppt.slides.length) {
+      this.selectedSlide.set(idx);
+      this.postPresenterSync();
+    }
+  }
+
+  async present(startIndex?: number, customSequence?: number[]): Promise<void> {
+    const ppt = this.ppt();
+    if (!ppt) return;
+    this.pptCustomSequence.set(customSequence?.length ? customSequence : null);
+    this.pptPresentStep.set(0);
+    if (customSequence?.length) {
+      this.selectedSlide.set(customSequence[0]);
+    } else if (startIndex !== undefined) {
+      this.selectedSlide.set(Math.max(0, Math.min(ppt.slides.length - 1, startIndex)));
+    }
+    // Skip hidden starting slide
+    if (ppt.slides[this.selectedSlide()]?.hidden) {
+      const firstVisible = ppt.slides.findIndex((s) => !s.hidden);
+      if (firstVisible >= 0) this.selectedSlide.set(firstVisible);
+    }
     this.presenting.set(true);
     try {
       await this.hostRef.nativeElement.requestFullscreen();
     } catch {
-      /* fullscreen may be blocked; overlay still works */
+      /* Browser may deny fullscreen; in-tab presentation overlay still works cleanly. */
     }
   }
 
   exitPresent(): void {
     this.presenting.set(false);
+    this.pptCustomSequence.set(null);
+    this.presenterChannel?.close();
+    this.presenterChannel = null;
     if (document.fullscreenElement) {
       void document.exitFullscreen().catch(() => undefined);
     }
