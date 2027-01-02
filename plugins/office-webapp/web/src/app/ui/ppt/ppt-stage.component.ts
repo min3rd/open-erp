@@ -326,6 +326,16 @@ export class PptStageComponent implements OnDestroy {
     this.paneWidthChange.emit(this.paneWidth > 0 ? 0 : 256);
   }
 
+  toggleThumbsPane(): void {
+    this.paneWidthChange.emit(this.paneWidth > 0 ? 0 : 256);
+  }
+
+  thumbFontSize(shape: PptShape, sorter = false): number {
+    const pt = shape.fontSizePt ?? 16;
+    const scale = sorter ? 0.2 : 0.17;
+    return Math.max(4.5, Math.min(14, Number((pt * scale).toFixed(1))));
+  }
+
   onThumbDragStart(event: DragEvent, index: number): void {
     if (this.readOnly) return;
     this.dragSlideIndex.set(index);
@@ -357,7 +367,38 @@ export class PptStageComponent implements OnDestroy {
   onThumbContextMenu(event: MouseEvent, index: number): void {
     event.preventDefault();
     this.shapeMenu.set(null);
-    this.thumbMenu.set({ x: Math.min(window.innerWidth - 180, event.clientX), y: Math.min(window.innerHeight - 160, event.clientY), index });
+    const x = Math.max(8, Math.min(window.innerWidth - 180, Math.round(event.clientX)));
+    const y = Math.max(8, Math.min(window.innerHeight - 160, Math.round(event.clientY)));
+    this.thumbMenu.set({ x, y, index });
+    this.clampCtxMenu(event.clientX, event.clientY, (cx, cy) => {
+      const cur = this.thumbMenu();
+      if (cur?.index === index) this.thumbMenu.set({ ...cur, x: cx, y: cy });
+    }, () => this.thumbMenu());
+  }
+
+  private clampCtxMenu(
+    clientX: number,
+    clientY: number,
+    apply: (x: number, y: number) => void,
+    getCur: () => { x: number; y: number } | null,
+  ): void {
+    requestAnimationFrame(() => {
+      const el = document.querySelector<HTMLElement>('.op-ppt-ctx');
+      const cur = getCur();
+      if (!el || !cur) return;
+      const prevLeft = el.style.left;
+      const prevTop = el.style.top;
+      el.style.left = '0px';
+      el.style.top = '0px';
+      const originRect = el.getBoundingClientRect();
+      el.style.left = prevLeft;
+      el.style.top = prevTop;
+      const offsetX = Math.round(originRect.left);
+      const offsetY = Math.round(originRect.top);
+      const vx = Math.round(Math.max(8, Math.min(clientX, window.innerWidth - originRect.width - 8)));
+      const vy = Math.round(Math.max(8, Math.min(clientY, window.innerHeight - originRect.height - 8)));
+      apply(vx - offsetX, vy - offsetY);
+    });
   }
 
   runThumbMenu(action: PptSlideActionEvent['action']): void {
@@ -610,11 +651,13 @@ export class PptStageComponent implements OnDestroy {
     if (!this.selectedShapeIds.includes(shape.id)) {
       this.selectionChange.emit([shape.id]);
     }
-    this.shapeMenu.set({
-      x: Math.min(window.innerWidth - 190, event.clientX),
-      y: Math.min(window.innerHeight - 230, event.clientY),
-      shapeId: shape.id,
-    });
+    const x = Math.max(8, Math.min(window.innerWidth - 190, Math.round(event.clientX)));
+    const y = Math.max(8, Math.min(window.innerHeight - 230, Math.round(event.clientY)));
+    this.shapeMenu.set({ x, y, shapeId: shape.id });
+    this.clampCtxMenu(event.clientX, event.clientY, (cx, cy) => {
+      const cur = this.shapeMenu();
+      if (cur?.shapeId === shape.id) this.shapeMenu.set({ ...cur, x: cx, y: cy });
+    }, () => this.shapeMenu());
   }
 
   runShapeMenu(action: PptShapeActionEvent['action']): void {

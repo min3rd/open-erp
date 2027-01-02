@@ -37,7 +37,7 @@
 .op-ppt-selection-overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:50}
 .op-ppt-handles-layer{position:absolute;pointer-events:none;z-index:55}
 .op-ppt-handle{position:absolute;width:10px;height:10px;padding:0;margin:-5px 0 0 -5px;background:#fff;border:1.5px solid #2563eb;border-radius:0;pointer-events:all}
-.op-ppt-handle-rotate{left:50%;top:-28px;cursor:grab;background:#2563eb;border-color:#fff;border-radius:50%}
+.op-ppt-handle-rotate{width:18px;height:18px;margin:-9px 0 0 -9px;display:inline-flex;align-items:center;justify-content:center;left:50%;top:-28px;cursor:grab;background:#fff;color:#2563eb;border-radius:50%}
 .op-ppt-notes-bar{flex:0 0 32px;display:flex;flex-direction:column;border-top:1px solid var(--op-border);background:var(--op-surface)}
 .op-ppt-notes-bar.op-ppt-notes-open{flex:0 0 96px}
 .op-ppt-notes-toggle{height:32px;padding:0 12px;border:0;background:transparent;font-size:12px;font-weight:600;text-align:left;cursor:pointer;color:var(--op-text)}

@@ -5,9 +5,9 @@
 | Mã tài liệu | UG-S12-001 |
 | Sprint | 12 — Plugin `office-webapp` |
 | Đối tượng | Người dùng nghiệp vụ, Tenant Admin |
-| Phiên bản / ngày | 2.1 / 2027-01-02 |
-| Phạm vi | Word (`.docx/.doc/.rtf/.odt/.xml`), Excel (`.xlsx/.csv/.xls`), **PowerPoint (`.pptx/.ppt`, Light & Dark Mode)**, **PDF**, Mobile Ionic read-only, Share nội bộ ERP (`USER`/`ROLE`) |
-| Ghi chú | Mở lại Sprint 12 ngày `2027-01-02`: hoàn thiện giao diện PowerPoint M365 Fluent 2 & Dark Mode đầy đủ, PDF gradient `sh`, Share `USER`/`ROLE`, thư viện `open-office-webapp@1.1.1` |
+| Phiên bản / ngày | 2.2 / 2027-01-02 |
+| Phạm vi | Start Screen, Word (`.docx/.doc/.rtf/.odt/.xml`), Excel (`.xlsx/.csv/.xls`), **PowerPoint (`.pptx/.ppt`, Light & Dark Mode)**, **PDF (Light & Dark Mode)**, Mobile Ionic read-only, Share nội bộ ERP (`USER`/`ROLE`) |
+| Ghi chú | Mở lại Sprint 12 ngày `2027-01-02`: đồng bộ M365 5 bề mặt, chế độ tối Start/Excel/PDF/PowerPoint, menu Tệp dạng dropdown gọn cho cả 4 app, định vị popover/menu chính xác, PDF gradient `sh`, Share `USER`/`ROLE`, thư viện `open-office-webapp@1.1.1` |
 
 > Ảnh minh họa trong tài liệu được chụp từ build Sprint 12 trên Chromium/Edge, không dùng ảnh của Microsoft.
 
@@ -17,8 +17,10 @@
 
 1. Đăng nhập ERP bằng tài khoản tenant có quyền dùng plugin `office-webapp`.
 2. Mở **Plugin Office** từ app launcher hoặc vào đường dẫn `/office` của Web.
-3. Màn hình bắt đầu hiển thị 4 nhóm: Word, Excel, PowerPoint, PDF.
+3. Màn hình bắt đầu hiển thị 4 nhóm: Word, Excel, PowerPoint, PDF (có nút chuyển nhanh chế độ sáng/tối ở góc trên và icon nhận diện thống nhất `W / X / P / PDF`).
 4. Chọn **Mở tệp từ máy** và chọn tệp, hoặc kéo-thả tệp vào màn hình.
+
+![Màn hình bắt đầu chế độ tối](assets/sprint_12/s12-start-dark.png)
 
 Tệp được xử lý **hoàn toàn trên trình duyệt**. Nội dung tệp không được tải lên máy chủ khi bạn chỉ mở và xem cục bộ.
 
@@ -140,6 +142,8 @@ Khi plugin Office được tenant kích hoạt:
 - Dùng ô tìm kiếm lệnh **`Alt + Q`** để tra nhanh các lệnh PowerPoint (thêm slide, đổi bố cục, bật/tắt ghi chú, chuyển tiếp, trình chiếu, đổi nền...).
 
 ![PowerPoint Dark Mode](assets/sprint_12/task-476-dark-stage.png)
+
+![Menu Tệp dạng dropdown gọn trên nền tối](assets/sprint_12/task-476-dark-file-menu.png)
 
 ![PowerPoint Dark Mode Mobile 390×844](assets/sprint_12/task-476-dark-mobile-390.png)
 
