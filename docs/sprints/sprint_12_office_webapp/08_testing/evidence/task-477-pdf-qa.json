@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-05T07:36:32.687Z",
+  "date": "2027-01-02T04:23:48.094Z",
   "desktop": {
     "text": {
       "pageCount": 2,
@@ -196,7 +196,7 @@
       "error": "",
       "hasTextLayerMessage": false
     },
-    "encrypted": "Không hỗ trợ mở tệp được mã hóa hoặc đặt mật khẩu.OFFICE_ENCRYPTED_FILE_UNSUPPORTEDBỏ qua",
+    "encrypted": "Tệp PDF được mã hóa. Trình duyệt hiện chưa có bộ giải mã PDF khả dụng; vui lòng cấu hình WASM/máy chủ hoặc mở bằng ứng dụng hỗ trợ mật khẩu.OFFICE_PDF_ENCRYPTED_REQUIRES_ENGINEMở tệp từ máy",
     "scan": {
       "message": "Tài liệu không có lớp văn bản",
       "pixels": {
@@ -312,7 +312,7 @@
       "url": "?zoom=150&find=B%C3%A1o+c%C3%A1o&panel=pdf-thumbs&page=2",
       "error": ""
     },
-    "encrypted": "Không hỗ trợ mở tệp được mã hóa hoặc đặt mật khẩu.OFFICE_ENCRYPTED_FILE_UNSUPPORTEDBỏ qua",
+    "encrypted": "Không mở được tệpOFFICE_ENCRYPTED_FILE_UNSUPPORTEDMở tệp",
     "scan": true
   },
   "consoleErrors": [],

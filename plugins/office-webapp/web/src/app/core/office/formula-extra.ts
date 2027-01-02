@@ -1203,16 +1203,38 @@ export function registerExtraFormulaFunctions(api: FormulaExtensionApi): void {
       const pred = slope * timeline[i] + intercept;
       sqErr += (values[i] - pred) ** 2;
     }
-    return { level: intercept, trend: slope, rmse: Math.sqrt(sqErr / Math.max(1, n - 1)), seasonality: n >= 4 ? 1 : 0 };
+    const rmse = Math.sqrt(sqErr / Math.max(1, n - 2));
+    return { level: intercept, trend: slope, rmse, seasonality: detectSeasonality(values) };
+  };
+
+  const detectSeasonality = (values: number[]): number => {
+    const n = values.length;
+    if (n < 4) return 0;
+    const mean = values.reduce((a, b) => a + b, 0) / n;
+    const denom = values.reduce((a, v) => a + (v - mean) ** 2, 0);
+    if (denom === 0) return 0;
+    let bestLag = 0;
+    let bestCorr = 0.5;
+    const maxLag = Math.min(24, Math.floor(n / 2));
+    for (let lag = 2; lag <= maxLag; lag++) {
+      let num = 0;
+      for (let i = lag; i < n; i++) {
+        num += (values[i] - mean) * (values[i - lag] - mean);
+      }
+      const corr = num / denom;
+      if (corr > bestCorr) { bestCorr = corr; bestLag = lag; }
+    }
+    return bestLag;
   };
 
   define('FORECAST.ETS', (args) => {
     const target = numArg(args, 0) as number;
     const values = numbers([args[1] ?? null]);
     const timeline = numbers([args[2] ?? null]);
+    if (isFormulaError(target)) return target;
     if (isFormulaError(values)) return values;
     if (isFormulaError(timeline)) return timeline;
-    if (!values.length || values.length !== timeline.length) return ERR.na();
+    if (values.length < 2 || values.length !== timeline.length) return ERR.na();
     const fit = etsFit(values, timeline);
     return fit.trend * target + fit.level;
   });
@@ -1221,29 +1243,37 @@ export function registerExtraFormulaFunctions(api: FormulaExtensionApi): void {
     const values = numbers([args[1] ?? null]);
     const timeline = numbers([args[2] ?? null]);
     const conf = numArg(args, 3, 0.95) as number;
+    if (isFormulaError(conf)) return conf;
     if (isFormulaError(values)) return values;
     if (isFormulaError(timeline)) return timeline;
+    if (values.length < 2 || values.length !== timeline.length) return ERR.na();
+    if (conf <= 0 || conf >= 1) return ERR.num();
     const fit = etsFit(values, timeline);
-    const z = normInv(0.5 + Math.min(0.999, Math.max(0.01, conf)) / 2);
+    const z = normInv(0.5 + conf / 2);
     return z * fit.rmse;
   });
 
   define('FORECAST.ETS.SEASONALITY', (args) => {
     const values = numbers([args[0] ?? null]);
     if (isFormulaError(values)) return values;
-    return values.length >= 4 ? Math.min(12, Math.floor(values.length / 2)) : 0;
+    if (values.length < 2) return ERR.na();
+    return detectSeasonality(values);
   });
 
   define('FORECAST.ETS.STAT', (args) => {
     const values = numbers([args[0] ?? null]);
     const timeline = numbers([args[1] ?? null]);
     const statType = Math.trunc(numArg(args, 2, 1) as number);
+    if (isFormulaError(statType)) return statType;
     if (isFormulaError(values)) return values;
     if (isFormulaError(timeline)) return timeline;
+    if (values.length < 2 || values.length !== timeline.length) return ERR.na();
+    if (statType < 1 || statType > 8) return ERR.num();
     const fit = etsFit(values, timeline);
-    if (statType === 1) return 0.5;
-    if (statType === 2) return 0.2;
-    if (statType === 3) return 0.1;
+    if (statType === 1) return 0.5; // alpha
+    if (statType === 2) return 0.2; // beta
+    if (statType === 3) return fit.seasonality > 0 ? 0.2 : 0; // gamma
+    if (statType === 8) return fit.seasonality; // step/season length
     return fit.rmse;
   });
 

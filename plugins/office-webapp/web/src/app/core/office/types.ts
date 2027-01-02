@@ -522,6 +522,82 @@ export interface ExcelDocument {
   workbookRoot?: XmlNode;
 }
 
+export type PptShapeType =
+  | 'rect' | 'roundRect' | 'ellipse' | 'triangle' | 'diamond'
+  | 'arrowRight' | 'line' | 'arrow' | 'textbox' | 'icon' | 'custom';
+
+export type PptShapeKind =
+  | 'text' | 'shape' | 'line' | 'image' | 'icon' | 'video' | 'audio'
+  | 'smartart' | 'chart' | 'table' | 'group';
+
+export type PptSmartArtLayout = 'list' | 'process' | 'cycle' | 'hierarchy' | 'relationship';
+
+export type PptLayoutId =
+  | 'TITLE' | 'TITLE_CONTENT' | 'SECTION_HEADER' | 'TWO_CONTENT'
+  | 'COMPARISON' | 'TITLE_ONLY' | 'BLANK' | 'CONTENT_CAPTION' | 'PICTURE_CAPTION';
+
+export interface PptChartData {
+  type: ChartType;
+  title?: string;
+  categories: string[];
+  series: Array<{ label: string; values: number[]; color: string }>;
+  chartPath?: string;
+  workbookPath?: string;
+  showLegend?: boolean;
+  showLabels?: boolean;
+}
+
+export interface PptInkStroke {
+  id: string;
+  tool: 'pen' | 'highlighter';
+  color: string;
+  width: number;
+  points: Array<{ x: number; y: number }>;
+}
+
+export interface PptHeaderFooter {
+  showDate?: boolean;
+  dateText?: string;
+  showFooter?: boolean;
+  footerText?: string;
+  showSlideNumber?: boolean;
+  hideOnTitle?: boolean;
+}
+
+export interface PptTheme {
+  id: string;
+  name: string;
+  variantId?: string;
+  primary: string;
+  accent: string;
+  background: string;
+  text: string;
+  fontFamily: string;
+  secondaryColors?: string[];
+}
+
+export interface PptCustomShow {
+  id: number;
+  name: string;
+  slideIndexes: number[];
+}
+
+export interface PptMasterInfo {
+  path: string;
+  name: string;
+  titleText?: string;
+  bodyText?: string;
+  background?: string;
+}
+
+export interface PptLayoutInfo {
+  id: string;
+  name: string;
+  path?: string;
+  layoutId?: PptLayoutId;
+  placeholders?: Array<{ type: string; x: number; y: number; width: number; height: number }>;
+}
+
 export interface PptShape {
   id: string;
   name?: string;
@@ -531,14 +607,45 @@ export interface PptShape {
   width: number;
   height: number;
   fontSizePt?: number;
+  fontFamily?: string;
   bold?: boolean;
+  italic?: boolean;
+  underline?: boolean;
   color?: string;
+  align?: 'left' | 'center' | 'right' | 'justify';
+  bullet?: boolean;
+  fill?: string;
+  stroke?: string;
+  strokeWidth?: number;
+  opacity?: number;
+  rotation?: number;
+  shapeType?: PptShapeType;
+  link?: string;
+  alt?: string;
+  hidden?: boolean;
+  zIndex?: number;
   textNode?: XmlNode;
-  kind?: 'text' | 'image' | 'video' | 'audio' | 'smartart' | 'chart' | 'table';
+  xmlNode?: XmlNode;
+  kind?: PptShapeKind;
   mediaPath?: string;
+  imagePath?: string;
+  svgMarkup?: string;
+  iconId?: string;
+  tableRows?: string[][];
+  chartData?: PptChartData;
   diagramPath?: string;
   diagramRoot?: XmlNode;
-  smartArtNodes?: Array<{ text: string; node: XmlNode }>;
+  smartArtLayout?: PptSmartArtLayout;
+  smartArtColor?: string;
+  smartArtNodes?: Array<{ text: string; node?: XmlNode }>;
+  children?: PptShape[];
+}
+
+export interface PptCommentReply {
+  id: number;
+  author: string;
+  text: string;
+  date?: string;
 }
 
 export interface PptComment {
@@ -546,6 +653,8 @@ export interface PptComment {
   author: string;
   text: string;
   date?: string;
+  replies?: PptCommentReply[];
+  resolved?: boolean;
 }
 
 export interface PptSlide {
@@ -561,8 +670,15 @@ export interface PptSlide {
   comments?: PptComment[];
   commentsPath?: string;
   background?: string;
+  backgroundGradient?: string;
+  backgroundImagePath?: string;
   layoutPath?: string;
   layoutName?: string;
+  layoutId?: PptLayoutId;
+  masterName?: string;
+  headerFooter?: PptHeaderFooter;
+  inkStrokes?: PptInkStroke[];
+  inkPath?: string;
 }
 
 export interface PptDocument {
@@ -570,6 +686,12 @@ export interface PptDocument {
   width: number;
   height: number;
   warnings: string[];
+  readOnlyLegacy?: boolean;
+  theme?: PptTheme;
+  customShows?: PptCustomShow[];
+  masters?: PptMasterInfo[];
+  layouts?: PptLayoutInfo[];
+  headerFooter?: PptHeaderFooter;
   packageEntries?: Map<string, Uint8Array>;
   presentationRoot?: XmlNode;
   presentationRels?: Map<string, string>;

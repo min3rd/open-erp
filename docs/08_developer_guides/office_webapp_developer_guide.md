@@ -4,7 +4,7 @@
 | :--- | :--- |
 | Mã tài liệu | DEV-S12-001 |
 | Phạm vi | Kiến trúc core Office, PDF renderer thuần TypeScript, build/test/debug (cập nhật Modular Monolith SME Sprint 22 — 2026-12-17) |
-| Phiên bản / ngày | 1.1 / 2026-12-17 (lịch sử Sprint 12 giữ nguyên) |
+| Phiên bản / ngày | 1.2 / 2027-01-02 (bổ sung PowerPoint, `verify-part-coverage.mjs` & thư viện độc lập `open-office-webapp@1.1.0`) |
 | Liên quan | [UG-S12-001](../06_user_guides/sprint_12_office_webapp_user_guide.md), [DEP-S12-001](../07_deployment_guides/office_webapp_deployment_guide.md) |
 
 > **Cập nhật Sprint 22 (2026-12-17 — Modular Monolith SME):** `office-webapp` là module in-process (`ModuleKey = office-webapp`), dữ liệu 3 bảng `plg_office_*` trong schema thống nhất `public` + `tenant_id` + RLS fail-closed (gộp V12.9.0 + V12.11.0), PU `pu-office-webapp` trỏ `<default>` + GUC/role, API trực tiếp `/api/v1/office/documents/**` (bỏ prefix runtime), UI build vào `dist/modules/office-webapp/main.js`; lưu tệp mặc định `LocalObjectStorage` + volume (MinIO chỉ khi extras profile). `plugin.json`/`migrations/`/`deploy/Dockerfile`/`META-INF/resources` là lịch sử — không dùng runtime. Xem [SYSTEM_BLUEPRINT.md](../system/architecture/SYSTEM_BLUEPRINT.md) 2.0 và [create_new_module_guide.md](create_new_module_guide.md). Code chuyển đổi Sprint 22 đang triển khai — chưa QA Pass.
@@ -25,7 +25,19 @@ plugins/office-webapp/web/src/app/
         ├── pdf-render.ts                    # Interpreter content stream → canvas + text runs
         ├── pdf.ts                           # ClientPdfReader façade
         ├── pdf-text.ts                      # Search hit model dùng chung
-        └── pdf-annotations.ts               # Highlight/ink/note + serialize
+        ├── pdf-annotations.ts               # Highlight/ink/note + serialize
+        ├── ppt.ts                           # Reader .ppt legacy (OLE2 CFBF, readOnlyLegacy)
+        ├── pptx.ts / pptx-save.ts           # Parse & serialize .pptx (diagrams/charts/media/ink/notes/comments)
+        ├── ppt-geometry.ts                  # toStagePoint, resizeBoxByHandle, computeRotationDeg, EMU helpers
+        ├── ppt-history.ts                   # Undo/Redo stack (max 50)
+        ├── ppt-edit.ts / ppt-objects.ts     # 9 layout, shape CRUD, SmartArt/Chart/Icon/Theme/CustomShow/Ink/Find
+        ├── ppt-effects.ts                   # Transitions, Morph pairs, Animation Pane
+        └── ppt-export.ts                    # Canvas JPEG >= 1280×720 & PDF export
+    └── ui/
+        ├── excel/excel-grid.component.*     # Virtual canvas grid Excel
+        └── ppt/
+            ├── ppt-stage.component.*        # Thumbnails 256px, Stage 16:9/4:3, SVG overlay, Sorter/Master, HUD
+            └── ppt-panels.component.*       # Drawers Layouts/Insert/Design/Effects/Comments/Review/CustomShow
 ```
 
 Mobile dùng lại core qua alias `@plugins/office-webapp/office/*`; **không copy** parser/renderer sang `src/frontend/mobile`.
@@ -92,11 +104,24 @@ if (isOfficeFileName(item.file_name)) {
 ## 3. Chạy & kiểm thử
 
 ```bash
-npm run office:test                     # 652 smoke (bao gồm parser/renderer PDF)
+npm run office:test                     # 720 smoke (Word/Excel/PDF/PowerPoint)
+npm run office:ui:build                 # Build module -> src/frontend/web/dist/modules/office-webapp
 npm run web:build                       # Sprint 22: build 1 web dist + dist/modules/office-webapp/main.js (scripts/build-web-sme.mjs)
 npm run mobile:build                    # Ionic
-node plugins/office-webapp/web/scripts/qa-pdf-viewer.mjs
+npm run qa:pdf                          # Edge CDP PDF QA (11 desktop + 9 mobile, gradient sh)
+node plugins/office-webapp/web/scripts/qa-ppt-full.mjs        # Edge CDP PowerPoint QA (desktop/mobile/geometry/slideshow)
+node plugins/office-webapp/web/scripts/verify-part-coverage.mjs # Kiểm chứng bảo toàn 100/100 part trên 11 fixture
+node plugins/office-webapp/web/scripts/qa-i18n-keys.mjs       # Kiểm tra 1584 khóa office.* trên 13 locale + standalone
 ```
+
+> Lưu ý: `office:ui:build` xuất bundle ra `src/frontend/web/dist/modules/office-webapp` với `baseHref` `/modules/office-webapp/`. Script QA tĩnh (`qa-pdf-viewer.mjs`, `qa-ppt-full.mjs`) strip tiền tố `/modules/office-webapp/` khi serve từ thư mục này.
+
+### 3.1. Repo độc lập `open-office-webapp@1.1.0`
+
+- Repository: [`https://github.com/min3rd/open-office-webapp.git`](https://github.com/min3rd/open-office-webapp.git) (nhánh `main`, commit `074292a`).
+- **0 import `@shared/*`** (dùng native HTML controls thay thế component host).
+- Lưu ý khi đồng bộ file giữa hai repo: `open-erp` dùng `strictNullChecks: true` nên luôn guard `XmlNode | undefined` bằng `?? null`; không ghi đè các file đánh dấu thương hiệu riêng của standalone (`word-pdf.ts`, `office-runtime-config.ts`, `pdf-annotations.ts`).
+- Chuỗi kiểm tra bắt buộc trước khi publish: `npm run generate:i18n && npm run typecheck && npm run build && npm test && npm run test:part-coverage && npm run test:entry && npm run pack:test`.
 
 `qa-pdf-viewer.mjs` kiểm:
 - 3 fixture text/image/multipage + scan + encrypted.

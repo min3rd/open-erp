@@ -2307,7 +2307,26 @@ define('PRICEDISC', (args) => { const settlement = dateArg(one(args, 0)); const 
 define('YIELDDISC', (args) => { const settlement = dateArg(one(args, 0)); const maturity = dateArg(one(args, 1)); const price = numArg(args, 2) as number; const redemption = numArg(args, 3) as number; const basis = one(args, 4) === null ? 0 : numArg(args, 4) as number; if (isFormulaError(settlement)) return settlement; if (isFormulaError(maturity)) return maturity; const fraction = dayCountFraction(settlement, maturity, basis); return fraction <= 0 || price <= 0 ? ERR.num() : (redemption - price) / price / fraction; });
 define('TBILLPRICE', (args) => { const settlement = dateArg(one(args, 0)); const maturity = dateArg(one(args, 1)); const discount = numArg(args, 2) as number; if (isFormulaError(settlement)) return settlement; if (isFormulaError(maturity)) return maturity; const days = (maturity.getTime() - settlement.getTime()) / 86400000; return 100 * (1 - discount * days / 360); });
 define('TBILLYIELD', (args) => { const settlement = dateArg(one(args, 0)); const maturity = dateArg(one(args, 1)); const price = numArg(args, 2) as number; if (isFormulaError(settlement)) return settlement; if (isFormulaError(maturity)) return maturity; const days = (maturity.getTime() - settlement.getTime()) / 86400000; return days <= 0 || price <= 0 ? ERR.num() : (100 - price) / price * 360 / days; });
-define('TBILLEQ', (args) => { const settlement = dateArg(one(args, 0)); const maturity = dateArg(one(args, 1)); const discount = numArg(args, 2) as number; if (isFormulaError(settlement)) return settlement; if (isFormulaError(maturity)) return maturity; const days = (maturity.getTime() - settlement.getTime()) / 86400000; return 365 * discount / (360 - discount * days); });
+define('TBILLEQ', (args) => {
+  const settlement = dateArg(one(args, 0));
+  const maturity = dateArg(one(args, 1));
+  const discount = numArg(args, 2) as number;
+  if (isFormulaError(settlement)) return settlement;
+  if (isFormulaError(maturity)) return maturity;
+  if (isFormulaError(discount)) return discount;
+  const days = (maturity.getTime() - settlement.getTime()) / 86400000;
+  if (days <= 0 || days > 365 || discount <= 0) return ERR.num();
+  if (days <= 182) {
+    const denom = 360 - discount * days;
+    return denom <= 0 ? ERR.num() : (365 * discount) / denom;
+  }
+  const price = 100 * (1 - (discount * days) / 360);
+  if (price <= 0) return ERR.num();
+  const term = days / 365;
+  const disc = term * term - (2 * term - 1) * (1 - 100 / price);
+  if (disc < 0) return ERR.num();
+  return (-2 * term + 2 * Math.sqrt(disc)) / (2 * term - 1);
+});
 define('DURATION', (args) => {
   const settlement = dateArg(one(args, 0)); const maturity = dateArg(one(args, 1));
   const coupon = numArg(args, 2) as number; const yieldRate = numArg(args, 3) as number;

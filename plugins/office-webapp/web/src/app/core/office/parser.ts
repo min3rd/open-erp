@@ -4,6 +4,7 @@ import { parseDoc } from './doc';
 import { parseDocx } from './docx';
 import { parseOdt } from './odt';
 import { parsePdfInfo } from './pdf';
+import { parsePpt } from './ppt';
 import { parsePptx } from './pptx';
 import { parseRtf } from './rtf';
 import type { OfficeApp, OfficeDocument } from './types';
@@ -52,6 +53,10 @@ export async function openOfficeFile(fileName: string, buffer: ArrayBuffer): Pro
     const ppt = await parsePptx(buffer);
     return { app: 'ppt', fileName, ppt, warnings: ppt.warnings };
   }
+  if (extension === 'ppt') {
+    const ppt = parsePpt(buffer);
+    return { app: 'ppt', fileName, ppt, warnings: ppt.warnings };
+  }
   if (extension === 'pdf') {
     const pdf = parsePdfInfo(buffer);
     return { app: 'pdf', fileName, pdf, warnings: [] };
@@ -72,7 +77,7 @@ export function appFromExtension(fileName: string): OfficeApp | null {
     return 'word';
   }
   if (extension === 'xlsx' || extension === 'csv' || extension === 'xls') return 'excel';
-  if (extension === 'pptx') return 'ppt';
+  if (extension === 'pptx' || extension === 'ppt') return 'ppt';
   if (extension === 'pdf') return 'pdf';
   return null;
 }

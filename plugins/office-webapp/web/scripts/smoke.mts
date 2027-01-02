@@ -15,7 +15,25 @@ import {
   readWordTableProperties, setTableWidth, setTableCellMargins, setTableBordersPreset, setTableAllowRowBreak,
   splitWordTable,
 } from '../src/app/core/office/word-tables.ts';
+import { parsePptx } from '../src/app/core/office/pptx.ts';
 import { parseXlsx } from '../src/app/core/office/xlsx.ts';
+import { savePptx } from '../src/app/core/office/pptx-save.ts';
+import {
+  addSlide, addSlideComment, addSlideWithLayout, alignPptShapes, applySlideLayout, deletePptShapes, deleteSlide,
+  distributePptShapes, duplicatePptShapes, groupPptShapes, insertPptShape, moveSlide, replyToSlideComment,
+  reorderPptShapeZ, toggleResolveSlideComment, ungroupPptShape, updatePptShapeGeometry, updatePptShapeStyle, updatePptShapeText,
+} from '../src/app/core/office/ppt-edit.ts';
+import {
+  addSlideInkStroke, applyPptHeaderFooter, applyPptTheme, checkPptAccessibility, checkPptSpelling,
+  clearSlideInk, deleteCustomShow, findInPpt, insertPptChart, insertPptIcon, insertPptPicture,
+  insertPptSmartArt, insertPptTable, replaceInPpt, saveCustomShow, updatePptTableCell,
+} from '../src/app/core/office/ppt-objects.ts';
+import { PptHistoryStack } from '../src/app/core/office/ppt-history.ts';
+import { computeMorphPairs, applyAnimations, applyTransition, moveAnimationAt, parseAnimations, parseTransition } from '../src/app/core/office/ppt-effects.ts';
+import { computeRotationDeg, resizeBoxByHandle, toStagePoint } from '../src/app/core/office/ppt-geometry.ts';
+import { parsePdfInfo } from '../src/app/core/office/pdf.ts';
+import { createAnnotation, embedAnnotations, parseEmbeddedAnnotations } from '../src/app/core/office/pdf-annotations.ts';
+import { createComment, replyToComment, setResolved, deleteThread as deleteWordCommentThread } from '../src/app/core/office/comments.ts';
 import { parseXls } from '../src/app/core/office/xls.ts';
 import { buildWorkbookPivot } from '../src/app/core/office/pivot.ts';
 import {
@@ -28,7 +46,7 @@ import {
   setPrintOptions, setPrintTitles, setSheetRightToLeft,
 } from '../src/app/core/office/excel-page-setup.ts';
 import { parseExcelAnalysis, saveAnalysis, type ExcelAnalysis } from '../src/app/core/office/xlsx-analysis.ts';
-import { parsePptx } from '../src/app/core/office/pptx.ts';
+import { parsePpt } from '../src/app/core/office/ppt.ts';
 import { mediaMimeType } from '../src/app/core/office/pptx.ts';
 import {
   addSlide, addSlideComment, deleteSlide, deleteSlideComment, moveSlide, setSlideBackground,
@@ -6267,8 +6285,238 @@ async function main(): Promise<void> {
     dirty.join(',') === 'B1,C1' && order.join(',') === 'B1,C1'
     && serialized.cells.length === 4 && serialized.cells.some((cell) => cell.ref === 'B1' && cell.formula === '=A1*2'));
 
+  // ── Sprint 12 Reopen: PowerPoint TASK-476 + Excel 5 functions + PDF + Word Comments ──
+  // 1) Macro .pptm/.potm/.ppsm blocked
+  for (const ext of ['pptm', 'potm', 'ppsm']) {
+    let blockedCode = '';
+    try {
+      assertExtensionMatches(ext, 'ZIP');
+    } catch (e: any) {
+      blockedCode = e?.code ?? '';
+    }
+    check(`PPT macro .${ext} blocked`, blockedCode === 'OFFICE_MACRO_FILE_UNSUPPORTED', blockedCode);
+  }
+
+  // 2) Geometry canonical math across zooms (50/100/150/200%)
+  for (const zoomPct of [50, 100, 150, 200]) {
+    const scale = zoomPct / 100;
+    const stageRect = { left: 100, top: 80, width: 1280 * scale, height: 720 * scale };
+    const pt = toStagePoint(100 + 640 * scale, 80 + 360 * scale, stageRect, 1280, 720);
+    check(`PPT toStagePoint accurate @${zoomPct}%`, Math.abs(pt.x - 640) < 0.01 && Math.abs(pt.y - 360) < 0.01);
+  }
+  const resizedBox = resizeBoxByHandle({ x: 100, y: 100, width: 200, height: 100 }, 'se', 50, 25, true);
+  check('PPT resizeBoxByHandle aspect lock', resizedBox.width === 250 && resizedBox.height === 125);
+  const rotSnap = computeRotationDeg({ x: 100, y: 100 }, { x: 200, y: 100 }, true);
+  check('PPT computeRotationDeg snap 15', rotSnap === 90, String(rotSnap));
+
+  // 3) PowerPoint full authoring: layouts, shapes, table, SmartArt, chart, icon, ink, comments, morph, animations, history, round-trip
+  const pptSamplesDir = fs.existsSync(path.join(process.cwd(), 'samples'))
+    ? path.join(process.cwd(), 'samples')
+    : path.join(process.cwd(), 'plugins/office-webapp/web/samples');
+  const pptOrigBytes = fs.readFileSync(path.join(pptSamplesDir, 'sample.pptx'));
+  const pptOrigAb = pptOrigBytes.buffer.slice(pptOrigBytes.byteOffset, pptOrigBytes.byteOffset + pptOrigBytes.byteLength);
+  const pptDoc = await parsePptx(pptOrigAb);
+  const pptHist = new PptHistoryStack(20);
+  pptHist.push(pptDoc, 0);
+  const sLayout = addSlideWithLayout(pptDoc, 'TWO_CONTENT');
+  check('PPT addSlideWithLayout TWO_CONTENT', sLayout.shapes.length === 3 && sLayout.layoutId === 'TWO_CONTENT');
+  applySlideLayout(pptDoc, pptDoc.slides.length - 1, 'TITLE_CONTENT');
+  check('PPT applySlideLayout preserves content', pptDoc.slides[pptDoc.slides.length - 1].shapes.length === 2);
+  const sh1 = insertPptShape(pptDoc, 0, 'rect', { name: 'Hero', x: 100, y: 100, width: 200, height: 100 });
+  const sh2 = insertPptShape(pptDoc, 0, 'ellipse', { name: 'Badge', x: 360, y: 100, width: 120, height: 120 });
+  const sh3 = insertPptShape(pptDoc, 0, 'diamond', { name: 'Node', x: 600, y: 100, width: 120, height: 120 });
+  check('PPT insert shapes', Boolean(sh1 && sh2 && sh3));
+  updatePptShapeGeometry(pptDoc.slides[0], sh1!.id, { x: 120, y: 140, width: 240, height: 110, rotation: 15 });
+  updatePptShapeText(pptDoc.slides[0], sh1!.id, 'Updated Slide Text');
+  updatePptShapeStyle(pptDoc.slides[0], sh1!.id, {
+    bold: true, italic: true, underline: true, fontFamily: 'Arial', fontSizePt: 24, align: 'center',
+  });
+  check('PPT shape style applied', sh1!.bold === true && sh1!.italic === true && sh1!.underline === true && sh1!.fontFamily === 'Arial' && sh1!.fontSizePt === 24 && sh1!.align === 'center');
+  alignPptShapes(pptDoc, 0, [sh1!.id, sh2!.id], 'top');
+  check('PPT align shapes top', sh1!.y === sh2!.y);
+  distributePptShapes(pptDoc.slides[0], [sh1!.id, sh2!.id, sh3!.id], 'horizontal');
+  const grp = groupPptShapes(pptDoc.slides[0], [sh2!.id, sh3!.id]);
+  check('PPT group shapes', Boolean(grp && grp.kind === 'group' && grp.children?.length === 2));
+  const ungrp = grp ? ungroupPptShape(pptDoc.slides[0], grp.id) : [];
+  check('PPT ungroup shapes', ungrp.length === 2);
+  const pptTbl = insertPptTable(pptDoc, 0, 2, 3);
+  check('PPT insert table & update cell', Boolean(pptTbl && updatePptTableCell(pptDoc.slides[0], pptTbl.id, 1, 2, 'Hello')));
+  const sa = insertPptSmartArt(pptDoc, 0, 'process', ['One', 'Two', 'Three']);
+  check('PPT insert SmartArt', Boolean(sa && sa.diagramPath && sa.smartArtNodes?.length === 3));
+  const cht = await insertPptChart(pptDoc, 0, {
+    type: 'column', title: 'Sales', categories: ['Q1', 'Q2'], series: [{ label: 'Rev', values: [10, 25], color: '#2563EB' }],
+  });
+  check('PPT insert Chart + embedded xlsx', Boolean(cht?.chartData?.chartPath && pptDoc.packageEntries?.has(cht.chartData.workbookPath!)));
+  const iconShape = insertPptIcon(pptDoc, 0, 'star', '#D97706', 64);
+  check('PPT insert SVG icon', Boolean(iconShape && iconShape.kind === 'icon' && iconShape.imagePath));
+  addSlideInkStroke(pptDoc, 0, { id: 'k1', tool: 'pen', color: '#dc2626', width: 3, points: [{ x: 10, y: 10 }, { x: 80, y: 50 }] });
+  check('PPT ink persisted', Boolean(pptDoc.slides[0].inkPath && pptDoc.packageEntries?.has(pptDoc.slides[0].inkPath)));
+  applyPptTheme(pptDoc, 'facet', 'cool');
+  applyPptHeaderFooter(pptDoc, 0, { showDate: true, dateText: '2027-01-02', showFooter: true, footerText: 'Open Office', showSlideNumber: true, hideOnTitle: false }, true);
+  const cshow = saveCustomShow(pptDoc, 'Exec Deck', [0, 1]);
+  check('PPT custom show saved', cshow.slideIndexes.length === 2);
+  addSlideComment(pptDoc, 0, 'Please review', 'QA', '2027-01-02T00:00:00Z');
+  const cid = pptDoc.slides[0].comments![0].id;
+  check('PPT comment reply & resolve', replyToSlideComment(pptDoc, 0, cid, 'Done!', 'Dev', '2027-01-02T01:00:00Z') && toggleResolveSlideComment(pptDoc, 0, cid));
+  const foundMatches = findInPpt(pptDoc, 'Updated Slide');
+  check('PPT find & replace', foundMatches.length >= 1 && replaceInPpt(pptDoc, 'Updated Slide', 'Final Slide') >= 1);
+  check('PPT spellcheck & accessibility run', Array.isArray(checkPptSpelling(pptDoc)) && Array.isArray(checkPptAccessibility(pptDoc)));
+  // Morph & animation reorder
+  const prevSlideMorph = pptDoc.slides[0];
+  const nextSlideMorph = pptDoc.slides[1];
+  insertPptShape(pptDoc, 1, 'rect', { name: 'Hero', x: 500, y: 300, width: 300, height: 150 });
+  const pairs = computeMorphPairs(prevSlideMorph, nextSlideMorph);
+  check('PPT Morph pair match by name', pairs.length >= 1);
+  if (pptDoc.slides[0].xmlRoot) {
+    applyTransition(pptDoc.slides[0].xmlRoot, { type: 'morph', durationMs: 800, advanceAfterMs: 3000 });
+    const pt = parseTransition(pptDoc.slides[0].xmlRoot);
+    check('PPT transition morph round-trip', pt?.type === 'morph' && pt.durationMs === 800 && pt.advanceAfterMs === 3000);
+    applyAnimations(pptDoc.slides[0].xmlRoot, [
+      { targetId: sh1!.id, effect: 'fly-in', direction: 'left', durationMs: 400, delayMs: 0, trigger: 'click' },
+      { targetId: sh2!.id, effect: 'fade', durationMs: 500, delayMs: 200, trigger: 'with' },
+    ]);
+    const parsedAnims = parseAnimations(pptDoc.slides[0].xmlRoot);
+    const reordered = moveAnimationAt(pptDoc.slides[0].xmlRoot, parsedAnims, 1, -1);
+    check('PPT animation with/direction/reorder', parsedAnims.length === 2 && reordered[0].targetId === sh2!.id);
+  }
+  const savedPptBytes = await savePptx(pptDoc, pptOrigAb);
+  const reloadedPpt = await parsePptx(savedPptBytes);
+  const reloadedHero = reloadedPpt.slides[0].shapes.find((s) => s.text.includes('Final Slide'));
+  check('PPTX full save & reload round-trip', reloadedPpt.slides.length >= 2 && reloadedPpt.slides[0].inkStrokes?.length === 1);
+  check('PPTX shape formatting round-trip', Boolean(
+    reloadedHero && reloadedHero.bold && reloadedHero.italic && reloadedHero.underline
+    && reloadedHero.fontFamily === 'Arial' && reloadedHero.fontSizePt === 24 && reloadedHero.align === 'center',
+  ), JSON.stringify(reloadedHero ? { bold: reloadedHero.bold, italic: reloadedHero.italic, underline: reloadedHero.underline, fontFamily: reloadedHero.fontFamily, fontSizePt: reloadedHero.fontSizePt, align: reloadedHero.align } : null));
+  check('PPT history canUndo before undo', pptHist.canUndo === true && pptHist.canRedo === false);
+  const undoResult = pptHist.undo(pptDoc, 1);
+  check('PPT history undo restores slide count', undoResult === 0 && pptDoc.slides.length >= 1 && pptHist.canRedo === true);
+  const redoResult = pptHist.redo(pptDoc, undoResult ?? 0);
+  check('PPT history redo restores state', redoResult === 1 && pptHist.canUndo === true && pptHist.canRedo === false);
+  deleteCustomShow(pptDoc, cshow.id);
+  clearSlideInk(pptDoc, 0);
+
+  // 3b) Legacy .ppt OLE2 reader
+  const legacyPptDoc = parsePpt(buildSyntheticPpt('Quarterly Review 2027'));
+  check('PPT legacy OLE2 readOnly & text extraction',
+    legacyPptDoc.readOnlyLegacy === true
+    && legacyPptDoc.warnings.includes('OFFICE_LEGACY_EXPORT_AS_OOXML')
+    && legacyPptDoc.slides.some((s) => s.shapes.some((sh) => sh.text.includes('Quarterly Review 2027'))),
+    JSON.stringify(legacyPptDoc.slides[0]?.shapes[0]?.text));
+
+  // 4) Excel 5 previously unverified functions: FORECAST.ETS*, TBILLEQ
+  const etsSheet = makeSheet([
+    ['A1', '1'], ['A2', '2'], ['A3', '3'], ['A4', '4'], ['A5', '5'],
+    ['B1', '10'], ['B2', '20'], ['B3', '30'], ['B4', '40'], ['B5', '50'],
+    ['C1', '10'], ['C2', '20'], ['C3', '10'], ['C4', '20'], ['C5', '10'], ['C6', '20'],
+  ]);
+  const etsVal = Number(evaluateFormula(etsSheet, '=FORECAST.ETS(6,B1:B5,A1:A5)'));
+  const etsConf = Number(evaluateFormula(etsSheet, '=FORECAST.ETS.CONFINT(6,B1:B5,A1:A5,0.95)'));
+  const etsSeas = Number(evaluateFormula(etsSheet, '=FORECAST.ETS.SEASONALITY(C1:C6)'));
+  const etsStat = Number(evaluateFormula(etsSheet, '=FORECAST.ETS.STAT(B1:B5,A1:A5,1)'));
+  const tbillShort = Number(evaluateFormula(etsSheet, '=TBILLEQ(DATE(2025,1,1),DATE(2025,4,1),0.05)'));
+  const tbillLong = Number(evaluateFormula(etsSheet, '=TBILLEQ(DATE(2025,1,1),DATE(2025,10,1),0.05)'));
+  const tbillBad = evaluateFormula(etsSheet, '=TBILLEQ(DATE(2025,5,1),DATE(2025,4,1),0.05)');
+  check('Excel FORECAST.ETS linear exact', Math.abs(etsVal - 60) < 0.01, String(etsVal));
+  check('Excel FORECAST.ETS.CONFINT exact zero-error', Math.abs(etsConf) < 0.001, String(etsConf));
+  check('Excel FORECAST.ETS.SEASONALITY detects period 2', etsSeas === 2, String(etsSeas));
+  check('Excel FORECAST.ETS.STAT alpha', etsStat === 0.5, String(etsStat));
+  check('Excel TBILLEQ short (<=182d)', tbillShort > 0.05 && tbillShort < 0.052, String(tbillShort));
+  check('Excel TBILLEQ long (>182d)', tbillLong > 0.05 && tbillLong < 0.055, String(tbillLong));
+  check('Excel TBILLEQ invalid dates -> #NUM!', tbillBad === '#NUM!', String(tbillBad));
+
+  // 5) PDF info, encrypted detection & annotation round-trip
+  const pdfTextPath = path.join(pptSamplesDir, 'pdf-qa-text.pdf');
+  if (fs.existsSync(pdfTextPath)) {
+    const rawPdf = new Uint8Array(fs.readFileSync(pdfTextPath));
+    const info = parsePdfInfo(rawPdf);
+    check('PDF parsePdfInfo text fixture', info.pageCount >= 1 && !info.encrypted, JSON.stringify(info));
+    const ann = createAnnotation({ page: 1, type: 'highlight', color: '#facc15', x: 0.1, y: 0.2, width: 0.3, height: 0.05, text: 'QA note' });
+    const embedded = embedAnnotations(rawPdf, [ann]);
+    const parsedAnns = parseEmbeddedAnnotations(embedded);
+    check('PDF annotation embed & parse round-trip', parsedAnns.length === 1 && parsedAnns[0].text === 'QA note', JSON.stringify(parsedAnns));
+  }
+  const pdfEncPath = path.join(pptSamplesDir, 'pdf-qa-encrypted.pdf');
+  if (fs.existsSync(pdfEncPath)) {
+    const encInfo = parsePdfInfo(fs.readFileSync(pdfEncPath));
+    check('PDF parsePdfInfo detects encrypted', encInfo.encrypted === true, JSON.stringify(encInfo));
+  }
+
+  // 6) Word comment full lifecycle (create -> reply -> resolve -> reopen -> delete)
+  const wComments: Array<ReturnType<typeof createComment>> = [];
+  const rootComment = createComment(wComments, { author: 'QA', initials: 'QA', text: 'Review paragraph', paragraphIndex: 0 });
+  replyToComment(wComments, rootComment, { author: 'Dev', initials: 'DV', text: 'Updated wording' });
+  setResolved(wComments, rootComment.id, true);
+  const isResolved = wComments.every((c) => c.resolved === true) && wComments.length === 2;
+  setResolved(wComments, rootComment.id, false);
+  const isReopened = wComments.every((c) => c.resolved === false);
+  const wRemovedIds = deleteWordCommentThread(wComments, rootComment.id);
+  check('Word comments full lifecycle', isResolved && isReopened && wRemovedIds.length === 2 && wComments.length === 0);
+
   console.log(`\n${passed} passed, ${failed} failed`);
   if (failed > 0) process.exit(1);
+}
+
+function buildSyntheticPpt(slideText: string): ArrayBuffer {
+  const textBytes = new Uint8Array(slideText.length * 2);
+  const tv = new DataView(textBytes.buffer);
+  for (let i = 0; i < slideText.length; i++) tv.setUint16(i * 2, slideText.charCodeAt(i), true);
+
+  // Inner TextCharsAtom (0x0FA0) inside Slide container (0x03EE, recVer=0x0F)
+  const atomLen = 8 + textBytes.length;
+  const pptStream = new Uint8Array(8 + atomLen);
+  const sv = new DataView(pptStream.buffer);
+  sv.setUint16(0, 0x000f, true); // Slide container ver=0xF
+  sv.setUint16(2, 0x03ee, true); // RT_SLIDE
+  sv.setUint32(4, atomLen, true);
+  sv.setUint16(8, 0x0000, true); // TextCharsAtom ver=0
+  sv.setUint16(10, 0x0fa0, true); // RT_TEXT_CHARS_ATOM
+  sv.setUint32(12, textBytes.length, true);
+  pptStream.set(textBytes, 16);
+
+  // Build minimal OLE2 CFBF (512-byte sectors)
+  // Header + Sec 0 (FAT) + Sec 1 (Dir) + Sec 2 (PowerPoint Document)
+  const totalBytes = new Uint8Array(512 * 4);
+  const dv = new DataView(totalBytes.buffer);
+  totalBytes.set([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1], 0);
+  dv.setUint16(24, 0x003e, true);
+  dv.setUint16(26, 3, true);
+  dv.setUint16(28, 0xfffe, true);
+  dv.setUint16(30, 9, true);
+  dv.setUint16(32, 6, true);
+  dv.setUint32(44, 1, true);
+  dv.setUint32(48, 1, true);
+  dv.setUint32(56, 0, true); // cutoff=0 -> direct FAT stream
+  dv.setUint32(60, 0xfffffffe, true);
+  dv.setUint32(68, 0xfffffffe, true);
+  dv.setUint32(76, 0, true);
+  for (let i = 1; i < 109; i++) dv.setUint32(76 + i * 4, 0xffffffff, true);
+
+  // Sec 0: FAT
+  const fatOff = 512;
+  for (let i = 0; i < 128; i++) dv.setUint32(fatOff + i * 4, 0xffffffff, true);
+  dv.setUint32(fatOff + 0 * 4, 0xfffffffd, true);
+  dv.setUint32(fatOff + 1 * 4, 0xfffffffe, true);
+  dv.setUint32(fatOff + 2 * 4, 0xfffffffe, true);
+
+  // Sec 1: Directory
+  const dirOff = 1024;
+  const writeName = (off: number, name: string) => {
+    for (let i = 0; i < name.length; i++) dv.setUint16(off + i * 2, name.charCodeAt(i), true);
+    dv.setUint16(off + 64, (name.length + 1) * 2, true);
+  };
+  writeName(dirOff, 'Root Entry');
+  totalBytes[dirOff + 66] = 5;
+  dv.setUint32(dirOff + 76, 1, true); // child = 1
+  dv.setUint32(dirOff + 116, 0xfffffffe, true);
+  const d1 = dirOff + 128;
+  writeName(d1, 'PowerPoint Document');
+  totalBytes[d1 + 66] = 2;
+  dv.setUint32(d1 + 116, 2, true);
+  dv.setUint32(d1 + 120, pptStream.length, true);
+
+  // Sec 2: PowerPoint Document stream
+  totalBytes.set(pptStream, 1536);
+  return totalBytes.buffer;
 }
 
 function buildSyntheticBiff8Xls(): ArrayBuffer {

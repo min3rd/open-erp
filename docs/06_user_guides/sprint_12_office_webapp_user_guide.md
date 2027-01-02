@@ -5,9 +5,9 @@
 | Mã tài liệu | UG-S12-001 |
 | Sprint | 12 — Plugin `office-webapp` |
 | Đối tượng | Người dùng nghiệp vụ, Tenant Admin |
-| Phiên bản / ngày | 1.0 / 2026-12-03 |
-| Phạm vi | Word (`.docx/.doc/.rtf/.odt/.xml`), Excel (`.xlsx/.csv/.xls`), **PDF**, Mobile Ionic read-only |
-| Ngoài phạm vi | PowerPoint tạm dừng theo yêu cầu chủ dự án ngày 2026-12-03 |
+| Phiên bản / ngày | 2.1 / 2027-01-02 |
+| Phạm vi | Word (`.docx/.doc/.rtf/.odt/.xml`), Excel (`.xlsx/.csv/.xls`), **PowerPoint (`.pptx/.ppt`, Light & Dark Mode)**, **PDF**, Mobile Ionic read-only, Share nội bộ ERP (`USER`/`ROLE`) |
+| Ghi chú | Mở lại Sprint 12 ngày `2027-01-02`: hoàn thiện giao diện PowerPoint M365 Fluent 2 & Dark Mode đầy đủ, PDF gradient `sh`, Share `USER`/`ROLE`, thư viện `open-office-webapp@1.1.1` |
 
 > Ảnh minh họa trong tài liệu được chụp từ build Sprint 12 trên Chromium/Edge, không dùng ảnh của Microsoft.
 
@@ -17,7 +17,7 @@
 
 1. Đăng nhập ERP bằng tài khoản tenant có quyền dùng plugin `office-webapp`.
 2. Mở **Plugin Office** từ app launcher hoặc vào đường dẫn `/office` của Web.
-3. Màn hình bắt đầu hiển thị 4 nhóm: Word, Excel, PowerPoint (tạm dừng), PDF.
+3. Màn hình bắt đầu hiển thị 4 nhóm: Word, Excel, PowerPoint, PDF.
 4. Chọn **Mở tệp từ máy** và chọn tệp, hoặc kéo-thả tệp vào màn hình.
 
 Tệp được xử lý **hoàn toàn trên trình duyệt**. Nội dung tệp không được tải lên máy chủ khi bạn chỉ mở và xem cục bộ.
@@ -107,6 +107,48 @@ Khi plugin Office được tenant kích hoạt:
 
 ---
 
+## 2.9. PowerPoint (`.pptx`, `.ppt` chỉ đọc)
+
+### 2.9.1. Không gian làm việc & chỉnh sửa đối tượng
+
+1. Mở tệp `.pptx` (hoặc tạo bài thuyết trình mới); định dạng `.ppt` cũ mở ở chế độ **chỉ đọc** kèm cảnh báo `OFFICE_LEGACY_EXPORT_AS_OOXML` (khi lưu sẽ xuất thành `.pptx`), các định dạng chứa macro (`.pptm`, `.potm`, `.ppsm`) bị từ chối với mã `OFFICE_MACRO_FILE_UNSUPPORTED`.
+2. Thanh Ribbon gồm 10 tab: **Trang chủ**, **Chèn**, **Vẽ**, **Thiết kế**, **Chuyển tiếp**, **Hoạt ảnh**, **Trình chiếu**, **Xem lại**, **Xem**, **Trợ giúp**.
+3. Giao diện gồm cột **Thumbnail** bên trái (`256px`, kéo giãn hoặc double-click thu gọn), **Stage 16:9 / 4:3** ở giữa, thanh **Ghi chú** đáy (`33px` thu gọn / `96px` mở rộng) và **Status Bar** hiển thị tổng số slide (`3 slide  Slide 3 / 3`).
+4. Chọn shape để hiện **8 handle thay đổi kích thước `10×10px` + 1 handle xoay** (giữ `Shift` để khóa tỉ lệ hoặc snap góc `15°`). Double-click text/bảng để sửa nội tuyến; dùng `Ctrl+Z` / `Ctrl+Y` (Undo/Redo), `Ctrl+D` (nhân bản), `Delete` (xóa), phím mũi tên (di chuyển `1px` / `Shift` `10px`).
+
+![PowerPoint Stage](assets/sprint_12/task-476-stage.png)
+
+![Chọn shape với 8 handle và rotate](assets/sprint_12/task-476-selection.png)
+
+### 2.9.2. Hiệu ứng chuyển tiếp, hoạt ảnh, Slide Sorter & Trình chiếu
+
+- Mở tab **Chuyển tiếp** hoặc **Hoạt ảnh** → drawer **Hiệu ứng** để cấu hình transition (`None/Cut/Fade/Push/Wipe/Morph`, duration, **Áp dụng cho tất cả**) và **Animation Pane** (`Appear/Fade/Fly In`, 4 hướng, `On Click`/`With Previous`/`After Previous`, đổi thứ tự).
+- Mở tab **Xem** → **Sắp xếp trang chiếu** (**Slide Sorter**) để kéo-thả đổi thứ tự hoặc double-click quay về chế độ Normal; **Slide Master** để xem theme/layout gốc.
+- Nhấn `F5` (từ đầu) hoặc `Shift+F5` (từ slide hiện tại) để trình chiếu bằng lớp phủ HUD; dùng `Space`/`→`/`←` chuyển slide/bước hoạt ảnh, `Esc` thoát. Nếu trình duyệt chặn fullscreen, ứng dụng vẫn chạy mượt trên lớp phủ trong tab mà không báo lỗi giả.
+- Menu **Tệp → Xuất** hỗ trợ xuất `.pptx`, `.pdf` và ảnh `.jpg` (`≥ 1280×720`).
+
+![Drawer chuyển tiếp và hoạt ảnh](assets/sprint_12/task-476-effects.png)
+
+![Chế độ Slide Sorter](assets/sprint_12/task-476-sorter.png)
+
+![Chế độ trình chiếu](assets/sprint_12/task-476-slideshow.png)
+
+### 2.9.2a. Chế độ tối (Dark Mode) & Chế độ chỉ xem
+
+- Bấm nút **Đổi nền** ở tab **Xem** hoặc biểu tượng mặt trăng/mặt trời trên **Status Bar** (hoặc mở với `?dark=1`) để bật giao diện **Dark Mode** đồng bộ trên Titlebar, Ribbon 10 tab, danh sách thumbnail, thanh ghi chú, các panel bên phải (Thiết kế, Hiệu ứng, Bình luận) và Status Bar; nền trang slide vẫn giữ màu gốc để đảm bảo độ tương phản nội dung.
+- Bật **Chỉ xem** ở tab **Xem** (hoặc `?mode=view`) để khóa mọi thao tác chỉnh sửa trực tiếp.
+- Dùng ô tìm kiếm lệnh **`Alt + Q`** để tra nhanh các lệnh PowerPoint (thêm slide, đổi bố cục, bật/tắt ghi chú, chuyển tiếp, trình chiếu, đổi nền...).
+
+![PowerPoint Dark Mode](assets/sprint_12/task-476-dark-stage.png)
+
+![PowerPoint Dark Mode Mobile 390×844](assets/sprint_12/task-476-dark-mobile-390.png)
+
+### 2.9.3. Chia sẻ nội bộ ERP (`USER` / `ROLE`)
+
+Trong drawer **Chia sẻ**, chọn loại đối tượng bằng dropdown **Loại đối tượng** (`Người dùng` / `Vai trò`), nhập định danh và chọn quyền `READ`/`WRITE`.
+
+---
+
 ## 3. Office trên Mobile (Ionic, chỉ xem)
 
 1. Mở ứng dụng Mobile → **Office Viewer** (`/office/viewer`).
@@ -123,6 +165,8 @@ Khi plugin Office được tenant kích hoạt:
 
 ![Thumbnail PDF trên Mobile](assets/sprint_12/pdf-mobile-thumbs-390x844.png)
 
+![PowerPoint trên Mobile 390×844](assets/sprint_12/task-476-mobile-390.png)
+
 ---
 
 ## 4. Giới hạn & mã lỗi thường gặp
@@ -134,6 +178,9 @@ Khi plugin Office được tenant kích hoạt:
 | Sai định dạng so với phần mở rộng | `OFFICE_INVALID_MAGIC_BYTES` | Kiểm tra lại tệp |
 | PDF scan không có văn bản | “Tài liệu không có lớp văn bản” | Dùng OCR bên ngoài nếu cần tìm kiếm |
 | Tải file bị chặn trên iOS | Fallback tải/chia sẻ | Dùng Safari hoặc chia sẻ qua ứng dụng Files |
+| Tệp PowerPoint chứa macro (`.pptm/.potm/.ppsm`) | `OFFICE_MACRO_FILE_UNSUPPORTED` | Chuyển đổi sang `.pptx` không macro trước khi mở |
+| Tệp `.ppt` cũ | `OFFICE_LEGACY_EXPORT_AS_OOXML` | Xem ở chế độ chỉ đọc; lưu sẽ xuất sang `.pptx` |
+| Lỗi hiển thị một phần hiệu ứng/slide | `OFFICE_EFFECT_PARTIAL` / `OFFICE_SLIDE_RENDER_PARTIAL` | Phần còn lại vẫn hiển thị và XML gốc được bảo toàn |
 
 ---
 
@@ -151,6 +198,9 @@ Khi plugin Office được tenant kích hoạt:
 | `Ctrl+1` (Excel) | Mở panel Định dạng ô |
 | `Ctrl+Shift+%` / `$` / `#` / `!` / `^` (Excel) | Định dạng nhanh % / tiền tệ / ngày / số 2 lẻ / khoa học |
 | `Ctrl+B` / `I` / `U` | Đậm / nghiêng / gạch chân |
+| `F5` / `Shift+F5` (PowerPoint) | Trình chiếu từ đầu / từ slide hiện tại |
+| `Ctrl+D` / `Delete` (PowerPoint) | Nhân bản / xóa shape đang chọn |
+| `Ctrl+Z` / `Ctrl+Y` | Hoàn tác / Làm lại |
 | `Ctrl+Alt+1` / `2` / `3` (Word) | Áp Heading 1 / 2 / 3 |
 | `Ctrl+Shift+8` (Word) | Hiện/ẩn dấu định dạng |
 

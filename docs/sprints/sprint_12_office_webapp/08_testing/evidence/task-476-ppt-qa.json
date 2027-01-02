@@ -1,0 +1,134 @@
+{
+  "generatedAt": "2027-01-02T04:27:07.510Z",
+  "status": "PASS",
+  "stageMetrics": {
+    "thumbW": 256,
+    "stageW": 922,
+    "stageH": 519,
+    "ratio": 1.78,
+    "notesH": 33,
+    "thumbs": 2,
+    "undoDisabledInitially": true
+  },
+  "selectionMetrics": {
+    "handleCount": 8,
+    "hasRotate": true,
+    "hRects": [
+      {
+        "id": "office-ppt-handle-nw",
+        "w": 10,
+        "h": 10
+      },
+      {
+        "id": "office-ppt-handle-n",
+        "w": 10,
+        "h": 10
+      },
+      {
+        "id": "office-ppt-handle-ne",
+        "w": 10,
+        "h": 10
+      },
+      {
+        "id": "office-ppt-handle-e",
+        "w": 10,
+        "h": 10
+      },
+      {
+        "id": "office-ppt-handle-se",
+        "w": 10,
+        "h": 10
+      },
+      {
+        "id": "office-ppt-handle-s",
+        "w": 10,
+        "h": 10
+      },
+      {
+        "id": "office-ppt-handle-sw",
+        "w": 10,
+        "h": 10
+      },
+      {
+        "id": "office-ppt-handle-w",
+        "w": 10,
+        "h": 10
+      }
+    ]
+  },
+  "geometry": [
+    {
+      "zoom": 50,
+      "stageW": 461,
+      "shapeW": 79,
+      "seOffsetDx": 0,
+      "seOffsetDy": 0
+    },
+    {
+      "zoom": 100,
+      "stageW": 922,
+      "shapeW": 158,
+      "seOffsetDx": 0,
+      "seOffsetDy": 0
+    },
+    {
+      "zoom": 150,
+      "stageW": 1382,
+      "shapeW": 238,
+      "seOffsetDx": 0,
+      "seOffsetDy": 0
+    }
+  ],
+  "mobile390": {
+    "scrollW": 390,
+    "innerW": 390,
+    "overflow": 0
+  },
+  "mobile844": {
+    "scrollW": 844,
+    "innerW": 844,
+    "overflow": 0
+  },
+  "darkCheck": {
+    "hasShellPpt": true,
+    "hasShellDark": true,
+    "ribbonBg": "rgb(41, 41, 41)",
+    "canvasWrapBg": "rgb(31, 31, 31)",
+    "stageBg": "rgb(255, 255, 255)",
+    "notesBg": "rgb(37, 36, 35)",
+    "statusBg": "rgb(20, 20, 20)"
+  },
+  "darkDesign": {
+    "drawerBg": "rgb(37, 36, 35)",
+    "cardBg": "rgb(46, 45, 44)",
+    "cardColor": "rgb(243, 242, 241)"
+  },
+  "darkEffects": {
+    "drawerBg": "rgb(37, 36, 35)",
+    "selBg": "rgb(46, 45, 44)",
+    "selColor": "rgb(243, 242, 241)"
+  },
+  "darkSorterBg": "rgb(31, 31, 31)",
+  "darkMobile390": {
+    "scrollW": 390,
+    "innerW": 390,
+    "overflow": 0
+  },
+  "viewingModeLocked": true,
+  "singleSlideshowOverlay": true,
+  "consoleErrors": [],
+  "uploadRequests": [],
+  "screenshots": [
+    "task-476-stage.png",
+    "task-476-selection.png",
+    "task-476-effects.png",
+    "task-476-sorter.png",
+    "task-476-slideshow.png",
+    "task-476-mobile-390.png",
+    "task-476-dark-stage.png",
+    "task-476-dark-design.png",
+    "task-476-dark-effects.png",
+    "task-476-dark-sorter.png",
+    "task-476-dark-mobile-390.png"
+  ]
+}

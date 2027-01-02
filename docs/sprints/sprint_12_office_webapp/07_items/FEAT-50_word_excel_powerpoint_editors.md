@@ -6,7 +6,7 @@
 | **Sprint** | Sprint 12 — `office-webapp` Plugin |
 | **Loại** | Feature (Rich Domain Editors) |
 | **Ưu tiên** | Critical |
-| **Trạng thái** | `Open` — Word & Excel đã đạt gate; **PowerPoint tạm dừng từ 2026-12-03** (`TASK-476`, ngoài phạm vi đóng Sprint 12) |
+| **Trạng thái** | `Done (QA)` — Word (`TASK-474`), Excel (`TASK-475`) & PowerPoint (`TASK-476`) đều hoàn tất và đạt QA (`2027-01-02`, [TR-S12-017](../08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md) 3.0) |
 | **Phụ thuộc** | [FEAT-48](./FEAT-48_office_storage_and_pure_ts_binary_core.md), [FEAT-49](./FEAT-49_office_shell_file_storage_drafts_i18n.md) |
 | **Owner** | Developer Agent |
 | **Tài liệu nguồn** | [00_READING_GUIDE.md](../00_READING_GUIDE.md), [ADR-S12-001](../05_solutions/02_ADR-S12-001_zero_third_party_ooxml_and_legacy_engine.md), [ADR-S12-002](../05_solutions/03_ADR-S12-002_m365_hybrid_canvas_dom_rendering.md), [DES-ARCH-S12-001](../06_designs/arch/01_DES-ARCH-S12-001_components_and_flows.md), [DES-UI-S12-001](../06_designs/ui/01_DES-UI-S12-001_office_webapp_ui.md) |
@@ -29,13 +29,13 @@ Triển khai 3 module trình soạn thảo/trình chiếu cốt lõi trên trìn
 | :--- | :--- | :--- | :--- | :--- |
 | `TASK-474` | Trình soạn thảo Word Fixed `div.Page` & Xuất `.docx`/`.md`/Print-PDF | `Done` (QA 2026-11-29) | `TASK-472`, `TASK-473` | [TASK-474](./TASK-474_word_fixed_page_ooxml_editor.md) |
 | `TASK-475` | Bảng tính Excel `<canvas>` Ảo hóa + Web Worker Formula Engine & Xuất `.xlsx`/`.csv` | `Done` (QA 2026-12-03) | `TASK-472`, `TASK-473` | [TASK-475](./TASK-475_excel_canvas_grid_web_worker_calc.md) |
-| `TASK-476` | Trình chiếu PowerPoint Stage 16:9 `<canvas>` + `<svg>` Overlay & Fullscreen Slideshow | ⏸ **Tạm dừng 2026-12-03** — `Open` trong backlog, ngoài phạm vi đóng Sprint 12 | `TASK-472`, `TASK-473` | [TASK-476](./TASK-476_powerpoint_stage_svg_overlay_slideshow.md) |
+| `TASK-476` | Trình chiếu PowerPoint Stage 16:9 `<canvas>` + `<svg>` Overlay & Fullscreen Slideshow | `Done (QA)` (`2027-01-02`) | `TASK-472`, `TASK-473` | [TASK-476](./TASK-476_powerpoint_stage_svg_overlay_slideshow.md) |
 | `TASK-520` | Sửa bảng Word: tab Bảng theo ngữ cảnh, chèn/xóa hàng cột, hàng tiêu đề, sửa chữ trong ô | `Done` (chờ QA) | `TASK-474` | [TASK-520](./TASK-520_word_table_editing_commands.md) |
 | `TASK-521` | Gộp ô và tách ô Word như Office 365: `w:gridSpan`/`w:vMerge`, chọn vùng ô, nhóm Merge trong tab Bảng | `Done` (chờ QA) | `TASK-520` | [TASK-521](./TASK-521_word_merged_cells.md) |
 
-### 2.1. Ghi chú phạm vi PowerPoint (2026-12-03)
+### 2.1. Ghi chú phạm vi PowerPoint (2026-12-03 → hoàn tất 2027-01-02)
 
-PowerPoint (`TASK-476`) **tạm dừng** theo yêu cầu trực tiếp của chủ dự án. Word (`TASK-474`) và Excel (`TASK-475`) vẫn giữ trạng thái `Done` đã được QA ký. `FEAT-50` chưa thể `Done` vì phần PowerPoint còn `Open` trong backlog, nhưng **không còn là điều kiện đóng Sprint 12**; đặc tả FR/AC và mã PPT hiện có giữ nguyên. Phần QA/ảnh/User Guide PowerPoint tách sang `TASK-548` backlog.
+PowerPoint (`TASK-476`) từng tạm dừng ngày `2026-12-03`, sau đó được chủ dự án mở lại và hoàn tất cùng đợt phát hành thư viện độc lập `open-office-webapp@1.1.0` (`074292a`) ngày `2027-01-02`. Word (`TASK-474`), Excel (`TASK-475`), PowerPoint (`TASK-476`) và QA/tài liệu PowerPoint (`TASK-548`) đều đạt `Done (QA)` tại [TR-S12-017](../08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md) 3.0.
 
 ---
 

@@ -639,9 +639,13 @@ export class PdfPageRenderer {
             }
             break;
           }
-          case 'sh':
-            // Gradient shadings are not part of the core authoring surface.
+          case 'sh': {
+            const name = operands[0];
+            if (name instanceof PdfName && context) {
+              this.drawShading(name.name, resources, context, state, widthPx, heightPx);
+            }
             break;
+          }
           default:
             break;
         }
@@ -856,6 +860,103 @@ export class PdfPageRenderer {
     }
     await this.interpret(decoded, formResources, context, formState, runs, widthPx, heightPx, depth);
     context?.restore();
+  }
+
+  private drawShading(
+    name: string,
+    resources: PdfDict,
+    context: PdfCanvas2DContext,
+    state: GraphicsState,
+    widthPx: number,
+    heightPx: number,
+  ): void {
+    const shadings = this.doc.getDict(resources, 'Shading');
+    if (!shadings) return;
+    const raw = this.doc.resolve(shadings.get(name));
+    const dict = raw instanceof PdfStream ? raw.dict : raw instanceof Map ? raw : null;
+    if (!dict) return;
+    const shadingType = this.doc.getNumber(dict, 'ShadingType', 0);
+    if (shadingType !== 2 && shadingType !== 3) return;
+    const coords = this.doc.getArray(dict, 'Coords');
+    if (!coords) return;
+    const colorSpace = this.resolveColorSpace(this.doc.get(dict, 'ColorSpace'), resources);
+    const fnRaw = this.doc.resolve(dict.get('Function'));
+    const fnDict = fnRaw instanceof PdfStream ? fnRaw.dict : fnRaw instanceof Map ? fnRaw : null;
+    if (!fnDict) return;
+
+    const evalFn = (tRaw: number, fd: PdfDict): number[] | null => {
+      const t = Math.max(0, Math.min(1, tRaw));
+      const fType = this.doc.getNumber(fd, 'FunctionType', 0);
+      if (fType === 2) {
+        const c0Arr = this.doc.getArray(fd, 'C0') ?? [0];
+        const c1Arr = this.doc.getArray(fd, 'C1') ?? [1];
+        const n = this.doc.getNumber(fd, 'N', 1);
+        const factor = Math.pow(t, n);
+        const len = Math.max(c0Arr.length, c1Arr.length);
+        const out: number[] = [];
+        for (let i = 0; i < len; i++) {
+          const a = typeof c0Arr[i] === 'number' ? (c0Arr[i] as number) : 0;
+          const b = typeof c1Arr[i] === 'number' ? (c1Arr[i] as number) : 1;
+          out.push(a + factor * (b - a));
+        }
+        return out;
+      }
+      if (fType === 3) {
+        const fns = this.doc.getArray(fd, 'Functions');
+        const bounds = this.doc.getArray(fd, 'Bounds') ?? [];
+        const encode = this.doc.getArray(fd, 'Encode') ?? [];
+        if (!fns?.length) return null;
+        let idx = 0;
+        let segLow = 0;
+        let segHigh = 1;
+        for (let i = 0; i < bounds.length; i++) {
+          const b = typeof bounds[i] === 'number' ? (bounds[i] as number) : 1;
+          if (t < b) { segHigh = b; break; }
+          segLow = b;
+          idx = i + 1;
+        }
+        if (idx === bounds.length) segHigh = 1;
+        const subRaw = this.doc.resolve(fns[Math.min(idx, fns.length - 1)]);
+        const subDict = subRaw instanceof PdfStream ? subRaw.dict : subRaw instanceof Map ? subRaw : null;
+        if (!subDict) return null;
+        const eLow = typeof encode[idx * 2] === 'number' ? (encode[idx * 2] as number) : 0;
+        const eHigh = typeof encode[idx * 2 + 1] === 'number' ? (encode[idx * 2 + 1] as number) : 1;
+        const localT = segHigh > segLow ? eLow + ((t - segLow) / (segHigh - segLow)) * (eHigh - eLow) : eLow;
+        return evalFn(localT, subDict);
+      }
+      return null;
+    };
+
+    const stops = [0, 0.25, 0.5, 0.75, 1];
+    context.save();
+    context.setTransform(state.ctm.a, state.ctm.b, state.ctm.c, state.ctm.d, state.ctm.e, state.ctm.f);
+    context.globalAlpha = state.fillAlpha;
+    let gradient: CanvasGradient | null = null;
+    if (shadingType === 2 && coords.length >= 4) {
+      const [x0, y0, x1, y1] = coords.map((v) => (typeof v === 'number' ? v : 0));
+      gradient = context.createLinearGradient(x0, y0, x1, y1);
+    } else if (shadingType === 3 && coords.length >= 6) {
+      const [x0, y0, r0, x1, y1, r1] = coords.map((v) => (typeof v === 'number' ? v : 0));
+      gradient = context.createRadialGradient(x0, y0, Math.max(0, r0), x1, y1, Math.max(0, r1));
+    }
+    if (!gradient) { context.restore(); return; }
+    for (const stop of stops) {
+      const sample = evalFn(stop, fnDict);
+      if (!sample) continue;
+      const sampleBytes = new Uint8Array(sample.map((v) => Math.round(Math.max(0, Math.min(1, v)) * 255)));
+      const rgba = sampleToRgba(colorSpace, sampleBytes, 0, []);
+      gradient.addColorStop(stop, `rgb(${rgba[0]}, ${rgba[1]}, ${rgba[2]})`);
+    }
+    context.fillStyle = gradient;
+    const bbox = this.doc.getArray(dict, 'BBox');
+    if (bbox && bbox.length >= 4) {
+      const [bx0, by0, bx1, by1] = bbox.map((v) => (typeof v === 'number' ? v : 0));
+      context.fillRect(bx0, by0, bx1 - bx0, by1 - by0);
+    } else {
+      context.setTransform(1, 0, 0, 1, 0, 0);
+      context.fillRect(0, 0, widthPx, heightPx);
+    }
+    context.restore();
   }
 
   private async drawInlineImage(

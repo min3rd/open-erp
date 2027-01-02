@@ -18,7 +18,7 @@
 </ion-header>
 
 <ion-content class="op-mv-content">
-  <input #fileInput type="file" class="op-mv-hidden" accept=".docx,.doc,.dotx,.docm,.rtf,.odt,.xml,.xlsx,.csv,.pptx,.pdf" (change)="onFileInput($event)" />
+  <input #fileInput type="file" class="op-mv-hidden" accept=".docx,.doc,.dotx,.docm,.rtf,.odt,.xml,.xlsx,.csv,.pptx,.ppt,.pptm,.pdf" (change)="onFileInput($event)" />
 
   @if (error()) {
     <div class="op-mv-error" role="alert">
@@ -304,12 +304,34 @@
     }
 
     @if (document.app === 'ppt') {
-      <div class="op-mv-ppt-stage">
-        <div class="op-mv-ppt-canvas">
-          @for (shape of slide()?.shapes ?? []; track shape.id) {
-            <div class="op-mv-shape" [style]="shapeStyle(shape)">{{ shape.text }}</div>
+      @if (document.warnings?.length) {
+        <div class="op-mv-warning" role="status">
+          @for (w of document.warnings; track $index) {
+            <span>{{ warningMessageKey(w) | translate }}</span>
           }
         </div>
+      }
+      <div class="op-mv-ppt-stage" id="office-mobile-ppt-stage">
+        <div class="op-mv-ppt-canvas" [style.background]="slide()?.backgroundGradient ?? slide()?.background ?? '#ffffff'">
+          @for (shape of slide()?.shapes ?? []; track shape.id) {
+            <div class="op-mv-shape" [style]="shapeStyle(shape)">
+              @if (shape.kind === 'table' && shape.tableRows?.length) {
+                <table class="op-mv-table">
+                  @for (row of shape.tableRows; track $index) {
+                    <tr>
+                      @for (cell of row; track $index) { <td>{{ cell }}</td> }
+                    </tr>
+                  }
+                </table>
+              } @else {
+                {{ shape.text }}
+              }
+            </div>
+          }
+        </div>
+        @if (slide()?.notes) {
+          <div class="op-mv-notes" id="office-mobile-ppt-notes">{{ slide()?.notes }}</div>
+        }
       </div>
     }
 

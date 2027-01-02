@@ -43,7 +43,7 @@ export function detectFileKind(bytes: Uint8Array): FileKind {
 
 export function assertExtensionMatches(extension: string, kind: FileKind): void {
   const ext = extension.toLowerCase();
-  if (ext === 'docm' || ext === 'dotm') {
+  if (ext === 'docm' || ext === 'dotm' || ext === 'pptm' || ext === 'potm' || ext === 'ppsm') {
     throw new OfficeBinaryError('OFFICE_MACRO_FILE_UNSUPPORTED', { extension: ext });
   }
   if ((ext === 'docx' || ext === 'dotx' || ext === 'odt' || ext === 'xlsx' || ext === 'pptx') && kind === 'OLE2') {

@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | CONF-S12-001 / Xác nhận / Sprint 12 |
-| Trạng thái / phiên bản / cập nhật | **✅ APPROVED 1.2 / 2026-11-15** — phủ sóng **toàn bộ chức năng client** của Office 365 Web (78 nhóm), chỉ loại trừ 13 nhóm phụ thuộc dịch vụ/backend · **AMENDED 1.3 / 2026-12-03** — tạm dừng phạm vi PowerPoint của Sprint 12 (R6/`AC-12`/`TASK-476` ra khỏi phạm vi đóng, giữ `Open` trong backlog) |
+| Trạng thái / phiên bản / cập nhật | **✅ APPROVED 1.2 / 2026-11-15** — phủ sóng **toàn bộ chức năng client** của Office 365 Web (78 nhóm), chỉ loại trừ 13 nhóm phụ thuộc dịch vụ/backend · **AMENDED 1.3 / 2026-12-03** — tạm dừng phạm vi PowerPoint · **AMENDED 1.4 / 2027-01-02** — mở lại & hoàn tất PowerPoint (`R6`/`AC-12`/`TASK-476`/`TASK-548`), đóng F2 (`AC-10` Share Role UI), F3 (`AC-14` `part-coverage.json`), PDF `sh` gradient shading & xuất bản thư viện độc lập `open-office-webapp@1.1.0` (`074292a`) |
 | Owner / reviewer | BA Agent / Chủ dự án (người duyệt) |
 | Đầu vào | [RAW-S12-001](../01_raw_notes/01_RAW-S12-001_office_webapp_requirements.md) 0.2, [ANL-S12-001](../02_analysis/01_ANL-S12-001_office_webapp_plugin.md) 0.2, [BENCH-S12-001](../03_benchmarks/01_BENCH-S12-001_office_webapp_benchmarks.md) 0.4 |
 | Đọc trước / đọc tiếp | [BENCH-S12-001](../03_benchmarks/01_BENCH-S12-001_office_webapp_benchmarks.md) / [00_READING_GUIDE](../00_READING_GUIDE.md) — bước 05 SOL mở sau khi APPROVED |
@@ -121,6 +121,15 @@ Nguồn: hội thoại tương tác giữa chủ dự án và BA Agent, **2026-1
 
 > Đây là thay đổi phạm vi có xác nhận trực tiếp của chủ dự án, không phải QA `Deferred`. Khi đóng Sprint 12, PM phải ghi PowerPoint là hạng mục tạm hoãn ngoài scope, không được coi là `Done`.
 
+## 6.2. Bổ sung 1.4 — Mở lại & hoàn tất PowerPoint + thư viện độc lập `open-office-webapp` (2027-01-02)
+
+| Trường | Giá trị |
+| :--- | :--- |
+| Quyết định | Mở lại phạm vi Office WebApp (**Sprint 12**) để hoàn thiện đủ Word, Excel, PDF, PowerPoint và xuất bản thành thư viện độc lập |
+| Căn chỉnh định danh | Yêu cầu người dùng gọi nhầm là `"sprint 16"`; trên mã nguồn, Sprint 16 là `document-template` (giữ nguyên, không sửa), còn toàn bộ Word/Excel/PDF/PowerPoint + repo `open-office-webapp` thuộc **Sprint 12** (`sprint_12_office_webapp`) |
+| Phạm vi hoàn tất | `R6`/`AC-12`/`TASK-476`/`TASK-548` (PowerPoint đầy đủ: `.pptx` authoring/objects/effects/Morph/export + `.ppt` OLE2 read-only + chặn macro `.pptm/.potm/.ppsm` + dual-mode QA), `AC-10` (F2 Share UI `USER`/`ROLE` selector), `AC-14` (F3 `part-coverage.json` 100/100 part trên 11 fixture), Excel (`FORECAST.ETS*`, `TBILLEQ`), PDF (`sh` Type 2/3 gradient shading), Word (comment lifecycle smoke), và đóng gói/đẩy `open-office-webapp@1.1.0` lên `https://github.com/min3rd/open-office-webapp.git` (`074292a`) |
+| Ghi chú commit | Tuân thủ Rule 27: chỉ `git commit`/`push` trên repo độc lập `D:\Projects\open-office-webapp`; không tạo commit trong `D:\Projects\open-erp` |
+
 ## 7. Lịch sử
 
 | Phiên bản | Ngày | Thay đổi | Nguồn |
@@ -131,3 +140,4 @@ Nguồn: hội thoại tương tác giữa chủ dự án và BA Agent, **2026-1
 | 1.1 | 2026-11-15 | **APPROVED 1.1** — 8 quyết định review: token đo thật; File 9 mục + Share nội bộ ERP; Word Comment; Excel 60 hàm + CF/DV đầy đủ; PPT full transition/animation/Morph; PDF/mobile giữ nguyên. Thêm `AC-09`–`AC-12` | Chủ dự án; 8 câu hỏi tương tác |
 | 1.2 | 2026-11-15 | **APPROVED 1.2 — phủ sóng đầy đủ client**: thêm Track Changes, header/footer, footnote/endnote/citation, equation/ink/video, Pivot/Table/Slicer/full chart/Name Manager/protection, SmartArt/Icons/Chart/media/Cameo/master, PDF annotation; `AC-13`, `AC-14`; Out-of-scope chỉ còn 13 nhóm service | Chủ dự án; AUDIT-S12-001 |
 | 1.3 | 2026-12-03 | **AMENDED 1.3 — tạm dừng phạm vi PowerPoint**: `R6`/`AC-12`/`TASK-476` và phần PowerPoint của `FEAT-50`/`TASK-478` ra khỏi phạm vi đóng Sprint 12; giữ `Open` trong backlog, không tính `Done`/`Deferred`; đặc tả và mã hiện có giữ nguyên | Chủ dự án; yêu cầu trực tiếp 2026-12-03 |
+| 1.4 | 2027-01-02 | **AMENDED 1.4 — mở lại & hoàn tất PowerPoint + thư viện độc lập**: hoàn tất `R6`/`AC-12`/`TASK-476`/`TASK-548`, đóng F2 (`AC-10` Share Role UI) & F3 (`AC-14` `part-coverage.json` 100/100), PDF `sh` shading, Excel `FORECAST.ETS*`/`TBILLEQ`, Word comment lifecycle, xuất bản `open-office-webapp@1.1.0` (`074292a`) lên GitHub; ghi chú ánh xạ `"sprint 16"` → Sprint 12 (Sprint 16 `document-template` giữ nguyên) | Chủ dự án; [TR-S12-017](../08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md) 3.0 |

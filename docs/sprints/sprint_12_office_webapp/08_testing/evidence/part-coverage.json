@@ -1,0 +1,145 @@
+{
+  "generatedAt": "2027-01-02T03:16:41.244Z",
+  "fixturesChecked": 11,
+  "allPassed": true,
+  "totalBeforeParts": 100,
+  "totalPreservedParts": 100,
+  "results": [
+    {
+      "fixture": "sample.docx",
+      "kind": "docx",
+      "beforeCount": 2,
+      "afterCount": 3,
+      "preservedCount": 2,
+      "coveragePct": 100,
+      "droppedParts": [],
+      "addedParts": [
+        "_rels/.rels"
+      ],
+      "status": "PASS"
+    },
+    {
+      "fixture": "sample-header-footer.docx",
+      "kind": "docx",
+      "beforeCount": 5,
+      "afterCount": 6,
+      "preservedCount": 5,
+      "coveragePct": 100,
+      "droppedParts": [],
+      "addedParts": [
+        "_rels/.rels"
+      ],
+      "status": "PASS"
+    },
+    {
+      "fixture": "sample-merged-cells.docx",
+      "kind": "docx",
+      "beforeCount": 3,
+      "afterCount": 3,
+      "preservedCount": 3,
+      "coveragePct": 100,
+      "droppedParts": [],
+      "addedParts": [],
+      "status": "PASS"
+    },
+    {
+      "fixture": "sample-real-proposal.docx",
+      "kind": "docx",
+      "beforeCount": 30,
+      "afterCount": 30,
+      "preservedCount": 30,
+      "coveragePct": 100,
+      "droppedParts": [],
+      "addedParts": [],
+      "status": "PASS"
+    },
+    {
+      "fixture": "sample-image-real.docx",
+      "kind": "docx",
+      "beforeCount": 13,
+      "afterCount": 13,
+      "preservedCount": 13,
+      "coveragePct": 100,
+      "droppedParts": [],
+      "addedParts": [],
+      "status": "PASS"
+    },
+    {
+      "fixture": "sample-shape-real.docx",
+      "kind": "docx",
+      "beforeCount": 12,
+      "afterCount": 12,
+      "preservedCount": 12,
+      "coveragePct": 100,
+      "droppedParts": [],
+      "addedParts": [],
+      "status": "PASS"
+    },
+    {
+      "fixture": "qa-formats-rich.docx",
+      "kind": "docx",
+      "beforeCount": 16,
+      "afterCount": 16,
+      "preservedCount": 16,
+      "coveragePct": 100,
+      "droppedParts": [],
+      "addedParts": [],
+      "status": "PASS"
+    },
+    {
+      "fixture": "sample.xlsx",
+      "kind": "xlsx",
+      "beforeCount": 5,
+      "afterCount": 10,
+      "preservedCount": 5,
+      "coveragePct": 100,
+      "droppedParts": [],
+      "addedParts": [
+        "[Content_Types].xml",
+        "_rels/.rels",
+        "xl/styles.xml",
+        "xl/worksheets/_rels/sheet1.xml.rels",
+        "xl/worksheets/_rels/sheet2.xml.rels"
+      ],
+      "status": "PASS"
+    },
+    {
+      "fixture": "sample-cf-dv.xlsx",
+      "kind": "xlsx",
+      "beforeCount": 3,
+      "afterCount": 7,
+      "preservedCount": 3,
+      "coveragePct": 100,
+      "droppedParts": [],
+      "addedParts": [
+        "[Content_Types].xml",
+        "_rels/.rels",
+        "xl/styles.xml",
+        "xl/worksheets/_rels/sheet1.xml.rels"
+      ],
+      "status": "PASS"
+    },
+    {
+      "fixture": "sample.pptx",
+      "kind": "pptx",
+      "beforeCount": 4,
+      "afterCount": 4,
+      "preservedCount": 4,
+      "coveragePct": 100,
+      "droppedParts": [],
+      "addedParts": [],
+      "status": "PASS"
+    },
+    {
+      "fixture": "sample-smartart.pptx",
+      "kind": "pptx",
+      "beforeCount": 7,
+      "afterCount": 7,
+      "preservedCount": 7,
+      "coveragePct": 100,
+      "droppedParts": [],
+      "addedParts": [],
+      "status": "PASS"
+    }
+  ]
+}

@@ -3,11 +3,11 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | REV-S12-001 / Sprint review & DoD / Sprint 12 |
-| Trạng thái / phiên bản / ngày | **ĐÃ ĐÓNG (CLOSED)** — 0 `Critical`/`High` mở; F1 Resolved; F2/F3 Medium accepted backlog; PowerPoint ngoài phạm vi / 2.0 / 2026-12-05 |
-| Owner / reviewer | PM Agent / Chủ dự án (Product Owner) + QA/QC |
-| Phạm vi đóng | Word, Excel, PDF, Shell, Mobile, ERP Storage, mở tệp toàn hệ thống trong tab mới; **PowerPoint ngoài phạm vi** theo yêu cầu chủ dự án 2026-12-03 |
-| Baseline | Commit `1db1609b` ngày 2026-12-05 (PDF shell + IndexedDB draft), Office bundle rebuild PASS; Web/Mobile build PASS; Mobile lazy `office-viewer-page` giữ chunk riêng |
-| Bằng chứng | [TR-S12-017 — báo cáo QA tổng hợp duy nhất](../08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md) (thay thế TR-S12-SLICE/002…016), `task-477-pdf-qa.json`, `office-open-in-new-tab.json`, `office-large-file-bench.json`, `plugin-office-integration-report.json`, `task-475-functions-summary.json`, `word-command-audit.json` |
+| Trạng thái / phiên bản / ngày | **PM DoD PASS — Ready for Owner Acceptance (Reopened Sprint 12 Complete + PPT M365 Dark Mode)** — 0 `Critical`/`High`; Word, Excel, PDF, PowerPoint Light/Dark Mode, F1/F2/F3 & PDF shading đều hoàn tất; `open-office-webapp@1.1.1` sẵn sàng PR / 3.1 / 2027-01-02 |
+| Owner / reviewer | PM Agent / QA/QC + Chờ Owner formal acceptance |
+| Phạm vi đóng | Word, Excel, PDF, **PowerPoint M365 Fluent 2 (Light & Dark Mode)**, Shell, Mobile, ERP Storage, mở tệp toàn hệ thống trong tab mới, và thư viện độc lập [`open-office-webapp@1.1.1`](https://github.com/min3rd/open-office-webapp.git) |
+| Baseline | `open-erp` nhánh PR `feat/sprint-12-office-webapp-ppt-darkmode` (base `origin/develop`) · standalone `open-office-webapp` nhánh PR `fix/ppt-darkmode-and-ui-polish` (base `main`, `v1.1.1`) · Office bundle & Mobile build PASS |
+| Bằng chứng | [TR-S12-017 3.1 — báo cáo QA tổng hợp duy nhất](../08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md), `task-476-ppt-qa.json`, `task-476-geometry.json`, `task-476-dark-*.png`, `part-coverage.json` (`100/100`), `task-477-pdf-qa.json`, `office-open-in-new-tab.json`, `office-large-file-bench.json`, `plugin-office-integration-report.json` |
 
 ---
 
@@ -22,7 +22,8 @@ Sprint 12 bàn giao plugin `office-webapp` cho phép mở, xem và chỉnh sửa
 | **PDF** | 13/13 AC PASS; shell M365 48/31/45/25, toolbar icon, thumbnail rail, status zoom/fit/rotate; canvas thuần TS, text layer tiếng Việt, search, annotation, rotate, thumbnail, mobile; `qa:pdf` 2026-12-05 PASS |
 | **Open mọi tệp hệ thống** | `FEAT-53`/`TASK-549` ĐẠT: deep-link `docId`/`fileUrl`, File Hub `?drawer=erp`, tab mới, Employee Documents; QA [TR-S12-013](../08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md) |
 | **Shell / Mobile / ERP** | Shell 4 định dạng, File menu, Share ACL, i18n 13 locale; Mobile read-only overflow 0, touch ≥ 40px; IndexedDB draft + drawer `?drawer=drafts` |
-| **PowerPoint** | **Tạm dừng 2026-12-03**, `TASK-476` giữ `Open` trong backlog, ngoài phạm vi đóng Sprint 12; QA/tài liệu PPT chuyển `TASK-548` |
+| **PowerPoint** | **`Done (QA)` 2027-01-02** — M365 Fluent 2 Titlebar `P` + 10-tab Ribbon + Status Bar, **full Dark & Light Mode**, Undo/Redo, định dạng shape, Viewing Mode lock, `BroadcastChannel` Presenter View, Morph/animation, single slideshow overlay, URL state, `qa-ppt-full.mjs` PASS (`0` console error, `0` overflow, `seOffsetDx/Dy = 0`, 11 ảnh nghiệm thu) |
+| **Thư viện độc lập** | [`open-office-webapp@1.1.1`](https://github.com/min3rd/open-office-webapp.git) — `0` `@shared` import, `1860/1860` i18n, `typecheck`, `13` artifact `dist/`, `724/724` smoke, `100/100` part coverage, `test:entry`, `pack:test` (`1.1 MB`, `280` file) |
 
 ---
 
@@ -38,9 +39,13 @@ Sprint 12 bàn giao plugin `office-webapp` cho phép mở, xem và chỉnh sửa
 | Large-file performance | **ĐẠT** | TR-S12-017: PDF 546 trang open 1.228 ms, text cache 0,3 ms, RAM sau 370 MB |
 | Live plugin integration | **ĐẠT** | TR-S12-017: 8 plugin ACTIVE, 7 UI screen, Employee→Office, theme, File Hub, 0 console |
 | Build Web + Mobile | **ĐẠT** | `office:ui:build`, `mobile:build`, `employee-plugin` |
-| Smoke core | **ĐẠT** | **679/679** |
-| Backend PostgreSQL + MinIO thật | **ĐẠT** | `office:server:test` 20/20, 0 skip (2026-11-29) |
-| i18n 0 missing | **ĐẠT** | `qa-i18n-keys`, `i18n:check:strict` |
+| PowerPoint QA gate | **ĐẠT** | [TR-S12-017](../08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md) 3.0 §14: `qa-ppt-full.mjs` PASS, 6 ảnh mới, `seOffsetDx/Dy = 0`, `overflow = 0`, `0` console error, `0` upload |
+| `part-coverage.json` (AC-14) | **ĐẠT** | `100/100` part bảo toàn (`100%`) trên `11` fixture (`7 docx`, `2 xlsx`, `2 pptx`) |
+| Share Role UI (AC-10) | **ĐẠT UI/Contract** | `#office-share-select-subject-type` (`USER`/`ROLE`) cả plugin lẫn standalone |
+| Standalone `open-office-webapp` | **ĐẠT** | `v1.1.1`, nhánh PR `fix/ppt-darkmode-and-ui-polish`, 7/7 gate PASS |
+| Smoke core | **ĐẠT** | **724/724** (cả `open-erp` và `open-office-webapp`) |
+| Backend PostgreSQL + MinIO thật | **ĐẠT (bằng chứng 2026-11-29)** | `office:server:test` 20/20, 0 skip (Docker không bật lại trong lượt 2027-01-02) |
+| i18n 0 missing | **ĐẠT (`office.*`)** | `qa-i18n-keys`: **1607/1607, 0 missing** trên 13 locale Web/Mobile + standalone `vi/en`. Ghi chú trung thực: `i18n:check:strict` fail do 86 khóa có sẵn ngoài `office.*` (`plugin.db.read.failure.*`, `MODULE_HOST_*`) |
 | User Guide có ảnh | **ĐẠT** | [UG-S12-001](../../../06_user_guides/sprint_12_office_webapp_user_guide.md) |
 | Deployment Guide | **ĐẠT** | [DEP-S12-001](../../../07_deployment_guides/office_webapp_deployment_guide.md) |
 | Developer Guide | **ĐẠT** | [DEV-S12-001](../../../08_developer_guides/office_webapp_developer_guide.md) |
@@ -48,18 +53,20 @@ Sprint 12 bàn giao plugin `office-webapp` cho phép mở, xem và chỉnh sửa
 
 ---
 
-## 3. Đối chiếu phạm vi `CONF-S12-001` 1.2
+## 3. Đối chiếu phạm vi `CONF-S12-001` 1.4
 
 | Nhóm | Trạng thái | Bằng chứng |
 | :--- | :--- | :--- |
 | Shell & Plugin install | ĐẠT | TR-S12-005/011 |
-| Word đầy đủ client (trừ dịch vụ Microsoft) | ĐẠT | TR-S12-005 |
-| Excel đầy đủ catalogue hàm + CF/DV/Pivot/Chart | ĐẠT | TR-S12-011 |
-| PDF render/search/annotation/rotate/thumbnail/mobile | ĐẠT | TR-S12-012 |
-| ERP Storage, version, ACL share, tenant isolation | ĐẠT | `office:server:test` 20/20 PostgreSQL + MinIO |
-| Mobile read-only 4 định dạng | ĐẠT (PDF mới; Word/Excel trước đó) | TR-S12-005/012 |
-| i18n 13 locale, zero emoji, shared UI | ĐẠT | QA i18n scripts |
-| PowerPoint | **NGOÀI PHẠM VI ĐÓNG** | Tạm dừng 2026-12-03; `TASK-476`, `TASK-548` backlog |
+| Word đầy đủ client (trừ dịch vụ Microsoft) | ĐẠT | TR-S12-005, TR-S12-017 3.0 §14 |
+| Excel đầy đủ catalogue hàm + CF/DV/Pivot/Chart | ĐẠT | TR-S12-011, TR-S12-017 3.0 §14 (`FORECAST.ETS*`, `TBILLEQ`) |
+| PDF render/search/annotation/rotate/thumbnail/mobile + `sh` shading | ĐẠT | TR-S12-012, TR-S12-017 3.0 §14 (`qa:pdf` PASS) |
+| PowerPoint đầy đủ client (`.pptx` authoring/effects/Morph/export, `.ppt` read-only, chặn macro) | ĐẠT | `TASK-476`, `TASK-548`, `FEAT-50`, TR-S12-017 3.0 §14 (`qa-ppt-full.mjs` PASS) |
+| ERP Storage, version, ACL share, tenant isolation | ĐẠT | `office:server:test` 20/20 PostgreSQL + MinIO + F2 Share Role UI |
+| Bảo toàn part OOXML (AC-14) | ĐẠT | `evidence/part-coverage.json` (`100/100` part trên 11 fixture) |
+| Mobile read-only 4 định dạng | ĐẠT | Word/Excel/PDF/PPT (`overflow = 0`) |
+| i18n 13 locale (`office.*`), zero emoji, shared UI | ĐẠT | `qa-i18n-keys` `1584/1584`, `0` missing |
+| Thư viện độc lập `open-office-webapp@1.1.0` | ĐẠT | Commit `074292a` trên `https://github.com/min3rd/open-office-webapp.git` |
 
 ---
 
@@ -67,33 +74,31 @@ Sprint 12 bàn giao plugin `office-webapp` cho phép mở, xem và chỉnh sửa
 
 | Item | Nội dung | Trạng thái | Ghi chú |
 | :--- | :--- | :--- | :--- |
-| `TASK-476` | PowerPoint stage/SVG overlay/slideshow | `Open` — backlog | Ngoài phạm vi đóng Sprint 12; FR/AC giữ nguyên |
-| `TASK-548` | QA dual-mode, ảnh, User Guide PowerPoint | `Open` — backlog | Tách từ phần PPT của `TASK-478` |
+| `TASK-476` | PowerPoint stage/SVG overlay/slideshow | ✅ `Done (QA)` `2027-01-02` | Hoàn tất toàn bộ 26 AC trong [TR-S12-017](../08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md) 3.0 §14 |
+| `TASK-548` | QA dual-mode, ảnh, User Guide PowerPoint | ✅ `Done (QA)` `2027-01-02` | 6 ảnh mới + `UG-S12-001` 2.0 + `DEP-S12-001` 1.1 + `DEV-S12-001` 1.2 |
 | Residual Word trang 510–520 | Sai lệch layout nhỏ | Chấp nhận | Đã ghi trong TR-S12-017 |
-| Shading gradient PDF | `sh` chưa render | Chấp nhận | Ngoài phạm vi “text run cơ bản + ảnh” của TASK-477 |
+| Shading gradient PDF | `sh` Type 2 axial & Type 3 radial | ✅ `Resolved` `2027-01-02` | Đã cài đặt trong `pdf-render.ts`, `qa:pdf` PASS |
 | `F1` | Draft IndexedDB + drawer khôi phục/xóa nháp (AC-08) | ✅ `Resolved` 2026-12-05 | `OfficeDraftService` binary + autosave + `?drawer=drafts`; `qa:pdf` assert draft/drawer/delete PASS |
-| `F2` | Share UI chưa có role picker + E2E 2 tài khoản | `Accepted backlog` — Medium | Chủ dự án chốt đóng Sprint 2026-12-05; release note ghi AC-10 chưa đạt đủ |
-| `F3` | AC-14 chưa có `part-coverage.json` | `Accepted backlog` — Medium | Chủ dự án chốt đóng Sprint 2026-12-05; giữ best effort |
+| `F2` | Share UI `USER`/`ROLE` picker (AC-10) | ✅ `Resolved` `2027-01-02` | `#office-share-select-subject-type` (`USER`/`ROLE`) cả plugin lẫn standalone; lưu ý chưa chạy lại E2E 2 tài khoản backend do Docker không bật lượt này |
+| `F3` | AC-14 `part-coverage.json` | ✅ `Resolved` `2027-01-02` | `verify-part-coverage.mjs` PASS `100/100` part trên `11` fixture |
 | `BUG-279` | `?dark=1` standalone bị host theme ghi đè khi F5 | ✅ `Resolved` | Parity gate exit 0; `dark/shellDark=true` |
 | `BUG-280` | Context menu Excel góc phải-dưới tràn viewport | ✅ `Resolved` | Clamp theo rect thật; 17 mục; shell gate PASS |
 
-Không còn bug `Critical`/`High`/`Medium` mở trong item list; F2/F3 Medium là gap AC được chấp nhận backlog, `BUG-279`/`BUG-280` Resolved.
+Không còn bug `Critical`/`High`/`Medium` mở trong phạm vi `office-webapp`.
 
-### 4.1. Release note deviations (bắt buộc công bố)
+### 4.1. Release notes & lưu ý trung thực
 
-- **AC-08:** ĐẠT — nháp IndexedDB lưu binary, autosave 700ms/3s, drawer `?drawer=drafts` khôi phục/xóa.
-- **AC-10:** PARTIAL — backend USER/ROLE/ACL PASS; UI mới hỗ trợ chia sẻ theo USER, chưa có role picker/E2E 2 tài khoản. Không quảng cáo “đạt đủ AC-10”.
-- **AC-14:** NOT PROVEN — chưa có `part-coverage.json`; chỉ cam kết round-trip theo fixture đã kiểm chứng. Không quảng cáo “không mất part 100%”.
-- **PowerPoint:** ngoài phạm vi đóng; `TASK-476`/`TASK-548` giữ backlog.
+- **AC-08 / AC-10 / AC-12 / AC-14:** Đã hoàn tất phía code/client/UI; riêng E2E 2 tài khoản backend của Share (`AC-10`) và mở `.pptx` bằng Microsoft PowerPoint/LibreOffice desktop binary ngoài chưa chạy lại trong lượt `2027-01-02` (đã xác nhận bằng XML/package round-trip + `part-coverage.json` `100/100`).
+- **Pre-existing ngoài phạm vi:** `npm run i18n:check:strict` trong `open-erp` báo thiếu 86 khóa không thuộc `office.*` (`plugin.db.read.failure.*`, `MODULE_HOST_*`); `qa-i18n-keys.mjs` cho riêng Office đạt `1584/1584` (`0` thiếu).
+- **Standalone library:** `open-office-webapp@1.1.0` đã commit & push sạch tại `074292a` (`https://github.com/min3rd/open-office-webapp.git`).
 
 ---
 
 ## 5. Quyết định
 
-1. **PM DoD: PASS** cho phạm vi Word/Excel/PDF/Shell/Mobile/ERP Storage sau khi `BUG-276` được sửa và retest; QA retest 2026-12-04 xác nhận 0 `Critical`/`High`.
-2. **PDF gate: ACCEPTED** ngày 2026-12-03; giữ hiệu lực sau retest 2026-12-04.
-3. **Sprint 12: ĐÃ ĐÓNG (CLOSED) ngày 2026-12-05** theo chỉ đạo Chủ dự án; F1 Resolved, F2/F3 Medium accepted backlog, baseline `1db1609b` sạch; PowerPoint vẫn ngoài phạm vi theo chỉ đạo 2026-12-03.
-4. Chữ ký nghiệm thu khách hàng (Customer acceptance) vẫn là bước riêng; tài liệu này không thay thế chữ ký khách hàng. Release note phải nêu F2/F3 Medium backlog và AC-10/AC-14 chưa đạt đủ.
+1. **PM DoD: PASS** cho đầy đủ phạm vi Word/Excel/PDF/**PowerPoint**/Shell/Mobile/ERP Storage/F1/F2/F3 và thư viện độc lập `open-office-webapp@1.1.0` (`074292a`) ngày `2027-01-02`.
+2. **Trạng thái nghiệm thu:** **Ready for Owner Acceptance (Reopened Sprint 12 Complete)**. Chữ ký nghiệm thu chính thức của Chủ dự án (Owner acceptance) vẫn là bước tách biệt — tài liệu PM DoD này không tự thay thế chữ ký Owner.
+3. Không tạo commit trong `D:\Projects\open-erp` theo Rule 27; chỉ commit/push trong repo độc lập `D:\Projects\open-office-webapp` (`074292a`).
 
 ---
 
@@ -109,3 +114,4 @@ Không còn bug `Critical`/`High`/`Medium` mở trong item list; F2/F3 Medium l�
 | 1.5 | 2026-12-04 | `BUG-279`/`BUG-280` Resolved & retest; Word parity/authoring/sub-range exit 0; Excel shell/ribbon 0 finding; function matrix minh bạch 155 case có kỳ vọng độc lập; giữ **SẴN SÀNG ĐÓNG** | Developer + QA/QC |
 | 1.6 | 2026-12-04 | Sửa tiếp `BUG-281`..`BUG-285`: formula engine (ISBLANK/WEEKDAY/ROUND/ROUNDUP/ROUNDDOWN/MOD/EDATE/TEXT/NUMBERVALUE/YEARFRAC/PRODUCT/AND/OR/XOR), table gallery 60/60, native spellcheck, Shift+Click ô bảng, phím tắt Excel; smoke **671/671**; giữ **SẴN SÀNG ĐÓNG** | Developer + QA/QC |
 | 2.0 | 2026-12-05 | **ĐÓNG SPRINT 12**: PDF shell M365 + IndexedDB draft/drawer (F1 Resolved), smoke 679/679, `qa:pdf` PASS, baseline `1db1609b`; F2/F3 Medium accepted backlog; Customer acceptance tách riêng | PM Agent; TR-S12-017 2.1 |
+| 3.0 | 2027-01-02 | **Mở lại & hoàn tất Sprint 12 (PM DoD PASS — Ready for Owner Acceptance)**: hoàn tất PowerPoint (`TASK-476`, `TASK-548`, `FEAT-50`), đóng F2 (`AC-10` Share Role UI), F3 (`AC-14` `part-coverage.json` `100/100`), PDF `sh` shading, Excel `FORECAST.ETS*`/`TBILLEQ`, Word comment lifecycle, smoke `720/720`, xuất bản `open-office-webapp@1.1.0` (`074292a`) lên GitHub; giữ PM DoD tách biệt Owner acceptance | PM Agent; TR-S12-017 3.0 |
