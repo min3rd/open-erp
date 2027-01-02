@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-02T04:27:07.510Z",
+  "generatedAt": "2027-01-02T05:24:02.414Z",
   "status": "PASS",
   "stageMetrics": {
     "thumbW": 256,
@@ -59,8 +59,8 @@
   "geometry": [
     {
       "zoom": 50,
-      "stageW": 461,
-      "shapeW": 79,
+      "stageW": 922,
+      "shapeW": 158,
       "seOffsetDx": 0,
       "seOffsetDy": 0
     },
@@ -73,8 +73,8 @@
     },
     {
       "zoom": 150,
-      "stageW": 1382,
-      "shapeW": 238,
+      "stageW": 922,
+      "shapeW": 158,
       "seOffsetDx": 0,
       "seOffsetDy": 0
     }
@@ -114,6 +114,151 @@
     "innerW": 390,
     "overflow": 0
   },
+  "pptParity": {
+    "ribbonScrollW": 1422,
+    "ribbonClientW": 1422,
+    "hasTabComments": true,
+    "hasTabPresent": true,
+    "hasTabMode": true,
+    "hasTabShare": true,
+    "shareBg": "rgb(240, 113, 82)",
+    "hasThumbToggle": true
+  },
+  "pptFileMenu": {
+    "hasDropdown": true,
+    "hasBackstage": false,
+    "bg": "rgb(37, 36, 35)",
+    "color": "rgb(243, 242, 241)"
+  },
+  "startLight": {
+    "bg": "rgb(243, 242, 241)",
+    "hint": "Mở hoặc kéo-thả tệp .docx, .doc, .dotx, .rtf, .odt, .xml, .xlsx, .xls, .csv, .pptx, .ppt, .pdf"
+  },
+  "startDark": {
+    "wsBg": "rgb(31, 31, 31)",
+    "appNameColor": "rgb(243, 242, 241)",
+    "hasToggle": true
+  },
+  "xlDark": {
+    "nbBg": "rgb(46, 45, 44)",
+    "nbColor": "rgb(243, 242, 241)",
+    "fbBg": "rgb(46, 45, 44)",
+    "fbColor": "rgb(243, 242, 241)"
+  },
+  "pdfDark": {
+    "hasDarkBtn": true,
+    "stageBg": "rgb(27, 26, 25)"
+  },
+  "popoverChecks": {
+    "wordGoTo": {
+      "tr": {
+        "left": 12,
+        "right": 74.125,
+        "top": 877.5,
+        "bottom": 898.5
+      },
+      "pop": {
+        "left": 12,
+        "right": 188,
+        "top": 803,
+        "bottom": 873.375,
+        "w": 176,
+        "h": 70.375,
+        "vw": 1440,
+        "vh": 900
+      }
+    },
+    "wordMode": {
+      "tr": {
+        "left": 1195.28125,
+        "right": 1329.3125,
+        "top": 51.5,
+        "bottom": 75.5
+      },
+      "pop": {
+        "left": 1028,
+        "right": 1329.5625,
+        "top": 80,
+        "bottom": 241.8125,
+        "w": 301.5625,
+        "h": 161.8125,
+        "vw": 1440,
+        "vh": 900
+      }
+    },
+    "wordShare": {
+      "tr": {
+        "left": 1335.3125,
+        "right": 1428,
+        "top": 51.5,
+        "bottom": 75.5
+      },
+      "pop": {
+        "left": 1108,
+        "right": 1428,
+        "top": 80,
+        "bottom": 270.625,
+        "w": 320,
+        "h": 190.625,
+        "vw": 1440,
+        "vh": 900
+      }
+    },
+    "embedFile": {
+      "tr": {
+        "left": 252,
+        "right": 293.265625,
+        "top": 96.5,
+        "bottom": 126.5
+      },
+      "pop": {
+        "left": 252,
+        "right": 520,
+        "top": 131,
+        "bottom": 582.1875,
+        "w": 268,
+        "h": 451.1875,
+        "vw": 1440,
+        "vh": 900
+      }
+    },
+    "transformedMode": {
+      "tr": {
+        "left": 1195.28125,
+        "right": 1329.3125,
+        "top": 99.5,
+        "bottom": 123.5
+      },
+      "pop": {
+        "left": 1028,
+        "right": 1329.5625,
+        "top": 128,
+        "bottom": 289.8125,
+        "w": 301.5625,
+        "h": 161.8125,
+        "vw": 1440,
+        "vh": 900
+      }
+    },
+    "xlZoom": {
+      "tr": {
+        "left": 1359.203125,
+        "right": 1396,
+        "top": 878.5,
+        "bottom": 899.5
+      },
+      "pop": {
+        "left": 1220,
+        "right": 1396,
+        "top": 687,
+        "bottom": 874.125,
+        "w": 176,
+        "h": 187.125,
+        "vw": 1440,
+        "vh": 900
+      }
+    }
+  },
   "viewingModeLocked": true,
   "singleSlideshowOverlay": true,
   "consoleErrors": [],
@@ -129,6 +274,11 @@
     "task-476-dark-design.png",
     "task-476-dark-effects.png",
     "task-476-dark-sorter.png",
-    "task-476-dark-mobile-390.png"
+    "task-476-dark-mobile-390.png",
+    "task-476-dark-file-menu.png",
+    "s12-start-light.png",
+    "s12-start-dark.png",
+    "s12-excel-dark.png",
+    "s12-pdf-dark.png"
   ]
 }

@@ -1,9 +1,9 @@
-# [TR-S12-017] QA Sprint 12 — Báo cáo kiểm thử đầy đủ theo màn hình (3.1)
+# [TR-S12-017] QA Sprint 12 — Báo cáo kiểm thử đầy đủ theo màn hình (3.2)
 
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | TR-S12-017 / Test report tổng hợp / Sprint 12 — Plugin `office-webapp` |
-| Trạng thái / phiên bản / cập nhật | **HOÀN TẤT LƯỢT MỞ LẠI & CHỈNH SỬA GIAO DIỆN DARK MODE POWERPOINT (2027-01-02)** — Word, Excel, PDF, **PowerPoint M365 Fluent 2 (Light & Dark Mode)**, F2 Share Role UI, F3 `part-coverage.json` (`100/100`), PDF `sh` shading & thư viện độc lập `open-office-webapp@1.1.1` **ĐẠT QA**; xem §14–§15 / 3.1 / 2027-01-02 |
+| Trạng thái / phiên bản / cập nhật | **HOÀN TẤT LƯỢT MỞ LẠI, ĐỒNG BỘ M365 5 BỀ MẶT & SỬA VỊ TRÍ POPOVER (2027-01-02)** — Start Screen, Word, Excel, PowerPoint (Light & Dark Mode), PDF (Desktop & Mobile), Unified Compact File Dropdown, Post-render Popover/Dropdown/Menu Positioning Gate (6/6), F2 Share Role UI, F3 `part-coverage.json` (`100/100`) & thư viện độc lập `open-office-webapp@1.1.1` **ĐẠT QA**; xem §14–§16 / 3.2 / 2027-01-02 |
 | Baseline | Baseline commit `1db1609b` trên `develop` (2026-12-05), working tree sạch; Office bundle build lại `2026-12-05` (`main.js` 3.129.xxx B). Bằng chứng backend/tích hợp cũ hơn lấy từ baseline `cc88a8d8` ngày `2026-12-04` |
 | Môi trường lượt này | Windows 10 Pro 19045; Node v24.15.0; Microsoft Edge headless CDP; **Docker/backend không bật trong phiên này** nên chỉ chạy lại các gate client tĩnh (Word/Excel/PDF/UI/i18n/build) |
 | Môi trường bằng chứng cũ | Quarkus 3.15.1/Java 21 (`openerp-backend-dev`:8088), PostgreSQL 16, Redis 7, MinIO, Core Web `http://localhost:4200`, 8 plugin container `ACTIVE` — ghi nhận ngày `2026-12-04` |
@@ -1054,6 +1054,7 @@ node .agents/skills/sdlc-workflow/scripts/check-docs.mjs docs/sprints/sprint_12_
 | 2.1 | 2026-12-05 | Bản đóng Sprint 12 (Word/Excel/PDF/Shell/Mobile/ERP; F1 Resolved; F2/F3 accepted backlog; PowerPoint ngoài phạm vi) | QA/QC Agent |
 | 3.0 | 2027-01-02 | Mở lại Sprint 12: hoàn tất PowerPoint (`TASK-476`, `TASK-548`, `FEAT-50`), đóng F2 (`AC-10` Share Role UI) & F3 (`AC-14` `part-coverage.json` `100/100`), PDF `sh` gradient shading, Excel `FORECAST.ETS*`/`TBILLEQ`, Word comment lifecycle, xuất bản `open-office-webapp@1.1.0` (`074292a`) | QA/QC & Developer Agent |
 | 3.1 | 2027-01-02 | Hoàn thiện giao diện **PowerPoint M365 Fluent 2 & Dark Mode đầy đủ** (Titlebar `P` + 10-tab Ribbon + Status Bar + Undo/Redo + định dạng shape B/I/U/Font/Size/Align + Viewing Mode lock + `BroadcastChannel` Presenter View + single slideshow overlay + đồng bộ URL state + 14 lệnh `Alt+Q`), xóa legacy Notes drawer trùng, sửa input/select/textarea dark mode `!important`, sửa padding icon search, full-height `100dvh`, ẩn scrollbar tab mobile, `724/724` smoke tests, i18n `1607/1607`, `open-office-webapp@1.1.1` | QA/QC & Developer Agent |
+| 3.2 | 2027-01-02 | Đồng bộ **M365 5 bề mặt** (Start Screen Light/Dark + 4-app/PDF icons + copy `.xml`, Excel Dark Name Box/Formula Bar, PowerPoint Tabstrip-Right pills + Share cam đỏ + 0-overflow Ribbon + Compact File Dropdown + nút ẩn/hiện Thumb + rotate handle `18×18` SVG, PDF Dark toggle + Mobile PDF full-height `100dvh - 96px`), làm sạch **43 file i18n JSON** (`strayCount: 0`, `1602/1602`), và **Popover Positioning Gate 6/6** (đo `originRect` tại `(0px, 0px)` xử lý chứa-block `transform` và padding shell ERP `240px/48px`, `xlZoom`, `wordGoTo`, `wordMode`, `wordShare`) trên cả `open-erp` và `open-office-webapp@1.1.1` | QA/QC & Developer Agent |
 
 ---
 
@@ -1090,4 +1091,51 @@ node .agents/skills/sdlc-workflow/scripts/check-docs.mjs docs/sprints/sprint_12_
 | PPT Dark Mode Desktop — Transitions & Animation Panel | <img src="evidence/task-476-dark-effects.png" width="640" alt="PPT dark mode effects 2027-01-02"> |
 | PPT Dark Mode Desktop — Slide Sorter Full-Height | <img src="evidence/task-476-dark-sorter.png" width="640" alt="PPT dark mode sorter 2027-01-02"> |
 | PPT Dark Mode Mobile `390×844` — `overflow = 0`, không scrollbar tab, full-height | <img src="evidence/task-476-dark-mobile-390.png" width="320" alt="PPT dark mode mobile 390x844 2027-01-02"> |
+
+---
+
+## 16. Bổ sung 3.2 — Đồng bộ M365 5 bề mặt & Popover Positioning Gate (`2027-01-02`)
+
+### 16.1. Cải tiến 5 bề mặt (Start, Word, Excel, PowerPoint, PDF) & làm sạch i18n
+
+| Hạng mục | Sửa đổi chính | Kiểm chứng (`task-476-ppt-qa.json`, `2027-01-02T05:24:02.414Z`) |
+| :--- | :--- | :--- |
+| **Start Screen (Light & Dark)** | Root gắn `[class.op-shell-dark]="wordChromeDark()"`, thêm `#office-start-dark-toggle`, icon đầu trang hợp nhất `W/X/P/PDF` SVG, icon thẻ PDF đỏ chuẩn, `.op-start` trong suốt trên `.op-workspace` `#1f1f1f`, `.op-app-name` trắng `#f3f2f1`, sửa nút `Thông tin` disabled | `startLight.bg: rgb(243, 242, 241)`, `startDark.wsBg: rgb(31, 31, 31)`, `startDark.appNameColor: rgb(243, 242, 241)`, `hasToggle: true`, hint sạch `.xml` |
+| **Excel Dark Mode** | Bổ sung đủ token `--op-canvas`, `--op-surface`, `--op-surface-elevated`, `--op-subtle`, `--op-border`, `--op-text`, `--op-muted` cho `.op-shell-excel.op-shell-dark` và `.op-office-root.op-shell-dark` | `nbBg/fbBg: rgb(46, 45, 44)`, `nbColor/fbColor: rgb(243, 242, 241)` (hết lỗi chữ đen trên nền tối) |
+| **PowerPoint M365 Fluent 2** | Thêm pill góc phải Tabstrip (`#office-ppt-tab-comments`, `#office-ppt-tab-present`, `#office-ppt-tab-mode`, cam đỏ `#office-ppt-tab-share` `rgb(240, 113, 82)`), bỏ `.op-ppt-rb-zoom` trùng (`0px` tràn ngang Ribbon), thêm `.op-ppt-color-wrap`, thanh zoom cam đỏ trên Status Bar, nút `#office-ppt-thumbs-toggle` thu/mở rail, `thumbFontSize()` tỷ lệ theo thumbnail/sorter, và `#office-ppt-handle-rotate` `18×18px` SVG cong trong `ppt-stage.component.css` (`7.83 kB`) | `ribbonScrollW === ribbonClientW === 1422`, `hasTabComments/Present/Mode/Share: true`, `hasThumbToggle: true`, `seOffsetDx/Dy: 0` (@50/100/150%), `viewingModeLocked: true`, `singleSlideshowOverlay: true` |
+| **Unified Compact File Dropdown** | Cả 4 app (Word, Excel, PowerPoint, PDF) dùng chung `.op-word-file-dropdown` gọn (thay thế hoàn toàn legacy backstage trắng toàn màn hình); PDF hỗ trợ xuất `.pdf` & `exportPdfAnnotated()` | `pptFileMenu`: `hasDropdown: true`, `hasBackstage: false`, `bg: rgb(37, 36, 35)`, `color: rgb(243, 242, 241)` |
+| **PDF Dark Mode & Mobile** | Thêm `#office-pdf-status-dark` trên Status Bar PDF; đổi `.op-mv-pdf { height: calc(100dvh - 96px); }` trên Mobile Ionic để hết khoảng trắng `58px` đáy | `pdfDark`: `hasDarkBtn: true`, `stageBg: rgb(27, 26, 25)`; `qa:pdf` PASS (11 desktop + 9 mobile, `consoleErrors: 0`) |
+| **Làm sạch 43 file i18n JSON** | Sửa lỗi chuỗi `.tệp`/`.file` trên 5 khóa (`office.workspace.hint`, `office.viewer.hint`, `office.rb.styleSetsHint`, `office.word.formatHint`, `office.word.pageSetupHint`) ở plugin `src/i18n`, 13 backend locale, 13 web `public/i18n`, 13 mobile `public/i18n` và standalone `vi/en` | `qa-i18n-keys.mjs`: **`1602/1602`, `0` thiếu**, `strayCount: 0` |
+
+### 16.2. Unified Post-Render Popover / Dropdown / Context Menu Positioning Gate (`6/6` PASS)
+
+Nguyên nhân gốc khiến popover/dropdown lệch vị trí khi nhúng trong shell ERP (`240px` sidebar / `48px` topbar) hoặc có CSS `transform` tạo containing block: (1) dùng tọa độ cứng (`top: 79px; left: 10px`, `left: 50%`, mobile `top: 92px; left: 8px !important`), (2) đo `getBoundingClientRect()` tại vị trí ước lượng gần mép phải/đáy khiến shrink-to-fit ép hẹp `width` và làm lệch `offsetX`. Đã khắc phục trong `office-webapp.component.ts` (`positionFloatingAfterRender`, `fileMenuPos`, close-on-resize) và `ppt-stage.component.ts` (`clampCtxMenu`) bằng cách tạm đặt `(0px, 0px)` trong `requestAnimationFrame` để đo chính xác cả **gốc containing block** lẫn **kích thước tự nhiên chưa bị ép**, rồi lật trái/phải/trên/dưới (`flipFlyout`) trong viewport.
+
+| Kịch bản QA | Trigger (`left, top, right, bottom`) | Popover sau định vị (`left, top, right, bottom`, `w×h`) | Kết quả |
+| :--- | :--- | :--- | :---: |
+| `wordGoTo` (mép trái dưới) | `(12, 877.5, 74.1, 898.5)` | `(12, 803, 188, 873.4)`, `176×70.4` (lật lên trên) | **PASS** |
+| `wordMode` (góc phải trên) | `(1195.3, 51.5, 1329.3, 75.5)` | `(1028, 80, 1329.6, 241.8)`, `301.6×161.8` (canh mép phải) | **PASS** |
+| `wordShare` (sát mép phải viewport `1440px`) | `(1335.3, 51.5, 1428, 75.5)` | `(1108, 80, 1428, 270.6)`, `320×190.6` (không bị ép, không tràn) | **PASS** |
+| `embedFile` (shell ERP padding `240px/48px`) | `(252, 96.5, 293.3, 126.5)` | `(252, 131, 520, 582.2)`, `268×451.2` (bám đúng nút File) | **PASS** |
+| `transformedMode` (cha có `transform: translateX(0px)`) | `(1195.3, 99.5, 1329.3, 123.5)` | `(1028, 128, 1329.6, 289.8)`, `301.6×161.8` (bù đúng gốc containing block) | **PASS** |
+| `xlZoom` (góc phải dưới Excel) | `(1359.2, 878.5, 1396, 899.5)` | `(1220, 687, 1396, 874.1)`, `176×187.1` (lật lên, canh mép phải) | **PASS** |
+
+### 16.3. Tổng hợp gate kiểm chứng lượt 3.2
+
+- **`open-erp`:** `npm run office:test` **724 passed, 0 failed** · `npm run office:ui:build` **PASS** (`ppt-stage.component.css` `7.83 kB`, `ppt-panels.component.css` `5.06 kB`) · `npm run mobile:build` **PASS** · `qa-ppt-full.mjs` **PASS** (`overflow: 0` cả mobile `390/844/darkMobile390`, `consoleErrors: []`, `uploadRequests: []`) · `npm run qa:pdf` **PASS** (11 desktop + 9 mobile, `consoleErrors: 0`) · `verify-part-coverage.mjs` **`100/100`** trên 11 fixture · `qa-i18n-keys.mjs` **`1602/1602`, `0` thiếu**.
+- **`open-office-webapp@1.1.1`:** `SHARED_HITS=0` · `generate:i18n` **`1860/1860`, `0` thiếu** · `typecheck` **0 lỗi** · `build` **13 artifact** · `npm test` **724 passed, 0 failed** · `test:part-coverage` **PASS** · `test:entry` **PASS** · `pack:test` (`1.2 MB`, `280` file; đã dọn `.tgz`).
+- **Ghi chú trung thực:** `npm run i18n:check:strict` ở `open-erp` còn 86 khóa thiếu có sẵn ngoài phạm vi `office.*` (`plugin.db.read.failure.*`, `MODULE_HOST_*`); Docker/PostgreSQL/LibreOffice desktop không chạy trong phiên cục bộ này.
+
+### 16.4. Ảnh nghiệm thu lượt 3.2 (`2027-01-02`, Edge CDP)
+
+| Màn hình | Ảnh |
+| :--- | :--- |
+| Start Screen Dark Mode (4-app `W/X/P/PDF` icon, PDF đỏ, text trắng, nút Toggle Dark) | <img src="evidence/s12-start-dark.png" width="640" alt="Start screen dark mode"> |
+| Excel Dark Mode (Name Box `A1`, Formula Bar, Font/Size/Number tương phản rõ) | <img src="evidence/s12-excel-dark.png" width="640" alt="Excel dark mode"> |
+| PDF Dark Mode (Status Bar `#office-pdf-status-dark`, nền đọc tối) | <img src="evidence/s12-pdf-dark.png" width="640" alt="PDF dark mode"> |
+| PowerPoint Dark Mode — Compact File Dropdown (bỏ legacy backstage) | <img src="evidence/task-476-dark-file-menu.png" width="640" alt="PPT compact file dropdown dark"> |
+| Popover `wordGoTo` — lật lên trên sát Status Bar | <img src="evidence/s12-popover-word-goto.png" width="640" alt="Popover wordGoTo"> |
+| Popover `wordMode` — canh mép phải nút Mode | <img src="evidence/s12-popover-word-mode.png" width="640" alt="Popover wordMode"> |
+| Popover `embedFile` — nhúng shell ERP padding `240px/48px` | <img src="evidence/s12-popover-embed-file.png" width="640" alt="Popover embedFile"> |
+| Popover `xlZoom` — góc phải dưới Excel, lật lên & không tràn | <img src="evidence/s12-popover-xl-zoom.png" width="640" alt="Popover xlZoom"> |
 

@@ -4,7 +4,7 @@
      [class.op-shell-excel]="app() === 'excel' && !!doc()"
      [class.op-shell-pdf]="app() === 'pdf' && !!doc()"
      [class.op-shell-ppt]="app() === 'ppt' && !!doc()"
-     [class.op-shell-dark]="(app() === 'word' || app() === 'excel' || app() === 'pdf' || app() === 'ppt') && wordChromeDark()"
+     [class.op-shell-dark]="wordChromeDark()"
      (dragover)="onDragOver($event)" (drop)="onDrop($event)">
   <header class="op-titlebar">
     @if (doc()) {
@@ -229,6 +229,13 @@
         </div>
       </div>
       <div class="op-title-right">
+        <button type="button" class="op-icon-btn" id="office-start-dark-toggle"
+                [class.op-tab-action-active]="wordChromeDark()"
+                (click)="toggleWordDark()"
+                [title]="'office.rb.switchBackground' | translate"
+                [attr.aria-label]="'office.rb.switchBackground' | translate">
+          <span class="op-icon-svg" [innerHTML]="iconHtml('switchBackground')"></span>
+        </button>
         <button type="button" class="op-text-btn" (click)="toggleInfo()" [disabled]="!doc()">{{ 'office.action.info' | translate }}</button>
       </div>
     }
@@ -237,9 +244,9 @@
   @if (doc()) {
     <nav class="op-tabstrip" role="tablist">
       <div class="op-tabs">
-        <button type="button" class="op-file-tab" [class.op-file-tab-open]="fileMenuOpen()" (click)="toggleFileMenu()">{{ 'office.menu.file' | translate }}</button>
+        <button type="button" class="op-file-tab" [class.op-file-tab-open]="fileMenuOpen()" (click)="toggleFileMenu($event)">{{ 'office.menu.file' | translate }}</button>
         @for (tab of tabs(); track tab) {
-          <button type="button" role="tab" class="op-tab" [class.op-tab-contextual]="tab === 'table' || tab === 'tableLayout' || tab === 'picture' || tab === 'shape'"
+          <button type="button" role="tab" class="op-tab" [id]="'office-tab-' + tab" [class.op-tab-contextual]="tab === 'table' || tab === 'tableLayout' || tab === 'picture' || tab === 'shape'"
                   [class.op-tab-active]="activeTab() === tab" (click)="setTab(tab, true)">
             {{ tabLabelKey(tab) | translate }}
           </button>
@@ -297,7 +304,26 @@
             </button>
           }
         } @else if (app() === 'ppt') {
-          <span class="op-mode">{{ 'office.mode.editing' | translate }}</span>
+          <button type="button" class="op-tab-action-btn" id="office-ppt-tab-comments" [class.op-tab-action-active]="pptPanel() === 'comments'" (click)="togglePptPanel('comments')" [title]="'office.ppt.comments' | translate">
+            <span class="op-icon-svg" [innerHTML]="uiIcon('comment_multiple')"></span>
+            <span class="op-tab-btn-text">{{ 'office.ppt.comments' | translate }}</span>
+            @if (slideComments().length) { <span class="op-comment-badge">{{ slideComments().length }}</span> }
+          </button>
+          <button type="button" class="op-tab-action-btn" id="office-ppt-tab-present" (click)="present(selectedSlide())" [title]="'office.action.present' | translate">
+            <span class="op-icon-svg" [innerHTML]="uiIcon('fullscreen')"></span>
+            <span class="op-tab-btn-text">{{ 'office.action.present' | translate }}</span>
+          </button>
+          <button type="button" class="op-mode-trigger" id="office-ppt-tab-mode"
+                  [attr.data-mode]="readingView() ? 'viewing' : 'editing'"
+                  (click)="togglePptViewingMode()"
+                  [title]="'office.rb.mode' | translate" [attr.aria-label]="'office.rb.mode' | translate">
+            <span class="op-icon-svg" [innerHTML]="uiIcon(readingView() ? 'eye' : 'edit')"></span>
+            <span class="op-tab-btn-text">{{ (readingView() ? 'office.rb.viewing' : 'office.mode.editing') | translate }}</span>
+          </button>
+          <button type="button" class="op-share-primary op-rb-pop-trigger" id="office-ppt-tab-share" (click)="openShareAction($event)" [title]="'office.rb.share' | translate">
+            <span class="op-icon-svg" [innerHTML]="uiIcon('share')"></span>
+            <span>{{ 'office.rb.share' | translate }}</span>
+          </button>
         } @else {
           <button type="button" class="op-icon-btn" (click)="printPdf()"
                   [title]="'office.action.print' | translate" [attr.aria-label]="'office.action.print' | translate">
@@ -311,8 +337,11 @@
       </div>
     </nav>
 
-    @if (fileMenuOpen() && (app() === 'word' || app() === 'excel')) {
-      <div class="op-word-file-dropdown" role="menu" [attr.aria-label]="'office.menu.file' | translate">
+    @if (fileMenuOpen() && doc()) {
+      <div class="op-word-file-dropdown" role="menu"
+           [style.left.px]="fileMenuPos().x" [style.top.px]="fileMenuPos().y"
+           [class.op-file-flyout-left]="fileMenuPos().flipFlyout"
+           [attr.aria-label]="'office.menu.file' | translate">
         <div class="op-word-file-status">
           <span class="op-icon-svg" [innerHTML]="uiIcon(dirty() ? 'cloud_sync' : 'cloud_checkmark')"></span>
           <span>{{ (erpDocId() ? 'office.word.savedErp' : dirty() ? 'office.status.unsaved' : 'office.word.savedLocal') | translate }}</span>
@@ -411,13 +440,20 @@
                 </button>
               } @else if (app() === 'ppt') {
                 <button type="button" role="menuitem" (click)="exportOriginal(); fileMenuOpen.set(false)" [disabled]="!doc()">
-                  <span class="op-icon-svg" [innerHTML]="uiIcon('slide_content')"></span><span>.pptx</span>
+                  <span class="op-icon-svg" [innerHTML]="uiIcon('slide_content')"></span><span>{{ 'office.ppt.exportPptx' | translate }}</span>
                 </button>
                 <button type="button" role="menuitem" (click)="exportPptPdf(); fileMenuOpen.set(false)" [disabled]="!doc()">
-                  <span class="op-icon-svg" [innerHTML]="uiIcon('document_pdf')"></span><span>.pdf</span>
+                  <span class="op-icon-svg" [innerHTML]="uiIcon('document_pdf')"></span><span>{{ 'office.ppt.exportPdf' | translate }}</span>
                 </button>
                 <button type="button" role="menuitem" (click)="exportPptJpeg(); fileMenuOpen.set(false)" [disabled]="!doc()">
-                  <span class="op-icon-svg" [innerHTML]="uiIcon('image')"></span><span>.jpg</span>
+                  <span class="op-icon-svg" [innerHTML]="uiIcon('image')"></span><span>{{ 'office.ppt.exportJpg' | translate }}</span>
+                </button>
+              } @else if (app() === 'pdf') {
+                <button type="button" role="menuitem" (click)="exportOriginal(); fileMenuOpen.set(false)" [disabled]="!doc()">
+                  <span class="op-icon-svg" [innerHTML]="uiIcon('arrow_download')"></span><span>.pdf</span>
+                </button>
+                <button type="button" role="menuitem" (click)="exportPdfAnnotated(); fileMenuOpen.set(false)" [disabled]="!doc()">
+                  <span class="op-icon-svg" [innerHTML]="uiIcon('document_pdf')"></span><span>{{ 'office.pdf.exportAnnotated' | translate }}</span>
                 </button>
               } @else {
                 <button type="button" role="menuitem" (click)="exportOriginal(); fileMenuOpen.set(false)" [disabled]="!doc()">
@@ -462,89 +498,6 @@
           <span class="op-file-drop-label">{{ 'office.action.close' | translate }}</span>
         </button>
       </div>
-    }
-
-    @if (fileMenuOpen() && app() !== 'word' && app() !== 'excel') {
-      <section class="op-backstage" role="dialog" [attr.aria-label]="'office.menu.file' | translate">
-        <aside class="op-backstage-rail">
-          <button type="button" class="op-backstage-back" (click)="fileMenuOpen.set(false)" [title]="'office.action.dismiss' | translate" [attr.aria-label]="'office.action.dismiss' | translate">
-            <span class="op-icon-svg" [innerHTML]="uiIcon('chevron_left')"></span>
-          </button>
-          <button type="button" class="op-backstage-item" [class.op-backstage-active]="backstageTab() === 'home'" (click)="backstageTab.set('home')">{{ 'office.menu.home' | translate }}</button>
-          <button type="button" class="op-backstage-item" [class.op-backstage-active]="backstageTab() === 'new'" (click)="backstageTab.set('new')">{{ 'office.menu.new' | translate }}</button>
-          <button type="button" class="op-backstage-item" [class.op-backstage-active]="backstageTab() === 'open'" (click)="backstageTab.set('open')">{{ 'office.action.open' | translate }}</button>
-          <button type="button" class="op-backstage-item" [class.op-backstage-active]="backstageTab() === 'info'" (click)="backstageTab.set('info')">{{ 'office.action.info' | translate }}</button>
-          <div class="op-backstage-sep"></div>
-          <button type="button" class="op-backstage-item" (click)="save(); fileMenuOpen.set(false)" [disabled]="!doc() || saving()">{{ 'office.menu.save' | translate }}</button>
-          <button type="button" class="op-backstage-item" (click)="save(); fileMenuOpen.set(false)" [disabled]="!doc() || saving()">{{ 'office.menu.saveAs' | translate }}</button>
-          <button type="button" class="op-backstage-item" (click)="exportOriginal(); fileMenuOpen.set(false)" [disabled]="!doc()">{{ 'office.action.export' | translate }}</button>
-          <button type="button" class="op-backstage-item" (click)="print(); fileMenuOpen.set(false)">{{ 'office.menu.print' | translate }}</button>
-          <button type="button" class="op-backstage-item" (click)="openSharePanel(); fileMenuOpen.set(false)" [disabled]="!erpDocId()">{{ 'office.menu.share' | translate }}</button>
-          <button type="button" class="op-backstage-item" (click)="fileMenuOpen.set(false); openDraftRecovery()">{{ 'office.draft.title' | translate }}</button>
-          <div class="op-backstage-sep"></div>
-          <button type="button" class="op-backstage-item" (click)="closeDocument(); fileMenuOpen.set(false)" [disabled]="!doc()">{{ 'office.action.close' | translate }}</button>
-        </aside>
-        <div class="op-backstage-body">
-          @switch (backstageTab()) {
-            @case ('new') {
-              <h2 class="op-backstage-title">{{ 'office.menu.new' | translate }}</h2>
-              <div class="op-backstage-grid">
-                <button type="button" class="op-backstage-tile" (click)="newDocument('word'); fileMenuOpen.set(false)">
-                  <strong>{{ 'office.menu.newWord' | translate }}</strong><span>.docx</span>
-                </button>
-                <button type="button" class="op-backstage-tile" (click)="newDocument('excel'); fileMenuOpen.set(false)">
-                  <strong>{{ 'office.menu.newExcel' | translate }}</strong><span>.xlsx</span>
-                </button>
-                <button type="button" class="op-backstage-tile" (click)="newDocument('ppt'); fileMenuOpen.set(false)">
-                  <strong>{{ 'office.menu.newPpt' | translate }}</strong><span>.pptx</span>
-                </button>
-              </div>
-            }
-            @case ('open') {
-              <h2 class="op-backstage-title">{{ 'office.action.open' | translate }}</h2>
-              <div class="op-backstage-grid">
-                <button type="button" class="op-backstage-tile" (click)="pickFile(); fileMenuOpen.set(false)">
-                  <strong>{{ 'office.menu.open' | translate }}</strong><span>.docx .doc .dotx .rtf .odt .xml .xlsx .pptx .pdf</span>
-                </button>
-                <button type="button" class="op-backstage-tile" (click)="openErpPanel(); fileMenuOpen.set(false)">
-                  <strong>{{ 'office.menu.openErp' | translate }}</strong><span>Open-ERP</span>
-                </button>
-                <button type="button" class="op-backstage-tile" (click)="saveToErp()" [disabled]="!doc() || erpBusy()">
-                  <strong>{{ 'office.menu.saveErp' | translate }}</strong><span>Open-ERP</span>
-                </button>
-              </div>
-            }
-            @case ('info') {
-              <h2 class="op-backstage-title">{{ 'office.action.info' | translate }}</h2>
-              <dl class="op-backstage-meta">
-                <div><dt>{{ 'office.menu.rename' | translate }}</dt><dd>{{ doc()?.fileName ?? '—' }}</dd></div>
-                <div><dt>{{ 'office.unit.word' | translate }}</dt><dd>{{ statusCount() }}</dd></div>
-              </dl>
-              <div class="op-backstage-actions">
-                <button type="button" class="op-text-btn" (click)="startRenameTitle()" [disabled]="!doc()">{{ 'office.menu.rename' | translate }}</button>
-                <button type="button" class="op-text-btn" (click)="toggleInfo(); fileMenuOpen.set(false)">{{ 'office.menu.info' | translate }}</button>
-              </div>
-            }
-            @default {
-              <h2 class="op-backstage-title">{{ 'office.menu.home' | translate }}</h2>
-              <div class="op-backstage-grid">
-                <button type="button" class="op-backstage-tile" (click)="newDocument('word'); fileMenuOpen.set(false)">
-                  <strong>{{ 'office.menu.newWord' | translate }}</strong><span>.docx</span>
-                </button>
-                <button type="button" class="op-backstage-tile" (click)="newDocument('excel'); fileMenuOpen.set(false)">
-                  <strong>{{ 'office.menu.newExcel' | translate }}</strong><span>.xlsx</span>
-                </button>
-                <button type="button" class="op-backstage-tile" (click)="newDocument('ppt'); fileMenuOpen.set(false)">
-                  <strong>{{ 'office.menu.newPpt' | translate }}</strong><span>.pptx</span>
-                </button>
-                <button type="button" class="op-backstage-tile" (click)="pickFile(); fileMenuOpen.set(false)">
-                  <strong>{{ 'office.menu.open' | translate }}</strong><span>.docx .doc .dotx .rtf .odt .xml .xlsx .pptx .pdf</span>
-                </button>
-              </div>
-            }
-          }
-        </div>
-      </section>
     }
 
     @if (app() === 'word') {
@@ -1997,11 +1950,11 @@
       <div class="op-ribbon op-ribbon-ppt" id="office-ppt-ribbon" role="toolbar" [attr.data-tab]="activeTab()">
         @if (activeTab() === 'home') {
           <div class="op-ppt-rb-group">
-            <button type="button" class="op-ppt-rb-btn" id="office-ppt-btn-undo" [disabled]="!canUndoPpt() || pptReadOnly()" (click)="undoPpt()" [title]="'office.rb.undo' | translate">
-              <span class="op-icon-svg" [innerHTML]="iconHtml('undo')"></span><span>{{ 'office.rb.undo' | translate }}</span>
+            <button type="button" class="op-ppt-rb-btn op-ppt-rb-icon" id="office-ppt-btn-undo" [disabled]="!canUndoPpt() || pptReadOnly()" (click)="undoPpt()" [title]="'office.rb.undo' | translate" [attr.aria-label]="'office.rb.undo' | translate">
+              <span class="op-icon-svg" [innerHTML]="iconHtml('undo')"></span>
             </button>
-            <button type="button" class="op-ppt-rb-btn" id="office-ppt-btn-redo" [disabled]="!canRedoPpt() || pptReadOnly()" (click)="redoPpt()" [title]="'office.rb.redo' | translate">
-              <span class="op-icon-svg" [innerHTML]="iconHtml('redo')"></span><span>{{ 'office.rb.redo' | translate }}</span>
+            <button type="button" class="op-ppt-rb-btn op-ppt-rb-icon" id="office-ppt-btn-redo" [disabled]="!canRedoPpt() || pptReadOnly()" (click)="redoPpt()" [title]="'office.rb.redo' | translate" [attr.aria-label]="'office.rb.redo' | translate">
+              <span class="op-icon-svg" [innerHTML]="iconHtml('redo')"></span>
             </button>
           </div>
           <div class="op-ppt-rb-group">
@@ -2047,12 +2000,20 @@
                     [disabled]="pptReadOnly() || !selectedPptShape()" (click)="togglePptShapeUnderline()" [title]="'office.rb.underline' | translate" [attr.aria-label]="'office.rb.underline' | translate">
               <span class="op-icon-svg" [innerHTML]="iconHtml('underline')"></span>
             </button>
-            <input type="color" class="op-ppt-rb-color" id="office-ppt-font-color" [disabled]="pptReadOnly() || !selectedPptShape()"
-                   [value]="selectedPptShape()?.color ?? '#0f172a'" (input)="handlePptShapeStyleApply({ color: $any($event.target).value })"
-                   [title]="'office.ppt.textColor' | translate" [attr.aria-label]="'office.ppt.textColor' | translate" />
-            <input type="color" class="op-ppt-rb-color" id="office-ppt-fill-color" [disabled]="pptReadOnly() || !selectedPptShape()"
-                   [value]="selectedPptShape()?.fill ?? '#1d4ed8'" (input)="handlePptShapeStyleApply({ fill: $any($event.target).value })"
-                   [title]="'office.ppt.fillColor' | translate" [attr.aria-label]="'office.ppt.fillColor' | translate" />
+            <label class="op-ppt-color-wrap" [class.op-ppt-rb-disabled]="pptReadOnly() || !selectedPptShape()" [title]="'office.ppt.textColor' | translate">
+              <span class="op-ppt-color-glyph">A</span>
+              <span class="op-ppt-color-bar" [style.background]="selectedPptShape()?.color ?? '#0f172a'"></span>
+              <input type="color" class="op-ppt-rb-color-native" id="office-ppt-font-color" [disabled]="pptReadOnly() || !selectedPptShape()"
+                     [value]="selectedPptShape()?.color ?? '#0f172a'" (input)="handlePptShapeStyleApply({ color: $any($event.target).value })"
+                     [attr.aria-label]="'office.ppt.textColor' | translate" />
+            </label>
+            <label class="op-ppt-color-wrap" [class.op-ppt-rb-disabled]="pptReadOnly() || !selectedPptShape()" [title]="'office.ppt.fillColor' | translate">
+              <span class="op-icon-svg" [innerHTML]="iconHtml('fillColor')"></span>
+              <span class="op-ppt-color-bar" [style.background]="selectedPptShape()?.fill ?? '#1d4ed8'"></span>
+              <input type="color" class="op-ppt-rb-color-native" id="office-ppt-fill-color" [disabled]="pptReadOnly() || !selectedPptShape()"
+                     [value]="selectedPptShape()?.fill ?? '#1d4ed8'" (input)="handlePptShapeStyleApply({ fill: $any($event.target).value })"
+                     [attr.aria-label]="'office.ppt.fillColor' | translate" />
+            </label>
             <button type="button" class="op-ppt-rb-btn op-ppt-rb-icon" id="office-ppt-align-left" [class.op-ppt-rb-active]="selectedPptShape()?.align === 'left'"
                     [disabled]="pptReadOnly() || !selectedPptShape()" (click)="setPptShapeAlign('left')" [title]="'office.ppt.alignLeft' | translate" [attr.aria-label]="'office.ppt.alignLeft' | translate">
               <span class="op-icon-svg" [innerHTML]="iconHtml('alignLeft')"></span>
@@ -2128,7 +2089,11 @@
             </button>
           </div>
           <div class="op-ppt-rb-group">
-            <input type="color" class="op-ppt-rb-color" [disabled]="pptReadOnly()" [value]="pptInkColor()" (input)="pptInkColor.set($any($event.target).value)" [attr.aria-label]="'office.ppt.inkColor' | translate" [title]="'office.ppt.inkColor' | translate" />
+            <label class="op-ppt-color-wrap" [class.op-ppt-rb-disabled]="pptReadOnly()" [title]="'office.ppt.inkColor' | translate">
+              <span class="op-icon-svg" [innerHTML]="iconHtml('pen')"></span>
+              <span class="op-ppt-color-bar" [style.background]="pptInkColor()"></span>
+              <input type="color" class="op-ppt-rb-color-native" [disabled]="pptReadOnly()" [value]="pptInkColor()" (input)="pptInkColor.set($any($event.target).value)" [attr.aria-label]="'office.ppt.inkColor' | translate" />
+            </label>
             <select class="op-ppt-rb-select op-ppt-rb-select-sm" [disabled]="pptReadOnly()" [value]="pptInkWidth()" (change)="pptInkWidth.set(+$any($event.target).value || 3)" [attr.aria-label]="'office.ppt.inkWidth' | translate">
               <option value="2">2px</option>
               <option value="4">4px</option>
@@ -2143,7 +2108,11 @@
             <button type="button" class="op-ppt-rb-btn" id="office-ppt-btn-design" [class.op-ppt-rb-active]="pptPanel() === 'design'" (click)="togglePptPanel('design')">
               <span class="op-icon-svg" [innerHTML]="uiIcon('settings')"></span><span>{{ 'office.ppt.panel.design' | translate }}</span>
             </button>
-            <input type="color" class="op-ppt-rb-color" [disabled]="pptReadOnly()" [value]="currentSlide()?.background ?? '#ffffff'" (input)="handlePptBgSolid({ color: $any($event.target).value, all: false })" [title]="'office.ppt.background' | translate" [attr.aria-label]="'office.ppt.background' | translate" />
+            <label class="op-ppt-color-wrap" [class.op-ppt-rb-disabled]="pptReadOnly()" [title]="'office.ppt.background' | translate">
+              <span class="op-icon-svg" [innerHTML]="iconHtml('fillColor')"></span>
+              <span class="op-ppt-color-bar" [style.background]="currentSlide()?.background ?? '#ffffff'"></span>
+              <input type="color" class="op-ppt-rb-color-native" [disabled]="pptReadOnly()" [value]="currentSlide()?.background ?? '#ffffff'" (input)="handlePptBgSolid({ color: $any($event.target).value, all: false })" [attr.aria-label]="'office.ppt.background' | translate" />
+            </label>
           </div>
           <div class="op-ppt-rb-group">
             <button type="button" class="op-ppt-rb-btn" id="office-ppt-btn-size-169" [disabled]="pptReadOnly()" [class.op-ppt-rb-active]="ppt()?.width !== 960" (click)="applyPptSize('16:9')">16:9</button>
@@ -2254,19 +2223,6 @@
             </button>
           </div>
         }
-        <div class="op-ribbon-spacer"></div>
-        <div class="op-ppt-rb-group op-ppt-rb-zoom">
-          <button type="button" class="op-ppt-rb-btn op-ppt-rb-icon" id="office-ppt-zoom-out" (click)="zoomBy(-10)" [title]="'office.rb.zoomOut' | translate" [attr.aria-label]="'office.rb.zoomOut' | translate">
-            <span class="op-icon-svg" [innerHTML]="uiIcon('subtract')"></span>
-          </button>
-          <span class="op-zoom-value" id="office-ppt-zoom-value">{{ zoom() }}%</span>
-          <button type="button" class="op-ppt-rb-btn op-ppt-rb-icon" id="office-ppt-zoom-in" (click)="zoomBy(10)" [title]="'office.rb.zoomIn' | translate" [attr.aria-label]="'office.rb.zoomIn' | translate">
-            <span class="op-icon-svg" [innerHTML]="uiIcon('add')"></span>
-          </button>
-          <button type="button" class="op-ppt-rb-btn" id="office-ppt-zoom-fit" (click)="zoom.set(100)" [title]="'office.word.fit' | translate">
-            <span class="op-icon-svg" [innerHTML]="uiIcon('zoom_fit')"></span><span>{{ 'office.word.fit' | translate }}</span>
-          </button>
-        </div>
       </div>
     }
     @if (caretMenu(); as menu) {
@@ -2337,13 +2293,15 @@
         <div class="op-start-head">
           <div class="op-start-brand">
             <span class="op-start-emblem" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="32" height="32">
-                <rect x="6" y="2" width="16" height="5" rx="1.2" fill="#41a5ee"/>
-                <rect x="6" y="7" width="16" height="5" fill="#2b7cd3"/>
-                <rect x="6" y="12" width="16" height="5" fill="#185abd"/>
-                <path d="M6 17h16v3.5A1.5 1.5 0 0 1 20.5 22H7.5A1.5 1.5 0 0 1 6 20.5V17z" fill="#103f91"/>
-                <rect x="1.5" y="5.5" width="12.5" height="12.5" rx="2" fill="#185abd"/>
-                <path d="M4.2 8.4h1.45l1.1 4.65 1.15-4.65h1.25l1.12 4.65 1.12-4.65h1.42l-1.85 6.8h-1.35l-1.08-4.38-1.1 4.38H6.05L4.2 8.4z" fill="#fff"/>
+              <svg viewBox="0 0 28 28" width="32" height="32">
+                <rect x="2" y="2" width="11" height="11" rx="2" fill="#185abd"/>
+                <text x="7.5" y="10.2" text-anchor="middle" fill="#fff" font-size="7.5" font-weight="700" font-family="Segoe UI,Arial,sans-serif">W</text>
+                <rect x="15" y="2" width="11" height="11" rx="2" fill="#107c41"/>
+                <text x="20.5" y="10.2" text-anchor="middle" fill="#fff" font-size="7.5" font-weight="700" font-family="Segoe UI,Arial,sans-serif">X</text>
+                <rect x="2" y="15" width="11" height="11" rx="2" fill="#c43e1c"/>
+                <text x="7.5" y="23.2" text-anchor="middle" fill="#fff" font-size="7.5" font-weight="700" font-family="Segoe UI,Arial,sans-serif">P</text>
+                <rect x="15" y="15" width="11" height="11" rx="2" fill="#b91c1c"/>
+                <text x="20.5" y="22.8" text-anchor="middle" fill="#fff" font-size="5" font-weight="700" font-family="Segoe UI,Arial,sans-serif">PDF</text>
               </svg>
             </span>
             <div>
@@ -2402,9 +2360,10 @@
           <button type="button" class="op-app-card" (click)="pickFile()" [title]="'office.workspace.pdfFormats' | translate">
             <span class="op-app-svg" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="32" height="32">
-                <rect x="5" y="2" width="14" height="20" rx="2" fill="#ef4444"/>
-                <rect x="1.5" y="5.5" width="12.5" height="12.5" rx="2" fill="#b91c1c"/>
-                <path d="M4.8 8.5h2.4c2.1 0 3.3 1.25 3.3 3.35s-1.2 3.35-3.3 3.35H4.8V8.5zm1.5 1.3v4.1h.85c1.15 0 1.8-.75 1.8-2.05s-.65-2.05-1.8-2.05H6.3z" fill="#fff"/>
+                <rect x="4" y="2" width="16" height="20" rx="2" fill="#dc2626"/>
+                <path d="M14 2l6 6h-4.5A1.5 1.5 0 0 1 14 6.5V2z" fill="#fca5a5"/>
+                <rect x="2" y="10" width="20" height="8" rx="1.5" fill="#991b1b"/>
+                <text x="12" y="16" text-anchor="middle" fill="#fff" font-size="6.2" font-weight="700" font-family="Segoe UI,Arial,sans-serif">PDF</text>
               </svg>
             </span>
             <span class="op-app-name">{{ 'office.app.pdf' | translate }}</span>
@@ -7306,6 +7265,7 @@
   @if (activePopover(); as pop) {
     <div class="op-popover" role="dialog" [attr.data-kind]="pop.kind"
          [style.left.px]="pop.x" [style.top.px]="pop.y"
+         [style.visibility]="pop.positioned === false ? 'hidden' : 'visible'"
          (mousedown)="onChromeMouseDown($event); $event.stopPropagation()">
       @switch (pop.kind) {
         @case ('tableGrid') {
@@ -8383,14 +8343,6 @@
       </button>
     }
     @if (app() === 'ppt') {
-      <button type="button" class="op-status-btn" id="office-ppt-status-notes" [class.op-status-active]="pptNotesOpen()" (click)="onPptNotesToggle()">
-        <span class="op-icon-svg" [innerHTML]="uiIcon('document_text')"></span>
-        <span>{{ 'office.ppt.notes' | translate }}</span>
-      </button>
-      <button type="button" class="op-status-btn" id="office-ppt-status-comments" [class.op-status-active]="pptPanel() === 'comments'" (click)="togglePptPanel('comments')">
-        <span class="op-icon-svg" [innerHTML]="uiIcon('comment_multiple')"></span>
-        <span>{{ slideComments().length }}</span>
-      </button>
       <span>{{ 'office.status.slide' | translate }} {{ selectedSlide() + 1 }} / {{ ppt()?.slides?.length ?? 0 }}</span>
     }
     @if (app() !== 'excel') { <span class="op-status-spacer"></span> }
@@ -8495,7 +8447,21 @@
       <button type="button" class="op-status-btn" (click)="togglePdfFullscreen()" [title]="'office.rb.fullscreen' | translate" [attr.aria-label]="'office.rb.fullscreen' | translate">
         <span class="op-icon-svg" [innerHTML]="uiIcon('fullscreen')"></span>
       </button>
+      <button type="button" class="op-status-btn op-status-bg-toggle" id="office-pdf-status-dark" [class.op-status-active]="wordChromeDark()" (click)="toggleWordDark()"
+              [title]="'office.rb.switchBackground' | translate" [attr.aria-label]="'office.rb.switchBackground' | translate">
+        <span class="op-icon-svg" [innerHTML]="iconHtml('switchBackground')"></span>
+      </button>
     } @else if (app() === 'ppt') {
+      <button type="button" class="op-status-btn" id="office-ppt-status-notes" [class.op-status-active]="pptNotesOpen()" (click)="onPptNotesToggle()">
+        <span class="op-icon-svg" [innerHTML]="uiIcon('document_text')"></span>
+        <span>{{ 'office.ppt.notes' | translate }}</span>
+      </button>
+      <button type="button" class="op-status-btn" id="office-ppt-status-comments" [class.op-status-active]="pptPanel() === 'comments'" (click)="togglePptPanel('comments')"
+              [title]="'office.ppt.comments' | translate" [attr.aria-label]="'office.ppt.comments' | translate">
+        <span class="op-icon-svg" [innerHTML]="uiIcon('comment_multiple')"></span>
+        <span>{{ slideComments().length }}</span>
+      </button>
+      <span class="op-status-sep" aria-hidden="true"></span>
       <button type="button" class="op-status-btn op-status-view" [class.op-status-active]="pptViewMode() === 'normal'" (click)="pptViewMode.set('normal')"
               [title]="'office.ppt.normalView' | translate" [attr.aria-label]="'office.ppt.normalView' | translate">
         <span class="op-icon-svg" [innerHTML]="iconHtml('separatePages')"></span>

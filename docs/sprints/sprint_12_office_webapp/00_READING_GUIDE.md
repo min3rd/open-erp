@@ -2,9 +2,9 @@
 
 | Trường | Giá trị |
 | :--- | :--- |
-| ID / phiên bản / cập nhật | READ-S12-001 / 10.1 / 2027-01-02 |
-| Trạng thái tài liệu / sprint | **PM DoD PASS — Ready for Owner Acceptance (Mở lại & hoàn tất PPT M365 Dark Mode 2027-01-02)** — Word, Excel, PDF, **PowerPoint Light & Dark Mode** (`TASK-476`/`TASK-548`/`FEAT-50`), F1/F2/F3 & PDF `sh` shading đều hoàn tất; `0` `Critical`/`High`; `724/724` smoke, i18n `1607/1607`; thư viện độc lập `open-office-webapp@1.1.1`. Báo cáo [TR-S12-017](08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md) 3.1 · nghiệm thu [REV-S12-001](09_review/01_REV-S12-001_sprint_12_dod_review.md) 3.1 |
-| Owner / reviewer | BA Agent / QA/QC đã ký [TR-S12-017](08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md) 3.1; PM DoD PASS tại [REV-S12-001](09_review/01_REV-S12-001_sprint_12_dod_review.md) 3.1 (chờ Owner formal acceptance) |
+| ID / phiên bản / cập nhật | READ-S12-001 / 10.2 / 2027-01-02 |
+| Trạng thái tài liệu / sprint | **PM DoD PASS — Ready for Owner Acceptance (Đồng bộ M365 5 bề mặt & Popover Positioning 2027-01-02)** — Start Screen, Word, Excel, **PowerPoint Light & Dark Mode** (`TASK-476`/`TASK-548`/`FEAT-50`), PDF Desktop/Mobile, Unified Compact File Dropdown, Popover Positioning Gate 6/6, F1/F2/F3 & PDF `sh` shading đều hoàn tất; `0` `Critical`/`High`; `724/724` smoke, i18n `1602/1602` (`strayCount: 0`); thư viện độc lập `open-office-webapp@1.1.1` (PR `#1`) & `open-erp` (PR `#231`). Báo cáo [TR-S12-017](08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md) 3.2 · nghiệm thu [REV-S12-001](09_review/01_REV-S12-001_sprint_12_dod_review.md) 3.2 |
+| Owner / reviewer | BA Agent / QA/QC đã ký [TR-S12-017](08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md) 3.2; PM DoD PASS tại [REV-S12-001](09_review/01_REV-S12-001_sprint_12_dod_review.md) 3.2 (chờ Owner formal acceptance) |
 | Đầu vào / đọc trước | Yêu cầu trực tiếp chủ dự án 2026-11-15 ([RAW-S12-001](01_raw_notes/01_RAW-S12-001_office_webapp_requirements.md)) / [Developer Reading Guide](../../08_developer_guides/00_READING_GUIDE.md), [Sprint 06 — Plugin Dev Platform](../sprint_06_plugin_dev_platform/00_READING_GUIDE.md) |
 | Đọc tiếp | [RAW-S12-001](01_raw_notes/01_RAW-S12-001_office_webapp_requirements.md) → [ANL-S12-001](02_analysis/01_ANL-S12-001_office_webapp_plugin.md) → [BENCH-S12-001](03_benchmarks/01_BENCH-S12-001_office_webapp_benchmarks.md) → [CONF-S12-001](04_confirmation/01_CONF-S12-001_sprint_12_scope_and_ac.md) |
 

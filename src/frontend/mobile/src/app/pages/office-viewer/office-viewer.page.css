@@ -218,7 +218,7 @@
 }
 
 .op-mv-pdf {
-  height: calc(100dvh - 150px);
+  height: calc(100dvh - 96px);
   min-height: 360px;
   background: #525659;
 }
