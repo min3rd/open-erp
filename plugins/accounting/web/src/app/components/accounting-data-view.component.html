@@ -1,14 +1,39 @@
 <div class="flex min-h-0 flex-1 flex-col border border-default bg-surface">
   <div class="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-default bg-surface-muted px-2 py-1">
-    <div class="min-w-0 flex-1 sm:max-w-xs">
-      <app-sharp-input
-        [inputId]="'accounting-' + screen().key + '-search'"
-        [placeholder]="'ACC_COMMON_SEARCH_PH' | translate"
-        [value]="searchQuery()"
-        (valueChange)="searchChange.emit($event)"
-      />
+    <div class="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
+      <div class="min-w-0 flex-1 sm:max-w-xs">
+        <app-sharp-input
+          [inputId]="'accounting-' + screen().key + '-search'"
+          [placeholder]="'ACC_COMMON_SEARCH_PH' | translate"
+          [value]="searchQuery()"
+          (valueChange)="searchChange.emit($event)"
+        />
+      </div>
+      @if (statusOptions().length > 0) {
+        <div class="w-36 shrink-0">
+          <app-sharp-select
+            [inputId]="'accounting-' + screen().key + '-status-filter'"
+            [options]="statusOptions()"
+            [value]="statusFilter()"
+            (valueChange)="statusChange.emit($event)"
+          />
+        </div>
+      }
     </div>
     <div class="relative flex items-center gap-1">
+      @if (officeExportUrl()) {
+        <app-sharp-button
+          [buttonId]="'accounting-' + screen().key + '-btn-office-export'"
+          size="sm"
+          shape="sharp"
+          variant="outline"
+          [title]="'ACC_DOC_BTN_OPEN_OFFICE' | translate"
+          (clicked)="openOfficeExport()"
+        >
+          <app-icon name="external-link" size="xs" [decorative]="true" class="me-1" />
+          <span>{{ 'ACC_DOC_BTN_OPEN_OFFICE_SHORT' | translate }}</span>
+        </app-sharp-button>
+      }
       <app-sharp-button
         [buttonId]="'accounting-' + screen().key + '-btn-cols'"
         size="sm"
@@ -24,17 +49,36 @@
       @if (showColPicker()) {
         <div
           [id]="'accounting-' + screen().key + '-col-picker'"
-          class="absolute end-0 top-full z-30 mt-1 w-48 border border-default bg-surface p-2 text-xs shadow-sm"
+          class="absolute end-0 top-full z-30 mt-1 w-60 border border-default bg-surface p-2 text-xs shadow-sm"
         >
-          @for (col of screen().columns; track col.key) {
-            <label class="flex cursor-pointer items-center gap-2 py-1">
-              <input
-                type="checkbox"
-                [checked]="!hiddenCols().has(col.key)"
-                (change)="toggleCol(col.key)"
-              />
-              <span>{{ col.labelKey | translate }}</span>
-            </label>
+          @for (col of orderedCols(); track col.key; let i = $index; let last = $last) {
+            <div class="flex items-center justify-between gap-1 py-0.5">
+              <label class="flex min-w-0 flex-1 cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  [id]="'accounting-' + screen().key + '-col-chk-' + col.key"
+                  [checked]="!hiddenCols().has(col.key)"
+                  (change)="toggleCol(col.key)"
+                />
+                <span class="truncate">{{ col.labelKey | translate }}</span>
+              </label>
+              <div class="flex items-center gap-0.5">
+                <button
+                  type="button"
+                  [id]="'accounting-' + screen().key + '-col-up-' + i"
+                  class="px-1 text-muted hover:text-ink disabled:opacity-30"
+                  [disabled]="i === 0"
+                  (click)="moveCol(col.key, -1)"
+                ><app-icon name="arrow-up" size="xs" [decorative]="true" /></button>
+                <button
+                  type="button"
+                  [id]="'accounting-' + screen().key + '-col-dn-' + i"
+                  class="px-1 text-muted hover:text-ink disabled:opacity-30"
+                  [disabled]="last"
+                  (click)="moveCol(col.key, 1)"
+                ><app-icon name="arrow-down" size="xs" [decorative]="true" /></button>
+              </div>
+            </div>
           }
         </div>
       }
@@ -77,7 +121,7 @@
           </tr>
         </thead>
         <tbody>
-          @for (row of sortedRows(); track row['id'] || row['account_code'] || row['period_key'] || $index) {
+          @for (row of sortedRows(); track row['id'] || row['account_code'] || row['period_key'] || row['event_id'] || $index) {
             <tr
               class="border-b border-default/70 hover:bg-surface-muted/60"
               (contextmenu)="onCtx($event, row)"

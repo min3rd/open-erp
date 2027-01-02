@@ -1,0 +1,134 @@
+<div id="accounting-home-root" class="min-h-0 flex-1 space-y-2 overflow-y-auto">
+  @if (!overview()) {
+    <div class="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-5">
+      @for (i of [1,2,3,4,5]; track i) { <app-skeleton height="5rem" /> }
+    </div>
+  } @else {
+    <section class="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-5">
+      @for (kpi of kpiCards(); track kpi.key) {
+        <button
+          type="button"
+          [id]="'accounting-kpi-' + kpi.key"
+          class="flex flex-col gap-1 border border-default bg-surface p-2.5 text-start hover:bg-surface-muted"
+          (click)="navigate.emit(kpi.route)"
+        >
+          <div class="flex items-center justify-between gap-1 text-[11px] font-medium text-muted">
+            <span>{{ kpi.labelKey | translate }}</span>
+            <app-icon [name]="kpi.icon" size="xs" [decorative]="true" />
+          </div>
+          <div class="font-mono text-base font-semibold tabular-nums text-ink">{{ kpi.value }}</div>
+        </button>
+      }
+    </section>
+
+    <section class="flex flex-wrap items-center gap-1.5 border border-default bg-surface p-2">
+      <app-sharp-button buttonId="accounting-home-qa-req" size="sm" shape="sharp" variant="primary" (clicked)="navigate.emit('requests')">
+        <app-icon name="plus" size="xs" [decorative]="true" class="me-1" />
+        {{ 'ACC_REQ_ADD' | translate }}
+      </app-sharp-button>
+      <app-sharp-button buttonId="accounting-home-qa-cash" size="sm" shape="sharp" variant="outline" (clicked)="navigate.emit('cashbook')">
+        <app-icon name="file-text" size="xs" [decorative]="true" class="me-1" />
+        {{ 'ACC_MENU_CASHBOOK' | translate }}
+      </app-sharp-button>
+      <app-sharp-button buttonId="accounting-home-qa-recon" size="sm" shape="sharp" variant="outline" (clicked)="navigate.emit('bank-recon')">
+        <app-icon name="check-square" size="xs" [decorative]="true" class="me-1" />
+        {{ 'ACC_MENU_BANK_RECON' | translate }}
+      </app-sharp-button>
+      <app-sharp-button buttonId="accounting-home-qa-sync" size="sm" shape="sharp" variant="outline" [disabled]="syncing()" (clicked)="syncSources()">
+        <app-icon name="refresh-cw" size="xs" [decorative]="true" class="me-1" />
+        {{ 'ACC_ARAP_SYNC_BTN' | translate }}
+      </app-sharp-button>
+      <app-sharp-button buttonId="accounting-home-qa-inbox" size="sm" shape="sharp" variant="outline" (clicked)="navigate.emit('posting-matrix')">
+        <app-icon name="layers" size="xs" [decorative]="true" class="me-1" />
+        {{ 'ACC_MATRIX_TAB_INBOX' | translate }}
+      </app-sharp-button>
+    </section>
+
+    <section class="grid grid-cols-1 gap-2 md:grid-cols-2">
+      <div class="border border-default bg-surface p-2.5">
+        <div class="mb-2 flex items-center justify-between border-b border-default pb-1 text-xs font-semibold text-ink">
+          <span>{{ 'ACC_HOME_QUEUE_TITLE' | translate }}</span>
+          <app-badge shape="sharp" variant="info">{{ overview().accounting_mode }}</app-badge>
+        </div>
+        <div class="space-y-1.5 text-xs">
+          <button id="accounting-home-q-requests" type="button" class="flex w-full items-center justify-between border border-default/60 px-2 py-1.5 hover:bg-surface-muted" (click)="navigate.emit('requests')">
+            <span>{{ 'ACC_MENU_REQUESTS' | translate }}</span>
+            <app-badge shape="sharp" variant="warning">{{ overview().pending_requests }}</app-badge>
+          </button>
+          <button id="accounting-home-q-bank" type="button" class="flex w-full items-center justify-between border border-default/60 px-2 py-1.5 hover:bg-surface-muted" (click)="navigate.emit('bank-recon')">
+            <span>{{ 'ACC_MENU_BANK_RECON' | translate }}</span>
+            <app-badge shape="sharp" variant="warning">{{ overview().unmatched_bank_lines }}</app-badge>
+          </button>
+          <button id="accounting-home-q-advances" type="button" class="flex w-full items-center justify-between border border-default/60 px-2 py-1.5 hover:bg-surface-muted" (click)="navigate.emit('advances')">
+            <span>{{ 'ACC_MENU_ADVANCES' | translate }}</span>
+            <app-badge shape="sharp" variant="danger">{{ overview().overdue_advances }}</app-badge>
+          </button>
+          <button id="accounting-home-q-fs" type="button" class="flex w-full items-center justify-between border border-default/60 px-2 py-1.5 hover:bg-surface-muted" (click)="navigate.emit('fs-dossiers')">
+            <span>{{ 'ACC_MENU_FS_DOSSIERS' | translate }}</span>
+            <app-badge shape="sharp" variant="info">{{ overview().open_fs_dossiers }}</app-badge>
+          </button>
+        </div>
+      </div>
+
+      @if (pnlReport(); as pnl) {
+        <div class="border border-default bg-surface p-2.5">
+          <div class="mb-2 flex items-center justify-between border-b border-default pb-1 text-xs font-semibold text-ink">
+            <span>{{ 'ACC_HOME_PNL_TITLE' | translate }}</span>
+            <span class="font-mono text-muted">{{ pnl.period_key }}</span>
+          </div>
+          <div class="space-y-1.5 text-xs">
+            <div class="flex justify-between"><span>{{ 'ACC_PNL_REVENUE' | translate }}</span><span class="font-mono tabular-nums">{{ money(pnl.revenue) }}</span></div>
+            <div class="flex justify-between"><span>{{ 'ACC_PNL_COGS' | translate }}</span><span class="font-mono tabular-nums">{{ money(pnl.cogs) }}</span></div>
+            <div class="flex justify-between"><span>{{ 'ACC_PNL_GROSS' | translate }}</span><span class="font-mono tabular-nums">{{ money(pnl.gross_profit) }}</span></div>
+            <div class="flex justify-between border-t border-default pt-1 font-semibold">
+              <span>{{ 'ACC_PNL_NET' | translate }}</span>
+              <span class="font-mono tabular-nums">{{ money(pnl.net_profit) }}</span>
+            </div>
+          </div>
+        </div>
+      }
+    </section>
+
+    <section id="accounting-home-office-reports" class="border border-default bg-surface p-2.5">
+      <div class="mb-2 flex items-center justify-between border-b border-default pb-1 text-xs font-semibold text-ink">
+        <span>{{ 'ACC_HOME_OFFICE_REPORTS' | translate }}</span>
+        <app-badge shape="sharp" variant="success">Office WebApp</app-badge>
+      </div>
+      <div class="flex flex-wrap gap-1.5">
+        @for (r of quickReports; track r.id) {
+          <app-sharp-button
+            [buttonId]="'accounting-home-rpt-' + r.id"
+            size="sm"
+            shape="sharp"
+            variant="outline"
+            (clicked)="openReportInOffice(r.url, r.file)"
+          >
+            <app-icon name="external-link" size="xs" [decorative]="true" class="me-1" />
+            {{ r.labelKey | translate }}
+          </app-sharp-button>
+        }
+      </div>
+    </section>
+
+    <section id="accounting-home-module-links" class="border border-default bg-surface p-2.5">
+      <div class="mb-2 flex items-center justify-between border-b border-default pb-1 text-xs font-semibold text-ink">
+        <span>{{ 'ACC_HOME_LINKS_TITLE' | translate }}</span>
+        <span class="text-[11px] font-normal text-muted">{{ moduleLinks().length }}</span>
+      </div>
+      <div class="grid grid-cols-2 gap-1.5 sm:grid-cols-3 lg:grid-cols-4">
+        @for (m of moduleLinks(); track m.module_key) {
+          <a
+            [id]="'accounting-link-mod-' + m.module_key"
+            [href]="linkHref(m.module_key)"
+            class="flex items-center justify-between border border-default/70 px-2 py-1.5 text-xs hover:bg-surface-muted"
+          >
+            <span class="truncate font-mono text-ink">{{ m.module_key }}</span>
+            <app-badge shape="sharp" [variant]="m.active ? 'success' : 'neutral'">
+              {{ (m.active ? 'ACC_LINK_ACTIVE' : 'ACC_LINK_INACTIVE') | translate }}
+            </app-badge>
+          </a>
+        }
+      </div>
+    </section>
+  }
+</div>

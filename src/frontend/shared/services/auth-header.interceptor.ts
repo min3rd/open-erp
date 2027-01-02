@@ -13,7 +13,6 @@ const PUBLIC_API_PREFIXES = [
   '/api/v1/public/',
   '/api/v1/form/public/',
   '/api/v1/attendance/kiosks/',
-  '/api/v1/doctpl/signed-documents/',
 ];
 
 function isPublicApi(url: string): boolean {
@@ -45,7 +44,7 @@ export const authHeaderInterceptor: HttpInterceptorFn = (req, next) => {
   if (!callerProvidedAuth && !isPublicRequest && !isAuthRequest && token) {
     headers['Authorization'] = `Bearer ${token}`;
   }
-  if (!req.headers.has('X-Session-Id') && !isPublicRequest && !isAuthRequest && sessionId) {
+  if (!callerProvidedAuth && !req.headers.has('X-Session-Id') && !isPublicRequest && !isAuthRequest && sessionId) {
     headers['X-Session-Id'] = sessionId;
   }
   // Never overwrite a trace header a service already set (e.g. ApiService).

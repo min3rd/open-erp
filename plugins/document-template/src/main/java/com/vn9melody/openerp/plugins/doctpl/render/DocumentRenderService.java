@@ -81,7 +81,7 @@ public class DocumentRenderService {
                 .append(bottom).append("mm;left:").append(left).append("mm;right:").append(right).append("mm\">");
         html.append(renderBandHtml(layout, context, "FOOTER"));
         html.append("</div>");
-        if (watermark != null && !watermark.isBlank()) {
+        if (watermark != null && !watermark.isBlank() && !"NONE".equalsIgnoreCase(watermark.trim())) {
             html.append("<div class=\"watermark\">").append(escape(watermark)).append("</div>");
         }
         html.append("</div></body></html>");

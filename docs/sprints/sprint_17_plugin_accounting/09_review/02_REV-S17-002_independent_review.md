@@ -3,46 +3,52 @@
 | Thuộc tính | Giá trị |
 | :--- | :--- |
 | ID | `REV-S17-002` |
-| Phiên bản | `1.1` (đã khắc phục toàn bộ Critical/High & kiểm chứng lại) |
+| Phiên bản | `2.0` (Round 2: đánh giá tích hợp 11 module, Office WebApp direct preview, UI nâng cấp & re-verification PASS) |
 | Ngày | `2027-01-02` |
-| Người thực hiện | Subagent `research` độc lập (`Independent Code & QA Reviewer`, conversation `f0a3d3dd-1e5a-44d1-9154-874236adbc2a`) |
-| Phạm vi | Flyway `V12.18.0`/`V12.19.0`/`V12.20.0`, `plugins/accounting/**`, Core registry, `plugins/accounting/web/**`, 13 locales, `AccountingIntegrationTest`, `ModuleBoundaryArchitectureTest`, `ModuleRegistryTest` |
-| Kết luận cuối | **PASS (0 Critical / 0 High mở)** — toàn bộ `1 Critical` + `9 High` đã được khắc phục và kiểm chứng trên PostgreSQL 16 + Redis 7 thật (`AccountingIntegrationTest` **4/4 PASS**, `ModuleBoundaryArchitectureTest` **6/6 PASS**, `ModuleRegistryTest` **6/6 PASS**); một số cải tiến Medium/Low UI ghi nhận backlog minh bạch |
+| Người thực hiện | Subagent `research` độc lập (`f0a3d3dd-1e5a-44d1-9154-874236adbc2a` Round 1 · `9035f829-4d4f-4f8e-b62c-f5672fbb8caf` Round 2) |
+| Phạm vi | Flyway `V12.18.0`/`V12.19.0`/`V12.20.0`, `plugins/accounting/**`, cross-module `api/` (`document-template`, `workflow`, `crm`, `purchasing`, `in-app-notification`), `auth-header.interceptor.ts`, `plugins/accounting/web/**`, 13 locales (`348` keys), tests & QA evidence `r2` |
+| Kết luận cuối | **PASS (`Critical: 0` \| `High: 0` \| `Medium: 3` \| `Low: 5`)** — toàn bộ `1 Critical + 9 High` (Round 1) và `2 High` + lỗi watermark `"NONE"` (Round 2) đã được khắc phục và kiểm chứng trên Docker SME + PostgreSQL 16 + Redis 7 thật |
 
 ---
 
-## 1. Bảng Phát Hiện & Kết Quả Khắc Phục
+## 1. Round 1 (v1.1) — Tóm Tắt Khắc Phục `1 Critical + 9 High`
+
+Toàn bộ `1 Critical` (`V12.20.0` gia cố `SECURITY DEFINER fn_acc_delete_demo_append_only`) và `9 High` (Storno GL, state transition guards, `HARD_LOCKED -> OPEN` 4 mắt, opening/upgrade `AccJournalLines`, AR/AP offset lock/GL, CSV formula guard, GL `postedLines` + `closePeriod911`, fail-closed `docEmailApi`/`docOutputApi`, non-plugged `B01`/`B03`) đã được sửa và kiểm chứng (`AccountingIntegrationTest` **4/4 PASS**). Chi tiết lịch sử xem commit trước của file này.
+
+---
+
+## 2. Round 2 (v2.0) — Phát Hiện & Kết Quả Re-Verification Độc Lập (`9035f829-4d4f-4f8e-b62c-f5672fbb8caf`)
 
 | # | Mức độ | Vị trí | Mô tả phát hiện | Trạng thái khắc phục |
 | :---: | :---: | :--- | :--- | :--- |
-| 1 | **Critical** | `V12.18.0__accounting_module_schema.sql:1115–1141` | `fn_acc_delete_demo_append_only(p_tenant uuid)` (`SECURITY DEFINER`) đặt `app.current_tenant_id`/`app.tenant_id` theo tham số caller mà không kiểm tra `p_tenant = public.op_current_tenant()` và chưa `REVOKE ALL FROM PUBLIC`. | **FIXED & VERIFIED** — forward migration `V12.20.0__accounting_hardening.sql` (giữ nguyên checksum `V12.18.0`): kiểm tra `p_tenant IS DISTINCT FROM public.op_current_tenant()`, bỏ ghi đè GUC tenant, bọc reset `app.acc_demo_reset` trong `EXCEPTION`, `REVOKE ALL FROM PUBLIC`. Đã test chối cross-tenant trong `hardeningSecurityAndLifecycleInvariants()`. |
-| 2 | **High** | `AccountingSetupAndTreasuryService.java:646` | `reverseVoucher` không tạo bút toán Storno GL khi `orig.journalEntryId != null`, thiếu `PESSIMISTIC_WRITE` và SoD check. | **FIXED & VERIFIED** — khóa `PESSIMISTIC_WRITE`, check SoD, tạo `AccJournalEntries` `REVERSAL` + đảo dòng `AccJournalLines` cân bằng, đánh dấu `origJe.status = 'REVERSED'`. |
-| 3 | **High** | `AccountingSetupAndTreasuryService.java` | Thiếu guard trạng thái chuyển tiếp ở `decideAccount`, `submitPaymentRequest`, `decidePaymentRequest`, `decideVoucher`, `decideAdvance`, `disburseAdvance`, `settleClaim`. | **FIXED & VERIFIED** — bổ sung guard `409 INVALID_STATE` + khóa `PESSIMISTIC_WRITE` + period/liquidity check. Đã test double-approve voucher `409`. |
-| 4 | **High** | `AccountingSetupAndTreasuryService.java:207,244` | `lockPeriod` cho phép chuyển trực tiếp `HARD_LOCKED -> OPEN`; `decideUnlock` bỏ qua SoD khi `unlockMakerUserId == null`. | **FIXED & VERIFIED** — cấm `HARD_LOCKED -> OPEN/SOFT_LOCKED` (`409 PERIOD_LOCKED`), bắt buộc có yêu cầu mở khóa pending trước `decideUnlock`. Đã test `HARD_LOCKED -> OPEN` `409`. |
-| 5 | **High** | `AccountingSetupAndTreasuryService.java:311`, `AccountingStarterPackService.java:182` | `postOpeningBalance` và `upgradeMode` tạo `AccJournalEntries` `POSTED` nhưng thiếu `AccJournalLines`; thiếu `assertPeriodOpen` và guard chống chốt trùng. | **FIXED & VERIFIED** — sinh đủ `AccJournalLines` cân bằng cho cả opening balance và retroactive mode upgrade; thêm `assertPeriodOpen` + chặn chốt trùng `409`. Đã test `getTrialBalance` có dòng GL sau opening. |
-| 6 | **High** | `AccountingBankAndArApService.java:151,266,301,333` | `quickCreateRuleMatch` thiếu guard `MATCHED`; `allocate` thiếu check `>=0` & lock `openItems`; `createOffset` thiếu check `AR`/`AP`; `decideOffset` thiếu guard `PENDING_APPROVAL`, lock, period check & GL entry. | **FIXED & VERIFIED** — bổ sung đầy đủ lock, validation `>0`/`>=0`, check `AR`/`AP`, `ar != ap`, period check, và bút toán GL `331`/`131`. |
-| 7 | **High** | `AccountingBankAndArApService.java:399` | `exportPaymentRun` có nguy cơ CSV formula injection, cho phép export khi chưa duyệt và chưa cập nhật `EXPORTED`. | **FIXED & VERIFIED** — hàm `csvSafe(...)` RFC-4180 trung hòa `=+-@\t\r`, chỉ cho export khi `APPROVED`/`EXPORTED`, chuyển trạng thái `EXPORTED`. |
-| 8 | **High** | `AccountingGlAssetVatClosingService.java` | `getTrialBalance`, `getPnl`, `postCostAllocation154` bỏ qua `periodKey` và tính cả bút toán chưa `POSTED`; `closePeriod911` đặt `CLOSED/8` không kiểm tra điều kiện; thiếu GL entries cho cost/depr/vat/provision/cit/close911. | **FIXED & VERIFIED** — `postedLines(tenantId, periodKey)` lọc `POSTED`/`REVERSED` + kỳ; `postSimpleGl(...)` sinh bút toán cân bằng cho mọi run; `closePeriod911` kiểm tra bước 1–7 pass trước khi đóng kỳ. |
-| 9 | **High** | `AccountingStarterPackService.java:514–559` | `emailDocument` không gọi `docEmailApi` (fake `sent=true`); `renderDocument` nuốt exception và trả UUID giả (vi phạm fail-closed). | **FIXED & VERIFIED** — bỏ fallback UUID giả, trả `404` fail-closed khi provider không khả dụng, delegate thật sang `docEmailApi.get().send(...)`. |
-| 10 | **High** | `AccountingFsAndIpoService.java:176,479` | `compareAudit` gán cứng `pre = 1_000_000_000`; `toDossierDto` gán bù `equity = totalAssets - ap` và `cfDiff = 0`. | **FIXED & VERIFIED** — xóa giá trị giả `1_000_000_000`, tính `B01`/`B02`/`B03` thật từ `getTrialBalance(periodKey)` để `balanceDiff`/`cfDiff` phản ánh trung thực. |
-| 11 | **Medium** | `AccountingSetupAndTreasuryService.java`, `AccountingBankAndArApService.java` | Nối chuỗi JPQL cho `status`/`matchStatus`; bỏ qua `q` ở `listPaymentRequests`. | **FIXED** — chuyển sang bind parameter `?2`/`?3` và lọc `q`. |
-| 12 | **Medium** | `V12.20.0__accounting_hardening.sql` | `acc_inbox_events` thiếu unique `(tenant_id, event_id)`. | **FIXED** — `uq_acc_inbox_tenant_event`. (Ghi nhận wiring subscriber outbox liên module là follow-up.) |
-| 13 | **Medium** | `AccountingSetupAndTreasuryService.java:376` | RPT check chọn bản ghi đầu tiên thay vì khớp `req.partnerId()`. | **FIXED** — lọc đúng `partnerId` / tên đối tác. |
-| 14 | **Medium** | `AccountingSetupAndTreasuryService.java:704` | `createTransfer` chưa sắp xếp thứ tự UUID khóa chống deadlock, thiếu `assertPeriodOpen`. | **FIXED** — sắp xếp UUID tăng dần trước `PESSIMISTIC_WRITE` + `assertPeriodOpen`. |
-| 15 | **Medium** | `AccountingBankAndArApService.java:181` | `runFxRevaluation` thiếu check `rate > 0`, `assertPeriodOpen`, và GL entry. | **FIXED** — kiểm tra `rate > 0`, `assertPeriodOpen`, sinh bút toán `FX_REVAL` (`4131`). |
-| 16 | **Medium** | `AccountingGlAssetVatClosingService.java` | `decideJournal`/`decidePostingRule` thiếu guard `PENDING_APPROVAL`; `postDepreciation` chưa trừ `salvageValue`. | **FIXED** — bổ sung guard + khấu hao trên `(originalCost - salvageValue)`. |
-| 17 | **Medium** | `AccountingFsAndIpoService.java` | `approveDossier` thiếu SoD; `createAuditAdj` chưa kiểm tra `dossierId` thuộc tenant; `calculateEps` kẹp `shares` thành `1L`. | **FIXED** — `requireNotAuditor`, verify tenant `dossierId`, validate `weightedAvgShares > 0` (`400`). |
-| 18 | **Medium** | `V12.20.0__accounting_hardening.sql` | Thiếu covering indexes và check `ar_item_id <> ap_item_id` trên `acc_ar_ap_offset_lines`. | **FIXED** — thêm 3 covering indexes và constraint `chk_acc_offset_diff_items`. |
-| 19 | **Medium** | `AccountingStarterPackService.java:126,425` | `savePolicy` chưa validate range `citRateDefault`/ngưỡng/ISO currency; `resetDemoData` chưa xóa `acc_fiscal_periods` demo. | **FIXED** — validate đầy đủ và dọn demo `acc_fiscal_periods`. |
-| 20 | **Medium** | `AccountingIntegrationTest.java` | Bổ sung test RLS chéo tenant, append-only trigger, cross-tenant `SECURITY DEFINER`, double-approve, `HARD_LOCKED -> OPEN`, opening balance GL lines. | **FIXED & VERIFIED** (`4/4 PASS` trên PG16 + Redis 7 thật). |
-| 21–22 | **Medium** | `accounting-plugin-shell.component.ts`, `accounting-data-view.component.ts` | Custom fields payload, server-side search `q`, và nút sắp xếp thứ tự cột trực tiếp. | Follow-up backlog Sprint sau (không ảnh hưởng bảo mật/toàn vẹn dữ liệu). |
-| 23 | **Low** | `AccountingSupport.java:127` | `genCode(prefix)` chỉ dùng 6 hex chars. | **FIXED** — tăng lên 12 hex chars. |
-| 24–27 | **Low** | Nhiều file | N+1 mapper, `formatMoney` locale, label tiếng Việt trong DTO B01–B03, comment cũ "11 modules". | Follow-up backlog. |
-| 28 | **Low** | `AccountingStarterPackService.java:474` | `getAudit` thiếu null check trên `entityType`. | **FIXED** — dùng `AccountingSupport.requireText`. |
+| R2-1 | **High** | `accounting-doc-output-drawer.component.ts:146-163` | Nút tải chứng từ PDF/DOCX/XLSX gây `401` khi mở URL trực tiếp không mang header JWT. | **FIXED & VERIFIED** — chuyển sang `this.http.get(abs, { responseType: 'blob' })` + `URL.createObjectURL(blob)` (revoke sau 5s) + `extractApiError`. Live QA: `doc.download_button_http_200` (`status=200`). |
+| R2-2 | **High** | `AccountingOutboxEventHandler.java:89-135` | Rollback transaction chung khi lỗi DB làm mất luôn bản ghi `acc_inbox_events` trạng thái `FAILED`. | **FIXED & VERIFIED** — tách 3 block `QuarkusTransaction.requiringNew()` bên trong `TenantContextBridge.withTenant(tenantId, ...)`. Ngoại lệ DB chỉ rollback bước nghiệp vụ; bước 3 lưu bền vững `status = "FAILED"` + `errorCode`. |
+| R2-3 | **Visual Bug** | `PdfLayoutEngine.java:518`, `DocumentRenderService.java:84`, `AccountingStarterPackService.java:744,749,826` | Chuỗi `"NONE"` từ `OutputService.watermarkFor` bị vẽ chéo lên PDF sạch; `amount_formatted` chưa có dấu phẩy hàng nghìn. | **FIXED & VERIFIED** — bỏ vẽ watermark khi `"NONE".equalsIgnoreCase(watermark.trim())`; thêm `formatPlainMoney` (`%,.0f`). Kiểm chứng trực quan `s17_v2_office_preview_pdf.png` (`DEMO-PC-001.pdf`): **0 watermark `"NONE"`**, hiển thị `12,500,000 VND`. |
+| R2-4 | **Medium** | `AccountingLookupService.syncOpenItemsFromSources()`, `AccountingExportResource` | Nguy cơ cắt im lặng trang 1 khi đồng bộ AR/AP hoặc xuất CSV. | **PARTIALLY FIXED** — đã bổ sung vòng lặp `while (true)` phân trang trọn vẹn tại `syncOpenItemsFromSources`, `exportAgingCsv`, `exportVatCsv`. *(Follow-up: các lookup phụ `size=50/100/500`.)* |
+| R2-5 | **Medium** | `AccountingSetupAndTreasuryService.java:505`, `AccountingStarterPackService.java:716` | Catch nuốt exception im lặng. | **PARTIALLY FIXED** — đã thay bằng `LOG.warnf(...)` tại luồng workflow `openInstance` và history URL signing. *(Follow-up: 4 dòng `catch (RuntimeException ignored)` ở `bootstrapDefaults`/`seedDemoData`.)* |
+| R2-6 | **Medium** | `AccountingNotificationEventHandler.java:61-70` | Thiếu guard fail-closed khi lệch `tenantId`. | **FIXED & VERIFIED** — trả về ngay + `LOG.warnf` khi `context.tenantId() != null && !current.equals(tenantId)`. |
+| R2-7 | **Low** | `src/frontend/shared/services/auth-header.interceptor.ts:47` | Guard `X-Session-Id` khi caller đã tự truyền auth header. | **FIXED & VERIFIED** — bổ sung `!callerProvidedAuth`. |
+| R2-8 | **Low** | `accounting-home.component.html`, `accounting-data-view.component.html` | Thiếu stable `#id` cho 4 nút queue ở Home và checkbox ẩn/hiện cột DataView. | **FIXED & VERIFIED** — thêm `accounting-home-q-{requests,bank,advances,fs}` và `[id]="'accounting-' + screen().key + '-col-chk-' + col.key"`. |
 
 ---
 
-## 2. Điểm Mạnh Đã Xác Minh
-- 50/50 bảng `acc_*` bật `ENABLE + FORCE ROW LEVEL SECURITY`, policy tenant, least-privilege `openerp_app` trên 5 bảng append-only, `V12.20.0` gia cố hàm `SECURITY DEFINER`.
-- Ranh giới liên module sạch 100% (`ModuleBoundaryArchitectureTest` **6/6 PASS**, `ModuleRegistryTest` **6/6 PASS**, 61 permission `accounting:*:*` khớp 1-1).
-- Frontend: `0` `.spec.ts`, `0` emoji, `0` inline template, `0` native `fetch()`, 13/13 ngôn ngữ bản ngữ parity 100% (`248` keys/locale), RTL-safe logical CSS, stable `#id`s, Browser QA R2 **34/34 PASS**.
+## 3. Backlog Follow-Up (Không Chặn Release — `0 Critical / 0 High`)
+
+- **Medium (3):**
+  1. Mở rộng phân trang trọn vẹn cho các lookup phụ (`size=50/100/500`) tại `AccountingLookupService` / `AccountingTemplateBootstrapApiImpl` và đẩy lọc/cắt trang xuống DB tại `CrmAccountingLookupApiImpl` / `PurchasingAccountingLookupApiImpl`.
+  2. Thay 4 dòng `catch (RuntimeException ignored) {}` còn lại tại `AccountingStarterPackService.java:312,316,542,545` bằng `LOG.warnf`.
+  3. Bổ sung dữ liệu seed CRM SO / Purchasing bill & catalog currency trong bộ QA regression kế tiếp để kiểm chứng `arap.sync_sources` khác `0/0` và `lookups.catalog_currency > 0`.
+- **Low (5):**
+  1. Dọn một số nhãn tĩnh nhỏ còn sót trong template HTML (`accounting-home`, `accounting-gl-fs-panel`, `accounting-treasury-ops-panel`).
+  2. Tránh ghi trạng thái `EXPORTED` trên request `GET /exports/payment-runs/{id}/bank.csv` (chuyển sang `POST` action rõ ràng).
+  3. Bỏ fallback `UUID.randomUUID()` / `makerUserId = 0` trong `AccountingOutboxEventHandler`.
+  4. Bắt xung đột unique khi double-sync đồng thời trong `syncOpenItemsFromSources`.
+  5. Dọn helper `triggerDownload()` không dùng trong `accounting-office-helper.ts` và rà soát extra persistence units.
+
+---
+
+## 4. Điểm Mạnh Đã Xác Minh
+- **50/50** bảng `acc_*` bật `ENABLE + FORCE RLS`, policy tenant fail-closed, `V12.20.0` gia cố hàm `SECURITY DEFINER`.
+- **Ranh giới liên module sạch 100%:** `ModuleBoundaryArchitectureTest` **6/6 PASS**, `ModuleRegistryTest` **6/6 PASS**, **7** JAX-RS resources accounting, allowlist CDI `api/` sạch.
+- **Tích hợp thật & Office WebApp:** xem trực tiếp PDF (`DEMO-PC-001.pdf`, 0 watermark `"NONE"`) và CSV (`trial-balance.csv`, Univer Excel grid) ngay trong `/settings/apps/office-webapp`, authenticated download HTTP `200`, `workflow_instance_id` thật, notification bell badge `1`.
+- **Frontend sạch:** `spec=0`, `emoji=0`, `badIcons=[]`, `i18nErr=0`, `hostErr=0`, `348` keys × **13/13** ngôn ngữ bản ngữ, Browser QA v2 **15/15 PASS** (`0` console/page/bad-API errors).

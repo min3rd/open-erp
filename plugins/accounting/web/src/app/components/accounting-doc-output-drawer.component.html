@@ -3,7 +3,7 @@
   panelId="accounting-doc-output-panel"
   closeButtonId="accounting-doc-output-close"
   [title]="'ACC_DOC_TITLE' | translate"
-  width="w-screen max-w-xl"
+  width="w-screen max-w-2xl"
   [zIndex]="60"
   (close)="closed.emit()"
 >
@@ -56,11 +56,11 @@
     }
 
     <div class="flex flex-wrap items-center gap-1.5">
-      <app-sharp-button buttonId="accounting-doc-btn-render" size="sm" shape="sharp" variant="outline" [disabled]="busy()" (clicked)="render()">
+      <app-sharp-button buttonId="accounting-doc-btn-render" size="sm" shape="sharp" variant="primary" [disabled]="busy()" (clicked)="render()">
         <app-icon name="printer" size="xs" [decorative]="true" class="me-1" />
         {{ 'ACC_DOC_BTN_RENDER' | translate }}
       </app-sharp-button>
-      <app-sharp-button buttonId="accounting-doc-btn-send" size="sm" shape="sharp" variant="primary" [disabled]="busy()" (clicked)="sendEmail()">
+      <app-sharp-button buttonId="accounting-doc-btn-send" size="sm" shape="sharp" variant="outline" [disabled]="busy()" (clicked)="sendEmail()">
         <app-icon name="mail" size="xs" [decorative]="true" class="me-1" />
         {{ 'ACC_DOC_BTN_SEND' | translate }}
       </app-sharp-button>
@@ -68,17 +68,60 @@
 
     @if (rendered(); as out) {
       <section id="accounting-doc-preview" class="border border-default bg-surface">
-        <div class="flex items-center justify-between border-b border-default bg-surface-muted px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-muted">
+        <div class="flex items-center justify-between border-b border-default bg-surface-muted px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted">
           <span>{{ 'ACC_DOC_PREVIEW_TITLE' | translate }}</span>
           <app-badge shape="sharp" [variant]="out.watermarked ? 'warning' : 'success'">
             {{ (out.watermarked ? 'ACC_DOC_WATERMARKED' : 'ACC_DOC_CLEAN') | translate }}
           </app-badge>
         </div>
-        <div class="grid grid-cols-1 gap-2 p-2.5 text-xs sm:grid-cols-2">
-          <div><span class="text-muted">{{ 'ACC_COL_CODE' | translate }}: </span><span class="font-mono text-ink">{{ out.document_code }}</span></div>
-          <div><span class="text-muted">{{ 'ACC_DOC_FIELD_FORMAT' | translate }}: </span><span class="font-mono text-ink">{{ out.format }}</span></div>
+        <div class="space-y-2.5 p-2.5 text-xs">
+          <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <div><span class="text-muted">{{ 'ACC_COL_CODE' | translate }}: </span><span class="font-mono text-ink">{{ out.document_code }}</span></div>
+            <div><span class="text-muted">{{ 'ACC_DOC_FIELD_FORMAT' | translate }}: </span><span class="font-mono text-ink">{{ out.format }}</span></div>
+            <div class="sm:col-span-2"><span class="text-muted">{{ 'ACC_DOC_FILE_NAME' | translate }}: </span><span class="font-mono text-ink">{{ fileNameFor(out) }}</span></div>
+          </div>
+          @if (out.download_url) {
+            <div class="flex flex-wrap items-center gap-2 border-t border-default pt-2">
+              <app-sharp-button
+                buttonId="accounting-doc-btn-open-office"
+                size="sm"
+                shape="sharp"
+                variant="primary"
+                (clicked)="openOffice(out.download_url, fileNameFor(out))"
+              >
+                <app-icon name="external-link" size="xs" [decorative]="true" class="me-1" />
+                {{ 'ACC_DOC_BTN_OPEN_OFFICE' | translate }}
+              </app-sharp-button>
+              <app-sharp-button
+                buttonId="accounting-doc-btn-download"
+                size="sm"
+                shape="sharp"
+                variant="outline"
+                (clicked)="download(out.download_url, fileNameFor(out))"
+              >
+                <app-icon name="download" size="xs" [decorative]="true" class="me-1" />
+                {{ 'ACC_DOC_BTN_DOWNLOAD' | translate }}
+              </app-sharp-button>
+              @if (officeHref(out.download_url, fileNameFor(out)); as href) {
+                <a
+                  id="accounting-doc-link-office"
+                  [href]="href"
+                  target="_blank"
+                  rel="noopener"
+                  class="text-[11px] text-primary underline"
+                >{{ 'ACC_DOC_OPEN_NEW_TAB' | translate }}</a>
+              }
+            </div>
+          }
         </div>
       </section>
+    }
+
+    @if (officeFallbackUrl(); as fb) {
+      <div id="accounting-doc-popup-fallback" class="border border-warning/40 bg-warning/10 px-2.5 py-1.5 text-xs">
+        <span>{{ 'ACC_DOC_POPUP_BLOCKED' | translate }} </span>
+        <a [href]="fb" target="_blank" rel="noopener" class="font-semibold underline">{{ 'ACC_DOC_BTN_OPEN_OFFICE' | translate }}</a>
+      </div>
     }
 
     @if (emailStatus()) {
@@ -87,6 +130,50 @@
         <app-badge shape="sharp" variant="info">{{ emailStatus() }}</app-badge>
       </div>
     }
+
+    <section id="accounting-doc-history" class="border border-default bg-surface">
+      <div class="border-b border-default bg-surface-muted px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted">
+        {{ 'ACC_DOC_HISTORY_TITLE' | translate }} ({{ history().length }})
+      </div>
+      @if (history().length === 0) {
+        <div class="p-3 text-xs text-muted">{{ 'ACC_DOC_HISTORY_EMPTY' | translate }}</div>
+      } @else {
+        <div class="divide-y divide-default text-xs">
+          @for (h of history(); track h.snapshot_id) {
+            <div class="flex flex-wrap items-center justify-between gap-2 px-2.5 py-1.5">
+              <div class="min-w-0">
+                <div class="font-mono font-medium text-ink">{{ h.file_name }}</div>
+                <div class="text-[11px] text-muted">{{ h.format }} · {{ h.created_at | date:'yyyy-MM-dd HH:mm' }}</div>
+              </div>
+              @if (h.download_url) {
+                <div class="flex items-center gap-1">
+                  <app-sharp-button
+                    [buttonId]="'accounting-doc-hist-office-' + $index"
+                    size="sm"
+                    shape="sharp"
+                    variant="outline"
+                    (clicked)="openOffice(h.download_url, h.file_name)"
+                  >
+                    <app-icon name="external-link" size="xs" [decorative]="true" class="me-1" />
+                    {{ 'ACC_DOC_BTN_OPEN_OFFICE_SHORT' | translate }}
+                  </app-sharp-button>
+                  <app-sharp-button
+                    [buttonId]="'accounting-doc-hist-dl-' + $index"
+                    size="sm"
+                    shape="sharp"
+                    variant="ghost"
+                    [ariaLabel]="'ACC_DOC_BTN_DOWNLOAD' | translate"
+                    (clicked)="download(h.download_url, h.file_name)"
+                  >
+                    <app-icon name="download" size="xs" [decorative]="true" />
+                  </app-sharp-button>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
+    </section>
   </div>
 
   <div drawer-footer class="flex items-center justify-end gap-2">

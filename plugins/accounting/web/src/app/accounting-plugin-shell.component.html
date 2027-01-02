@@ -53,75 +53,13 @@
 
   <main class="flex min-h-0 flex-1 flex-col overflow-hidden p-2">
     @if (activeScreen() === 'home') {
-      <div id="accounting-home-root" class="min-h-0 flex-1 space-y-2 overflow-y-auto">
-        @if (!overview()) {
-          <div class="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-5">
-            @for (i of [1,2,3,4,5]; track i) { <app-skeleton height="5rem" /> }
-          </div>
-        } @else {
-          <section class="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-5">
-            @for (kpi of kpiCards(); track kpi.key) {
-              <button
-                type="button"
-                [id]="'accounting-kpi-' + kpi.key"
-                class="flex flex-col gap-1 border border-default bg-surface p-2.5 text-start hover:bg-surface-muted"
-                (click)="navigate(kpi.route)"
-              >
-                <div class="flex items-center justify-between gap-1 text-[11px] font-medium text-muted">
-                  <span>{{ kpi.labelKey | translate }}</span>
-                  <app-icon [name]="kpi.icon" size="xs" [decorative]="true" />
-                </div>
-                <div class="font-mono text-base font-semibold tabular-nums text-ink">{{ kpi.value }}</div>
-              </button>
-            }
-          </section>
-
-          <section class="grid grid-cols-1 gap-2 md:grid-cols-2">
-            <div class="border border-default bg-surface p-2.5">
-              <div class="mb-2 flex items-center justify-between border-b border-default pb-1 text-xs font-semibold text-ink">
-                <span>{{ 'ACC_HOME_QUEUE_TITLE' | translate }}</span>
-                <app-badge shape="sharp" variant="info">{{ overview().accounting_mode }}</app-badge>
-              </div>
-              <div class="space-y-1.5 text-xs">
-                <div class="flex items-center justify-between border border-default/60 px-2 py-1.5">
-                  <span>{{ 'ACC_MENU_REQUESTS' | translate }}</span>
-                  <app-badge shape="sharp" variant="warning">{{ overview().pending_requests }}</app-badge>
-                </div>
-                <div class="flex items-center justify-between border border-default/60 px-2 py-1.5">
-                  <span>{{ 'ACC_MENU_BANK_RECON' | translate }}</span>
-                  <app-badge shape="sharp" variant="warning">{{ overview().unmatched_bank_lines }}</app-badge>
-                </div>
-                <div class="flex items-center justify-between border border-default/60 px-2 py-1.5">
-                  <span>{{ 'ACC_MENU_ADVANCES' | translate }}</span>
-                  <app-badge shape="sharp" variant="danger">{{ overview().overdue_advances }}</app-badge>
-                </div>
-                <div class="flex items-center justify-between border border-default/60 px-2 py-1.5">
-                  <span>{{ 'ACC_MENU_FS_DOSSIERS' | translate }}</span>
-                  <app-badge shape="sharp" variant="info">{{ overview().open_fs_dossiers }}</app-badge>
-                </div>
-              </div>
-            </div>
-
-            @if (pnlReport(); as pnl) {
-              <div class="border border-default bg-surface p-2.5">
-                <div class="mb-2 flex items-center justify-between border-b border-default pb-1 text-xs font-semibold text-ink">
-                  <span>{{ 'ACC_HOME_PNL_TITLE' | translate }}</span>
-                  <span class="font-mono text-muted">{{ pnl.period_key }}</span>
-                </div>
-                <div class="space-y-1.5 text-xs">
-                  <div class="flex justify-between"><span>{{ 'ACC_PNL_REVENUE' | translate }}</span><span class="font-mono tabular-nums">{{ money(pnl.revenue) }}</span></div>
-                  <div class="flex justify-between"><span>{{ 'ACC_PNL_COGS' | translate }}</span><span class="font-mono tabular-nums">{{ money(pnl.cogs) }}</span></div>
-                  <div class="flex justify-between"><span>{{ 'ACC_PNL_GROSS' | translate }}</span><span class="font-mono tabular-nums">{{ money(pnl.gross_profit) }}</span></div>
-                  <div class="flex justify-between border-t border-default pt-1 font-semibold">
-                    <span>{{ 'ACC_PNL_NET' | translate }}</span>
-                    <span class="font-mono tabular-nums">{{ money(pnl.net_profit) }}</span>
-                  </div>
-                </div>
-              </div>
-            }
-          </section>
-        }
-      </div>
+      <app-accounting-home
+        class="flex min-h-0 flex-1 flex-col"
+        [overview]="overview()"
+        [pnlReport]="pnlReport()"
+        (navigate)="navigate($event)"
+        (notified)="showToast($event)"
+      />
     } @else if (activeScreen() === 'settings') {
       <div id="accounting-settings-root" class="min-h-0 flex-1 space-y-2 overflow-y-auto">
         <section class="border border-default bg-surface">
@@ -162,6 +100,37 @@
                 [reserveErrorSpace]="true"
                 (valueChange)="polMaxAdv.set($event)"
               />
+              <app-sharp-input
+                inputId="accounting-policy-adv-days"
+                type="number"
+                [label]="'ACC_POLICY_ADV_DAYS' | translate"
+                [value]="polAdvDays()"
+                [reserveErrorSpace]="true"
+                (valueChange)="polAdvDays.set($event)"
+              />
+              <app-sharp-input
+                inputId="accounting-policy-four-eyes"
+                type="number"
+                [label]="'ACC_POLICY_FOUR_EYES' | translate"
+                [value]="polFourEyes()"
+                [reserveErrorSpace]="true"
+                (valueChange)="polFourEyes.set($event)"
+              />
+              <app-sharp-input
+                inputId="accounting-policy-cit-rate"
+                type="number"
+                [label]="'ACC_POLICY_CIT_RATE' | translate"
+                [value]="polCitRate()"
+                [reserveErrorSpace]="true"
+                (valueChange)="polCitRate.set($event)"
+              />
+              <app-sharp-toggle
+                inputId="accounting-policy-block-overdue"
+                class="acc-col-full"
+                [label]="'ACC_POLICY_BLOCK_OVERDUE' | translate"
+                [checked]="polBlockOverdue()"
+                (checkedChange)="polBlockOverdue.set($event)"
+              />
               <app-sharp-toggle
                 inputId="accounting-policy-ipo"
                 class="acc-col-full"
@@ -187,7 +156,11 @@
                 />
               }
             </app-form-grid>
-            <div class="flex justify-end">
+            <div class="flex flex-wrap justify-end gap-2">
+              <app-sharp-button buttonId="accounting-settings-btn-upgrade" size="sm" shape="sharp" variant="outline" (clicked)="upgradeMode()">
+                <app-icon name="arrow-up" size="xs" [decorative]="true" class="me-1" />
+                {{ 'ACC_POLICY_UPGRADE' | translate }}
+              </app-sharp-button>
               <app-sharp-button buttonId="accounting-settings-btn-save" size="sm" shape="sharp" variant="primary" (clicked)="savePolicy()">
                 <app-icon name="save" size="xs" [decorative]="true" class="me-1" />
                 {{ 'ACC_COMMON_SAVE' | translate }}
@@ -228,25 +201,27 @@
       </div>
     } @else if (currentDef(); as def) {
       <div [id]="'accounting-' + def.key + '-root'" class="flex min-h-0 flex-1 flex-col gap-2">
-        @if (activeScreen() === 'closing' && closingChecklist(); as cl) {
-          <section class="shrink-0 border border-default bg-surface p-2 text-xs">
-            <div class="flex items-center justify-between">
-              <span class="font-semibold">{{ 'ACC_CLOSE_CHECKLIST' | translate }} ({{ cl.period_key }})</span>
-              <app-badge shape="sharp" [variant]="cl.passed_count === cl.total_steps ? 'success' : 'warning'">
-                {{ cl.passed_count }} / {{ cl.total_steps }}
-              </app-badge>
-            </div>
-          </section>
+        @if (treasuryOpsScreens.has(def.key)) {
+          <app-accounting-treasury-ops-panel
+            class="shrink-0"
+            [screenKey]="def.key"
+            (notified)="showToast($event)"
+            (error)="onErrorMsg($event)"
+            (dataChanged)="loadScreenData(); loadOverview()"
+            (openDoc)="docTarget.set($event)"
+          />
         }
-        @if (activeScreen() === 'consolidation' && ifrsRecon(); as recon) {
-          <section class="grid shrink-0 grid-cols-2 gap-2 border border-default bg-surface p-2 text-xs sm:grid-cols-4">
-            <div><span class="text-muted">VAS: </span><span class="font-mono">{{ money(recon.vas_net_profit) }}</span></div>
-            <div><span class="text-muted">IFRS 9: </span><span class="font-mono">{{ money(recon.ifrs9_adj) }}</span></div>
-            <div><span class="text-muted">IFRS 16: </span><span class="font-mono">{{ money(recon.ifrs16_adj) }}</span></div>
-            <div class="font-semibold"><span>IFRS: </span><span class="font-mono">{{ money(recon.ifrs_net_profit) }}</span></div>
-          </section>
+        @if (glFsScreens.has(def.key)) {
+          <app-accounting-gl-fs-panel
+            class="shrink-0"
+            [screenKey]="def.key"
+            (notified)="showToast($event)"
+            (error)="onErrorMsg($event)"
+            (dataChanged)="loadScreenData(); loadOverview()"
+          />
         }
         <app-accounting-data-view
+          class="flex min-h-0 flex-1 flex-col"
           [screen]="def"
           [rows]="rows()"
           [loading]="loading()"
@@ -254,7 +229,12 @@
           [page]="page()"
           [size]="size()"
           [searchQuery]="searchQuery()"
+          [statusFilter]="statusFilter()"
+          [statusOptions]="currentStatusOptions()"
+          [officeExportUrl]="currentOfficeExport()?.url || ''"
+          [officeExportFileName]="currentOfficeExport()?.file || ''"
           (searchChange)="onSearchChange($event)"
+          (statusChange)="onStatusChange($event)"
           (pageChange)="onPageChange($event)"
           (sizeChange)="onSizeChange($event)"
           (rowAction)="onRowAction($event)"
@@ -358,26 +338,67 @@
             }
           </div>
         } @else if (dossierTab() === 'notes') {
-          <div class="max-h-96 space-y-1 overflow-y-auto">
+          <div class="max-h-96 space-y-2 overflow-y-auto">
             @for (n of d.notes; track n.note_code) {
-              <div class="border border-default/60 p-1.5">
-                <span class="font-mono font-semibold">{{ n.note_code }}</span> — {{ n.title }}
+              <div class="space-y-1 border border-default/60 p-2">
+                <div class="font-mono font-semibold">{{ n.note_code }} — {{ n.title }}</div>
+                <textarea
+                  rows="2"
+                  class="w-full border border-default bg-surface p-1.5 text-xs"
+                  [value]="n.narrative_text || ''"
+                  (blur)="saveFsNote(d.id, n.note_code, $any($event.target).value)"
+                ></textarea>
               </div>
             }
           </div>
         } @else {
-          <div class="space-y-1">
+          <div class="space-y-2">
+            <div class="grid grid-cols-2 gap-1.5 border border-default p-2 sm:grid-cols-5">
+              <app-sharp-input inputId="acc-aje-dr" [value]="ajeDr()" [placeholder]="'ACC_COL_DEBIT' | translate" (valueChange)="ajeDr.set($event)" />
+              <app-sharp-input inputId="acc-aje-cr" [value]="ajeCr()" [placeholder]="'ACC_COL_CREDIT' | translate" (valueChange)="ajeCr.set($event)" />
+              <app-sharp-input inputId="acc-aje-amt" type="number" [value]="ajeAmt()" [placeholder]="'ACC_COL_AMOUNT' | translate" (valueChange)="ajeAmt.set($event)" />
+              <app-sharp-input inputId="acc-aje-reason" [value]="ajeReason()" [placeholder]="'ACC_COL_DESC' | translate" (valueChange)="ajeReason.set($event)" />
+              <app-sharp-button buttonId="acc-aje-add" size="sm" shape="sharp" variant="primary" (clicked)="createAuditAdj(d.id)">+ AJE</app-sharp-button>
+            </div>
             @for (a of d.adjustments; track a.id) {
               <div class="flex justify-between border border-default/60 p-1.5">
-                <span class="font-mono">{{ a.adj_code }} ({{ a.adj_type }})</span>
+                <span class="font-mono">{{ a.adj_code }} ({{ a.adj_type }}) — {{ a.reason }}</span>
                 <span class="font-mono">{{ money(a.total_amount) }}</span>
               </div>
             }
           </div>
         }
       </div>
-      <div drawer-footer class="flex items-center justify-end gap-2">
+      <div drawer-footer class="flex flex-wrap items-center justify-end gap-2">
+        <app-sharp-button buttonId="accounting-fs-detail-office-csv" size="sm" shape="sharp" variant="outline" (clicked)="openDossierOfficeCsv(d)">
+          <app-icon name="external-link" size="xs" [decorative]="true" class="me-1" />
+          {{ 'ACC_FS_CSV_OFFICE' | translate }}
+        </app-sharp-button>
+        <app-sharp-button buttonId="accounting-fs-detail-office-doc" size="sm" shape="sharp" variant="outline" (clicked)="openDossierOfficeDoc(d.id)">
+          <app-icon name="printer" size="xs" [decorative]="true" class="me-1" />
+          {{ 'ACC_DOC_BTN_OPEN_OFFICE_SHORT' | translate }}
+        </app-sharp-button>
         <app-sharp-button buttonId="accounting-fs-detail-btn-close" size="sm" shape="sharp" variant="outline" (clicked)="detailDossier.set(null)">{{ 'ACC_COMMON_CLOSE' | translate }}</app-sharp-button>
+      </div>
+    </app-drawer>
+  }
+
+  @if (stornoTarget(); as sr) {
+    <app-drawer
+      [isOpen]="true"
+      panelId="accounting-storno-drawer"
+      closeButtonId="accounting-storno-close"
+      [title]="'ACC_ACT_REVERSE' | translate"
+      width="w-screen max-w-md"
+      (close)="stornoTarget.set(null)"
+    >
+      <div class="space-y-2 text-xs">
+        <div class="border border-default bg-surface-muted p-2 font-mono">{{ sr['voucher_code'] }} — {{ money(sr['amount']) }}</div>
+        <app-sharp-input inputId="accounting-storno-reason" [label]="'ACC_COL_DESC' | translate" [value]="stornoReason()" (valueChange)="stornoReason.set($event)" />
+      </div>
+      <div drawer-footer class="flex items-center justify-end gap-2">
+        <app-sharp-button buttonId="accounting-storno-cancel" size="sm" shape="sharp" variant="outline" (clicked)="stornoTarget.set(null)">{{ 'ACC_COMMON_CLOSE' | translate }}</app-sharp-button>
+        <app-sharp-button buttonId="accounting-storno-submit" size="sm" shape="sharp" variant="danger" (clicked)="confirmStorno()">{{ 'ACC_ACT_REVERSE' | translate }}</app-sharp-button>
       </div>
     </app-drawer>
   }

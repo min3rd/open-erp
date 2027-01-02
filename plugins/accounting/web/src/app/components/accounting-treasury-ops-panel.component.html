@@ -1,0 +1,555 @@
+<div class="space-y-2 text-xs">
+  <!-- TOOLBAR ACTIONS PER SCREEN -->
+  @if (screenKey() === 'requests') {
+    <div class="flex flex-wrap items-center justify-between gap-2 border border-default bg-surface p-2">
+      <div class="flex flex-wrap items-center gap-1.5">
+        <app-sharp-button buttonId="accounting-req-rich-open" size="sm" shape="sharp" variant="primary" (clicked)="reqDrawerOpen.set(true)">
+          <app-icon name="plus" size="xs" [decorative]="true" class="me-1" />
+          {{ 'ACC_REQ_RICH_BTN' | translate }}
+        </app-sharp-button>
+        <a [href]="workflowHref()" id="accounting-req-workflow-link" class="inline-flex h-8 items-center gap-1 border border-default px-2 text-xs hover:bg-surface-muted">
+          <app-icon name="external-link" size="xs" [decorative]="true" />
+          <span>{{ 'ACC_LINK_WORKFLOW_OPEN' | translate }}</span>
+        </a>
+      </div>
+      <div class="flex items-center gap-1 text-[11px] text-muted">
+        <app-badge shape="sharp" variant="info">CRM + Purchasing + Org</app-badge>
+      </div>
+    </div>
+  }
+
+  @if (screenKey() === 'cashbook') {
+    <div class="flex flex-wrap items-center gap-1.5 border border-default bg-surface p-2">
+      <app-sharp-button buttonId="accounting-voucher-rich-open" size="sm" shape="sharp" variant="primary" (clicked)="voucherDrawerOpen.set(true)">
+        <app-icon name="plus" size="xs" [decorative]="true" class="me-1" />
+        {{ 'ACC_CASH_ADD' | translate }}
+      </app-sharp-button>
+      <app-badge shape="sharp" variant="info">01-TT / 02-TT / UNC</app-badge>
+    </div>
+  }
+
+  @if (screenKey() === 'setup') {
+    <div class="space-y-2 border border-default bg-surface p-2">
+      <app-tab-strip [tabs]="tabs()" [activeId]="subTab()" (activeChange)="subTab.set($event)" />
+      @if (subTab() === 'periods') {
+        <div class="flex flex-wrap items-end gap-2">
+          <div class="w-28">
+            <app-sharp-input inputId="accounting-period-year" type="number" [label]="'ACC_COL_PERIOD' | translate" [value]="initYearVal()" (valueChange)="initYearVal.set($event)" />
+          </div>
+          <app-sharp-button buttonId="accounting-period-init-btn" size="sm" shape="sharp" variant="primary" (clicked)="initYear()">
+            {{ 'ACC_PERIOD_INIT' | translate }}
+          </app-sharp-button>
+        </div>
+        <div class="max-h-56 overflow-y-auto border border-default">
+          <table class="w-full border-collapse text-xs">
+            <thead class="bg-surface-muted text-muted">
+              <tr>
+                <th class="px-2 py-1 text-start">{{ 'ACC_COL_PERIOD' | translate }}</th>
+                <th class="px-2 py-1 text-center">{{ 'ACC_COL_STATUS' | translate }}</th>
+                <th class="px-2 py-1 text-end">{{ 'ACC_COL_ACTIONS' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (p of periods(); track p.id) {
+                <tr class="border-t border-default/60">
+                  <td class="px-2 py-1 font-mono">{{ p.period_key }}</td>
+                  <td class="px-2 py-1 text-center"><app-badge shape="sharp" [variant]="badgeVariant(p.status)">{{ label(p.status) }}</app-badge></td>
+                  <td class="px-2 py-1 text-end">
+                    @if (p.status === 'OPEN') {
+                      <app-sharp-button [buttonId]="'acc-period-soft-' + p.period_key" size="sm" shape="sharp" variant="outline" (clicked)="lockPeriod(p.id, 'SOFT_LOCKED')">{{ 'ACC_PERIOD_SOFT_LOCK' | translate }}</app-sharp-button>
+                    } @else if (p.status === 'SOFT_LOCKED') {
+                      <app-sharp-button [buttonId]="'acc-period-hard-' + p.period_key" size="sm" shape="sharp" variant="danger" (clicked)="lockPeriod(p.id, 'HARD_LOCKED')">{{ 'ACC_PERIOD_HARD_LOCK' | translate }}</app-sharp-button>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="font-semibold">{{ 'ACC_OPENING_TITLE' | translate }}</span>
+            <app-badge shape="sharp" [variant]="openingTotals().balanced ? 'success' : 'warning'">
+              Dr {{ money(openingTotals().dr) }} / Cr {{ money(openingTotals().cr) }}
+            </app-badge>
+            <app-badge shape="sharp" variant="info">{{ openingStatus() }}</app-badge>
+          </div>
+          <div class="flex items-center gap-1">
+            <app-sharp-button buttonId="acc-opening-add-line" size="sm" shape="sharp" variant="outline" (clicked)="addOpeningLine()">{{ 'ACC_COMMON_ADD' | translate }}</app-sharp-button>
+            <app-sharp-button buttonId="acc-opening-save" size="sm" shape="sharp" variant="outline" (clicked)="saveOpening()">{{ 'ACC_COMMON_SAVE' | translate }}</app-sharp-button>
+            <app-sharp-button buttonId="acc-opening-post" size="sm" shape="sharp" variant="primary" [disabled]="!openingTotals().balanced || openingStatus() === 'POSTED'" (clicked)="postOpening()">{{ 'ACC_ACT_POST' | translate }}</app-sharp-button>
+          </div>
+        </div>
+        <div class="space-y-1">
+          @for (l of openingLines(); track $index; let i = $index) {
+            <div class="grid grid-cols-1 gap-1 sm:grid-cols-12">
+              <app-sharp-input class="sm:col-span-3" [inputId]="'acc-open-acct-' + i" [value]="l.account_code" placeholder="1111" (valueChange)="patchOpeningLine(i, 'account_code', $event)" />
+              <app-sharp-input class="sm:col-span-3" [inputId]="'acc-open-dr-' + i" type="number" [value]="l.debit" (valueChange)="patchOpeningLine(i, 'debit', $event)" />
+              <app-sharp-input class="sm:col-span-3" [inputId]="'acc-open-cr-' + i" type="number" [value]="l.credit" (valueChange)="patchOpeningLine(i, 'credit', $event)" />
+              <div class="flex items-center gap-1 sm:col-span-3">
+                <app-sharp-input class="flex-1" [inputId]="'acc-open-note-' + i" [value]="l.note" (valueChange)="patchOpeningLine(i, 'note', $event)" />
+                <app-sharp-button [buttonId]="'acc-open-del-' + i" size="sm" shape="sharp" variant="ghost" (clicked)="removeOpeningLine(i)">
+                  <app-icon name="trash-2" size="xs" [decorative]="true" />
+                </app-sharp-button>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  }
+
+  @if (screenKey() === 'treasury-setup') {
+    <div class="space-y-2 border border-default bg-surface p-2">
+      <div class="flex items-center justify-between">
+        <span class="font-semibold">{{ 'ACC_TSETUP_TAB_TRANSFERS' | translate }} ({{ transfers().length }})</span>
+        <app-sharp-button buttonId="accounting-transfer-open" size="sm" shape="sharp" variant="primary" (clicked)="transferOpen.set(true)">
+          <app-icon name="plus" size="xs" [decorative]="true" class="me-1" />
+          {{ 'ACC_TRANSFER_ADD' | translate }}
+        </app-sharp-button>
+      </div>
+      @if (transfers().length > 0) {
+        <div class="max-h-40 overflow-y-auto border border-default">
+          <table class="w-full border-collapse text-xs">
+            <thead class="bg-surface-muted text-muted">
+              <tr>
+                <th class="px-2 py-1 text-start">{{ 'ACC_COL_CODE' | translate }}</th>
+                <th class="px-2 py-1 text-end">{{ 'ACC_COL_AMOUNT' | translate }}</th>
+                <th class="px-2 py-1 text-center">{{ 'ACC_COL_DATE' | translate }}</th>
+                <th class="px-2 py-1 text-center">{{ 'ACC_COL_STATUS' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (t of transfers(); track t.id) {
+                <tr class="border-t border-default/60">
+                  <td class="px-2 py-1 font-mono">{{ t.transfer_code }}</td>
+                  <td class="px-2 py-1 text-end font-mono">{{ money(t.amount) }}</td>
+                  <td class="px-2 py-1 text-center font-mono">{{ t.transfer_date }}</td>
+                  <td class="px-2 py-1 text-center"><app-badge shape="sharp" [variant]="badgeVariant(t.status)">{{ label(t.status) }}</app-badge></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+  }
+
+  @if (screenKey() === 'advances') {
+    <div class="space-y-2 border border-default bg-surface p-2">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <app-tab-strip [tabs]="tabs()" [activeId]="subTab()" (activeChange)="subTab.set($event)" />
+        <div class="flex items-center gap-1">
+          <app-sharp-button buttonId="accounting-adv-open" size="sm" shape="sharp" variant="primary" (clicked)="advDrawerOpen.set(true)">
+            <app-icon name="plus" size="xs" [decorative]="true" class="me-1" />
+            {{ 'ACC_ADV_ADD' | translate }}
+          </app-sharp-button>
+          <app-sharp-button buttonId="accounting-claim-open" size="sm" shape="sharp" variant="outline" (clicked)="claimDrawerOpen.set(true)">
+            <app-icon name="plus" size="xs" [decorative]="true" class="me-1" />
+            {{ 'ACC_CLAIM_ADD' | translate }}
+          </app-sharp-button>
+        </div>
+      </div>
+      @if (subTab() === 'advances') {
+        <div class="max-h-48 overflow-y-auto border border-default">
+          <table class="w-full border-collapse text-xs">
+            <thead class="bg-surface-muted text-muted">
+              <tr>
+                <th class="px-2 py-1 text-start">{{ 'ACC_COL_CODE' | translate }}</th>
+                <th class="px-2 py-1 text-start">{{ 'ACC_COL_EMPLOYEE' | translate }}</th>
+                <th class="px-2 py-1 text-end">{{ 'ACC_COL_AMOUNT' | translate }}</th>
+                <th class="px-2 py-1 text-center">{{ 'ACC_COL_STATUS' | translate }}</th>
+                <th class="px-2 py-1 text-end">{{ 'ACC_COL_ACTIONS' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (a of advancesList(); track a.id) {
+                <tr class="border-t border-default/60">
+                  <td class="px-2 py-1 font-mono">{{ a.advance_code }}</td>
+                  <td class="px-2 py-1">{{ a.employee_name }}</td>
+                  <td class="px-2 py-1 text-end font-mono">{{ money(a.requested_amount) }}</td>
+                  <td class="px-2 py-1 text-center"><app-badge shape="sharp" [variant]="badgeVariant(a.status)">{{ label(a.status) }}</app-badge></td>
+                  <td class="px-2 py-1 text-end">
+                    @if (a.status === 'DRAFT' || a.status === 'PENDING_APPROVAL') {
+                      <app-sharp-button [buttonId]="'acc-adv-app-' + $index" size="sm" shape="sharp" variant="outline" (clicked)="decideAdvance(a.id)">{{ 'ACC_ACT_APPROVE' | translate }}</app-sharp-button>
+                    } @else if (a.status === 'APPROVED') {
+                      <app-sharp-button [buttonId]="'acc-adv-disb-' + $index" size="sm" shape="sharp" variant="primary" (clicked)="disburseAdvance(a.id)">{{ 'ACC_ACT_EXECUTE' | translate }}</app-sharp-button>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <div class="max-h-48 overflow-y-auto border border-default">
+          <table class="w-full border-collapse text-xs">
+            <thead class="bg-surface-muted text-muted">
+              <tr>
+                <th class="px-2 py-1 text-start">{{ 'ACC_COL_CODE' | translate }}</th>
+                <th class="px-2 py-1 text-start">{{ 'ACC_COL_EMPLOYEE' | translate }}</th>
+                <th class="px-2 py-1 text-end">{{ 'ACC_COL_AMOUNT' | translate }}</th>
+                <th class="px-2 py-1 text-center">{{ 'ACC_COL_STATUS' | translate }}</th>
+                <th class="px-2 py-1 text-end">{{ 'ACC_COL_ACTIONS' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (c of claimsList(); track c.id) {
+                <tr class="border-t border-default/60">
+                  <td class="px-2 py-1 font-mono">{{ c.claim_code }}</td>
+                  <td class="px-2 py-1">{{ c.employee_name }}</td>
+                  <td class="px-2 py-1 text-end font-mono">{{ money(c.total_claimed) }}</td>
+                  <td class="px-2 py-1 text-center"><app-badge shape="sharp" [variant]="badgeVariant(c.status)">{{ label(c.status) }}</app-badge></td>
+                  <td class="px-2 py-1 text-end">
+                    @if (c.status !== 'SETTLED') {
+                      <app-sharp-button [buttonId]="'acc-claim-settle-' + $index" size="sm" shape="sharp" variant="primary" (clicked)="settleClaim(c.id)">{{ 'ACC_ACT_SETTLE' | translate }}</app-sharp-button>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+  }
+
+  @if (screenKey() === 'bank-recon') {
+    <div id="accounting-bank-split" class="space-y-2 border border-default bg-surface p-2">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="font-semibold">{{ 'ACC_BANK_SPLIT_TITLE' | translate }}</span>
+        <div class="flex items-center gap-1">
+          <app-sharp-button buttonId="accounting-bank-import-open" size="sm" shape="sharp" variant="primary" (clicked)="importOpen.set(true)">
+            <app-icon name="plus" size="xs" [decorative]="true" class="me-1" />
+            {{ 'ACC_BANK_IMPORT_BTN' | translate }}
+          </app-sharp-button>
+          <app-sharp-button buttonId="accounting-bank-fx-open" size="sm" shape="sharp" variant="outline" (clicked)="fxOpen.set(true)">
+            {{ 'ACC_BANK_FX_BTN' | translate }}
+          </app-sharp-button>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 gap-2 lg:grid-cols-2">
+        <div class="max-h-56 overflow-y-auto border border-default">
+          <div class="border-b border-default bg-surface-muted px-2 py-1 font-semibold text-muted">{{ 'ACC_BANK_LEFT_LINES' | translate }}</div>
+          @for (l of bankLines(); track l.id) {
+            <button
+              type="button"
+              [id]="'acc-bank-line-' + $index"
+              class="flex w-full items-center justify-between gap-2 border-b border-default/60 px-2 py-1.5 text-start hover:bg-surface-muted"
+              [class.bg-surface-muted]="selectedBankLine()?.id === l.id"
+              (click)="selectBankLine(l)"
+            >
+              <div class="min-w-0">
+                <div class="truncate font-medium">{{ l.description || l.bank_ref_no }}</div>
+                <div class="font-mono text-[11px] text-muted">{{ l.tx_date }} · {{ l.bank_ref_no }}</div>
+              </div>
+              <div class="shrink-0 text-end">
+                <div class="font-mono tabular-nums">{{ money(l.amount) }}</div>
+                <app-badge shape="sharp" [variant]="badgeVariant(l.match_status)">{{ label(l.match_status) }}</app-badge>
+              </div>
+            </button>
+          }
+        </div>
+        <div class="border border-default">
+          <div class="flex items-center justify-between border-b border-default bg-surface-muted px-2 py-1">
+            <span class="font-semibold text-muted">{{ 'ACC_BANK_RIGHT_CANDIDATES' | translate }}</span>
+            @if (selectedBankLine(); as sel) {
+              @if (sel.match_status !== 'MATCHED') {
+                <app-sharp-button buttonId="acc-bank-quick-gl" size="sm" shape="sharp" variant="outline" (clicked)="quickCreateFee(sel)">
+                  {{ 'ACC_BANK_QUICK_GL' | translate }}
+                </app-sharp-button>
+              }
+            }
+          </div>
+          <div class="max-h-48 space-y-1 overflow-y-auto p-2">
+            @for (c of candidates(); track c.ref_id) {
+              <div class="flex items-center justify-between border border-default/60 px-2 py-1">
+                <div>
+                  <span class="font-mono font-semibold">{{ c.ref_code }}</span>
+                  <span class="ms-2 text-muted">{{ money(c.amount) }}</span>
+                </div>
+                <div class="flex items-center gap-1">
+                  <app-badge shape="sharp" [variant]="c.score >= 90 ? 'success' : 'info'">{{ c.score }}%</app-badge>
+                  @if (selectedBankLine(); as sel) {
+                    @if (sel.match_status !== 'MATCHED') {
+                      <app-sharp-button [buttonId]="'acc-bank-match-' + $index" size="sm" shape="sharp" variant="primary" (clicked)="matchCandidate(sel.id, c.ref_type, c.ref_id)">
+                        {{ 'ACC_ACT_MATCH' | translate }}
+                      </app-sharp-button>
+                    }
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (screenKey() === 'ar-ap') {
+    <div class="space-y-2 border border-default bg-surface p-2">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <app-tab-strip [tabs]="tabs()" [activeId]="subTab()" (activeChange)="subTab.set($event)" />
+        <div class="flex flex-wrap items-center gap-1">
+          <app-sharp-button buttonId="accounting-arap-sync-btn" size="sm" shape="sharp" variant="primary" [disabled]="syncingSources()" (clicked)="syncFromSources()">
+            <app-icon name="refresh-cw" size="xs" [decorative]="true" class="me-1" />
+            {{ 'ACC_ARAP_SYNC_BTN' | translate }}
+          </app-sharp-button>
+          <app-sharp-button buttonId="accounting-arap-offset-btn" size="sm" shape="sharp" variant="outline" (clicked)="offsetOpen.set(true)">
+            {{ 'ACC_ARAP_OFFSET_ADD' | translate }}
+          </app-sharp-button>
+          <app-sharp-button buttonId="accounting-arap-office-btn" size="sm" shape="sharp" variant="outline" (clicked)="openAgingInOffice()">
+            <app-icon name="external-link" size="xs" [decorative]="true" class="me-1" />
+            {{ 'ACC_DOC_BTN_OPEN_OFFICE_SHORT' | translate }}
+          </app-sharp-button>
+        </div>
+      </div>
+      @if (subTab() === 'aging') {
+        <div class="flex items-center gap-1">
+          <app-sharp-button buttonId="acc-aging-ar" size="sm" shape="sharp" [variant]="agingType() === 'AR' ? 'primary' : 'outline'" (clicked)="loadAging('AR')">AR</app-sharp-button>
+          <app-sharp-button buttonId="acc-aging-ap" size="sm" shape="sharp" [variant]="agingType() === 'AP' ? 'primary' : 'outline'" (clicked)="loadAging('AP')">AP</app-sharp-button>
+        </div>
+        @if (agingSummary(); as ag) {
+          <div class="grid grid-cols-2 gap-1.5 sm:grid-cols-6">
+            <div class="border border-default p-1.5"><div class="text-muted">Current</div><div class="font-mono font-semibold">{{ money(ag.current) }}</div></div>
+            <div class="border border-default p-1.5"><div class="text-muted">1-30</div><div class="font-mono font-semibold">{{ money(ag.days_1_30) }}</div></div>
+            <div class="border border-default p-1.5"><div class="text-muted">31-60</div><div class="font-mono font-semibold">{{ money(ag.days_31_60) }}</div></div>
+            <div class="border border-default p-1.5"><div class="text-muted">61-90</div><div class="font-mono font-semibold">{{ money(ag.days_61_90) }}</div></div>
+            <div class="border border-default p-1.5"><div class="text-muted">&gt;90</div><div class="font-mono font-semibold text-danger">{{ money(ag.over_90) }}</div></div>
+            <div class="border border-default bg-surface-muted p-1.5"><div class="text-muted">Total</div><div class="font-mono font-semibold">{{ money(ag.total_open) }}</div></div>
+          </div>
+        }
+      } @else {
+        <div class="max-h-40 overflow-y-auto border border-default">
+          <table class="w-full border-collapse text-xs">
+            <thead class="bg-surface-muted text-muted">
+              <tr>
+                <th class="px-2 py-1 text-start">{{ 'ACC_COL_CODE' | translate }}</th>
+                <th class="px-2 py-1 text-start">{{ 'ACC_COL_PARTNER' | translate }}</th>
+                <th class="px-2 py-1 text-end">{{ 'ACC_COL_AMOUNT' | translate }}</th>
+                <th class="px-2 py-1 text-center">{{ 'ACC_COL_STATUS' | translate }}</th>
+                <th class="px-2 py-1 text-end">{{ 'ACC_COL_ACTIONS' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (o of offsets(); track o.id) {
+                <tr class="border-t border-default/60">
+                  <td class="px-2 py-1 font-mono">{{ o.offset_code }}</td>
+                  <td class="px-2 py-1">{{ o.partner_name }}</td>
+                  <td class="px-2 py-1 text-end font-mono">{{ money(o.total_offset_amount) }}</td>
+                  <td class="px-2 py-1 text-center"><app-badge shape="sharp" [variant]="badgeVariant(o.status)">{{ label(o.status) }}</app-badge></td>
+                  <td class="px-2 py-1 text-end">
+                    @if (o.status === 'PENDING_APPROVAL') {
+                      <app-sharp-button [buttonId]="'acc-offset-app-' + $index" size="sm" shape="sharp" variant="primary" (clicked)="approveOffset(o.id)">{{ 'ACC_ACT_APPROVE' | translate }}</app-sharp-button>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+  }
+
+  @if (screenKey() === 'payment-runs') {
+    <div class="flex flex-wrap items-center justify-between gap-2 border border-default bg-surface p-2">
+      <app-sharp-button buttonId="accounting-payrun-open" size="sm" shape="sharp" variant="primary" (clicked)="payRunOpen.set(true)">
+        <app-icon name="plus" size="xs" [decorative]="true" class="me-1" />
+        {{ 'ACC_PRUN_ADD' | translate }}
+      </app-sharp-button>
+      <app-badge shape="sharp" variant="success">{{ 'ACC_PRUN_OFFICE_BADGE' | translate }}</app-badge>
+    </div>
+  }
+
+  <!-- DRAWERS -->
+  @if (reqDrawerOpen()) {
+    <app-drawer [isOpen]="true" panelId="accounting-req-rich-drawer" closeButtonId="accounting-req-rich-close" [title]="'ACC_REQ_ADD' | translate" width="w-screen max-w-2xl" (close)="reqDrawerOpen.set(false)">
+      <div class="space-y-3">
+        <app-form-grid gridId="accounting-req-rich-grid" columns="2">
+          <app-sharp-select inputId="acc-req-dir" [label]="'ACC_COL_TYPE' | translate" [options]="directionOptions" [value]="reqDirection()" (valueChange)="reqDirection.set($event)" />
+          <app-sharp-select inputId="acc-req-cur" [label]="'ACC_COL_CURRENCY' | translate" [options]="currencyOptions()" [value]="reqCurrency()" (valueChange)="reqCurrency.set($event)" />
+          <app-entity-picker inputId="acc-req-partner" class="sm:col-span-2" [label]="'ACC_COL_PARTNER' | translate" [loader]="partnerLoader" [selected]="reqPartner()" (selectedChange)="reqPartner.set($event)" />
+          <app-sharp-select inputId="acc-req-branch" [label]="'ACC_FIELD_BRANCH' | translate" [options]="branches()" [value]="reqBranchId()" (valueChange)="reqBranchId.set($event)" />
+          <app-sharp-select inputId="acc-req-dept" [label]="'ACC_FIELD_DEPT' | translate" [options]="departments()" [value]="reqDeptId()" (valueChange)="reqDeptId.set($event)" />
+          <app-sharp-toggle inputId="acc-req-rpt" [label]="'ACC_COL_RPT' | translate" [checked]="reqIsRpt()" (checkedChange)="reqIsRpt.set($event)" />
+          @if (reqIsRpt()) {
+            <app-sharp-input inputId="acc-req-rpt-res" [label]="'ACC_FIELD_RPT_RES' | translate" [value]="reqRptRes()" (valueChange)="reqRptRes.set($event)" />
+          }
+          <app-sharp-input inputId="acc-req-reason" class="sm:col-span-2" [label]="'ACC_COL_DESC' | translate" [value]="reqReason()" (valueChange)="reqReason.set($event)" />
+        </app-form-grid>
+        <div class="space-y-1 border border-default p-2">
+          <div class="flex items-center justify-between">
+            <span class="font-semibold">{{ 'ACC_COL_AMOUNT' | translate }}: {{ money(reqTotal()) }}</span>
+            <app-sharp-button buttonId="acc-req-add-line" size="sm" shape="sharp" variant="outline" (clicked)="addReqLine()">{{ 'ACC_COMMON_ADD' | translate }}</app-sharp-button>
+          </div>
+          @for (l of reqLines(); track $index; let i = $index) {
+            <div class="grid grid-cols-1 gap-1 sm:grid-cols-12">
+              <app-sharp-select class="sm:col-span-4" [inputId]="'acc-req-cat-' + i" [options]="categoryOptions()" [value]="l.cashflow_category_code" (valueChange)="patchReqLine(i, 'cashflow_category_code', $event)" />
+              <app-sharp-input class="sm:col-span-3" [inputId]="'acc-req-amt-' + i" type="number" [value]="l.amount" (valueChange)="patchReqLine(i, 'amount', $event)" />
+              <div class="flex items-center gap-1 sm:col-span-5">
+                <app-sharp-input class="flex-1" [inputId]="'acc-req-note-' + i" [value]="l.note" (valueChange)="patchReqLine(i, 'note', $event)" />
+                <app-sharp-button [buttonId]="'acc-req-del-' + i" size="sm" shape="sharp" variant="ghost" (clicked)="removeReqLine(i)">
+                  <app-icon name="trash-2" size="xs" [decorative]="true" />
+                </app-sharp-button>
+              </div>
+            </div>
+          }
+        </div>
+        <app-accounting-form-schema entityType="ACC_PAYMENT_REQUEST" (schemaChange)="reqFormPayload.set($event)" />
+      </div>
+      <div drawer-footer class="flex items-center justify-end gap-2">
+        <app-sharp-button buttonId="acc-req-cancel" size="sm" shape="sharp" variant="outline" (clicked)="reqDrawerOpen.set(false)">{{ 'ACC_COMMON_CLOSE' | translate }}</app-sharp-button>
+        <app-sharp-button buttonId="acc-req-save" size="sm" shape="sharp" variant="primary" [disabled]="busy()" (clicked)="submitRichRequest()">{{ 'ACC_COMMON_SAVE' | translate }}</app-sharp-button>
+      </div>
+    </app-drawer>
+  }
+
+  @if (voucherDrawerOpen()) {
+    <app-drawer [isOpen]="true" panelId="accounting-voucher-rich-drawer" closeButtonId="accounting-voucher-rich-close" [title]="'ACC_CASH_ADD' | translate" width="w-screen max-w-2xl" (close)="voucherDrawerOpen.set(false)">
+      <div class="space-y-3">
+        <app-form-grid gridId="accounting-voucher-rich-grid" columns="2">
+          <app-sharp-select inputId="acc-v-type" [label]="'ACC_COL_TYPE' | translate" [options]="voucherTypeOptions()" [value]="vType()" (valueChange)="vType.set($event)" />
+          <app-sharp-select inputId="acc-v-acct" [label]="'ACC_COL_ACCOUNT' | translate" [options]="cashAcctOptions()" [value]="vAcctId()" (valueChange)="vAcctId.set($event)" />
+          <app-entity-picker inputId="acc-v-partner" class="sm:col-span-2" [label]="'ACC_COL_PARTNER' | translate" [loader]="partnerLoader" [selected]="vPartner()" (selectedChange)="vPartner.set($event)" />
+          <app-sharp-input inputId="acc-v-amt" type="number" [label]="'ACC_COL_AMOUNT' | translate" [value]="vAmount()" (valueChange)="vAmount.set($event)" />
+          <app-sharp-input inputId="acc-v-date" type="date" [label]="'ACC_COL_DATE' | translate" [value]="vDate()" (valueChange)="vDate.set($event)" />
+          <app-sharp-input inputId="acc-v-desc" class="sm:col-span-2" [label]="'ACC_COL_DESC' | translate" [value]="vDesc()" (valueChange)="vDesc.set($event)" />
+        </app-form-grid>
+        <app-accounting-form-schema entityType="ACC_CASH_PAYMENT" (schemaChange)="vFormPayload.set($event)" />
+      </div>
+      <div drawer-footer class="flex items-center justify-end gap-2">
+        <app-sharp-button buttonId="acc-v-cancel" size="sm" shape="sharp" variant="outline" (clicked)="voucherDrawerOpen.set(false)">{{ 'ACC_COMMON_CLOSE' | translate }}</app-sharp-button>
+        <app-sharp-button buttonId="acc-v-save" size="sm" shape="sharp" variant="primary" [disabled]="busy()" (clicked)="submitRichVoucher()">{{ 'ACC_COMMON_SAVE' | translate }}</app-sharp-button>
+      </div>
+    </app-drawer>
+  }
+
+  @if (transferOpen()) {
+    <app-drawer [isOpen]="true" panelId="accounting-transfer-drawer" closeButtonId="accounting-transfer-close" [title]="'ACC_TRANSFER_ADD' | translate" width="w-screen max-w-lg" (close)="transferOpen.set(false)">
+      <app-form-grid gridId="accounting-transfer-grid" columns="2">
+        <app-sharp-select inputId="acc-tr-src" [label]="'ACC_FIELD_SOURCE_ACCT' | translate" [options]="cashAcctOptions()" [value]="trSrc()" (valueChange)="trSrc.set($event)" />
+        <app-sharp-select inputId="acc-tr-dst" [label]="'ACC_FIELD_TARGET_ACCT' | translate" [options]="cashAcctOptions()" [value]="trDst()" (valueChange)="trDst.set($event)" />
+        <app-sharp-input inputId="acc-tr-amt" type="number" [label]="'ACC_COL_AMOUNT' | translate" [value]="trAmt()" (valueChange)="trAmt.set($event)" />
+        <app-sharp-input inputId="acc-tr-desc" [label]="'ACC_COL_DESC' | translate" [value]="trDesc()" (valueChange)="trDesc.set($event)" />
+      </app-form-grid>
+      <div drawer-footer class="flex items-center justify-end gap-2">
+        <app-sharp-button buttonId="acc-tr-cancel" size="sm" shape="sharp" variant="outline" (clicked)="transferOpen.set(false)">{{ 'ACC_COMMON_CLOSE' | translate }}</app-sharp-button>
+        <app-sharp-button buttonId="acc-tr-save" size="sm" shape="sharp" variant="primary" (clicked)="createTransfer()">{{ 'ACC_COMMON_SAVE' | translate }}</app-sharp-button>
+      </div>
+    </app-drawer>
+  }
+
+  @if (advDrawerOpen()) {
+    <app-drawer [isOpen]="true" panelId="accounting-adv-drawer" closeButtonId="accounting-adv-close" [title]="'ACC_ADV_ADD' | translate" width="w-screen max-w-lg" (close)="advDrawerOpen.set(false)">
+      <app-form-grid gridId="accounting-adv-grid" columns="2">
+        <app-entity-picker inputId="acc-adv-emp" class="sm:col-span-2" [label]="'ACC_COL_EMPLOYEE' | translate" [loader]="employeeLoader" [selected]="advEmp()" (selectedChange)="advEmp.set($event)" />
+        <app-sharp-input inputId="acc-adv-amt" type="number" [label]="'ACC_COL_AMOUNT' | translate" [value]="advAmount()" (valueChange)="advAmount.set($event)" />
+        <app-sharp-input inputId="acc-adv-due" type="date" [label]="'ACC_COL_DUE' | translate" [value]="advDue()" (valueChange)="advDue.set($event)" />
+        <app-sharp-input inputId="acc-adv-reason" class="sm:col-span-2" [label]="'ACC_COL_DESC' | translate" [value]="advReason()" (valueChange)="advReason.set($event)" />
+      </app-form-grid>
+      <div drawer-footer class="flex items-center justify-end gap-2">
+        <app-sharp-button buttonId="acc-adv-cancel" size="sm" shape="sharp" variant="outline" (clicked)="advDrawerOpen.set(false)">{{ 'ACC_COMMON_CLOSE' | translate }}</app-sharp-button>
+        <app-sharp-button buttonId="acc-adv-save" size="sm" shape="sharp" variant="primary" (clicked)="createAdvance()">{{ 'ACC_COMMON_SAVE' | translate }}</app-sharp-button>
+      </div>
+    </app-drawer>
+  }
+
+  @if (claimDrawerOpen()) {
+    <app-drawer [isOpen]="true" panelId="accounting-claim-drawer" closeButtonId="accounting-claim-close" [title]="'ACC_CLAIM_ADD' | translate" width="w-screen max-w-2xl" (close)="claimDrawerOpen.set(false)">
+      <div class="space-y-3">
+        <app-form-grid gridId="accounting-claim-grid" columns="2">
+          <app-entity-picker inputId="acc-clm-emp" [label]="'ACC_COL_EMPLOYEE' | translate" [loader]="employeeLoader" [selected]="claimEmp()" (selectedChange)="claimEmp.set($event)" />
+          <app-sharp-input inputId="acc-clm-adv" [label]="'ACC_FIELD_ADVANCE_ID' | translate" [value]="claimAdvId()" (valueChange)="claimAdvId.set($event)" />
+        </app-form-grid>
+        <div class="space-y-1 border border-default p-2">
+          <div class="flex items-center justify-between">
+            <span class="font-semibold">{{ 'ACC_COL_LINES' | translate }} ({{ money(claimTotal()) }})</span>
+            <app-sharp-button buttonId="acc-clm-add-line" size="sm" shape="sharp" variant="outline" (clicked)="addClaimLine()">{{ 'ACC_COMMON_ADD' | translate }}</app-sharp-button>
+          </div>
+          @for (l of claimLines(); track $index; let i = $index) {
+            <div class="grid grid-cols-2 gap-1 sm:grid-cols-6">
+              <app-sharp-input [inputId]="'acc-clm-ser-' + i" [value]="l.invoice_series" placeholder="1C27T" (valueChange)="patchClaimLine(i, 'invoice_series', $event)" />
+              <app-sharp-input [inputId]="'acc-clm-no-' + i" [value]="l.invoice_no" placeholder="0001" (valueChange)="patchClaimLine(i, 'invoice_no', $event)" />
+              <app-sharp-input [inputId]="'acc-clm-tax-' + i" [value]="l.supplier_tax_code" [placeholder]="'ACC_COL_TAX_CODE' | translate" (valueChange)="patchClaimLine(i, 'supplier_tax_code', $event)" />
+              <app-sharp-input [inputId]="'acc-clm-net-' + i" type="number" [value]="l.amount_before_tax" (valueChange)="patchClaimLine(i, 'amount_before_tax', $event)" />
+              <app-sharp-input [inputId]="'acc-clm-vat-' + i" type="number" [value]="l.vat_rate" placeholder="10%" (valueChange)="patchClaimLine(i, 'vat_rate', $event)" />
+              <app-sharp-input [inputId]="'acc-clm-desc-' + i" [value]="l.description" (valueChange)="patchClaimLine(i, 'description', $event)" />
+            </div>
+          }
+        </div>
+      </div>
+      <div drawer-footer class="flex items-center justify-end gap-2">
+        <app-sharp-button buttonId="acc-clm-cancel" size="sm" shape="sharp" variant="outline" (clicked)="claimDrawerOpen.set(false)">{{ 'ACC_COMMON_CLOSE' | translate }}</app-sharp-button>
+        <app-sharp-button buttonId="acc-clm-save" size="sm" shape="sharp" variant="primary" (clicked)="createClaim()">{{ 'ACC_COMMON_SAVE' | translate }}</app-sharp-button>
+      </div>
+    </app-drawer>
+  }
+
+  @if (importOpen()) {
+    <app-drawer [isOpen]="true" panelId="accounting-bank-import-drawer" closeButtonId="accounting-bank-import-close" [title]="'ACC_BANK_IMPORT_BTN' | translate" width="w-screen max-w-lg" (close)="importOpen.set(false)">
+      <div class="space-y-2">
+        <app-sharp-select inputId="acc-imp-acct" [label]="'ACC_COL_ACCOUNT' | translate" [options]="bankAcctOptions()" [value]="impAcctId()" (valueChange)="impAcctId.set($event)" />
+        <app-sharp-select inputId="acc-imp-tpl" [label]="'ACC_COL_TEMPLATE' | translate" [options]="bankTemplateOptions" [value]="impTemplate()" (valueChange)="impTemplate.set($event)" />
+        <label class="block text-xs font-medium text-muted" for="acc-imp-csv">CSV (YYYY-MM-DD,amount,ref,description)</label>
+        <textarea id="acc-imp-csv" rows="6" class="w-full border border-default bg-surface p-2 font-mono text-xs" [value]="impCsv()" (input)="impCsv.set($any($event.target).value)"></textarea>
+      </div>
+      <div drawer-footer class="flex items-center justify-end gap-2">
+        <app-sharp-button buttonId="acc-imp-cancel" size="sm" shape="sharp" variant="outline" (clicked)="importOpen.set(false)">{{ 'ACC_COMMON_CLOSE' | translate }}</app-sharp-button>
+        <app-sharp-button buttonId="acc-imp-save" size="sm" shape="sharp" variant="primary" (clicked)="importBankCsv()">{{ 'ACC_COMMON_SAVE' | translate }}</app-sharp-button>
+      </div>
+    </app-drawer>
+  }
+
+  @if (fxOpen()) {
+    <app-drawer [isOpen]="true" panelId="accounting-bank-fx-drawer" closeButtonId="accounting-bank-fx-close" [title]="'ACC_BANK_FX_BTN' | translate" width="w-screen max-w-md" (close)="fxOpen.set(false)">
+      <app-form-grid gridId="accounting-bank-fx-grid" columns="2">
+        <app-sharp-input inputId="acc-fx-period" [label]="'ACC_COL_PERIOD' | translate" [value]="fxPeriod()" (valueChange)="fxPeriod.set($event)" />
+        <app-sharp-input inputId="acc-fx-rate" type="number" [label]="'ACC_FIELD_FX_RATE' | translate" [value]="fxRate()" (valueChange)="fxRate.set($event)" />
+      </app-form-grid>
+      <div drawer-footer class="flex items-center justify-end gap-2">
+        <app-sharp-button buttonId="acc-fx-cancel" size="sm" shape="sharp" variant="outline" (clicked)="fxOpen.set(false)">{{ 'ACC_COMMON_CLOSE' | translate }}</app-sharp-button>
+        <app-sharp-button buttonId="acc-fx-save" size="sm" shape="sharp" variant="primary" (clicked)="runFxReval()">{{ 'ACC_ACT_POST' | translate }}</app-sharp-button>
+      </div>
+    </app-drawer>
+  }
+
+  @if (offsetOpen()) {
+    <app-drawer [isOpen]="true" panelId="accounting-offset-drawer" closeButtonId="accounting-offset-close" [title]="'ACC_ARAP_OFFSET_ADD' | translate" width="w-screen max-w-lg" (close)="offsetOpen.set(false)">
+      <app-form-grid gridId="accounting-offset-grid" columns="2">
+        <app-sharp-input inputId="acc-off-partner" class="sm:col-span-2" [label]="'ACC_COL_PARTNER' | translate" [value]="offPartner()" (valueChange)="offPartner.set($event)" />
+        <app-sharp-select inputId="acc-off-ar" [label]="'ACC_FIELD_AR_ITEM' | translate" [options]="openArOptions()" [value]="offArId()" (valueChange)="offArId.set($event)" />
+        <app-sharp-select inputId="acc-off-ap" [label]="'ACC_FIELD_AP_ITEM' | translate" [options]="openApOptions()" [value]="offApId()" (valueChange)="offApId.set($event)" />
+        <app-sharp-input inputId="acc-off-amt" type="number" [label]="'ACC_COL_AMOUNT' | translate" [value]="offAmt()" (valueChange)="offAmt.set($event)" />
+      </app-form-grid>
+      <div drawer-footer class="flex items-center justify-end gap-2">
+        <app-sharp-button buttonId="acc-off-cancel" size="sm" shape="sharp" variant="outline" (clicked)="offsetOpen.set(false)">{{ 'ACC_COMMON_CLOSE' | translate }}</app-sharp-button>
+        <app-sharp-button buttonId="acc-off-save" size="sm" shape="sharp" variant="primary" (clicked)="submitOffset()">{{ 'ACC_COMMON_SAVE' | translate }}</app-sharp-button>
+      </div>
+    </app-drawer>
+  }
+
+  @if (payRunOpen()) {
+    <app-drawer [isOpen]="true" panelId="accounting-payrun-drawer" closeButtonId="accounting-payrun-close" [title]="'ACC_PRUN_ADD' | translate" width="w-screen max-w-xl" (close)="payRunOpen.set(false)">
+      <div class="space-y-2">
+        <app-form-grid gridId="accounting-payrun-grid" columns="2">
+          <app-sharp-select inputId="acc-pr-bank" [label]="'ACC_COL_BANK' | translate" [options]="bankAcctOptions()" [value]="prBankId()" (valueChange)="prBankId.set($event)" />
+          <app-sharp-select inputId="acc-pr-tpl" [label]="'ACC_COL_TEMPLATE' | translate" [options]="bankTemplateOptions" [value]="prTemplate()" (valueChange)="prTemplate.set($event)" />
+        </app-form-grid>
+        <div class="max-h-60 overflow-y-auto border border-default">
+          @for (item of openApOptions(); track item.value) {
+            <label class="flex cursor-pointer items-center gap-2 border-b border-default/60 px-2 py-1.5 hover:bg-surface-muted">
+              <input type="checkbox" [checked]="prSelectedIds().has(item.value)" (change)="togglePrItem(item.value)" />
+              <span class="font-mono">{{ item.label }}</span>
+            </label>
+          }
+        </div>
+      </div>
+      <div drawer-footer class="flex items-center justify-end gap-2">
+        <app-sharp-button buttonId="acc-pr-cancel" size="sm" shape="sharp" variant="outline" (clicked)="payRunOpen.set(false)">{{ 'ACC_COMMON_CLOSE' | translate }}</app-sharp-button>
+        <app-sharp-button buttonId="acc-pr-save" size="sm" shape="sharp" variant="primary" [disabled]="prSelectedIds().size === 0" (clicked)="createPaymentRun()">{{ 'ACC_COMMON_SAVE' | translate }}</app-sharp-button>
+      </div>
+    </app-drawer>
+  }
+</div>

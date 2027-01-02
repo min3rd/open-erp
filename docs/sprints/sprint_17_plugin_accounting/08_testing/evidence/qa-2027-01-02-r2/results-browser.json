@@ -1,0 +1,136 @@
+{
+  "timestamp": "2027-01-02T12:15:30.411Z",
+  "passed": 15,
+  "failed": 0,
+  "total": 15,
+  "consoleErrors": [],
+  "pageErrors": [],
+  "badApiCalls": [],
+  "screenshots": [
+    {
+      "file": "evidence/qa-2027-01-02-r2/s17_v2_home_links.png",
+      "caption": "Home KPIs, Office Quick Reports & 11 Linked Modules"
+    },
+    {
+      "file": "evidence/qa-2027-01-02-r2/s17_v2_req_picker_drawer.png",
+      "caption": "Rich Payment Request Drawer (CRM/Purchasing + Org)"
+    },
+    {
+      "file": "evidence/qa-2027-01-02-r2/s17_v2_doc_drawer_office.png",
+      "caption": "Document Output Drawer with Open in Office WebApp & History"
+    },
+    {
+      "file": "evidence/qa-2027-01-02-r2/s17_v2_office_preview_pdf.png",
+      "caption": "Accounting PDF opened directly inside Office WebApp"
+    },
+    {
+      "file": "evidence/qa-2027-01-02-r2/s17_v2_office_preview_csv.png",
+      "caption": "Trial Balance CSV opened directly inside Office WebApp"
+    },
+    {
+      "file": "evidence/qa-2027-01-02-r2/s17_v2_bank_recon_split.png",
+      "caption": "Bank Reconciliation Split-View"
+    },
+    {
+      "file": "evidence/qa-2027-01-02-r2/s17_v2_posting_inbox.png",
+      "caption": "Posting Matrix & Cross-Module Outbox Inbox"
+    },
+    {
+      "file": "evidence/qa-2027-01-02-r2/s17_v2_gl_journal_tb.png",
+      "caption": "GL Journals, Trial Balance & Office Exports"
+    },
+    {
+      "file": "evidence/qa-2027-01-02-r2/s17_v2_closing_8step.png",
+      "caption": "Interactive 8-Step Closing Checklist"
+    },
+    {
+      "file": "evidence/qa-2027-01-02-r2/s17_v2_fs_detail_b09.png",
+      "caption": "FS Dossier Detail Drawer with B09, AJE & Office buttons"
+    },
+    {
+      "file": "evidence/qa-2027-01-02-r2/s17_v2_mobile_home.png",
+      "caption": "Mobile 390x844 Home & Linked Modules"
+    },
+    {
+      "file": "evidence/qa-2027-01-02-r2/s17_v2_mobile_cashbook.png",
+      "caption": "Mobile 390x844 Cashbook"
+    }
+  ],
+  "results": [
+    {
+      "name": "home.module_links_visible",
+      "ok": true,
+      "detail": "{\"links\":11,\"h1Count\":1,\"overflowPx\":0,\"rawKeys\":[]}"
+    },
+    {
+      "name": "requests.rich_linked_drawer",
+      "ok": true,
+      "detail": "{\"hasPartnerPicker\":1,\"hasBranch\":1,\"hasDept\":1}"
+    },
+    {
+      "name": "doc.render_pdf_office_button",
+      "ok": true,
+      "detail": "{\"officeHref\":\"http://localhost:8080/settings/apps/office-webapp?fileUrl=http%3A%2F%2Flocalhost%3A8080%2Fapi%2Fv1%2Fdoctpl%2Fsigned-doc\"}"
+    },
+    {
+      "name": "doc.download_button_http_200",
+      "ok": true,
+      "detail": "{\"status\":200}"
+    },
+    {
+      "name": "office.preview_pdf_rendered",
+      "ok": true,
+      "detail": "{\"url\":\"http://localhost:8080/settings/apps/office-webapp?fileUrl=http%3A%2F%2Flocalhost%3A8080%2Fapi%2Fv1%2\",\"officeHasError\":false,\"hasPdfTitle\":true,\"canvasCount\":1}"
+    },
+    {
+      "name": "office.preview_csv_excel_grid",
+      "ok": true,
+      "detail": "{\"csvErr\":false,\"hasFileName\":true,\"hasAccountHeader\":true,\"canvasCount\":3,\"csvStatus\":200,\"csvHasRealNumbers\":true,\"url\":\"http://localhost:8080/settings/apps/office-webapp?fileUrl=http%3A%2F%2Flocalhost%3A8080%2Fapi%2Fv1%2\"}"
+    },
+    {
+      "name": "bank_recon.split_view",
+      "ok": true,
+      "detail": "{\"splitVisible\":1}"
+    },
+    {
+      "name": "posting_matrix.inbox_events",
+      "ok": true,
+      "detail": "{\"inboxVisible\":2}"
+    },
+    {
+      "name": "closing.checklist_8step",
+      "ok": true,
+      "detail": "{\"clVisible\":1}"
+    },
+    {
+      "name": "fs_dossier.detail_drawer_opened",
+      "ok": true,
+      "detail": "{\"fsOpen\":1}"
+    },
+    {
+      "name": "mobile.home_390x844",
+      "ok": true,
+      "detail": "{\"h1Count\":1,\"overflowPx\":0,\"rawKeys\":[]}"
+    },
+    {
+      "name": "mobile.cashbook_390x844",
+      "ok": true,
+      "detail": "{\"h1Count\":1,\"overflowPx\":0,\"rawKeys\":[]}"
+    },
+    {
+      "name": "runtime.zero_console_errors",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "runtime.zero_page_errors",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "runtime.zero_bad_api_calls",
+      "ok": true,
+      "detail": "[]"
+    }
+  ]
+}

@@ -27,6 +27,18 @@
         </dependency>
         <dependency>
             <groupId>com.vn9melody.openerp.plugins</groupId>
+            <artifactId>plugin-crm</artifactId>
+            <version>${project.version}</version>
+            <classifier>lib</classifier>
+        </dependency>
+        <dependency>
+            <groupId>com.vn9melody.openerp.plugins</groupId>
+            <artifactId>plugin-purchasing</artifactId>
+            <version>${project.version}</version>
+            <classifier>lib</classifier>
+        </dependency>
+        <dependency>
+            <groupId>com.vn9melody.openerp.plugins</groupId>
             <artifactId>plugin-form</artifactId>
             <version>${project.version}</version>
             <classifier>lib</classifier>

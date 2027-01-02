@@ -148,8 +148,16 @@ public class AccountingWorkspaceResource {
     @POST @Path("/documents/{entityType}/{entityId}/render") @RequirePermission("accounting:doc:output")
     public ApiResponse<DocRenderDto> renderDoc(@PathParam("entityType") String entityType,
                                                @PathParam("entityId") UUID entityId,
-                                               @QueryParam("format") String format) {
-        return ApiResponse.success(AccountingErrorCode.OK_DOC_OUTPUT, "Document rendered.", starter.renderDocument(entityType, entityId, format));
+                                               @QueryParam("format") String format,
+                                               @QueryParam("template_code") String templateCode) {
+        return ApiResponse.success(AccountingErrorCode.OK_DOC_OUTPUT, "Document rendered.", starter.renderDocument(entityType, entityId, format, templateCode));
+    }
+
+    @GET @Path("/documents/{entityType}/{entityId}/history") @RequirePermission("accounting:doc:output")
+    public ApiResponse<ListResult<DocHistoryItemDto>> docHistory(@PathParam("entityType") String entityType,
+                                                                 @PathParam("entityId") UUID entityId) {
+        return ApiResponse.success(AccountingErrorCode.OK_LIST, "Document history listed.",
+                new ListResult<>(starter.getDocumentHistory(entityType, entityId)));
     }
 
     @POST @Path("/documents/{entityType}/{entityId}/email") @RequirePermission("accounting:doc:output")

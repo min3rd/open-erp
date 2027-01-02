@@ -153,11 +153,17 @@ class ModuleBoundaryArchitectureTest {
                     "com.vn9melody.openerp.plugins.workflow.api.WorkflowPurchasingDefinitions")),
             Map.entry("accounting -> document-template", Set.of(
                     "com.vn9melody.openerp.plugins.doctpl.api.DocumentOutputApi",
-                    "com.vn9melody.openerp.plugins.doctpl.api.DocumentEmailApi")),
+                    "com.vn9melody.openerp.plugins.doctpl.api.DocumentEmailApi",
+                    "com.vn9melody.openerp.plugins.doctpl.api.AccountingTemplateBootstrapApi")),
             Map.entry("accounting -> form", Set.of(
                     "com.vn9melody.openerp.plugins.form.api.FormDefinitionQueryApi")),
             Map.entry("accounting -> workflow", Set.of(
-                    "com.vn9melody.openerp.plugins.workflow.api.WorkflowAccountingDefinitions")));
+                    "com.vn9melody.openerp.plugins.workflow.api.WorkflowAccountingDefinitions",
+                    "com.vn9melody.openerp.plugins.workflow.api.WorkflowAccountingBootstrapApi")),
+            Map.entry("accounting -> crm", Set.of(
+                    "com.vn9melody.openerp.plugins.crm.api.CrmAccountingLookupApi")),
+            Map.entry("accounting -> purchasing", Set.of(
+                    "com.vn9melody.openerp.plugins.purchasing.api.PurchasingAccountingLookupApi")));
 
     private static final List<String> FORBIDDEN_CLASS_TOKENS = List.of(
             "PluginDataServiceGrpc",
@@ -496,8 +502,8 @@ class ModuleBoundaryArchitectureTest {
                 "TASK-812: CRM must expose its 17 JAX-RS resource classes");
         assertEquals(4, resourceCount.getOrDefault(ModuleKey.PURCHASING, 0),
                 "TASK-833/834: Purchasing must expose its 4 JAX-RS resource classes");
-        assertEquals(5, resourceCount.getOrDefault(ModuleKey.ACCOUNTING, 0),
-                "TASK-840/841: Accounting must expose its 5 JAX-RS resource classes");
+        assertEquals(7, resourceCount.getOrDefault(ModuleKey.ACCOUNTING, 0),
+                "TASK-840/841 + Sprint 17 v2: Accounting must expose its 7 JAX-RS resource classes");
         assertEquals(13, resourceCount.size());
     }
 

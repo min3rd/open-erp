@@ -9,8 +9,13 @@ import com.vn9melody.openerp.plugins.accounting.api.AccountingSupport;
 import com.vn9melody.openerp.plugins.accounting.dto.AccountingDtos.*;
 import com.vn9melody.openerp.plugins.accounting.entity.*;
 import com.vn9melody.openerp.plugins.accounting.repository.*;
+import com.vn9melody.openerp.plugin.sdk.port.WorkflowCommandPort;
+import com.vn9melody.openerp.plugins.accounting.event.AccountingEventPublisher;
+import com.vn9melody.openerp.plugins.workflow.api.WorkflowAccountingBootstrapApi;
+import com.vn9melody.openerp.plugins.workflow.api.WorkflowAccountingDefinitions;
 import io.quarkus.hibernate.orm.PersistenceUnit;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.inject.Instance;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
@@ -23,15 +28,22 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 
+import org.jboss.logging.Logger;
+
 /** Backend services for FL01 (Setup/COA/CashAccounts/Periods/Opening), FL02 (Requests/Vouchers/Transfers/Storno) & FL03 (Advances/Claims). */
 @ApplicationScoped
 public class AccountingSetupAndTreasuryService {
+
+    private static final Logger LOG = Logger.getLogger(AccountingSetupAndTreasuryService.class);
 
     @Inject AccountingContextSupport ctx;
     @Inject AccountingTx tx;
     @Inject AccSodGuard sod;
     @Inject AccountingAuditService audit;
     @Inject AccountingStarterPackService starter;
+    @Inject AccountingEventPublisher events;
+    @Inject Instance<WorkflowAccountingBootstrapApi> workflowBootstrap;
+    @Inject Instance<WorkflowCommandPort> workflowCommand;
     @Inject ObjectMapper mapper;
 
     @Inject @PersistenceUnit("pu-accounting") EntityManager em;
@@ -440,6 +452,9 @@ public class AccountingSetupAndTreasuryService {
             pr.status = "DRAFT";
             pr.reason = AccountingSupport.trimToNull(req.reason());
             pr.requesterUserId = actorId;
+            pr.formId = req.formId();
+            pr.formVersion = req.formVersion();
+            pr.customFieldsData = req.customFieldsData();
             pr.isDemoData = false;
             pr.createdAt = Instant.now();
             pr.updatedAt = Instant.now();
@@ -476,7 +491,27 @@ public class AccountingSetupAndTreasuryService {
             }
             pr.status = "PENDING_APPROVAL";
             pr.updatedAt = Instant.now();
+            if (workflowCommand != null && !workflowCommand.isUnsatisfied() && ctx.isModuleActive("workflow")) {
+                try {
+                    if (workflowBootstrap != null && !workflowBootstrap.isUnsatisfied()) {
+                        workflowBootstrap.get().ensureForCurrentTenant();
+                    }
+                    UUID wfId = workflowCommand.get().openInstance(
+                            WorkflowAccountingDefinitions.PAYMENT_REQUEST,
+                            Map.of("doc_code", pr.requestCode, "amount", pr.totalAmount.toPlainString(),
+                                    "partner_name", pr.partnerName == null ? "" : pr.partnerName),
+                            "acc-pr:" + pr.id, actorId);
+                    pr.workflowInstanceId = wfId;
+                } catch (RuntimeException ex) {
+                    LOG.warnf("Workflow openInstance failed for payment request %s: %s", pr.requestCode, ex.getMessage());
+                }
+            }
             audit.logApproval(tenantId, "PAYMENT_REQUEST", pr.id, 1, "SUBMITTED", actorId, ctx.primaryRole(), null, false);
+            events.publish(tenantId, "accounting.payment_request.submitted", "PAYMENT_REQUEST", pr.id, pr.requestCode,
+                    Map.of("partner_name", pr.partnerName == null ? "" : pr.partnerName,
+                            "amount", pr.totalAmount.toPlainString(),
+                            "currency_code", pr.currencyCode == null ? "VND" : pr.currencyCode),
+                    List.of(actorId));
             return toPayReqDto(pr);
         });
     }
@@ -497,6 +532,12 @@ public class AccountingSetupAndTreasuryService {
             pr.rejectReason = approve ? null : req.comment();
             pr.updatedAt = Instant.now();
             audit.logApproval(tenantId, "PAYMENT_REQUEST", pr.id, 2, pr.status, actorId, ctx.primaryRole(), req.comment(), false);
+            if (approve) {
+                events.publish(tenantId, "accounting.payment_request.approved", "PAYMENT_REQUEST", pr.id, pr.requestCode,
+                        Map.of("amount", pr.totalAmount.toPlainString(),
+                                "currency_code", pr.currencyCode == null ? "VND" : pr.currencyCode),
+                        List.of(pr.requesterUserId == null ? actorId : pr.requesterUserId));
+            }
             return toPayReqDto(pr);
         });
     }
@@ -562,6 +603,9 @@ public class AccountingSetupAndTreasuryService {
             v.description = AccountingSupport.trimToNull(req.description());
             v.status = "DRAFT";
             v.preparerUserId = actorId;
+            v.formId = req.formId();
+            v.formVersion = req.formVersion();
+            v.customFieldsData = req.customFieldsData();
             v.reprintCount = 0;
             v.isDemoData = false;
             v.createdAt = Instant.now();
@@ -692,6 +736,11 @@ public class AccountingSetupAndTreasuryService {
                 audit.linkDocs(tenantId, "accounting", "VOUCHER", v.id, v.voucherCode, "JOURNAL", je.id, je.entryCode, "POSTED_TO", je.isDemoData);
             }
             audit.logApproval(tenantId, "VOUCHER", v.id, 3, "EXECUTED", actorId, ctx.primaryRole(), null, Boolean.TRUE.equals(v.isDemoData));
+            events.publish(tenantId, "accounting.voucher.executed", "VOUCHER", v.id, v.voucherCode,
+                    Map.of("partner_name", v.partnerName == null ? "" : v.partnerName,
+                            "amount", v.amount.toPlainString(),
+                            "currency_code", v.currencyCode == null ? "VND" : v.currencyCode),
+                    List.of(v.preparerUserId == null ? actorId : v.preparerUserId));
             return toVoucherDto(v);
         });
     }
@@ -1051,7 +1100,7 @@ public class AccountingSetupAndTreasuryService {
                         l.allocationPct, l.ipoProceedItemId, l.note)).toList();
         return new PaymentRequestDto(r.id, r.requestCode, r.direction, r.partnerType, r.partnerId, r.partnerName,
                 r.currencyCode, r.fxRate, r.totalAmount, r.baseAmount, Boolean.TRUE.equals(r.isRelatedParty),
-                r.rptResolutionNo, r.status, r.reason, r.requesterUserId, r.approverUserId, r.createdAt, lines);
+                r.rptResolutionNo, r.status, r.reason, r.requesterUserId, r.approverUserId, r.workflowInstanceId, r.createdAt, lines);
     }
 
     private CashVoucherDto toVoucherDto(AccCashVouchers v) {

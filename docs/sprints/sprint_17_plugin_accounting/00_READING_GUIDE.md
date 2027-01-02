@@ -4,8 +4,8 @@
 | :--- | :--- |
 | ID | `READ-S17-001` |
 | Sprint | Sprint 17 — `sprint_17_plugin_accounting` |
-| Trạng thái | **CLOSED (2027-01-02)** — `PR Open — Pending Owner merge` (`FEAT-90`, `TASK-837..843` Done; `0` Critical / `0` High mở) |
-| Phiên bản | `1.3` |
+| Trạng thái | **CLOSED (2027-01-02)** — `PR #241 Open — Pending Owner merge` (`FEAT-90`, `TASK-837..843` Done; `0` Critical / `0` High mở; đã nâng cấp liên kết 11 module & xem trực tiếp Office WebApp) |
+| Phiên bản | `1.4` |
 | Ngày cập nhật | `2027-01-02` |
 | Điều phối / Cập nhật | `sdlc-pm` (thực hiện tuần tự BA/SA theo chỉ thị người dùng; Self-reviewed) |
 | Tài liệu nền tảng | [AGENTS.md](../../../AGENTS.md) · [core_sdlc.md](../../../.agents/rules/core_sdlc.md) · [ui_ux_standards.md](../../../.agents/rules/ui_ux_standards.md) · [api_standards.md](../../../.agents/rules/api_standards.md) · [ADR-S22-001](../sprint_22_modular_monolith/05_solutions/02_ADR-S22-001_supersede_plugin_microservice_to_modular_monolith.md) |
@@ -45,8 +45,8 @@ Xây dựng **Module Quản Lý Thu Chi, Ngân Quỹ & Kế Toán Doanh Nghiệp
 | `06.04` | `06` | `DES-UI-S17-001` | [01_DES-UI-S17-001_accounting_ui_ux.md](./06_designs/ui/01_DES-UI-S17-001_accounting_ui_ux.md) | **Điểm Review 2 (SA):** 20 màn hình `SCR-S17-00..19`, ánh xạ 1-1 đủ **80/80 `FLxx-Syy`** sang `ACT-S17-001..080` & `#accounting-*` | `0.1` | Draft — Pending Owner Review |
 | `06.05` | `06` | `TRACE-S17-001` | [01_TRACE-S17-001_requirements_traceability.md](./06_designs/01_TRACE-S17-001_requirements_traceability.md) | Ma trận truy vết `US/BR/EC -> FLxx-Syy -> AC-01..31 -> SOL/DES -> SCR/ACT` | `0.1` | Draft (Self-reviewed) |
 | `07` | `07` | `FEAT-90`, `TASK-837..843` | [07_items/](./07_items/FEAT-90_accounting_module_13_inprocess.md) | 8 file tracking độc lập (GitHub Issues `#233`–`#240`) | `1.0` | **Done** |
-| `08` | `08` | `TR-S17-001` | [01_TR-S17-001_accounting_acceptance.md](./08_testing/01_TR-S17-001_accounting_acceptance.md) | Một TR canonical duy nhất + 25 ảnh R2 nhúng + ma trận `AC-01..31` | `1.1` | **PASS** |
-| `09` | `09` | `REV-S17-001`, `REV-S17-002` | [01_REV-S17-001_sprint_review.md](./09_review/01_REV-S17-001_sprint_review.md) · [02_REV-S17-002_independent_review.md](./09_review/02_REV-S17-002_independent_review.md) | Đánh giá độc lập (1 Critical + 9 High đã sửa hết) & biên bản đóng Sprint DoD Gate | `1.0`/`1.1` | **CLOSED / PASS** |
+| `08` | `08` | `TR-S17-001` | [01_TR-S17-001_accounting_acceptance.md](./08_testing/01_TR-S17-001_accounting_acceptance.md) | Một TR canonical duy nhất + 12 ảnh r2 nhúng (Office WebApp PDF/CSV, 11 module) + ma trận `AC-01..31` | `2.0` | **PASS** |
+| `09` | `09` | `REV-S17-001`, `REV-S17-002` | [01_REV-S17-001_sprint_review.md](./09_review/01_REV-S17-001_sprint_review.md) · [02_REV-S17-002_independent_review.md](./09_review/02_REV-S17-002_independent_review.md) | Đánh giá độc lập R1+R2 (`0` Critical / `0` High) & biên bản đóng Sprint DoD Gate (PR `#241`) | `2.0`/`2.0` | **CLOSED / PASS** |
 
 ---
 
@@ -58,9 +58,9 @@ Xây dựng **Module Quản Lý Thu Chi, Ngân Quỹ & Kế Toán Doanh Nghiệp
 | Điểm Review 1 — BA Operational Flows (`ANL-S17-001`) | **Pending Owner Review** | Chủ dự án | `ANL-S17-001` 1.0 (2026-12-28, Self-reviewed) |
 | Điểm Review 2 — SA Screen & Button Design (`DES-UI-S17-001`) | **Pending Owner Review** | Chủ dự án | `DES-UI-S17-001` 0.1 (2026-12-28, Self-reviewed) |
 | Design ready (`SOL` + `DES-*`) | **Draft — Self-reviewed** | Architect / Independent Reviewer | Pending Owner & Independent Review |
-| QA sign-off (`TR-S17-001`) | **PASS** | QA (`sdlc-qa`) | `TR-S17-001` v1.1 (2027-01-02): PG16+Redis7 4/4, Arch/Reg 12/12, API 52/52, Browser R2 34/34 |
-| Independent review (`REV-S17-002`) | **PASS (0 Critical / 0 High)** | Subagent `research` độc lập | `REV-S17-002` v1.1 (2027-01-02): `V12.20.0` + 9 High fixes verified |
-| PM đánh giá DoD (`REV-S17-001`) | **PASS / CLOSED** | PM (`sdlc-pm`) | `REV-S17-001` v1.0 (2027-01-02) |
+| QA sign-off (`TR-S17-001`) | **PASS** | QA (`sdlc-qa`) | `TR-S17-001` v2.0 (2027-01-02): PG16+Redis7 4/4, Arch/Reg 12/12, API v2 28/28, Browser v2 15/15 |
+| Independent review (`REV-S17-002`) | **PASS (0 Critical / 0 High)** | Subagent `research` độc lập | `REV-S17-002` v2.0 (2027-01-02): Round 1 (`V12.20.0` + 9 High) & Round 2 (Blob download, outbox TX, PDF watermark `"NONE"`) verified |
+| PM đánh giá DoD (`REV-S17-001`) | **PASS / CLOSED** | PM (`sdlc-pm`) | `REV-S17-001` v2.0 (2027-01-02) |
 | Customer acceptance | Pending Owner PR merge | Chủ dự án | PR nhắm `develop` (không tự động merge) |
 | Closure | **CLOSED (PR Open)** | PM sau nghiệm thu | 2027-01-02; xem [User Guide](../../06_user_guides/sprint_17_accounting_user_guide.md), [Deployment Guide](../../07_deployment_guides/accounting_deployment_guide.md), [Developer Guide](../../08_developer_guides/accounting_developer_guide.md), [Entity Registry](../../system/entity_registry/README.md) |
 
@@ -74,12 +74,13 @@ Xây dựng **Module Quản Lý Thu Chi, Ngân Quỹ & Kế Toán Doanh Nghiệp
 | **`org-structure`, `catalog`, `employee`** | Chi nhánh, phòng ban (`Cost Center`), tiền tệ/thuế/ngân hàng BIN, nhân viên | Interface CDI `api/`, phân trang trọn vẹn |
 | **`form` (Sprint 08)** | 8 biểu mẫu động 3 tầng (`GRID`, `IMAGE_UPLOAD`, `SIGNATURE`) | `FormDefinitionQueryApi`; khóa `System Locked Core Fields`, lưu `form_version` |
 | **`workflow` (Sprint 08)** | 10 quy trình duyệt `DOA/SoD` (`accounting.*`) | Pattern `WorkflowAccountingDefinitionSeeder` |
-| **`document-template` (Sprint 16)** | 10 mẫu in/email (`01-TT..05-TT`, `UNC`, `VietQR`, `Watermark`, `QR Verify`, Bộ BCTC đóng quyển, `TT96`) | `DocumentOutputApi`, `DocumentEmailApi`, outbox `doctpl.email.sent` |
-| **`inventory` (Sprint 13)** | Biến động giá trị tồn kho, giá vốn `632`, dự phòng `2294` | Outbox `inventory.voucher.posted` (`PROPOSED` mở rộng) |
-| **`crm` (Sprint 14)** | Hóa đơn bán `AR` (`131`), `RMA Credit` | Outbox `PROPOSED` 2 chiều |
-| **`purchasing` (Sprint 15)** | `Vendor Bill` (`331`), `Debit Note`, `Landed Cost` | Outbox `PROPOSED` 2 chiều |
-| **`payroll` (Sprint 10)** | Chi phí lương/BHXH/TNCN, cấn trừ tạm ứng `141` | Outbox `PROPOSED` 2 chiều (ẩn cấn trừ nếu chưa cài/tắt) |
-| **`in-app-notification`** | Cảnh báo duyệt, tạm ứng quá hạn, công nợ đến hạn, lịch CBTT `TT96` | Outbox `module_outbox_events` |
+| **`office-webapp`** | Xem trực tiếp chứng từ kết xuất PDF/DOCX/XLSX & bảng tính CSV (Trial Balance, P&L, Aging, VAT, BCTC) ngay trong ứng dụng | `@shared/office` (`openOfficeTarget` / `/settings/apps/office-webapp?fileUrl=...`) |
+| **`document-template` (Sprint 16)** | 10 mẫu in/email (`ACC_TPL_*`, auto-seed qua `AccountingTemplateBootstrapApi`) + lịch sử render | `DocumentOutputApi`, `DocumentEmailApi`, `AccountingTemplateBootstrapApi` |
+| **`inventory` (Sprint 13)** | Biến động giá trị tồn kho, giá vốn `632`, dự phòng `2294` | Outbox `inventory.*` -> `AccountingOutboxEventHandler` |
+| **`crm` (Sprint 14)** | Khách hàng, đơn bán/phải thu `AR` (`131`) & picker đối tác | `CrmAccountingLookupApi` + outbox `crm.*` |
+| **`purchasing` (Sprint 15)** | Nhà cung cấp, `Vendor Bill` (`331`) & picker đối tác | `PurchasingAccountingLookupApi` + outbox `purchasing.vendor_bill.posted` |
+| **`payroll` (Sprint 10)** | Chi phí lương/BHXH/TNCN, cấn trừ tạm ứng `141` | Outbox `PROPOSED` (dành cho giai đoạn kế tiếp khi module payroll hoạt động) |
+| **`in-app-notification`** | Thông báo duyệt đề nghị, hoàn ứng, đóng sổ, CBTT `TT96` | `AccountingEventPublisher` -> `AccountingNotificationEventHandler` |
 
 ---
 
@@ -98,6 +99,6 @@ Xây dựng **Module Quản Lý Thu Chi, Ngân Quỹ & Kế Toán Doanh Nghiệp
 | `DES-API-S17-001` | `06_designs/api/01_DES-API-S17-001_accounting_api_design.md` | `sdlc-architect` | Used (`v0.1`) |
 | `DES-UI-S17-001` | `06_designs/ui/01_DES-UI-S17-001_accounting_ui_ux.md` | `sdlc-architect` | Used (`v0.1`) |
 | `TRACE-S17-001` | `06_designs/01_TRACE-S17-001_requirements_traceability.md` | `sdlc-pm` | Used (`v0.1`) |
-| `TR-S17-001` | `08_testing/01_TR-S17-001_accounting_acceptance.md` (một TR canonical) | `sdlc-qa` | Used (`v1.1` PASS) |
-| `REV-S17-001` | `09_review/01_REV-S17-001_sprint_review.md` | `sdlc-pm` | Used (`v1.0` CLOSED) |
-| `REV-S17-002` | `09_review/02_REV-S17-002_independent_review.md` | Independent Reviewer | Used (`v1.1` PASS) |
+| `TR-S17-001` | `08_testing/01_TR-S17-001_accounting_acceptance.md` (một TR canonical) | `sdlc-qa` | Used (`v2.0` PASS) |
+| `REV-S17-001` | `09_review/01_REV-S17-001_sprint_review.md` | `sdlc-pm` | Used (`v2.0` CLOSED) |
+| `REV-S17-002` | `09_review/02_REV-S17-002_independent_review.md` | Independent Reviewer | Used (`v2.0` PASS) |

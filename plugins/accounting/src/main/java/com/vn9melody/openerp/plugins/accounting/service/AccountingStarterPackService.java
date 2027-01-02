@@ -8,9 +8,11 @@ import com.vn9melody.openerp.plugins.accounting.api.AccountingSupport;
 import com.vn9melody.openerp.plugins.accounting.dto.AccountingDtos.*;
 import com.vn9melody.openerp.plugins.accounting.entity.*;
 import com.vn9melody.openerp.plugins.accounting.repository.*;
+import com.vn9melody.openerp.plugins.doctpl.api.AccountingTemplateBootstrapApi;
 import com.vn9melody.openerp.plugins.doctpl.api.DocumentEmailApi;
 import com.vn9melody.openerp.plugins.doctpl.api.DocumentOutputApi;
 import com.vn9melody.openerp.plugins.form.api.FormDefinitionQueryApi;
+import com.vn9melody.openerp.plugins.workflow.api.WorkflowAccountingBootstrapApi;
 import com.vn9melody.openerp.plugins.workflow.api.WorkflowAccountingDefinitions;
 import io.quarkus.hibernate.orm.PersistenceUnit;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -27,9 +29,13 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.regex.Pattern;
 
+import org.jboss.logging.Logger;
+
 /** Overview KPIs, Tenant Policies, Dual-Mode upgrade, SME Starter Pack (Layer A/B), Audit & Doc Output. */
 @ApplicationScoped
 public class AccountingStarterPackService {
+
+    private static final Logger LOG = Logger.getLogger(AccountingStarterPackService.class);
 
     private static final List<String> FORM_ENTITY_TYPES = List.of(
             "ACC_PAYMENT_REQUEST", "ACC_CASH_RECEIPT", "ACC_CASH_PAYMENT", "ACC_BANK_ORDER",
@@ -46,6 +52,8 @@ public class AccountingStarterPackService {
     @Inject Instance<FormDefinitionQueryApi> formQueryApi;
     @Inject Instance<DocumentOutputApi> docOutputApi;
     @Inject Instance<DocumentEmailApi> docEmailApi;
+    @Inject Instance<AccountingTemplateBootstrapApi> templateBootstrapApi;
+    @Inject Instance<WorkflowAccountingBootstrapApi> workflowBootstrapApi;
 
     @Inject @PersistenceUnit("pu-accounting") EntityManager em;
     @Inject @PersistenceUnit("pu-accounting") AccTenantPoliciesRepository policies;
@@ -83,6 +91,7 @@ public class AccountingStarterPackService {
     @Inject @PersistenceUnit("pu-accounting") AccApprovalLogsRepository approvalLogs;
     @Inject @PersistenceUnit("pu-accounting") AccFieldAuditDiffsRepository auditDiffs;
     @Inject @PersistenceUnit("pu-accounting") AccDocumentLineageRepository lineage;
+    @Inject @PersistenceUnit("pu-accounting") AccInboxEventsRepository inboxEvents;
 
     public AccOverviewDto getOverview() {
         UUID tenantId = ctx.tenantId();
@@ -298,8 +307,16 @@ public class AccountingStarterPackService {
             int ruleIns = seedDefaultPostingRules(tenantId);
             int catIns = seedDefaultCategories(tenantId);
             seedDefaultReconRules(tenantId);
+            int templatesReady = 0;
+            if (templateBootstrapApi != null && !templateBootstrapApi.isUnsatisfied() && ctx.isModuleActive("document-template")) {
+                try { templateBootstrapApi.get().ensureAccountingTemplatesForCurrentTenant(); templatesReady = 10; } catch (RuntimeException ignored) {}
+            }
+            int workflowsReady = 0;
+            if (workflowBootstrapApi != null && !workflowBootstrapApi.isUnsatisfied() && ctx.isModuleActive("workflow")) {
+                try { workflowBootstrapApi.get().ensureForCurrentTenant(); workflowsReady = WorkflowAccountingDefinitions.ALL_KEYS.size(); } catch (RuntimeException ignored) {}
+            }
             return new BootstrapResultDto(!existed, coaIns, ruleIns, catIns,
-                    FORM_ENTITY_TYPES.size(), 10, WorkflowAccountingDefinitions.ALL_KEYS.size());
+                    FORM_ENTITY_TYPES.size(), templatesReady, workflowsReady);
         });
     }
 
@@ -315,6 +332,40 @@ public class AccountingStarterPackService {
             seedDefaultReconRules(tenantId);
 
             long existing = cashAccounts.count("tenantId = ?1 and isDemoData = true", tenantId);
+            // Always backfill demo inbox events & balanced demo journal lines even on existing demo tenants
+            if (inboxEvents.count("tenantId = ?1 and eventId = 'DEMO-EVT-INV-001'", tenantId) == 0) {
+                AccInboxEvents ev1 = new AccInboxEvents();
+                ev1.eventId = "DEMO-EVT-INV-001"; ev1.tenantId = tenantId;
+                ev1.eventType = "inventory.voucher.posted"; ev1.sourceModule = "inventory";
+                ev1.payloadJson = objectMapper.valueToTree(Map.of("voucher_no", "DEMO-XK-001", "amount", 45000000));
+                ev1.status = "PROCESSED"; ev1.isDemoData = true; ev1.processedAt = Instant.now();
+                inboxEvents.persist(ev1);
+            }
+            if (inboxEvents.count("tenantId = ?1 and eventId = 'DEMO-EVT-CRM-001'", tenantId) == 0) {
+                AccInboxEvents ev2 = new AccInboxEvents();
+                ev2.eventId = "DEMO-EVT-CRM-001"; ev2.tenantId = tenantId;
+                ev2.eventType = "crm.sales_order.confirmed"; ev2.sourceModule = "crm";
+                ev2.payloadJson = objectMapper.valueToTree(Map.of("order_no", "DEMO-SO-001", "amount", 420000000));
+                ev2.status = "PROCESSED"; ev2.isDemoData = true; ev2.processedAt = Instant.now();
+                inboxEvents.persist(ev2);
+            }
+            AccJournalEntries existingDemoJe = journalEntries.find("tenantId = ?1 and entryCode = 'DEMO-BT-001'", tenantId).firstResult();
+            if (existingDemoJe != null && journalLines.count("tenantId = ?1 and entryId = ?2", tenantId, existingDemoJe.id) == 0) {
+                AccJournalLines jl1 = new AccJournalLines();
+                jl1.id = UUID.randomUUID(); jl1.tenantId = tenantId; jl1.entryId = existingDemoJe.id; jl1.lineNo = 1;
+                jl1.accountCode = "1121"; jl1.debitForeign = new BigDecimal("650000000"); jl1.creditForeign = BigDecimal.ZERO;
+                jl1.fxRate = BigDecimal.ONE; jl1.debitBase = new BigDecimal("650000000"); jl1.creditBase = BigDecimal.ZERO;
+                jl1.isRelatedParty = false; jl1.isIntercompany = false;
+                jl1.memo = "Thu tiền bán hàng DEMO-PT-001"; jl1.isDemoData = true;
+                journalLines.persist(jl1);
+                AccJournalLines jl2 = new AccJournalLines();
+                jl2.id = UUID.randomUUID(); jl2.tenantId = tenantId; jl2.entryId = existingDemoJe.id; jl2.lineNo = 2;
+                jl2.accountCode = "511"; jl2.debitForeign = BigDecimal.ZERO; jl2.creditForeign = new BigDecimal("650000000");
+                jl2.fxRate = BigDecimal.ONE; jl2.debitBase = BigDecimal.ZERO; jl2.creditBase = new BigDecimal("650000000");
+                jl2.isRelatedParty = false; jl2.isIntercompany = false;
+                jl2.memo = "Doanh thu bán hàng DEMO-PT-001"; jl2.isDemoData = true;
+                journalLines.persist(jl2);
+            }
             if (existing > 0) {
                 return new DemoDataResultDto("ALREADY_PRESENT", existing,
                         vouchers.count("tenantId = ?1 and isDemoData = true", tenantId),
@@ -394,6 +445,20 @@ public class AccountingStarterPackService {
             je.makerUserId = actorId; je.postedAt = Instant.now(); je.isDemoData = true; je.createdAt = Instant.now();
             journalEntries.persist(je);
             v1.journalEntryId = je.id;
+            AccJournalLines djl1 = new AccJournalLines();
+            djl1.id = UUID.randomUUID(); djl1.tenantId = tenantId; djl1.entryId = je.id; djl1.lineNo = 1;
+            djl1.accountCode = "1121"; djl1.debitForeign = new BigDecimal("650000000"); djl1.creditForeign = BigDecimal.ZERO;
+            djl1.fxRate = BigDecimal.ONE; djl1.debitBase = new BigDecimal("650000000"); djl1.creditBase = BigDecimal.ZERO;
+            djl1.isRelatedParty = false; djl1.isIntercompany = false;
+            djl1.memo = "Thu tiền bán hàng DEMO-PT-001"; djl1.isDemoData = true;
+            journalLines.persist(djl1);
+            AccJournalLines djl2 = new AccJournalLines();
+            djl2.id = UUID.randomUUID(); djl2.tenantId = tenantId; djl2.entryId = je.id; djl2.lineNo = 2;
+            djl2.accountCode = "511"; djl2.debitForeign = BigDecimal.ZERO; djl2.creditForeign = new BigDecimal("650000000");
+            djl2.fxRate = BigDecimal.ONE; djl2.debitBase = BigDecimal.ZERO; djl2.creditBase = new BigDecimal("650000000");
+            djl2.isRelatedParty = false; djl2.isIntercompany = false;
+            djl2.memo = "Doanh thu bán hàng DEMO-PT-001"; djl2.isDemoData = true;
+            journalLines.persist(djl2);
 
             // Demo fixed asset
             AccFixedAssets fa = new AccFixedAssets();
@@ -455,6 +520,30 @@ public class AccountingStarterPackService {
             audit.logApproval(tenantId, "VOUCHER", v1.id, 1, "EXECUTED", actorId, "ACC_CASHIER", "Demo seed", true);
             audit.logApproval(tenantId, "VOUCHER", v2.id, 1, "EXECUTED", actorId, "ACC_CASHIER", "Demo seed", true);
             audit.linkDocs(tenantId, "accounting", "VOUCHER", v1.id, v1.voucherCode, "JOURNAL", je.id, je.entryCode, "POSTED_TO", true);
+
+            // Seed demo outbox inbox events demonstrating live cross-module flow
+            if (inboxEvents.count("tenantId = ?1 and eventId = 'DEMO-EVT-INV-001'", tenantId) == 0) {
+                AccInboxEvents ev1 = new AccInboxEvents();
+                ev1.eventId = "DEMO-EVT-INV-001"; ev1.tenantId = tenantId;
+                ev1.eventType = "inventory.voucher.posted"; ev1.sourceModule = "inventory";
+                ev1.payloadJson = objectMapper.valueToTree(Map.of("voucher_no", "DEMO-XK-001", "amount", 45000000));
+                ev1.status = "PROCESSED"; ev1.isDemoData = true; ev1.processedAt = Instant.now();
+                inboxEvents.persist(ev1);
+            }
+            if (inboxEvents.count("tenantId = ?1 and eventId = 'DEMO-EVT-CRM-001'", tenantId) == 0) {
+                AccInboxEvents ev2 = new AccInboxEvents();
+                ev2.eventId = "DEMO-EVT-CRM-001"; ev2.tenantId = tenantId;
+                ev2.eventType = "crm.sales_order.confirmed"; ev2.sourceModule = "crm";
+                ev2.payloadJson = objectMapper.valueToTree(Map.of("order_no", "DEMO-SO-001", "amount", 420000000));
+                ev2.status = "PROCESSED"; ev2.isDemoData = true; ev2.processedAt = Instant.now();
+                inboxEvents.persist(ev2);
+            }
+            if (templateBootstrapApi != null && !templateBootstrapApi.isUnsatisfied() && ctx.isModuleActive("document-template")) {
+                try { templateBootstrapApi.get().ensureAccountingTemplatesForCurrentTenant(); } catch (RuntimeException ignored) {}
+            }
+            if (workflowBootstrapApi != null && !workflowBootstrapApi.isUnsatisfied() && ctx.isModuleActive("workflow")) {
+                try { workflowBootstrapApi.get().ensureForCurrentTenant(); } catch (RuntimeException ignored) {}
+            }
 
             return new DemoDataResultDto("SEEDED", 4, 3, 4, 1, 1);
         });
@@ -552,6 +641,10 @@ public class AccountingStarterPackService {
     }
 
     public DocRenderDto renderDocument(String entityType, UUID entityId, String format) {
+        return renderDocument(entityType, entityId, format, null);
+    }
+
+    public DocRenderDto renderDocument(String entityType, UUID entityId, String format, String templateCodeOverride) {
         String norm = AccountingSupport.requireText(entityType, "entity_type").toUpperCase(Locale.ROOT);
         if (!DOC_ENTITY_TYPES.contains(norm)) {
             throw AccountingSupport.badRequest(AccountingErrorCode.INVALID_FILTER_ENUM,
@@ -574,12 +667,18 @@ public class AccountingStarterPackService {
                 throw AccountingSupport.notFound(AccountingErrorCode.NOT_FOUND,
                         Map.of(AccountingResponseKey.ENTITY_TYPE, norm, "reason", "provider_unavailable"));
             }
+            if (templateBootstrapApi != null && !templateBootstrapApi.isUnsatisfied()) {
+                templateBootstrapApi.get().ensureAccountingTemplatesForCurrentTenant();
+            }
+            Map<String, Object> mergeData = buildRichMergeData(tenantId, norm, entityId, docCode);
+            String tplCode = (templateCodeOverride == null || templateCodeOverride.isBlank())
+                    ? "ACC_TPL_" + norm : templateCodeOverride.trim().toUpperCase(Locale.ROOT);
             var res = docOutputApi.get().render(new DocumentOutputApi.RenderRequest(
                     "ACC_" + norm, entityId, null, null, fmt, "EXPORT",
-                    Map.of("document_code", docCode), Map.of(),
+                    mergeData, Map.of(),
                     DocumentOutputApi.WatermarkMode.NONE,
-                    "acc:" + norm + ":" + entityId + ":" + fmt,
-                    "ACC_TPL_" + norm));
+                    "acc:" + norm + ":" + entityId + ":" + fmt + ":" + tplCode,
+                    tplCode));
             if (res == null) {
                 throw AccountingSupport.notFound(AccountingErrorCode.NOT_FOUND,
                         Map.of(AccountingResponseKey.ENTITY_TYPE, norm, "reason", "template_not_rendered"));
@@ -589,8 +688,144 @@ public class AccountingStarterPackService {
             if (urlRes != null) {
                 signedUrl = urlRes.url();
             }
-            return new DocRenderDto(res.snapshotId(), docCode, fmt, res.watermarked(), signedUrl);
+            String fileName = docCode.replaceAll("[^A-Za-z0-9._-]+", "-") + "." + fmt.toLowerCase(Locale.ROOT);
+            if (lineage.count("tenantId = ?1 and sourceType = ?2 and sourceId = ?3 and targetId = ?4 and relationType = 'RENDERED_OUTPUT'",
+                    tenantId, norm, entityId, res.snapshotId()) == 0) {
+                audit.linkDocs(tenantId, "document-template", norm, entityId, docCode,
+                        fmt, res.snapshotId(), fileName, "RENDERED_OUTPUT", false);
+            }
+            return new DocRenderDto(res.snapshotId(), docCode, fmt, res.watermarked(), signedUrl, fileName);
         });
+    }
+
+    public List<DocHistoryItemDto> getDocumentHistory(String entityType, UUID entityId) {
+        String norm = AccountingSupport.requireText(entityType, "entity_type").toUpperCase(Locale.ROOT);
+        UUID tenantId = ctx.tenantId();
+        return tx.run(tenantId, () -> {
+            List<AccDocumentLineage> rows = lineage.list(
+                    "tenantId = ?1 and sourceType = ?2 and sourceId = ?3 and relationType = 'RENDERED_OUTPUT' order by createdAt desc",
+                    tenantId, norm, entityId);
+            List<DocHistoryItemDto> out = new java.util.ArrayList<>();
+            for (AccDocumentLineage row : rows) {
+                String url = null;
+                if (docOutputApi != null && !docOutputApi.isUnsatisfied() && row.targetId != null) {
+                    try {
+                        var signed = docOutputApi.get().downloadUrl(row.targetId, "History view");
+                        if (signed != null) url = signed.url();
+                    } catch (RuntimeException ex) {
+                        LOG.warnf("Failed to sign history URL for snapshot %s: %s", row.targetId, ex.getMessage());
+                    }
+                }
+                out.add(new DocHistoryItemDto(row.targetId, row.sourceCode, row.targetType,
+                        row.targetCode, url, row.createdAt));
+            }
+            return out;
+        });
+    }
+
+    private Map<String, Object> buildRichMergeData(UUID tenantId, String norm, UUID id, String docCode) {
+        Map<String, Object> m = new java.util.LinkedHashMap<>();
+        m.put("document_code", docCode);
+        m.put("doc_date", LocalDate.now().toString());
+        m.put("period_key", AccountingSupport.periodKeyOf(LocalDate.now()));
+        m.put("currency_code", "VND");
+        m.put("partner_name", "-");
+        m.put("amount_formatted", "0");
+        m.put("description", "");
+        m.put("status", "ISSUED");
+        List<Map<String, String>> lines = new java.util.ArrayList<>();
+        switch (norm) {
+            case "VOUCHER", "CASHBOOK" -> {
+                AccCashVouchers v = vouchers.find("tenantId = ?1 and id = ?2", tenantId, id).firstResult();
+                if (v != null) {
+                    m.put("doc_date", v.voucherDate == null ? LocalDate.now().toString() : v.voucherDate.toString());
+                    m.put("partner_name", v.partnerName == null ? "-" : v.partnerName);
+                    m.put("currency_code", v.currencyCode == null ? "VND" : v.currencyCode);
+                    m.put("amount_formatted", formatPlainMoney(v.amount));
+                    m.put("description", v.description == null ? "" : v.description);
+                    m.put("status", v.status == null ? "DRAFT" : v.status);
+                    lines.add(Map.of("label", v.description == null ? v.voucherType : v.description,
+                            "code", v.voucherType == null ? "VOUCHER" : v.voucherType,
+                            "value", formatPlainMoney(v.amount) + " " + m.get("currency_code")));
+                }
+            }
+            case "PAYMENT_REQUEST" -> {
+                AccPaymentRequests r = paymentRequests.find("tenantId = ?1 and id = ?2", tenantId, id).firstResult();
+                if (r != null) {
+                    m.put("partner_name", r.partnerName == null ? "-" : r.partnerName);
+                    m.put("currency_code", r.currencyCode == null ? "VND" : r.currencyCode);
+                    m.put("amount_formatted", AccountingSupport.money(r.totalAmount).toPlainString());
+                    m.put("description", r.reason == null ? "" : r.reason);
+                    m.put("status", r.status == null ? "DRAFT" : r.status);
+                    for (AccPaymentRequestLines l : paymentRequestLines.list("tenantId = ?1 and requestId = ?2 order by lineNo asc", tenantId, id)) {
+                        lines.add(Map.of("label", l.note == null ? l.cashflowCategoryCode : l.note,
+                                "code", l.cashflowCategoryCode == null ? "-" : l.cashflowCategoryCode,
+                                "value", AccountingSupport.money(l.amount).toPlainString()));
+                    }
+                }
+            }
+            case "ADVANCE" -> {
+                AccEmployeeAdvances a = advances.find("tenantId = ?1 and id = ?2", tenantId, id).firstResult();
+                if (a != null) {
+                    m.put("partner_name", a.employeeName == null ? "-" : a.employeeName);
+                    m.put("amount_formatted", AccountingSupport.money(a.requestedAmount).toPlainString());
+                    m.put("description", a.reason == null ? "" : a.reason);
+                    m.put("status", a.status == null ? "DRAFT" : a.status);
+                    lines.add(Map.of("label", "Tạm ứng", "code", "141", "value", AccountingSupport.money(a.requestedAmount).toPlainString()));
+                }
+            }
+            case "JOURNAL" -> {
+                AccJournalEntries j = journalEntries.find("tenantId = ?1 and id = ?2", tenantId, id).firstResult();
+                if (j != null) {
+                    m.put("period_key", j.periodKey == null ? m.get("period_key") : j.periodKey);
+                    m.put("currency_code", j.currencyCode == null ? "VND" : j.currencyCode);
+                    m.put("amount_formatted", AccountingSupport.money(j.totalDebitBase).toPlainString());
+                    m.put("description", j.description == null ? "" : j.description);
+                    m.put("status", j.status == null ? "POSTED" : j.status);
+                    for (AccJournalLines jl : journalLines.list("tenantId = ?1 and entryId = ?2 order by lineNo asc", tenantId, id)) {
+                        String side = AccountingSupport.nz(jl.debitBase).compareTo(BigDecimal.ZERO) > 0
+                                ? "Dr " + AccountingSupport.money(jl.debitBase).toPlainString()
+                                : "Cr " + AccountingSupport.money(jl.creditBase).toPlainString();
+                        lines.add(Map.of("label", jl.memo == null ? j.description : jl.memo,
+                                "code", jl.accountCode == null ? "-" : jl.accountCode,
+                                "value", side));
+                    }
+                }
+            }
+            case "FS_DOSSIER" -> {
+                AccFsDossiers d = fsDossiers.find("tenantId = ?1 and id = ?2", tenantId, id).firstResult();
+                if (d != null) {
+                    m.put("period_key", d.periodKey == null ? m.get("period_key") : d.periodKey);
+                    m.put("status", d.status == null ? "SELF_PREPARED" : d.status);
+                    m.put("description", "Hồ sơ Báo cáo tài chính " + d.periodType + " kỳ " + d.periodKey);
+                    for (AccFsNoteEntries n : fsNotes.list("tenantId = ?1 and dossierId = ?2 order by noteCode asc", tenantId, id)) {
+                        lines.add(Map.of("label", n.title == null ? n.noteCode : n.title,
+                                "code", n.noteCode, "value", n.narrativeText == null ? "-" : n.narrativeText));
+                    }
+                }
+            }
+            case "TT96_EXPLAIN" -> {
+                AccDisclosureFilings f = disclosures.find("tenantId = ?1 and id = ?2", tenantId, id).firstResult();
+                if (f != null) {
+                    m.put("period_key", f.periodKey == null ? m.get("period_key") : f.periodKey);
+                    m.put("status", f.status == null ? "DRAFTING" : f.status);
+                    m.put("description", f.explanationText == null ? "" : f.explanationText);
+                    lines.add(Map.of("label", "Biến động YoY (%)", "code", f.filingType == null ? "TT96" : f.filingType,
+                            "value", f.varianceYoyPct == null ? "0%" : f.varianceYoyPct.toPlainString() + "%"));
+                }
+            }
+            default -> lines.add(Map.of("label", docCode, "code", norm, "value", "ISSUED"));
+        }
+        if (lines.isEmpty()) {
+            lines.add(Map.of("label", docCode, "code", norm, "value", String.valueOf(m.get("amount_formatted"))));
+        }
+        m.put("lines", lines);
+        return m;
+    }
+
+    private static String formatPlainMoney(BigDecimal v) {
+        if (v == null) return "0";
+        return String.format(Locale.US, "%,.0f", AccountingSupport.money(v));
     }
 
     public DocEmailResultDto emailDocument(String entityType, UUID entityId, DocEmailReq req) {

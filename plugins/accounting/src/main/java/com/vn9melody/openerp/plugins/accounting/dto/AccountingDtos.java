@@ -230,6 +230,7 @@ public final class AccountingDtos {
             @JsonProperty("reason") String reason,
             @JsonProperty("requester_user_id") UUID requesterUserId,
             @JsonProperty("approver_user_id") UUID approverUserId,
+            @JsonProperty("workflow_instance_id") UUID workflowInstanceId,
             @JsonProperty("created_at") Instant createdAt,
             @JsonProperty("lines") List<PaymentRequestLineDto> lines) {}
 
@@ -243,7 +244,17 @@ public final class AccountingDtos {
             @JsonProperty("is_related_party") Boolean isRelatedParty,
             @JsonProperty("rpt_resolution_no") String rptResolutionNo,
             @JsonProperty("reason") String reason,
-            @JsonProperty("lines") List<PaymentRequestLineDto> lines) {}
+            @JsonProperty("lines") List<PaymentRequestLineDto> lines,
+            @JsonProperty("form_id") UUID formId,
+            @JsonProperty("form_version") Integer formVersion,
+            @JsonProperty("custom_fields_data") com.fasterxml.jackson.databind.JsonNode customFieldsData) {
+        public PaymentRequestReq(String direction, String partnerType, UUID partnerId, String partnerName,
+                                 String currencyCode, BigDecimal fxRate, Boolean isRelatedParty,
+                                 String rptResolutionNo, String reason, List<PaymentRequestLineDto> lines) {
+            this(direction, partnerType, partnerId, partnerName, currencyCode, fxRate,
+                    isRelatedParty, rptResolutionNo, reason, lines, null, null, null);
+        }
+    }
 
     public record RptResolutionReq(@JsonProperty("rpt_resolution_no") String rptResolutionNo) {}
 
@@ -281,7 +292,17 @@ public final class AccountingDtos {
             @JsonProperty("fx_rate") BigDecimal fxRate,
             @JsonProperty("amount") BigDecimal amount,
             @JsonProperty("voucher_date") LocalDate voucherDate,
-            @JsonProperty("description") String description) {}
+            @JsonProperty("description") String description,
+            @JsonProperty("form_id") UUID formId,
+            @JsonProperty("form_version") Integer formVersion,
+            @JsonProperty("custom_fields_data") com.fasterxml.jackson.databind.JsonNode customFieldsData) {
+        public CashVoucherReq(String voucherType, UUID requestId, UUID cashAccountId, String partnerType,
+                              String partnerName, String currencyCode, BigDecimal fxRate, BigDecimal amount,
+                              LocalDate voucherDate, String description) {
+            this(voucherType, requestId, cashAccountId, partnerType, partnerName, currencyCode,
+                    fxRate, amount, voucherDate, description, null, null, null);
+        }
+    }
 
     public record ExecuteVoucherReq(
             @JsonProperty("actual_cash_date") LocalDate actualCashDate,
@@ -982,7 +1003,54 @@ public final class AccountingDtos {
             @JsonProperty("document_code") String documentCode,
             @JsonProperty("format") String format,
             @JsonProperty("watermarked") boolean watermarked,
-            @JsonProperty("download_url") String downloadUrl) {}
+            @JsonProperty("download_url") String downloadUrl,
+            @JsonProperty("file_name") String fileName) {}
+
+    public record DocHistoryItemDto(
+            @JsonProperty("snapshot_id") UUID snapshotId,
+            @JsonProperty("document_code") String documentCode,
+            @JsonProperty("format") String format,
+            @JsonProperty("file_name") String fileName,
+            @JsonProperty("download_url") String downloadUrl,
+            @JsonProperty("created_at") Instant createdAt) {}
+
+    public record ModuleLinkDto(
+            @JsonProperty("module_key") String moduleKey,
+            @JsonProperty("active") boolean active,
+            @JsonProperty("route_path") String routePath) {}
+
+    public record PartnerLookupDto(
+            @JsonProperty("id") UUID id,
+            @JsonProperty("code") String code,
+            @JsonProperty("name") String name,
+            @JsonProperty("partner_type") String partnerType,
+            @JsonProperty("source_module") String sourceModule,
+            @JsonProperty("tax_code") String taxCode,
+            @JsonProperty("currency_code") String currencyCode) {}
+
+    public record EmployeeLookupDto(
+            @JsonProperty("id") UUID id,
+            @JsonProperty("code") String code,
+            @JsonProperty("name") String name,
+            @JsonProperty("employee_type") String employeeType,
+            @JsonProperty("status") String status) {}
+
+    public record OrgOptionDto(
+            @JsonProperty("id") UUID id,
+            @JsonProperty("code") String code,
+            @JsonProperty("name") String name,
+            @JsonProperty("branch_id") UUID branchId) {}
+
+    public record CatalogOptionDto(
+            @JsonProperty("id") UUID id,
+            @JsonProperty("code") String code,
+            @JsonProperty("name") String name,
+            @JsonProperty("name_en") String nameEn) {}
+
+    public record ArApSyncResultDto(
+            @JsonProperty("ar_synced") int arSynced,
+            @JsonProperty("ap_synced") int apSynced,
+            @JsonProperty("total_synced") int totalSynced) {}
 
     public record DocEmailReq(
             @JsonProperty("recipient") String recipient,

@@ -12,7 +12,6 @@ import {
   signal,
 } from '@angular/core';
 import {
-  BadgeComponent,
   ColorVariant,
   ContextMenuComponent,
   ContextMenuItem,
@@ -27,7 +26,6 @@ import {
   SharpInputComponent,
   SharpSelectComponent,
   SharpToggleComponent,
-  SkeletonComponent,
   TabItem,
   TabStripComponent,
   TranslatePipe,
@@ -42,6 +40,10 @@ import { AccountingDocOutputDrawerComponent } from './components/accounting-doc-
 import { AccountingAuditDrawerComponent } from './components/accounting-audit-drawer.component';
 import { AccountingFormSchemaComponent, AccFormPayload } from './components/accounting-form-schema.component';
 import { AccountingProofCaptureComponent, AccProofPayload } from './components/accounting-proof-capture.component';
+import { AccountingHomeComponent } from './components/accounting-home.component';
+import { AccountingTreasuryOpsPanelComponent } from './components/accounting-treasury-ops-panel.component';
+import { AccountingGlFsPanelComponent } from './components/accounting-gl-fs-panel.component';
+import { moduleAppUrl, openInOfficeWebApp } from './core/accounting-office-helper';
 
 const VALID_SCREENS = new Set([
   'home', 'setup', 'treasury-setup', 'requests', 'cashbook', 'advances',
@@ -62,14 +64,15 @@ const VALID_SCREENS = new Set([
     AccountingAuditDrawerComponent,
     AccountingFormSchemaComponent,
     AccountingProofCaptureComponent,
+    AccountingHomeComponent,
+    AccountingTreasuryOpsPanelComponent,
+    AccountingGlFsPanelComponent,
     PageHeaderComponent,
     SharpButtonComponent,
     SharpInputComponent,
     SharpSelectComponent,
     SharpToggleComponent,
-    BadgeComponent,
     IconComponent,
-    SkeletonComponent,
     DrawerComponent,
     FormGridComponent,
     TabStripComponent,
@@ -124,12 +127,24 @@ export class AccountingPluginShellComponent implements OnInit, OnChanges {
   readonly resetConfirm = signal('');
 
   // Context menu handled via shared ContextMenuService
+  readonly treasuryOpsScreens = new Set(['setup', 'treasury-setup', 'requests', 'cashbook', 'advances', 'bank-recon', 'ar-ap', 'payment-runs']);
+  readonly glFsScreens = new Set(['posting-matrix', 'gl', 'assets', 'vat', 'closing', 'equity-ipo', 'rpt-disclosure', 'consolidation']);
+  readonly stornoTarget = signal<Record<string, any> | null>(null);
+  readonly stornoReason = signal('');
+  readonly ajeType = signal('AJE');
+  readonly ajeDr = signal('642');
+  readonly ajeCr = signal('335');
+  readonly ajeAmt = signal('');
+  readonly ajeReason = signal('');
 
   // Policy editable fields
   readonly polMode = signal('VAS_TT133');
   readonly polCashLiq = signal('STRICT_BLOCK');
   readonly polBankLiq = signal('WARN_WITH_APPROVAL');
   readonly polMaxAdv = signal('50000000');
+  readonly polAdvDays = signal('15');
+  readonly polBlockOverdue = signal(false);
+  readonly polFourEyes = signal('5000000');
   readonly polCitRate = signal('20');
   readonly polPublicListed = signal(false);
   readonly polSodRelaxed = signal(false);
@@ -201,11 +216,51 @@ export class AccountingPluginShellComponent implements OnInit, OnChanges {
     if (def.key === 'requests' && row['status'] === 'PENDING_APPROVAL') {
       items.push({ id: 'approve', labelKey: 'ACC_ACT_APPROVE', icon: 'check-square', action: () => this.onCtxSelectId('approve', row) });
     }
+    if (def.key === 'requests' && row['workflow_instance_id']) {
+      items.push({ id: 'open_wf', labelKey: 'ACC_LINK_WORKFLOW_OPEN', icon: 'external-link', action: () => this.onCtxSelectId('open_wf', row) });
+    }
+    if (def.key === 'cashbook' && row['status'] === 'EXECUTED') {
+      items.push({ id: 'reverse', labelKey: 'ACC_ACT_REVERSE', icon: 'rotate-ccw', action: () => this.onCtxSelectId('reverse', row) });
+    }
+    if (def.key === 'payment-runs' && (row['status'] === 'APPROVED' || row['status'] === 'EXPORTED')) {
+      items.push({ id: 'export_office', labelKey: 'ACC_DOC_BTN_OPEN_OFFICE', icon: 'external-link', action: () => this.onCtxSelectId('export_office', row) });
+    }
     if (def.key === 'fs-dossiers') {
       items.push({ id: 'view_fs', labelKey: 'ACC_ACT_VIEW', icon: 'eye', action: () => this.onCtxSelectId('view_fs', row) });
+      items.push({ id: 'fs_office_csv', labelKey: 'ACC_DOC_BTN_OPEN_OFFICE', icon: 'external-link', action: () => this.onCtxSelectId('fs_office_csv', row) });
+      if (row['status'] !== 'AUDITED_PUBLISHED') {
+        items.push({ id: 'publish_fs', labelKey: 'ACC_ACT_PUBLISH', icon: 'check-circle', action: () => this.onCtxSelectId('publish_fs', row) });
+      }
+    }
+    if (def.key === 'setup' && row['status'] === 'PENDING_APPROVAL') {
+      items.push({ id: 'approve_coa', labelKey: 'ACC_ACT_APPROVE', icon: 'check-square', action: () => this.onCtxSelectId('approve_coa', row) });
+    }
+    if (def.key === 'posting-matrix' && row['status'] === 'PENDING_APPROVAL') {
+      items.push({ id: 'approve_rule', labelKey: 'ACC_ACT_APPROVE', icon: 'check-square', action: () => this.onCtxSelectId('approve_rule', row) });
     }
     return items;
   }
+
+  readonly currentOfficeExport = computed<{ url: string; file: string } | null>(() => {
+    switch (this.activeScreen()) {
+      case 'gl': return { url: '/api/v1/accounting/exports/trial-balance.csv', file: 'trial-balance.csv' };
+      case 'ar-ap': return { url: '/api/v1/accounting/exports/ar-ap-aging.csv?item_type=AR', file: 'aging-AR.csv' };
+      case 'vat': return { url: '/api/v1/accounting/exports/vat-register.csv', file: 'vat-register.csv' };
+      default: return null;
+    }
+  });
+
+  readonly currentStatusOptions = computed<SelectOption[]>(() => {
+    const def = this.currentDef();
+    if (!def?.statusField) return [];
+    const base: SelectOption[] = [{ value: '', label: this.i18n.t('ACC_FILTER_ALL_STATUS') }];
+    const codes = def.key === 'bank-recon'
+      ? ['UNMATCHED', 'MATCHED']
+      : def.key === 'fs-dossiers'
+        ? ['SELF_PREPARED', 'PUBLISHED_PRE_AUDIT', 'UNDER_AUDIT_REVIEW', 'AUDITED_PUBLISHED']
+        : ['DRAFT', 'PENDING_APPROVAL', 'APPROVED', 'EXECUTED', 'POSTED', 'REJECTED', 'REVERSED', 'OPEN', 'SETTLED'];
+    return [...base, ...codes.map((c) => ({ value: c, label: this.label(c) }))];
+  });
 
   readonly kpiCards = computed(() => {
     const ov = this.overview();
@@ -379,6 +434,9 @@ export class AccountingPluginShellComponent implements OnInit, OnChanges {
           this.polCashLiq.set(p.cash_liquidity_policy ?? 'STRICT_BLOCK');
           this.polBankLiq.set(p.bank_liquidity_policy ?? 'WARN_WITH_APPROVAL');
           this.polMaxAdv.set(String(p.max_advance_per_employee ?? 50000000));
+          this.polAdvDays.set(String(p.advance_overdue_days_alert ?? 15));
+          this.polBlockOverdue.set(Boolean(p.block_new_advance_if_overdue));
+          this.polFourEyes.set(String(p.four_eyes_cash_threshold ?? 5000000));
           this.polCitRate.set(String(p.cit_rate_default ?? 20));
           this.polPublicListed.set(Boolean(p.is_public_listed_company));
           this.polSodRelaxed.set(Boolean(p.sod_relaxed_small_team));
@@ -402,6 +460,9 @@ export class AccountingPluginShellComponent implements OnInit, OnChanges {
       cash_liquidity_policy: this.polCashLiq(),
       bank_liquidity_policy: this.polBankLiq(),
       max_advance_per_employee: Number(this.polMaxAdv() || 0),
+      advance_overdue_days_alert: Number(this.polAdvDays() || 15),
+      block_new_advance_if_overdue: this.polBlockOverdue(),
+      four_eyes_cash_threshold: Number(this.polFourEyes() || 5000000),
       cit_rate_default: Number(this.polCitRate() || 20),
       is_public_listed_company: this.polPublicListed(),
       sod_relaxed_small_team: this.polSodRelaxed(),
@@ -554,7 +615,90 @@ export class AccountingPluginShellComponent implements OnInit, OnChanges {
         next: () => { this.showToast('ACC_COMMON_SAVED'); this.loadScreenData(); },
         error: (err) => this.errorText.set(extractApiError(this.i18n, err)),
       });
+    } else if (itemId === 'reverse') {
+      this.stornoReason.set('');
+      this.stornoTarget.set(row);
+    } else if (itemId === 'open_wf') {
+      if (typeof window !== 'undefined') window.open(moduleAppUrl('workflow'), '_blank');
+    } else if (itemId === 'export_office') {
+      openInOfficeWebApp(`/api/v1/accounting/exports/payment-runs/${row['id']}/bank.csv`, `${row['run_code'] || 'payment-run'}.csv`);
+    } else if (itemId === 'fs_office_csv') {
+      openInOfficeWebApp(`/api/v1/accounting/exports/fs-dossier/${row['id']}.csv`, `${row['dossier_code'] || 'fs-dossier'}.csv`);
+    } else if (itemId === 'publish_fs') {
+      this.api.post<any>(`/fs-dossiers/${row['id']}/approve`, {}).subscribe({
+        next: () => { this.showToast('ACC_COMMON_SAVED'); this.loadScreenData(); },
+        error: (err) => this.errorText.set(extractApiError(this.i18n, err)),
+      });
+    } else if (itemId === 'approve_coa') {
+      this.api.post<any>(`/accounts/${row['id']}/decide`, { decision: 'APPROVE' }).subscribe({
+        next: () => { this.showToast('ACC_COMMON_SAVED'); this.loadScreenData(); },
+        error: (err) => this.errorText.set(extractApiError(this.i18n, err)),
+      });
+    } else if (itemId === 'approve_rule') {
+      this.api.post<any>(`/posting-rules/${row['id']}/decide`, { decision: 'APPROVE' }).subscribe({
+        next: () => { this.showToast('ACC_COMMON_SAVED'); this.loadScreenData(); },
+        error: (err) => this.errorText.set(extractApiError(this.i18n, err)),
+      });
     }
+  }
+
+  confirmStorno(): void {
+    const row = this.stornoTarget();
+    if (!row) return;
+    this.api.post<any>(`/vouchers/${row['id']}/reverse`, { reason: this.stornoReason() || 'Reversal' }).subscribe({
+      next: () => { this.stornoTarget.set(null); this.showToast('ACC_COMMON_SAVED'); this.loadScreenData(); this.loadOverview(); },
+      error: (err) => this.errorText.set(extractApiError(this.i18n, err)),
+    });
+  }
+
+  saveFsNote(dossierId: string, noteCode: string, text: string): void {
+    this.api.put<any>(`/fs-dossiers/${dossierId}/notes/${noteCode}`, { narrative_text: text }).subscribe({
+      next: () => this.showToast('ACC_COMMON_SAVED'),
+      error: (err) => this.errorText.set(extractApiError(this.i18n, err)),
+    });
+  }
+
+  createAuditAdj(dossierId: string): void {
+    this.api.post<any>(`/fs-dossiers/${dossierId}/audit-adjustments`, {
+      adj_type: this.ajeType(),
+      debit_account: this.ajeDr(),
+      credit_account: this.ajeCr(),
+      amount: Number(this.ajeAmt() || 0),
+      profit_impact: Number(this.ajeAmt() || 0),
+      reason: this.ajeReason(),
+    }).subscribe({
+      next: () => {
+        this.ajeAmt.set(''); this.ajeReason.set('');
+        this.api.get<any>(`/fs-dossiers/${dossierId}`).subscribe({ next: (r) => this.detailDossier.set(r?.data ?? null) });
+        this.showToast('ACC_COMMON_SAVED');
+      },
+      error: (err) => this.errorText.set(extractApiError(this.i18n, err)),
+    });
+  }
+
+  openDossierOfficeDoc(dossierId: string): void {
+    this.docTarget.set({ entityType: 'FS_DOSSIER', entityId: dossierId });
+  }
+
+  openDossierOfficeCsv(d: any): void {
+    openInOfficeWebApp(`/api/v1/accounting/exports/fs-dossier/${d.id}.csv`, `${d.dossier_code || 'fs-dossier'}.csv`);
+  }
+
+  onStatusChange(st: string): void {
+    this.statusFilter.set(st);
+    this.page.set(0);
+    this.loadScreenData();
+  }
+
+  onErrorMsg(msg: string): void {
+    this.errorText.set(msg);
+  }
+
+  upgradeMode(): void {
+    this.api.post<any>('/settings/mode/upgrade', { target_mode: this.polMode() }).subscribe({
+      next: () => { this.showToast('ACC_COMMON_SAVED'); this.loadSettings(); this.loadOverview(); },
+      error: (err) => this.errorText.set(extractApiError(this.i18n, err)),
+    });
   }
 
   confirmExecuteVoucher(): void {

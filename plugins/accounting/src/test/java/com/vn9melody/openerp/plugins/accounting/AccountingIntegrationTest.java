@@ -3,6 +3,7 @@ package com.vn9melody.openerp.plugins.accounting;
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.vn9melody.openerp.plugin.sdk.api.ApiException;
+import com.vn9melody.openerp.plugin.sdk.event.ModuleDomainEvent;
 import com.vn9melody.openerp.plugins.accounting.bootstrap.AccountingRolePermissionMatrix;
 import com.vn9melody.openerp.plugins.accounting.bootstrap.AccountingRolePermissionSeeder;
 import com.vn9melody.openerp.plugins.accounting.dto.AccountingDtos.*;
@@ -44,6 +45,7 @@ class AccountingIntegrationTest {
     @Inject AccountingGlAssetVatClosingService glVat;
     @Inject AccountingFsAndIpoService fsIpo;
     @Inject AccountingOutboxEventHandler outbox;
+    @Inject AccountingLookupService lookups;
 
     @Test
     @DisplayName("Flyway V12.18.0 creates 50 acc_* tables with FORCE RLS and idempotent RBAC seed")
@@ -174,9 +176,32 @@ class AccountingIntegrationTest {
             assertEquals(409, assertThrows(ApiException.class, () -> fsIpo.createIpoProceed(
                     new IpoProceedItemReq("IPO-X", "CapEx", new BigDecimal("100"), new BigDecimal("150"), null))).getStatusCode());
 
-            // Outbox idempotency
-            assertTrue(outbox.processIdempotent(tenant, "evt-acc-1", "crm.invoice.posted", "crm", Map.of("x", 1)));
-            assertFalse(outbox.processIdempotent(tenant, "evt-acc-1", "crm.invoice.posted", "crm", Map.of("x", 1)));
+            // Real ModuleEventHandler outbox idempotency + auto-posting + AR open item creation
+            UUID evtUuid1 = UUID.randomUUID();
+            ModuleDomainEvent crmEvt = new ModuleDomainEvent(
+                    UUID.randomUUID(), tenant, evtUuid1, "crm.sales_order.confirmed",
+                    "crm", "SALES_ORDER", UUID.randomUUID().toString(),
+                    Map.of("order_no", "TEST-SO-001", "customer_name", "Khach Hang Test",
+                            "amount", "15000000", "tax_amount", "1500000", "currency_code", "VND"), 1);
+            assertTrue(outbox.supports(crmEvt));
+            outbox.handle(crmEvt);
+            outbox.handle(crmEvt); // idempotent replay
+            assertEquals(1, glVat.listInboxEvents().stream().filter(e -> evtUuid1.toString().equals(e.eventId())).count());
+            assertTrue(bankArAp.listOpenItems("AR", 0, 50).items().stream()
+                    .anyMatch(o -> "TEST-SO-001".equals(o.sourceDocCode())));
+
+            UUID evtUuid2 = UUID.randomUUID();
+            ModuleDomainEvent invEvt = new ModuleDomainEvent(
+                    UUID.randomUUID(), tenant, evtUuid2, "inventory.voucher.posted",
+                    "inventory", "VOUCHER", UUID.randomUUID().toString(),
+                    Map.of("voucher_no", "TEST-XK-001", "amount", "8000000"), 1);
+            outbox.handle(invEvt);
+            assertEquals("PROCESSED", glVat.listInboxEvents().stream()
+                    .filter(e -> evtUuid2.toString().equals(e.eventId())).findFirst().orElseThrow().status());
+
+            // Cross-module lookup ecosystem status list
+            assertEquals(11, lookups.listModuleLinks().size());
+            assertDoesNotThrow(() -> lookups.syncOpenItemsFromSources());
 
             // Form schema & doc output fail-closed
             assertEquals(400, assertThrows(ApiException.class, () -> starter.getFormSchema("BOGUS", null)).getStatusCode());

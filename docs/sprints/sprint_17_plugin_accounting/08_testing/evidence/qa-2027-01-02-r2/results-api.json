@@ -1,0 +1,148 @@
+{
+  "timestamp": "2027-01-02T12:11:49.973Z",
+  "passed": 28,
+  "failed": 0,
+  "total": 28,
+  "results": [
+    {
+      "name": "auth.login",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "static.served_equals_container_dist",
+      "ok": true,
+      "detail": "container=eb83e14e6a175500 served=eb83e14e6a175500 bytes=723065"
+    },
+    {
+      "name": "static.all_13_locales_ge_340",
+      "ok": true,
+      "detail": "13/13 OK"
+    },
+    {
+      "name": "api.bootstrap_defaults",
+      "ok": true,
+      "detail": "status=200 tpl=10 wf=10"
+    },
+    {
+      "name": "api.seed_demo_data",
+      "ok": true,
+      "detail": "action=ALREADY_PRESENT"
+    },
+    {
+      "name": "lookups.module_links_11",
+      "ok": true,
+      "detail": "count=11"
+    },
+    {
+      "name": "lookups.partners",
+      "ok": true,
+      "detail": "count=5"
+    },
+    {
+      "name": "lookups.employees",
+      "ok": true,
+      "detail": "count=1"
+    },
+    {
+      "name": "lookups.branches",
+      "ok": true,
+      "detail": "count=5"
+    },
+    {
+      "name": "lookups.departments",
+      "ok": true,
+      "detail": "count=1"
+    },
+    {
+      "name": "lookups.catalog_currency",
+      "ok": true,
+      "detail": "count=0"
+    },
+    {
+      "name": "arap.sync_sources",
+      "ok": true,
+      "detail": "ar=0 ap=0"
+    },
+    {
+      "name": "inbox.events_populated",
+      "ok": true,
+      "detail": "count=2"
+    },
+    {
+      "name": "workflow.pr_created",
+      "ok": true,
+      "detail": "id=3b32752d-1be8-4cd1-8a6b-5cad39535f9c"
+    },
+    {
+      "name": "workflow.pr_submitted_opens_instance",
+      "ok": true,
+      "detail": "status=PENDING_APPROVAL wfId=f1b1c4ab-ab33-42d7-a3d4-1c6e2e3d49c5"
+    },
+    {
+      "name": "doc.voucher_present",
+      "ok": true,
+      "detail": "voucherId=dcb84fd7-8a52-4939-aa54-f4c60d49d8f6"
+    },
+    {
+      "name": "doc.render_PDF",
+      "ok": true,
+      "detail": "status=200 file=DEMO-UNC-001.pdf url=/api/v1/doctpl/signed-documents/eyJ0ZW5hbnQiOiIy..."
+    },
+    {
+      "name": "doc.download_magic_PDF",
+      "ok": true,
+      "detail": "http=200 bytes=24126 magic=%PDF"
+    },
+    {
+      "name": "doc.render_DOCX",
+      "ok": true,
+      "detail": "status=200 file=DEMO-UNC-001.docx url=/api/v1/doctpl/signed-documents/eyJ0ZW5hbnQiOiIy..."
+    },
+    {
+      "name": "doc.download_magic_DOCX",
+      "ok": true,
+      "detail": "http=200 bytes=2988 magic=PK\u0003\u0004"
+    },
+    {
+      "name": "doc.render_XLSX",
+      "ok": true,
+      "detail": "status=200 file=DEMO-UNC-001.xlsx url=/api/v1/doctpl/signed-documents/eyJ0ZW5hbnQiOiIy..."
+    },
+    {
+      "name": "doc.download_magic_XLSX",
+      "ok": true,
+      "detail": "http=200 bytes=3876 magic=PK\u0003\u0004"
+    },
+    {
+      "name": "doc.render_history",
+      "ok": true,
+      "detail": "count=3"
+    },
+    {
+      "name": "export.trial_balance_csv",
+      "ok": true,
+      "detail": "http=200 ct=text/csv; charset=utf-8 bytes=217"
+    },
+    {
+      "name": "export.pnl_csv",
+      "ok": true,
+      "detail": "http=200 ct=text/csv; charset=utf-8 bytes=230"
+    },
+    {
+      "name": "export.aging_ar_csv",
+      "ok": true,
+      "detail": "http=200 ct=text/csv; charset=utf-8 bytes=424"
+    },
+    {
+      "name": "export.vat_register_csv",
+      "ok": true,
+      "detail": "http=200 ct=text/csv; charset=utf-8 bytes=230"
+    },
+    {
+      "name": "export.fs_dossier_csv",
+      "ok": true,
+      "detail": "http=200 ct=text/csv; charset=utf-8 bytes=216"
+    }
+  ]
+}

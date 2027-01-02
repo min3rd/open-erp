@@ -1,0 +1,356 @@
+<div class="space-y-2 text-xs">
+  @if (screenKey() === 'posting-matrix') {
+    <div id="accounting-inbox-panel" class="space-y-2 border border-default bg-surface p-2">
+      <div class="flex items-center justify-between">
+        <span class="font-semibold">{{ 'ACC_MATRIX_TAB_INBOX' | translate }} ({{ inboxEvents().length }})</span>
+        <app-badge shape="sharp" variant="info">Inventory + CRM + Purchasing</app-badge>
+      </div>
+      <div class="max-h-48 overflow-y-auto border border-default">
+        <table class="w-full border-collapse text-xs">
+          <thead class="bg-surface-muted text-muted">
+            <tr>
+              <th class="px-2 py-1 text-start">{{ 'ACC_COL_EVENT' | translate }}</th>
+              <th class="px-2 py-1 text-center">{{ 'ACC_COL_SOURCE' | translate }}</th>
+              <th class="px-2 py-1 text-center">{{ 'ACC_COL_STATUS' | translate }}</th>
+              <th class="px-2 py-1 text-end">{{ 'ACC_COL_DATE' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (ev of inboxEvents(); track ev.event_id) {
+              <tr class="border-t border-default/60">
+                <td class="px-2 py-1 font-mono">{{ ev.event_type }}</td>
+                <td class="px-2 py-1 text-center"><app-badge shape="sharp" variant="info">{{ ev.source_module }}</app-badge></td>
+                <td class="px-2 py-1 text-center"><app-badge shape="sharp" [variant]="badgeVariant(ev.status)">{{ ev.status }}</app-badge></td>
+                <td class="px-2 py-1 text-end font-mono text-muted">{{ ev.processed_at | date:'yyyy-MM-dd HH:mm' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+
+  @if (screenKey() === 'gl') {
+    <div class="space-y-2 border border-default bg-surface p-2">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <app-tab-strip [tabs]="tabs()" [activeId]="subTab()" (activeChange)="subTab.set($event)" />
+        <div class="flex flex-wrap items-center gap-1">
+          <div class="w-28"><app-sharp-input inputId="acc-gl-period" [value]="periodKey()" (valueChange)="periodKey.set($event); loadContextData()" /></div>
+          <app-sharp-button buttonId="acc-gl-manual-open" size="sm" shape="sharp" variant="primary" (clicked)="journalOpen.set(true)">
+            <app-icon name="plus" size="xs" [decorative]="true" class="me-1" />
+            {{ 'ACC_GL_ADD' | translate }}
+          </app-sharp-button>
+          <app-sharp-button buttonId="acc-gl-cost154" size="sm" shape="sharp" variant="outline" (clicked)="runCost154()">154</app-sharp-button>
+          <app-sharp-button buttonId="acc-gl-tb-office" size="sm" shape="sharp" variant="outline" (clicked)="openTbOffice()">
+            <app-icon name="external-link" size="xs" [decorative]="true" class="me-1" />
+            CĐPS
+          </app-sharp-button>
+          <app-sharp-button buttonId="acc-gl-pnl-office" size="sm" shape="sharp" variant="outline" (clicked)="openPnlOffice()">
+            <app-icon name="external-link" size="xs" [decorative]="true" class="me-1" />
+            P&amp;L
+          </app-sharp-button>
+        </div>
+      </div>
+      @if (subTab() === 'tb') {
+        <div class="max-h-48 overflow-y-auto border border-default">
+          <table class="w-full border-collapse text-xs">
+            <thead class="bg-surface-muted text-muted">
+              <tr>
+                <th class="px-2 py-1 text-start">{{ 'ACC_COL_CODE' | translate }}</th>
+                <th class="px-2 py-1 text-start">{{ 'ACC_COL_NAME' | translate }}</th>
+                <th class="px-2 py-1 text-end">{{ 'ACC_COL_DEBIT' | translate }}</th>
+                <th class="px-2 py-1 text-end">{{ 'ACC_COL_CREDIT' | translate }}</th>
+                <th class="px-2 py-1 text-end">{{ 'ACC_GL_TB_END_DR' | translate }}</th>
+                <th class="px-2 py-1 text-end">{{ 'ACC_GL_TB_END_CR' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (r of trialBalance(); track r.account_code) {
+                <tr class="border-t border-default/60">
+                  <td class="px-2 py-1 font-mono">{{ r.account_code }}</td>
+                  <td class="px-2 py-1">{{ r.account_name }}</td>
+                  <td class="px-2 py-1 text-end font-mono tabular-nums">{{ money(r.debit_sum) }}</td>
+                  <td class="px-2 py-1 text-end font-mono tabular-nums">{{ money(r.credit_sum) }}</td>
+                  <td class="px-2 py-1 text-end font-mono tabular-nums">{{ money(r.ending_debit) }}</td>
+                  <td class="px-2 py-1 text-end font-mono tabular-nums">{{ money(r.ending_credit) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else if (pnlReport(); as pnl) {
+        <div class="grid grid-cols-2 gap-1.5 sm:grid-cols-5">
+          <div class="border border-default p-2"><div class="text-muted">{{ 'ACC_PNL_REVENUE' | translate }}</div><div class="font-mono font-semibold">{{ money(pnl.revenue) }}</div></div>
+          <div class="border border-default p-2"><div class="text-muted">{{ 'ACC_PNL_COGS' | translate }}</div><div class="font-mono font-semibold">{{ money(pnl.cogs) }}</div></div>
+          <div class="border border-default p-2"><div class="text-muted">{{ 'ACC_PNL_GROSS' | translate }}</div><div class="font-mono font-semibold">{{ money(pnl.gross_profit) }}</div></div>
+          <div class="border border-default p-2"><div class="text-muted">642</div><div class="font-mono font-semibold">{{ money(pnl.operating_expense) }}</div></div>
+          <div class="border border-default bg-surface-muted p-2"><div class="text-muted">{{ 'ACC_PNL_NET' | translate }}</div><div class="font-mono font-semibold">{{ money(pnl.net_profit) }}</div></div>
+        </div>
+      }
+    </div>
+  }
+
+  @if (screenKey() === 'assets') {
+    <div class="flex flex-wrap items-center justify-between gap-2 border border-default bg-surface p-2">
+      <div class="w-28"><app-sharp-input inputId="acc-asset-period" [value]="periodKey()" (valueChange)="periodKey.set($event)" /></div>
+      <app-sharp-button buttonId="acc-asset-depr-btn" size="sm" shape="sharp" variant="primary" (clicked)="runDepreciation()">
+        {{ 'ACC_ASSET_DEPR_RUN' | translate }}
+      </app-sharp-button>
+    </div>
+  }
+
+  @if (screenKey() === 'vat') {
+    <div class="flex flex-wrap items-center justify-between gap-2 border border-default bg-surface p-2">
+      <div class="w-28"><app-sharp-input inputId="acc-vat-period" [value]="periodKey()" (valueChange)="periodKey.set($event)" /></div>
+      <div class="flex items-center gap-1">
+        <app-sharp-button buttonId="acc-vat-deduct-btn" size="sm" shape="sharp" variant="primary" (clicked)="runVatDeduction()">
+          {{ 'ACC_VAT_DEDUCT_RUN' | translate }}
+        </app-sharp-button>
+        <app-sharp-button buttonId="acc-vat-office-btn" size="sm" shape="sharp" variant="outline" (clicked)="openVatOffice()">
+          <app-icon name="external-link" size="xs" [decorative]="true" class="me-1" />
+          {{ 'ACC_DOC_BTN_OPEN_OFFICE_SHORT' | translate }}
+        </app-sharp-button>
+      </div>
+    </div>
+  }
+
+  @if (screenKey() === 'closing') {
+    <div id="accounting-closing-checklist" class="space-y-2 border border-default bg-surface p-2">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="font-semibold">{{ 'ACC_CLOSE_CHECKLIST' | translate }}</span>
+          <div class="w-28"><app-sharp-input inputId="acc-close-period" [value]="periodKey()" (valueChange)="periodKey.set($event); loadContextData()" /></div>
+          @if (checklist(); as cl) {
+            <app-badge shape="sharp" [variant]="cl.passed_count === cl.total_steps ? 'success' : 'warning'">
+              {{ cl.passed_count }} / {{ cl.total_steps }}
+            </app-badge>
+          }
+        </div>
+        <div class="flex flex-wrap items-center gap-1">
+          <app-sharp-button buttonId="acc-close-prov" size="sm" shape="sharp" variant="outline" (clicked)="postProvision()">{{ 'ACC_CLOSE_PROV' | translate }}</app-sharp-button>
+          <app-sharp-button buttonId="acc-close-cit" size="sm" shape="sharp" variant="outline" (clicked)="postCit()">CIT 243/347</app-sharp-button>
+          <app-sharp-button buttonId="acc-close-911" size="sm" shape="sharp" variant="primary" (clicked)="close911()">{{ 'ACC_CLOSE_911' | translate }}</app-sharp-button>
+        </div>
+      </div>
+      @if (checklist(); as cl) {
+        <div class="grid grid-cols-1 gap-1 sm:grid-cols-2 lg:grid-cols-4">
+          @for (item of cl.items; track item.step_no) {
+            <div class="flex items-center justify-between border border-default/70 px-2 py-1">
+              <span class="truncate">{{ item.step_no }}. {{ item.code }}</span>
+              <app-badge shape="sharp" [variant]="item.passed ? 'success' : 'warning'">{{ item.passed ? 'OK' : item.pending_count }}</app-badge>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  }
+
+  @if (screenKey() === 'equity-ipo') {
+    <div class="space-y-2 border border-default bg-surface p-2">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <app-tab-strip [tabs]="tabs()" [activeId]="subTab()" (activeChange)="subTab.set($event)" />
+        <app-sharp-button buttonId="acc-ipo-open" size="sm" shape="sharp" variant="primary" (clicked)="ipoOpen.set(true)">
+          <app-icon name="plus" size="xs" [decorative]="true" class="me-1" />
+          {{ 'ACC_BTN_ADD_IPO' | translate }}
+        </app-sharp-button>
+      </div>
+      @if (subTab() === 'eps') {
+        <div class="grid grid-cols-2 gap-1.5 sm:grid-cols-6">
+          <app-sharp-input inputId="acc-eps-profit" type="number" [label]="'ACC_EPS_PROFIT' | translate" [value]="epsProfit()" (valueChange)="epsProfit.set($event)" />
+          <app-sharp-input inputId="acc-eps-bonus" type="number" [label]="'ACC_EPS_BONUS' | translate" [value]="epsBonus()" (valueChange)="epsBonus.set($event)" />
+          <app-sharp-input inputId="acc-eps-shares" type="number" [label]="'ACC_EPS_SHARES' | translate" [value]="epsShares()" (valueChange)="epsShares.set($event)" />
+          <app-sharp-input inputId="acc-eps-dil" type="number" [label]="'ACC_EPS_DILUTIVE' | translate" [value]="epsDilutive()" (valueChange)="epsDilutive.set($event)" />
+          <div class="flex items-end sm:col-span-2">
+            <app-sharp-button buttonId="acc-eps-calc" size="sm" shape="sharp" variant="primary" (clicked)="calcEps()">{{ 'ACC_EQ_CALC_EPS' | translate }}</app-sharp-button>
+          </div>
+        </div>
+        @if (epsList().length > 0) {
+          <div class="flex flex-wrap gap-2">
+            @for (e of epsList(); track e.period_key) {
+              <div class="border border-default px-2 py-1 font-mono">
+                {{ e.period_key }} · Basic: <strong>{{ money(e.basic_eps) }}</strong> · Diluted: <strong>{{ money(e.diluted_eps) }}</strong>
+              </div>
+            }
+          </div>
+        }
+      } @else {
+        <div class="max-h-36 overflow-y-auto border border-default p-2 text-muted">
+          @if (equityEvents().length === 0) { {{ 'ACC_COMMON_EMPTY' | translate }} }
+          @for (eq of equityEvents(); track eq.id) {
+            <div class="flex justify-between border-b border-default/60 py-1 font-mono">
+              <span>{{ eq.event_code }} ({{ eq.event_type }})</span>
+              <span>{{ money(eq.total_amount) }}</span>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  }
+
+  @if (screenKey() === 'rpt-disclosure') {
+    <div class="space-y-2 border border-default bg-surface p-2">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        @if (rptSummary(); as rs) {
+          <div class="flex flex-wrap items-center gap-2">
+            <app-badge shape="sharp" variant="info">VAS 26: {{ rs.party_count }}</app-badge>
+            <span class="font-mono">{{ money(rs.total_remuneration) }}</span>
+          </div>
+        }
+        <div class="flex items-center gap-1">
+          <app-sharp-button buttonId="acc-rpt-add" size="sm" shape="sharp" variant="outline" (clicked)="rptOpen.set(true)">{{ 'ACC_BTN_ADD_RPT' | translate }}</app-sharp-button>
+          <app-sharp-button buttonId="acc-tt96-open" size="sm" shape="sharp" variant="primary" (clicked)="tt96Open.set(true)">{{ 'ACC_RPT_CHECK_TT96' | translate }}</app-sharp-button>
+        </div>
+      </div>
+      <div class="max-h-36 overflow-y-auto border border-default">
+        @for (p of relatedParties(); track p.id) {
+          <div class="flex justify-between border-b border-default/60 px-2 py-1">
+            <span><span class="font-mono font-semibold">{{ p.party_code }}</span> — {{ p.party_name }}</span>
+            <span class="font-mono">{{ money(p.board_approval_threshold) }}</span>
+          </div>
+        }
+      </div>
+    </div>
+  }
+
+  @if (screenKey() === 'consolidation') {
+    <div class="space-y-2 border border-default bg-surface p-2">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <app-tab-strip [tabs]="tabs()" [activeId]="subTab()" (activeChange)="subTab.set($event)" />
+        <div class="flex items-center gap-1">
+          <app-sharp-button buttonId="acc-ent-add" size="sm" shape="sharp" variant="outline" (clicked)="entOpen.set(true)">{{ 'ACC_BTN_ADD_ENT' | translate }}</app-sharp-button>
+          <app-sharp-button buttonId="acc-cons-run" size="sm" shape="sharp" variant="primary" (clicked)="runConsol()">TT202</app-sharp-button>
+          <app-sharp-button buttonId="acc-ifrs-add" size="sm" shape="sharp" variant="outline" (clicked)="ifrsOpen.set(true)">{{ 'ACC_BTN_ADD_IFRS' | translate }}</app-sharp-button>
+        </div>
+      </div>
+      @if (subTab() === 'ifrs' && ifrsRecon(); as recon) {
+        <div class="grid grid-cols-2 gap-1.5 sm:grid-cols-5">
+          <div class="border border-default p-1.5"><div class="text-muted">VAS</div><div class="font-mono font-semibold">{{ money(recon.vas_net_profit) }}</div></div>
+          <div class="border border-default p-1.5"><div class="text-muted">IFRS 9</div><div class="font-mono">{{ money(recon.ifrs9_adj) }}</div></div>
+          <div class="border border-default p-1.5"><div class="text-muted">IFRS 15</div><div class="font-mono">{{ money(recon.ifrs15_adj) }}</div></div>
+          <div class="border border-default p-1.5"><div class="text-muted">IFRS 16</div><div class="font-mono">{{ money(recon.ifrs16_adj) }}</div></div>
+          <div class="border border-default bg-surface-muted p-1.5"><div class="text-muted">IFRS</div><div class="font-mono font-semibold">{{ money(recon.ifrs_net_profit) }}</div></div>
+        </div>
+      } @else {
+        <div class="max-h-36 overflow-y-auto border border-default">
+          @for (sg of segments(); track sg.segment_code) {
+            <div class="flex justify-between border-b border-default/60 px-2 py-1 font-mono">
+              <span>{{ sg.segment_code }}</span>
+              <span>Rev: {{ money(sg.revenue) }} · Profit: {{ money(sg.segment_profit) }}</span>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  }
+
+  <!-- DRAWERS -->
+  @if (journalOpen()) {
+    <app-drawer [isOpen]="true" panelId="acc-je-drawer" closeButtonId="acc-je-close" [title]="'ACC_GL_ADD' | translate" width="w-screen max-w-2xl" (close)="journalOpen.set(false)">
+      <div class="space-y-3">
+        <app-form-grid gridId="acc-je-grid" columns="2">
+          <app-sharp-input inputId="acc-je-date" type="date" [label]="'ACC_COL_DATE' | translate" [value]="jeDate()" (valueChange)="jeDate.set($event)" />
+          <app-sharp-input inputId="acc-je-desc" [label]="'ACC_COL_DESC' | translate" [value]="jeDesc()" (valueChange)="jeDesc.set($event)" />
+        </app-form-grid>
+        <div class="space-y-1 border border-default p-2">
+          <div class="flex items-center justify-between">
+            <app-badge shape="sharp" [variant]="jeTotals().balanced ? 'success' : 'danger'">
+              Dr {{ money(jeTotals().dr) }} / Cr {{ money(jeTotals().cr) }}
+            </app-badge>
+            <app-sharp-button buttonId="acc-je-add-line" size="sm" shape="sharp" variant="outline" (clicked)="addJeLine()">{{ 'ACC_COMMON_ADD' | translate }}</app-sharp-button>
+          </div>
+          @for (l of jeLines(); track $index; let i = $index) {
+            <div class="grid grid-cols-1 gap-1 sm:grid-cols-12">
+              <app-sharp-input class="sm:col-span-3" [inputId]="'acc-je-acct-' + i" [value]="l.account_code" placeholder="642" (valueChange)="patchJeLine(i, 'account_code', $event)" />
+              <app-sharp-input class="sm:col-span-3" [inputId]="'acc-je-dr-' + i" type="number" [value]="l.debit_base" (valueChange)="patchJeLine(i, 'debit_base', $event)" />
+              <app-sharp-input class="sm:col-span-3" [inputId]="'acc-je-cr-' + i" type="number" [value]="l.credit_base" (valueChange)="patchJeLine(i, 'credit_base', $event)" />
+              <div class="flex items-center gap-1 sm:col-span-3">
+                <app-sharp-input class="flex-1" [inputId]="'acc-je-memo-' + i" [value]="l.memo" (valueChange)="patchJeLine(i, 'memo', $event)" />
+                <app-sharp-button [buttonId]="'acc-je-del-' + i" size="sm" shape="sharp" variant="ghost" (clicked)="removeJeLine(i)">
+                  <app-icon name="trash-2" size="xs" [decorative]="true" />
+                </app-sharp-button>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+      <div drawer-footer class="flex items-center justify-end gap-2">
+        <app-sharp-button buttonId="acc-je-cancel" size="sm" shape="sharp" variant="outline" (clicked)="journalOpen.set(false)">{{ 'ACC_COMMON_CLOSE' | translate }}</app-sharp-button>
+        <app-sharp-button buttonId="acc-je-save" size="sm" shape="sharp" variant="primary" [disabled]="!jeTotals().balanced" (clicked)="submitJournal()">{{ 'ACC_COMMON_SAVE' | translate }}</app-sharp-button>
+      </div>
+    </app-drawer>
+  }
+
+  @if (ipoOpen()) {
+    <app-drawer [isOpen]="true" panelId="acc-ipo-drawer" closeButtonId="acc-ipo-close" [title]="'ACC_IPO_DRAWER_TITLE' | translate" width="w-screen max-w-md" (close)="ipoOpen.set(false)">
+      <app-form-grid gridId="acc-ipo-grid" columns="2">
+        <app-sharp-input inputId="acc-ipo-code" [label]="'ACC_COL_CODE' | translate" [value]="ipoCode()" (valueChange)="ipoCode.set($event)" />
+        <app-sharp-input inputId="acc-ipo-name" [label]="'ACC_COL_NAME' | translate" [value]="ipoName()" (valueChange)="ipoName.set($event)" />
+        <app-sharp-input inputId="acc-ipo-lim" type="number" [label]="'ACC_COL_LIMIT' | translate" [value]="ipoLimit()" (valueChange)="ipoLimit.set($event)" />
+        <app-sharp-input inputId="acc-ipo-disb" type="number" [label]="'ACC_COL_DISBURSED' | translate" [value]="ipoDisb()" (valueChange)="ipoDisb.set($event)" />
+      </app-form-grid>
+      <div drawer-footer class="flex justify-end gap-2">
+        <app-sharp-button buttonId="acc-ipo-cancel" size="sm" shape="sharp" variant="outline" (clicked)="ipoOpen.set(false)">{{ 'ACC_COMMON_CLOSE' | translate }}</app-sharp-button>
+        <app-sharp-button buttonId="acc-ipo-save" size="sm" shape="sharp" variant="primary" (clicked)="createIpoItem()">{{ 'ACC_COMMON_SAVE' | translate }}</app-sharp-button>
+      </div>
+    </app-drawer>
+  }
+
+  @if (rptOpen()) {
+    <app-drawer [isOpen]="true" panelId="acc-rpt-drawer" closeButtonId="acc-rpt-close" [title]="'ACC_RPT_DRAWER_TITLE' | translate" width="w-screen max-w-md" (close)="rptOpen.set(false)">
+      <app-form-grid gridId="acc-rpt-grid" columns="2">
+        <app-sharp-input inputId="acc-rpt-code" [label]="'ACC_COL_CODE' | translate" [value]="rptCode()" (valueChange)="rptCode.set($event)" />
+        <app-sharp-input inputId="acc-rpt-name" [label]="'ACC_COL_NAME' | translate" [value]="rptName()" (valueChange)="rptName.set($event)" />
+        <app-sharp-input inputId="acc-rpt-th" type="number" [label]="'ACC_COL_LIMIT' | translate" [value]="rptThresh()" (valueChange)="rptThresh.set($event)" />
+      </app-form-grid>
+      <div drawer-footer class="flex justify-end gap-2">
+        <app-sharp-button buttonId="acc-rpt-cancel" size="sm" shape="sharp" variant="outline" (clicked)="rptOpen.set(false)">{{ 'ACC_COMMON_CLOSE' | translate }}</app-sharp-button>
+        <app-sharp-button buttonId="acc-rpt-save" size="sm" shape="sharp" variant="primary" (clicked)="createRpt()">{{ 'ACC_COMMON_SAVE' | translate }}</app-sharp-button>
+      </div>
+    </app-drawer>
+  }
+
+  @if (tt96Open()) {
+    <app-drawer [isOpen]="true" panelId="acc-tt96-drawer" closeButtonId="acc-tt96-close" [title]="'ACC_RPT_CHECK_TT96' | translate" width="w-screen max-w-md" (close)="tt96Open.set(false)">
+      <app-form-grid gridId="acc-tt96-grid" columns="2">
+        <app-sharp-input inputId="acc-tt96-cur" type="number" [label]="'ACC_TT96_CUR' | translate" [value]="tt96Cur()" (valueChange)="tt96Cur.set($event)" />
+        <app-sharp-input inputId="acc-tt96-prior" type="number" [label]="'ACC_TT96_PRIOR' | translate" [value]="tt96Prior()" (valueChange)="tt96Prior.set($event)" />
+        <app-sharp-input inputId="acc-tt96-aud" type="number" [label]="'ACC_TT96_AUDITED' | translate" [value]="tt96Audited()" (valueChange)="tt96Audited.set($event)" />
+      </app-form-grid>
+      <div drawer-footer class="flex justify-end gap-2">
+        <app-sharp-button buttonId="acc-tt96-cancel" size="sm" shape="sharp" variant="outline" (clicked)="tt96Open.set(false)">{{ 'ACC_COMMON_CLOSE' | translate }}</app-sharp-button>
+        <app-sharp-button buttonId="acc-tt96-save" size="sm" shape="sharp" variant="primary" (clicked)="runTt96Check()">{{ 'ACC_RPT_CHECK_TT96' | translate }}</app-sharp-button>
+      </div>
+    </app-drawer>
+  }
+
+  @if (entOpen()) {
+    <app-drawer [isOpen]="true" panelId="acc-ent-drawer" closeButtonId="acc-ent-close" [title]="'ACC_ENT_DRAWER_TITLE' | translate" width="w-screen max-w-md" (close)="entOpen.set(false)">
+      <app-form-grid gridId="acc-ent-grid" columns="2">
+        <app-sharp-input inputId="acc-ent-code" [label]="'ACC_COL_CODE' | translate" [value]="entCode()" (valueChange)="entCode.set($event)" />
+        <app-sharp-input inputId="acc-ent-name" [label]="'ACC_COL_NAME' | translate" [value]="entName()" (valueChange)="entName.set($event)" />
+        <app-sharp-input inputId="acc-ent-own" type="number" [label]="'ACC_COL_OWNERSHIP' | translate" [value]="entOwn()" (valueChange)="entOwn.set($event)" />
+        <app-sharp-input inputId="acc-ent-nci" type="number" [label]="'ACC_COL_NCI' | translate" [value]="entNci()" (valueChange)="entNci.set($event)" />
+      </app-form-grid>
+      <div drawer-footer class="flex justify-end gap-2">
+        <app-sharp-button buttonId="acc-ent-cancel" size="sm" shape="sharp" variant="outline" (clicked)="entOpen.set(false)">{{ 'ACC_COMMON_CLOSE' | translate }}</app-sharp-button>
+        <app-sharp-button buttonId="acc-ent-save" size="sm" shape="sharp" variant="primary" (clicked)="createEntity()">{{ 'ACC_COMMON_SAVE' | translate }}</app-sharp-button>
+      </div>
+    </app-drawer>
+  }
+
+  @if (ifrsOpen()) {
+    <app-drawer [isOpen]="true" panelId="acc-ifrs-drawer" closeButtonId="acc-ifrs-close" [title]="'ACC_IFRS_DRAWER_TITLE' | translate" width="w-screen max-w-md" (close)="ifrsOpen.set(false)">
+      <app-form-grid gridId="acc-ifrs-grid" columns="2">
+        <app-sharp-select inputId="acc-ifrs-std" [label]="'ACC_IFRS_STD' | translate" [options]="ifrsStdOptions" [value]="ifrsStd()" (valueChange)="ifrsStd.set($event)" />
+        <app-sharp-input inputId="acc-ifrs-amt" type="number" [label]="'ACC_COL_AMOUNT' | translate" [value]="ifrsAmt()" (valueChange)="ifrsAmt.set($event)" />
+        <app-sharp-input inputId="acc-ifrs-dr" [label]="'ACC_COL_DEBIT' | translate" [value]="ifrsDr()" (valueChange)="ifrsDr.set($event)" />
+        <app-sharp-input inputId="acc-ifrs-cr" [label]="'ACC_COL_CREDIT' | translate" [value]="ifrsCr()" (valueChange)="ifrsCr.set($event)" />
+        <app-sharp-input inputId="acc-ifrs-desc" class="sm:col-span-2" [label]="'ACC_COL_DESC' | translate" [value]="ifrsDesc()" (valueChange)="ifrsDesc.set($event)" />
+      </app-form-grid>
+      <div drawer-footer class="flex justify-end gap-2">
+        <app-sharp-button buttonId="acc-ifrs-cancel" size="sm" shape="sharp" variant="outline" (clicked)="ifrsOpen.set(false)">{{ 'ACC_COMMON_CLOSE' | translate }}</app-sharp-button>
+        <app-sharp-button buttonId="acc-ifrs-save" size="sm" shape="sharp" variant="primary" (clicked)="createIfrs()">{{ 'ACC_COMMON_SAVE' | translate }}</app-sharp-button>
+      </div>
+    </app-drawer>
+  }
+</div>

@@ -6,6 +6,7 @@ import com.vn9melody.openerp.plugins.accounting.api.AccountingResponseKey;
 import com.vn9melody.openerp.plugins.accounting.api.AccountingSupport;
 import com.vn9melody.openerp.plugins.accounting.dto.AccountingDtos.*;
 import com.vn9melody.openerp.plugins.accounting.entity.*;
+import com.vn9melody.openerp.plugins.accounting.event.AccountingEventPublisher;
 import com.vn9melody.openerp.plugins.accounting.repository.*;
 import io.quarkus.hibernate.orm.PersistenceUnit;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -28,6 +29,7 @@ public class AccountingFsAndIpoService {
     @Inject AccountingTx tx;
     @Inject AccSodGuard sod;
     @Inject AccountingGlAssetVatClosingService glSvc;
+    @Inject AccountingEventPublisher events;
     @Inject ObjectMapper mapper;
 
     @Inject @PersistenceUnit("pu-accounting") AccFsDossiersRepository dossiers;
@@ -132,6 +134,9 @@ public class AccountingFsAndIpoService {
                 default -> "AUDITED_PUBLISHED";
             };
             d.updatedAt = Instant.now();
+            events.publish(tenantId, "accounting.fs.published", "FS_DOSSIER", d.id, d.dossierCode,
+                    Map.of("period_key", d.periodKey == null ? "" : d.periodKey, "status", d.status),
+                    List.of(ctx.actorId()));
             return toDossierDto(d);
         });
     }
@@ -401,6 +406,11 @@ public class AccountingFsAndIpoService {
             f.status = triggers.isEmpty() ? "FILED" : "DRAFTING";
             f.isDemoData = false; f.createdAt = Instant.now();
             disclosures.persist(f);
+            if (!triggers.isEmpty()) {
+                events.publish(tenantId, "accounting.tt96.triggered", "TT96_EXPLAIN", f.id, f.filingCode,
+                        Map.of("period_key", pk, "severity", "WARNING"),
+                        List.of(ctx.actorId()));
+            }
             return toDisclosureDto(f);
         });
     }

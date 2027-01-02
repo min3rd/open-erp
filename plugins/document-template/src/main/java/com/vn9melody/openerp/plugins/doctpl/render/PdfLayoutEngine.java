@@ -515,7 +515,7 @@ public class PdfLayoutEngine {
     }
 
     private void drawWatermark(RenderState state, String watermark) throws IOException {
-        if (watermark == null || watermark.isBlank() || state.pages.isEmpty()) {
+        if (watermark == null || watermark.isBlank() || "NONE".equalsIgnoreCase(watermark.trim()) || state.pages.isEmpty()) {
             return;
         }
         int total = state.pages.size();

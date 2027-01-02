@@ -1,5 +1,6 @@
 package com.vn9melody.openerp.plugins.purchasing.service;
 
+import com.vn9melody.openerp.plugin.sdk.event.ModuleEventPublisher;
 import com.vn9melody.openerp.plugin.sdk.port.PageResult;
 import com.vn9melody.openerp.plugins.inventory.api.InventoryPurchasingApi;
 import com.vn9melody.openerp.plugins.purchasing.api.PurchasingErrorCode;
@@ -34,6 +35,7 @@ public class PurchasingExecutionAndApService {
     @Inject PurchasingAuditService audit;
     @Inject PurchasingBudgetAndPrService budgetService;
     @Inject Instance<InventoryPurchasingApi> inventoryApi;
+    @Inject Instance<ModuleEventPublisher> eventPublisher;
 
     @Inject @PersistenceUnit("pu-purchasing") PurPurchaseOrdersRepository pos;
     @Inject @PersistenceUnit("pu-purchasing") PurPoLinesRepository poLines;
@@ -420,6 +422,21 @@ public class PurchasingExecutionAndApService {
             }
             appendApLedger(tenantId, b.supplierId, "BILL_CREDIT", b.grandTotal, BigDecimal.ZERO,
                     "BILL", b.id, b.billCode, b.dueDate, "Posted vendor bill", actorId, Boolean.TRUE.equals(b.isDemoData));
+            if (eventPublisher != null && !eventPublisher.isUnsatisfied()) {
+                PurSuppliers sup = b.supplierId == null ? null : suppliers.findById(b.supplierId);
+                Map<String, Object> evtPayload = new java.util.LinkedHashMap<>();
+                evtPayload.put("bill_id", b.id.toString());
+                evtPayload.put("bill_code", b.billCode);
+                evtPayload.put("supplier_id", b.supplierId == null ? null : b.supplierId.toString());
+                evtPayload.put("supplier_name", sup == null ? "" : sup.name);
+                evtPayload.put("amount", PurchasingSupport.nz(b.grandTotal));
+                evtPayload.put("subtotal", PurchasingSupport.nz(b.subtotal));
+                evtPayload.put("tax_amount", PurchasingSupport.nz(b.taxTotal));
+                evtPayload.put("currency_code", sup != null && sup.currencyCode != null ? sup.currencyCode : "VND");
+                evtPayload.put("due_date", b.dueDate == null ? null : b.dueDate.toString());
+                eventPublisher.get().publish(tenantId, "purchasing.vendor_bill.posted",
+                        "VENDOR_BILL", b.id.toString(), evtPayload, "purchasing");
+            }
             return toBillDto(tenantId, b);
         });
     }
