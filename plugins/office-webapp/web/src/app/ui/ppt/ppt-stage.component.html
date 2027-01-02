@@ -32,7 +32,10 @@
                       [style.width.%]="(s.width / slideWidth) * 100"
                       [style.height.%]="(s.height / slideHeight) * 100"
                       [style.background]="s.fill ?? 'transparent'"
-                      [style.color]="s.color ?? '#1e293b'">
+                      [style.color]="s.color ?? '#1e293b'"
+                      [style.font-size.px]="thumbFontSize(s, true)"
+                      [style.font-weight]="s.bold ? '700' : '400'"
+                      [style.text-align]="s.align ?? 'left'">
                   {{ s.text }}
                 </span>
               }
@@ -78,6 +81,17 @@
     <div class="op-ppt-main">
       @if (!presenting && paneWidth > 0) {
         <aside class="op-ppt-thumbs" id="office-ppt-thumbs" [style.width.px]="paneWidth">
+          <div class="op-ppt-thumbs-head">
+            <button type="button" class="op-ppt-thumbs-toggle" id="office-ppt-thumbs-toggle"
+                    [title]="label('office.ppt.resizePane', 'Toggle thumbnails')"
+                    [attr.aria-label]="label('office.ppt.resizePane', 'Toggle thumbnails')"
+                    (click)="toggleThumbsPane()">
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <rect x="2" y="2.5" width="12" height="11" rx="1"/>
+                <path d="M5.5 2.5v11M11 6.5l-2 1.5 2 1.5"/>
+              </svg>
+            </button>
+          </div>
           @for (slide of ppt.slides; track slide.index; let idx = $index) {
             <button type="button" class="op-ppt-thumb"
                     [id]="'office-ppt-thumb-' + idx"
@@ -100,7 +114,10 @@
                         [style.width.%]="(s.width / slideWidth) * 100"
                         [style.height.%]="(s.height / slideHeight) * 100"
                         [style.background]="s.fill ?? 'transparent'"
-                        [style.color]="s.color ?? '#1e293b'">
+                        [style.color]="s.color ?? '#1e293b'"
+                        [style.font-size.px]="thumbFontSize(s, false)"
+                        [style.font-weight]="s.bold ? '700' : '400'"
+                        [style.text-align]="s.align ?? 'left'">
                     {{ s.text }}
                   </span>
                 }
@@ -116,7 +133,20 @@
         <div class="op-ppt-pane-handle" id="office-ppt-pane-handle" role="separator" aria-orientation="vertical"
              [title]="label('office.ppt.resizePane', 'Drag to resize, double-click to collapse')"
              (pointerdown)="onPaneResizeStart($event)"
-             (dblclick)="onPaneResizeDoubleClick()"></div>
+             (dblclick)="onPaneResizeDoubleClick()">
+          @if (paneWidth <= 0) {
+            <button type="button" class="op-ppt-thumbs-toggle op-ppt-thumbs-expand" id="office-ppt-thumbs-toggle"
+                    [title]="label('office.ppt.resizePane', 'Show thumbnails')"
+                    [attr.aria-label]="label('office.ppt.resizePane', 'Show thumbnails')"
+                    (pointerdown)="$event.stopPropagation()"
+                    (click)="toggleThumbsPane()">
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <rect x="2" y="2.5" width="12" height="11" rx="1"/>
+                <path d="M5.5 2.5v11M9 6.5l2 1.5-2 1.5"/>
+              </svg>
+            </button>
+          }
+        </div>
       }
 
       <div class="op-ppt-center"
@@ -283,7 +313,11 @@
                           id="office-ppt-handle-rotate"
                           [attr.aria-label]="label('office.ppt.rotate', 'Rotate')"
                           [title]="label('office.ppt.rotate', 'Rotate')"
-                          (pointerdown)="onRotatePointerDown($event)"></button>
+                          (pointerdown)="onRotatePointerDown($event)">
+                    <svg viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                      <path d="M13 8a5 5 0 1 1-1.46-3.54M13 2.5v2.7h-2.7"/>
+                    </svg>
+                  </button>
                 </div>
               }
             }

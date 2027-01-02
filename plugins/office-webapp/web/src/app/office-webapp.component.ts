@@ -540,6 +540,10 @@ export class OfficeWebappComponent implements OnDestroy {
     }
     this.settingsHydrated = true;
     this.windowResizeListener = () => {
+      this.activePopover.set(null);
+      this.fileMenuOpen.set(false);
+      this.caretMenu.set(null);
+      this.wordContextMenu.set(null);
       this.applyAutoAdjustRibbon();
       this.syncWordPageFit();
     };
@@ -1352,7 +1356,8 @@ export class OfficeWebappComponent implements OnDestroy {
   readonly infoOpen = signal(false);
   readonly activeTab = signal<RibbonTab>(tabFromUrl());
   readonly ribbonMode = signal<RibbonMode>('single');
-  readonly activePopover = signal<{ kind: WordPopoverKind; x: number; y: number } | null>(null);
+  readonly activePopover = signal<{ kind: WordPopoverKind; x: number; y: number; positioned?: boolean } | null>(null);
+  readonly fileMenuPos = signal<{ x: number; y: number; flipFlyout?: boolean }>({ x: 10, y: 79 });
   /** Last caret-menu trigger rect: anchors popovers re-dispatched from the ribbon overflow. */
   readonly ribbonMenuAnchor = signal<{ x: number; y: number; width: number; height: number } | null>(null);
   readonly tableGridHover = signal<{ rows: number; cols: number }>({ rows: 0, cols: 0 });
@@ -4845,13 +4850,31 @@ export class OfficeWebappComponent implements OnDestroy {
     this.resetView();
   }
 
-  toggleFileMenu(): void {
+  toggleFileMenu(event?: MouseEvent): void {
     this.activePopover.set(null);
     this.caretMenu.set(null);
     this.wordContextMenu.set(null);
-    this.fileMenuOpen.update((open) => !open);
+    const nextOpen = !this.fileMenuOpen();
+    this.fileMenuOpen.set(nextOpen);
     this.fileSubmenu.set(null);
-    if (this.fileMenuOpen()) this.backstageTab.set('home');
+    if (!nextOpen) return;
+    this.backstageTab.set('home');
+    const anchor = (event?.currentTarget as HTMLElement | null)
+      ?? this.hostRef.nativeElement.querySelector<HTMLElement>('.op-file-tab');
+    const rect = anchor?.getBoundingClientRect() ?? new DOMRect(10, 48, 42, 31);
+    const initX = Math.max(8, Math.round(rect.left));
+    const initY = Math.max(8, Math.round(rect.bottom + 4));
+    this.fileMenuPos.set({ x: initX, y: initY, flipFlyout: false });
+    this.positionFloatingAfterRender(
+      '.op-word-file-dropdown',
+      rect,
+      false,
+      false,
+      4,
+      (x, y, w) => this.fileMenuPos.set({ x, y, flipFlyout: x + w + 228 > window.innerWidth }),
+      () => this.fileMenuOpen(),
+      () => ({ x: this.fileMenuPos().x, y: this.fileMenuPos().y }),
+    );
   }
 
   startRenameTitle(): void {
@@ -6994,16 +7017,18 @@ export class OfficeWebappComponent implements OnDestroy {
       const menuEl = this.hostRef.nativeElement.querySelector<HTMLElement>('.op-context-menu');
       const current = this.wordContextMenu();
       if (!menuEl || !current) return;
-      const rect = menuEl.getBoundingClientRect();
-      const clampedX = rect.right > window.innerWidth - 8
-        ? Math.max(8, Math.floor(window.innerWidth - rect.width - 8))
-        : current.x;
-      const clampedY = rect.bottom > window.innerHeight - 8
-        ? Math.max(8, Math.floor(window.innerHeight - rect.height - 8))
-        : current.y;
-      if (clampedX !== current.x || clampedY !== current.y) {
-        this.wordContextMenu.set({ ...current, x: clampedX, y: clampedY });
-      }
+      const prevLeft = menuEl.style.left;
+      const prevTop = menuEl.style.top;
+      menuEl.style.left = '0px';
+      menuEl.style.top = '0px';
+      const originRect = menuEl.getBoundingClientRect();
+      menuEl.style.left = prevLeft;
+      menuEl.style.top = prevTop;
+      const offsetX = Math.round(originRect.left);
+      const offsetY = Math.round(originRect.top);
+      const vx = Math.round(Math.max(8, Math.min(event.clientX, window.innerWidth - originRect.width - 8)));
+      const vy = Math.round(Math.max(8, Math.min(event.clientY, window.innerHeight - originRect.height - 8)));
+      this.wordContextMenu.set({ ...current, x: vx - offsetX, y: vy - offsetY });
     });
   }
 
@@ -13806,8 +13831,24 @@ export class OfficeWebappComponent implements OnDestroy {
     this.ribbonMenuAnchor.set({ x: rect.left, y: rect.top, width: rect.width, height: rect.height });
     const width = 240;
     const x = Math.round(Math.min(Math.max(8, rect.left), Math.max(8, window.innerWidth - width - 8)));
-    const y = Math.round(Math.min(rect.bottom + 2, Math.max(8, window.innerHeight - 260)));
+    const y = Math.round(Math.max(8, Math.min(rect.bottom + 2, Math.max(8, window.innerHeight - 160))));
     this.caretMenu.set({ id, x, y });
+    this.positionFloatingAfterRender(
+      '.op-rb-menu',
+      rect,
+      rect.left + width > window.innerWidth - 8,
+      false,
+      2,
+      (cx, cy) => {
+        const cur = this.caretMenu();
+        if (cur?.id === id) this.caretMenu.set({ ...cur, x: cx, y: cy });
+      },
+      () => this.caretMenu()?.id === id,
+      () => {
+        const cur = this.caretMenu();
+        return cur ? { x: cur.x, y: cur.y } : null;
+      },
+    );
   }
 
   isRibbonGroupHidden(id: string): boolean {
@@ -17692,31 +17733,85 @@ export class OfficeWebappComponent implements OnDestroy {
     }
     const rawX = alignRight ? rect.right - width : rect.left;
     const x = Math.round(Math.min(Math.max(8, rawX), Math.max(8, window.innerWidth - width - 8)));
-    const maxBottom = kind === 'fontPicker' ? 370 : 340;
-    const preferTop = kind === 'zoom' || kind === 'goToPage' || kind === 'excelAllSheets'
-      ? Math.max(8, Math.round(rect.top - 220))
-      : Math.min(Math.max(8, Math.round(rect.bottom + 4)), Math.max(8, window.innerHeight - maxBottom));
-    this.activePopover.set({ kind, x, y: preferTop });
-    this.keepPopoverInViewport(kind);
+    const preferAbove = kind === 'zoom' || kind === 'goToPage' || kind === 'excelAllSheets'
+      || rect.top > window.innerHeight * 0.72;
+    const y = preferAbove
+      ? Math.max(8, Math.round(rect.top - 120))
+      : Math.max(8, Math.min(Math.round(rect.bottom + 4), Math.max(8, window.innerHeight - 120)));
+    this.activePopover.set({ kind, x, y, positioned: false });
+    this.positionFloatingAfterRender(
+      '.op-popover',
+      rect,
+      alignRight,
+      preferAbove,
+      4,
+      (px, py) => {
+        const cur = this.activePopover();
+        if (cur?.kind === kind) this.activePopover.set({ ...cur, x: px, y: py, positioned: true });
+      },
+      () => this.activePopover()?.kind === kind,
+      () => {
+        const cur = this.activePopover();
+        return cur ? { x: cur.x, y: cur.y } : null;
+      },
+    );
   }
 
   /**
-   * Long popovers (font picker, galleries) can be taller than the fixed 340/370 px
-   * assumption used above; after render, lift the panel so it never leaves the viewport.
+   * Measures a rendered fixed floating panel (`op-popover`, `op-word-file-dropdown`,
+   * `op-rb-menu`) and aligns it accurately to its trigger rect while compensating
+   * for any CSS containing-block offset (e.g. transformed/filtered host ancestors).
    */
-  private keepPopoverInViewport(kind: WordPopoverKind): void {
-    queueMicrotask(() => {
-      const popover = this.hostRef.nativeElement.querySelector<HTMLElement>('.op-popover');
-      if (!popover) return;
-      const current = this.activePopover();
-      if (!current || current.kind !== kind) return;
-      const height = popover.getBoundingClientRect().height;
-      const viewport = window.innerHeight;
-      if (height <= 0) return;
-      if (current.y + height > viewport - 8) {
-        const y = Math.max(8, viewport - height - 8);
-        if (y < current.y) this.activePopover.set({ ...current, y: Math.round(y) });
+  private positionFloatingAfterRender(
+    selector: string,
+    anchorRect: { left: number; right: number; top: number; bottom: number },
+    alignRight: boolean,
+    preferAbove: boolean,
+    gap: number,
+    apply: (x: number, y: number, w: number, h: number) => void,
+    isOpen: () => boolean,
+    getPos: () => { x: number; y: number } | null,
+    attempt = 0,
+  ): void {
+    requestAnimationFrame(() => {
+      if (!isOpen()) return;
+      const el = this.hostRef.nativeElement.querySelector<HTMLElement>(selector);
+      const cur = getPos();
+      if (!el || !cur) {
+        if (attempt < 2) {
+          this.positionFloatingAfterRender(selector, anchorRect, alignRight, preferAbove, gap, apply, isOpen, getPos, attempt + 1);
+        }
+        return;
       }
+      // Measure exact containing-block origin AND true unconstrained natural size
+      // at (0, 0) so browser right/bottom edge squeezing never corrupts w/h or offsetX/offsetY.
+      const prevLeft = el.style.left;
+      const prevTop = el.style.top;
+      el.style.left = '0px';
+      el.style.top = '0px';
+      const originRect = el.getBoundingClientRect();
+      el.style.left = prevLeft;
+      el.style.top = prevTop;
+      const w = originRect.width;
+      const h = originRect.height;
+      if (w <= 0 || h <= 0) {
+        if (attempt < 2) {
+          this.positionFloatingAfterRender(selector, anchorRect, alignRight, preferAbove, gap, apply, isOpen, getPos, attempt + 1);
+        }
+        return;
+      }
+      const offsetX = Math.round(originRect.left);
+      const offsetY = Math.round(originRect.top);
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const rawVx = alignRight ? anchorRect.right - w : anchorRect.left;
+      const vx = Math.round(Math.max(8, Math.min(rawVx, Math.max(8, vw - w - 8))));
+      const spaceBelow = vh - anchorRect.bottom - 8;
+      const spaceAbove = anchorRect.top - 8;
+      const placeAbove = preferAbove || (h > spaceBelow && spaceAbove > spaceBelow);
+      const rawVy = placeAbove ? anchorRect.top - h - gap : anchorRect.bottom + gap;
+      const vy = Math.round(Math.max(8, Math.min(rawVy, Math.max(8, vh - h - 8))));
+      apply(vx - offsetX, vy - offsetY, w, h);
     });
   }
 

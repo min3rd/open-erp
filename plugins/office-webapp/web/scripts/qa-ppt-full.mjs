@@ -27,6 +27,9 @@ const MIME = {
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
   '.pptx': 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  '.docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  '.xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  '.pdf': 'application/pdf',
   '.woff2': 'font/woff2',
 };
 
@@ -38,10 +41,13 @@ function startServer() {
       if (pathname.startsWith('/modules/office-webapp/')) {
         pathname = pathname.slice('/modules/office-webapp'.length);
       }
-      if (pathname === '/samples/sample.pptx') {
-        res.writeHead(200, { 'Content-Type': MIME['.pptx'] });
-        fs.createReadStream(path.join(samplesDir, 'sample.pptx')).pipe(res);
-        return;
+      if (pathname.startsWith('/samples/')) {
+        const fp = path.join(samplesDir, pathname.slice('/samples/'.length));
+        if (fs.existsSync(fp)) {
+          res.writeHead(200, { 'Content-Type': MIME[path.extname(fp)] || 'application/octet-stream' });
+          fs.createReadStream(fp).pipe(res);
+          return;
+        }
       }
       let filePath = path.join(distDir, pathname === '/' ? 'index.html' : pathname);
       if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
@@ -396,8 +402,159 @@ try {
   assert(darkMobile390.overflow <= 1, `Dark Mobile 390 overflow: ${JSON.stringify(darkMobile390)}`);
   await cdp.screenshot('task-476-dark-mobile-390.png');
 
-  // Viewing Mode lock test
+  // === Sprint 12 5-Surface M365 Parity & Dark Mode Audit ===
   await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+
+  // 1) PowerPoint Ribbon 0-overflow, Tabstrip-Right pills, Compact File Dropdown (no legacy backstage!)
+  await openSamplePptx(cdp, baseUrl, 'dark=1');
+  const pptParity = await cdp.evalJs(`(() => {
+    const r = document.querySelector('#office-ppt-ribbon');
+    const share = document.querySelector('#office-ppt-tab-share');
+    return {
+      ribbonScrollW: r?.scrollWidth || 0,
+      ribbonClientW: r?.clientWidth || 0,
+      hasTabComments: Boolean(document.querySelector('#office-ppt-tab-comments')),
+      hasTabPresent: Boolean(document.querySelector('#office-ppt-tab-present')),
+      hasTabMode: Boolean(document.querySelector('#office-ppt-tab-mode')),
+      hasTabShare: Boolean(share),
+      shareBg: share ? getComputedStyle(share).backgroundColor : '',
+      hasThumbToggle: Boolean(document.querySelector('#office-ppt-thumbs-toggle')),
+    };
+  })()`);
+  assert(pptParity.ribbonScrollW <= pptParity.ribbonClientW + 1, `PPT Home Ribbon overflows horizontally: ${JSON.stringify(pptParity)}`);
+  assert(pptParity.hasTabComments && pptParity.hasTabPresent && pptParity.hasTabMode && pptParity.hasTabShare, `PPT Tabstrip-Right pills missing: ${JSON.stringify(pptParity)}`);
+  assert(pptParity.hasThumbToggle, 'PPT thumbnail rail toggle missing');
+  await cdp.evalJs(`document.querySelector('.op-file-tab')?.click();`);
+  await sleep(200);
+  const pptFileMenu = await cdp.evalJs(`(() => {
+    const dd = document.querySelector('.op-word-file-dropdown');
+    const bs = document.querySelector('.op-backstage');
+    return { hasDropdown: Boolean(dd), hasBackstage: Boolean(bs), bg: dd ? getComputedStyle(dd).backgroundColor : '', color: dd ? getComputedStyle(dd).color : '' };
+  })()`);
+  assert(pptFileMenu.hasDropdown && !pptFileMenu.hasBackstage, `PPT File menu should be compact dropdown: ${JSON.stringify(pptFileMenu)}`);
+  assert(isDarkColor(parseRgb(pptFileMenu.bg)) && isLightColor(parseRgb(pptFileMenu.color)), `PPT dark File menu contrast invalid: ${JSON.stringify(pptFileMenu)}`);
+  await cdp.screenshot('task-476-dark-file-menu.png');
+
+  // 2) Start Screen Light & Dark + copy check (.xml, not .tệp)
+  await cdp.send('Page.navigate', { url: `${baseUrl}/?dark=0` });
+  await sleep(700);
+  const startLight = await cdp.evalJs(`({ bg: getComputedStyle(document.querySelector('.op-workspace')).backgroundColor, hint: document.querySelector('.op-start-head p')?.textContent || '' })`);
+  assert(isLightColor(parseRgb(startLight.bg)), `Start Light not light: ${JSON.stringify(startLight)}`);
+  assert(startLight.hint.includes('.xml') && !startLight.hint.includes('.tệp'), `Start hint invalid: ${startLight.hint}`);
+  await cdp.screenshot('s12-start-light.png');
+
+  await cdp.send('Page.navigate', { url: `${baseUrl}/?dark=1` });
+  await sleep(700);
+  const startDark = await cdp.evalJs(`({ wsBg: getComputedStyle(document.querySelector('.op-workspace')).backgroundColor, appNameColor: getComputedStyle(document.querySelector('.op-app-name')).color, hasToggle: Boolean(document.querySelector('#office-start-dark-toggle')) })`);
+  assert(isDarkColor(parseRgb(startDark.wsBg)) && isLightColor(parseRgb(startDark.appNameColor)) && startDark.hasToggle, `Start Dark invalid: ${JSON.stringify(startDark)}`);
+  await cdp.screenshot('s12-start-dark.png');
+
+  // 3) Excel Dark Mode Name Box & Formula Bar text contrast
+  await cdp.send('Page.navigate', { url: `${baseUrl}/?dark=1` });
+  await sleep(700);
+  await cdp.evalJs(`(async () => {
+    const r = await fetch('/samples/sample.xlsx');
+    const b = new Uint8Array(await r.arrayBuffer());
+    const file = new File([b], 'sample.xlsx', { type: '${MIME['.xlsx']}' });
+    const dt = new DataTransfer(); dt.items.add(file);
+    const input = document.querySelector('#office-file-input');
+    input.files = dt.files;
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  })()`);
+  await sleep(1100);
+  const xlDark = await cdp.evalJs(`(() => {
+    const nb = document.querySelector('.op-name-box');
+    const fb = document.querySelector('.op-formula-input');
+    return {
+      nbBg: nb ? getComputedStyle(nb).backgroundColor : '',
+      nbColor: nb ? getComputedStyle(nb).color : '',
+      fbBg: fb ? getComputedStyle(fb).backgroundColor : '',
+      fbColor: fb ? getComputedStyle(fb).color : '',
+    };
+  })()`);
+  assert(isDarkColor(parseRgb(xlDark.nbBg)) && isLightColor(parseRgb(xlDark.nbColor)), `Excel Dark Name Box contrast invalid: ${JSON.stringify(xlDark)}`);
+  assert(isDarkColor(parseRgb(xlDark.fbBg)) && isLightColor(parseRgb(xlDark.fbColor)), `Excel Dark Formula Bar contrast invalid: ${JSON.stringify(xlDark)}`);
+  await cdp.screenshot('s12-excel-dark.png');
+
+  // 4) PDF Dark Mode + statusbar toggle
+  await cdp.send('Page.navigate', { url: `${baseUrl}/?dark=1` });
+  await sleep(700);
+  await cdp.evalJs(`(async () => {
+    const r = await fetch('/samples/pdf-qa-text.pdf');
+    const b = new Uint8Array(await r.arrayBuffer());
+    const file = new File([b], 'pdf-qa-text.pdf', { type: '${MIME['.pdf']}' });
+    const dt = new DataTransfer(); dt.items.add(file);
+    const input = document.querySelector('#office-file-input');
+    input.files = dt.files;
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  })()`);
+  await sleep(1100);
+  const pdfDark = await cdp.evalJs(`({ hasDarkBtn: Boolean(document.querySelector('#office-pdf-status-dark')), stageBg: getComputedStyle(document.querySelector('.op-pdf-stage') || document.body).backgroundColor })`);
+  assert(pdfDark.hasDarkBtn && isDarkColor(parseRgb(pdfDark.stageBg)), `PDF Dark invalid: ${JSON.stringify(pdfDark)}`);
+  await cdp.screenshot('s12-pdf-dark.png');
+
+  // 5) Popover Positioning Gate (Standalone + Simulated Embedded ERP Shell + Transform Ancestor)
+  async function loadDoc(url, fileName, mime) {
+    await cdp.send('Page.navigate', { url });
+    await sleep(750);
+    await cdp.evalJs(`(async () => {
+      const r = await fetch('/samples/${fileName}');
+      const b = new Uint8Array(await r.arrayBuffer());
+      const file = new File([b], '${fileName}', { type: '${mime}' });
+      const dt = new DataTransfer(); dt.items.add(file);
+      const input = document.querySelector('#office-file-input');
+      input.files = dt.files;
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    })()`);
+    await sleep(1100);
+  }
+  async function measurePop(triggerSel, popSel) {
+    const tr = await cdp.evalJs(`(() => {
+      const el = document.querySelector(${JSON.stringify(triggerSel)});
+      if (!el) return null;
+      const r = el.getBoundingClientRect();
+      el.click();
+      return { left: r.left, right: r.right, top: r.top, bottom: r.bottom };
+    })()`);
+    assert(Boolean(tr), `Popover trigger missing: ${triggerSel}`);
+    await sleep(220);
+    const pop = await cdp.evalJs(`(() => {
+      const p = document.querySelector(${JSON.stringify(popSel)});
+      if (!p) return null;
+      const r = p.getBoundingClientRect();
+      return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, w: r.width, h: r.height, vw: window.innerWidth, vh: window.innerHeight };
+    })()`);
+    assert(Boolean(pop), `Popover did not open: ${popSel} from ${triggerSel}`);
+    return { tr, pop };
+  }
+  await loadDoc(`${baseUrl}/?dark=0`, 'sample.docx', MIME['.docx']);
+  const wordGoTo = await measurePop('.op-statusbar .op-rb-pop-trigger', '.op-popover[data-kind="goToPage"]');
+  assert(Math.abs(wordGoTo.pop.bottom - (wordGoTo.tr.top - 4)) <= 4, `Word goToPage floating off trigger: ${JSON.stringify(wordGoTo)}`);
+  await cdp.screenshot('s12-popover-word-goto.png');
+  const wordMode = await measurePop('.op-mode-trigger', '.op-popover[data-kind="modeMenu"]');
+  assert(Math.abs(wordMode.pop.right - wordMode.tr.right) <= 4 && Math.abs(wordMode.pop.top - (wordMode.tr.bottom + 4)) <= 4, `Word modeMenu misaligned: ${JSON.stringify(wordMode)}`);
+  await cdp.screenshot('s12-popover-word-mode.png');
+  const wordShare = await measurePop('.op-share-primary', '.op-popover[data-kind="shareMenu"]');
+  assert(wordShare.pop.right <= wordShare.pop.vw - 7 && Math.abs(wordShare.pop.top - (wordShare.tr.bottom + 4)) <= 4, `Word shareMenu misaligned/clipped: ${JSON.stringify(wordShare)}`);
+  // Close popover & simulate ERP shell offset (240px sidebar + 48px topbar)
+  await cdp.evalJs(`document.body.click(); document.body.style.paddingLeft='240px'; document.body.style.paddingTop='48px'; document.body.style.boxSizing='border-box';`);
+  await sleep(180);
+  const embedFile = await measurePop('.op-file-tab', '.op-word-file-dropdown');
+  assert(Math.abs(embedFile.pop.left - embedFile.tr.left) <= 4 && Math.abs(embedFile.pop.top - (embedFile.tr.bottom + 4)) <= 4, `Embedded File dropdown detached: ${JSON.stringify(embedFile)}`);
+  await cdp.screenshot('s12-popover-embed-file.png');
+  // Transform containing-block test
+  await cdp.evalJs(`document.querySelector('.op-file-tab')?.click(); document.querySelector('op-office-webapp-app').style.transform='translateX(0px)';`);
+  await sleep(180);
+  const transformedMode = await measurePop('.op-mode-trigger', '.op-popover[data-kind="modeMenu"]');
+  assert(Math.abs(transformedMode.pop.right - transformedMode.tr.right) <= 4 && Math.abs(transformedMode.pop.top - (transformedMode.tr.bottom + 4)) <= 4, `Transform ancestor broke modeMenu: ${JSON.stringify(transformedMode)}`);
+  // Excel bottom-right zoom popover
+  await loadDoc(`${baseUrl}/?dark=0`, 'sample.xlsx', MIME['.xlsx']);
+  const xlZoom = await measurePop('.op-statusbar .op-rb-pop-trigger', '.op-popover[data-kind="zoom"]');
+  assert(Math.abs(xlZoom.pop.bottom - (xlZoom.tr.top - 4)) <= 4 && xlZoom.pop.right <= xlZoom.pop.vw - 7, `Excel zoom popover misaligned: ${JSON.stringify(xlZoom)}`);
+  await cdp.screenshot('s12-popover-xl-zoom.png');
+  const popoverChecks = { wordGoTo, wordMode, wordShare, embedFile, transformedMode, xlZoom };
+
+  // Viewing Mode lock test
   await openSamplePptx(cdp, baseUrl, 'mode=view');
   assert(await cdp.evalJs(`Boolean(document.querySelector('#office-ppt-btn-new-slide')?.disabled)`), 'New Slide should be disabled in Viewing Mode');
 
@@ -419,6 +576,13 @@ try {
     darkEffects,
     darkSorterBg,
     darkMobile390,
+    pptParity,
+    pptFileMenu,
+    startLight,
+    startDark,
+    xlDark,
+    pdfDark,
+    popoverChecks,
     viewingModeLocked: true,
     singleSlideshowOverlay: true,
     consoleErrors: fatalErrors,
@@ -427,7 +591,8 @@ try {
       'task-476-stage.png', 'task-476-selection.png', 'task-476-effects.png',
       'task-476-sorter.png', 'task-476-slideshow.png', 'task-476-mobile-390.png',
       'task-476-dark-stage.png', 'task-476-dark-design.png', 'task-476-dark-effects.png',
-      'task-476-dark-sorter.png', 'task-476-dark-mobile-390.png',
+      'task-476-dark-sorter.png', 'task-476-dark-mobile-390.png', 'task-476-dark-file-menu.png',
+      's12-start-light.png', 's12-start-dark.png', 's12-excel-dark.png', 's12-pdf-dark.png',
     ],
   }, null, 2) + '\n');
 
