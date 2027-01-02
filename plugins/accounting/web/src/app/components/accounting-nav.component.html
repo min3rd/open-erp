@@ -1,0 +1,95 @@
+<nav
+  id="accounting-navbar"
+  class="shrink-0 border-b border-default bg-surface"
+  [attr.aria-label]="'ACC_NAV_ARIA' | translate"
+>
+  @if (!isMobile()) {
+    <div id="accounting-navbar-groups" role="tablist" class="flex flex-wrap items-center gap-1 px-2 pt-1">
+      @for (group of visibleGroups(); track group.key) {
+        <app-sharp-button
+          [buttonId]="'accounting-nav-group-btn-' + group.key"
+          size="sm"
+          shape="sharp"
+          [variant]="activeGroupKey() === group.key ? 'primary' : 'ghost'"
+          [title]="group.labelKey | translate"
+          [ariaLabel]="group.labelKey | translate"
+          (clicked)="selectGroup(group)"
+        >
+          <app-icon [name]="group.icon" size="xs" [decorative]="true" class="me-1" />
+          <span>{{ group.labelKey | translate }}</span>
+        </app-sharp-button>
+      }
+    </div>
+    <div id="accounting-navbar-items" role="tablist" class="flex flex-wrap items-center gap-1 border-t border-default/60 px-2 pb-1 pt-1">
+      @for (item of activeGroupItems(); track item.screenKey) {
+        <app-sharp-button
+          [buttonId]="'accounting-navbar-tab-' + item.screenKey"
+          size="sm"
+          shape="sharp"
+          [variant]="activeScreen() === item.screenKey ? 'primary' : 'outline'"
+          [title]="item.labelKey | translate"
+          [ariaLabel]="item.labelKey | translate"
+          (clicked)="select(item.screenKey)"
+        >
+          <app-icon [name]="item.icon" size="xs" [decorative]="true" class="me-1" />
+          <span [class.underline]="activeScreen() === item.screenKey">{{ item.labelKey | translate }}</span>
+        </app-sharp-button>
+      }
+    </div>
+  } @else {
+    <div class="flex items-center gap-1 px-2 py-1">
+      <app-sharp-button
+        buttonId="accounting-navbar-btn-mobile-menu"
+        size="sm"
+        shape="sharp"
+        variant="outline"
+        [ariaLabel]="'ACC_NAV_MENU' | translate"
+        (clicked)="navOpen.set(true)"
+      >
+        <app-icon name="menu" [decorative]="true" class="me-1" />
+        <span>{{ 'ACC_NAV_MENU' | translate }}</span>
+      </app-sharp-button>
+    </div>
+  }
+</nav>
+
+@if (isMobile() && navOpen()) {
+  <div id="accounting-navbar-mobile-backdrop" class="fixed inset-0 z-40 bg-black/50" (click)="navOpen.set(false)"></div>
+  <aside
+    id="accounting-navbar-mobile-panel"
+    role="dialog"
+    aria-modal="true"
+    class="fixed inset-y-0 start-0 z-50 flex w-[min(20rem,85vw)] flex-col border-e border-default bg-surface"
+  >
+    <div class="flex items-center justify-between border-b border-default p-2">
+      <span class="text-xs font-semibold text-ink">{{ 'ACC_NAV_MENU' | translate }}</span>
+      <app-sharp-button buttonId="accounting-navbar-mobile-close" size="sm" shape="sharp" variant="outline" (clicked)="navOpen.set(false)">
+        <app-icon name="x" [decorative]="true" />
+      </app-sharp-button>
+    </div>
+    <div class="min-h-0 flex-1 space-y-2 overflow-y-auto p-2">
+      @for (group of visibleGroups(); track group.key) {
+        <section class="border border-default">
+          <div class="bg-surface-muted px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-muted">
+            {{ group.labelKey | translate }}
+          </div>
+          <div class="flex flex-col gap-0.5 p-1">
+            @for (item of group.items; track item.screenKey) {
+              <app-sharp-button
+                [buttonId]="'accounting-navbar-mobile-tab-' + item.screenKey"
+                size="sm"
+                shape="sharp"
+                [fullWidth]="true"
+                [variant]="activeScreen() === item.screenKey ? 'primary' : 'outline'"
+                (clicked)="select(item.screenKey)"
+              >
+                <app-icon [name]="item.icon" [decorative]="true" class="me-1" />
+                <span>{{ item.labelKey | translate }}</span>
+              </app-sharp-button>
+            }
+          </div>
+        </section>
+      }
+    </div>
+  </aside>
+}

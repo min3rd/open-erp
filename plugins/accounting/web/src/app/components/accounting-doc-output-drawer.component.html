@@ -1,0 +1,97 @@
+<app-drawer
+  [isOpen]="true"
+  panelId="accounting-doc-output-panel"
+  closeButtonId="accounting-doc-output-close"
+  [title]="'ACC_DOC_TITLE' | translate"
+  width="w-screen max-w-xl"
+  [zIndex]="60"
+  (close)="closed.emit()"
+>
+  <div class="space-y-3">
+    <app-form-grid gridId="accounting-doc-output-grid" columns="2">
+      <app-sharp-select
+        inputId="accounting-doc-field-template"
+        [label]="'ACC_DOC_FIELD_TEMPLATE' | translate"
+        [options]="templateOptions()"
+        [value]="templateCode()"
+        [disabled]="busy()"
+        [reserveErrorSpace]="true"
+        (valueChange)="templateCode.set($event)"
+      />
+      <app-sharp-select
+        inputId="accounting-doc-field-format"
+        [label]="'ACC_DOC_FIELD_FORMAT' | translate"
+        [options]="formatOptions"
+        [value]="format()"
+        [disabled]="busy()"
+        [reserveErrorSpace]="true"
+        (valueChange)="format.set($event)"
+      />
+      <app-sharp-select
+        inputId="accounting-doc-field-lang"
+        [label]="'ACC_DOC_FIELD_LANG' | translate"
+        [options]="langOptions"
+        [value]="language()"
+        [disabled]="busy()"
+        [reserveErrorSpace]="true"
+        (valueChange)="language.set($event)"
+      />
+      <app-sharp-input
+        inputId="accounting-doc-field-recipient"
+        type="email"
+        [label]="'ACC_DOC_FIELD_RECIPIENT' | translate"
+        [placeholder]="'ACC_DOC_FIELD_RECIPIENT_PH' | translate"
+        [value]="recipient()"
+        [disabled]="busy()"
+        [error]="recipientError()"
+        [reserveErrorSpace]="true"
+        (valueChange)="recipient.set($event); recipientError.set('')"
+      />
+    </app-form-grid>
+
+    @if (errorText()) {
+      <div id="accounting-doc-error" role="alert" class="border border-danger/40 bg-danger/10 px-2.5 py-1.5 text-xs text-danger">
+        {{ errorText() }}
+      </div>
+    }
+
+    <div class="flex flex-wrap items-center gap-1.5">
+      <app-sharp-button buttonId="accounting-doc-btn-render" size="sm" shape="sharp" variant="outline" [disabled]="busy()" (clicked)="render()">
+        <app-icon name="printer" size="xs" [decorative]="true" class="me-1" />
+        {{ 'ACC_DOC_BTN_RENDER' | translate }}
+      </app-sharp-button>
+      <app-sharp-button buttonId="accounting-doc-btn-send" size="sm" shape="sharp" variant="primary" [disabled]="busy()" (clicked)="sendEmail()">
+        <app-icon name="mail" size="xs" [decorative]="true" class="me-1" />
+        {{ 'ACC_DOC_BTN_SEND' | translate }}
+      </app-sharp-button>
+    </div>
+
+    @if (rendered(); as out) {
+      <section id="accounting-doc-preview" class="border border-default bg-surface">
+        <div class="flex items-center justify-between border-b border-default bg-surface-muted px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-muted">
+          <span>{{ 'ACC_DOC_PREVIEW_TITLE' | translate }}</span>
+          <app-badge shape="sharp" [variant]="out.watermarked ? 'warning' : 'success'">
+            {{ (out.watermarked ? 'ACC_DOC_WATERMARKED' : 'ACC_DOC_CLEAN') | translate }}
+          </app-badge>
+        </div>
+        <div class="grid grid-cols-1 gap-2 p-2.5 text-xs sm:grid-cols-2">
+          <div><span class="text-muted">{{ 'ACC_COL_CODE' | translate }}: </span><span class="font-mono text-ink">{{ out.document_code }}</span></div>
+          <div><span class="text-muted">{{ 'ACC_DOC_FIELD_FORMAT' | translate }}: </span><span class="font-mono text-ink">{{ out.format }}</span></div>
+        </div>
+      </section>
+    }
+
+    @if (emailStatus()) {
+      <div id="accounting-doc-email-status" class="flex items-center justify-between border border-default bg-surface-muted px-2.5 py-1.5 text-xs">
+        <span class="text-muted">{{ 'ACC_DOC_EMAIL_SENT' | translate }}</span>
+        <app-badge shape="sharp" variant="info">{{ emailStatus() }}</app-badge>
+      </div>
+    }
+  </div>
+
+  <div drawer-footer class="flex items-center justify-end gap-2">
+    <app-sharp-button buttonId="accounting-doc-btn-close" size="sm" shape="sharp" variant="outline" (clicked)="closed.emit()">
+      {{ 'ACC_COMMON_CLOSE' | translate }}
+    </app-sharp-button>
+  </div>
+</app-drawer>

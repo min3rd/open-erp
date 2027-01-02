@@ -1,0 +1,126 @@
+@import '../../../../src/frontend/web/src/styles.css';
+@source './**/*.{html,ts}';
+
+.acc-embed {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+}
+
+app-accounting-shell,
+app-accounting-data-view {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0%;
+  min-height: 0;
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  overflow: hidden;
+}
+
+app-accounting-nav {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.acc-table-scroll {
+  min-height: 0;
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  flex: 1 1 auto;
+  contain: paint;
+  overflow: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scroll-padding-top: 2rem;
+}
+
+.acc-table-scroll thead th {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--color-surface-muted, #f5f5f5);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  white-space: nowrap;
+}
+
+.acc-table-scroll table {
+  width: max-content;
+  min-width: 100%;
+}
+
+.acc-dv-footer {
+  padding-bottom: calc(0.25rem + env(safe-area-inset-bottom, 0px));
+}
+
+.acc-embed app-drawer > div.fixed,
+.acc-embed app-drawer .fixed.inset-y-0 {
+  pointer-events: none;
+}
+.acc-embed app-drawer .absolute.inset-0,
+.acc-embed app-drawer [role='dialog'] {
+  pointer-events: auto;
+}
+
+.acc-embed app-form-grid > * {
+  min-width: 0;
+  width: 100%;
+}
+
+.acc-embed app-form-grid .acc-col-full {
+  grid-column: 1 / -1;
+}
+
+.acc-embed app-sharp-input,
+.acc-embed app-sharp-select,
+.acc-embed app-sharp-toggle {
+  min-width: 0;
+  width: 100%;
+}
+
+.acc-sig-canvas {
+  touch-action: none;
+  display: block;
+  width: 100%;
+  height: 7.5rem;
+}
+
+@media (max-width: 639px) {
+  .acc-embed button,
+  .acc-embed a[href],
+  .acc-embed [role='button'],
+  .acc-embed [role='tab'],
+  .acc-embed select,
+  .acc-embed input,
+  .acc-embed textarea {
+    min-height: 2.5rem;
+  }
+
+  .acc-embed app-sharp-button button,
+  .acc-embed app-sharp-toggle button,
+  .acc-embed button:has(> app-icon:only-child) {
+    min-width: 2.5rem;
+    min-height: 2.5rem;
+  }
+
+  .acc-embed .acc-filters-collapsed {
+    display: none;
+  }
+
+  .acc-embed .acc-dv-footer {
+    padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (min-width: 640px) {
+  .acc-embed .acc-filters-collapsed {
+    display: block;
+  }
+}

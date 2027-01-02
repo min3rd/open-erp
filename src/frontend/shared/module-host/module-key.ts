@@ -21,6 +21,7 @@ export const ModuleKey = {
   INVENTORY: 'inventory',
   CRM: 'crm',
   PURCHASING: 'purchasing',
+  ACCOUNTING: 'accounting',
 } as const;
 
 export type ModuleKey = (typeof ModuleKey)[keyof typeof ModuleKey];
@@ -38,6 +39,7 @@ export const MODULE_KEYS: readonly ModuleKey[] = [
   ModuleKey.INVENTORY,
   ModuleKey.CRM,
   ModuleKey.PURCHASING,
+  ModuleKey.ACCOUNTING,
 ];
 
 export function isModuleKey(value: string): value is ModuleKey {

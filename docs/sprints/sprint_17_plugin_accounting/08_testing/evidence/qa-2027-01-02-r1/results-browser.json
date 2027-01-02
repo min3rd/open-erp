@@ -1,0 +1,283 @@
+{
+  "timestamp": "2027-01-02T10:05:32.571Z",
+  "origin": "http://localhost:8080",
+  "passed": 34,
+  "failed": 0,
+  "total": 34,
+  "consoleErrors": [],
+  "pageErrors": [],
+  "screenshots": [
+    {
+      "file": "evidence/qa-2027-01-02-r1/01_home_vi_1440x1000.png",
+      "caption": "Desktop 1440x1000 VI — home"
+    },
+    {
+      "file": "evidence/qa-2027-01-02-r1/02_setup_coa_vi_1440x1000.png",
+      "caption": "Desktop 1440x1000 VI — setup"
+    },
+    {
+      "file": "evidence/qa-2027-01-02-r1/03_treasury_setup_vi_1440x1000.png",
+      "caption": "Desktop 1440x1000 VI — treasury-setup"
+    },
+    {
+      "file": "evidence/qa-2027-01-02-r1/04_requests_vi_1440x1000.png",
+      "caption": "Desktop 1440x1000 VI — requests"
+    },
+    {
+      "file": "evidence/qa-2027-01-02-r1/05_cashbook_vi_1440x1000.png",
+      "caption": "Desktop 1440x1000 VI — cashbook"
+    },
+    {
+      "file": "evidence/qa-2027-01-02-r1/06_bank_recon_vi_1440x1000.png",
+      "caption": "Desktop 1440x1000 VI — bank-recon"
+    },
+    {
+      "file": "evidence/qa-2027-01-02-r1/07_ar_ap_vi_1440x1000.png",
+      "caption": "Desktop 1440x1000 VI — ar-ap"
+    },
+    {
+      "file": "evidence/qa-2027-01-02-r1/08_gl_vi_1440x1000.png",
+      "caption": "Desktop 1440x1000 VI — gl"
+    },
+    {
+      "file": "evidence/qa-2027-01-02-r1/09_assets_vi_1440x1000.png",
+      "caption": "Desktop 1440x1000 VI — assets"
+    },
+    {
+      "file": "evidence/qa-2027-01-02-r1/10_vat_vi_1440x1000.png",
+      "caption": "Desktop 1440x1000 VI — vat"
+    },
+    {
+      "file": "evidence/qa-2027-01-02-r1/11_closing_vi_1440x1000.png",
+      "caption": "Desktop 1440x1000 VI — closing"
+    },
+    {
+      "file": "evidence/qa-2027-01-02-r1/12_fs_dossiers_vi_1440x1000.png",
+      "caption": "Desktop 1440x1000 VI — fs-dossiers"
+    },
+    {
+      "file": "evidence/qa-2027-01-02-r1/13_settings_policy_vi_1440x1000.png",
+      "caption": "Desktop 1440x1000 VI — settings"
+    },
+    {
+      "file": "evidence/qa-2027-01-02-r1/14_equity_ipo_vi_1440x1000.png",
+      "caption": "Desktop 1440x1000 VI — Equity & IPO"
+    },
+    {
+      "file": "evidence/qa-2027-01-02-r1/15_rpt_disclosure_vi_1440x1000.png",
+      "caption": "Desktop 1440x1000 VI — RPT & TT96"
+    },
+    {
+      "file": "evidence/qa-2027-01-02-r1/16_consolidation_vi_1440x1000.png",
+      "caption": "Desktop 1440x1000 VI — Consolidation & IFRS"
+    },
+    {
+      "file": "evidence/qa-2027-01-02-r1/17_drawer_request_create_1440x1000.png",
+      "caption": "Drawer Create Payment Request (aligned)"
+    },
+    {
+      "file": "evidence/qa-2027-01-02-r1/18_drawer_vat_create_1440x1000.png",
+      "caption": "Drawer Create VAT Invoice (aligned)"
+    },
+    {
+      "file": "evidence/qa-2027-01-02-r1/19_cashbook_context_menu_1440x1000.png",
+      "caption": "Cashbook Context Menu"
+    },
+    {
+      "file": "evidence/qa-2027-01-02-r1/20_home_en_1440x1000.png",
+      "caption": "Desktop 1440x1000 EN (ltr)"
+    },
+    {
+      "file": "evidence/qa-2027-01-02-r1/21_home_ja_1440x1000.png",
+      "caption": "Desktop 1440x1000 JA (ltr)"
+    },
+    {
+      "file": "evidence/qa-2027-01-02-r1/22_home_zh_1440x1000.png",
+      "caption": "Desktop 1440x1000 ZH-CN (ltr)"
+    },
+    {
+      "file": "evidence/qa-2027-01-02-r1/23_home_ar_rtl_1440x1000.png",
+      "caption": "Desktop 1440x1000 AR (rtl)"
+    },
+    {
+      "file": "evidence/qa-2027-01-02-r1/24_mobile_home_390x844.png",
+      "caption": "Mobile 390x844 VI — home"
+    },
+    {
+      "file": "evidence/qa-2027-01-02-r1/25_mobile_cashbook_390x844.png",
+      "caption": "Mobile 390x844 VI — cashbook"
+    }
+  ],
+  "results": [
+    {
+      "name": "desktop.vi.home",
+      "ok": true,
+      "detail": "{\"h1Count\":1,\"overflowPx\":0,\"rawKeys\":[],\"dir\":\"ltr\",\"title\":\"Tổng quan Tài chính\",\"duplicates\":[],\"distinctTitle\":true}"
+    },
+    {
+      "name": "desktop.vi.setup",
+      "ok": true,
+      "detail": "{\"h1Count\":1,\"overflowPx\":0,\"rawKeys\":[],\"dir\":\"ltr\",\"title\":\"Hệ thống tài khoản & Chế độ\",\"duplicates\":[],\"distinctTitle\":true}"
+    },
+    {
+      "name": "desktop.vi.treasury-setup",
+      "ok": true,
+      "detail": "{\"h1Count\":1,\"overflowPx\":0,\"rawKeys\":[],\"dir\":\"ltr\",\"title\":\"Quỹ tiền mặt & Ngân hàng\",\"duplicates\":[],\"distinctTitle\":true}"
+    },
+    {
+      "name": "desktop.vi.requests",
+      "ok": true,
+      "detail": "{\"h1Count\":1,\"overflowPx\":0,\"rawKeys\":[],\"dir\":\"ltr\",\"title\":\"Đề nghị Thu / Chi\",\"duplicates\":[],\"distinctTitle\":true}"
+    },
+    {
+      "name": "desktop.vi.cashbook",
+      "ok": true,
+      "detail": "{\"h1Count\":1,\"overflowPx\":0,\"rawKeys\":[],\"dir\":\"ltr\",\"title\":\"Sổ quỹ & Phiếu Thu/Chi\",\"duplicates\":[],\"distinctTitle\":true}"
+    },
+    {
+      "name": "desktop.vi.advances",
+      "ok": true,
+      "detail": "{\"h1Count\":1,\"overflowPx\":0,\"rawKeys\":[],\"dir\":\"ltr\",\"title\":\"Tạm ứng & Hoàn ứng\",\"duplicates\":[],\"distinctTitle\":true}"
+    },
+    {
+      "name": "desktop.vi.bank-recon",
+      "ok": true,
+      "detail": "{\"h1Count\":1,\"overflowPx\":0,\"rawKeys\":[],\"dir\":\"ltr\",\"title\":\"Đối soát sao kê ngân hàng\",\"duplicates\":[],\"distinctTitle\":true}"
+    },
+    {
+      "name": "desktop.vi.ar-ap",
+      "ok": true,
+      "detail": "{\"h1Count\":1,\"overflowPx\":0,\"rawKeys\":[],\"dir\":\"ltr\",\"title\":\"Công nợ phải thu / phải trả\",\"duplicates\":[],\"distinctTitle\":true}"
+    },
+    {
+      "name": "desktop.vi.payment-runs",
+      "ok": true,
+      "detail": "{\"h1Count\":1,\"overflowPx\":0,\"rawKeys\":[],\"dir\":\"ltr\",\"title\":\"Đợt thanh toán theo lô\",\"duplicates\":[],\"distinctTitle\":true}"
+    },
+    {
+      "name": "desktop.vi.posting-matrix",
+      "ok": true,
+      "detail": "{\"h1Count\":1,\"overflowPx\":0,\"rawKeys\":[],\"dir\":\"ltr\",\"title\":\"Ma trận định khoản tự động\",\"duplicates\":[],\"distinctTitle\":true}"
+    },
+    {
+      "name": "desktop.vi.gl",
+      "ok": true,
+      "detail": "{\"h1Count\":1,\"overflowPx\":0,\"rawKeys\":[],\"dir\":\"ltr\",\"title\":\"Sổ cái & Bút toán tổng hợp\",\"duplicates\":[],\"distinctTitle\":true}"
+    },
+    {
+      "name": "desktop.vi.assets",
+      "ok": true,
+      "detail": "{\"h1Count\":1,\"overflowPx\":0,\"rawKeys\":[],\"dir\":\"ltr\",\"title\":\"Tài sản cố định & 242\",\"duplicates\":[],\"distinctTitle\":true}"
+    },
+    {
+      "name": "desktop.vi.vat",
+      "ok": true,
+      "detail": "{\"h1Count\":1,\"overflowPx\":0,\"rawKeys\":[],\"dir\":\"ltr\",\"title\":\"Sổ thuế GTGT\",\"duplicates\":[],\"distinctTitle\":true}"
+    },
+    {
+      "name": "desktop.vi.closing",
+      "ok": true,
+      "detail": "{\"h1Count\":1,\"overflowPx\":0,\"rawKeys\":[],\"dir\":\"ltr\",\"title\":\"Đóng sổ & Khóa kỳ\",\"duplicates\":[],\"distinctTitle\":true}"
+    },
+    {
+      "name": "desktop.vi.fs-dossiers",
+      "ok": true,
+      "detail": "{\"h1Count\":1,\"overflowPx\":0,\"rawKeys\":[],\"dir\":\"ltr\",\"title\":\"Hồ sơ Báo cáo tài chính\",\"duplicates\":[],\"distinctTitle\":true}"
+    },
+    {
+      "name": "desktop.vi.equity-ipo",
+      "ok": true,
+      "detail": "{\"h1Count\":1,\"overflowPx\":0,\"rawKeys\":[],\"dir\":\"ltr\",\"title\":\"Vốn cổ phần & Vốn IPO\",\"duplicates\":[],\"distinctTitle\":true}"
+    },
+    {
+      "name": "desktop.vi.rpt-disclosure",
+      "ok": true,
+      "detail": "{\"h1Count\":1,\"overflowPx\":0,\"rawKeys\":[],\"dir\":\"ltr\",\"title\":\"Bên liên quan & Công bố thông tin\",\"duplicates\":[],\"distinctTitle\":true}"
+    },
+    {
+      "name": "desktop.vi.consolidation",
+      "ok": true,
+      "detail": "{\"h1Count\":1,\"overflowPx\":0,\"rawKeys\":[],\"dir\":\"ltr\",\"title\":\"Hợp nhất & Chuyển đổi IFRS\",\"duplicates\":[],\"distinctTitle\":true}"
+    },
+    {
+      "name": "desktop.vi.settings",
+      "ok": true,
+      "detail": "{\"h1Count\":1,\"overflowPx\":0,\"rawKeys\":[],\"dir\":\"ltr\",\"title\":\"Cài đặt Kế toán\",\"duplicates\":[],\"distinctTitle\":true}"
+    },
+    {
+      "name": "drawer.align.requests",
+      "ok": true,
+      "detail": "{\"found\":true,\"count\":3,\"maxTopDelta\":0,\"minH\":32,\"maxH\":32}"
+    },
+    {
+      "name": "drawer.align.treasury-setup",
+      "ok": true,
+      "detail": "{\"found\":true,\"count\":3,\"maxTopDelta\":0,\"minH\":32,\"maxH\":32}"
+    },
+    {
+      "name": "drawer.align.vat",
+      "ok": true,
+      "detail": "{\"found\":true,\"count\":6,\"maxTopDelta\":0,\"minH\":32,\"maxH\":32}"
+    },
+    {
+      "name": "interaction.cashbook_context_menu",
+      "ok": true,
+      "detail": "visible=true"
+    },
+    {
+      "name": "state.url_persists_f5",
+      "ok": true,
+      "detail": "url=http://localhost:8080/settings/apps/accounting/cashbook?q=DEMO&size=50"
+    },
+    {
+      "name": "responsive.home.1366x768",
+      "ok": true,
+      "detail": "{\"h1Count\":1,\"overflowPx\":0,\"rawKeys\":[],\"dir\":\"ltr\",\"title\":\"Tổng quan Tài chính\",\"duplicates\":[]}"
+    },
+    {
+      "name": "responsive.home.840x700",
+      "ok": true,
+      "detail": "{\"h1Count\":1,\"overflowPx\":0,\"rawKeys\":[],\"dir\":\"ltr\",\"title\":\"Tổng quan Tài chính\",\"duplicates\":[]}"
+    },
+    {
+      "name": "locale.en.home",
+      "ok": true,
+      "detail": "{\"h1Count\":1,\"overflowPx\":0,\"rawKeys\":[],\"dir\":\"ltr\",\"title\":\"Finance Overview\",\"duplicates\":[],\"leakedPnL\":false}"
+    },
+    {
+      "name": "locale.ja.home",
+      "ok": true,
+      "detail": "{\"h1Count\":1,\"overflowPx\":0,\"rawKeys\":[],\"dir\":\"ltr\",\"title\":\"財務概要\",\"duplicates\":[],\"leakedPnL\":false}"
+    },
+    {
+      "name": "locale.zh-CN.home",
+      "ok": true,
+      "detail": "{\"h1Count\":1,\"overflowPx\":0,\"rawKeys\":[],\"dir\":\"ltr\",\"title\":\"财务概览\",\"duplicates\":[],\"leakedPnL\":false}"
+    },
+    {
+      "name": "locale.ar.home",
+      "ok": true,
+      "detail": "{\"h1Count\":1,\"overflowPx\":0,\"rawKeys\":[],\"dir\":\"rtl\",\"title\":\"نظرة عامة مالية\",\"duplicates\":[],\"leakedPnL\":false}"
+    },
+    {
+      "name": "mobile.home",
+      "ok": true,
+      "detail": "{\"h1Count\":1,\"overflowPx\":0,\"rawKeys\":[],\"dir\":\"ltr\",\"title\":\"Tổng quan Tài chính\",\"duplicates\":[],\"menuH\":40}"
+    },
+    {
+      "name": "mobile.cashbook",
+      "ok": true,
+      "detail": "{\"h1Count\":1,\"overflowPx\":0,\"rawKeys\":[],\"dir\":\"ltr\",\"title\":\"Sổ quỹ & Phiếu Thu/Chi\",\"duplicates\":[],\"menuH\":40}"
+    },
+    {
+      "name": "runtime.zero_console_errors",
+      "ok": true,
+      "detail": "count=0"
+    },
+    {
+      "name": "runtime.zero_page_errors",
+      "ok": true,
+      "detail": "count=0"
+    }
+  ]
+}

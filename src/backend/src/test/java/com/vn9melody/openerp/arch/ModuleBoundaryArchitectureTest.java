@@ -91,6 +91,7 @@ class ModuleBoundaryArchitectureTest {
         MODULE_PACKAGES.put("inventory", ModuleKey.INVENTORY);
         MODULE_PACKAGES.put("crm", ModuleKey.CRM);
         MODULE_PACKAGES.put("purchasing", ModuleKey.PURCHASING);
+        MODULE_PACKAGES.put("accounting", ModuleKey.ACCOUNTING);
     }
 
     private static final String MODULE_ROOT_PREFIX = "com.vn9melody.openerp.plugins.";
@@ -115,7 +116,8 @@ class ModuleBoundaryArchitectureTest {
             Map.entry("office", 3),
             Map.entry("inventory", 25),
             Map.entry("crm", 41),
-            Map.entry("purchasing", 41));
+            Map.entry("purchasing", 41),
+            Map.entry("accounting", 50));
 
     /**
      * Explicit cross-module reference allowlist keyed by
@@ -128,27 +130,34 @@ class ModuleBoundaryArchitectureTest {
      * {@code plugins.doctpl.entity}, {@code plugins.form.service}) fails the
      * boundary test. Other module pairs have no cross-module references.
      */
-    private static final Map<String, Set<String>> CROSS_MODULE_ALLOWLIST = Map.of(
-            "crm -> inventory", Set.of(
+    private static final Map<String, Set<String>> CROSS_MODULE_ALLOWLIST = Map.ofEntries(
+            Map.entry("crm -> inventory", Set.of(
                     "com.vn9melody.openerp.plugins.inventory.api.InventoryAvailabilityApi",
                     "com.vn9melody.openerp.plugins.inventory.api.InventoryReservationApi",
-                    "com.vn9melody.openerp.plugins.inventory.api.InventoryVoucherApi"),
-            "crm -> form", Set.of(
-                    "com.vn9melody.openerp.plugins.form.api.FormDefinitionQueryApi"),
-            "crm -> document-template", Set.of(
+                    "com.vn9melody.openerp.plugins.inventory.api.InventoryVoucherApi")),
+            Map.entry("crm -> form", Set.of(
+                    "com.vn9melody.openerp.plugins.form.api.FormDefinitionQueryApi")),
+            Map.entry("crm -> document-template", Set.of(
                     "com.vn9melody.openerp.plugins.doctpl.api.DocumentOutputApi",
-                    "com.vn9melody.openerp.plugins.doctpl.api.DocumentEmailApi"),
-            "purchasing -> inventory", Set.of(
-                    "com.vn9melody.openerp.plugins.inventory.api.InventoryPurchasingApi"),
-            "purchasing -> crm", Set.of(
-                    "com.vn9melody.openerp.plugins.crm.api.CrmBackToBackDemandApi"),
-            "purchasing -> document-template", Set.of(
+                    "com.vn9melody.openerp.plugins.doctpl.api.DocumentEmailApi")),
+            Map.entry("purchasing -> inventory", Set.of(
+                    "com.vn9melody.openerp.plugins.inventory.api.InventoryPurchasingApi")),
+            Map.entry("purchasing -> crm", Set.of(
+                    "com.vn9melody.openerp.plugins.crm.api.CrmBackToBackDemandApi")),
+            Map.entry("purchasing -> document-template", Set.of(
                     "com.vn9melody.openerp.plugins.doctpl.api.DocumentOutputApi",
-                    "com.vn9melody.openerp.plugins.doctpl.api.DocumentEmailApi"),
-            "purchasing -> form", Set.of(
-                    "com.vn9melody.openerp.plugins.form.api.FormDefinitionQueryApi"),
-            "purchasing -> workflow", Set.of(
-                    "com.vn9melody.openerp.plugins.workflow.api.WorkflowPurchasingDefinitions"));
+                    "com.vn9melody.openerp.plugins.doctpl.api.DocumentEmailApi")),
+            Map.entry("purchasing -> form", Set.of(
+                    "com.vn9melody.openerp.plugins.form.api.FormDefinitionQueryApi")),
+            Map.entry("purchasing -> workflow", Set.of(
+                    "com.vn9melody.openerp.plugins.workflow.api.WorkflowPurchasingDefinitions")),
+            Map.entry("accounting -> document-template", Set.of(
+                    "com.vn9melody.openerp.plugins.doctpl.api.DocumentOutputApi",
+                    "com.vn9melody.openerp.plugins.doctpl.api.DocumentEmailApi")),
+            Map.entry("accounting -> form", Set.of(
+                    "com.vn9melody.openerp.plugins.form.api.FormDefinitionQueryApi")),
+            Map.entry("accounting -> workflow", Set.of(
+                    "com.vn9melody.openerp.plugins.workflow.api.WorkflowAccountingDefinitions")));
 
     private static final List<String> FORBIDDEN_CLASS_TOKENS = List.of(
             "PluginDataServiceGrpc",
@@ -185,7 +194,8 @@ class ModuleBoundaryArchitectureTest {
             Map.entry(ModuleKey.OFFICE_WEBAPP, "office"),
             Map.entry(ModuleKey.INVENTORY, "inventory"),
             Map.entry(ModuleKey.CRM, "crm"),
-            Map.entry(ModuleKey.PURCHASING, "purchasing"));
+            Map.entry(ModuleKey.PURCHASING, "purchasing"),
+            Map.entry(ModuleKey.ACCOUNTING, "accounting"));
 
     private static final Pattern API_VIEW_SQL =
             Pattern.compile("(?<![A-Za-z0-9_])api_[a-z0-9]+(?:_[a-z0-9]+)*_v(?![A-Za-z0-9_])");
@@ -430,13 +440,15 @@ class ModuleBoundaryArchitectureTest {
         }
 
         assertEquals(EXPECTED_ENTITY_COUNT, perModule,
-                "Entity count per module must match the 12-module unified schema baseline (190 total)");
+                "Entity count per module must match the 13-module unified schema baseline (240 total)");
         assertEquals(41, perModule.get("crm"),
                 "TASK-812: CRM must register its 41 @RegisterEntity entities");
         assertEquals(41, perModule.get("purchasing"),
                 "TASK-830: Purchasing must register its 41 @RegisterEntity entities");
-        assertEquals(190, entityNames.size(),
-                "Expected 190 registered module entities (149 existing + 41 Purchasing)");
+        assertEquals(50, perModule.get("accounting"),
+                "TASK-837: Accounting must register its 50 @RegisterEntity entities");
+        assertEquals(240, entityNames.size(),
+                "Expected 240 registered module entities (190 existing + 50 Accounting)");
 
         // Reverse check: every @RegisterEntity in a module package is a real JPA @Entity.
         for (AnnotationInstance register : moduleIndex.getAnnotations(REGISTER_ENTITY_ANN)) {
@@ -484,7 +496,9 @@ class ModuleBoundaryArchitectureTest {
                 "TASK-812: CRM must expose its 17 JAX-RS resource classes");
         assertEquals(4, resourceCount.getOrDefault(ModuleKey.PURCHASING, 0),
                 "TASK-833/834: Purchasing must expose its 4 JAX-RS resource classes");
-        assertEquals(12, resourceCount.size());
+        assertEquals(5, resourceCount.getOrDefault(ModuleKey.ACCOUNTING, 0),
+                "TASK-840/841: Accounting must expose its 5 JAX-RS resource classes");
+        assertEquals(13, resourceCount.size());
     }
 
     @Test
@@ -492,7 +506,7 @@ class ModuleBoundaryArchitectureTest {
     void modulePermissionsMatchRegistry() {
         ModuleRegistry registry = new ModuleRegistry();
         Set<String> allPermissions = registry.allPermissions();
-        assertEquals(195, allPermissions.size());
+        assertEquals(256, allPermissions.size());
         for (String permission : allPermissions) {
             assertNotNull(permission);
             assertFalse(permission.isBlank());
@@ -541,7 +555,7 @@ class ModuleBoundaryArchitectureTest {
         for (String permission : ModuleRegistry.CORE_PERMISSIONS) {
             assertTrue(permission.startsWith("core:module:"), permission);
         }
-        assertEquals(12, MODULE_PERMISSION_PREFIX.size());
+        assertEquals(13, MODULE_PERMISSION_PREFIX.size());
 
         // Cross-check module-to-package map against ModuleKey declarations.
         for (Map.Entry<String, ModuleKey> entry : MODULE_PACKAGES.entrySet()) {
@@ -550,7 +564,7 @@ class ModuleBoundaryArchitectureTest {
             assertEquals(entry.getValue(),
                     registry.moduleForPackage(entry.getValue().packagePrefix() + "service").orElse(null));
         }
-        assertEquals(12, registry.all().size());
+        assertEquals(13, registry.all().size());
     }
 
     // ------------------------------------------------------------------

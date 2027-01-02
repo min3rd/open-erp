@@ -4,9 +4,9 @@
 | :--- | :--- |
 | ID | `READ-S17-001` |
 | Sprint | Sprint 17 — `sprint_17_plugin_accounting` |
-| Trạng thái | **CONF 1.0 APPROVED (2026-11-15) + Delta 1.1 PENDING (2026-12-28)** · **Đã hoàn thiện Điểm Review 1 (`ANL-S17-001` 1.0 — 80 bước + 4 Phụ lục SME) & Điểm Review 2 (`DES-UI-S17-001` 0.1 — ánh xạ 1-1 đủ 80/80) + trọn bộ `SOL/DES` 0.1 — Chờ Chủ dự án review (Self-reviewed)** |
-| Phiên bản | `1.1` |
-| Ngày cập nhật | `2026-12-28` |
+| Trạng thái | **CLOSED (2027-01-02)** — `PR Open — Pending Owner merge` (`FEAT-90`, `TASK-837..843` Done; `0` Critical / `0` High mở) |
+| Phiên bản | `1.3` |
+| Ngày cập nhật | `2027-01-02` |
 | Điều phối / Cập nhật | `sdlc-pm` (thực hiện tuần tự BA/SA theo chỉ thị người dùng; Self-reviewed) |
 | Tài liệu nền tảng | [AGENTS.md](../../../AGENTS.md) · [core_sdlc.md](../../../.agents/rules/core_sdlc.md) · [ui_ux_standards.md](../../../.agents/rules/ui_ux_standards.md) · [api_standards.md](../../../.agents/rules/api_standards.md) · [ADR-S22-001](../sprint_22_modular_monolith/05_solutions/02_ADR-S22-001_supersede_plugin_microservice_to_modular_monolith.md) |
 
@@ -44,9 +44,9 @@ Xây dựng **Module Quản Lý Thu Chi, Ngân Quỹ & Kế Toán Doanh Nghiệp
 | `06.03` | `06` | `DES-API-S17-001` | [01_DES-API-S17-001_accounting_api_design.md](./06_designs/api/01_DES-API-S17-001_accounting_api_design.md) | Contract `/api/v1/accounting/**`, enums 1-1, mã lỗi `UPPER_SNAKE_CASE`, ma trận test PG/Redis thật | `0.1` | Draft (Self-reviewed) |
 | `06.04` | `06` | `DES-UI-S17-001` | [01_DES-UI-S17-001_accounting_ui_ux.md](./06_designs/ui/01_DES-UI-S17-001_accounting_ui_ux.md) | **Điểm Review 2 (SA):** 20 màn hình `SCR-S17-00..19`, ánh xạ 1-1 đủ **80/80 `FLxx-Syy`** sang `ACT-S17-001..080` & `#accounting-*` | `0.1` | Draft — Pending Owner Review |
 | `06.05` | `06` | `TRACE-S17-001` | [01_TRACE-S17-001_requirements_traceability.md](./06_designs/01_TRACE-S17-001_requirements_traceability.md) | Ma trận truy vết `US/BR/EC -> FLxx-Syy -> AC-01..31 -> SOL/DES -> SCR/ACT` | `0.1` | Draft (Self-reviewed) |
-| `07` | `07` | `FEAT/TASK-*` | Chưa tạo (`07_items/`) | Chỉ tách item lập trình sau khi Chủ dự án duyệt Điểm 1 & Điểm 2 | — | Locked (Pending 2-Point Review) |
-| `08` | `08` | `TP/TR-S17-001` | Chưa tạo (`08_testing/`) | Một TR canonical duy nhất `TR-S17-001` + Dual-Mode QA | — | Locked |
-| `09` | `09` | `REV-S17-*` | Chưa tạo (`09_review/`) | Nghiệm thu Sprint DoD Gate | — | Locked |
+| `07` | `07` | `FEAT-90`, `TASK-837..843` | [07_items/](./07_items/FEAT-90_accounting_module_13_inprocess.md) | 8 file tracking độc lập (GitHub Issues `#233`–`#240`) | `1.0` | **Done** |
+| `08` | `08` | `TR-S17-001` | [01_TR-S17-001_accounting_acceptance.md](./08_testing/01_TR-S17-001_accounting_acceptance.md) | Một TR canonical duy nhất + 25 ảnh R2 nhúng + ma trận `AC-01..31` | `1.1` | **PASS** |
+| `09` | `09` | `REV-S17-001`, `REV-S17-002` | [01_REV-S17-001_sprint_review.md](./09_review/01_REV-S17-001_sprint_review.md) · [02_REV-S17-002_independent_review.md](./09_review/02_REV-S17-002_independent_review.md) | Đánh giá độc lập (1 Critical + 9 High đã sửa hết) & biên bản đóng Sprint DoD Gate | `1.0`/`1.1` | **CLOSED / PASS** |
 
 ---
 
@@ -58,10 +58,11 @@ Xây dựng **Module Quản Lý Thu Chi, Ngân Quỹ & Kế Toán Doanh Nghiệp
 | Điểm Review 1 — BA Operational Flows (`ANL-S17-001`) | **Pending Owner Review** | Chủ dự án | `ANL-S17-001` 1.0 (2026-12-28, Self-reviewed) |
 | Điểm Review 2 — SA Screen & Button Design (`DES-UI-S17-001`) | **Pending Owner Review** | Chủ dự án | `DES-UI-S17-001` 0.1 (2026-12-28, Self-reviewed) |
 | Design ready (`SOL` + `DES-*`) | **Draft — Self-reviewed** | Architect / Independent Reviewer | Pending Owner & Independent Review |
-| QA sign-off (`TR-S17-001`) | Pending | QA | Chưa tạo |
-| PM đánh giá DoD | Pending | PM | Chưa tạo |
-| Customer acceptance | Pending | Khách hàng | Chưa có |
-| Closure | Pending | PM sau nghiệm thu | Chưa có |
+| QA sign-off (`TR-S17-001`) | **PASS** | QA (`sdlc-qa`) | `TR-S17-001` v1.1 (2027-01-02): PG16+Redis7 4/4, Arch/Reg 12/12, API 52/52, Browser R2 34/34 |
+| Independent review (`REV-S17-002`) | **PASS (0 Critical / 0 High)** | Subagent `research` độc lập | `REV-S17-002` v1.1 (2027-01-02): `V12.20.0` + 9 High fixes verified |
+| PM đánh giá DoD (`REV-S17-001`) | **PASS / CLOSED** | PM (`sdlc-pm`) | `REV-S17-001` v1.0 (2027-01-02) |
+| Customer acceptance | Pending Owner PR merge | Chủ dự án | PR nhắm `develop` (không tự động merge) |
+| Closure | **CLOSED (PR Open)** | PM sau nghiệm thu | 2027-01-02; xem [User Guide](../../06_user_guides/sprint_17_accounting_user_guide.md), [Deployment Guide](../../07_deployment_guides/accounting_deployment_guide.md), [Developer Guide](../../08_developer_guides/accounting_developer_guide.md), [Entity Registry](../../system/entity_registry/README.md) |
 
 ---
 
@@ -97,4 +98,6 @@ Xây dựng **Module Quản Lý Thu Chi, Ngân Quỹ & Kế Toán Doanh Nghiệp
 | `DES-API-S17-001` | `06_designs/api/01_DES-API-S17-001_accounting_api_design.md` | `sdlc-architect` | Used (`v0.1`) |
 | `DES-UI-S17-001` | `06_designs/ui/01_DES-UI-S17-001_accounting_ui_ux.md` | `sdlc-architect` | Used (`v0.1`) |
 | `TRACE-S17-001` | `06_designs/01_TRACE-S17-001_requirements_traceability.md` | `sdlc-pm` | Used (`v0.1`) |
-| `TR-S17-001` | `08_testing/01_TR-S17-001_accounting_acceptance.md` (một TR canonical) | `sdlc-qa` | Reserved |
+| `TR-S17-001` | `08_testing/01_TR-S17-001_accounting_acceptance.md` (một TR canonical) | `sdlc-qa` | Used (`v1.1` PASS) |
+| `REV-S17-001` | `09_review/01_REV-S17-001_sprint_review.md` | `sdlc-pm` | Used (`v1.0` CLOSED) |
+| `REV-S17-002` | `09_review/02_REV-S17-002_independent_review.md` | Independent Reviewer | Used (`v1.1` PASS) |

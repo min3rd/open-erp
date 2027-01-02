@@ -1,0 +1,52 @@
+<section [id]="prefix() + '-proof-capture'" class="border border-default bg-surface">
+  <div class="flex items-center justify-between border-b border-default bg-surface-muted px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-muted">
+    <span>{{ 'ACC_PROOF_TITLE' | translate }}</span>
+    @if (signatureDataUrl()) {
+      <app-badge shape="sharp" variant="success">{{ 'ACC_PROOF_SIGN_DONE' | translate }}</app-badge>
+    }
+  </div>
+  <div class="space-y-3 p-2.5">
+    <div class="space-y-1.5">
+      <div class="flex items-center justify-between gap-2">
+        <label [attr.for]="prefix() + '-proof-photo-input'" class="text-[11px] font-medium text-ink">
+          {{ 'ACC_PROOF_PHOTO_LABEL' | translate }}
+        </label>
+        @if (photoDataUrl()) {
+          <app-sharp-button [buttonId]="prefix() + '-proof-photo-clear'" size="sm" shape="sharp" variant="ghost" (clicked)="clearPhoto()">
+            <app-icon name="x" size="xs" [decorative]="true" class="me-1" />
+            {{ 'ACC_COMMON_CLEAR' | translate }}
+          </app-sharp-button>
+        }
+      </div>
+      <input
+        [id]="prefix() + '-proof-photo-input'"
+        type="file"
+        accept="image/*"
+        capture="environment"
+        class="block min-h-10 w-full cursor-pointer border border-default bg-surface px-2 py-1.5 text-xs text-ink sm:min-h-8"
+        (change)="onPhotoSelected($event)"
+      />
+      @if (photoDataUrl()) {
+        <img [src]="photoDataUrl()" alt="" class="max-h-32 border border-default object-contain" />
+      }
+    </div>
+    <div class="space-y-1.5">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-[11px] font-medium text-ink">{{ 'ACC_PROOF_SIGN_LABEL' | translate }}</span>
+        <app-sharp-button [buttonId]="prefix() + '-proof-sign-clear'" size="sm" shape="sharp" variant="ghost" (clicked)="clearSignature()">
+          <app-icon name="rotate-ccw" size="xs" [decorative]="true" class="me-1" />
+          {{ 'ACC_COMMON_CLEAR' | translate }}
+        </app-sharp-button>
+      </div>
+      <canvas
+        #sigCanvas
+        [id]="prefix() + '-proof-sign-canvas'"
+        class="acc-sig-canvas cursor-crosshair border border-default bg-white"
+        (pointerdown)="startDraw($event)"
+        (pointermove)="draw($event)"
+        (pointerup)="endDraw()"
+        (pointerleave)="endDraw()"
+      ></canvas>
+    </div>
+  </div>
+</section>
