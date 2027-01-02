@@ -2,6 +2,14 @@
 
 Tài liệu này ghi nhận lại toàn bộ tiến độ thực hiện từng công đoạn của các Agent theo thời gian thực. Phụ trách: **PM Agent**.
 
+## 2027-01-02 — Hoàn thiện, Remediation `REV-S17-002` & **`CLOSED`** Sprint 17 (`accounting`, Module #13 in-process) — `FEAT-90` / `TASK-837..843`
+
+- **Chỉ thị nguồn:** Chủ dự án `2027-01-02` (*"/goal hoàn thiện sprint 17 và tạo PR đi nhé"*); nhánh `feat/sprint-17-accounting` từ `origin/develop` `5c3f2cf8`.
+- **Core, Schema & Cross-module (`TASK-837..838`, #234..#235):** `ModuleKey.ACCOUNTING`, `ModuleRegistry` (13 modules, 61 permissions, 19 menu children), `pu-accounting`, Flyway `V12.18.0` (50 bảng `acc_*`, `ENABLE+FORCE RLS`, append-only triggers), `V12.19.0` (backfill `tenant_modules`), `V12.20.0` (hardening `fn_acc_delete_demo_append_only`, `uq_acc_inbox_tenant_event`, `chk_acc_offset_diff_items`, 3 covering indexes); `FormDefinitionQueryApiImpl` (8 `ACC_*`), `WorkflowAccountingDefinitions` (10 `accounting.*`).
+- **Backend & Frontend (`TASK-839..842`, #236..#239):** 50 `@Entity`/`PanacheRepositoryBase`, 5 services, 5 JAX-RS resources, 7 seeders Lớp A/B (`Công ty Minh An` + `XOA DEMO`), `plugins/accounting/web` (20 màn hình, route prefix `/settings/apps/accounting/` + `/apps/accounting/` + `OnChanges`, **13/13 ngôn ngữ bản ngữ × 248 keys**, Zero-Emoji, 0 `.spec.ts`, `app-page-header`, `ContextMenuService`, `maxTopDelta=0px`).
+- **Independent Review `REV-S17-002` & Hardening:** Subagent `research` độc lập phát hiện `1 Critical + 9 High` (và Medium/Low); đã khắc phục toàn bộ Critical/High + quick Medium/Low (`V12.20.0` forward migration giữ checksum `V12.18.0`, Storno GL, lifecycle state guards, period unlock 4 mắt, real `AccJournalLines`, fail-closed `renderDocument`/`emailDocument`, CSV formula injection guard, period-filtered GL reports + GL entries, non-plugged B01/B03 & `compareAudit`, parameterized JPQL, deadlock-safe lock order, 12-hex `genCode`).
+- **Kiểm chứng & Docs (`TASK-843`, #240):** `AccountingIntegrationTest` **4/4 PASS** (PG16 + Redis 7 thật), `ModuleBoundaryArchitectureTest` **6/6 PASS**, `ModuleRegistryTest` **6/6 PASS**, Live API QA **52/52 PASS**, Browser QA R2 **34/34 PASS (`0` console/page errors, `leakedPnL=false`, 25 ảnh)**. Hoàn tất `TR-S17-001` v1.1, `REV-S17-002` v1.1 PASS, `REV-S17-001` v1.0 `CLOSED`, 3 guides (`UG`/`DEP`/`DEV`), `Entity Registry` (+50 `acc_*`). GitHub Issues `#233`–`#240`.
+
 ## 2027-01-01 (Đợt R3 & Closure) — Đủ 13 ngôn ngữ bản ngữ, căn chỉnh 13 drawer/form, 4 mục mở rộng sâu, `REV-S15-002` & **`CLOSED`** Sprint 15 (PR #230 Open)
 
 - **Chỉ thị nguồn:** Chủ dự án `2027-01-01` (*"vẫn thiếu i18n cho các ngôn ngữ khác. nhiều modal các field bị lệch. hoàn thành các mục mở rộng sâu đi rồi đóng sprint"*).

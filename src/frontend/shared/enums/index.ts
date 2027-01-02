@@ -18,5 +18,6 @@ export * from './plugin-inprocess-health.enum';
 export * from './plugin-db-read-failure-code.enum';
 export * from './crm.enum';
 export * from './purchasing.enum';
+export * from './accounting.enum';
 
 

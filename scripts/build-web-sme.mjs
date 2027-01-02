@@ -53,6 +53,7 @@ const MODULES = [
   { key: 'inventory', project: 'inventory-plugin', source: 'plugins/inventory/web' },
   { key: 'crm', project: 'crm-plugin', source: 'plugins/crm/web' },
   { key: 'purchasing', project: 'purchasing-plugin', source: 'plugins/purchasing/web' },
+  { key: 'accounting', project: 'accounting-plugin', source: 'plugins/accounting/web' },
 ];
 
 function log(message) {

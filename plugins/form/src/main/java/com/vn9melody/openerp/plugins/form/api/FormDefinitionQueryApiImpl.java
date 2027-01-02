@@ -70,7 +70,15 @@ public class FormDefinitionQueryApiImpl implements FormDefinitionQueryApi {
             Map.entry("PUR_PO", List.of("supplier_id", "branch_id", "sku_id", "qty", "unit_price", "grand_total")),
             Map.entry("PUR_SES", List.of("po_id", "acceptance_date", "accepted_qty")),
             Map.entry("PUR_BILL", List.of("supplier_id", "invoice_series", "invoice_number", "invoice_date", "grand_total")),
-            Map.entry("PUR_RETURN", List.of("po_id", "supplier_id", "return_reason", "return_qty")));
+            Map.entry("PUR_RETURN", List.of("po_id", "supplier_id", "return_reason", "return_qty")),
+            Map.entry("ACC_PAYMENT_REQUEST", List.of("direction", "partner_id", "currency_code", "total_amount", "cashflow_category_code")),
+            Map.entry("ACC_CASH_RECEIPT", List.of("cash_account_id", "partner_id", "currency_code", "amount", "voucher_date")),
+            Map.entry("ACC_CASH_PAYMENT", List.of("cash_account_id", "partner_id", "currency_code", "amount", "voucher_date")),
+            Map.entry("ACC_BANK_ORDER", List.of("cash_account_id", "partner_id", "currency_code", "amount", "voucher_date")),
+            Map.entry("ACC_EMPLOYEE_ADVANCE", List.of("employee_id", "requested_amount", "due_date", "reason")),
+            Map.entry("ACC_EXPENSE_CLAIM", List.of("employee_id", "advance_id", "total_claimed", "settlement_mode")),
+            Map.entry("ACC_MANUAL_JOURNAL", List.of("posting_date", "currency_code", "total_debit_base", "total_credit_base")),
+            Map.entry("ACC_FIXED_ASSET", List.of("asset_code", "asset_type", "original_cost", "useful_life_months", "start_date")));
 
     public static final Set<String> SUPPORTED_ENTITY_TYPES = Set.copyOf(DEFAULT_LOCKED_FIELDS.keySet());
 

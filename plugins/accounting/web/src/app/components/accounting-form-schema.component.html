@@ -1,0 +1,21 @@
+@if (extraFields().length > 0) {
+  <section id="accounting-form-dynamic-host" class="border border-default bg-surface">
+    <div class="flex items-center justify-between border-b border-default bg-surface-muted px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-muted">
+      <span>{{ 'ACC_FORM_EXTRA_TITLE' | translate }}</span>
+      <app-badge shape="sharp" variant="info">{{ scope() }} v{{ formVersion() || 1 }}</app-badge>
+    </div>
+    <div class="p-2.5">
+      <app-form-grid gridId="accounting-form-extra-grid" columns="2">
+        @for (f of extraFields(); track f.ref) {
+          <app-sharp-input
+            [inputId]="'accounting-form-extra-' + f.ref"
+            [label]="f.label"
+            [value]="values()[f.ref] || ''"
+            [reserveErrorSpace]="true"
+            (valueChange)="setField(f.ref, $event)"
+          />
+        }
+      </app-form-grid>
+    </div>
+  </section>
+}

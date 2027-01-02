@@ -133,6 +133,13 @@
             <version>1.0.0</version>
             <classifier>lib</classifier>
         </dependency>
+        <!-- Sprint 17 / TASK-837: Accounting module #13 in-process. -->
+        <dependency>
+            <groupId>com.vn9melody.openerp.plugins</groupId>
+            <artifactId>plugin-accounting</artifactId>
+            <version>1.0.0</version>
+            <classifier>lib</classifier>
+        </dependency>
         <!-- Quarkus REST (RESTEasy Reactive) & JSON Jackson -->
         <dependency>
             <groupId>io.quarkus</groupId>

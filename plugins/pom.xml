@@ -30,6 +30,8 @@
         <module>crm</module>
         <!-- Sprint 15 / TASK-830: Purchasing module #12 in-process. -->
         <module>purchasing</module>
+        <!-- Sprint 17 / TASK-837: Accounting module #13 in-process. -->
+        <module>accounting</module>
     </modules>
 
     <properties>

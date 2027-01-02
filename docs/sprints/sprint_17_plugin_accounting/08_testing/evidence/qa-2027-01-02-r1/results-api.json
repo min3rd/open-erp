@@ -1,0 +1,269 @@
+{
+  "timestamp": "2027-01-02T10:16:23.492Z",
+  "origin": "http://localhost:8080",
+  "passed": 52,
+  "failed": 0,
+  "total": 52,
+  "results": [
+    {
+      "name": "auth.login",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "manifest.includes_accounting",
+      "ok": true,
+      "detail": "status=200 count=13"
+    },
+    {
+      "name": "static.index_nocache_token",
+      "ok": true,
+      "detail": "cc=no-cache token=d2653d3906fcd720"
+    },
+    {
+      "name": "static.accounting_js_200_nocache",
+      "ok": true,
+      "detail": "status=200 bytes=521238 cc=no-cache sha16=69a1d0633d1fb059"
+    },
+    {
+      "name": "static.accounting_css_200",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "static.all_13_locales_200",
+      "ok": true,
+      "detail": "13/13 OK"
+    },
+    {
+      "name": "api.bootstrap_defaults",
+      "ok": true,
+      "detail": "status=200 code=ACCOUNTING_DEFAULTS_BOOTSTRAPPED"
+    },
+    {
+      "name": "api.seed_demo_data",
+      "ok": true,
+      "detail": "status=200 action=ALREADY_PRESENT"
+    },
+    {
+      "name": "api.get.overview",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "api.get.settings.policy",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "api.get.settings.readiness",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "api.get.accounts",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "api.get.categories",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "api.get.cash-accounts",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "api.get.fiscal-periods",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "api.get.opening-balances",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "api.get.payment-requests",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "api.get.vouchers",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "api.get.fund-transfers",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "api.get.advances",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "api.get.expense-claims",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "api.get.bank-lines",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "api.get.open-items",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "api.get.aging",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "api.get.offsets",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "api.get.payment-runs",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "api.get.posting-rules",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "api.get.inbox-events",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "api.get.journals",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "api.get.trial-balance",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "api.get.pnl",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "api.get.fixed-assets",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "api.get.vat-invoices",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "api.get.closing-checklist",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "api.get.fs-dossiers",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "api.get.equity-events",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "api.get.eps",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "api.get.rpt-parties",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "api.get.rpt-summary",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "api.get.consol-entities",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "api.get.segments",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "api.get.disclosures",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "api.get.ipo-proceeds",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "api.get.ifrs-adjustments",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "api.get.ifrs-recon",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "api.neg.invalid_enum_400",
+      "ok": true,
+      "detail": "status=400 code=ACCOUNTING_INVALID_FILTER_ENUM"
+    },
+    {
+      "name": "api.form_schema_ok",
+      "ok": true,
+      "detail": "status=200 scope=NONE"
+    },
+    {
+      "name": "api.neg.form_schema_400",
+      "ok": true,
+      "detail": "status=400 code=ACCOUNTING_INVALID_FILTER_ENUM"
+    },
+    {
+      "name": "api.neg.doc_render_type_400",
+      "ok": true,
+      "detail": "status=400"
+    },
+    {
+      "name": "api.neg.doc_render_missing_404",
+      "ok": true,
+      "detail": "status=404"
+    },
+    {
+      "name": "api.neg.doc_email_400",
+      "ok": true,
+      "detail": "status=400"
+    },
+    {
+      "name": "api.audit_voucher",
+      "ok": true,
+      "detail": "status=200"
+    }
+  ]
+}

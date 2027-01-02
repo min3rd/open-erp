@@ -5,9 +5,9 @@
 | ID | CONF-S17-001 |
 | Sprint | Sprint 17 (`sprint_17_plugin_accounting`) |
 | Tác giả | AI Business Analyst (BA) |
-| Trạng thái | v1.0 APPROVED (2026-11-15) + Delta 1.1 Pending Owner Confirmation (2026-12-28) |
-| Phiên bản | 1.1 |
-| Ngày cập nhật | 2026-12-28 |
+| Trạng thái | v1.0 APPROVED (2026-11-15) + Delta 1.1 Owner-directed Execution (2027-01-02) |
+| Phiên bản | 1.2 |
+| Ngày cập nhật | 2027-01-02 |
 | Tài liệu đầu vào | [00_READING_GUIDE.md](../00_READING_GUIDE.md) · [RAW-S17-001](../01_raw_notes/01_RAW-S17-001_accounting_finance_requirements.md) · [BENCH-S17-001](../03_benchmarks/01_BENCH-S17-001_accounting_finance_benchmarks.md) · [ANL-S17-001](../02_analysis/01_ANL-S17-001_accounting_finance_workflows.md) |
 
 > [!NOTE]

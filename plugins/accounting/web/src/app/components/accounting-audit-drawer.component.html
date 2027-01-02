@@ -1,0 +1,65 @@
+<app-drawer
+  [isOpen]="true"
+  panelId="accounting-audit-panel"
+  closeButtonId="accounting-audit-close"
+  [title]="'ACC_AUDIT_TITLE' | translate"
+  width="w-screen max-w-2xl"
+  [zIndex]="55"
+  (close)="closed.emit()"
+>
+  <div class="space-y-3 text-xs">
+    <app-tab-strip [tabs]="tabs" [activeId]="activeTab()" (activeChange)="activeTab.set($event)" />
+
+    @if (activeTab() === 'approvals') {
+      @if (approvals().length === 0) {
+        <p class="p-4 text-center text-muted">{{ 'ACC_COMMON_EMPTY' | translate }}</p>
+      } @else {
+        <div class="space-y-1.5">
+          @for (a of approvals(); track a.id) {
+            <div class="border border-default p-2">
+              <div class="flex items-center justify-between gap-2">
+                <app-badge shape="sharp" variant="info">{{ a.action }}</app-badge>
+                <span class="font-mono text-muted">{{ a.created_at | date:'yyyy-MM-dd HH:mm' }}</span>
+              </div>
+              <div class="mt-1 text-muted">{{ a.actor_role }} · {{ a.comment || '-' }}</div>
+            </div>
+          }
+        </div>
+      }
+    } @else if (activeTab() === 'diffs') {
+      @if (diffs().length === 0) {
+        <p class="p-4 text-center text-muted">{{ 'ACC_COMMON_EMPTY' | translate }}</p>
+      } @else {
+        <div class="space-y-1.5">
+          @for (d of diffs(); track d.id) {
+            <div class="border border-default p-2">
+              <div class="flex items-center justify-between gap-2">
+                <app-badge shape="sharp" variant="warning">{{ d.severity }}</app-badge>
+                <span class="font-mono text-muted">{{ d.created_at | date:'yyyy-MM-dd HH:mm' }}</span>
+              </div>
+              <div class="mt-1 text-ink">{{ d.reason || '-' }}</div>
+            </div>
+          }
+        </div>
+      }
+    } @else {
+      @if (lineage().length === 0) {
+        <p class="p-4 text-center text-muted">{{ 'ACC_COMMON_EMPTY' | translate }}</p>
+      } @else {
+        <div class="space-y-1.5">
+          @for (l of lineage(); track l.id) {
+            <div class="border border-default p-2 font-mono">
+              {{ l.source_type }} {{ l.source_code }} -> {{ l.relation_type }} -> {{ l.target_type }} {{ l.target_code }}
+            </div>
+          }
+        </div>
+      }
+    }
+  </div>
+
+  <div drawer-footer class="flex items-center justify-end gap-2">
+    <app-sharp-button buttonId="accounting-audit-btn-close" size="sm" shape="sharp" variant="outline" (clicked)="closed.emit()">
+      {{ 'ACC_COMMON_CLOSE' | translate }}
+    </app-sharp-button>
+  </div>
+</app-drawer>
